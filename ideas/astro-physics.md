@@ -38,6 +38,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **32. Where is "London End"?** | Finding a faint star from a bright one | **Works, trial ready.** The card names a known town: "27 km south-east of Coventry". In Great Britain 39% of the stops share their name with a stop far away |
 | **33. Lights down** | The dark observatory, screens that spare the night vision | **Works, trial ready.** A dark version of the page for the evening; map and legend are dimmed alike, the colours of the time ranges stay |
 | **34. Now** | The planisphere, turned to date and hour | **Works, trial ready.** One press shows the trips that set out in this hour. By day it changes little; at 22:00 it changes the colour range of 43% of the tiles that are within 3 h by day |
+| **35. Names on their way** | Fine detail only where the coarse picture has seen something | **Small, trial ready.** With a long list the card names the nearest and farthest places 3 to 6 seconds after the average; now it says that they are coming |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1089,6 +1090,18 @@ So by day the button says little new; in the evening it shows what the average l
 
 **Repaired beside it** in idea 27: "every two hours: 6:46, 6:59, 7:51" contradicted itself; it now says "the same minutes every two hours".
 
+## 35. Names on their way: a card that is not finished says so
+
+**In the detector.** [ATLAS](https://arxiv.org/abs/2603.13409) (full text) looks at everything coarsely first and works with the full detail only on what this first look has let through; one stream even keeps only a small summary (4.5 kB instead of 1.5 MB per event), so that more events fit.
+
+**Here.** Long lists already work that way: only sums are kept, and after a tap the page works out this one tile for every place. I first thought that the names were missing and nearly built it again: the card says "weighted mean over 49 places", looks finished, and only later adds the three nearest and the three farthest places. With 49 places on a simulated phone that took 3 to 6 seconds once the average stood there, and 4 to 7 in earlier runs.
+
+**Trial.** `#trials=1&follow=on` adds one grey line in the meantime: "Nearest and farthest places: calculating…". The names then take its place. Checked at three tiles. Nothing gets faster.
+
+**Could it be faster?** One search in the opposite direction, from the tapped tile, should give all places at once; three other sessions have noted that (`ideas/medical-imaging.md`, `ideas/living-navigation.md`, `ideas/earth-weather.md`). Today it is one search per place, but only through the part of the timetable near the tile. Which of the two is quicker is not measured.
+
+**Kind:** inspiration.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -1193,6 +1206,8 @@ So by day the button says little new; in the evening it shows what the average l
 | Watching the health of a detector | [Mondal 2026](https://arxiv.org/abs/2605.17381) (full text): follow a known track and ask at every wire whether the expected signal is there; finds failures that a count of all signals hides. 12 more on automatic checks and 10 on measuring efficiency found, summaries only | the leg by leg part of idea 31 |
 | Bundling particles into jets | [0802.1189](https://arxiv.org/abs/0802.1189) (full text); 16 more found on jets and triggers, summaries only | a bundle that one more place does not change; see "What did not help" |
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
+| Region of interest, data scouting | [ATLAS trigger 2026](https://arxiv.org/abs/2603.13409) (full text); 26 more found, summaries only, among them [the start of scouting at CMS](https://arxiv.org/abs/1708.06925) | idea 35; we do it already |
+| Arrival times in gravitational lenses | 15 found, summaries only | nothing tried |
 | Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
 | Choosing targets, planning a night | [Panek and others 2026](https://arxiv.org/abs/2601.21020) (main parts): the easiest targets are all alike, the odd ones miss the typical; a mix of number and variety is best. Six tools for planning a night (for example [astroplan](https://arxiv.org/abs/1712.09631)), summaries only | not tried; could guide the choice of test tiles |
 
@@ -1238,6 +1253,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `star_hop.py`, `towns.py`, `towns.json`, `ambiguous_names.py` | Idea 32: the trial, `#trials=1&where=on`, after `for_everybody.py` and before `blink.py`, with `towns.json` copied into the page folder; the list of towns; how many names say nothing |
 | `night.py` | Idea 33: the trial, `#trials=1&night=auto` or `&night=on`, after `star_hop.py` and before `blink.py` |
 | `planisphere.py`, `now_or_average.py` | Idea 34: the trial, `#trials=1&now=on`, after `night.py` and before `blink.py`; how far the hour changes the map |
+| `names_follow.py` | Idea 35: the trial, `#trials=1&follow=on`, after `planisphere.py` and before `blink.py` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
