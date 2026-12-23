@@ -2,7 +2,7 @@
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, downloadJson, loadManifest, onTrickling } from "./data.js";
-import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, areApart, countriesApart } from "./countries.js";
+import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, areApart, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { loadRegions } from "./regions.js";
@@ -173,13 +173,22 @@ function showValues(quietly) {
   regionMap.setShown(shown);
   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
   const comparedWith = hereValue(), within = filterInForce();
-  shown.coloursMark = (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + within;
+  const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
+  if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
+  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + within;
   shown.coloursOf = (values) => {
     const numbers = comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
     if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
     return numbers;
   };
   drawHexagons(!quietly); renderSelection();
+}
+// Which groups of joined countries the places lie in, or null while one of them is not known.
+let stationGroup = null;
+function groupsOfCountedPlaces() {
+  if (!stationGroup) stationGroup = groupOfStations(countries);
+  const stationsOfPlaces = countedJobs.map((job) => regionMap.stationOfPlace(keyOf(job)));
+  return stationsOfPlaces.length && stationsOfPlaces.every((station) => station >= 0) ? [...new Set(stationsOfPlaces.map(stationGroup))] : null;
 }
 let showTimer = 0;
 const showValuesSoon = () => { if (!showTimer) showTimer = setTimeout(() => { showTimer = 0; showValues(); }, 80); };
@@ -274,7 +283,9 @@ function renderLegend() {
       part.append(label, bar, ends); scale.append(part);
     }
   }
-  const wanted = wantedJobs().length;
+  const wanted = wantedJobs().length, apart = element("legendApart");
+  apart.hidden = !(hasValues() && regionMap.hasApart());
+  if (!apart.hidden) apart.innerHTML = "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> " + (countedJobs.length > 1 ? "No connection to all your places" : "No connection to your place") + " in these timetables yet.";
   if (!hasValues()) {
     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
@@ -459,7 +470,7 @@ function renderCoverage() {
 }
 // "D-Ticket only" shows when a place lies where the ticket counts, and stays while it is switched on.
 function renderTicketSwitch() {
-  element("ticketSwitch").hidden = state.ticketMode === TICKET_MODES[0].key && !(tiles && state.places.some((place) => place.weight > 0 && TICKET_COUNTRIES.includes(keyOfTile(place.tile))));
+  element("ticketSwitch").hidden = TICKET_MODES.length < 2 || state.ticketMode === TICKET_MODES[0].key && !(tiles && state.places.some((place) => place.weight > 0 && TICKET_COUNTRIES.includes(keyOfTile(place.tile))));
 }
 const gapLineOf = (tile) => { const key = keyOfTile(tile); return KNOWN_GAPS[key] ? "<span class=\"quietText\">" + escapeText(nameWithCapital(key) + ": " + KNOWN_GAPS[key]) + "</span>" : ""; };
 // Places that wait because they lie outside the countries of this map.
@@ -682,6 +693,7 @@ function valueLines(tile, detailed) {
   if (value === null) return ["calculating…"];
   const counted = jobsAt(tile, !detailed), many = counted.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
+  if (value !== value && regionMap.isApartAt(tile)) { lines.push("No connection to " + (countedJobs.length > 1 ? "all your places" : "your place") + " in these timetables yet."); return lines; }
   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
@@ -706,7 +718,7 @@ function valueLines(tile, detailed) {
 }
 // The tile's time in each part of the day, once every place is in.
 function daypartLineOf(tile) {
-  if (longestShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length) return "";
+  if (longestShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
   const parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(regionMap.valueForShares(tile, own)) + "</b></span>");
   return parts.length > 1 ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 }

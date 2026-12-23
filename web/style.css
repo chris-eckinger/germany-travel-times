@@ -202,3 +202,4 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .eachMinutes { text-align: right; color: var(--ink); }
 #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
 .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+#legendApart { font-size: 12px; margin-top: 4px; }
