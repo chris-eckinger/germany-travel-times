@@ -379,3 +379,42 @@ Searched in 17 countries, Monday to Thursday, trains without S-Bahn and undergro
 - **What looks real is tiny.** The clearest case in Germany: Neuenmarkt-Wirsberg to Lichtenfels, 8 trains a day from Nuremberg, going on to Bamberg, 14 minutes lost, which hardly anybody rides, since direct trains go from Nuremberg to Bamberg. Coupled trains mostly start or end together, and then nobody has to cross over.
 - **Verdict:** no rule of its own, no repair. For a new country the program takes under a minute.
 - Not looked at: S-Bahn, and the other days of the week.
+
+**Bus lines of the open map: names the missing lines in a town, almost without false alarms.** From web search: how much of the web did a search engine find? Compare two lists made independently; what the one has and the other lacks shows the gap. The paper read for it estimates one total share. For us that is no use (`ideas/species-counting.md` on the medical imaging branch says why: bus companies go missing as a whole). But the comparison itself, line by line, is what `ideas/medical-imaging.md` had proposed and could not try, because the map servers did not answer there. One did now.
+
+How: all bus lines the open map draws within 3 km of a town, with their stops. A line counts as served if one single trip of ours calls at half or more of its stops near the town. No line names of ours are needed. Weekday (Monday to Thursday), `trials/lines-on-the-open-map/`.
+
+| Towns | Lines on the map | Without a trip of ours |
+|---|---|---|
+| 10 ordinary German towns, chosen beforehand as a control | 223 | 0 |
+| 20 German towns drawn by chance (15,000 to 150,000 residents) | 230 | 2 (a volunteers' bus in Bad Rappenau, line 203 in Bad Kreuznach) |
+| 8 German towns the other gauges had left open | 98 | 48, in 7 of the 8 towns, see below |
+
+**Germany, towns left open until now:**
+
+| Town | Lines without a trip | Company on the map |
+|---|---|---|
+| Sömmerda | all 14 | ÖPNV Sömmerda, VWG des ÖPNV Sömmerda |
+| Delmenhorst | 9 of 28 (201, 202, 204, 206, 207, 212, 213, 214, 218) | Delbus |
+| Papenburg | 9 of 11 | Fischer Linienverkehre, Jacobs, Levelink |
+| Füssen | 6 of 11 | Regionalverkehr Allgäu and partners, Regionalbus Augsburg, Postbus |
+| Meppen | 4 of 16 (1 to 4, the town lines) | Levelink |
+| Kevelaer | 4 of 7 | four volunteers' buses, no gap of a company |
+| Nördlingen | 2 of 4 (503, 508) | Schwarzer |
+| Buchloe | 0 of 7 | no gap by this test |
+
+Marktoberdorf, Vreden and Montabaur: the server gave no answer.
+
+**Abroad:**
+- France: Pontarlier misses its town lines 1 to 7 (Keolis Monts-Jura), Martigues 9 of 15 (RTM Ouest-Métropole), Sallanches 2 of 8. Vitrolles (11 lines), Salon-de-Provence (21) and Épernay (10) are complete by this test; the other gauge had them as open.
+- Sweden: Köping and Nyköping complete, Mjölby misses 1 of 4.
+- Finland and Ireland: hardly any bus lines are drawn in the towns tried, so the test says nothing there.
+
+**How far to trust it.**
+- The map can be out of date: a line may have ended or changed. So each hit is a strong hint with a name to look for, not proof. None was checked at the company's own site.
+- "No line missing" only means: none of those the map knows. Celle has 2 lines on the map, certainly not all.
+- A line that runs once a day in our files counts as served.
+
+**Use.** 1. The names say which timetable files to look for. 2. For the sentence "the town buses are missing here" on the page, these are candidates to confirm. 3. For whole countries the same test should run on the map extracts the walking step already downloads, not on a public server: after about 60 towns the server stopped answering. Not built.
+
+Read: [Estimating Absolute Web Crawl Coverage from Longitudinal Set Intersections](https://arxiv.org/abs/2603.15416) (2026, full text). Two harvests of the same crawler overlap less the further apart they are; drawn back to "no time between", the overlap gives the share found: about 46% for German university sites. Map data © OpenStreetMap contributors, ODbL.
