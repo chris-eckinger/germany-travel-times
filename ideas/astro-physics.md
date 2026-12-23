@@ -27,6 +27,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **21. Best hour to leave** | Visibility charts of observers | **Works, trial ready.** The card shows the 24 hours as bars and names the good ones: Frankfurt to Görlitz 5 to 19 o'clock, about 7 h 09, otherwise up to 10 h 24 |
 | **22. See the connections** | Links between star catalogues | **Works, trial ready; the owner decides about privacy.** A link in the card opens a journey planner with everything filled in |
 | **23. Quickest round trip** | Planning a telescope's night | **Works, trial ready.** With 3 to 16 places a button finds the order with the least time on the way, exactly, and draws it |
+| **24. One colour alone** | Narrow filters of telescopes | **Works, trial ready.** A tap on the legend leaves only that range in colour: "not too near and not too far" |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -742,6 +743,24 @@ The orders of the lists were mine and not sensible ones, so the hours saved say 
 
 **Is it wanted?** `SPEC.md` asks for a map of everything, not for a route. This is an addition for visitors with several places, and for the owner to decide.
 
+## 24. One colour alone: tap the legend
+
+![Only 1 to 2 hours, only half an hour to an hour, only 2 to 6 hours from Frankfurt](astro-physics/colour_band.jpg)
+
+**In the sky.** A narrow filter lets through one colour of light only, for example the red of glowing hydrogen. Threads and shells of gas then stand out that otherwise drown in the light of the stars ([a survey of the whole sky, begun by amateurs, 2025](https://arxiv.org/abs/2510.22900), read in part).
+
+**Here.** A tap on a part of the legend, say "1–2 h", leaves only those tiles in colour; the rest turns grey. A second tap, or "Show all", brings everything back. Trial: `#trials=1&band=on`.
+
+**What for.** The slider answers "what is near enough?". It cannot answer **"not too near and not too far"**: a day trip, a weekend away, a place to meet halfway. It also shows the shape of a range: the hour around Frankfurt is a star with rays along the suburban lines, not a circle.
+
+**Tried.** Phone and laptop size, one and two places, alone and with my other trials: no script errors, 25 to 130 ms per tap in the test browser. Nothing is calculated anew. The slider and the tap switch each other off, so they can never leave an empty map together. With "Minutes at the summits" the numbers on grey tiles go as well; a saved picture says "In colour only: 1–2 h". Not on a real phone.
+
+**Where it breaks down.**
+- Nobody sees that the legend can be tapped. The page would have to say so once.
+- The parts are about 50 px wide and 45 px high on a phone; that is enough for a finger, but not generous.
+- The ranges are fixed. "Between 1½ and 3 hours" is not possible; that would need a second handle on the slider.
+- The legend grows by one line (31 px) while a part is chosen.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -775,6 +794,7 @@ The orders of the lists were mine and not sensible ones, so the hours saved say 
 |---|---|---|
 | [Wenger and others 2000, SIMBAD](https://arxiv.org/abs/astro-ph/0002110) | In part | Principle for idea 22: link to who knows more |
 | [Handley and others 2023, travelling telescope](https://arxiv.org/abs/2310.18497) | Most pages | Idea 23: the best order of several goals |
+| [Aftab and others 2025, sky survey in hydrogen light](https://arxiv.org/abs/2510.22900) | In part | Principle for idea 24 |
 | [Gafton and Losada 2026, Visplot](https://arxiv.org/abs/2604.14151) | In part | Principle for idea 21: the hours in which a target stands well |
 | [Infante-Sainz and Akhlaghi 2024, Gnuastro colour pictures](https://arxiv.org/abs/2401.03814) | Full text | No use found |
 | [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
@@ -862,6 +882,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `hours_chart.py` | Idea 21: the trial, `#trials=1&hours=on`; goes in before `blink.py` |
 | `journeys.py` | Idea 22: the trial, `#trials=1&journeys=transitous` or `google`; before `blink.py` |
 | `round_trip.py` | Idea 23: the trial, `#trials=1&round=on`; before `blink.py`. `node round_trip_check.mjs <changed main.js>` compares the order with every possible one |
+| `colour_band.py` | Idea 24: the trial, `#trials=1&band=on`; after `spread_play.py`, before `blink.py` |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
