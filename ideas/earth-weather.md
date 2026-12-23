@@ -721,6 +721,24 @@ Programs: `ideas/earth-weather/yearly-change/` (first trial: `prep.py`, `look.py
 
 Programs: `ideas/earth-weather/d-ticket/` (`cut.py` takes the uncovered trips out, `times.c` calculates, `cross.py` counts, `draw.py` draws).
 
+## 15. "Feels like 2 h 40", as in the weather report (dropped)
+
+**From the field:** weather reports give a second temperature, "feels like", because wind and damp change what 5 degrees mean. In 16 discussion groups in the United States people preferred this wording to "apparent temperature" ([report for the weather service](https://library.oarcloud.noaa.gov/noaa_documents.lib/NWS/Improving_Public_Understanding_of_Heat_Terminology.pdf), search excerpt). Travel time has the same: a minute of walking or waiting counts about 1.5 to 1.75 times as much as a minute on the train ([606 studies, 2026](https://eprints.whiterose.ac.uk/id/eprint/239301), search excerpt).
+
+**Question:** would the map, or the best meeting place, be another one?
+
+**Trial:** Germany's days after the repair (`e8a7de53`), Monday to Thursday, 60 starting stops, all stops, 21 departures from 6 to 20 h, the quickest trip split into riding, first wait, waits at changes, walks and changes. Walks and waits at changes count 1.75 times, each change 5 minutes more (my assumption).
+
+- **Everything feels longer by about the same factor, 1.28.** Trips of 2 hours feel like 2 h 33 to 2 h 53 (8 in 10 of them), trips of 4 hours like 4 h 46 to 5 h 18.
+- **So the picture stays the same.** With the factor taken out, 81% of the values keep their colour and none moves by two steps. With other weights (1.5; no minutes or 10 for a change; the first wait counted more) 76 to 87%.
+- **The best meeting place stays, too.** Among groups of 2, 3, 5 and 8 it moves by more than 5 km in 25, 12, 16 and 9 of 100. Where it moves, 1.4 to 2.3 real minutes are lost and 0.14 to 0.29 changes are saved. Quick places are the comfortable ones already.
+
+**Dropped:** a second number on the card would only make every trip look longer.
+
+**Limits:** from stop to stop, without the walk from the door; averages over the day, so a single departure can differ more; only groups with a stop that all reach at every departure count, 269, 225, 135 and 55 of 400.
+
+Programs: `ideas/earth-weather/feels-like/` (`felt.c` splits the trips, `look.py` compares the colours, `meet.py` the meeting places; they read the files that `yearly-change/four_days.sh` makes, with the `.con` files kept).
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
