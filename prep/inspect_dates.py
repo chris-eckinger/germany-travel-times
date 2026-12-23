@@ -13,7 +13,7 @@ import duckdb
 database_file = sys.argv[1]
 check_dates = sys.argv[2:]
 connection = duckdb.connect(database_file, read_only=True)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 
 connection.execute(

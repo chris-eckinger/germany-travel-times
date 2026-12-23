@@ -47,6 +47,7 @@
     "sunday": "20270103"
    },
    "platforms_metres": 200,
+   "positions_from_platforms": true,
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://gtfs.ovapi.nl/",
@@ -91,6 +92,167 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "belgium": {
+   "name": "Belgium",
+   "outline_relation": 52411,
+   "time_zone": "Europe/Brussels",
+   "search_code": "be",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "platforms_of": "stib:",
+   "timetable_files": {
+    "delijn": "delijn.zip",
+    "stib": "stibmivb.zip",
+    "letec": "tec.zip",
+    "sncb": "nmbssncb.zip"
+   },
+   "timetable": {
+    "url": "https://data.belgianmobility.io/",
+    "publisher": "De Lijn, STIB-MIVB, LETEC, NMBS-SNCB (Open Data, 22 December 2026; put together and modified)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/belgium-latest.osm.pbf",
+   "ticket_rule": "belgium",
+   "links": [
+    "germany",
+    "luxembourg",
+    "netherlands"
+   ],
+   "notes": [
+    "The Deutschlandticket does not count anywhere in Belgium.",
+    "Most high-speed trains between Brussels, Paris and London are missing unless they also run to Germany or the Netherlands: the Belgian railway's file does not hold them."
+   ],
+   "positions_from_platforms": true
+  },
+  "czechia": {
+   "name": "Czechia",
+   "outline_relation": 51684,
+   "time_zone": "Europe/Prague",
+   "search_code": "cz",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://motis.obehy.cz/get-feeds/",
+    "publisher": "Oběhy, with data of PID (ROPID), IDS JMK (KORDIS JMK) and DELFI e.V., changed: files merged",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/czech_republic-latest.osm.pbf",
+   "ticket_rule": "czechia",
+   "links": [
+    "germany",
+    "poland",
+    "slovakia",
+    "austria"
+   ],
+   "notes": [
+    "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
+   ],
+   "through_trains": [
+    {
+     "with": "germany",
+     "station": "^Furth im Wald$",
+     "line": "^RE25$",
+     "line_there": "^(EC 3[56][0-9]|Ex36)$",
+     "source": "https://www.leoexpress.com/en/where-we-go/timetables/train/train-prague-pilsen-domazlice-munich (13 December 2026 to 31 March 2027): EC 350 to 363 run Praha - Furth im Wald - München under one number"
+    }
+   ]
+  },
+  "poland": {
+   "name": "Poland",
+   "outline_relation": 49715,
+   "time_zone": "Europe/Warsaw",
+   "search_code": "pl",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "positions_from_platforms": true,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://mkuran.pl/gtfs/",
+    "publisher": "32 files; one credit line each in countries/poland-sources.json",
+    "licence": "per file, see countries/poland-sources.json",
+    "licence_url": "https://mkuran.pl/gtfs/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/poland-latest.osm.pbf",
+   "ticket_rule": "poland",
+   "links": [
+    "germany",
+    "czechia",
+    "slovakia",
+    "ukraine",
+    "belarus",
+    "lithuania",
+    "russia",
+    "austria",
+    "hungary",
+    "sweden"
+   ],
+   "notes": [
+    "Trains are complete and most large cities are included, but not yet Warsaw’s buses, trams and metro. Many country buses in Poland publish no open timetable. Times there can be too long.",
+    "“D-Ticket only” counts regional trains from Germany as far as Świnoujście, Zgorzelec and Krzewina Zgorzelecka, and nothing else in Poland."
+   ]
+  },
+  "slovakia": {
+   "name": "Slovakia",
+   "outline_relation": 14296,
+   "time_zone": "Europe/Bratislava",
+   "search_code": "sk",
+   "days": {
+    "weekday": "20270114/20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+    "publisher": "Železnice Slovenskej republiky; city transport of Bratislava and Prešov; gtfs.sk",
+    "licence": "CC BY 1.0, CC BY 4.0, MIT; see the source list",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "timetable_sources": "countries/slovakia-sources.json",
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "czechia",
+    "poland",
+    "ukraine",
+    "hungary",
+    "germany",
+    "switzerland"
+   ],
+   "notes": [
+    "Buses are included in Bratislava and Prešov only."
+   ],
+   "platform_counts": {
+    "Bratislava hl.st.": 9,
+    "Žilina": 11,
+    "Košice": 11,
+    "Zvolen osob.st.": 7,
+    "Trnava": 6,
+    "Bratislava-Vinohrady": 6
+   }
   },
   "ireland": {
    "name": "Ireland and Northern Ireland",

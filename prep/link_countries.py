@@ -439,6 +439,9 @@ def join_kind(kind):
                 if longer is None:
                     doubtful.append((f"{why}, not added to a trip put together", repeated, partner))
                     continue
+                if id(partner) in ends_here and partner.events[-1][0] != longer.events[-1][0] or id(partner) in starts_here and partner.events[0][0] != longer.events[0][0]:
+                    doubtful.append(("begins or ends here in both feeds, not made longer", repeated, partner))
+                    continue
                 note_pair("one more piece", a, b, pairs)
                 joined[joined.index(partner)] = longer
                 joined_with.update({id(original): longer for original in longer.originals})
@@ -477,6 +480,13 @@ def join_kind(kind):
             continue
         if not rail(a) and not same_line and len(pairs) < 4:
             continue                                        # two bus lines that share a few stops
+        # both feeds already let one of the two begin (end) here: the other is another train that shares the last stops with it, as an S-Bahn
+        # through Brussels leaves in the same minute as the EuroCity that ends there
+        # (a trip that is all inside the other adds nothing to it and is dropped below)
+        if (b_after and a_before and id(a) in ends_here or a_after and b_before and id(b) in ends_here
+                or b_before and a_after and id(a) in starts_here or a_before and b_after and id(b) in starts_here):
+            doubtful.append(("one of them begins or ends here in both feeds, kept apart", a, b))
+            continue
         evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
         starts_here.update((id(a), id(b)) if not a_before and not b_before else ())
         ends_here.update((id(a), id(b)) if not a_after and not b_after else ())

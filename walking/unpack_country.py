@@ -1,0 +1,60 @@
+"""Prepares the walks of a country that was delivered finished: its own lists stay as they are, only what crosses a border is calculated.
+
+  python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work>
+
+Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin) and border-strip.bin of the delivery and writes them in the formats of the
+steps before: tiles_on_land/, walk/own/, tiles_coarse.bin and walk_graph/ (only the paths near the border; the file strip_only in it tells
+link_walking.py so). After this build_country.sh <country> walking ticket works as for any country, without its OpenStreetMap file.
+"""
+import glob
+import json
+import os
+import struct
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "prep"))
+from container import read_container
+
+TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
+delivered, work = sys.argv[1:3]
+for folder in ("tiles_on_land", "walk/own", "walk_graph"):
+    os.makedirs(f"{work}/{folder}", exist_ok=True)
+summary = json.load(open(f"{delivered}/tiles/tiles.json"))
+tiles, population, counts, stations, seconds, group_sizes = [], [], [], [], [], []
+for group in ("coarse", "split"):
+    group_sizes.append(0)
+    for part in summary["groups"][group]["parts"]:
+        streams = read_container(f"{delivered}/tiles/{part['file']}")[1]
+        piece = np.zeros(len(streams["h3_low"]), dtype=TILE)
+        piece["h3"] = streams["h3_low"].astype(np.uint64) | streams["h3_high"].astype(np.uint64) << np.uint64(32)
+        piece["latitude"], piece["longitude"] = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
+        tiles.append(piece)
+        population.append(streams["population"])
+        counts.append(np.diff(streams["access_offsets"].astype(np.int64)))
+        stations.append(streams["access_stations"])
+        seconds.append(streams["access_seconds"])
+        group_sizes[-1] += len(piece)
+tiles, population, counts, stations, seconds = (np.concatenate(columns) for columns in (tiles, population, counts, stations, seconds))
+assert group_sizes == [summary["counts"]["coarse"], summary["counts"]["fine"]], (group_sizes, summary["counts"])
+tiles.tofile(f"{work}/tiles_on_land/tiles.bin")
+tiles[:group_sizes[0]].tofile(f"{work}/tiles_coarse.bin")
+population.astype("<u4").tofile(f"{work}/tiles_on_land/population.bin")
+json.dump(summary["counts"], open(f"{work}/tiles_on_land/counts.json", "w"), indent=1)
+with open(f"{work}/walk/own/tiles-000.bin", "wb") as out:          # as build_walking_tables writes it; how the walks were found is not known here (0)
+    out.write(struct.pack("<4sIII", b"WTIL", 1, len(tiles), len(stations)))
+    for values, kind in ((tiles["h3"], "<u8"), (np.rint(tiles["latitude"] * 1e7), "<i4"), (np.rint(tiles["longitude"] * 1e7), "<i4"), (np.r_[0, np.cumsum(counts)], "<u4"),
+                         (stations, "<u4"), (seconds, "<u2"), (np.zeros(len(tiles)), "<u2"), (np.zeros(len(stations)), "<u1"), (np.zeros(len(tiles)), "<u1")):
+        values.astype(kind).tofile(out)
+paths = read_container(f"{delivered}/tiles/footpaths.bin")[1]
+with open(f"{work}/walk/own/station_footpaths.bin", "wb") as out:
+    station_count = len(paths["footpath_offsets"]) - 1
+    out.write(struct.pack("<4sIII", b"WFOT", 1, station_count, len(paths["footpath_targets"])))
+    for values, kind in ((paths["footpath_offsets"], "<u4"), (paths["footpath_targets"], "<u4"), (paths["footpath_seconds"], "<u2"), (np.zeros(station_count), "<u2")):
+        values.astype(kind).tofile(out)
+subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/border-strip.bin", f"{work}/walk_graph"], check=True)
+open(f"{work}/walk_graph/strip_only", "w").close()
+print(f"{len(tiles):,} tiles, {len(stations):,} walks to stations, {len(paths['footpath_targets']):,} footpaths")
