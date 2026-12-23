@@ -569,7 +569,7 @@ A change = the getting-off part of the first vehicle + the boarding part of the 
 1. Every country's final files (days, then walks). A country with `built/ship-check-in.json` has the check-in of its ships in its days already: `prep/ship_check_in.py` must not run on it again.
 2. Every link anew with `link_pair.sh`, because it is tied to exactly these files (`built-for.json`); then `walking/keep_live_link_walks.py` once per pair. It puts back live walks that new, nearer stops pushed out of a tile's list.
 3. When only a country's day files get new names (no trip or stop number changes), the names in the links' `built-for.json` are renewed; the groups are not renamed but made again.
-4. Groups with `prep/link_groups.py`, then `package_countries.py`.
+4. Once all links are there: `walking/keep_all_live_link_walks.sh`, then `./package_all.sh docs <work folder>`: groups with `prep/link_groups.py`, Germany with `package_germany.py` (from `country-data/germany` alone; `package_site.py` needs the build files of the machine that made the timetable), the others with `package_countries.py`, and a report of what is new, missing or too large.
 5. `trials/useless-walks/thin_site.sh` on a copy of the packaged site: leaves out walks that can never be of use (18.7% of 98.5 million in the rehearsal, 355.5 to 313.0 MB). `check_site.sh` compares with the full site: by the rule no value may differ; as published a few do (19 of 617 million, at most 3 minutes, none quicker), where a change on foot is at least as quick.
 6. Checks: `countries_lost.py`, `countries_doubles.py`, `countries_seams.py`, `countries_near_stops.py`, known lines, memory with all countries.
 
