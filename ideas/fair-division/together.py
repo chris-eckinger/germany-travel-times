@@ -8,9 +8,10 @@ out, back, avg = {}, {}, {}
 w = np.zeros(24); w[6:10] = 1/2; w[10:16] = 1/6; w[16:20] = 1/2; w /= w.sum()
 for n in names:
     f = np.fromfile(f'{S}/from/{n}.u16', np.uint16).reshape(-1, 24)[keep]; t = np.fromfile(f'{S}/to/{n}.u16', np.uint16).reshape(-1, 24)[keep]
-    out[n] = START * 60 + 30 + f[:, START].astype(np.float32)                         # hourly means: a start somewhere in the hour, 8:30 on average
-    leave = np.full(len(keep), -1e4, np.float32)                                     # the latest hour in which one can still set out and be home in time
-    for h in range(START, HOME): ok = h * 60 + 30 + t[:, h] <= HOME * 60; leave[ok] = h * 60 + 30
+    out[n] = START * 60 + (f[:, START - 1].astype(np.float32) + f[:, START]) / 2                         # start at 8:00 sharp: halfway between the hourly means before and after
+    leave = np.full(len(keep), -1e4, np.float32)                                     # the latest departure, in steps of 5 minutes, that is home in time
+    for q in range(START * 60, HOME * 60, 5):
+        p = (q - 30) / 60; h = int(p); x = t[:, h] * (1 - p + h) + t[:, min(h + 1, 23)] * (p - h); leave[q + x <= HOME * 60] = q
     back[n] = leave; avg[n] = (f @ w).astype(np.float32)
 rng = np.random.default_rng(3)
 for n in (2, 3, 4, 6):
