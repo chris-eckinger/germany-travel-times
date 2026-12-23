@@ -25,14 +25,18 @@ offsets, targets, lengths = (np.fromfile(f"{graph}/{name}.bin", "<u4") for name 
 stations = np.fromfile(stations_path, dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
 _, piece = connected_components(csr_matrix((np.ones(len(targets), np.int8), targets.astype(np.int64), offsets.astype(np.int64)), shape=(len(nodes),) * 2), directed=False)
 large = np.flatnonzero((np.bincount(piece)[piece] >= LARGE) & (np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000))
-large = large[np.argsort(nodes[large, 0], kind="stable")]
-latitudes = nodes[large, 0] / 1e7
+# sorted by rows of the farthest distance and by longitude within a row, so that a stop looks at a few nodes only
+ROW = int(np.ceil(FARTHEST_METRES * 1.01 / 111195 * 1e7))
+place = (nodes[large, 0].astype(np.int64) // ROW << 33) + nodes[large, 1] + (1 << 32)
+order = np.argsort(place, kind="stable")
+large, place = large[order], place[order]
 land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
 shapely.prepare(land)
 found = []
 for number, (latitude, longitude, _) in enumerate(stations.tolist()):
-    margin = FARTHEST_METRES / 111195
-    near = large[np.searchsorted(latitudes, latitude - margin):np.searchsorted(latitudes, latitude + margin)]
+    row, margin = int(latitude * 1e7 // ROW), FARTHEST_METRES * 1.02 / 111195 / np.cos(np.radians(latitude)) * 1e7
+    ranges = np.searchsorted(place, [(each << 33) + (1 << 32) + int(longitude * 1e7 + side * margin) for each in (row - 1, row, row + 1) for side in (-1, 1)])
+    near = np.concatenate([large[low:high] for low, high in ranges.reshape(3, 2)])
     if not len(near):
         continue
     metres = np.hypot(nodes[near, 0] / 1e7 - latitude, (nodes[near, 1] / 1e7 - longitude) * np.cos(np.radians(latitude))) * 111195

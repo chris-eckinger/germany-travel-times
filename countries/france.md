@@ -25,7 +25,7 @@ Departures within 6 km of the city centre, Monday to Thursday, all trains, trams
 - **Complete in all versions:** Marseille, Nice, Nantes, Strasbourg, Bordeaux, Lille, Toulon, Dijon, Clermont-Ferrand, Tours, Orléans, Amiens, Metz, Reims, Mulhouse, Rouen, Caen, Brest, Besançon, Pau, Avignon, Perpignan (without the SNCF trains in "open").
 - **From "odbl" on:** Toulouse, Rennes, Montpellier, Grenoble, Angers, Limoges, Poitiers, and the SNCF trains.
 - **Only in the full version:** Paris (722,000 departures): metro, RER, trams and buses. The published version has only the SNCF trains there.
-- **Missing in the full version too, only trains and coaches there:** Lyon (needs an account), Nîmes, Valence, Arras, Belfort, Valenciennes, Douai, Montbéliard, Antibes, Le Puy, Compiègne, Morlaix, Saumur, Montluçon, Orange. **Corsica** has nothing in Ajaccio and Bastia, and no Corsican trains.
+- **Missing in the full version too, only trains and coaches there:** Lyon (see "For the owner"), Nîmes, Valence, Arras, Belfort, Valenciennes, Douai, Montbéliard, Antibes, Le Puy, Compiègne, Morlaix, Saumur, Montluçon, Orange. **Corsica** has nothing in Ajaccio and Bastia, and no Corsican trains.
 - The cause is mostly the server static.data.gouv.fr, which reset every connection on 22 December (about 200 files, list below; many of them are contained in the regional files). `prep/france_download.py` asks only for what is missing; run it again on another day, then the steps from "timetable" on. A second try shortly after midnight on 23 December, three files with pauses, was reset as well: 207 files of this server are still missing.
 
 ## Days
@@ -310,7 +310,6 @@ The last column counts the published version; "–" means that the file is not i
 | File | Network | Area |
 |---|---|---|
 | 84305 | [Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM)](https://transport.data.gouv.fr/datasets/reseau-urbain-et-interurbain-dile-de-france-mobilites) | Île-de-France |
-| 65812 | [Réseau urbain TCL](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais) | CA Villefranche Beaujolais Saône, CA de l'Ouest Rhodanien, CC Beaujolais Pierres |
 | 82308 | [Réseau maritime Bacs de Seine](https://transport.data.gouv.fr/datasets/bacs-de-seine-departement-seine-maritime) | Seine-Maritime |
 | 84261 | [Navettes Aéroport de Lille](https://transport.data.gouv.fr/datasets/flibco-lille-airport-gtfs) | Métropole Européenne de Lille |
 | 83282 | [Réseau urbain STAR](https://transport.data.gouv.fr/datasets/versions-des-horaires-theoriques-des-lignes-de-bus-et-de-metro-du-reseau-star-dans-les-formats-gtfs-et-netex-ainsi-que-les-urls-dacces-au-gtfs-rt-1) | Rennes Métropole |
@@ -535,6 +534,8 @@ The last column counts the published version; "–" means that the file is not i
 - Outline: the boundary relation is cut off at sea in this extract, so `walking/france_outline.py` builds the land from border and coastline. Monaco, Llívia and the Channel Islands are out, Corsica and 5,460 islands and islets are in: 548,095 km².
 - Residents: Kontur Population, CC BY 4.0, `kontur_population_FR_20231101`. 64.8 million of the file's 68.1 million live in our tiles; the rest are overseas (3.1 million) or in cells along the land border whose centre is abroad (about 0.2 million).
 - Homes on the shore: 2,617 tiles with 215,000 residents have their centre in the sea (Toulon, Marseille, Nice, Bastia and others) and are kept. `walking/france_outline.py` finds them with the nearest piece of coastline.
+- Walks (published version only; "open" and "full" still have the walks from before): none over the sea and none of 18.2 hours or more, the rule of all countries (`walking/pack_own_tables.py`). 57,622 walks were too long and 4,641 crossed the sea. 859 tiles with about 7,300 residents have no walk to a stop because of the sea rule, most of them on islands without a stop in our timetables: Porquerolles, Port-Cros, Le Levant, Batz, the Gulf of Morbihan, Aix. 76 more tiles on such shores got a walk over land. The outline ends at the coast here, so `walking/france_waters.py` adds coastal waters; without it the check finds no sea at all.
+- Seven bus stops on the mainland more than 500 m from a path were linked to the network (`walking/connect_stops.py`), none with trains. Small islands count with 10 nodes of path or more (`--island-component-nodes 10`): three did.
 - Border strips: `border-strip-north.bin` and `border-strip-south.bin` (25 km along the land border, cut at latitude 46.5) and `border-strip-ports.bin` (25 km around 18 ports with ferries abroad or to Corsica, `france-ports.txt`); one file would have been 122 MB. `timetable.zip` is packed with bzip2, which `unzip` and Python read; `land.geojson` is rounded to about a metre. Each is read by itself; they overlap where they meet, so no walk is lost.
 
 ## For the owner
@@ -547,7 +548,7 @@ The last column counts the published version; "–" means that the file is not i
    - We name the Paris data and the licence with a link to both, and whoever asks gets our Paris file or the description of how it was made (these scripts).
    - We "refresh as much as possible": load Paris again with every new timetable round and show the dates on the map. The licence makes no exception for a map of sample days.
    - The use must fit the aim of more public transport, which a transit map does. If we break a rule the licence ends, and it comes back when the breach is put right within 30 days.
-3. **Lyon (TCL)** needs an account and acceptance of the Licence Mobilités: sign-in page https://data.grandlyon.com/portail/fr/connexion, open a free account there, accept the licence, then request the GTFS file of the TCL network (the page behind the sign-in was not seen).
+3. **Lyon (TCL):** the file of 23 December 2026 (valid to 22 April 2027, 22,041 weekday trips, 61 of them doubles) is in hand, Licence Mobilités, publisher SYTRAL Mobilités, [page](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais). `VERSION=paris` builds it together with Paris, apart from the ODbL files; not published. Open: 1,552 weekday trips are school lines ("Junior Direct"); the file calls them "school and public" (type 713), but whether everyone may ride was not confirmed.
 4. **Châteaubriant (C'Bus)** states no licence: ask the publisher through https://transport.data.gouv.fr/.
 
 ## Checks
@@ -581,6 +582,6 @@ The last column counts the published version; "–" means that the file is not i
 |---|---|---|---|
 | Stations | 60,537 | 116,340 | 138,797 |
 | Tiles, coarse and fine | 2,868,203 | 2,868,203 | 2,868,203 |
-| Walks from tiles to stations | 18,818,359 | 18,707,230 | 19,600,576 |
+| Walks from tiles to stations | 18,818,359 | 18,645,395 | 19,600,576 |
 
 `country-data/france/` holds 305 MB: 130 MB border strips, 78 MB timetable, 70 MB tiles, 14 MB outline, 13 MB stations and days; no file is above 78 MB. The site itself needs about 83 MB of it. The walking tables took 9 minutes and 5 GB of memory, the search for water about 9 minutes.

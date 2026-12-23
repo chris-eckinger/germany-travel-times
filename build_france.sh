@@ -38,10 +38,12 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$own/work/feed.duckdb" "$own/work/tmp" $kind "$own/built" france "france=$work/land.geojson"; done ;;
     walking)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$own/work/tiles_on_land" "$own/built/stations.raw.bin"
-      python3 -I walking/pack_country.py prepare "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
-      rm -rf "$own/work/walk"
-      python3 walking/run_measured.py walking/target/release/build_walking_tables "$work/walk_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own_stations.bin" "$own/work/walk"
-      python3 -I walking/pack_country.py finish "$own/work/tiles_on_land" "$own/work/walk" "$own/tiles"
+      python3 -I walking/make_station_input.py stations "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
+      rm -rf "$own/work/own" "$own/tiles"
+      python3 -I walking/connect_stops.py "$work/walk_graph" "$own/work/own_stations.bin" "$work/land.geojson" "$own/work/connected_graph"
+      python3 walking/run_measured.py walking/target/release/build_walking_tables "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own_stations.bin" "$own/work/own" --tiles-per-part 400000 --island-component-nodes 10
+      python3 -I walking/france_waters.py "$work/walk_graph" $relation "$work/waters.geojson"
+      python3 -I walking/pack_own_tables.py "$own/work/tiles_on_land" "$own/work/own" "$own/tiles" "$own/work/connected_graph" "$work/land.geojson" "$work/waters.geojson"
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
       [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;
     check)

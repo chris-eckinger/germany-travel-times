@@ -41,6 +41,7 @@ struct Settings {
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
     search_nodes: usize,
+    island_component_nodes: u32,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -73,6 +74,7 @@ fn read_settings(arguments: &[String]) -> Settings {
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
         search_nodes: number("search-nodes", 2_000.0) as usize,
+        island_component_nodes: number("island-component-nodes", 0.0) as u32,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -86,8 +88,8 @@ fn to_fixed_degrees(degrees: f64) -> i32 {
     (degrees * 1e7).round() as i32
 }
 
-/// Number of nodes in the connected component of every node.
-fn component_sizes(graph: &WalkGraph) -> Vec<u32> {
+/// The connected component of every node (the number of one of its nodes), and how many nodes that component has.
+fn components(graph: &WalkGraph) -> (Vec<u32>, Vec<u32>) {
     let node_count = graph.node_count();
     let mut parent: Vec<u32> = (0..node_count as u32).collect();
     fn root(parent: &mut [u32], mut node: u32) -> u32 {
@@ -113,7 +115,11 @@ fn component_sizes(graph: &WalkGraph) -> Vec<u32> {
         let node_root = root(&mut parent, node);
         root_size[node_root as usize] += 1;
     }
-    (0..node_count).map(|node| root_size[parent[node] as usize]).collect()
+    for node in 0..node_count as u32 {
+        parent[node as usize] = root(&mut parent, node);
+    }
+    let sizes = (0..node_count).map(|node| root_size[parent[node] as usize]).collect();
+    (parent, sizes)
 }
 
 /// The same network with fewer nodes: dead ends without a station or tile are cut off, and the bends of a path become one edge.
@@ -408,11 +414,29 @@ fn main() {
     eprintln!("{:.0} s: graph read, {} nodes, {} directed edges", start.elapsed().as_secs_f64(), node_count, graph.edge_targets.len());
 
     // Snap rule: the nearest node, in a straight line, that belongs to a connected piece of the network with enough nodes.
-    let component_size = component_sizes(&graph);
-    let usable_node = |node: usize| graph.node_latitude[node] != MISSING_COORDINATE && component_size[node] >= settings.minimum_component_nodes;
+    let (component, component_size) = components(&graph);
+    let in_large_piece = |node: usize| graph.node_latitude[node] != MISSING_COORDINATE && component_size[node] >= settings.minimum_component_nodes;
+    // --island-component-nodes N: small islands with a ferry quay. Where a served station has no node of a large piece within its limit,
+    // the piece of at least N nodes nearest to it counts as well, so the island is not tied to the shore across the water.
+    let mut island_pieces: std::collections::HashSet<u32> = Default::default();
+    if settings.island_component_nodes > 0 {
+        let large_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, in_large_piece);
+        let small_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, |node| graph.node_latitude[node] != MISSING_COORDINATE && !in_large_piece(node) && component_size[node] >= settings.island_component_nodes);
+        let nearest = |grid: &PointGrid, station: usize| grid.nearest(station_latitude[station], station_longitude[station], &graph.node_latitude, &graph.node_longitude, 1, settings.station_snap_limit_centimetres).first().map(|found| found.1);
+        let mut rescued = 0;
+        for station in (0..station_count).filter(|&station| station_served[station] != 0 && nearest(&large_grid, station).is_none()) {
+            if let Some(node) = nearest(&small_grid, station) {
+                island_pieces.insert(component[node as usize]);
+                rescued += 1;
+            }
+        }
+        eprintln!("{} small pieces of the network count because of {} stations that no large piece reaches", island_pieces.len(), rescued);
+    }
+    let usable_node = |node: usize| in_large_piece(node) || (graph.node_latitude[node] != MISSING_COORDINATE && island_pieces.contains(&component[node]));
     let unusable_node_count = (0..node_count).filter(|&node| !usable_node(node)).count();
     let node_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, usable_node);
     drop(component_size);
+    drop(component);
     let snap = |latitude: &[i32], longitude: &[i32], limit: f64| -> (Vec<u32>, Vec<u32>) {
         let found: Vec<(u32, u32)> = (0..latitude.len())
             .into_par_iter()
@@ -433,6 +457,7 @@ fn main() {
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
 
+    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its graph node, 4294967295 = none (for pack_own_tables.py)
     let mut keep = vec![0u64; node_count / 64 + 1];
     for &node in station_node.iter().chain(&tile_node).filter(|&&node| node != UNREACHED) {
         keep[node as usize / 64] |= 1 << (node % 64);
