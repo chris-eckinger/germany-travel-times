@@ -778,3 +778,30 @@ Program: `trials/home-by-hour/`.
 - **Nothing to correct.** Chance errors in single walks hardly harm the map. If more work goes into walks, it should go to errors that all walks share, such as the rule for slopes.
 
 **Limits.** The size of the errors is invented; how wrong our walks really are is not known. Only walks at the home were changed, not walks between stops and not the timetable. Late vehicles are a different matter: "When trains are late" of the living-navigation session.
+
+## Town or street? (genetics; 23 December, night)
+
+**Principle.** Population genetics splits all differences into two parts: those between populations and those between members of one population ("F-statistics"). If nearly everything lies between, it is enough to know where somebody comes from. According to PubMed, the standard review is "Genetics in geographically structured populations: defining, estimating and interpreting F(ST)" ([10.1038/nrg2611](https://doi.org/10.1038/nrg2611); abstract only).
+
+**Here.** Somebody looking for a home first chooses a town, then a street. Which of the two decides the travel time? And is one tile (about 0.8 km across) fine enough?
+
+**Trial.** Germany, page engine, 45 places drawn by residents, all inhabited tiles within 40 km (about 12,000 per place), Mon-Thu, 6 to 22 h, one way to the place.
+
+| Two residents live apart by | Their times differ by, middle | 1 in 10 over | Another of the five colour ranges |
+|---|---|---|---|
+| under 1 km (next tile) | 4 min | 9 min | 6% |
+| 1 to 2 km | 7 | 18 | 11% |
+| 2 to 5 km | 12 | 33 | 20% |
+| 5 to 10 km | 20 | 53 | 31% |
+| 10 to 20 km | 30 | 76 | 42% |
+| 20 to 40 km | 44 | 109 | 54% |
+
+- **The town decides.** 94% of all differences (measured as variance) lie between squares of 5 km, 83% between squares of 10 km. That includes the plain effect of being nearer.
+- **The street is still worth a look.** The quickest inhabited tile within 1 km that is *not nearer* to the place saves 4 minutes per trip in the middle case, and more than 11 in one case of ten. Within 2 km it is 7 and 18 minutes. On long trips it is hardly more than on trips of an hour: it is the stop at the door that counts.
+- **The tiles are fine enough for the five colour ranges:** next to each other, only 6 in 100 pairs of residents fall into different ranges. Smaller tiles would show finer minutes, but seldom another colour range.
+
+**What follows.** Nothing to build. A sentence for the help, if wanted: "First look for the right town, then zoom in: a kilometre further, a trip is often 4 minutes shorter, sometimes 11." The zoom already shows it.
+
+**Limits.** One place at a time; to places with 50 residents or more in the tile. "Quickest tile around" is the best of several, so part of the gain is luck in the estimated walks (see "Too good to be true?"). Differences inside a tile are not in it. Squares are not towns.
+
+**Read for this round, nothing new to try:** "Copy, Predict, Code the Rest: Lossless Graph Compression with Decoder-Side Neighbor Prediction" ([2605.21510](https://arxiv.org/abs/2605.21510), parts): files a good deal smaller, but much slower to unpack, which would hurt on a phone. "Dynamic Superblock Pruning for Fast Learned Sparse Retrieval" ([2504.17045](https://arxiv.org/abs/2504.17045), abstract): skips whole groups of blocks by a bound; bounds for blocks of tiles were tried before.
