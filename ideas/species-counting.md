@@ -121,13 +121,25 @@ Adding both did not beat the better one. Use: the register needs no healthy neig
 | Miller 2011, false positives, [doi](https://doi.org/10.1890/10-1396.1) | abstract | the opposite fault, seen but not there: a timetable that is in twice |
 | Johnston 2021, [doi](https://doi.org/10.1111/ddi.13271); Rapacciuolo 2021, [doi](https://doi.org/10.1111/oik.08215); Boyd 2023, [doi](https://doi.org/10.1111/brv.12961) | abstracts | complete lists help most; four ways to deal with uneven looking |
 | Pärtel 2011, dark diversity, [doi](https://doi.org/10.1016/j.tree.2010.12.004); Lewis 2015, [doi](https://doi.org/10.1111/2041-210x.12443) | abstracts | species that could live there and do not |
-
 | Ruete 2015, ignorance maps, [text](https://pmc.ncbi.nlm.nih.gov/articles/PMC4549634) | text, by an automatic summary; formula inferred there | idea 2b; not tested with readers |
 | Rocchini 2011, maps of ignorance; Ladle and Hortal 2013 | search summary | idea 2b |
 | Eaton, Plaisant and Drizd 2005 in a [survey on showing missing data](https://arxiv.org/abs/2410.03712) | search summary | readers often do not notice a gap that is drawn as an ordinary value |
 | Xiao and others 2019, camera traps and occupancy, [Chinese](https://www.biodiversity-science.net/CN/10.17520/biods.2018195) | search summary | idea 3 again: repeated visits separate "absent" from "not seen" |
 | Two lists compared: Brittain and Böhning 2009, [doi](https://doi.org/10.1007/s10182-008-0085-y); [census preprint](https://arxiv.org/abs/1703.03022) | search summaries | lists that miss the same things make the total look too small: a stop list and a timetable from the same companies would do that |
+| Six conditions for capture and recapture with incomplete logs, 2026, [preprint](https://arxiv.org/abs/2611.41784) | full text, in part | the estimate fails without a sign when the lists share a fault or lose whole blocks. A missing bus company is a whole block, so counting from two lists does not suit us; comparing with similar towns does |
+| Bowler and others 2025, gaps as missing data, from PubMed, [doi](https://doi.org/10.1111/brv.13127) | full text, in part | three ways out: use fewer places, weigh them, fill them in. All need to know why the gap is there. Filling in would show an estimate as a timetable, so not for the page |
+| Fritz, Auer and Zipf 2021, bus lines in OpenStreetMap, [doi](https://doi.org/10.14627/537707025) | full text (German) | the nearest relative: expected bus lines per area from residents, night light and built-up land, compared with the lines found. Its error is large (1.42 on a logarithmic scale, roughly a factor of four), and areas without buses are missing from what it learned. Good for a ranking, not for a verdict on one town |
+| Recurring public transit schedules, 2026, [preprint](https://arxiv.org/abs/2606.14713) | full text, in part | finds kinds of day by comparing sets of trips with some tolerance in time; close to `two_timetables.py` |
+| Schmitz and Rahmann 2025, review of estimates of unseen species, [doi](https://doi.org/10.1093/bib/bbaf158) | abstract | simple estimates give a lower limit and fall short when the kinds differ a lot |
+| Chao and others 2020, completeness of a sample, [doi](https://doi.org/10.1111/1440-1703.12102) | abstract | the share of all individuals that belong to species already found |
+| La Sorte and Somveille 2019, completeness of bird records, [doi](https://doi.org/10.1111/ecog.04632) | abstract | how complete a square looks depends strongly on its size |
+| Sánchez-Fernández and others 2022, five insect groups, [doi](https://doi.org/10.1111/icad.12566) | abstract | well searched for one group says little about another: a complete railway timetable says nothing about the buses |
+| Pardo and others 2013, FIDEGAM, [doi](https://doi.org/10.1371/journal.pone.0052786); [completeness per commune in Brittany](https://bretagne-environnement.fr/sites/default/files/2024-05/MethodeCompletudeCommunaleListeEspecesBretagne.pdf) (French) | search summaries | judged by how the count still rises with more looking; we have one look per timetable, so there is no such curve |
 
 **Searched with little result:** Chinese, Japanese, German and French, one or two searches each. PubMed answers "dark" and "opportunistic" with medicine.
 
-**Open:** estimating how many species are still unseen (Chao), the length of a list as a measure of effort, traces in water, joining lists of different quality; full texts of the last five rows. No study was found that uses such estimates on street maps or timetables.
+**Tried and dropped: silent stops in our own files.** Stops that are listed but never served could betray a missing company without a second source. In 14 countries the share is 0%: our files keep only stops with service. Towns with known gaps look no different.
+
+**Not possible for now: OpenStreetMap as second observer in every country.** Its stops could be compared with ours. Two download services could not be reached from here, and the statistics service [ohsome](https://docs.ohsome.org/ohsome-api/v2/migration_guide.html) now asks for an account. Île-de-France publishes [such a comparison](https://www.data.gouv.fr/datasets/ecarts-arrets-transporteurs-referentiel-arrets-arrets-openstreetmap) for its own region.
+
+**Open:** the length of a list as a measure of effort, traces in water, joining lists of different quality; full texts of the rows marked abstract or summary. Fritz and others are the only study found that applies such an estimate to bus lines.
