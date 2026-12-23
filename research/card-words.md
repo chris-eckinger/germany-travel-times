@@ -57,3 +57,12 @@ A trial line on the card says how much of the average passes before the next dep
 - With every wording they worked out 2 h 41 and 2 h 18, and none thought a journey planner with 2 h 15 proved the page wrong.
 - **With no wording could they tell where the 23 minutes are spent.** All guessed or pictured the platform or the stop.
 - Asked for a line of their own, all four wrote nearly the same: "about 2 h 18 if you check the timetable first". It drops the wait and names what to do. **My recommendation.** It has not been shown to a reader who did not write it, nor with several places.
+
+**The final picture** (`trials/games-film/wait-on-card.jpg`, commit `0d8f625b` on `claude/ideas-games-film`), two more fresh helpers, one with one place, one with four:
+
+- **The line is understood:** the same journey without the wait. The one with a single place would tell a friend this time, not the bold one.
+- **"Best of the day" is not ruled out.** Both leaned towards an average because of "about", as a guess; only the first line says "on average".
+- **The order misleads.** "Morning, Day, Evening, Night" stands right below the new line but belongs to the first time. Both could sort it out only by comparing the numbers. **So the new line belongs below that row, with several places best below the bars.**
+- With several places the card has no time "with timetable" for a single person. The helper told the friend in Freiburg "maybe around 5 hours", as a guess.
+- Said by both without being asked: coordinates say nothing, "residents in this tile" is not needed, "by day" and "Day" are the same word for two things, the note on Delmenhorst does not belong to this trip.
+- A first round with a wrongly cut picture was thrown away (my mistake).
