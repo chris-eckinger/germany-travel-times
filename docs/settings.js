@@ -60,12 +60,13 @@ export const settings = {
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
+  footpathMetres: 500, footpathDetourFactor: 1.25,   // walks between stops that no file holds (countries.js: walksBetween), as in prep/build_footpaths.py
   widestGapOnFootMetres: 500,                        // a direct walk crosses no more than this without tiles (open water); outside Germany only, see worker.js
   noConnectionMinutes: 1440,
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
   // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
   // when those are fewer than this share of all tiles; otherwise it would save nothing.
-  viewFirstLargestShareOfTiles: 0.2,
+  viewFirstLargestShareOfTiles: 0.05,                // about as many as the coarse preview: a wider view is seen sooner through that
   viewFirstMarginShare: 0.2,                         // 0.2 on every side: the view times 1.4
   // Coarse first: a sharpening preview. Right after its search a calculation works out one tile of every hexagon of
   // this coarser resolution (7: one tile in seven), and the page paints the map from those: every tile takes the value
@@ -152,6 +153,8 @@ export const TRIALS = [
   { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
   { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
   { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
+  { key: "filter", label: "Time filter", options: [{ key: "panel", label: "As now" }, { key: "map", label: "On the map" }], default: "panel", restarts: true },
+  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
 ];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 
