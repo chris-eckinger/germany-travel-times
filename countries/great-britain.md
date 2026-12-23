@@ -39,11 +39,13 @@ Thursday 7, Friday 8, **Saturday 9** and Sunday 3 January 2027.
 
 The calendar of the bus files gives wrong answers in three ways, found on 23 December 2026 by comparing the days with each other. The program corrects them route by route; its log (`work/services.log`) lists every company, before and after.
 
-1. **Holiday timetables on normal days.** The reduced timetables of 24 December and of 29 to 31 December also stand as valid on every normal Thursday, some of them on Saturday and Friday: Leeds line 24 had 227 trips on Thursday and 139 on Friday. They are left out, with Friday as the measure: 549 routes in the week, 226 on Saturday, 157 on Friday. Different trips on Thursday before, after, and on Friday: First Leeds 5,058, 3,045, 3,041; First Bradford 2,315, 1,309, 1,306; West Midlands Bus 27,360, 17,759, 17,958 (Friday before: 23,290).
+1. **Holiday timetables on normal days.** The reduced timetables of 24 December and of 29 to 31 December also stand as valid on every normal Thursday, some of them on Saturday and Friday: Leeds line 24 had 227 trips on Thursday and 139 on Friday. They are left out, with Friday as the measure: 548 routes in the week, 226 on Saturday, 155 on Friday. Different trips on Thursday before, after, and on Friday: First Leeds 5,058, 3,045, 3,041; First Bradford 2,315, 1,309, 1,306; West Midlands Bus 27,360, 17,759, 17,958 (Friday before: 23,290). Friday keeps its trips where it had as many as an ordinary weekday and would lose many (First Berkshire 7, First Essex 700).
 2. **Days without the regular timetable.** The buses of Grimsby and Cleethorpes stand only on Monday to Wednesday. Such routes take Monday's timetable (11 January) or that of the neighbouring day.
-3. **Expired timetables.** Some companies' timetables end between 24 December and 2 January, and the next one is not in the source. The old one goes on: Arriva Wales, Arriva Midlands (with Telford and Tamworth), Arriva Derby, Ipswich Buses, Carousel Buses, Stagecoach South, Grant Palmer, Pulhams, Select Bus Services, Hotel Hoppa, Kent Country and a few single lines. **Assumed:** that the companies drive in January as in December.
+3. **Expired timetables.** Some companies' timetables end between 24 December and 2 January, and the next one is not in the source. The old one goes on: Arriva Wales, Arriva Midlands (with Telford and Tamworth), Arriva Derby, Ipswich Buses, Carousel Buses, Stagecoach South, Grant Palmer, Pulhams, Select Bus Services, Kent Country and a few single lines. **Assumed:** that the companies drive in January as in December. Not where a second company names the same trips (the hotel buses at Heathrow: Hotel Hoppa and Diamond Bus).
 
 **Still missing in the source:** Redline X20 (Aylesbury - Thame) from Monday to Friday, Arriva line 1 around Wrexham on Saturday, single lines elsewhere. Checked with `checks/legs_by_day.py` (no large area lacks a day any more) and with a comparison of every company's trips in the week with Friday and the weekend: only Safeguard Buses and York Pullman still have a fifth more trips in the week.
+
+**Looks missing, is not:** Stagecoach Midlands 66 (Leamington) is an exact second copy of line 1 and is taken out by `remove_copies.py`.
 
 **When the raw files are new:** the dates of the holidays stand in the program; look at them and at the log again.
 
@@ -99,6 +101,8 @@ Some bus operators give all stops between two timed points the time of one of th
 - 1,098 tiles of open water left out. 145,405 coarse tiles have no residents, 137,492 of them also no stop within 15 minutes on foot (1.2 km).
 - 95.1% of the residents live within 15 minutes on foot of a stop.
 - **Chosen by line** since 23 December 2026 (`walking/walks_by_line.sh`, README "Chosen by line"): 11,495,254 walks from tiles to stops instead of 8,631,063, 42 instead of 33 MB. No walk of under 800 m was lost. An independent search on 40 random tiles and 40 stations: 641 entries compared, no mismatch.
+- **Stops a tile lacked** (`walking/missing_stops.sh`, 5 rounds) are added since: residents in tiles 10 minutes or more slower than the next tile plus the way there, for an average place, 2,331,000 → 167,000. With 130,670 earlier walks put back (`walking/keep_earlier_walks.py`) the files have 45 MB.
+- **Ship stops without a change on foot to land** (`walking/harbour_walks.py`): 7 of 61 now have one, up to 3 km (Rock, Kingswear, Hayling Island, West Itchenor, Bosham Hoe, Weybridge, Sconser). For the others the next stop is across the water, or their island has no other line. The Irish, Dutch and Belfast quays get theirs in the links. In Ireland none of 21 has a stop on land within reach.
 - Walks over the sea are left out. 1,136 coarse tiles with 4,372 residents have no walk to any stop, mostly on islands without one.
 - **141 stops**, 5 of them with trains, lay 500 m to 1.9 km from the path network and have a link of 1.25 times the straight line (`walking/connect_stops.py`).
 - Walks to the nearest train station have no limit in distance; 5,050 of 18.2 hours or more, which the file cannot hold, are left out.
@@ -115,27 +119,29 @@ Some bus operators give all stops between two timed points the time of one of th
 - Trips on a weekday and Sunday, without trains: London 123,630 / 96,701; Birmingham 30,625 / 10,917; Manchester 17,327 / 8,673; Leeds and Bradford 12,073 / 4,219; Tyneside 10,098 / 5,781; Glasgow 8,910 / 4,881; Edinburgh 7,037 / 4,875; Cardiff 2,851 / 1,231; Cornwall 2,475 / 846; Highlands 1,628 / 477; Mid Wales 701 / 195.
 - Not checked: against a journey planner; on a real phone; whether the change times by station size fit British stations.
 
+**Stops in the wrong place:** `countries/great-britain-repairs.json` leaves out three stops on their wrong lines (two in Corby, one in Willaston), each with its reason; 67 trips on the weekday. The buses still run through.
+
 ## Joining with Ireland
 
-`countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland and France, because the later country holds the link.
+Made with `link_pair.sh`, command in `LINKS.md` under "Across the sea". The result is in `country-data/great-britain/link-ireland/` and belongs to exactly these service days of both countries (`built-for.json`). The country that stands later in `countries.json` holds the link.
 
-- **Check-in of the ships** stands in `countries/ship-check-in.json` and is put in by `prep/ship_check_in.py` in the common rebuild, not in these files: 40 minutes at Holyhead and Dublin, 30 at Fishguard, Rosslare, Cairnryan and Belfast, 45 at Harwich and Hoek van Holland, from Stena Line's page. Network Rail's file does not tell Irish Ferries from Stena, so the 40 minutes are assumed for its ships. NorthLink's ships have no rule: the file already has their time.
+- **Check-in of the ships** stands in `countries/ship-check-in.json` and is put in by `prep/ship_check_in.py`: 40 minutes at Holyhead and Dublin, 30 at Fishguard, Rosslare, Cairnryan and Belfast, 45 at Harwich and Hoek van Holland, from Stena Line's page. Network Rail's file does not tell Irish Ferries from Stena, so the 40 minutes are assumed for its ships. NorthLink's ships have no rule: the file already has their time.
 - **Ships, each way per day:** Dublin Port Terminal 1 to Holyhead 2, Terminal 2 to Holyhead 4, Rosslare to Fishguard 2, Belfast to Cairnryan 1. They are in Great Britain's own timetable, whole.
-- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 66 tiles near the Irish ports get the quay in their list, and 20 tiles in Ayr the coach stop that only the Irish file has.
+- **Walks:** 86 footpaths (both directions counted) between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 188 tiles get a stop of the other file in their list, near the Irish ports and in Ayr.
 - **The coach Belfast to Glasgow** (Ulsterbus 923, three a day each way with the ship) stays whole. Two trips a day that only run inside Scotland are dropped by the general rule, because Great Britain's file does not know them.
 - Five stations are the same in both countries: two at Port Rodie (Stranraer), Stena Terminal, Buchanan Bus Station, Rosslare Europort.
 - **Saturday:** Great Britain shows 9 January, Ireland 2 January. The coach is Ireland's, the ships are Great Britain's, so no trip is put together from two dates.
 
 ## Joining with France
 
-`countries/british-isles/join.sh france` makes `data/great-britain/link-france/` in about four minutes, from the repository alone; `join.sh ireland` does the same for Ireland. The result is in `country-data/great-britain/link-france/`. It was made from France's data of 23 December 2026 with the finished links (`country-data/france/` at 651ae42 with 0732822 over it) and holds for exactly those days (`built-for.json`). When the days of either country change, run it again. It needs `walking/unpack_country.py` with the choice of a border strip and France's entry in `countries.json`, both from France's branch.
+Made with `link_pair.sh` in about six minutes, command in `LINKS.md` under "Across the sea". France stands later in `countries.json`, so the result is in `country-data/france/link-great-britain/`. It holds for exactly the days it was made from (`built-for.json`); when the days of either country change, run it again.
 
-- **Eurostar comes from France's file alone** (`LEFT_OUT` in `read_network_rail.py` keeps operator ES out here): on a weekday 12 trains each way Paris, 5 Amsterdam, 3 Brussels, all to St Pancras, none to Ebbsfleet or Ashford. The rule takes France's station for "London St Pancras International LL" (117 m) and the bus stop in front; the main station (130 m) is a footpath away, as in Britain's own data.
+- **Eurostar comes from France's file alone** (`LEFT_OUT` in `read_network_rail.py` keeps operator ES out here): on a weekday 12 trains each way Paris, 5 Amsterdam, 3 Brussels, all to St Pancras, none to Ebbsfleet or Ashford. The rule takes France's station for "London St Pancras International LL" (117 m); the main station (202 s) and King's Cross (419 s) are a footpath away, as in Britain's own data.
 - **No trip is in both files**, so none is replaced or dropped, and `countries_lost.py france great-britain` ends with 0.
 - **Coaches (FlixBus) come from Britain's file alone;** France's has none. They stop at Calais, Dunkerque, Lille, Paris Bercy and Disneyland. The paths around Paris are in `country-data/great-britain/border-strip-paris.bin` (25 km around both stops, OpenStreetMap extract of Ile-de-France, openstreetmap.fr, 17 December 2026, ODbL).
 - **Ships (France's file):** Portsmouth, Poole and Newhaven. Poole has no stop within the 500 m of an ordinary footpath, so it stands in `countries/terminals.json`.
 - **Not joined:** France's ships to Rosslare. Its position there lies in the village, about 950 m from the quay and 1.5 km on foot from the station. It has to be corrected in France's data; then Ireland and France can be joined.
-- **Check-in** of Eurostar and France's ships belongs into France's files.
+- **Check-in** of Eurostar (30 minutes) and France's ships stands in France's files.
 - **Licence:** the link holds station pairs and walks made from France's timetable, so it is offered under ODbL 1.0 like France's own data.
 - **In the page** (local copy of the live site, phone size, weekday, average with waiting): Paris - London 197 minutes, London - Paris 194, Paris - Manchester 368, Paris - Edinburgh 546, London - Lille 190. No tile gets slower from Paris, London, Calais or Portsmouth (`slower_tiles.js ireland,france,great-britain`).
 
@@ -152,4 +158,4 @@ Some bus operators give all stops between two timed points the time of one of th
 
 ## Building it again
 
-Raw files in `data/great-britain/raw/{regions/<region>/feed.zip, bus/all.zip, network-rail/schedule.cif.gz, network-rail/naptan.csv}` and `data/osmraw/{uk.osm.pbf, kontur_GB.gpkg, kontur_IE.gpkg, ireland.osm.pbf}`. Then `countries/british-isles/build.sh ireland outline`, `countries/british-isles/build.sh great-britain` and `countries/british-isles/join.sh`. It needs about 9 GB of memory. `test_network_rail.py` tests the reading of the schedule file with a made-up timetable.
+Raw files in `data/great-britain/raw/{regions/<region>/feed.zip, bus/all.zip, network-rail/schedule.cif.gz, network-rail/naptan.csv}` and `data/osmraw/{uk.osm.pbf, kontur_GB.gpkg, kontur_IE.gpkg, ireland.osm.pbf}`. Then `countries/british-isles/build.sh ireland outline`, `countries/british-isles/build.sh great-britain`, and the links as in `LINKS.md`. It needs about 9 GB of memory. `test_network_rail.py` tests the reading of the schedule file with a made-up timetable.

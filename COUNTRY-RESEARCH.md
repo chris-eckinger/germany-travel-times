@@ -210,8 +210,8 @@ The owner decided that every country comes in full. Values stay everywhere: wher
 | Sweden | complete | 50 MB, one | Dec 2027 | CC0 (search; another page says CC BY); free key | 2.7 M m | 259 | 876 | group 2 |
 | Norway | complete | 475 MB, one; official version without line shapes 113 MB | long | Norwegian open licence (search); file answers without login | 2.0 M m | 365 | 719 | group 2 |
 | Great Britain | complete for buses, rail as converted file; Underground not confirmed | about 1 GB, 13 | mostly Oct 2027 | Open Government Licence; rail: own terms, to read | 20 M e (13.0 m in 4 of 11 bus files; about 24 before removing copies) | about 308 | about 975 | group 3 |
-| Northern Ireland | separate file | 25 MB, one | not read | CC BY 4.0; none seen | 0.2 M e | - | about 80 | group 3 |
-| Ireland | complete | 139 MB, one | Dec 2027 | listed as CC BY-SA 4.0 (share alike); none for the file | 0.86 M m | 169 | 296 | group 3 |
+| Northern Ireland | buses separate file; trains expired on 13 Dec 2026 | 25 MB, one | not read | CC BY 4.0, also Open Government Licence (read at the source, `countries/ireland.md`) | 0.20 M m | - | about 80 | group 3 |
+| Ireland | complete | 139 MB, one | Dec 2027 | CC BY 4.0, not share alike (read at the source on 22 Dec 2026, `countries/ireland.md`); none | 0.86 M m | 169 | 296 | group 3 |
 | Italy | rail, big cities and several regions; gaps in others | 750 MB, 62, of which 44 live | very mixed, Rome 27 Jan | mixed, half not stated | 5.5 M e (4.2 m, plus files ending just before 13 Jan) | 93 | 1,205 | group 3 |
 | Slovenia | national file plus cities | 53 MB, 15 | mostly Dec 2027 | CC BY-SA 4.0; national file refused direct access | 0.23 M m | 110 | 96 | group 3 |
 | Hungary | near complete: rail, national coaches, local buses, Budapest | 78 MB, 90 | Budapest 1 Feb, coaches 19 Mar 2027 | partly CC0/CC BY, many not stated | 2.2 M m | 225 | 283 | group 3 |

@@ -61,10 +61,11 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
             visits.append([len(visits), int(arrival[hop]), now, now, "", 0])
             may.append([0, int(flags[hop] >> 1 & 1), int(ticket[hop])])
         if listed(places, visits):
-            new, done = drive_through(places, visits)
+            new, done = drive_through(places, visits, {sequence: (get_on, get_off) for sequence, (get_on, get_off, _) in enumerate(may)})
             pieces = collections.defaultdict(list)
-            for sequence, station, arrives, leaves, _, piece in new:
-                pieces[piece].append((station, arrives, leaves, *may[sequence]))
+            for sequence, station, arrives, leaves, _, piece, *narrower in new:
+                get_on, get_off = narrower[0] if narrower else may[sequence][:2]
+                pieces[piece].append((station, arrives, leaves, int(get_on), int(get_off), may[sequence][2]))
             rows[trip] = sorted(pieces.items())
             counted[done[0][0]] += 1
             counted["calls left out"] += len(visits) - len({visit[0] for visit in new})

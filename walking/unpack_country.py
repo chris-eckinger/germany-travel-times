@@ -84,6 +84,12 @@ with open(f"{work}/walk/own/station_footpaths.bin", "wb") as out:
     for values, kind in ((paths["footpath_offsets"], "<u4"), (paths["footpath_targets"], "<u4"), (paths["footpath_seconds"], "<u2"), (np.zeros(station_count), "<u2")):
         values.astype(kind).tofile(out)
 unpack_outline()
-subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/{strip}", f"{work}/walk_graph"], check=True)
+if os.path.exists(f"{delivered}/{strip}"):
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/{strip}", f"{work}/walk_graph"], check=True)
+else:                                   # only joined to countries it does not touch, for trains that run through: one metre of path in the Atlantic
+    for name, values in (("node_latitude_longitude", [0, 0, 0, 90]), ("edge_offsets", [0, 1, 2]), ("edge_targets", [1, 0]), ("edge_centimetres", [100, 100])):
+        np.array(values, dtype="<i4").tofile(f"{work}/walk_graph/{name}.bin")
+    json.dump({"extract": "none, no border strip in the delivery"}, open(f"{work}/walk_graph/graph.json", "w"))
+    print("no border strip: no walks across its borders")
 open(f"{work}/walk_graph/strip_only", "w").close()
 print(f"{len(tiles):,} tiles, {len(stations):,} walks to stations, {len(paths['footpath_targets']):,} footpaths")
