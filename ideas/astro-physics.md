@@ -1131,7 +1131,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 ![Dark sky around Berlin and Munich](astro-physics/dark_sky.jpg)
 
-**Trial.** `#trials=1&stars=on`: tiles under a bright sky are grey, the others keep their colour. The small orange islands around Berlin are dark sky within two hours. With "to the places" and "Night" the same map shows the way home. The card has a line for the sky. Legend and card say "estimated from residents". Checked on a laptop and a simulated phone, and built together with all other trials; without the trial the page looks as before. One extra file of 101 kB, loaded only with the trial.
+**Trial.** `#trials=1&stars=on`: tiles under a bright sky are grey, the others keep their colour. The small orange islands around Berlin are dark sky within two hours. With "to the places" and "Night" the same map shows the way home. The card has a line for the sky. Legend and card say "estimated from residents". Checked on a laptop and a simulated phone, and built together with all other trials. Without the trial the card has no such line. One extra file of 101 kB, loaded only with the trial.
 
 **Where the comparison breaks down.** Moon, clouds, hills, a street lamp next to you, greenhouses and industry are not in it. Light per person is the German average. The page has no residents for Poland, Austria and Switzerland; I added 34 of their towns near the border from memory, rounded. Other countries get no statement and stay coloured. A 23:00 departure can mean waiting for the morning.
 
@@ -1244,7 +1244,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Bundling particles into jets | [0802.1189](https://arxiv.org/abs/0802.1189) (full text); 16 more found on jets and triggers, summaries only | a bundle that one more place does not change; see "What did not help" |
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
 | Region of interest, data scouting | [ATLAS trigger 2026](https://arxiv.org/abs/2603.13409) (full text); 26 more found, summaries only, among them [the start of scouting at CMS](https://arxiv.org/abs/1708.06925) | idea 35; we do it already |
-| Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 18 more found, summaries only | idea 36 |
+| Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 17 more found, summaries only | idea 36 |
 | Planning a whole sky survey | [robostrategy 2025](https://arxiv.org/abs/2505.21328) (full text, except some pages) | nothing tried. Their own lesson: planning everything at once made each change slow; smaller independent parts would have been better |
 | Arrival times in gravitational lenses | 15 found, summaries only | nothing tried |
 | Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
