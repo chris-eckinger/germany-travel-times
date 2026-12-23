@@ -163,8 +163,10 @@ function sortTiles() {
     for (let entry = from + 1; entry < to && region !== between; entry++) if (regionOfStation[accessStations[entry]] !== region) region = between;
     regionOfTile[tile] = region; tileCounts[region]++; entryCounts[region] += to - from;
   }
+  // With the D-Ticket the walk to the nearest station that is served can take up to a day: more seconds than 16 bits hold.
+  const Seconds = ticketMode === "deutschlandticket" ? Int32Array : Uint16Array;
   groups = Array.from(tileCounts, (tileCount, region) => ({ count: 0, entries: 0, numbers: new Int32Array(tileCount), latitudeE7: new Int32Array(tileCount), longitudeE7: new Int32Array(tileCount), isAbroad: new Uint8Array(tileCount),
-    offsets: new Uint32Array(tileCount + 1), stations: region === between || joins.has(region) ? new Int32Array(entryCounts[region]) : new Uint16Array(entryCounts[region]), seconds: new Uint16Array(entryCounts[region]) }));
+    offsets: new Uint32Array(tileCount + 1), stations: region === between || joins.has(region) ? new Int32Array(entryCounts[region]) : new Uint16Array(entryCounts[region]), seconds: new Seconds(entryCounts[region]) }));
   for (let tile = 0; tile < count; tile++) {
     const region = regionOfTile[tile], group = groups[region], at = group.count++;
     group.numbers[at] = tile; group.latitudeE7[at] = tiles.latitudeE7[tile]; group.longitudeE7[at] = tiles.longitudeE7[tile]; group.isAbroad[at] = tile >= tiles.homeCount ? 1 : 0;
@@ -186,7 +188,7 @@ const tilesToSend = ({ count, latitudeE7, longitudeE7, isAbroad, offsets, statio
 function someTiles(group, positions) {
   const count = positions.length, chosen = { count, latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), isAbroad: new Uint8Array(count), offsets: new Uint32Array(count + 1) };
   for (let index = 0; index < count; index++) { const at = positions[index]; chosen.latitudeE7[index] = group.latitudeE7[at]; chosen.longitudeE7[index] = group.longitudeE7[at]; chosen.isAbroad[index] = group.isAbroad[at]; chosen.offsets[index + 1] = chosen.offsets[index] + group.offsets[at + 1] - group.offsets[at]; }
-  chosen.stations = new group.stations.constructor(chosen.offsets[count]); chosen.seconds = new Uint16Array(chosen.offsets[count]);
+  chosen.stations = new group.stations.constructor(chosen.offsets[count]); chosen.seconds = new group.seconds.constructor(chosen.offsets[count]);
   for (let index = 0; index < count; index++) { const from = group.offsets[positions[index]], to = group.offsets[positions[index] + 1]; chosen.stations.set(group.stations.subarray(from, to), chosen.offsets[index]); chosen.seconds.set(group.seconds.subarray(from, to), chosen.offsets[index]); }
   return chosen;
 }
