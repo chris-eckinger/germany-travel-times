@@ -35,7 +35,8 @@ os.makedirs(f"{target}/built")
 walks = os.path.exists(f"{data}/tiles/tiles.json")
 if walks:
     shutil.copytree(f"{data}/tiles", f"{target}/tiles")
-shutil.copy(f"{data}/work/border-strip.bin", target)
+if os.path.exists(f"{data}/work/border-strip.bin"):      # left out where no map is made (Serbia)
+    shutil.copy(f"{data}/work/border-strip.bin", target)
 shutil.copy(f"{area}/land.geojson", target)
 shutil.copy(f"countries/licences/{country}.txt", f"{target}/LICENCES.txt")
 for kind in KINDS:

@@ -178,6 +178,7 @@
   "cyprus": {
    "name": "Cyprus",
    "outline_relation": 307787,
+   "more_outline_relations": [3263728],
    "time_zone": "Asia/Nicosia",
    "search_code": "cy",
    "days": {

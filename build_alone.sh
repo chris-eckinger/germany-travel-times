@@ -21,10 +21,13 @@ for step in $steps; do
   echo "== $country: $step"
   case $step in
     tiles)
-      [ -e "$area/walk_graph" ] || walking/target/release/extract_walk_graph "$raw/openstreetmap.osm.pbf" "$area/walk_graph" "$(setting "value['outline_relation']")"
-      python3 -I walking/make_tiles.py germany "$area/walk_graph" "$(setting "value['outline_relation']")" "$area/tiles_coarse.bin" "$area/land.geojson"
+      [ -e "$area/walk_graph" ] || walking/target/release/extract_walk_graph "$raw/openstreetmap.osm.pbf" "$area/walk_graph" "$(setting "value['outline_relation']")" $(setting "*value.get('more_outline_relations', [])")
+      # areas that belong on the map but not to the country's own outline (the British bases on Cyprus)
+      python3 -I -c "import json, sys; files = sys.argv[1:]; json.dump([way for file in files for way in json.load(open(file))], open('$area/walk_graph/outline_relation_all.json', 'w'))" \
+        $(setting "*(f'$area/walk_graph/outline_relation_{number}.json' for number in [value['outline_relation'], *value.get('more_outline_relations', [])])")
+      python3 -I walking/make_tiles.py germany "$area/walk_graph" all "$area/tiles_coarse.bin" "$area/land.geojson" "$area/outline.geojson"
       : > "$area/no_tiles.bin"                                 # no first country whose tiles would have to be left out
-      python3 -I walking/make_country_tiles.py "$area/tiles_coarse.bin" "$area/no_tiles.bin" "$raw/kontur_population.gpkg" 20 "$area/tiles" ;;
+      python3 -I walking/make_country_tiles.py "$area/tiles_coarse.bin" "$area/no_tiles.bin" "$raw/kontur_population.gpkg" 20 "$area/tiles" "$area/outline.geojson" ;;
     merge)
       python3 -I prep/merge_feeds.py "$sources" "$raw/files" "$data/timetable.zip" "$work/merge.json" $options ;;
     timetable)
