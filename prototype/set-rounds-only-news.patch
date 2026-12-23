@@ -1,0 +1,68 @@
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 9ce83de8..23cef153 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -96,35 +96,46 @@ function eachValue(values, direction, use) {
+     use(key * 4 + day, index, values.arrivals[index]);
+   }
+ }
+-function keepBetter(best, values, direction, limits = []) {               // limits: further maps that have to be beaten; returns how many were better
++function keepBetter(best, values, direction, limits = [], news = null) {  // limits: further maps that have to be beaten; news: a map that gets the better ones too; returns how many were better
+   let count = 0;
+   eachValue(values, direction, (name, index, arrival) => {
+     const known = best.get(name);
+     if ((known !== undefined && known.arrival <= arrival) || limits.some((limit) => limit.has(name) && limit.get(name).arrival <= arrival)) return;
+-    best.set(name, { key: values.keys[index], moment: values.moments[index], arrival }); count++;
++    const own = { key: values.keys[index], moment: values.moments[index], arrival }; best.set(name, own); if (news) news.set(name, own); count++;
+   });
+   return count;
+ }
++// Two answers of the same place by region, of two values for the same the better.
++function joinAnswers(known, more, direction) {
++  const joined = new Map(known);
++  for (const [region, values] of more) { if (!joined.has(region)) { joined.set(region, values); continue; } const map = new Map(); keepBetter(map, joined.get(region), direction); if (keepBetter(map, values, direction)) joined.set(region, asValues(map)); }
++  return joined;
++}
+ const asValues = (best) => { const list = [...best.values()]; return { keys: Float64Array.from(list, ({ key }) => key), moments: Int32Array.from(list, ({ moment }) => moment), arrivals: Int32Array.from(list, ({ arrival }) => arrival) }; };
+ // The shared table and the joined regions in turn, until nothing that comes out of a joined region is better than what the table knows. For several places at
+ // once, by their positions. given: per place what comes out of its surroundings. askTable(places, values), askRegion(unit, places, values): one answer per place.
+ // Returns per place what goes into each region.
+-async function roundsWithSets(direction, given, askTable, askRegion, afterEachTable = () => {}, isStopped = () => false) {
++async function roundsWithSets(direction, given, askTable, askRegion, afterEachTable = () => {}, isStopped = () => false, onlyNews = false) {
+   const best = given.map((lists) => { const map = new Map(); for (const values of lists) keepBetter(map, values, direction); return map; }), entered = given.map(() => new Map()), answers = given.map(() => ({ ofRegion: new Map() }));
++  let news = best;
+   let open = [...given.keys()].filter((place) => given[place].length);
+   for (let round = 0; open.length && !isStopped(); round++) {
+     if (round === MOST_ROUNDS) throw new Error("The ways through the regions with additional timetables did not come to an end");
+-    (await askTable(open, open.map((place) => asValues(best[place])))).forEach((answer, index) => { answers[open[index]] = answer; });
++    // Every journey goes back to one value put in. So a later round needs only the values that got better, and joins what comes out with what is known.
++    (await askTable(open, open.map((place) => asValues(news[place])))).forEach((answer, index) => {
++      const known = answers[open[index]];
++      answers[open[index]] = round ? { ofRegion: joinAnswers(known.ofRegion, answer.ofRegion, direction), leaving: joinAnswers(known.leaving, answer.leaving, direction) } : answer;
++    });
+     afterEachTable(answers);
+-    const better = new Set();
++    const better = new Set(); news = given.map(() => new Map()); const entering = given.map(() => new Map());
+     await Promise.all([...joins.keys()].map(async (unit) => {
+       // only where more or better values go in than the last time
+-      const places = open.filter((place) => { const values = answers[place].ofRegion.get(unit); if (!values) return false; if (!entered[place].has(unit)) entered[place].set(unit, new Map()); return keepBetter(entered[place].get(unit), values, direction) > 0; });
++      const places = open.filter((place) => { const values = answers[place].ofRegion.get(unit); if (!values) return false; if (!entered[place].has(unit)) entered[place].set(unit, new Map()); entering[place].set(unit, new Map()); return keepBetter(entered[place].get(unit), values, direction, [], entering[place].get(unit)) > 0; });
+       if (!places.length) return;
+-      (await askRegion(unit, places, places.map((place) => answers[place].ofRegion.get(unit)))).forEach((values, index) => {
++      (await askRegion(unit, places, places.map((place) => (onlyNews && round ? asValues(entering[place].get(unit)) : answers[place].ofRegion.get(unit))), round)).forEach((values, index) => {
+         const place = places[index], known = new Map(), leaving = answers[place].leaving.get(unit);
+         if (leaving) keepBetter(known, leaving, direction);
+-        if (keepBetter(best[place], values, direction, [known])) better.add(place);
++        if (keepBetter(best[place], values, direction, [known], news[place])) better.add(place);
+       });
+     }));
+     rounds = round + 1; open = open.filter((place) => better.has(place));
+@@ -380,7 +391,7 @@ async function prepareList({ places, direction: directionName }, isStopped) {
+     places.forEach((place, index) => given[place].push(values[index]));
+   });
+   if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await tableHelper().ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
+-    (unit, places, values) => inJobs(places, values, async (some, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[some[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
++    (unit, places, values, round) => inJobs(places, values, async (some, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: (!round && accesses[some[index]].get(unit)) || null, given: [one] })) })).values), undefined, isStopped, true))
+     .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
+   else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
+     if (isStopped()) return;
