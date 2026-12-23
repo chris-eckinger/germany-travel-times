@@ -234,10 +234,13 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
+// The memory of an engine only ever grows, up to what the largest file needed: at rest a new one takes its place.
+let engineModule = null;
+async function freshEngine() { engine = (await WebAssembly.instantiate(engineModule, {})).exports; floor = room(16); }
 async function handle(message) {
   if (message.type === "start") {
     settings = message;
-    engine = (await WebAssembly.instantiate(await (await fetch(message.engineFile)).arrayBuffer(), {})).instance.exports; floor = room(16); engineIsReady();
+    engineModule = await WebAssembly.compile(await (await fetch(message.engineFile)).arrayBuffer()); await freshEngine(); engineIsReady();
     postMessage({ type: "started" });
   } else if (message.type === "accessOf") {                          // the walks of one tile, for the search: { region, position, resolution }
     const shape = await shapeOf(message.region); let found = null;
@@ -253,7 +256,7 @@ async function handle(message) {
   else if (message.type === "place") places.set(message.place, message);
   else if (message.type === "load") for (const name of message.classes) await blockOf(message.region, name);
   else if (message.type === "work") await work(message);
-  else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
+  else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); if (engine.memory.buffer.byteLength > 8e6) await freshEngine(); }      // in its turn: work asked for before still needs them
   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 }

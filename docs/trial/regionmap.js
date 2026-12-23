@@ -238,7 +238,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false;
     target = new Map(jobs.map((job) => [job.key, job]));
     // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
-    if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
+    if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) { if (isPhone && !isLong() && chunk.sums.release) chunk.sums.release(); chunk.sums = null; } }
+      // A phone lets go of what is out of view, as it has no colours now: the next searches need the room.
+      // The hours of the view before go as well: going back works them out again from the kept search.
+      if (isPhone && !isLong()) for (const chunk of [...everyChunk()]) {
+        if (chunk.geometry && !chunk.asked.size && !wantedRegions.includes(chunk.region)) { letGoOf(chunk); continue; }
+        for (const [key, own] of [...chunk.minutes]) if (!target.has(key)) { release(own); chunk.minutes.delete(key); }
+        chunk.times = null;
+      }
+    }
     if (!jobs.length) for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; chunk.sums = null; }
     for (const job of jobs) {
       let one = searches.get(job.key);
@@ -454,6 +462,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (sums && sums.release) sums.release();
     release(...minutes.values(), values, colours, ...[geometry, ...Object.values(geometry.drawn)].flatMap((one) => Object.values(one || {}).filter(ArrayBuffer.isView)));
   }
+  function letGoOf(chunk) { const of = chunks.get(chunk.region); if (of.worker >= 0) workers[of.worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name, isLong: isLong() }); delete of[chunk.name]; releaseChunk(chunk); }
   // The coarsest tiles have a limit of their own, and there the farthest go first: they are the ground that shows wherever the finer ones
   // are not ready, so a spot that had colours does not lose them when one zooms in and moves on.
   function forgetFarChunks(now) {
@@ -463,7 +472,6 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       const own = bytesOf(chunk), isOld = chunk.seenAt < now; if (chunk.name === "a") { coarseBytes += own; if (isOld) oldCoarse.push(chunk); } else { bytes += own; if (isOld) old.push(chunk); }
       if (isOld) hours += hoursOf(chunk);
     }
-    const letGoOf = (chunk) => { const of = chunks.get(chunk.region); workers[of.worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name, isLong: isLong() }); delete of[chunk.name]; releaseChunk(chunk); };
     old.sort((first, second) => first.seenAt - second.seenAt);
     const gone = new Set();
     if (hours > limits.fullMegabytes * 1e6) for (const chunk of [...old, ...oldCoarse]) {
