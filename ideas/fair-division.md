@@ -1490,11 +1490,24 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 - **Which child matters more:** the third-best one costs another 35, 49 and 76 minutes on average.
 - **The price** is paid by the child farthest away: about 50, 70 and 140 minutes more than with "Short and fair".
 
+**Why three times.** By the rule of section 23 a place that counts more than all others together draws the best average to itself: three against one and one. So the general sentence is "count the place that must be close more often than all the others together": 2 times with two places, 3 with three, 5 with five.
+
+**The same with a school** (`second_home.py`, 1,500 cases per column). After a separation one parent looks for a second home; the child's school and the parent's work stay. In British data most of the variation in distance between separated parents arises in about the first year ([Thomas, Mulder and Cooke 2017](https://doi.org/10.1007/s10680-017-9437-1), abstract); children of mothers asked in Geneva had fewer difficulties where the father lived nearby ([Viry 2014](https://doi.org/10.1080/10502556.2014.950900), abstract; no proof of a cause). Child to school / parent to work against today, minutes one way, and how many children need more than 30:
+
+| New home | Work 20 to 45 min today | 45 to 75 min | 75 to 120 min |
+|---|---|---|---|
+| best average | 18 / -17, 32% | 30 / -30, 50% | 34 / -33, 51% |
+| "Short and fair" | 21 / -14, 7% | 35 / -27, **71%** | 56 / -44, **96%** |
+| school counted 3 times | 5 / 0, 0% | 5 / 0, 0% | 5 / 0, 0% |
+| best for work within 20 minutes of the school | 18 / -9 | 17 / -8 | 16 / -7 |
+
+"Short and fair" shares the burden between an adult and a child as if they were equals. Of the homes within 30 minutes of the school about half (44 to 51%) are no further from work than the present one, so there is room to choose. For this question a limit per place (section 27) says it more directly than any average.
+
 **Smallest form.** Nothing to build. "Moving closer to your children? Count one of them three times and look at the average there. Then try the next one." For the owner's trial of "Short and fair" it marks a limit: it suits meetings, where everybody comes to one place, and two people with two jobs (section 25); it does not suit a home where one close person is wanted.
 
 **Would a visitor notice it, and miss it?** Whoever has this question will find the middle useless at once. That one can count a child three times is not obvious; the sentence would help. Not tried on readers.
 
-**Where it breaks down.** Friends, doctor, rent and the home left behind weigh more than minutes; the child one gets on with best is not in the table. Three times is a number that worked here, not a rule. "Within 30 minutes" is my own limit. In some places "Short and fair" lies beside a child anyway (children in Bremen, Hannover and Göttingen: Hannover). **Kind:** example, with existing means; next to sections 6, 14 and 25.
+**Where it breaks down.** Friends, doctor, rent and the home left behind weigh more than minutes; the child one gets on with best is not in the table. "Within 30 minutes" is my own limit. In some places "Short and fair" lies beside a child anyway (children in Bremen, Hannover and Göttingen: Hannover). **Kind:** example, with existing means; next to sections 6, 14 and 25.
 
 ## Looked at and dropped
 
@@ -1530,6 +1543,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Where conferences and firms meet | the two congress studies of section 9 (abstracts); [Hillmann and others 2020](https://arxiv.org/abs/2005.08633) (whole paper): a tool for European agencies that searches place *and* starting time by flight, and offers least total time beside shortest longest trip. In their example the best starting time needs nearly half the average travel time of the worst. Firms that move: [Hrehová and others 2023](https://doi.org/10.1080/21681376.2023.2174042) (abstract): in Sweden, 10 km more to work raises the chance that a couple separates by 0.09 percentage points | [Rau and others 2019](https://doi.org/10.1016/j.jtrangeo.2019.102483) on staff after a move within a city, [Zax 1987](https://doi.org/10.3386/w2469) on who quits: neither read beyond the abstract | idea 9 |
 | Meeting places, Japanese and Chinese once more | one search each in both languages: nothing on groups choosing a place; [Robin 1990](https://doi.org/10.2307/3619350) (abstract) names three aims for friends along a road: least total, shortest longest, least squares |
 | Fairness in queues | search, abstracts: equal waiting matters only once nobody is overtaken ([Zhou and Soman 2008](https://doi.org/10.1002/mar.20208)); nothing for the map |
+| Not followed up | dividing clubs into regional leagues (close to the addition in section 9); pairs who live close to each other; swapping flats in a ring (top trading cycles: no data on who lives and works where); "at whose place?" (section 10 has it) |
 | Chinese literature | searches found public facilities and the distance between homes and jobs; on meeting places only a paper in English, "Optimal Meeting Points for Public Transit Users" (2018, search excerpt: least total or shortest longest detour) | catalogues of Chinese journals beyond OpenAlex | Kong and others |
 | Newer theory of placing one facility | [Guo and Zhou 2026](https://arxiv.org/abs/2602.01048), [Ding and others](https://arxiv.org/abs/2607.02330) (main parts): fairness between groups, or the ratio between best and worst off, when people may lie about where they live, on a straight line | – | nothing: nobody has a reason to lie here, and travel times are not a line |
 | Planning a trip together | [Kikuta 2026](https://arxiv.org/abs/2607.18806) (main parts): discussions between language models, not people | studies with real groups | nothing usable |
@@ -1604,3 +1618,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 37. Moving in together (section 43): with the folder of the workplaces `python3 moving_in.py <folder>` (seconds); the picture `python3 moving_in_picture.py <folder of prepare.py> ../../docs/lists.json moving_in.png`.
 38. State capitals (section 44): `capitals_draw.py` (needs pyshp and the Natural Earth states), `workplaces` with its two lists (half an hour on 4 processors), `capitals.py`, `capitals_picture.py`; the usage is in the first lines.
 39. Parents and three children (section 45): with the folder of the workplaces `python3 near_one_child.py <folder>` (a few minutes); the picture `python3 near_one_child_picture.py <folder of prepare.py> ../../docs/lists.json near_one_child.png`.
+40. Second home after a separation (section 45): `python3 second_home.py <folder of the workplaces>` (a minute).
