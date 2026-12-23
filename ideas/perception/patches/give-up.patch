@@ -1,0 +1,87 @@
+diff --git a/web/listmap.js b/web/listmap.js
+index 713c8184..9ebca565 100644
+--- a/web/listmap.js
++++ b/web/listmap.js
+@@ -15,6 +15,7 @@ const HOURS = 24;
+ //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
+ export function createListMap(page) {
+   let running = null, nextPass = 1, nextList = 1, restTimer = 0, worker = null;
++  const preparing = new Set();                                             // the numbers of the lists the search is still preparing
+   const prepared = new Map(), hoursOfTiles = new Map();                    // key -> { list, position } in the search worker; tile -> { mark, of: Map key -> 24 minutes }
+   const markOf = (jobs) => jobs.map((job) => job.key + "*" + job.weight).join("\n"), wantedMark = () => markOf([...page.target().values()]);
+   const isUpToDate = (chunk, jobs) => Boolean(chunk.sums && chunk.sums.placeCount === jobs.length && jobs.every((job) => chunk.sums.weightOf(job.key) === job.weight));
+@@ -61,7 +62,7 @@ export function createListMap(page) {
+     const first = pass.changes[0].job;
+     Promise.all([page.searchWorkerFor(first), page.stationsReady()]).then(([found]) => {
+       if (running !== pass || !found) return;
+-      if (found !== worker) { worker = found; prepared.clear(); }
++      if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
+       prepare(pass);
+       for (let number = 0; number < used; number++) {
+         workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
+@@ -72,7 +73,7 @@ export function createListMap(page) {
+   // The search prepares the places it does not know yet; this can go on while the tiles are being sorted.
+   function prepare(pass) {
+     const unknown = pass.changes.filter(({ key }) => !prepared.has(key)); if (!unknown.length) return;
+-    const list = nextList++; unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
++    const list = nextList++; preparing.add(list); unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
+     worker.postMessage({ type: "search", identifier: "list " + list, list, direction: unknown[0].job.direction, places: unknown.map(({ key }) => page.accessFor(page.searches.get(key))), selected: [], firstRegions: [], onlyRegions: true });
+   }
+   function searchParts(pass) {
+@@ -89,12 +90,19 @@ export function createListMap(page) {
+     for (let number = 0; number < running.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: running.number });
+     running = null;
+   }
++  // No long list is wanted any more: what the search still prepares for one would keep the next place waiting. What is prepared already stays.
++  function giveUp() {
++    stop();
++    for (const list of preparing) { if (worker) worker.postMessage({ type: "stop", identifier: "list " + list }); for (const [key, own] of prepared) if (own.list === list) prepared.delete(key); }
++    preparing.clear();
++  }
+   function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
+   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
+   function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+ 
+   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
+   function fromSearch(data) {
++    if (data.type === "searched" && data.identifier.startsWith("list ")) preparing.delete(Number(data.identifier.slice(5)));
+     if (data.type !== "profiles") return;
+     const places = running && running.searches.get(data.identifier); if (!places) return;                          // of a pass that was given up
+     const index = places.get(data.place), number = index % running.used;
+@@ -126,9 +134,9 @@ export function createListMap(page) {
+   }
+   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
+   return {
+-    look, stop, fromSearch, fromWorker,
++    look, giveUp, fromSearch, fromWorker,
+     // The search worker has ended: with it goes what it had prepared.
+-    forget() { stop(); worker = null; prepared.clear(); clearTimeout(restTimer); },
++    forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
+     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
+     // For the status line: { places, fraction } while tiles in view are being worked out.
+     // For measuring and for finding faults.
+diff --git a/web/regionmap.js b/web/regionmap.js
+index b0bc0e47..7fe7fa44 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -183,7 +183,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       if (state.searching) { const one = state.searching; if (search) search.postMessage({ type: "stop", identifier: one.identifier }); one.raw = []; one.isBegun = false; state.searching = null; }
+       clearTimeout(idleTimer); state.waitingSearches = 0; lists.look(); return;
+     }
+-    lists.stop();
++    lists.giveUp();
+     if (state.searching && target.has(state.searching.key)) return;
+     if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); searches.delete(state.searching.key); forgetPlace(state.searching); state.searching = null; }
+     const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun); state.waitingSearches = open.length;
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 9ce83de8..01d24bd5 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -391,6 +391,7 @@ async function prepareList({ places, direction: directionName }, isStopped) {
+ }
+ async function searchList(message) {
+   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, isStopped = () => stopped.has(identifier);
++  if (isStopped()) { stopped.delete(identifier); report({ type: "searched", identifier, seconds: 0, memoryBytes: memoryBytes(), isStopped: true }); return; }       // given up before its turn; its list may never have been prepared
+   untaken = 0; currentList = identifier;
+   const known = lists.get(message.list) || await prepareList(message, isStopped), { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
+   if (message.list && known.isWhole) lists.set(message.list, known);

@@ -1,0 +1,12 @@
+import { createRequire } from "module"; const pw=createRequire("/opt/x.js")("playwright"); const [,,mode="tap",wait="12000"]=process.argv;
+const b=await pw.chromium.launch({args:["--host-resolver-rules=MAP tiles.openfreemap.org 127.0.0.1:9, MAP photon.komoot.io 127.0.0.1:9"]});
+const p=await (await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true})).newPage(); p.on("pageerror",e=>console.log("ERR",e.message)); await p.goto("http://localhost:" + (process.env.PORT || 8481) + "/trial/"); await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:90000}); await p.waitForTimeout(4000);
+const set=(L)=>p.evaluate(async(L)=>{const g=germanyTravelTimes,r=g.regionMap;g.map.jumpTo({center:[9.2,50.4],zoom:6.6});await r.tiles.bring(L.map(x=>[x[1],x[2]]));g.state.places=L.map(([name,a,o])=>{const tile=r.tiles.at(a,o);return {identifierText:r.tiles.idText(tile),tile,name,weight:1}}).filter(x=>x.tile>=0);[...document.querySelectorAll("button")].find(x=>x.textContent.includes("→ to the places")).click();return g.state.places.length},L);
+const L=[];for(let i=0;i<30;i++)L.push(["P"+i,47.9+((i*7)%30)*.2,7.6+((i*11)%30)*.19]);
+const F=["Frankfurt",50.107,8.663];
+if(mode!=="alone"){console.log("places",await set(L));await p.waitForTimeout(+wait);}
+const s0=await p.evaluate(()=>{const g=germanyTravelTimes;return [g.regionMap.drawn().coloured,typeof g.countedPlaces==="function"?g.countedPlaces():g.countedPlaces,g.regionMap.isComplete()].join()});console.log("state",s0);
+const t=Date.now(),at=()=>((Date.now()-t)/1000).toFixed(2);
+if(mode==="tap"){await p.touchscreen.tap(200,330);const card=()=>p.evaluate(()=>{const e=document.getElementById("selectionName");const c=e&&e.closest("div");return document.body.innerText.split("\n").filter(x=>/on average|calculating…|not calculated/i.test(x)&&x.length<90).slice(0,2).join(" / ")});let last="";for(let i=0;i<600;i++){const c=await card();if(c!==last){console.log(at(),c);last=c;}if(/on average/.test(c))break;await p.waitForTimeout(50);}}
+else{await set([F]);await p.waitForFunction(()=>{const g=germanyTravelTimes,d=g.regionMap.drawn();const n=typeof g.countedPlaces==="function"?g.countedPlaces():g.countedPlaces;return d.coloured>0&&Number(n)===1&&g.state.places.length===1},null,{timeout:90000,polling:30});console.log("first colours",at());await p.waitForFunction(()=>{const r=germanyTravelTimes.regionMap,d=r.drawn();return r.isComplete()&&d.coloured===d.count},null,{timeout:90000,polling:30});console.log("all",at());}
+await b.close();
