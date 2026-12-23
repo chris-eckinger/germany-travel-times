@@ -1,24 +1,33 @@
 // Prototype: all countries always on. Only the tiles in view are loaded and worked out, as finely as the screen can show them.
 //     ?places=52.525,13.369;48.14,11.56&direction=from&day=weekday
 import { settings } from "./settings.js";
-import { createMapView } from "./mapview.js";
-import { COLOUR_LIST, colourNumbersOf } from "./combine.js";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+import { COLOUR_LIST, colourNumbersOf, createAccumulator, hourShares } from "./combine.js";
 import { downloadJson, fetchDataFile, usualSpeed } from "./data.js";
 import { describeCountries, loadCountryIndex } from "./countries.js";
+import { loadRegions } from "./regions.js";
 import { cornersOf, mercatorHeight } from "./tiles.js";
 
 const h3 = globalThis.h3, asked = new URLSearchParams(location.search), CLASSES = ["a", "b", "c"], HOURS = 24;
-const placesAsked = (asked.get("places") || "").split(";").filter(Boolean).map((text) => text.split(",").map(Number)), direction = asked.get("direction") || "from", kindOfDay = asked.get("day") || "weekday";
+const STARTS = [["Berlin", "52.525,13.369"], ["Hamburg", "53.553,10.006"], ["Munich", "48.140,11.558"], ["Copenhagen", "55.673,12.565"], ["Prague", "50.083,14.435"], ["Utrecht", "52.089,5.110"]];
+const placesAsked = (asked.has("places") ? asked.get("places") : STARTS[0][1]).split(";").filter(Boolean).map((text) => text.split(",").map(Number)), direction = asked.get("direction") || "from", kindOfDay = asked.get("day") || "weekday";
 const isPhone = matchMedia("(pointer: coarse) and (max-width: 700px)").matches, workerCount = isPhone ? 2 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+const element = (name) => document.getElementById(name), addressOf = (places) => "?places=" + places + "&direction=" + direction;
+// Shown on the page as well as in the console: whoever tries the page on a phone sees no console.
+function showProblem(text) { marks.failed = text; console.error(text); element("problem").hidden = false; element("problem").textContent = (/memory|allocat|RangeError/i.test(text) ? "This device has too little free memory for the trial. " : "The trial stopped. ") + "(" + String(text).split("\n")[0] + ")"; }
 const marks = { firstTiles: 0, firstColours: 0, finished: 0, searches: [], paints: [], refreshes: [], settled: [] };
 settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
 
 let everything = false;          // for the comparison: every region with all its tiles
 let index = null, order = null, box = null, level = 7, wantedRegions = [], paintedBox = null, paintedZoom = -1, movedAt = 0;
 const chunks = new Map();        // region -> { a: { geometry, minutes: Map(place -> Uint16Array), asked: Set of places }, ... }
-const places = [];               // { name, weight, position, isHome, profiles: null or { counts, pairs, firstPairs } }
+const places = [];               // { name, weight, position, isHome, profiles: null or { raw, open, packed } }
+// The timetables are cut into search regions of their own (web/regions.js of the timetables). partOfStation: today's number of a station -> its search region.
+// partsOf: tile region -> the search regions its own stations lie in; a tile region can be worked out once those of all its needs are there.
+let partOfStation = null, numberInPart = null, partsOf = null, waitsFor = null;
 const workers = [], loadOfWorker = [];
-const shares = new Array(HOURS).fill(1 / HOURS);
+// As the page counts the day at first: morning and evening twice, the night not at all.
+const shares = hourShares([{ hours: [6, 7, 8, 9], weight: 2 }, { hours: [10, 11, 12, 13, 14, 15], weight: 1 }, { hours: [16, 17, 18, 19], weight: 2 }], -1);
 const chunkOf = (region, name) => { let chunk = chunks.get(region); if (!chunk) chunks.set(region, chunk = { worker: -1 }); return chunk[name] || (chunk[name] = { geometry: null, minutes: new Map(), sums: null, have: 0, asked: new Set(), values: null, seenAt: 0 }); };
 const workerFor = (region) => { const chunk = chunks.get(region); if (chunk.worker < 0) { chunk.worker = loadOfWorker.indexOf(Math.min(...loadOfWorker)); loadOfWorker[chunk.worker] += index.regions[region].tiles; } return workers[chunk.worker]; };
 
@@ -44,58 +53,59 @@ function look() {
     if (!index.regions[region][name]) continue;
     const chunk = chunkOf(region, name); chunk.seenAt = now;
     if (!chunk.geometry && !chunk.isAsked && !places.some((place) => place.profiles)) { chunk.isAsked = true; workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
-    for (const [number, place] of places.entries()) if (place.profiles && !chunk.asked.has(number)) { chunk.asked.add(number); workerFor(region).postMessage({ type: "work", place: number, region, classes: [name], profiles: index.regions[region].needs.map((need) => profileOf(place, need)) }); }
+    for (const [number, place] of places.entries()) if (place.profiles && !chunk.asked.has(number) && isSearched(place, region)) { chunk.asked.add(number); workerFor(region).postMessage({ type: "work", place: number, region, classes: [name], profiles: index.regions[region].needs.map((need) => profileOf(place, need)) }); }
   }
   if (!everything) forgetFarChunks();
 }
-// The profiles of a place at the stations of one region: as the search left them, or packed (tileworker.js) once that is done.
+const isSearched = (place, region) => waitsFor[region].every((part) => place.profiles.raw[part] || place.profiles.packed.length === index.regions.length);
+// The profiles of a place at the stations of one region: put together from what the search regions handed over, or packed (tileworker.js) once that is done.
 function profileOf(place, region) {
-  const { profiles } = place;
-  if (profiles.packed[region]) return { region, packed: profiles.packed[region] };
-  const { firstStation, stations } = index.regions[region], { counts, pairs, firstPairs } = profiles, end = region + 1 < firstPairs.length ? firstPairs[region + 1] : pairs.length / 2;
-  return { region, counts: counts.slice(firstStation, firstStation + stations), pairs: pairs.slice(2 * firstPairs[region], 2 * end) };
+  const { raw, packed } = place.profiles;
+  if (packed[region]) return { region, packed: packed[region] };
+  const { firstStation, stations } = index.regions[region], counts = new Uint32Array(stations);
+  let total = 0;
+  for (let station = 0; station < stations; station++) { const today = order[firstStation + station], count = raw[partOfStation[today]].counts[numberInPart[today]]; counts[station] = count; total += count + (count & 1); }
+  const pairs = new Int32Array(2 * total);
+  for (let station = 0, at = 0; station < stations; station++) {
+    const count = counts[station]; if (!count) continue;
+    const today = order[firstStation + station], part = raw[partOfStation[today]], from = 2 * part.starts[numberInPart[today]];
+    pairs.set(part.pairs.subarray(from, from + 2 * count), at); at += 2 * (count + (count & 1));
+  }
+  return { region, counts, pairs };
 }
 // When a view is complete the workers pack the profiles, about a fifth of the size; the long lists then go.
 function packProfiles() {
-  for (const [number, place] of places.entries()) if (!place.profiles.isPacking) {
+  for (const [number, place] of places.entries()) if (!place.profiles.isPacking && place.profiles.isSearched) {
     place.profiles.isPacking = true; place.profiles.open = index.regions.length;
     index.regions.forEach((region, at) => { const { counts, pairs } = profileOf(place, at); workers[at % workers.length].postMessage({ type: "pack", place: number, region: at, counts, pairs }, [counts.buffer, pairs.buffer]); });
   }
 }
 function packed({ place, region, bytes }) {
   const { profiles } = places[place]; profiles.packed[region] = bytes;
-  if (!--profiles.open) { profiles.counts = profiles.pairs = null; marks.packedMegabytes = profiles.packed.reduce((sum, one) => sum + one.length, 0) / 1e6; marks.packedPlaces = (marks.packedPlaces || 0) + 1; }
+  if (!--profiles.open) { profiles.raw = []; marks.packedMegabytes = profiles.packed.reduce((sum, one) => sum + one.length, 0) / 1e6; marks.packedPlaces = (marks.packedPlaces || 0) + 1; }
 }
 // Results of regions out of view go when many are held; the profiles stay, so coming back needs no search.
 function forgetFarChunks() {
-  const most = isPhone ? 500000 : 1200000; let held = 0; const old = [];
+  const most = isPhone ? 300000 : 1200000; let held = 0; const old = [];
   for (const [region, chunk] of chunks) for (const name of CLASSES) if (chunk[name] && chunk[name].geometry) { held += chunk[name].geometry.count; if (chunk[name].seenAt < movedAt) old.push([chunk[name].seenAt, region, name, chunk[name].geometry.count]); }
   old.sort((one, other) => one[0] - other[0]);
   for (const [, region, name, count] of old) { if (held <= most) break; held -= count; const chunk = chunks.get(region); workers[chunk.worker].postMessage({ type: "drop", region, name }); delete chunk[name]; }
 }
 const isOpen = () => wantedRegions.some((region) => classesOfLevel(level).some((name) => index.regions[region][name] && places.some((place, number) => { const chunk = chunkOf(region, name); return chunk.have < places.length; })));
 
-// One value per tile of a chunk: the mean over the counted hours and the places. NaN: a place has no connection in a counted hour.
+// One value per tile of a chunk, by the same rules as on the page (combine.js): the mean over the counted hours and the places.
+// NaN: one of the places has no connection in any counted hour.
 function valuesOf(chunk) {
   if (chunk.values || !places.length || chunk.have < places.length) return chunk.values;
-  const { count } = chunk.geometry, values = new Float32Array(count), hours = shares.map((share, hour) => hour).filter((hour) => shares[hour] > 0), weightSum = places.reduce((sum, place) => sum + place.weight, 0);
-  if (chunk.sums) for (let tile = 0, base = 0; tile < count; tile++, base += HOURS) { let sum = 0; for (const hour of hours) sum += shares[hour] * chunk.sums[base + hour]; values[tile] = sum / weightSum; }
-  else for (const [number, minutes] of chunk.minutes) for (let tile = 0, base = 0; tile < count; tile++, base += HOURS) {
-    let sum = 0;
-    for (const hour of hours) { const value = minutes[base + hour]; sum += value >= settings.noConnectionMinutes ? NaN : shares[hour] * value; }
-    values[tile] += places[number].weight * sum / weightSum;
-  }
+  const values = chunk.sums.values(shares);
   chunk.colours = colourNumbersOf(values);
   return (chunk.values = values);
 }
-// With few places each keeps its own minutes, so that a changed weight costs nothing; with more only their sums are held.
 function takeMinutes(chunk, place, minutes) {
   if (!chunk.asked.has(place)) return;                                   // forgotten and not asked for again
-  const add = (one, own) => { const { weight } = places[one], { sums } = chunk; for (let at = 0; at < own.length; at++) sums[at] += own[at] >= settings.noConnectionMinutes ? NaN : weight * own[at]; };
   chunk.have++; chunk.values = null;
-  if (placesAsked.length <= 3) { chunk.minutes.set(place, minutes); return; }
-  if (!chunk.sums) chunk.sums = new Float32Array(minutes.length);
-  add(place, minutes);
+  if (!chunk.sums) chunk.sums = createAccumulator(minutes.length / HOURS);
+  chunk.sums.setWeight(place, minutes, places[place].weight, {}); chunk.minutes.set(place, minutes);
 }
 let paintTimer = 0;
 const paintSoon = () => { if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = 0; paint(true); }, 80); };
@@ -147,11 +157,11 @@ function paint(evenIfUnmoved, whileMoving) {
   const isDone = places.length === placesAsked.length && !isOpen();
   if (isDone && places.length && !marks.finished) marks.finished = performance.now();
   if (isDone && places.length) packProfiles();
-  document.getElementById("status").textContent = `${count.toLocaleString("en")} tiles, cells of resolution ${shown}${isDone ? "" : " …"}`;
+  element("status").textContent = marks.finished ? `First colours after ${(marks.firstColours / 1000).toFixed(1)} s, first view complete after ${(marks.finished / 1000).toFixed(1)} s. ${isDone ? "" : "Working …"}` : `Working … ${(performance.now() / 1000).toFixed(0)} s`;
 }
 
 function receive(message) {
-  if (message.type === "failed") { marks.failed = message.text; console.error(message.text); return; }
+  if (message.type === "failed") { showProblem(message.text); return; }
   if (message.type === "packed") { packed(message); return; }
   if (message.type === "tiles") { chunkOf(message.region, message.name).geometry = message; if (!places.length) paintSoon(); return; }
   if (message.type === "minutes") { for (const [name, minutes] of Object.entries(message.parts)) { takeMinutes(chunkOf(message.region, name), message.place, minutes); } if (!isOpen()) { clearTimeout(paintTimer); paintTimer = 0; paint(true); marks.settled.push(performance.now() - movedAt); } else paintSoon(); }
@@ -167,31 +177,64 @@ async function start() {
   }
   look();
   const manifest = await manifestLoading, countryIndex = await loadCountryIndex(manifest), countries = describeCountries(countryIndex, Object.keys(countryIndex.countries), manifest, true);
+  const text = (value) => String(value).replace(/[&<>"]/g, (letter) => `&#${letter.charCodeAt(0)};`), link = (source) => `<a href="${text(source.url)}" target="_blank" rel="noopener">${text(source.publisher)}</a>, <a href="${text(source.licence_url)}" target="_blank" rel="noopener">${text(source.licence)}</a>`;
+  mapView.showCredits("Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · " + CREDITS + "<br><b>Germany</b>: " + GERMAN_CREDITS + countries.keys.map((key) => { const country = countryIndex.countries[key]; return `<br><b>${text(country.name)}</b>: timetable ${link(country.timetable)}, residents ${link(country.residents_source)}`; }).join(""));
   if (!placesAsked.length) return;
-  const search = new Worker("searchworker.js", { type: "module" }), day = manifest.days[kindOfDay], kinds = [day.tables.yesterday, day.tables.today, day.tables.tomorrow];
-  search.postMessage({ type: "startSearch", usualSpeed: usualSpeed(), kindOfDay, ticketMode: "all", engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file, tableFiles: kinds.map((kind) => manifest.days[kind].file.file), tableKinds: kinds, countries });
-  order = new Int32Array(await orderLoading);
-  const firstStations = index.regions.map((region) => region.firstStation), found = [];
+  mapView.setPlaceMarkers(placesAsked.map(([latitude, longitude], number) => ({ latitude, longitude, label: String(number + 1), title: "" })), "pin", "thin");
+  const regions = await loadRegions(countries, manifest);
+  if (!regions) throw new Error("regions.json does not belong to these timetables");
+  const search = new Worker("regionsearch.js", { type: "module" }), partLoading = fetchDataFile(regions.partOfStation).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+  search.postMessage({ type: "start", regions, countries: null, tiles: null, ticketMode: "all", tableKinds: [kindOfDay, kindOfDay, kindOfDay], helperCount: Number(asked.get("helpers")) || (isPhone ? 2 : 3), usualSpeed: usualSpeed() });
+  order = new Int32Array(await orderLoading); partOfStation = new Uint8Array(await partLoading);
+  numberInPart = new Uint16Array(partOfStation.length); const inPart = new Uint32Array(regions.regions.length);
+  for (let station = 0; station < partOfStation.length; station++) numberInPart[station] = inPart[partOfStation[station]]++;
+  partsOf = index.regions.map(({ firstStation, stations }) => { const parts = new Set(); for (let station = firstStation; station < firstStation + stations; station++) parts.add(partOfStation[order[station]]); return [...parts]; });
+  waitsFor = index.regions.map((region) => [...new Set((region.needs || []).flatMap((need) => partsOf[need]))]);
+  const found = [];
   accessArrived = ({ place, found: access }) => {
-    if (!access) { marks.failed = "no tile at place " + place; return; }
+    if (!access) { showProblem("There is no tile at this place"); return; }
     found[place] = access;
-    search.postMessage({ type: "search", identifier: place, direction, stations: access.stations.map((station) => order[station]), seconds: access.seconds, order, firstStations });
+    search.postMessage({ type: "search", identifier: place, direction, stations: access.stations.map((station) => order[station]), seconds: access.seconds, firstRegions: [...new Set(wantedRegions.flatMap((region) => waitsFor[region]))] });
   };
   placesAsked.forEach(([latitude, longitude], place) => { const idOf = (resolution) => { const cell = h3.latLngToCell(latitude, longitude, resolution), high = parseInt(cell.slice(0, 7), 16), low = parseInt(cell.slice(7), 16); return [cell, high, low]; }, candidates = [9, 8].map((resolution) => { const [, high, low] = idOf(resolution); return [((high & 0xF) << 14) | (low >>> 18), resolution]; });
     const region = index.regions.findIndex((one) => one.cell === h3.cellToParent(idOf(9)[0], 3)); chunkOf(region, "a"); workerFor(region).postMessage({ type: "accessOf", place, region, candidates }); });
   search.onmessage = ({ data }) => {
     if (data.type === "failed") receive(data);
-    if (data.type === "searchReady") { marks.searchReady = performance.now(); marks.loadSeconds = data.loadSeconds; marks.engineMegabytes = data.memoryBytes / 1e6; }
-    if (data.type !== "searched") return;
-    const place = { name: "p" + data.identifier, weight: 1, position: found[data.identifier].position, isHome: found[data.identifier].isHome, profiles: { counts: data.counts, pairs: data.pairs, firstPairs: data.firstPairs, packed: [] } };
-    marks.searches.push(data.seconds); marks.profileMegabytes = data.pairs.byteLength / 1e6;
-    // For simplicity the places are numbered in the order in which their searches end.
-    const number = places.length; places.push(place);
-    for (const worker of workers) worker.postMessage({ type: "place", place: number, position: place.position, direction, isHome: place.isHome });
-    for (const chunk of chunks.values()) for (const name of CLASSES) if (chunk[name]) chunk[name].values = null;
-    look(); if (places.length === placesAsked.length && !asked.has("keepEngine")) search.terminate();
+    if (data.type === "ready") { marks.searchReady = performance.now(); marks.loadSeconds = data.loadSeconds; }
+    // The surroundings searched alone come first and can still improve: left out, so that no value changes on the screen.
+    if (data.type === "profiles" && data.isFinal) {
+      let place = places.find((one) => one.identifier === data.identifier);
+      if (!place) {
+        const { position, isHome } = found[data.identifier], number = places.length;       // the places are numbered in the order in which their searches answer
+        places.push(place = { identifier: data.identifier, name: "p" + data.identifier, weight: 1, position, isHome, profiles: { raw: [], packed: [], isSearched: false } });
+        for (const worker of workers) worker.postMessage({ type: "place", place: number, position, direction, isHome });
+        for (const chunk of chunks.values()) for (const name of CLASSES) if (chunk[name]) chunk[name].values = null;
+        if (!marks.firstProfiles) marks.firstProfiles = performance.now();
+      }
+      const starts = new Uint32Array(data.counts.length + 1); for (let station = 0; station < data.counts.length; station++) starts[station + 1] = starts[station] + data.counts[station] + (data.counts[station] & 1);
+      place.profiles.raw[data.region] = { counts: data.counts, pairs: data.pairs, starts }; marks.profileMegabytes = (marks.profileMegabytes || 0) + data.pairs.byteLength / 1e6;
+      look();
+    }
+    if (data.type === "searched") {
+      marks.searches.push(data.seconds); marks.engineMegabytes = data.memoryBytes / 1e6; marks.searched = performance.now();
+      places.find((one) => one.identifier === data.identifier).profiles.isSearched = true;
+      if (places.length === placesAsked.length && places.every((place) => place.profiles.isSearched)) { search.terminate(); paint(true); }
+    }
   };
 }
 let accessArrived = () => {};
 globalThis.prototypePage = { bringEverything() { everything = true; look(); }, marks, map: mapView.map, chunks, places, isDone: () => Boolean(marks.finished) && !isOpen(), get index() { return index; }, levelOfZoom, look, valuesOf, cornersOf, shares };
-start().catch((error) => { marks.failed = String(error.stack || error); console.error(error); });
+element("what").textContent = `14 countries at once. One place, ${direction === "from" ? "from there" : "to there"}, ${kindOfDay}, all connections.`;
+element("scale").innerHTML = COLOUR_LIST.slice(0, -1).map((colour) => `<span style="background:${colour}"></span>`).join("");
+for (const [name, places] of [...STARTS, ["Middle of the map", ""]]) {
+  const link = document.createElement("a"); link.textContent = name; link.href = addressOf(places); element("choices").append(link, " ");
+  if (!places) link.onclick = () => { const middle = mapView.map.getCenter(); link.href = addressOf(middle.lat.toFixed(5) + "," + middle.lng.toFixed(5)); };
+}
+const ticking = setInterval(() => { if (marks.finished || marks.failed) clearInterval(ticking); else element("status").textContent = `Working … ${(performance.now() / 1000).toFixed(0)} s`; }, 500);
+const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy result"; element("choices").append(document.createElement("br"), copy);
+copy.onclick = async () => {
+  const seconds = (moment) => (moment ? (moment / 1000).toFixed(1) + " s" : "not reached"), later = marks.settled.slice(-20).map((one) => (one / 1000).toFixed(1)).join(" ");
+  const line = `Trial, 14 countries, ${placesAsked.join(";")} ${direction}: tiles ${seconds(marks.firstTiles)}, first colours ${seconds(marks.firstColours)}, view complete ${seconds(marks.finished)}, search ${seconds(marks.searched)}; after moves ${later || "none"} s; ${innerWidth}x${innerHeight}, ${navigator.hardwareConcurrency} cores, ${marks.failed || "no failure"}; ${navigator.userAgent}`;
+  try { await navigator.clipboard.writeText(line); copy.textContent = "Copied"; } catch (error) { prompt("Copy this line", line); }
+};
+start().catch((error) => showProblem(String(error.stack || error)));

@@ -12,8 +12,12 @@ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.or
 
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
+  // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+  const probe = document.createElement("canvas");
+  if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
-    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
+    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
+    maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   let creditsControl = null;
@@ -87,7 +91,7 @@ export function createMapView(container, handlers) {
   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
-  let broughtByPage = false;
+  let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
@@ -137,7 +141,7 @@ export function createMapView(container, handlers) {
       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
         const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
-      const found = [], nearestOfKind = [-1, -1], distanceOfKind = [Infinity, Infinity];
+      const found = [], nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
       for (let tile = 0; tile < heights.length; tile++) {
         const longitude = longitudesE7[tile], tileHeight = heights[tile];
         if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;
@@ -240,6 +244,15 @@ export function createMapView(container, handlers) {
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
+    },
+    // The name under the tile everything is compared with; null takes it away.
+    setHere(spot) {
+      if (hereMarker) { hereMarker.remove(); hereMarker = null; }
+      if (!spot) return;
+      const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = spot.name;
+      element.append(stem, badge);
+      hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.

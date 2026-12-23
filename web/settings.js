@@ -9,7 +9,13 @@ export const settings = {
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
   searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
+  // For the site's own station names, which carry each town's own name: the English (and for some towns the German) one, simplified.
+  searchTownNames: { munich: "München", cologne: "Köln", nuremberg: "Nürnberg", hanover: "Hannover", brunswick: "Braunschweig", vienna: "Wien", brussels: "Bruxelles", antwerp: "Antwerpen", ghent: "Gent", bruges: "Brugge", liege: "Liège", luttich: "Liège",
+    prague: "Praha", prag: "Praha", pilsen: "Plzeň", copenhagen: "København", kopenhagen: "København", gothenburg: "Göteborg", hague: "Haag", warsaw: "Warszawa", zurich: "Zürich", geneva: "Genève", basle: "Basel", milan: "Milano" },
+  // Main stations whose name in the timetable leaves out the town.
+  mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
+  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
@@ -90,6 +96,7 @@ export const settings = {
   centralPlaceFirst: true,
   // Memory.
   tilesPerEvaluationStep: 16384,
+  placesThatTakeAWhile: 15,                          // from here on the page says that the first calculation takes a while
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
   // Results kept in the browser between visits (storage.js), in the compact layout (compact.js; ready-made lists stay in
@@ -109,7 +116,8 @@ export const settings = {
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
   storageWorkerIdleMillisecondsBeforeRelease: 4000,
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
-  severalMostPlaces: 12, severalMostPlacesOnPhones: 6,      // trial "several": with more places the single times are not kept
+  // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
+  severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
@@ -122,6 +130,8 @@ export const settings = {
   engineIdleMillisecondsBeforeReleaseOnPhones: 1000, // iPhones close a page at about 1.5 to 2 GB; the next place loads the timetable again from the browser's store
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
+  // Which kinds of day stand before and after each: trips run past midnight.
+  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" } },
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
@@ -157,20 +167,10 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
+// look: what to look for, one short sentence.
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
     look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
-  { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower" }], default: "high",
-    look: "The open panel leaves half of the map in view, and the switches come first." },
-  { key: "card", label: "Parts of the day", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "In the card" }], default: "average",
-    look: "The card of a tile gives its time in the morning, by day, in the evening and at night." },
-  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card",
-    look: "Search for something: the ＋ beside a result makes it a place at once." },
-  { key: "night", label: "Night", options: [{ key: "counts", label: "As now" }, { key: "apart", label: "Apart" }], default: "counts",
-    look: "“Overall” leaves out the night; the card gives it in a line of its own." },
-  { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one’s time" }], default: "average",
-    look: "The card names each place’s time, longest first. “Longest trip” under Show colours the map by whoever travels longest." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

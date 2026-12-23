@@ -43,12 +43,33 @@ Size with 14 countries, 6,365,859 tiles and 38,501,461 entries: shapes 0.9 MB, a
 
 Per place and region: for every station the number of pairs, then per pair the step in the leaving time and in the arrival, in numbers of seven bits a byte, and the change time taken off where it differs from the pair before; then compressed. Berlin, all countries, a weekday: 6.6 million pairs, 52 MB as they lie in the engine, 10.4 MB packed; a village in the Prignitz: 5.6 MB.
 
+## The search
+
+The search runs over timetables cut into search regions (branch `claude/always-on-timetables`, `web/regionsearch.js`). These have nothing to do with the regions of the tiles: `stations-map.bin` gives today's number of each station here, `partOfStation` of the search gives its search region, and from both the page puts together the profiles of a tile region. A tile region waits only for the search regions in which stations of its `needs` lie; those in view are asked for first. The surroundings of the place, which the search hands over early and which can still improve, are not shown, so no value changes on the screen. After the last search the engines are ended.
+
+Checked on 23 December 2026 with the 14 countries, weekday, all connections, one place, with the fast reader below: 6,365,859 tiles x 24 hours the same as on today's page, for Berlin "from" and Malmö "to".
+
+The values shown (average over the counted hours) were wrong in the first published trial: it counted all 24 hours alike and showed "no connection" as soon as one hour had none; up to 121 minutes off from Berlin. Now it uses the page's own `combine.js`, and all 6,365,859 values from Berlin are right, compared with averages worked out separately from the page's minutes.
+
+Measured on this computer (4 cores, local server, Berlin), from opening the page: first colours after 4.7 to 5.6 s at laptop size and 3.0 to 3.7 s at phone size, first view complete after 5.1 to 6.0 s and 4.0 to 4.9 s (three runs each). Later views after jumps across Europe: mostly 0.1 to 2.7 s.
+
+Memory of the page's process, in megabytes:
+
+| | until the first view | highest in a tour | tour |
+|---|---|---|---|
+| Chromium, phone size | 829 to 910 | 1,084 | 40 s |
+| Chromium, phone size | | 1,448 | 108 s, about 70 jumps |
+| Chromium, laptop size | 972 to 1,074 | 1,406 | 40 s |
+| WebKit for Linux, phone size | 1,361 | 1,471 | 60 s |
+
+The street map alone takes 340 to 490 of it. **Memory still climbs slowly** on a long tour; the cause is not found. An earlier version, whose workers never forgot a region, reached 1,569 in about the same time. Part of what is left is short-lived: the canvas painting makes new large arrays for every picture. Not tested: a real phone, several places, other kinds of day.
+
 ## Files of the prototype
 
-`build_regions.mjs` writes the region files from the site's present data. `assemble.py` puts the page together. `page.js` is the page, `tileworker.js` works out tiles, `searchworker_part.js` is added to today's `web/worker.js`. `stations-map.bin` and that addition exist only because the search still uses today's timetables.
+`build_regions.mjs` writes the region files from the site's data. `assemble.py` puts the page together, with the search from a checkout of the timetables branch; both must come from the same data (`docs/` of commit bfde2e3), and the page refuses to mix them. `page.js` is the page, `tileworker.js` works out tiles. `middles.js` and `unpack_walks.c` are the fast reader of the region files from branch `claude/storage-format` (trials/tile-regions, with its measurements): middles of the tiles without a library call each, and the lists of walks unpacked in compiled code.
 
 ## To be decided
 
-- **Walks across water.** Today a walk straight to a tile does not count when it crosses open water, but only where the place or the tile lies outside Germany, because Germany's ready-made lists were calculated without this rule. Equal rank asks for one rule everywhere; then the lists have to be calculated again. Until then the prototype keeps the exception (bit 1 of the shapes).
+- **Walks across water.** Decided: one rule everywhere, Germany included, together with the next German timetable, because the ready-made lists are calculated again only once. Until then the prototype keeps the exception (bit 1 of the shapes). Open: countries that have no tiles yet count as water, for example the Austrian and Swiss shore of Lake Constance.
 - **The ready-made lists** (272 MB, tiles of Germany only) need a form that holds for all countries, for example the kept searches of their places, or sums per region.
-- **Results kept between visits:** the packed searches could take the place of the packed results. They are smaller and lose nothing.
+- **Results kept between visits:** allowed by the owner (DECISIONS.md), not built. The packed searches take the place of the packed results. They are smaller and lose nothing.

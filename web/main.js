@@ -1,6 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { createPlaceTimes } from "./several.js";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
 import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
@@ -18,8 +19,11 @@ import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
-  { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
-];
+  { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 0 },
+];                                   // the night has weight 0: "Overall" leaves it out until the visitor gives it a weight
+// The parts of the day as they were until 23 December 2026, with the night counted. Whoever never changed them gets those of today.
+const EARLIER_DAYPARTS = DEFAULT_DAYPARTS.map((daypart) => (daypart.name === "Night" ? Object.assign({}, daypart, { weight: 1 }) : daypart));
+const sameDayparts = (one, other) => one.length === other.length && one.every((daypart, index) => daypart.name === other[index].name && daypart.weight === other[index].weight && [...daypart.hours].sort().join() === [...other[index].hours].sort().join());
 const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, smallestValue = Infinity, largestValue = -Infinity, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
@@ -37,7 +41,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
   followAddress();
 }
@@ -111,7 +115,7 @@ function restore() {
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
-    state.dayparts = dayparts;
+    state.dayparts = !kept.nightApart && sameDayparts(dayparts, EARLIER_DAYPARTS) ? structuredClone(DEFAULT_DAYPARTS) : dayparts;      // nightApart: kept since the night has weight 0
     if (Number.isInteger(kept.activeDaypart) && kept.activeDaypart >= -1 && kept.activeDaypart < dayparts.length) state.activeDaypart = kept.activeDaypart;
   }
 }
@@ -133,7 +137,7 @@ const viewNameOf = (view) => view.direction + "|" + view.kindOfDay + "|" + view.
 // View first: a calculation under way may have sent the tiles in view ahead (calculations.partials). Those tiles then
 // already count the place, with its weight, although it is not in the sums yet; all other tiles show the places that
 // are in the sums, or the pale grey of "not calculated yet" when there is none. tilesNotYet marks the latter.
-let shownAs = null, tilesNotYet = null, tilesAheadCount = 0;
+let shownAs = null, shownComparedAs = -1, tilesNotYet = null, tilesAheadCount = 0;
 const NOT_YET_NUMBER = ALL_COLOURS.length + 1;       // the colour number of a tile without a value yet (see shownColours)
 function placesAhead() {
   if (!calculations || !calculations.partials.size || !shares) return null;
@@ -164,27 +168,32 @@ function placesAhead() {
   }
   return ahead;
 }
-// Trial "several": the time of each place, and the map by the longest trip instead of the average. Everything here waits until
-// every single result has been seen for the hours that count; until then the page is as without the trial.
+// The time of each place, and the map by the longest trip instead of the average. Everything here waits until every single
+// result has been seen for the hours that count; until then a tile shows its average alone.
 const placeTimes = createPlaceTimes(settings.noConnectionMinutes);
 let acrossPlaces = "average", collectingTimes = false;
-const isSeveralOn = (count) => trialChoice("several") === "each" && count > 1 && count <= (calculations.isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces);
+// More tiles or more parts of the day need more memory per place, so fewer places have their own times.
+function isSeveralOn(count) {
+  const mostPlaces = calculations.isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces, mostMegabytes = calculations.isPhone ? settings.severalMostMegabytesOnPhones : settings.severalMostMegabytes;
+  return count > 1 && count <= mostPlaces && count * tiles.count * 2 * allPartsOfDay().length <= mostMegabytes * 1e6;
+}
 const partOfHours = (hours, share) => ({ text: [...new Set(hours)].sort((one, other) => one - other).join(), share });
 const allPartsOfDay = () => state.dayparts.filter((daypart) => daypart.hours.length).map((daypart) => partOfHours(daypart.hours, 0));
-// Trial "night": Overall leaves out the parts of the day that lie mostly between 23 and 5, and the card names the night by itself.
+// The night, a part of the day mostly between 23 and 5, has weight 0 at first: "Overall" leaves it out, and the card names
+// it by itself. With a weight of its own it counts like any other part.
 const isNightPart = (daypart) => daypart.hours.filter((hour) => hour === 23 || hour < 5).length > daypart.hours.length / 2;
-const nightIsApart = () => trialChoice("night") === "apart" && state.activeDaypart < 0 && state.dayparts.some((daypart) => daypart.weight > 0 && isNightPart(daypart)) && state.dayparts.some((daypart) => daypart.weight > 0 && daypart.hours.length && !isNightPart(daypart));
-const countedDayparts = () => (nightIsApart() ? state.dayparts.filter((daypart) => !isNightPart(daypart)) : state.dayparts);
+const nightsApart = () => state.dayparts.filter((daypart) => !(daypart.weight > 0) && isNightPart(daypart));
+const nightIsApart = () => state.activeDaypart < 0 && Boolean(shares) && !nightCounts() && nightsApart().length > 0;
+// The card names the night with the other parts of the day (daypartLineOf); this line is for "Longest trip".
 function nightLineOf(tile) {
-  if (!nightIsApart() || !tileValues || tilesNotYet || homePreviewShown() || !countedJobs.length || countedJobs.length < wantedJobs().length || (trialChoice("card") === "dayparts" && !longestShown())) return "";
-  const nights = state.dayparts.filter((daypart) => daypart.weight > 0 && isNightPart(daypart)), sum = nights.reduce((total, daypart) => total + daypart.weight, 0), parts = nights.map((daypart) => partOfHours(daypart.hours, daypart.weight / sum));
-  const times = longestShown() ? countedKeys().map((key) => placeTimes.at(key, tile, parts)) : null;
-  return "at night: " + minutesText(times ? (times.some((time) => time !== time) ? NaN : Math.max(...times)) : accumulator.valueAt(tile, hourShares(nights, -1)));
+  if (!nightIsApart() || !longestShown() || !tileValues || tilesNotYet) return "";
+  const nights = nightsApart(), parts = nights.map((daypart) => partOfHours(daypart.hours, 1 / nights.length)), times = countedKeys().map((key) => placeTimes.at(key, tile, parts));
+  return "at night: " + minutesText(times.some((time) => time !== time) ? NaN : Math.max(...times));
 }
 // The parts of the day that count now, with their shares: together the same as hourShares.
 function partsThatCount() {
   if (state.activeDaypart >= 0) { const { hours } = state.dayparts[state.activeDaypart]; return hours.length ? [partOfHours(hours, 1)] : []; }
-  const counted = countedDayparts().filter((daypart) => daypart.weight > 0 && daypart.hours.length), sum = counted.reduce((total, daypart) => total + daypart.weight, 0);
+  const counted = state.dayparts.filter((daypart) => daypart.weight > 0 && daypart.hours.length), sum = counted.reduce((total, daypart) => total + daypart.weight, 0);
   return counted.map((daypart) => partOfHours(daypart.hours, daypart.weight / sum));
 }
 const countedKeys = () => [...new Set(countedJobs.map((job) => calculations.keyOf(job)))];
@@ -192,46 +201,99 @@ const severalIsWhole = () => isSeveralOn(countedJobs.length) && Boolean(shares) 
 const placeTimesReady = () => { if (!severalIsWhole()) return false; const parts = partsThatCount(); return parts.length > 0 && countedKeys().every((key) => placeTimes.has(key, parts)); };
 const longestShown = () => acrossPlaces === "longest" && placeTimesReady();
 const timesNameOf = (key, parts) => "times|" + key + "|" + parts.map((part) => part.text).join("/");
-// The places whose own times are nowhere to be had, for example when only the sums of a list were kept: calculated once more.
+// The places whose own times are nowhere to be had, because only the sums of a list were kept or are ready-made. They are
+// calculated once somebody wants to know: a tile is chosen, or the longest trip is shown.
 function timesToCalculate(target) {
-  if (!isSeveralOn(target.size) || refinement) return [];
+  if (!(state.selection || acrossPlaces === "longest") || !isSeveralOn(target.size) || refinement) return [];
   const parts = allPartsOfDay();
   return [...target].filter(([key]) => !placeTimes.has(key, parts) && !calculations.has(key) && !(store && store.has(timesNameOf(key, parts)))).map(([, entry]) => entry.job);
 }
-// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new.
+// The average comes first: the times of the place that was added last are read off its result once the map shows it.
+let waitingTimes = null;            // { key, minutes }
+function takeWaitingTimes() {
+  const waiting = waitingTimes; waitingTimes = null;
+  if (!waiting || waiting.minutes.length !== tiles.count * 24 || !targetOfPlaces().has(waiting.key)) return false;
+  placeTimes.put(waiting.key, waiting.minutes, allPartsOfDay());
+  return true;
+}
+const isCalculating = () => Boolean(calculations.state.running || calculations.openCount());
+let timesTimer = null;
+// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new: packing
+// takes the processor away from the calculations, so it waits until none is under way.
 async function collectPlaceTimes() {
-  if (collectingTimes || combining || !severalIsWhole()) return;
+  if (calculations && !isSeveralOn(wantedJobs().length) && !refinement) { placeTimes.clear(); return; }      // one place, or too many: nothing is held
+  if (collectingTimes || combining || waitingTimes || !severalIsWhole()) return;
   const keys = countedKeys(), parts = allPartsOfDay(), count = tiles.count;
   collectingTimes = true;
-  let isNew = false;
+  let isNew = false, isToKeep = false;
   try {
     placeTimes.keepOnly(keys, parts);
     for (const key of keys) {
       const name = timesNameOf(key, parts), isKept = Boolean(store && store.has(name));
-      if (placeTimes.has(key, parts)) { if (store && !isKept) await store.write(name, placeTimes.toBytes(key, parts)); continue; }
+      if (placeTimes.has(key, parts)) { if (store && !isKept) isToKeep = true; continue; }
       const bytes = isKept ? await store.read(name) : null;
       if (tiles.count !== count) return;
       if (bytes && placeTimes.fromBytes(key, bytes, parts, count)) { isNew = true; continue; }
       const minutes = await calculations.minutesInPassing(key);
       if (tiles.count !== count) return;
       if (!minutes) continue;                      // being calculated (see timesToCalculate)
-      placeTimes.put(key, minutes, parts); isNew = true;
+      placeTimes.put(key, minutes, parts); isNew = isToKeep = true;
     }
   } finally { collectingTimes = false; }
+  if (isToKeep && store) { clearTimeout(timesTimer); timesTimer = setTimeout(keepPlaceTimes, settings.millisecondsBeforeSumsAreKept); }
   if (isNew) { showValues(); renderSwitches(); if (timesToCalculate(targetOfPlaces()).length) refreshValuesSoon(); }
+}
+async function keepPlaceTimes() {
+  if (isCalculating() || combining) { clearTimeout(timesTimer); timesTimer = setTimeout(keepPlaceTimes, settings.millisecondsBeforeSumsAreKept); return; }
+  const parts = allPartsOfDay();
+  if (!severalIsWhole()) return;
+  for (const key of countedKeys()) { const name = timesNameOf(key, parts); if (isCalculating()) break; if (placeTimes.has(key, parts) && !store.has(name)) await store.write(name, placeTimes.toBytes(key, parts)); }
+}
+// "Compare with here": the tile everything is compared with, { tile, latitude, longitude, name }, or null. It is for this visit
+// only and is not kept. While that tile has no value (nothing calculated yet, no connection) the map shows travel times.
+let here = null;
+const hereValue = () => (here && tileValues && !(tilesNotYet && tilesNotYet[here.tile]) ? tileValues[here.tile] : NaN);
+const isComparing = () => { const value = hereValue(); return value === value; };
+function compareWith(selection) {
+  here = selection ? { tile: selection.tile, latitude: tiles.latitudeE7[selection.tile] / 1e7, longitude: tiles.longitudeE7[selection.tile] / 1e7, name: (state.places.find((place) => place.tile === selection.tile) || selection).name.replace(/^Near /, "") } : null;
+  mapView.setHere(here); showValues();
+  announce(here ? "The map now shows where it is quicker or slower than " + here.name : "Comparison ended. The map shows travel times.");
+}
+const quickerOrSlower = (difference) => (Math.abs(difference) < 0.5 ? "the same" : minutesText(Math.abs(difference)) + (difference < 0 ? " quicker" : " slower"));
+function differenceLine(tile) {
+  const difference = tileValues[tile] - hereValue();
+  if (!isComparing() || tile === here.tile || difference !== difference) return "";
+  return Math.abs(difference) < 0.5 ? "<b>As quick</b> as " + escapeText(here.name) : "<b>" + quickerOrSlower(difference) + "</b> than " + escapeText(here.name);
+}
+function renderCompareLegend() {
+  const box = element("compareLegend");
+  document.body.classList.toggle("comparing", isComparing());
+  box.hidden = !here;
+  if (!here) { box.textContent = ""; return; }
+  if (!box.childElementCount) {
+    const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
+    box.innerHTML = "<div id=\"compareSentence\"></div><div id=\"compareScale\"><div class=\"compareWords\"><span>quicker</span><span>about the same</span><span>slower</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
+      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
+    element("compareEnd").onclick = () => compareWith(null);
+  }
+  element("compareScale").hidden = !isComparing();
+  element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(job.name)), state.direction === "to", longestShown())
+    : !tileValues || (tilesNotYet && tilesNotYet[here.tile]) ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
-  shares = hourShares(countedDayparts(), state.activeDaypart);
+  if (here && !state.places.length) { here = null; mapView.setHere(null); }
+  shares = hourShares(state.dayparts, state.activeDaypart);
   const waitsForFile = homePreviewIsComing();
   countedJobs = calculations && !waitsForFile ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
   const ahead = heldBack || waitsForFile ? null : placesAhead();
   const preview = homePreviewShown();
   if (preview) countedJobs = wantedJobs();
   const showAs = preview ? "ready-made for Germany|" + homePreview.signature + "|" + homePreview.sharesText : shares && (countedJobs.length || ahead) ? accumulator.version + "|" + shares.join(",") + (ahead ? "|" + ahead.keys : "") + (longestShown() ? "|longest" : "") : "";
+  const comparedAs = here ? here.tile : -1;
   if (!combining) collectPlaceTimes();
-  if (showAs === shownAs && Boolean(tileValues) === Boolean(showAs)) { renderSelection(); return; }
-  shownAs = showAs;
+  if (showAs === shownAs && comparedAs === shownComparedAs && Boolean(tileValues) === Boolean(showAs)) { renderSelection(); return; }
+  shownAs = showAs; shownComparedAs = comparedAs;
   tilesNotYet = null; tilesAheadCount = 0;
   if (showAs) {
     if (preview) { tileValues = new Float32Array(tiles.count).fill(NaN); tileValues.set(homePreview.values); tilesNotYet = new Uint8Array(tiles.count).fill(1, tiles.homeCount); }
@@ -243,7 +305,7 @@ function showValues(quietly) {
     }
     for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) { if (!tilesNotYet || !tilesNotYet[tile]) tilesWithoutConnection++; } else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
   } else tileValues = null;
-  colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
+  colouredTiles = !tileValues ? null : isComparing() ? compareNumbersOf(tileValues, hereValue(), NOT_YET_NUMBER + 1) : colourNumbersOf(tileValues);
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
   drawHexagons(!quietly); renderSelection();
 }
@@ -382,7 +444,7 @@ function keepSumsSoon() {
 // the pale grey of "not calculated yet". Only one value per tile is held, so that it costs a phone no memory meanwhile.
 let homePreview = null;            // { signature, sharesText, values } or, while it is being loaded, { signature, sharesText }
 async function loadHomePreview(target, signature) {
-  const counted = hourShares(countedDayparts(), state.activeDaypart), sharesText = counted ? counted.join(",") : "", file = readyMadeForGermany(target);
+  const counted = hourShares(state.dayparts, state.activeDaypart), sharesText = counted ? counted.join(",") : "", file = readyMadeForGermany(target);
   if (homePreview && homePreview.signature === signature && homePreview.sharesText === sharesText) return;
   homePreview = file && counted ? { signature, sharesText } : null;
   if (!homePreview) return;
@@ -461,14 +523,15 @@ async function refreshValues() {
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
         if (!refinement && calculations.isSpread(change.key)) refinement = newRefinement(smallTilesLast);
-        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && minutes.length === tiles.count * 24) placeTimes.put(change.key, minutes, allPartsOfDay());
+        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && minutes.length === tiles.count * 24) { takeWaitingTimes(); waitingTimes = { key: change.key, minutes }; if (acrossPlaces === "longest") takeWaitingTimes(); }
         accumulator.setWeight(change.key, refinement ? asLargeTiles(minutes, refinement.small) : minutes, change.weight, change.job);
         if (changedWhileCombining) break;
       }
     }
   } finally { combining = false; combiningText = ""; }
   showValues(); renderStatus();
-  if (trialChoice("several") === "each") renderSwitches();
+  renderSwitches();
+  if (waitingTimes) setTimeout(() => { if (combining || !takeWaitingTimes()) return; showValues(); renderSwitches(); }, 30);      // the map first
   foregroundComplete = complete;
   if (complete) keepSumsSoon();
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
@@ -521,6 +584,7 @@ function changeTiles(newTiles, newCountries, newStart) {
   tiles = newTiles; countries = newCountries;
   for (const place of state.places) place.tile = newStart[place.tile];
   if (state.selection) state.selection.tile = tileAt(tiles, state.selection.latitude, state.selection.longitude);
+  if (here) here.tile = tileAt(tiles, here.latitude, here.longitude);
   if (homePreview) { if (homePreview.signature === signature) homePreview.signature = signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])); else homePreview = null; }
   waitingColours = null; coarseSamples.clear(); shownAs = null;
   smallTilesLast = smallTilesOf(newStart); refinement = target.size || accumulator.placeCount ? newRefinement(smallTilesLast) : null;
@@ -642,6 +706,7 @@ function filterChoices() {
 }
 // The filter time that applies now: the chosen one brought onto one of the choices; 0 when everything passes.
 function filterInForce() {
+  if (isComparing()) return 0;                       // trial "compare": the scale of differences knows no filter
   const choices = filterChoices();
   if (!state.filterMinutes || choices.length < 2 || state.filterMinutes >= choices[choices.length - 1]) return 0;
   return choices.find((choice) => choice >= state.filterMinutes);
@@ -658,8 +723,8 @@ function filteredTiles() {
   filteredFor = { values: tileValues, within, numbers };
   return numbers;
 }
-// The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet".
-const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour];
+// The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
+const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
 function shownColours() { return SHOWN_COLOURS; }
 const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
@@ -676,8 +741,9 @@ function drawWhileMoving() {
 function renderLegend() {
   renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
-  const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "Overall without the night" : "Overall") : state.dayparts[state.activeDaypart].name;
-  title.textContent = (longestShown() ? "Longest trip · " : "") + (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
+  const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "without the night" : "Overall") : state.dayparts[state.activeDaypart].name;
+  renderCompareLegend();
+  title.textContent = (longestShown() ? "Longest trip · " : "") + (isComparing() ? "Compared with " + here.name + " (" + minutesText(hereValue()) + ")" : state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
   if (!scale.childElementCount) {
     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
@@ -712,7 +778,7 @@ function renderStatus() {
   let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText);
   if (!loadingText && calculationState) {
     const wanted = wantedJobs().length, running = calculationState.running && !calculationState.running.background ? calculationState.running : null;      // the background is told about under Places, quietly
-    if (calculationState.failure) text = "Stopped: " + calculationState.failure;
+    if (calculationState.failure) text = isDownloadFailure(calculationState.failure) ? "Stopped: no connection" : "Stopped: " + calculationState.failure;
     else if (running && running.finer) {
       text = "Smaller tiles for " + countryNames(refinement ? refinement.keys : []) + " · " + calculations.finerOpenCount() + (calculations.finerOpenCount() === 1 ? " calculation" : " calculations") + " left"; busy = true;
     } else if (running) {
@@ -745,7 +811,7 @@ function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
 
 function renderCalculations() {
   const calculationState = calculations.state, now = element("calculationNow"), list = element("calculationList"), failure = element("failureNote");
-  failure.hidden = !calculationState.failure; failure.textContent = calculationState.failure ? calculationState.failure + " Changing a place or a switch tries again." : "";
+  failure.hidden = !calculationState.failure; failure.textContent = calculationState.failure ? (isDownloadFailure(calculationState.failure) ? "No connection." : calculationState.failure) + " Changing a place or a switch tries again." : "";
   const running = calculationState.running;
   now.textContent = running ? (running.background ? "In the background: " : "Running: ") + arrow(running.direction) + " " + running.name + (calculationState.runningCount > 1 ? " and " + (calculationState.runningCount - 1) + " more side by side" : "") + ", " + kindLabel(running.kindOfDay) + ticketText(running.ticketMode) + " · " + calculationState.waiting + " waiting"
     : calculationState.loadingText ? calculationState.loadingText + "…" : calculationState.finished.length ? "" : "Nothing calculated yet. One calculation covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\".";
@@ -784,8 +850,8 @@ function renderPlaces() {
     remove.onclick = () => { state.places.splice(index, 1); placesChanged(); };
     row.append(badge, name, weight, show, remove); list.append(row);
   });
-  const manyNote = calculations && wantedJobs().length > calculations.resultsKeptInMemory ? " With this many places the first calculation takes a while" + (calculations.isPhone ? ", on a phone several minutes; keep the page open" : "") +
-    "." + (isSeveralOn(wantedJobs().length) ? "" : " Only their combined result is kept, so a tile does not name the single places, and changing the weight of a place or removing it can mean calculating that one place again.") : "";
+  const placeCount = wantedJobs().length, takesLong = placeCount >= settings.placesThatTakeAWhile;
+  const manyNote = calculations && placeCount > calculations.resultsKeptInMemory ? (takesLong ? " With this many places the first calculation takes a while" + (calculations.isPhone ? ", on a phone several minutes; keep the page open" : "") + "." : "") + (isSeveralOn(wantedJobs().length) ? "" : " Only their combined result is kept, so a tile does not name the single places, and changing the weight of a place or removing it can mean calculating that one place again.") : "";
   // A list of the site whose ready-made result for this view is not on the site (yet): it is calculated here, and says so.
   const shownList = calculations && tiles && prestoredLists.length ? currentList() : null;
   const notYetNote = shownList && !shownList.own && !readyMadeForGermany(targetOfPlaces()) && !(store && store.has(sumNameOf(signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])))))
@@ -1076,8 +1142,7 @@ function trialsChanged(before, byLink = false) {
   if (changed.some((entry) => entry.restarts) || (changed.length && !searchIsReady)) { location.reload(); return; }
   renderTrials();
   if (!changed.length) return;
-  placePanelParts(); renderDayparts(); renderPlaces(); refreshValues(); renderSwitches(); renderLegend(); renderSelection();
-  if (!element("searchResults").hidden) element("searchInput").dispatchEvent(new Event("input"));
+  refreshValues(); renderSwitches(); renderLegend(); renderSelection();
 }
 function chooseTrials(choices) { const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
 function tellTrials() {
@@ -1088,47 +1153,26 @@ function tellTrials() {
     element("trialSection").scrollIntoView();
   } });
 }
-// What a trial still needs before it shows anything here, or "".
-function trialNeeds(key) {
-  if (!tiles || !calculations) return "";
-  const count = wantedJobs().length, needsPlace = count ? "" : "Needs a place: add one.", needsOverall = state.activeDaypart >= 0 ? "Shows with “Overall”." : "";
-  if (key === "panel") return matchMedia("(max-width: 700px)").matches ? "" : "Only on phones: nothing changes on this screen.";
-  if (key === "card") return needsPlace || needsOverall || (state.selection ? "" : "Tap a tile on the map.");
-  if (key === "night") return needsPlace || needsOverall;
-  if (key === "several") {
-    const most = calculations.isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces;
-    if (count < 2) return "Needs at least two places; there " + (count ? "is one" : "are none") + " now.";
-    if (count > most) return "Works with up to " + most + " places here; there are " + count + ".";
-    return !placeTimesReady() ? "Being worked out…" : state.selection ? "" : "Tap a tile on the map.";
-  }
-  return "";
-}
-function renderTrialNeeds() {
-  if (trial.on) for (const note of document.querySelectorAll("[data-trial-needs]")) { const { trialNeeds: key } = note.dataset, entry = TRIALS.find((candidate) => candidate.key === key), text = trial.choices[key] === entry.default ? "" : trialNeeds(key); if (note.textContent !== text) note.textContent = text; note.hidden = !text; }
-}
 function renderTrials() {
   const section = element("trialSection"), switches = element("trialSwitches");
   section.hidden = !trial.on || !TRIALS.length;
   switches.textContent = "";
   for (const entry of TRIALS) {
-    const label = document.createElement("div"), row = document.createElement("div"), look = document.createElement("div"), needs = document.createElement("div");
+    const label = document.createElement("div"), row = document.createElement("div"), look = document.createElement("div");
     label.className = "trialName"; label.textContent = entry.label; row.className = "segments"; row.dataset.trial = entry.key; row.setAttribute("role", "group"); row.setAttribute("aria-label", entry.label);
-    look.className = "note"; look.textContent = entry.look || ""; needs.className = "note trialNeeds"; needs.dataset.trialNeeds = entry.key; needs.hidden = true;
+    look.className = "note"; look.textContent = entry.look || "";
     renderSwitch(row, entry.options, trial.choices[entry.key], (key) => { chooseTrials({ [entry.key]: key }); focusAgain(element("trialSwitches"), "[data-trial=" + entry.key + "] .on"); });
-    switches.append(label, row, look, needs);
+    switches.append(label, row, look);
   }
   element("trialReset").onclick = () => chooseTrials(Object.fromEntries(TRIALS.map((entry) => [entry.key, entry.default])));
-  renderTrialNeeds();
 }
 // On phones the time filter stands on the map, under the colours: the open panel would hide what it changes.
-// Trial "panel": there the switches come first, so that they can be reached while the map stays in view.
+// There the switches also come first, so that they can be reached while the map stays in view.
 const narrowScreen = matchMedia("(max-width: 700px)");
 function placePanelParts() {
-  const row = document.querySelector(".filterRow"), show = element("showSection"), isLow = narrowScreen.matches && trialChoice("panel") === "low";
-  if (narrowScreen.matches) { if (!row.closest("#legend")) element("legendScale").after(row); } else if (!row.closest("#showSection")) show.append(row);
-  document.body.classList.toggle("lowPanel", isLow);
-  if (isLow !== (element("panelBody").firstElementChild === show)) { if (isLow) element("panelBody").prepend(show); else element("placesSection").after(show); }
-  renderTrialNeeds();
+  const row = document.querySelector(".filterRow"), show = element("showSection"), isNarrow = narrowScreen.matches;
+  if (isNarrow) { if (!row.closest("#legend")) element("legendScale").after(row); } else if (!row.closest("#showSection")) show.append(row);
+  if (isNarrow !== (element("panelBody").firstElementChild === show)) { if (isNarrow) element("panelBody").prepend(show); else element("placesSection").after(show); }
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
 // The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
@@ -1356,6 +1400,7 @@ function selectPoint(latitude, longitude, name, moveMap, outlinesLoaded = false)
   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
   if (moveMap) mapView.showPoint(tiles.latitudeE7[tile] / 1e7, tiles.longitudeE7[tile] / 1e7);
   renderSelection();
+  if (calculations && timesToCalculate(targetOfPlaces()).length) refreshValuesSoon();
   return true;
 }
 // The lines a tile shows: its value, then the places with their own times, as far as their results are in memory. With
@@ -1370,16 +1415,21 @@ function valueLines(tile, detailed) {
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
+  if (differenceLine(tile)) lines.unshift(differenceLine(tile));
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && (!many || detailed)) {
     const parts = partsThatCount(), each = countedJobs.map((job) => ({ job, minutes: placeTimes.at(calculations.keyOf(job), tile, parts) }));
-    each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
+    // Compared, the places keep the order of the list, so that two cards can be read side by side.
+    if (!isComparing()) each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
     // Longest first, each with a bar in the colour of its time: who travels far is seen before it is read.
     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0));
     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
+      const own = isComparing() && tile !== here.tile ? entry.minutes - placeTimes.at(calculations.keyOf(entry.job), here.tile, parts) : NaN;
+      if (own === own) return "<span class=\"eachName\">" + escapeText(entry.job.name) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
       return "<span class=\"eachName\">" + escapeText(entry.job.name) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
   }
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
+  if (detailed && timesToCalculate(targetOfPlaces()).length) lines.push("<span class=\"quietText\">each place’s own time is being worked out…</span>");
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (countedJobs.length > 1) lines.push("weighted mean over " + countedJobs.length + " places"); return lines; }
   const entries = countedJobs.map((job, index) => ({ job, minutes: minutesOfTile(hours[index], 0, shares) }));
   const line = (entry) => arrow(entry.job.direction) + " " + escapeText(entry.job.name) + ": " + minutesText(entry.minutes >= settings.noConnectionMinutes ? NaN : entry.minutes) + (countedJobs.length > 1 && (!many || entry.job.weight !== 1) ? " · weight " + entry.job.weight : "");
@@ -1387,9 +1437,9 @@ function valueLines(tile, detailed) {
   entries.sort((first, second) => first.minutes - second.minutes);
   return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();
 }
-// Trial "card": the tile's time in each part of the day, once every place is in.
+// The tile's time in each part of the day, once every place is in.
 function daypartLineOf(tile) {
-  if (trialChoice("card") !== "dayparts" || longestShown() || state.activeDaypart >= 0 || !tileValues || !countedJobs.length || countedJobs.length < wantedJobs().length || homePreviewShown() || tilesNotYet) return "";
+  if (longestShown() || state.activeDaypart >= 0 || !tileValues || !countedJobs.length || countedJobs.length < wantedJobs().length || homePreviewShown() || tilesNotYet) return "";
   const parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(accumulator.valueAt(tile, own)) + "</b></span>");
   return parts.length > 1 ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 }
@@ -1403,7 +1453,6 @@ function residentsText(tile) {
 }
 function renderSelection() {
   const card = element("selectionCard"), selection = state.selection;
-  renderTrialNeeds();
   card.hidden = !selection;
   if (!mapView) return;
   if (!selection) { mapView.setSelection(null); return; }
@@ -1411,19 +1460,22 @@ function renderSelection() {
   const placeNumber = state.places.findIndex((place) => place.tile === selection.tile);
   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
   const lines = valueLines(selection.tile, true);
-  if (placeNumber < 0 && lines.length) lines[0] += daypartLineOf(selection.tile);
+  if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
   lines.push(residentsText(selection.tile) + " residents in this tile");
   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
   element("selectionValues").innerHTML = lines.join("<br>");
   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
-  button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : "＋ Add as place";
+  button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+  const compare = element("compareButton"), value = tileValues && !(tilesNotYet && tilesNotYet[selection.tile]) ? tileValues[selection.tile] : NaN;
+  compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
 }
-// Trial "add": a search result becomes a place at once, and the map shows it with its surroundings.
+// The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
 async function addResultAsPlace(result) {
   if (!selectPoint(result.latitude, result.longitude, result.label, false)) return;
   await addSelectionAsPlace();
   if (state.places.length) showSurroundings();
+  if (state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
   element("searchInput").value = "";
 }
 async function addSelectionAsPlace() {
@@ -1482,7 +1534,7 @@ function whenSearchIsReady(run) {
 function searchCanStart() {
   if (searchIsReady) return;
   searchIsReady = true;
-  renderTrialNeeds(); if (new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();
+  if (new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
 }
@@ -1507,7 +1559,7 @@ function setUpSearch() {
       detail.textContent = [result.detail, country.replace(/^the /, "The ") + (lacking && !isEverywhere() ? ", not switched on" : "")].filter(Boolean).join(" · ");
       button.append(label, detail); button.onclick = () => pick(result);
       box.append(button);
-      if (trialChoice("add") !== "direct" || lacking) continue;
+      if (lacking) continue;
       const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
       add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
       const row = document.createElement("div"); row.className = "resultRow"; button.replaceWith(row); row.append(button, add);
@@ -1598,6 +1650,7 @@ function renderDayparts() {
   bar.append(add);
 
   const editor = element("daypartEditor"), hint = element("overallHint");
+  hint.innerHTML = "<b>Overall</b> combines the parts of the day by their weights" + (nightsApart().length ? "; the night has weight 0 and does not count" : "") + ". Choose a part to see it alone or to change its weight and hours.";
   editor.hidden = state.activeDaypart < 0; hint.hidden = state.activeDaypart >= 0;
   if (state.activeDaypart < 0) return;
   const daypart = state.dayparts[state.activeDaypart], name = element("daypartName"), weight = element("daypartWeight"), grid = element("hourGrid");
@@ -1670,7 +1723,7 @@ function showStartNote(text, isFailure) {
 const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).startsWith(DOWNLOAD_FAILED);
 // Says what stopped the page and offers to start again. Files that have arrived are kept, so only the missing ones are fetched then.
 function showFailure(beginning, error) {
-  showStartNote(isDownloadFailure(error) ? "The connection kept breaking off while the page was loading its data. What has arrived is kept." : beginning + failureText(error), true);
+  showStartNote(isDownloadFailure(error) ? (navigator.onLine === false ? "There is no connection at the moment." : "The connection kept breaking off while the page was loading its data.") + " What has arrived is kept." : beginning + failureText(error), true);
   addTryAgain();
 }
 // While everything only trickles in, the page says so and goes on loading.
@@ -1701,6 +1754,7 @@ async function start() {
   markFineBusy(true);
   addEventListener("visibilitychange", () => markFineBusy(fineIsBusy));
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
+  element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   // With the keyboard (detail 0) the next step after adding a place is the next search.
   element("addPlaceButton").onclick = async (event) => { await addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
@@ -1837,9 +1891,9 @@ async function start() {
   }
   globalThis.germanyTravelTimes = { countries: () => countries, countryIndex: () => countryIndex, switchCountries, homePreviewShown, state, settings, get tiles() { return tiles; }, isRefining: () => refining || Boolean(refinement), manifest, calculations, colourOf, preparation: () => preparation, allKept: () => !store || (store.singlesOpen() === 0 && !sumWaiting && (accumulator.placeCount < 2 || accumulator.isFromFile || (sumKept === sumsSignature() && store.has(sumNameOf(sumKept))))), sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
-    store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
-    countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
-    drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
+    store, allValues: () => tileValues, colouring: () => ({ numbers: filteredTiles(), colours: shownColours() }), tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
+    placeTimesHeld: () => placeTimes.count, countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
+    drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), isReady: () => searchIsReady, trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
     // share of the hexagon picture that is painted (for the checks)

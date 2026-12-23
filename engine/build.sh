@@ -10,7 +10,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p build
-clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -mbulk-memory -Wall -Wextra -Wl,--no-entry -Wl,--strip-all -o engine.wasm engine.c
+clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -msimd128 -mbulk-memory -Wall -Wextra -Wl,--no-entry -Wl,--strip-all -o engine.wasm page_engine.c
 ${CC:-clang} -O3 -Wall -Wextra -o build/engine_native native_run.c
 ${CC:-clang} -O3 -Wall -Wextra -o build/tile_matrix tile_matrix.c -lm
 ${CC:-clang} -O3 -Wall -Wextra -o build/list_results list_results.c -lm

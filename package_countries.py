@@ -144,12 +144,15 @@ def outline_of(folder):
     return area, outline
 
 
-def package_set(folder, key, country, tile_counts, tile_hashes, publish):
+def package_set(folder, key, country, tile_counts, tile_hashes, station_hash, publish):
     """One additional set beside a country, as an entry of "sets" in site/countries.json. publish(path, name) copies a file into the site."""
     described = json.load(open(f"{folder}/set.json", encoding="utf-8"))
     if (described["key"], described["country"]) != (key, country):
         sys.exit(f"STOPPED: {folder} holds the set {described['key']} of {described['country']}, not {key} of {country}.")
-    if described["built_for"] != tile_hashes:
+    built_for = dict(described["built_for"])
+    if built_for.pop("stations", station_hash) != station_hash:             # named by a set with walks of its own to the country's stations
+        sys.exit(f"STOPPED: {folder} was built for other stations of {country} than the ones being packaged. Its walks have to be built again.")
+    if built_for != tile_hashes:
         sys.exit(f"STOPPED: {folder} was built for other tiles of {country} than the ones being packaged. Its walks have to be built again.")
     for source in described["sources"]:
         if any(not source.get(field) for field in ("publisher", "url", "licence", "licence_url", "notice")):
@@ -242,7 +245,7 @@ def main():
                               "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
         for key in settings.get("additional_sets", []):
             sets.append(package_set(f"{folder}/set-{key}", key, country, {size: files["tiles"][size]["tiles"] for size in ("coarse", "split")},
-                                    {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")}, publish))
+                                    {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")}, content_hash(f"{folder}/built/stations.bin"), publish))
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
                 continue

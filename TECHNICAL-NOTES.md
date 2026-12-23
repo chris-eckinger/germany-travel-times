@@ -140,6 +140,8 @@ These are ways of doing the same work with fewer visits to memory. `node checks/
 
 Tried and taken out again, because the gain was small or the results changed (all in the history of the branch `engine-speed`): placing a pair between the newest and the second from the record alone (about 4% of the search); fewer sampling moments in the tile step; no changes by footpath late on the next day (7 to 15% of the search "to the place", and journeys of many hours lose their connection).
 
+**The page's own form of this step** (`engine/walks.c`, `evaluate_walks`): the same values to the last bit, 3 to 4 times as fast in the page. Up to 128 neighbouring tiles share one axis and one list of stations. `evaluate_tiles` stays in `engine.c` for the native programs and as the yardstick. The page's engine is built from `engine/page_engine.c`; `begin_walks` discards the last search, so walks are handed over before a search. Why and what was measured: `research/walks-and-tiles.md`.
+
 ## 4. Data
 
 ### 4.1 Sources
@@ -576,3 +578,21 @@ Built on 23 December 2026 for Paris and Lyon (Licence Mobilités beside ODbL), f
 | Phone, set left out | 10 s | 19–22 s | 418 / 487 MB | 2,026–2,041 MB |
 
 So keeping a set apart costs nothing that can be told from the spread of the runs; its trips cost what they would cost in the country's file.
+
+**Checked with the real set** (Paris and Lyon beside France, `claude/country-france` at cf5486c, 23 December 2026: 19,381 stops, 164,643 weekday trips; 6.1 MB with the small tiles, 3.9 MB with the large ones; France without a link to Germany):
+
+- *Exact:* `checks/additional_set_whole.py` merges France and the set into one country in Python, for this machine only, with the 2,572 walks between the two worked out a second time from the rule. What the page puts together gives the same value for every tile and hour: 7 places, both directions, all four kinds of day, large and small tiles: 0 of 7.4 billion values differ. This checks the joining, not the timetables themselves, nor how near the rule comes to real paths in Paris and Lyon.
+- *Mean minutes over a weekday, with the set and without:* Paris Châtelet to La Défense 21 and 26, to Charles de Gaulle airport 54 and 71, to Meaux 68 and 117; Lyon Bellecour to Part-Dieu 22 and 37, to Vénissieux 28 and 120; Paris Châtelet to Lyon Bellecour 213 and 292.
+- *In the browser* (laptop and phone size): one box, both notices, links to databases and licences, dates, the ODbL credit of the walks, each file the page loaded missing or broken.
+- *Memory and seconds* (Berlin and Paris as places, two runs each, cloud machine with 4 cores, a phone's screen but not a phone's speed):
+
+| | Coloured after | Everything done | Engine, weekday / Friday | Browser at most |
+|---|---|---|---|---|
+| Laptop, merged country | 14–16 s | 31–33 s | 587 / 709 MB | 4,045–4,056 MB |
+| Laptop, France with set | 15–17 s | 31 s | 587 / 709 MB | 4,043–4,184 MB |
+| Laptop, set left out | 14 s | 26–27 s | 516 / 622 MB | 4,073–4,093 MB |
+| Phone, merged country | 11–13 s | 22–24 s | 586 / 709 MB | 3,026–3,060 MB |
+| Phone, France with set | 11–13 s | 20–24 s | 586 / 709 MB | 3,023–3,027 MB |
+| Phone, set left out | 11–12 s | 19–22 s | 516 / 622 MB | 2,828–2,945 MB |
+
+The set adds about 70 to 90 MB to the engine. France itself is what weighs: with it the browser takes 3 to 4 GB. No real phone was tried.
