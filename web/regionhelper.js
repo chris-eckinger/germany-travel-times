@@ -227,7 +227,7 @@ const jobs = {
   async between({ direction, profiles, tiles, place, mostEntries }) {
     held = null; engine.reset_engine();
     const count = profiles.reduce((sum, { lengths }) => sum + lengths.length, 0);
-    check(engine.set_stations(count, put(new Int32Array(count + 1)), put([0]), put([0]))); check(engine.set_change_times(put(new Int32Array((count >> 2) + 1)), 1, put([60, 60, 60, 0])));
+    check(engine.set_stations(count, put(new Int32Array(count + 1)), put([0]), put([0]))); check(engine.set_change_times(put(new Int32Array((count >> 2) + 1)), rows.length / 4, put(rows)));      // the real change times: their longest says how far the engine looks for an earlier arrival
     const lists = profiles.map(({ lengths, pairs }) => [lengths.length, put(lengths), put(pairs)]), room = roomForTiles(mostEntries);
     engine.clear_profiles(direction);
     let first = 0;

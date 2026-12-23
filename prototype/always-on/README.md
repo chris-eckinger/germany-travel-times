@@ -56,9 +56,10 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 ## Today's 17 countries, weekday, with the exact rides (23 December)
 
 29 regions, 237,092 rides in the shared table (0.71% of all), region files 9.5 MB, shared table 0.54 MB of it.
-Ten places on every 40th tile (Emmerich, Aachen, Zittau, Flensburg, Weil near Basel, Kehl near Strasbourg, Monschau, Tonder, Stockholm, Prague) and Frankfurt, both directions:
-no value faster; other colours at most 0.0004% of the hours, and only on tiles between regions. In the real page with all 4,611,261 tiles and 24 hours: Zittau "to" no
-difference; Weil near Basel "from" 195 hours slower by 1 to 3 minutes, none with another colour, 2 tiles with another colour of the daily mean (not traced yet).
+Real page, all 4,611,261 tiles and 24 hours against today's search: Zittau "to", Weil near Basel "from" and Emmerich "from" without a single difference.
+Every 8th tile, both directions, Weil near Basel, Monschau, Tonder, Stockholm, Emmerich: no difference. Aachen, Flensburg, Kehl near Strasbourg, Prague, Frankfurt (every 40th tile):
+only a few hours on tiles between regions differed, before this mistake was found: whoever works out tiles from handed-over profiles must give the engine the real change times
+(`rows` of `regions.json`) in `set_change_times`, since their longest says how far it looks for an earlier arrival. With 60 seconds in their place some values "from" came out 1 to 3 minutes too slow.
 Calculation there 4.8 instead of 9.3 s and 4.0 instead of 8.9 s (laptop size, one run each).
 These marks are complete for weekday searches only; the files go into the repository once all kinds of day are there.
 

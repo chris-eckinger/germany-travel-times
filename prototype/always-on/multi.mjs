@@ -16,7 +16,7 @@ const X=new WebAssembly.Instance(mod,{}).exports;{const put=(a)=>{const p=X.allo
 const TO=new Uint32Array(ab(E+"tile_accessOffsets.Uint32Array")),TS=i4(E+"tile_accessStations.Int32Array"),TW=new Uint16Array(ab(E+"tile_accessSeconds.Uint16Array")),LA=i4(E+"tile_latitudeE7.Int32Array"),LO=i4(E+"tile_longitudeE7.Int32Array"),NT=TO.length-1;
 const seamRaw=i4(out+"/tiles-seam.i4");const [sT,sE,sN]=seamRaw;let q=4;const cut=(n)=>seamRaw.subarray(q,q+=n);const seamTiles=cut(sT),seamOff=cut(sT+1),seamAt=cut(sE),seamSec=cut(sE),seamLoc=cut(sN),seamReg=cut(sN);
 // seam engine: no timetable
-const Z=new WebAssembly.Instance(mod,{}).exports;const zput=(a)=>{const p=Z.allocate(Math.max(4,a.byteLength));new Uint8Array(Z.memory.buffer).set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),p);return p};Z.set_stations(sN,zput(new Int32Array(sN+1)),zput(new Int32Array(1)),zput(new Int32Array(1)));Z.set_change_times(zput(new Uint8Array(sN)),1,zput(new Int32Array([60,60,60,0])));
+const Z=new WebAssembly.Instance(mod,{}).exports;const zput=(a)=>{const p=Z.allocate(Math.max(4,a.byteLength));new Uint8Array(Z.memory.buffer).set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),p);return p};Z.set_stations(sN,zput(new Int32Array(sN+1)),zput(new Int32Array(1)),zput(new Int32Array(1)));Z.set_change_times(zput(new Uint8Array(sN)),rows.length/4,zput(rows));
 const zo=zput(seamOff),zs=zput(seamAt),zw=zput(seamSec),zd=zput(new Int32Array(sT).fill(0x3fffffff)),zm=Z.allocate(48*sT),zl=Z.allocate(4*sN);
 const seamStart=[];for(let r=0,a=0;r<=K;r++){while(a<sN&&seamReg[a]<r)a++;seamStart.push(a);}
 const BD=[15,30,40,50,60,90,120,180,240,300,360,480,720,1080,1440],step=(m)=>{let k=0;while(k<15&&m>BD[k])k++;return m>=1440?15:k};
