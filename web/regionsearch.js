@@ -424,11 +424,12 @@ async function searchProfiles(message) {
   // With sets the table is asked several times, a second or two in all, but hardly any region outside their country gets anything better from
   // the later answers. So the others begin with the first one, and a region that does get better is searched and sent again (the page takes the
   // later one). Those that got clearly better in an earlier search (message.lateRegions) wait for the last answer, so that no value jumps.
+  // If the view itself waits for the last answer, nothing outside it is begun before: it would only take the time of those the view needs.
   async function aroundSets() {
-    const late = new Set(message.lateRegions || []), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
+    const late = new Set(message.lateRegions || []), inView = new Set(regionsInOrder({ firstRegions: message.firstRegions, onlyRegions: true }, [])), viewWaits = [...inView].some((region) => joins.has(region) || late.has(region)), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
     let isLast = false, failure = null, free = helpers.filter((helper) => helpers.length === 1 || ![...joins.keys()].some((unit) => helperOfUnit(unit) === helper));
     const next = (helper) => {
-      const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && (isLast || !late.has(region))); if (at < 0) return;
+      const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && (isLast || !late.has(region) && (!viewWaits || inView.has(region)))); if (at < 0) return;
       const [region] = waiting.splice(at, 1), values = ofRegion.get(region); running.add(region);
       if (!used.has(region)) used.set(region, new Map());
       if (values) keepBetter(used.get(region), values, direction);
@@ -443,7 +444,7 @@ async function searchProfiles(message) {
     try {
       const last = await afterTable(direction, access, given, { onTable }); if (!ofRegion) ofRegion = last;             // no station near the place: nothing was asked
       isLast = true;
-      await Promise.all(order.filter((region) => joins.has(region)).map((region) => doRegion(helperOfUnit(region), region)));
+      const own = order.filter((region) => joins.has(region)).map((region) => doRegion(helperOfUnit(region), region)); fill(); await Promise.all(own);
     } catch (error) { failure = failure || error; }
     isLast = true; free = helpers; fill();
     while (working.size) await Promise.all(working.values());
