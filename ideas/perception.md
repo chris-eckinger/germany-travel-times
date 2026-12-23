@@ -618,11 +618,13 @@ Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frank
 
 (`measure/mixed.mjs`: colour beside the first place and legend at every picture, one run each.)
 
-**The repair** (`patches/honest-legend.patch`, 3 lines): as long as any coloured region in view lacks a place, the legend says "To at least 1 of your 2 places so far". Afterwards the words came before the first mixed picture and went after the last one, in all four runs.
+**The repair** (`patches/honest-legend.patch`, 3 lines): as long as any coloured region in view lacks a place, the legend says "To at least 1 of your 2 places so far". In all runs afterwards the words came before the first mixed picture and went after the last one.
+
+**Longer lists** (`measure/longlegend.mjs`). In the first version "at least" appeared only while the regions differed. With 12 places on a laptop it came and went 22 times in half a minute. Now it stays until the map is done, which is always true: 13 wordings for 12 places, one for each place, and the number never goes back. The heading takes two lines meanwhile, as with today's words, at five screen widths. With 46 places on a laptop, or 12 on a phone, all places are worked out together. With 46, the pictures taken on the way showed only regions that seemed finished in colour, the rest grey, so "To your places" stays and nothing flickers.
 
 **Checked** (`measure/stuck.mjs`): three places, longest trip, other direction, Sunday, zoomed in, moved to France, reloaded, laptop and phone size: the words never stay when the map is done, no script errors. Checked again on the newer state 1757ce92 (long lists) together with `say-loading`, `come-back` and `namesakes`: same result. `honest-legend.patch` and `say-loading.patch` are now made for 1757ce92; the other two fit both states.
 
-**Not covered:** while comparing with a spot the legend has other words and does not say "so far" at all. Not tested: slow lines, long lists, Safari, Firefox, real devices. The words were not read by anybody yet.
+**Not covered:** while comparing with a spot the legend has other words and does not say "so far" at all. Not tested: slow lines, Safari, Firefox, real devices. The words were not read by anybody yet.
 
 **Would a visitor notice it, and miss it?** Seldom. But for a second or two the page says something wrong, and it can be avoided with three lines.
 

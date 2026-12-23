@@ -7,7 +7,7 @@ index e27222b6..12658fe2 100644
  const OLD_COLOURS_TEXT = " Faded: as before the change.";
  // While a list is being calculated, the heading says of how many places the map already shows the average.
 -const placesSoFar = () => { const wanted = wantedJobs().length; return countedJobs.length && countedJobs.length < wanted ? countedJobs.length + " of your " + wanted + " places so far" : ""; };
-+const placesSoFar = () => { const wanted = wantedJobs().length, counted = countedJobs.length, fewest = counted ? Math.min(counted, regionMap.fewestInView()) : 0; return counted && fewest < wanted ? (fewest < counted ? "at least " : "") + fewest + " of your " + wanted + " places so far" : ""; };
++const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
  function renderLegend() {
    renderFilter();
    const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
