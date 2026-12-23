@@ -1,6 +1,8 @@
 // Trial "several": the time of each place for every tile. The sums of combine.js do not know the single places any more. These
 // do, with one 16-bit number per tile, place and part of the day (3.2 MB each for Germany's tiles), so that another part of the
 // day or another weight needs no calculation.
+import { spreadValues } from "./refine.js";
+
 const HOURS = 24, STEPS = 16, NONE = 65535;          // kept in 1/16 minutes; NONE: no connection in any hour of that part
 
 // noConnection: the minutes that stand for an hour without a connection.
@@ -13,22 +15,33 @@ export function createPlaceTimes(noConnection) {
     for (let index = 0; index < parts.length; index++) { const value = lists[index][tile]; if (value === NONE) sum += parts[index].share * noConnection; else { sum += parts[index].share * value / STEPS; isConnected = true; } }
     return isConnected ? sum : NaN;
   };
+  // The times of 24 values per tile for the hours of one part of the day.
+  const timesOf = (minutes, text) => {
+    const own = new Uint16Array(minutes.length / HOURS), hours = hoursOf(text);
+    for (let tile = 0, base = 0; tile < own.length; tile++, base += HOURS) {
+      let sum = 0, isConnected = false;
+      for (const hour of hours) { const value = minutes[base + hour]; sum += value; if (value < noConnection) isConnected = true; }
+      own[tile] = isConnected ? Math.round(sum / hours.length * STEPS) : NONE;
+    }
+    return own;
+  };
   const listsOf = (key, parts) => parts.map((part) => places.get(key).get(part.text));
   return {
     // minutes: 24 values per tile.
     put(key, minutes, parts) {
-      const count = minutes.length / HOURS;
       if (!places.has(key)) places.set(key, new Map());
-      for (const { text } of parts) {
-        const own = new Uint16Array(count), hours = hoursOf(text);
-        for (let tile = 0, base = 0; tile < count; tile++, base += HOURS) {
-          let sum = 0, isConnected = false;
-          for (const hour of hours) { const value = minutes[base + hour]; sum += value; if (value < noConnection) isConnected = true; }
-          own[tile] = isConnected ? Math.round(sum / hours.length * STEPS) : NONE;
-        }
-        places.get(key).set(text, own);
-      }
+      for (const { text } of parts) places.get(key).set(text, timesOf(minutes, text));
     },
+    // A country got its small tiles (refine.js): each takes the time of the large one, until putTiles brings its own.
+    changeTiles(newStart, keyFor) {
+      const before = [...places]; places.clear();
+      for (const [key, lists] of before) places.set(keyFor(key), new Map([...lists].map(([text, own]) => [text, spreadValues(own, 1, newStart)])));
+    },
+    // minutes: 24 values for each of these tiles.
+    putTiles(key, tileNumbers, minutes) {
+      for (const [text, all] of places.get(key) || []) { const own = timesOf(minutes, text); for (let index = 0; index < own.length; index++) all[tileNumbers[index]] = own[index]; }
+    },
+    clear() { places.clear(); },
     has: (key, parts) => places.has(key) && parts.every((part) => places.get(key).has(part.text)),
     keepOnly(keys, parts) { for (const [key, lists] of places) if (!keys.includes(key)) places.delete(key); else for (const text of [...lists.keys()]) if (!parts.some((part) => part.text === text)) lists.delete(text); },
     // For the browser's storage: the lists of one place behind each other, and back.
