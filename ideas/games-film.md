@@ -30,6 +30,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 23 | **Answer first, then compute:** the tapped button changes before the map is worked out | method (games), suggestion | on a processor slowed four times the switches answer after 30 to 108 ms instead of 231 to 408 ms (five places); the map comes about as fast as before and is the same |
 | 24 | **To all places and back:** one button under + and − | method (games), suggestion | one tap instead of five or six to see all one's places, and a second tap leads back to exactly the view from before; not tried with people |
 | 25 | **Onion skin:** the border from before stays as a line when the day changes | method (animated film), suggestion, trial built | shows at a glance what gets lost on Sunday: 39 to 44% of the area within 1 hour, 26 to 27% within 2 hours (Kassel, Münster); not tried with people |
+| 26 | **First level:** the panel first offers only what already works | method (games), suggestion, trial built | before the first place 6 controls instead of 20 (phone) or 21 (laptop); all others come with the first place; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -751,6 +752,37 @@ At 2 hours the picture cuts off a part of the area around Münster.
 - Where a timetable lacks its Sundays, the line would show a loss that is not there.
 
 **Dropped before it: the rough sketch.** Animated films go from a rough drawing to a clean line; the thought was to show in the same way what is still being calculated. `ideas/perception.md` (10) already has the problem and a repair.
+
+## 26. First level: only what already works (games; a literal method)
+
+**The principle.** A good game does not explain all its buttons at the start. The first level offers only what is needed there; the rest comes when it does something.
+
+**Today on our page.** Before the first place is chosen, the page shows 20 controls on the phone (panel open) and 21 on a laptop, without the + and − of the map. 14 and 15 of them change nothing on the map yet: direction, kind of day, the time slider, the hours, "Clear" and "Save as…". On the phone the panel even begins with direction and day, above the places.
+
+**Trial** (`level.patch`, for fa0cb389, off by default, `#trials=1&level=first`; `level.js`). Until the first place these are kept back; 6 controls remain. With the first place all appear, and they stay for the rest of the visit, even if all places are removed. Whoever comes back with places, or by a link with places, sees everything at once.
+
+![Phone and laptop, each today and in the trial](../trials/games-film/level.jpg)
+
+The line "On trial" and the section "Trials" would not be there in the real page.
+
+**Sources (abstracts only).**
+
+- [Andersen and others 2012](https://doi.org/10.1145/2207676.2207687), over 45,000 players, three games: explanations made people play up to 29% longer in the most complex game and changed nothing clear in the two simpler ones. So: rather a simple start than a guided tour.
+- [Leung and others 2010](https://doi.org/10.1145/1838562.1838563), 16 older and 16 younger people, an address book on a phone: with fewer functions at first, basic tasks were learned better, above all by older people. When the full version came, the tasks already learned went worse for a while.
+- [Carroll and Carrithers 1984](https://doi.org/10.1145/358198.358218): with a word processor that locked away the typical wrong turns, beginners learned faster and did better in a test afterwards.
+- [Shneiderman 2002](https://doi.org/10.1145/957205.957206) proposes such layers, with an interactive map in 3 layers as one of two examples.
+
+**Would a visitor notice it, and miss it?** Nobody would notice that something is kept back. Whether the way to the first place is found more easily, only a trial with people can tell.
+
+**Where it breaks down.**
+
+- On the phone the panel is closed at the start, so there it matters only to those who open it first. The gain is mostly on laptops.
+- Whoever wants to choose "to the places" or Sunday first, cannot.
+- On the phone nobody sees the new controls arrive, because the panel is closed then. The change of a familiar page is also the weak point in the study of 2010.
+- The controls also say what the page can do. Without them a visitor may not guess that days and hours can be chosen.
+- `level.patch` and `before-line.patch` both add a line to the list of trials; the second one has to be joined there by hand.
+
+**Dropped before it: the match cut** (joining two pictures so that the eye keeps its place). For jumps on the map that is idea 20, with the answer that hardly anybody would miss it.
 
 ## Reading: what is read and what is open
 
