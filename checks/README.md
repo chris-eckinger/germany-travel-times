@@ -37,6 +37,7 @@ sh engine/build.sh
 | `node checks/site/country_check.js <country> [laptop\|phone]` | A country in the page: switching on and off, values across the border, D-Ticket, kept results, links, lists, fallbacks | about 4 minutes a size |
 | `python3 -I checks/country_native.py <country> <latitude> <longitude> <output file> [kind of day]` | One place of a country that stands alone, by the native program from the country's own files; `country_check.js` runs it for such countries and compares all 24 hourly values of every tile with the page | 3 s |
 | `node checks/site/small_tiles_check.js` | A country with large tiles gets its small ones in the page: the picture stays until their values are there, changes once, equals a page that starts with them, nothing calculated twice, also after a reload; a place added there. Needs Luxembourg and the Netherlands in the site | 8 to 9 min on a busy machine |
+| `node checks/site/capacity_check.js laptop\|phone [near\|everywhere]` | How many countries a page can hold: seconds and memory with more and more countries on | half an hour |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
