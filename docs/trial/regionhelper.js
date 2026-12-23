@@ -2,7 +2,7 @@
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
 import { settings } from "./settings.js";
-import { fetchDataFile, noteUsualSpeed, onTrickling } from "./data.js";
+import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data.js";
 import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
 
@@ -34,7 +34,7 @@ async function load({ file, days, ticket, isShared, mostEntries, joined = null }
   const places = unpacked.map(({ pieces, length }) => {
     const at = allocate(length);
     let to = at;
-    for (const piece of pieces) { new Uint8Array(engine.memory.buffer, to, piece.length).set(piece); to += piece.length; }
+    for (const piece of pieces) { new Uint8Array(engine.memory.buffer, to, piece.length).set(piece); to += piece.length; release(piece); }
     return at;
   });
   const at = places[0], heads = places.map((place) => integers(place, 24).slice()), kinds = [...new Set(days)], part = { key, isShared, stationCount: heads.reduce((sum, head) => sum + head[1], 0) };
