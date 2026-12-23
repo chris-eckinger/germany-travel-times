@@ -105,7 +105,7 @@ export function createMapView(container, handlers) {
     // fast as drawing every hexagon as a path. Returns the number of tiles.
     // heights: Mercator height per tile; colourNumbers: per tile, a number in colourList; cornersOfTile(tile): longitude
     // and Mercator height of its corners in turn.
-    // kinds (the mixed tile set): per tile 0, 1 or 2 for its size; each size gets a stamp of its own.
+    // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
@@ -114,7 +114,7 @@ export function createMapView(container, handlers) {
       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
         const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
-      const found = [], nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
+      const found = [], nearestOfKind = [-1, -1], distanceOfKind = [Infinity, Infinity];
       for (let tile = 0; tile < heights.length; tile++) {
         const longitude = longitudesE7[tile], tileHeight = heights[tile];
         if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;

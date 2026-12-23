@@ -10,3 +10,10 @@ for path in [one for one in here.glob("*.js") if not one.name.endswith("_part.js
 (target / "searchworker.js").write_text((web / "worker.js").read_text() + (here / "searchworker_part.js").read_text())
 for name, source in {"data": site / "data", "vendor": site / "vendor", "manifest.json": site / "manifest.json", "countries.json": site / "countries.json", "regions": regions}.items():
     if not (target / name).is_symlink(): (target / name).symlink_to(source)
+# Three tile sizes at once instead of two (the published page needs only two).
+view = (target / "mapview.js").read_text()
+for name, value in (("nearestOfKind", "-1"), ("distanceOfKind", "Infinity")):
+    two = f"{name} = [{value}, {value}]"
+    if view.count(two) != 1: sys.exit("mapview.js has changed: " + name)
+    view = view.replace(two, f"{name} = [{value}, {value}, {value}]")
+(target / "mapview.js").write_text(view)
