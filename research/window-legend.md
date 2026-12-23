@@ -157,7 +157,7 @@ Two more fresh helpers, one with the phone picture, one with the laptop picture:
 
 - **Both took the dots for the friends' starting places** ("sure", "fairly"), not for suggested meeting points.
 - **Both read the land without colour rightly and were sure**, from the line "Without colour: no travel times here yet." Without that line, readers had to infer it from the edge along the borders.
-- The phone reader would meet in Leipzig, the laptop reader in Berlin, with 3 h 21 to about 3 h 50. Measured in the picture, Berlin is mostly in the second and third steps (3 h 36 to 4 h 06): a good place, but rated a little too well. The larger light patch won over the lighter small one.
+- The phone reader would meet in Leipzig, the laptop reader in Berlin, with 3 h 21 to about 3 h 50. Measured in the picture, Berlin is mostly in the second and third steps (3 h 36 to 4 h 06): a good place, but rated a little too well. The larger light patch won over the lighter small one. **Corrected later:** the central station itself is at 3 h 21, the shortest time of all, so the reader was right; the picture shows it too coarsely.
 - "Usual colours" was understood on the laptop as the same times in the standard scale.
 
 **Still open** (names: see the next section): Leipzig has no name on the map. A dot can cover the very spot one wants to see; the laptop reader noticed that in Berlin. A place just outside the picture is missed: one reader looked for the fifth dot.
@@ -186,11 +186,29 @@ Left as it was, right with the trial "Minutes on the map" of another session (`c
 
 **Still open:**
 
-- **The visitor's own places show no time.** Berlin looks good on this map, and five of the six mentioned it, but it carries no number. A time beside the black dots is the next thing to try.
+- The visitor's own places show no time. Berlin looks good on this map, and five of the six mentioned it, but it carries no number. Solved in the next section.
 - Halle still has no name on the phone at this zoom; one step closer it has.
 - Far towns (Rønne, 18 h 11) seem useless to the readers. They also complain that 5½ and 18 hours look alike, and those numbers are what tells them apart. I would keep them.
 
-**How to try it:** [window-legend/names.patch](window-legend/names.patch) holds this view, the dots, the clearer legend and the minutes, for state `5788341` of `claude/equal-countries-ui`. Of the three patches here apply only one. It also needs the data files of the minutes (`s.bin`, `s-set-paris-lyon.bin`, `summits.json` in `ideas/astro-physics/summits/` on `claude/ideas-astro-physics`) beside the page's tiles. Link: `#trials=1&window=on&dots=on&legendwords=clearer&summits=on`.
+## The visitor's own places carry a time too
 
-- The view's own check passes with everything switched on, 13 of 13, laptop and phone. For the new state it was not run again with the two smaller patches alone, nor were the page's other checks.
-- **A fault of the minutes, repaired in this patch:** the page counted its memory wrongly while they were on and threw away every fine tile out of view. 473 packets in four jumps of the map, none after the repair. With it unrepaired, the shortest time was not found within 40 seconds; now it takes about 5. The other session has been told.
+![Phone: the five places entered (black rings) with their average time](window-legend/own-places.jpg)
+
+**For these five places the best spot of all is one of them: Berlin Hbf, 3 h 21.** It was the one good place without a number. Checked on the page without these additions: the times of all five places agree, and Berlin's is exactly the shortest anywhere.
+
+Two fresh readers (language-model helpers, not people), one phone and one laptop:
+
+- **Both now propose Berlin first**, then Erfurt (3 h 24). Four readers of the versions with names but without this time all had Erfurt first.
+- Both read "4 h 40" at München rightly as the average of all five if they met there, about 85% sure. Both add that at first glance it could be taken for that friend's own journey.
+- Both told the black rings from the small dots, and both miss who travels longest. The page has "Longest trip" for that.
+
+It appears with two to twelve places. With one place it would only say "0 min". The time is that of the exact tile, at every zoom.
+
+**Still open:** the open middle of the ring shows the coarse colour of the map below, so Berlin's ring looks a step darker than 3 h 21.
+
+## How to try it
+
+- The six steps with violet, the dots (now open rings) and the clearer legend are part of `claude/equal-countries-ui` since `069b43e`. The two smaller patches here are no longer needed.
+- **[window-legend/names.patch](window-legend/names.patch)** adds names, minutes and the times of the own places to that state. It needs the data files of the minutes (`s.bin`, `s-set-paris-lyon.bin`, `summits.json` in `ideas/astro-physics/summits/` on `claude/ideas-astro-physics`) beside the page's tiles. Link: `#trials=1&window=on&dots=on&legendwords=clearer&summits=on`.
+- The view's own check passes with everything switched on, 13 of 13, laptop and phone. The page's other checks have not been run with it.
+- **A fault of the minutes, repaired in this patch:** the page counted its memory wrongly while they were on and threw away every fine tile out of view. 473 packets in four jumps of the map, none after the repair. Unrepaired, the shortest time was not found within 40 seconds; now it takes about 5. The other session has been told.
