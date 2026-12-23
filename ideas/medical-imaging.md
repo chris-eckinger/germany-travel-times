@@ -113,7 +113,24 @@ Nothing here was checked against a company's own timetable.
 | Ostallgäu (Füssen, Marktoberdorf, Buchloe), 83,000; Nördlingen; Mühldorf am Inn; around Sömmerda; Osterode; Kevelaer | the same | Open; a list for the German session |
 | Žilina and around, Slovakia | nothing | Known: listed as missing in `countries/slovakia.md`. The gauge found it unaided |
 | Northern Cyprus | nothing | Expected |
-| Netherlands, Belgium, Ireland, Nordic and Baltic countries | 149 squares in the Netherlands, Belgium and the German border strip | Not usable as they stand: Zaandam and Spijkenisse are flagged although well served. Large tiles blur who can walk to a stop |
+| Netherlands, Belgium | 149 squares with the German border strip | **False alarms from the resident data**, see below. The timetables are there |
+
+**All other published countries** (France and Spain included, 23 December 2026):
+
+| Country | Flagged | Judgement |
+|---|---|---|
+| France without the Paris region | 414 squares with 3.7 million residents, 2.4 million of them without any departure within 15 minutes | Timetables known to be missing, no new fault: Valenciennes, Nîmes, Belfort, Montbéliard, Valence, Douai, Arras, Compiègne, and also Saint-Quentin, Cambrai, Soissons, Menton, Grasse, Auxerre, Cluses, Mâcon, Castres, Albi, Carcassonne, Dax, Alès, Lunel, Le Creusot-Montceau. All but Compiègne are in the list of files not fetched in `countries/france.md`; Compiègne's file has no trips on our days. **But the page's note on France names only Corsica, some on-demand buses and Paris and Lyon as a set of their own.** Slovakia, Slovenia, Latvia and Spain say that town buses are missing; France does not |
+| France, open | Vitrolles (43.42, 5.23), Salon (43.64, 5.08), Sens (48.20, 3.29) | Not in that list. Two files of the Aix-Marseille region have no trips on our days; whether they are these towns was not checked |
+| Spain | 95 squares, 2.4 million residents | Known and on the page: Madrid, around Barcelona, Murcia, Granada, Pamplona, Santander, Terrassa, Fuengirola and others. The gauge is weak here, because the neighbours lack their buses too |
+| Slovakia, Slovenia, Latvia, Cyprus | Žilina, Považská Bystrica, Čadca; Maribor; Jelgava, Liepāja; the north of Cyprus | Known and on the page |
+| Ireland | Letterkenny, Newbridge, Tullamore, Killarney, Midleton, Gorey | Buses are there, few of them. Probably real |
+| Lithuania | Eastern edge of Vilnius, south of Kaunas | Buses are there, fewer than in the city. Probably real |
+| Denmark, Sweden, Norway, Iceland, Czechia | Hadsten, Holstebro, Kävlinge, Köping, Åstorp, Osby, Bryne, Akranes, Ostrava-Bartovice | Buses are there. Small towns measured against a large city near by |
+| Finland, Estonia, Luxembourg, South Tyrol | nothing above 8,000 residents | Nothing to do |
+
+France and Spain were also compared leg by leg between the kinds of day (coming state): no whole network is missing on a day. What stands out is mostly ski buses that run more on Saturdays, as they should.
+
+**Residents in harbours.** The first explanation for the Dutch hits, large tiles that blur the walk, was wrong: Zaandam has as many tiles as Telford, and nobody within 250 m of a served stop has a stored walk over 15 minutes except 0.2 to 0.4%. The resident data are the cause. They put about 121,000 people into the port of Amsterdam, 79,000 into the port west of Rotterdam and 79,000 into the docks of Antwerp, where the stops are called "Kaai 210" and "6e Havendok" (rough rectangles, a few real villages included). It is the same fault as the one known around Copenhagen. Every figure "so many residents within ..." counts them. Whether the source or our splitting puts them there was not checked.
 
 **Stops in OpenStreetMap** whose line no trip of ours serves would be the sharper gauge, because they name the line. Not tried: the OpenStreetMap servers cannot be reached from this working environment.
 

@@ -22,7 +22,8 @@ def judge(N):
 V, none, usual, flag, s = judge(N)
 print(f'{f.split("/")[-1]} {box}: {len(R)} squares, {R.sum() / 1e6:.1f} million residents, {pop[idx][s == 0].sum() / R.sum():.1%} without a departure within 15 minutes; {len(big)} squares of 2,000 or more, below a fifth of their peers: {flag.sum()}')
 o = np.where(flag)[0]; o = o[np.argsort(-R[big[o]])]
-for i in o[:200]: j = big[i]; print(f'  {Y[j]:.2f},{X[j]:.2f} residents {R[j]:.0f}, without any {none[j]:.0%}, departures near by {np.exp(V[j]) - 1:.0f}, peers {np.exp(usual[i]) - 1:.0f}')
+def held(j): p = np.sort(pop[idx[cell == j]])[::-1]; return int(np.searchsorted(p.cumsum(), p.sum() / 2)) + 1   # tiles that hold half the residents: a large town on a handful of tiles is worth a second look
+for i in o[:600]: j = big[i]; print(f'  {Y[j]:.2f},{X[j]:.2f} residents {R[j]:.0f}, without any {none[j]:.0%}, departures near by {np.exp(V[j]) - 1:.0f}, peers {np.exp(usual[i]) - 1:.0f}, half of them in {held(j)} tiles')
 if '--plant' in sys.argv:
     rng = np.random.default_rng(1); ok = big[~flag & ~np.isnan(usual)]
     for share in (1, .8, .5):
