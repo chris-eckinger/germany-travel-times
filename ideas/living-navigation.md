@@ -14,7 +14,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 6 | **"About as long as to X":** name a known city as a yardstick | inspiration | fails where it matters most, under 2 hours | not passed on |
 | 7 | **The country redrawn by travel time:** places move as close together as the train brings them | inspiration, bold, with a trial page | the picture holds: three numbers per cell predict 76% of the colour steps | shown to the lead session |
 | 8 | **What the night takes away:** beside a place's score, how much slower it gets after 8 pm | small addition to the ranking | differs from 20 to 97 minutes between places and hardly follows from the daytime figure | sent to the lead session as a suggestion |
-| 9 | **Hours together:** for a meeting place, say how long everyone would have there on one day | a figure beside the result, not a new rule | shows what the averages hide: for two random homes in Germany, every second pair has no place with four hours together | sent to the lead session |
+| 9 | **Hours together:** for a meeting place, say how long everyone would have there on one day | a figure beside the result, not a new rule | shows what the averages hide: for two random homes in Germany, two pairs in five have no place with four hours together | handed to the session on reading maps for a trial |
 
 ## 1. A map in the head
 
@@ -187,22 +187,34 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 - [Hirota 2018](http://hdl.handle.net/2324/2235322) (Japanese, abstract): a map of the longest possible stay on day trips between the 47 Japanese prefectural capitals. 2,161 of 2,162 pairs work, but the length differs a lot.
 - [L'Hostis and others 2017](https://doi.org/10.4000/belgeo.19584) (abstract): a "contact potential" for the line from Tours to Bordeaux, after Törnqvist 1970: can one get there and back within a day?
 
-**Trial** (`measure/together.py`). 240 random homes, 300 random groups per row, 12,000 cells. Everyone leaves from 8 am and is home by 10 pm. Hours together = 14 hours minus the longest way there (morning average) minus the longest way back (4 to 8 pm average).
+**Trial** (`measure/dayedge.c`, `dayedge.py`). 240 random homes, 300 random groups per row, 8,000 cells. Nobody leaves home before 8 am, all are home by 10 pm. Calculated with the real connections: the arrival when leaving at 8:00 sharp, and the last departure that still gets home by 10 pm (in steps of 5 minutes).
 
 | Group | Most hours possible | At the place of "short and fair" | At the place of the lowest average | No place gives 4 hours |
 |---|---|---|---|---|
-| 2, anywhere | 3.9 | 3.6 | 0.5 | 52% |
-| 2, within 200 km | 6.9 | 6.9 | 4.7 | 12% |
-| 3, anywhere | 1.4 | 0.4 | 0.0 | 81% |
-| 3, within 200 km | 5.3 | 4.7 | 3.5 | 29% |
-| 5, within 200 km | 3.8 | 3.0 | 2.5 | 54% |
-| 5, within 100 km | 5.8 | 5.5 | 5.1 | 10% |
+| 2, anywhere | 4.5 | 4.2 | 2.6 | 41% |
+| 2, within 200 km | 6.9 | 6.7 | 4.9 | 7% |
+| 3, anywhere | 2.5 | 1.8 | 0.7 | 75% |
+| 3, within 200 km | 5.3 | 4.9 | 4.1 | 21% |
+| 5, within 200 km | 4.3 | 3.7 | 3.3 | 43% |
+| 5, within 100 km | 5.9 | 5.4 | 5.3 | 6% |
 
 (Hours: middle of the 300 groups. "Within": of a random centre.)
 
-**What it says.** As a rule it is not needed: "short and fair" loses more than an hour in 6 to 25% of the groups, the plain average in 13 to 68%. As a figure it tells something new: "about 5 hours together", or "too far for one day, plan a night". That is easier to feel than an average of 3 h 40.
+**What it says.** As a rule for choosing it is not needed: "short and fair" comes close. The session on fair division found the same on its own. As a figure it is new: "about 5 hours together", or "too far for one day". That is easier to feel than an average of 3 h 40.
 
-**Limits.** The averages include the wait for a random departure; who plans gets more time, so these are low values. Homes are random tiles, therefore more rural than real groups. The hours 8 am and 10 pm are my assumption. It needs the way back as well as the way there.
+**The formula, from the 24 hourly values the page has.** T(h) = average minutes for departures in hour h.
+1. *Usual arrival* when leaving at minute t: t + T, where T is read on a straight line between the middles of the hours (8:00 lies halfway between 7:30 and 8:30, so T = half of T(7) plus half of T(8)).
+2. *Arrival of the group* = the latest of these over all members, with t = "leave from" and the times **from** the homes.
+3. *Last departure* of a member = the latest t for which t + T is still "home by", with the times **to** the home by hour of departure. If t + T falls from one hour to the next, keep the higher earlier value.
+4. *Hours together* = earliest last departure minus latest arrival; below zero counts as none.
+
+**How good the formula is.** Against the real connections: middle deviation -5 minutes for one person's stay, half of them within 23, nine in ten within 55. At the place of "short and fair" it is more than half an hour off in 18 to 36% of the groups, and on the wrong side of four hours in 1 to 10%. So: whole hours and the word "about".
+
+**Who limits it.** The last to arrive and the first to leave are the same person in 45 to 66% of the groups. Otherwise two people have to be named.
+
+**Corrected.** A first version (`measure/together.py`) took the averages of 6 to 10 am and 4 to 8 pm. It was 74 minutes too low in the middle, because it missed that late trains still count. Waiting for the first train is no error: with a fixed "from 8 am" it really delays the arrival.
+
+**Limits.** Random homes are more rural than real groups. 8 am and 10 pm are my assumption. Monday to Thursday only, while day trips are mostly made on weekends. It needs both directions, so twice the calculation.
 
 ## Squared average beside "short and fair"
 

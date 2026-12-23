@@ -10,3 +10,4 @@
 7. Third round, same `D`: `fair.py` four rules for groups; `embed.py` points and patterns instead of big stations; `timeland.py PICTURE.jpg PAGE.bin` the country by travel time.
 8. `visits.py` a ranking weight of one over time squared; `evening.py` how much slower places get at night. Same `D`.
 9. `together.py` hours together on one day; `D` as before, `B` = `matrix.c` with direction 0 for the 240 test tiles.
+10. `dayedge.c INPUTS FOLDER PROCESSES` the same with real connections (4 minutes for 240 homes and 8,000 cells; `FOLDER` holds `src.i32`, `cols.i32` and `q.i32`, the position of each column in `D`), judged by `dayedge.py`. It replaces the figures of point 9.
