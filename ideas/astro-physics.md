@@ -34,7 +34,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **28. "Quickest place"** | Basins of galaxies: where does everything flow? | **Works, trial ready.** Third position of a switch that exists; for airports, offices, clinics |
 | **29. Missing town buses** | Every survey has a map of how deep was looked | **Works, trial ready.** The warning only in the towns concerned; shorter card everywhere else |
 | **30. Quicker for everybody?** | A twin of the Sun is like it in every value, not on average | **Works, trial ready.** Comparing with "here" for several places: grey where the average hides that somebody loses over 10 minutes |
-| **31. As many back as there** | Missing energy: what flies off to one side must be balanced on the other | **Works as a check** of a new timetable, 20 seconds for Germany. 17 countries are nearly clean; one known fault found again, one new question (Lithuania) |
+| **31. As many back as there** | Missing energy: what flies off to one side must be balanced on the other | **Works as a check** of a new timetable, 20 seconds for Germany. 17 countries are nearly clean; one known fault found again, two new questions (Zarrentin on Sundays, Lithuania) |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -971,19 +971,21 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 | Czechia, Slovenia | 3,867 | 10 | 2 |
 | Sweden, Norway, Denmark, Finland, Ireland, Latvia, Estonia, Luxembourg, Slovakia | 7,807 | 13 | 0 |
 
-**What they are.** I looked at the single trips of eleven of the 29:
-- **Known fault found again:** X7 Market Harborough-Northampton, Monday to Friday 17 there, 1 back. It also pulls down the count for line 17 next to it, which is itself complete.
-- **New question, Lithuania:** Šiauliai-Kuršėnai, Monday to Thursday 79 there, 44 back. Line 41 is listed only outbound (34 trips), beside line M2 at the same or nearly the same times, which runs both ways. It looks like a line entered twice, once without its way back. Not compared with the operator's page. The effect on travel times is small: a few minutes less waiting on the way out.
-- **Harmless, seven times:** lines in a ring (738 near Wildau, WE3 Dormagen, 52 Dokkum), a way back that is one train there and two back (Ciney-Arlon), ends at another stop (443 Havířov, 8859 Zarrentin), or the line itself is balanced (X850 Germering).
-- W/540 Brandenburg on Saturdays and Ilirska Bistrica-Postojna are not cleared up; the other 18 were not looked at.
+**What they are.** I looked at the single trips of 13 of the 29. None was compared with the operator's own page.
+- **Known fault found again (2):** X7 Market Harborough-Northampton, Monday to Thursday 17 there, 1 back. It also pulls down the count for line 17 next to it, which is itself complete.
+- **New question, Zarrentin am Schaalsee (1):** on Sundays line 8859 runs six times to Boize (9:05 to 19:05, every two hours) and no trip starts there. On weekdays and Saturdays every bus to Boize comes back about 35 minutes later. Six Sunday trips back may be missing.
+- **New question, Lithuania (2):** Šiauliai-Kuršėnai, Monday to Thursday 79 there, 44 back. Line 41 is listed only outbound (34 trips), beside line M2 at the same or nearly the same times, which runs both ways. It looks like a line entered twice, once without its way back.
+- **Trains listed twice, Belgium (1):** Ciney-Arlon at weekends, six trains, each there two times with the same stops and minutes. A second copy changes no travel time, but anything that counts departures counts it. Exact copies over the whole weekday: 119 of 75,385 trips in Belgium (70 of them trains), 378 of 848,342 in Germany, 30 in Slovenia, 5 or fewer in each other country.
+- **Harmless (5):** rings, whose way back is another street or another line (738 near Wildau, WE3 Dormagen, 8500 beside X850 in Germering, 52 beside 7291 in Dokkum), and a line that ends at another stop on the way back (443 Havířov).
+- **Not cleared up (2):** W/540 Brandenburg on Saturdays, Ilirska Bistrica-Postojna. The other 16 were not looked at.
 
-**What it is good for.** One more look at a *new* timetable before it goes live. A list of this length can be read by hand, and a list that suddenly grows says that something was lost. For today's files it is good news: hardly any trips are missing on one side only.
+**What it is good for.** One more look at a *new* timetable before it goes live. A list of this length can be read by hand, and a list that suddenly grows says that something was lost. For today's files it is good news: few connections stand out at all.
 
 **Where it breaks down.**
 - Trips missing in both directions, or a whole line, stay unseen. For that there are the lists of towns without buses.
 - A connection that is short on all four kinds of day is not named, because some lines really are one-sided.
 - On-demand taxis had to be left out in Germany, by their names: their "trips" end somewhere else each time.
-- Rings give false alarms, about as many as real cases.
+- Rings give false alarms: 5 of the 13 I looked at were harmless.
 
 **Kind:** method, a check for whoever builds the timetables. Nobody visiting the page sees it.
 
