@@ -25,6 +25,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 15 | **What people get wrong when they choose a home** | finding, supports 14 | mostly known already in `research/reading-maps`; new is a reason to be careful with "hours a week" | nothing to build |
 | 16 | **Not sure about the weights** (where to live) | finding, supports 14 | a rough guess of "how often" is enough while the jobs are close together; a "careful" home for all cases does not pay | nothing to build |
 | 17 | **Stop counting when the rest cannot matter** (speed) | method | search 24 to 39% shorter, 15 to 39% less data to hand over; 95 to 99% of the tiles final, and the search knows which are not | a first pass for the new page, before the night is worked out |
+| 18 | **A home that also suits the next job** (better decisions) | method | two people working: 2 minutes more now, 4 to 5 minutes less after one of them changes jobs, next job within an hour 19 to 33% -> 28 to 47%; one person working: hardly anything | suggestion only: one line in the card, "how many people live within an hour" |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -502,6 +503,34 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Limits.** The night hours are missing until the second search. If a visitor gives the night a weight, or hours after 20:00, the cut moves or the whole search is needed. Not tried: the search by regions, several countries (longer trips, so more open tiles), D-Ticket only, a phone. **Kind:** method.
 
+## 18. A home that also suits the next job
+
+**Principle.** A choice that is hard to undo should keep other ways open. Between two options that are about equally good today, the one that leaves more open later is worth more.
+
+**Sources.** [Crane 1996](https://doi.org/10.1006/juec.1996.0018) (read as the 1994 working paper): a model, no measurements. People choose a home by the present job and by where the next ones may be; who has a stable job lives closer to it. The paper itself says that the practical weight is still to be shown. [Van Ommeren, Rietveld and Nijkamp 1998](https://doi.org/10.1111/0022-4146.00080) (abstract): households with two jobs move less often on average, and change jobs more readily the further apart the two workplaces are.
+
+**Here.** Many tiles are nearly equal for today's jobs. Among them the map could tell which also reach many other places.
+
+**Test** (`workplaces.c`, `next_job.py`). The page's engine and timetables, Monday to Thursday, travel time from 60,000 homes to 1,200 workplaces in Germany, both drawn by residents. One or two people with jobs up to 60 km apart. "Closest home": least average time today. "Wide home": the one with the most workplaces within 60 minutes, among homes at most 5 (or 10) minutes worse today. Then one person gets another job nearby. Workplaces for counting and next jobs are different halves, so the count cannot know the answer. 1,500 cases per row, average of the people working:
+
+| Working | At most worse now | Next job within | Worse now by | After the change: closest / wide home | Next job within 60 min: closest / wide | Wide home over 5 min better / worse |
+|---|---|---|---|---|---|---|
+| 2 | 5 min | 30 km | 1.8 min | 60 / 55 min | 33 / 47% | 31 / 18% |
+| 2 | 5 min | 60 km | 1.8 min | 74 / 70 min | 19 / 28% | 30 / 18% |
+| 2 | 5 min | 60 km, mostly in centres | 1.8 min | 64 / 59 min | 33 / 46% | 32 / 16% |
+| 2 | 10 min | 60 km | 3.5 min | 74 / 69 min | 20 / 30% | 34 / 22% |
+| 1 | 5 min | 60 km | 0.4 min | 141 / 140 min | 8 / 8% | 6 / 0% |
+| 1 | 10 min | 60 km | 1.5 min | 142 / 141 min | 8 / 9% | 14 / 0% |
+
+- **For two people it helps.** A home chosen at random among the nearly equal ones gains nothing (75 instead of 74 minutes in the second row), so it is the reach that helps. It pays when the new job lasts more than about a quarter to a third of the time lived there.
+- **5 minutes are enough.** Giving up 10 or 15 minutes costs more now and brings little more later.
+- **For one person it brings next to nothing:** the best homes lie beside the workplace, and there is little left to choose from.
+- **It is no guarantee:** in about one case in six the wide home is over 5 minutes worse after the change.
+
+**What it would take.** One number per tile, "people living within an hour", the same for every visitor. It can be worked out ahead: about 600 searches per timetable, a few minutes on four processors for the 60,000 homes here; for all tiles not measured, nor the size of the file. It would be one line in the card, for example "340,000 people live within an hour of here" (invented number). No new colours, no ranking. `ideas/living-navigation.md` uses residents in reach for another purpose; whoever builds one should share the number.
+
+**Where the comparison breaks.** Residents stand in for workplaces, because we have no file of workplaces; the row "mostly in centres" is a rough check of that. Rents are missing, and a home with wide reach often costs more. A real next job is not drawn by chance: people look for jobs near their home. That makes the gain smaller than here. **Kind:** method.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -560,3 +589,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 night.py <folder with weekday/, friday/, saturday/, sunday/, times to the list> ../../docs/lists.json <list>/from` (nights, about a minute; collect with `DAY=friday` and so on); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `python3 unsure.py <numbers> ../../docs/lists.json` (section 16, under a minute); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
 7. The last good way home: put `inputs.h` from `trials/search` (branch `claude/research-search`) beside `last_way.c` and write the page's data with `export_inputs.mjs` from there. `cc -O3 -march=native last_way.c -lm -o last_way`; the tile numbers of the list stand in the `places.json` it writes, save them as 32-bit numbers in `places.i32`. For each kind of day K (0 to 3) `./last_way <inputs> places.i32 <folder>/fullK.i32 K` and `./last_way <inputs> places.i32 <folder>/nightK.i32 K night` (about 5 minutes in all), then `python3 last_way.py <folder> ../../docs/lists.json`.
 8. The shorter search (section 17): `node --max-old-space-size=12000 day-only/bench.mjs <inputs of step 7> ../../docs/data/<engine>.wasm weekday 5 34,36 <tile>,<tile>` (about 10 minutes with four cuts and four places).
+9. The next job (section 18): build `workplaces.c` like `last_way.c`, draw homes and workplaces with `draw_jobs.py`, run it with the output name `m` (7 minutes on 4 processors), then `python3 next_job.py <folder>`.
