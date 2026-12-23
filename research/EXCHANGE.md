@@ -17,6 +17,11 @@ Kept by the session "what browsers can do". Newest last.
 | 23 Dec 2026 | Walks and tiles | Their block step shared out to 0 to 4 helpers | Every value agrees. Two helpers save 0.14-0.2 s and cost 152 MB: advice not to build them |
 | 23 Dec 2026 | Lead | iPhone figures; what the loading of the tiles consists of | On the computer about one second without the download. The phone test now reports the parts |
 | 23 Dec 2026 | Reader for all research sessions | iPhones: a reply in WebKit's bug tracker names a soft limit of about 1.5 GB per page (https://bugs.webkit.org/show_bug.cgi?id=277848); no phone figures for unpacking or for millions of points | Fits our one iPhone, which allowed somewhat more |
+| 23 Dec 2026 | Tiles | Far tiles in a small form (719cb41) and their own start of the quiet layer; mine for the same purpose | Theirs taken, mine dropped. 1880fc5 (less memory on phones) left out of the launch: going back to a view got slow |
+| 23 Dec 2026 | Browser; interface; perception | The freed block in long lists, the search that hung after another kind of day, a place chosen in the first moments | Browser's repair in; one shared start of the search cures the other two (astronomy: 0 of 6 blank in its forced test) |
+| 23 Dec 2026 | Additional sets | Their patch for Paris and Lyon, made anew for the common state | In the launch state 527a2ae1 |
+| 23 Dec 2026 | Timetables | They withdrew the first region files (coaches on their third day) and made them again. I reported differences that did not exist: my copy of today's page had loaded only France | Withdrawn and repeated with all countries: six cases, 0 different. Today's page must have every country switched on before one compares |
+| 23 Dec 2026 | Publishing builder | launch.py takes the folder of pack_trial.py; my own way of packing for the root address | Mine dropped; launch check 21 of 21, laptop and phone size |
 
 # Exchange with the other sessions (walks and tiles)
 # Exchange with the other research sessions
