@@ -29,7 +29,9 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" \
         $(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['sweden']['days'].items()))")
       python3 -I countries/sweden/tidy_service_days.py sweden "$work/feed.duckdb"
-      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      # with the station-ids.txt of the published version (same timetable.zip) stations keep their numbers and new ones follow, so links stay valid
+      kept="$data/raw/station-ids.txt"; [ -e "$kept" ] || kept=
+      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built" ${kept:+"$kept"}
       python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py sweden "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
       pids=()

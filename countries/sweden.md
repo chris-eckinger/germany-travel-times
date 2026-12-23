@@ -72,6 +72,14 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **Missing in Sweden's and Denmark's file:** Helsingborg – Helsingør and Göteborg – Frederikshavn. Also not in Sweden's: every other ferry abroad (Trelleborg, Malmö, Karlskrona, Karlshamn, Nynäshamn – Poland and Latvia, Stockholm, Kapellskär, Grisslehamn, Strömstad, Umeå, Halmstad). Their ports are in the border strip, with positions given by hand to about a kilometre; the strip reaches 25 km.
 - **To Finland and Åland:** the ships of Viking Line and Tallink Silja are in Finland's file; the link `country-data/sweden/link-finland` joins them to Stockholm's stops. Quays, walks and checks: `countries/finland.md`.
 
+**Lines carried on (for the next update; the finished files do not have them yet).** `countries/sweden-carried-on.json` names them, `countries/sweden/carry_lines_on.py` puts them in, and an entry does nothing once the file has the line itself:
+
+- **Skellefteå, 11 lines of Länstrafiken Västerbotten** (204, 205, 207, 210, 211, 212, 217, 218, 220, 226, 229): they end between 18 and 31 December and nothing replaces them. Their trips come from Thursday 17, Friday 18, Saturday 19 and Sunday 20 December 2026 (the file starts on the 17th). That is about 250 trips Monday to Friday, 142 on Saturday, 134 on Sunday, and 129 more stations. 204, 211, 217 and 229 do not run at weekends.
+- **Kymmendö and Ornö, Waxholmsbolaget 19:** sails on Monday and Tuesday but not on Wednesday and Thursday. Monday to Thursday takes the 4 trips of Tuesday 12 January 2027.
+- **Not carried on, Karlskrona** (Inlängan, Stenshamn, Ungskär): the ship 910 runs every day, but no bus stops within a kilometre of its quay Yttre Park; Gisslevik is about 2 km away. No path is missing.
+
+**Numbers:** with the `station-ids.txt` of the published version in `data/sweden/raw/`, all 48,279 stations keep their number and the new ones follow. Trips do not keep theirs, so the links have to be made again. `station-ids.txt` is not in the repository; building the version before from the same `timetable.zip` writes it.
+
 ## Tiles and walks
 
 - **816,519 coarse tiles** and 413,609 fine ones (59,087 coarse tiles are split); 1,171,041 on the map. 40,983 were left out as open water. 10,587,215 residents, 495 outside all tiles.
