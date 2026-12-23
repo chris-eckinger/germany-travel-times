@@ -23,21 +23,21 @@
  ],
  "built_for": {
   "germany": {
-   "stations": "debc46b095d4957c42424e9301799b2271ec1a189f39ddbae83c74aec9867471",
+   "stations": "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933",
    "days": {
-    "weekday": "data/service-day-weekday.db042fd2a9.bin",
-    "friday": "data/service-day-friday.e834c77fd4.bin",
-    "saturday": "data/service-day-saturday.0104565028.bin",
-    "sunday": "data/service-day-sunday.68f6bb948b.bin"
+    "weekday": "data/service-day-weekday.e02bd74c66.bin",
+    "friday": "data/service-day-friday.4e72e2896b.bin",
+    "saturday": "data/service-day-saturday.081172f627.bin",
+    "sunday": "data/service-day-sunday.7659741610.bin"
    }
   },
   "netherlands": {
    "stations": "ae7a998f3e4357ea05d145523d8f4c232b9bc76f4a656ba12728b0f3019b0e47",
    "days": {
-    "weekday": "7c4812af00",
-    "friday": "0cd9c479ad",
-    "saturday": "3ea18de0be",
-    "sunday": "bcf904100c"
+    "weekday": "f1d1f23b7c",
+    "friday": "852e66b24f",
+    "saturday": "ab59de9f92",
+    "sunday": "733c9f95f0"
    }
   },
   "belgium": {
@@ -51,26 +51,26 @@
   },
   "germany-netherlands": {
    "days": {
-    "weekday": "daee61720f",
-    "friday": "52fea886df",
-    "saturday": "662e59ea44",
-    "sunday": "7f5dfe23a5"
+    "weekday": "4e8a4241e9",
+    "friday": "48ef07992d",
+    "saturday": "1e3202b3b6",
+    "sunday": "2d88f4311a"
    }
   },
   "germany-belgium": {
    "days": {
-    "weekday": "180b2d568a",
-    "friday": "3dee1213b3",
-    "saturday": "514e8d7f40",
-    "sunday": "6c8ae48533"
+    "weekday": "9f7a380bed",
+    "friday": "f63d3d0394",
+    "saturday": "a3e10dd29a",
+    "sunday": "98fa889177"
    }
   },
   "netherlands-belgium": {
    "days": {
-    "weekday": "25d8781b70",
-    "friday": "c08e359f32",
-    "saturday": "e541b5e3b5",
-    "sunday": "9a375a16fa"
+    "weekday": "d9929d61de",
+    "friday": "483d0e94c3",
+    "saturday": "d6d2465c80",
+    "sunday": "22516c218e"
    }
   }
  }

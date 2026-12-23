@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=4beb258973";
+import { settings } from "./settings.js?v=427c06294e";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
@@ -191,10 +191,16 @@ export async function unpackStreamInto(container, name, write) {
     const { done, value } = await reader.read();
     if (done) break;
     if (position + value.length > expectedBytes) throw new Error("The stream " + name + " is longer than announced");
-    write(value, position); position += value.length;
+    const { length } = value; write(value, position); position += length; release(value);    // write must copy what it wants to keep
   }
   if (position !== expectedBytes) throw new Error("The stream " + name + " is shorter than announced");
   return expectedBytes;
+}
+
+// Gives the memory of arrays back at once. Otherwise they wait until the browser cleans up, which on a computer with much memory it
+// puts off for hundreds of megabytes. Only for arrays that nothing uses any more; older browsers leave them to the clean-up.
+export function release(...arrays) {
+  for (const array of arrays) if (array && array.byteLength && array.buffer.transfer) try { array.buffer.transfer(0); } catch (error) { /* memory of an engine cannot be handed on */ }
 }
 
 // Unpacks one stream into a new array of its number type.

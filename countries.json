@@ -365,7 +365,7 @@
    ],
    "notes": [
     "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
-    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long; the time to check in before a ship is not counted.",
+    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long.",
     "“D-Ticket only” counts nothing in Finland."
    ]
   },
@@ -391,6 +391,7 @@
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "sea_border": true,
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "latvia",
     "russia",
@@ -425,6 +426,7 @@
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "sea_border": true,
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "estonia",
     "lithuania",
@@ -459,6 +461,7 @@
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "latvia",
     "belarus",
@@ -706,7 +709,7 @@
    "notes": [
     "The timetables come from the Bus Open Data Service and from Network Rail’s data feeds; this is not an official service of either.",
     "Saturday is 9 January 2027, because many trains do not run on 2 January.",
-    "Eurostar and most ships to France come with France’s timetable; the time for check-in is not contained. Missing: part of FlixBus, ships to the Isle of Man, the Isles of Scilly and the Channel Islands, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "Eurostar and most ships to France come with France’s timetable. Missing: part of FlixBus, ships to the Isle of Man, the Isles of Scilly and the Channel Islands, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
     "A few impossible times in the timetable (on about 360 bus trips) are corrected or left out. Where a company’s timetable ends at New Year and no new one is published (Arriva in Wales, Telford and Derby, Ipswich, High Wycombe, parts of Hampshire and Sussex), the December one is used.",
     "“D-Ticket only” counts nothing in Great Britain."
    ],

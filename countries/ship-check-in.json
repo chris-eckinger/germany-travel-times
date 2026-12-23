@@ -10,6 +10,9 @@
  "denmark": [
   {"operator": "Mols-Linien", "minutes": 10, "source": "https://bornholmslinjen.com/practical-information/getting-on-board"}
  ],
+ "great-britain": [
+  {"operator": "Ferry", "minutes": 30, "at": {"Holyhead": 40, "Dublin Port Terminal 1": 40, "Dublin Port Terminal 2": 40, "Harwich International": 45, "Hoek van Holland": 45}, "source": "https://www.stenaline.co.uk/customer-service/at-the-port/how-long-before-departure-do-i-need-to-check-in", "note": "Stena Line's times for people on foot; the file does not tell Irish Ferries (part of Holyhead - Dublin) from Stena, assumed the same"}
+ ],
  "france": [
   {"operator": "Transmanche Ferries", "minutes": 45, "source": "https://www.dfds.com/en-gb/passenger-ferries/passenger-information/check-in-and-boarding"},
   {"operator": "Brittany Ferries", "minutes": 45, "assumed": true, "source": "as Dieppe-Newhaven; the operator's page gives no readable text"},
