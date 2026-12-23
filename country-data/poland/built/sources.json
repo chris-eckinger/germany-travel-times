@@ -1,0 +1,601 @@
+[
+ {
+  "id": "trains",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 7759,
+   "friday": 7774,
+   "saturday": 6249,
+   "sunday": 6201
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "wkd",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 191,
+   "friday": 190,
+   "saturday": 122,
+   "sunday": 122
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "krakow-bus",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 10288,
+   "friday": 10293,
+   "saturday": 6140,
+   "sunday": 5318
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "krakow-mobilis",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2590,
+   "friday": 2594,
+   "saturday": 1791,
+   "sunday": 1517
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "krakow-tram",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 3690,
+   "friday": 3730,
+   "saturday": 2359,
+   "sunday": 2104
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "gzm",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 22244,
+   "friday": 22244,
+   "saturday": 13526,
+   "sunday": 12166
+  },
+  "double_trips": {
+   "gzm": 4
+  },
+  "notes": {}
+ },
+ {
+  "id": "gdansk",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 7037,
+   "friday": 7037,
+   "saturday": 4617,
+   "sunday": 4287
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "gdynia",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 4904,
+   "friday": 4908,
+   "saturday": 3029,
+   "sunday": 2093
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "poznan",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 12103,
+   "friday": 12116,
+   "saturday": 8013,
+   "sunday": 6942
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "szczecin",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 7653,
+   "friday": 7661,
+   "saturday": 5241,
+   "sunday": 4457
+  },
+  "double_trips": {},
+  "notes": {
+   "change times of 0 seconds left out": 2
+  }
+ },
+ {
+  "id": "lodz",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 9924,
+   "friday": 9924,
+   "saturday": 8307,
+   "sunday": 6441
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "wroclaw",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 12860,
+   "friday": 12860,
+   "saturday": 8524,
+   "sunday": 8213
+  },
+  "double_trips": {
+   "wroclaw": 2
+  },
+  "notes": {}
+ },
+ {
+  "id": "bydgoszcz",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 4618,
+   "friday": 4618,
+   "saturday": 3178,
+   "sunday": 2906
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "torun",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2850,
+   "friday": 2862,
+   "saturday": 1699,
+   "sunday": 1688
+  },
+  "double_trips": {
+   "torun": 4
+  },
+  "notes": {}
+ },
+ {
+  "id": "wejherowo",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261227"
+  },
+  "trips": {
+   "weekday": 677,
+   "friday": 677,
+   "saturday": 425,
+   "sunday": 335
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "elk",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 359,
+   "friday": 361,
+   "saturday": 212,
+   "sunday": 165
+  },
+  "double_trips": {
+   "elk": 2
+  },
+  "notes": {}
+ },
+ {
+  "id": "radom",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 2383,
+   "friday": 2383,
+   "saturday": 1319,
+   "sunday": 1231
+  },
+  "double_trips": {},
+  "notes": {
+   "trips with fewer than two stops": 3
+  }
+ },
+ {
+  "id": "lublin",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 5094,
+   "friday": 5141,
+   "saturday": 2999,
+   "sunday": 2199
+  },
+  "double_trips": {
+   "lublin": 20
+  },
+  "notes": {}
+ },
+ {
+  "id": "elblag",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1147,
+   "friday": 1147,
+   "saturday": 751,
+   "sunday": 621
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "gorzow",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1619,
+   "friday": 1619,
+   "saturday": 1205,
+   "sunday": 935
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "kielce",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2650,
+   "friday": 2650,
+   "saturday": 1490,
+   "sunday": 1238
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "rzeszow",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2675,
+   "friday": 2675,
+   "saturday": 1407,
+   "sunday": 1175
+  },
+  "double_trips": {
+   "rzeszow": 40
+  },
+  "notes": {}
+ },
+ {
+  "id": "legnica",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 975,
+   "friday": 975,
+   "saturday": 671,
+   "sunday": 510
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "zielona-gora",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1498,
+   "friday": 1498,
+   "saturday": 927,
+   "sunday": 812
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "polsca",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20270108",
+   "saturday": "20270109",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 16,
+   "friday": 15,
+   "saturday": 10,
+   "sunday": 10
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "lka-bus",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 293,
+   "friday": 293,
+   "saturday": 237,
+   "sunday": 237
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "kalisz",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 777,
+   "friday": 777,
+   "saturday": 356,
+   "sunday": 299
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "kalisz-pks",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": null
+  },
+  "trips": {
+   "weekday": 194,
+   "friday": 195,
+   "saturday": 23,
+   "sunday": 0
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "kalisz-others",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 310,
+   "friday": 310,
+   "saturday": 57,
+   "sunday": 23
+  },
+  "double_trips": {
+   "kalisz-pks": 308,
+   "kalisz-others": 8
+  },
+  "notes": {
+   "stops without a place": 5
+  }
+ },
+ {
+  "id": "sroda",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 190,
+   "friday": 180,
+   "saturday": 8,
+   "sunday": 8
+  },
+  "double_trips": {},
+  "notes": {
+   "bus stops in an impossible place, left out": 2
+  }
+ },
+ {
+  "id": "pks-rzeszow",
+  "status": "cleared",
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1430,
+   "friday": 1430,
+   "saturday": 425,
+   "sunday": 330
+  },
+  "double_trips": {},
+  "notes": {}
+ },
+ {
+  "id": "lodz-suburban",
+  "status": "cleared",
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 604,
+   "friday": 604,
+   "saturday": 246,
+   "sunday": 139
+  },
+  "double_trips": {},
+  "notes": {}
+ }
+]

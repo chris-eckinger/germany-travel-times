@@ -40,6 +40,7 @@ struct Settings {
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
+    stations_per_node: u8,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -71,6 +72,7 @@ fn read_settings(arguments: &[String]) -> Settings {
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
+        stations_per_node: number("stations-per-node", 0.0) as u8,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -496,6 +498,32 @@ fn main() {
         }
         entries.sort_unstable();
     };
+    // Where stops are far apart, a search from every tile runs very far. With --stations-per-node N one search from all stations
+    // finds the N nearest per node and kind of day first; only tiles with more stations than that within reach search themselves. The lists are the same.
+    let (first_label, labels) = if settings.stations_per_node > 0 {
+        let served: Vec<u8> = station_served.iter().map(|days| days & 15).collect();
+        nearest_stations_per_node(&graph, &station_node, &station_counted_snap, &served, settings.stations_per_node, UNREACHED - 1)
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    eprintln!("{:.0} s: {} stations noted at the nodes", start.elapsed().as_secs_f64(), labels.len());
+    let noted_stations = |node: u32, own_snap: u32| -> Option<Vec<(u32, u32)>> {
+        let (mut found, mut within, mut noted) = ([0usize; KINDS_OF_DAY], [0usize; KINDS_OF_DAY], Vec::new());
+        let mut label = *first_label.get(node as usize)?;
+        while label != UNREACHED {
+            let (station, centimetres, next) = labels[label as usize];
+            let total = centimetres + own_snap;
+            for day in (0..KINDS_OF_DAY).filter(|day| station_served[station as usize] >> day & 1 == 1) {
+                found[day] += 1;
+                within[day] += (total <= settings.access_centimetres) as usize;
+            }
+            noted.push((total, station));
+            label = next;
+        }
+        // Enough when the nearest few beyond the access distance are among them, or when the network has no more.
+        let enough = (0..KINDS_OF_DAY).all(|day| found[day] < settings.stations_per_node as usize || within[day] + settings.nearest_beyond_count <= settings.stations_per_node as usize);
+        enough.then_some(noted)
+    };
     let access_lists: Vec<Vec<(u32, u32, u8)>> = (0..tile_count)
         .into_par_iter()
         .map_init(
@@ -509,8 +537,14 @@ fn main() {
                 let own_snap = tile_snap[tile];
                 let mut candidates: Vec<(u32, u32)> = Vec::new();
                 let mut nearest_beyond: [Vec<u32>; KINDS_OF_DAY] = Default::default();
+                let noted = noted_stations(tile_node[tile], counted_snap(own_snap));
+                let search_needed = noted.is_none();
+                candidates.extend(noted.unwrap_or_default());
                 // No distance limit: the search ends when, for every kind of day, the nearest few beyond the access distance are found, or the network ends.
                 search.run(&graph, tile_node[tile], counted_snap(own_snap), UNREACHED - 1, |node, centimetres| {
+                    if !search_needed {
+                        return false;
+                    }
                     // Every station still to come is at least `centimetres` away, so the nearest few beyond are final once they are closer than that.
                     if centimetres > settings.access_centimetres && nearest_beyond.iter().all(|found| found.len() >= settings.nearest_beyond_count && found[settings.nearest_beyond_count - 1] <= centimetres) {
                         return false;

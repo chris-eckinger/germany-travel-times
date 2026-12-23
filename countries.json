@@ -91,6 +91,44 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "poland": {
+   "name": "Poland",
+   "outline_relation": 49715,
+   "time_zone": "Europe/Warsaw",
+   "search_code": "pl",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://mkuran.pl/gtfs/",
+    "publisher": "32 files; one credit line each in countries/poland-sources.json",
+    "licence": "per file, see countries/poland-sources.json",
+    "licence_url": "https://mkuran.pl/gtfs/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/poland-latest.osm.pbf",
+   "ticket_rule": "poland",
+   "links": [
+    "germany",
+    "czechia",
+    "slovakia",
+    "ukraine",
+    "belarus",
+    "lithuania",
+    "russia",
+    "austria",
+    "hungary",
+    "sweden"
+   ],
+   "notes": [
+    "Trains are complete and most large cities are included, but not yet Warsaw’s buses, trams and metro. Many country buses in Poland publish no open timetable. Times there can be too long.",
+    "“D-Ticket only” counts regional trains from Germany as far as Świnoujście, Zgorzelec and Krzewina Zgorzelecka, and nothing else in Poland."
+   ]
   }
  }
 }
