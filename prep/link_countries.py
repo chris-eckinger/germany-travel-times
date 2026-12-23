@@ -51,6 +51,7 @@ LAST_STOP_SECONDS = 600             # the first or last stop of the same train o
 ROUNDING_SECONDS = 0                # how much a trip may be off in the country its file is from; 60 would allow for files that round differently
 THIRD_COUNTRY_SECONDS = 300         # the same for a ride that begins or ends in a third country, where neither file is the one that counts
 LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
+MISPLACED_METRES = 3000             # see misplaced_end()
 BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
 
@@ -294,6 +295,21 @@ def end_on_the_way(pairs, a, b):
     return pairs
 
 
+def misplaced_end(pairs, a, b):
+    """One feed has a poor position for the station where a train begins or ends (Kalmar, 2.6 km off in the Danish one): for two trains with many shared
+    stops, if beyond them each has just one more, in the same minute, and both names begin with the same word."""
+    if len(pairs) < LONG_TRAIN_STOPS:
+        return pairs
+    for index, moment in ((0, 2), (-1, 1)):
+        left = [[at for at in stops_of(trip) if (at < pairs[0][side] if index == 0 else at > pairs[-1][side])] for side, trip in enumerate((a, b))]
+        if len(left[0]) != 1 or len(left[1]) != 1:
+            continue
+        mine, theirs = a.events[left[0][0]], b.events[left[1][0]]
+        if mine[moment] == theirs[moment] and metres_between(mine[0], theirs[0]) <= MISPLACED_METRES and words(name_of(mine[0]))[:1] == words(name_of(theirs[0]))[:1]:
+            pairs = [(left[0][0], left[1][0])] + pairs if index == 0 else pairs + [(left[0][0], left[1][0])]
+    return pairs
+
+
 def other_times_at_home(trip, side, home, other, pairs):
     """Whether the two trips differ by more than a minute at a stop inside the country the first one's file is from."""
     for pair in pairs:
@@ -471,6 +487,7 @@ def join_kind(kind):
                     pairs = with_ends(pairs, trip, partner)
                 if rail(trip):
                     pairs = end_on_the_way(pairs, trip, partner)
+                    pairs = misplaced_end(pairs, trip, partner)
                 matches.append((len(pairs), same_line, number, other, pairs))
     matches.sort(key=lambda match: (-match[0], not match[1], match[2], match[3]))
     taken = [set(), set()]                  # put together or dropped
@@ -762,9 +779,19 @@ for (station, code), count in evidence_of_all_days.items():
         else:                               # two stops one after the other, served within SAME_EVENT_SECONDS; the footpath between them stays
             report(f"  {metres:.0f} m apart with other names, kept as two stations: {FIRST.names[station]} | {SECOND.names[-code - 1]} ({count} trips in common)")
 same, reason = {}, {}
-for _, metres, station, code, why in sorted(candidates):
+# A feed may hold one train station twice (Basel Bad Bf, and a second one 60 m away for FlixTrain alone): the one where the same trains stop
+# counts, not the nearest
+trains_in_common = {pair: count for pair, count in evidence_of_all_days.items() if count >= CONFIRMING_TRIPS and FIRST.train[pair[0]] and SECOND.train[-pair[1] - 1]
+                    and not border_point(pair[0]) and not border_point(pair[1])}
+for _, metres, station, code, why in sorted(candidates, key=lambda entry: (entry[0], -trains_in_common.get(entry[2:4], 0), *entry[1:])):
     # each station of the second country gets one of the first; two of the second may be one of the first (platforms of one station)
+    # But never two train stations that go by different names there and that no trip confirms: Stockholm Centralstation (20 minutes for a change) and the
+    # commuter trains' Stockholm City (9) are not one station because the Danish file has a single "Stockholm C" nearby.
     if code not in same:
+        others = [other for other, partner in same.items() if partner == station] if why == "name and place" and SECOND.train[-code - 1] else []
+        if any(SECOND.train[-other - 1] and set(words(name_of(other))) != set(words(name_of(code))) for other in others):
+            report(f"  {metres:.0f} m apart, kept as a station of its own beside {name_of(others[0])}: {FIRST.names[station]} | {name_of(code)}")
+            continue
         same[code], reason[code] = station, (metres, why)
 report(f"\nthe same station in both countries: {len(same):,}")
 for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
