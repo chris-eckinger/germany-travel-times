@@ -1,0 +1,16 @@
+# Lines that end at the turn of the year
+
+Many companies enter their timetable only up to New Year. Their lines are then missing on our January days, although they most likely go on. This turned up in Great Britain, France, Spain and Sweden. `lines_that_end.py` lists such lines for any timetable file in the GTFS format.
+
+    python3 lines_that_end.py FILE.zip [MORE.zip ...]        (needs duckdb; --all also lists the lines that are replaced)
+
+**What it lists:** lines that run in the week of 14 to 20 December, have no trip after 6 January, and whose stops lose at least half of the line's calls in January. If another line serves the same stops as often as before, the line counts as replaced. Files of one area belong in one call, because the successor may stand in another file.
+
+**What to do with the list:** it is a question, not an answer. Look at the operator's page before a line is carried on.
+- "new in December" is often a Christmas service, "in place of trains" a replacement for works. Usually leave both out.
+- Carry on an ordinary week's timetable, not the days from 21 December on, which can be the Christmas timetable.
+- A line that is already carried on by the country's own program still appears here, because this reads the source file.
+
+**What it does not see:** lines that keep a few trips (`prep/thinned_lines.py` does), other formats than GTFS, and the true number of trips where a file gives only a frequency. A replacement is judged by the number of calls at a place, not by where the buses go.
+
+**Tests on 23 December 2026:** a made-up timetable with nine lines gave the expected answer for each. Four French files known to end at New Year were found (La Ciotat, Nord Bassin, Côtes d'Armor, the Grenoble cable car: 73 lines, 5,992 trips a week); two files that go on gave none. A made-up file of 1.5 million trips took one minute and 6.3 GB of memory.
