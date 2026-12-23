@@ -46,22 +46,26 @@ for step in $steps; do
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$built" "$built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$built" "$country" "$country=$tiles/land.geojson"; done
       python3 -I prep/add_sources.py "countries/$country-sources.json" "$work/feed.duckdb" "$built" "$output" ;;
-    walking)     # PORTS: "latitude,longitude ..." of the ports with a ferry abroad
+    walking)     # PORTS: "latitude,longitude ..." of the ports with a ferry abroad. EARLIER=<package of the version before>: walks that the new lists lost are put back.
+                 # ROUNDS, CHECK: see walking/missing_stops.sh
+                 # GRAPH=<folder>: a path map joined with the neighbours' (walking/merge_walk_graphs.py), for ways that cross the border and come back
       python3 -I walking/border_strip.py pack "$tiles/walk_graph" "$tiles/land.geojson" "$output/border-strip.bin" ${PORTS:-}
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$tiles/walk_graph" "$tiles/land.geojson" "$tiles/tiles" "$work/tiles_on_land" "$built/stations.raw.bin"
       python3 -I walking/make_station_input.py stations "$built/stations.raw.bin" "$work/stations_input.bin"
-      rm -rf "$work/walk"; graph=$tiles/walk_graph
+      rm -rf "$work/walk" "$work/missing"; graph=${GRAPH:-$tiles/walk_graph}
       if [ "$coast" ]; then
+        python3 -I walking/connect_stops.py "$graph" "$work/stations_input.bin" "$tiles/land.geojson" "$work/connected_graph"
         graph=$work/connected_graph
-        python3 -I walking/connect_stops.py "$tiles/walk_graph" "$work/stations_input.bin" "$tiles/land.geojson" "$graph"
       fi
-      walking/target/release/build_walking_tables "$graph" "$work/tiles_on_land/tiles.bin" "$work/stations_input.bin" "$work/walk" ${coast:+--island-component-nodes 10}
-      python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk" "$built/stations.raw.bin" "$output/tiles"
-      if [ "$coast" ]; then      # once more without the walks over the sea
-        cp "$work/stations_input.bin" "$work/own_stations.bin"
+      walking/walks_by_line.sh "$built" "$graph" "$work/tiles_on_land/tiles.bin" "$work/walk" ${coast:+--island-component-nodes 10}
+      ROUNDS=${ROUNDS:-10} walking/missing_stops.sh "$built" "$graph" "$work/tiles_on_land/tiles.bin" "$work/walk" "$work/tiles_on_land/population.bin" "$work/missing"
+      if [ "$coast" ]; then      # without the walks over the sea
         python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/walk" "$output/tiles" "$graph" "$tiles/land.geojson" "$tiles/outline.geojson"
-        python3 -I walking/add_timetable_walks.py "$output/tiles/footpaths.bin" "$built"
+      else
+        python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk" "$built/stations.raw.bin" "$output/tiles"
       fi
+      [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/built/stations.bin" "$output/tiles" "$built/stations.raw.bin"
+      python3 -I walking/add_timetable_walks.py "$output/tiles/footpaths.bin" "$built"
       cp "$tiles/land.geojson" "$output/land.geojson" ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
