@@ -8,8 +8,10 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 |---|---|---|---|---|
 | 1 | **The kitchen starts before the order:** calculate while the visitor is still choosing | method | first colours after 0.8 s instead of 3.9 s | works |
 | 2 | **Serve the whole table at once:** calculate a list together and show a region only when all its places are in | inspiration, became a method | whole view after 2.2 to 2.9 s instead of 4.6 to 5.6 s, same travel times | works in the search; not built into the page |
+| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.05 to 0.09 s instead of 2.1 to 3.3 s, five places 0.2 s instead of 11.8 s, same values | works, trial in the new page |
 | 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | answer to two neighbouring sessions |
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
+| 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -37,6 +39,8 @@ All times: cloud computer with 4 cores, browser without a window, files from the
 - The checksum over all tile values was the same with and without.
 - Wrong guess (second result taken after 1 s): 3.59, 3.72 and 4.43 s, against 4.02 to 4.11 s now.
 - In the new search by region (14 countries), a wrong guess stopped after 0.1 to 1 s made the next search at most about 0.15 s slower.
+
+**The same from a tap on the map** was measured by another session ([living things, section 4](https://github.com/chris-eckinger/germany-travel-times/blob/claude/ideas-living-navigation/ideas/living-navigation.md)): first place 5.0 instead of 6.3 s, later ones 2.9 instead of 4.3 s, when "Add" is pressed 1.5 s after the tap.
 
 **Where the comparison breaks down.** A kitchen knows its menu; we guess one place of many. How often the first result is the right one is unknown. A guess also costs battery and data, so the trial does not guess on phones.
 
@@ -101,3 +105,54 @@ Two other sessions found quick estimates that are right for most tiles ([genetic
 - **Painting in fewer beats** (every 0.08, 0.3, 1 or 5 s): finished after 3.3 to 3.8 s without a clear order; there are only 2 to 4 coloured paints anyway.
 - **A progress bar that feels shorter.** The studies contradict each other: speeding-up bars felt shortest in [one](https://jps.ecnu.edu.cn/CN/Y2014/V37/I2/289) (Chinese, abstract), steady ones as quick as speeding-up ones in [another](https://arxiv.org/abs/2211.13909). A bar that lies about its pace would also be against the rule.
 - **Something to do while waiting.** Mixed evidence; the waits are becoming too short for it.
+
+## 6. Switch without a blank
+
+**Principle.** If two pictures follow each other without a gap, the eye jumps to what is different. Put a short blank between them, and even large differences go unnoticed.
+
+**Sources**
+- Rensink, O'Regan and Clark 1997 ([summary by the author](https://www.cs.ubc.ca/~rensink/flicker/), search excerpts only): with a blank of 0.08 s between two pictures, some changes took over 20 s to find. Without it "the change was immediately apparent", as [a later study](https://doi.org/10.3389/fpsyg.2015.01109) (PubMed, full text read; its own subjects were pigeons, with the same effect) sums it up.
+- Josephs, Drew and Wolfe 2015, "Shuffling your way out of change blindness", excerpts only: switching between two photos in the same spot found differences about 6 s faster than side by side.
+- Drew and others 2015, "Image toggling saves time in mammography", excerpts only: radiologists were much faster with switching, equally accurate, but only when the two pictures lined up well. Two views of our map line up exactly.
+- Against: Fish, Goldsberry and Battersby 2011, abstract only: on animated maps, soft transitions helped more than hard cuts. That was a film of many steps, not a switch between two pictures.
+
+**Here.** A change of direction, day or ticket clears all colours in the new page, so the visitor sees grey for seconds: the blank of the experiments. A view that is worked out already appears at once. In the trial the page works out the opposite direction 0.4 s after the view is finished, one place after the other, only while nothing else is open, and not on phones.
+
+**Trial** (new page of `claude/always-on-tiles`, commit 1ca4d68, with the published trial data, 14 countries, Mon-Thu). From the click to the complete picture:
+
+| | as now | ready in advance |
+|---|---|---|
+| 1 place, Germany in view | 2.4, 2.6, 3.1 s | 0.07, 0.08, 0.09 s |
+| 1 place, near Kassel | 2.1 s | 0.09 s |
+| 5 places, Germany in view | 11.8 s, half-finished averages on the way | 0.2 s |
+| switched 0.1 s after the view was finished (not ready yet) | 3.3 s | 2.9 s |
+
+- As now, the map is grey first. In advance, there is one picture and no grey.
+- The checksum of all values in view was the same with and without, in each case.
+- Between the two directions 31 to 38% of the tiles fall into another full hour (18% near Kassel), so there is something to see.
+- Cost: adding a second place while the other direction was being worked out took 2.4 and 2.7 s, as without (2.4 and 2.8 s). Peak memory 1.66 and 1.79 GB instead of 1.56 and 1.51 GB.
+
+**Where the comparison breaks down.** In the experiments people looked for one change in a photo; here a third of the map changes. That visitors understand more by it was not tested. Weekend and D-Ticket are not covered: they need other timetable files, and the trial data has only Mon-Thu.
+
+## 7. Too little: start with the region already on the workbench
+
+**Principle.** Workshops order jobs so that machines are refitted as rarely as possible ([survey by Allahverdi and others 2008](https://datadriving.github.io/pdf/2008-EJOR-A%20survey%20of%20scheduling%20problems%20with%20setup%20times%20or%20costs.pdf), abstract only).
+
+**Trial.** Each helper of the search starts with the region it still holds from the last place. 32 searches, 14 countries: 0.99 instead of 1.03 s on average, same results, scatter as large as the gain.
+
+## Reading map
+
+| Branch | State | Gave |
+|---|---|---|
+| Waiting and queues: classics, labour illusion, bars | read in part | idea 3; bars dropped |
+| Waiting: newest experiments | [425 people, 2026](https://arxiv.org/abs/2602.04138), results read: no time shown feels longer, a countdown frustrates more than time elapsed. [Waiting-time distributions, 2026](https://arxiv.org/abs/2602.06263), abstract: people avoid rare very long waits | nothing to build yet |
+| Waiting, Chinese | [thesis, Chinese Academy of Sciences, 2018](https://openalex.org/W7126701598), abstract: the same wait in several pieces feels longer and pleases less; meaningless animation makes it longer | supports idea 2 |
+| Queues served in advance | [Spencer, Sudan and Xu](https://arxiv.org/abs/1211.0618), abstract | supports ideas 1 and 6 |
+| Change blindness, switching between pictures | read in part | idea 6 |
+| Doubt shown on maps | [161 people, 2026](https://arxiv.org/abs/2602.00248), abstract: showing doubt lowers trust, but not where doubt is small | bears on idea 3 |
+| Kitchens, workshops, setup times | first look | ideas 2 and 7 |
+| Stage magic | classics by excerpt only | idea 1 |
+| Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
+| Rhythm and expectation, visual search, time perception, hospitals, Japanese sources | open | |
+
+Refused automated access and left alone: the thesis by Fish (Michigan State), Rensink's review of 2002 at Cogprints, the Utah copies of the toggling papers. OpenAlex: today's shared budget is used up.
