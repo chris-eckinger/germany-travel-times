@@ -131,3 +131,13 @@ Two studies behind the question, both read in their main parts, English:
 No study in any of these languages tested a map like ours: coloured areas, public transport, several starting places. The searches were short, one or two per language, so this is no proof that none exists.
 
 Also useful for the dots: Google Maps shrinks saved pins to small dots when zoomed out instead of removing them ([9to5Google, February 2025](https://9to5google.com/2025/02/07/google-maps-dot-pins-test/), a news report on a test, English). It also says that a changing mix of pins and dots confused some users; here all places change at the same zoom.
+
+## Minutes on the map, together with the dots
+
+The minutes are a trial of another session (`ideas/astro-physics/summit_minutes.py` on `claude/ideas-astro-physics`). Its patch and the one of this note run on one page without script errors, phone and laptop. Three fresh language-model helpers looked at still pictures; **they are not people**.
+
+- **The numbers help.** With three places, the helper with minutes chose Hannover by 3 h 14 against Frankfurt's 3 h 15. The one without chose the same towns, but could only say "2 to 3 hours".
+- **First version:** the best number had no town name beside it, and Strasbourg's 5 h 36 stood on the colour for 6 to 8 h. Both were changed: name and number now stand together, and a small square shows the colour of the exact tile (commit `a2d280cb`).
+- **The square** (one helper, map from Paris): understood as the colour of the number, "fairly" sure, but at first glance "a checkbox, or the dot marking where the town is". Number and land still seemed not to fit at Limoges and Riom. The helper's own explanation was right (number for the town, colour for the surroundings), with a half suspicion of a mistake.
+- **My suggestion, not tested:** put the mark on the exact tile, as a small dot in its colour with name and number beside it. That answers "where is the town?" and shows the small quick spot that the zoomed-out map swallows.
+- **Names:** Bezannes, Fleury-les-Aubrais, Saint-Pierre-des-Corps and Riom stand where a visitor looks for Reims, Orléans, Tours and Clermont-Ferrand.
