@@ -8,7 +8,7 @@
 
 ## Would a visitor notice it, and miss it?
 
-Yes. Four fresh readers (language-model helpers, not people) who saw the card as it is now complained, without being asked about it, that it hides Fulda or much of the map. Then two more got the same questions, one per picture:
+Yes. Three fresh readers (language-model helpers, not people) had seen the card as it is now for another question. All three complained, without being asked about it, that it hides Fulda or much of the map. Then two more got the same questions, one per picture:
 
 | | As now | With the trial |
 |---|---|---|
