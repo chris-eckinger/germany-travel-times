@@ -63,11 +63,19 @@ export function createMapView(container, handlers) {
   }
   let aboveColours;                                          // the layer of the map style that follows the colours
   // ON TRIAL (dots): a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
-  function dotPicture(colour) {
+  // middle: the colour of the place's own tile, painted as the land shows it, so that ring and number agree; without one the ring is open.
+  function dotPicture(colour, middle) {
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
-    for (const [radius, fill] of [[21, "#ffffff"], [17, colour], [9, ""]]) { if (fill) pen.fillStyle = fill; else pen.globalCompositeOperation = "destination-out"; pen.beginPath(); pen.arc(21, 21, radius, 0, 2 * Math.PI); pen.fill(); }
+    const disc = (radius, fill, strength = 1) => { pen.globalAlpha = strength; pen.fillStyle = fill; pen.beginPath(); pen.arc(21, 21, radius, 0, 2 * Math.PI); pen.fill(); };
+    disc(21, "#ffffff"); disc(17, colour); pen.globalCompositeOperation = "destination-out"; disc(9, "#000000"); pen.globalCompositeOperation = "source-over";
+    if (middle) { disc(9.5, "#e8e7e3"); disc(9.5, middle, pictureOpacity); }
     return pen.getImageData(0, 0, 42, 42);
   }
+  // Pictures go with the style, so they are made again after a change of it.
+  function addPlaceDotPictures() {
+    for (const { properties: { dot } } of [{ properties: { dot: "place-dot" } }, ...placeDotData.features]) if (!map.hasImage(dot)) map.addImage(dot, dotPicture(markerColour, dot.slice("place-dot-".length)), { pixelRatio: 3 });
+  }
+  function addSummitPictures() { for (const { colour } of summitRows) if (!map.hasImage("summit-" + colour)) map.addImage("summit-" + colour, dotImage(colour), { pixelRatio: 2 }); }
   // ON TRIAL (ground): woods, parks and hills of the background map lose their green while whole countries are in view, where
   // pale green beside the tiles reads as "very near". Each colour changes back over one step of zoom.
   let groundIsGrey = false; const groundBefore = new Map();
@@ -108,10 +116,10 @@ export function createMapView(container, handlers) {
     map.addSource("place-dots", { type: "geojson", data: placeDotData });
     // The visitor's own name for the place stands beside its dot. Symbols of the last layer are placed first, and the room kept
     // around the dot hides the background map's name of the same town, so that "Köln Hbf" does not stand beside "Cologne".
-    if (!map.hasImage("place-dot")) map.addImage("place-dot", dotPicture(markerColour), { pixelRatio: 3 });
+    addPlaceDotPictures();
     map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots", maxzoom: settings.placeDotZoom + 0.5,
-      layout: { "icon-image": "place-dot", "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
-        "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": 0.8, "text-optional": true },
+      layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
+        "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": 0.8, "text-optional": true },
       paint: { "icon-opacity": fadingOut, "text-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
     addOverview(below);
@@ -119,9 +127,34 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
+  // Minutes at places that stand out: below the names in the order of the layers, so that a name goes before a number, and the number
+  // stands on the spot itself or, where a name stands there, under or above the name.
+  let summitData = EMPTY, summitRows = [];
+  // The dot on the exact tile, in that tile's own colour as the land shows it, that is over the pale land of the background map: white edge, thin dark line.
+  function dotImage(colour) {
+    const size = 24, canvas = document.createElement("canvas"); canvas.width = canvas.height = size; const context = canvas.getContext("2d");
+    for (const [radius, fill] of [[11, "#222"], [9.6, "#fff"], [6.8, "#e8e7e3"], [6.8, colour]]) { context.beginPath(); context.arc(size / 2, size / 2, radius, 0, 7); context.fillStyle = fill; context.globalAlpha = fill === colour ? pictureOpacity : 1; context.fill(); }
+    return context.getImageData(0, 0, size, size);
+  }
+  function drawSummits() {
+    if (map.getSource("summits")) addSummitPictures();
+    const places = markerPlaces.map((place) => map.project([place.longitude, place.latitude]));
+    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name, colour }) => ({ type: "Feature", properties: { text, rank, name, latitude, longitude, dot: "summit-" + colour }, geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
+    const source = map.getSource("summits"); if (source) source.setData(summitData);
+  }
+  // Above the background map's names of towns, below those of countries: dot, name and minutes come as one, and the background's own name of that town gives way.
+  function addSummits() {
+    const layers = map.getStyle().layers || [], fontOf = (layer) => layer.type === "symbol" && layer.layout && Array.isArray(layer.layout["text-font"]) && layer.layout["text-font"][0], names = layers.find((layer) => /regular/i.test(fontOf(layer) || "")) || layers.find(fontOf);
+    if (!summitRows.length || !names || !map.getSource("hexagons") || map.getLayer("summit-minutes")) return;          // the layer comes with the first minutes
+    addSummitPictures();
+    if (!map.getSource("summits")) map.addSource("summits", { type: "geojson", data: summitData });
+    const bold = layers.map((layer) => layer.layout && layer.layout["text-font"]).find((font) => Array.isArray(font) && /bold/i.test(font[0])), countries = layers.find((layer) => layer.type === "symbol" && /"country"/.test(JSON.stringify(layer.filter || "")) && !/"match"/.test(JSON.stringify(layer.filter)));
+    map.addLayer({ id: "summit-minutes", type: "symbol", source: "summits", layout: { "icon-image": ["get", "dot"], "icon-padding": 1, "text-field": ["format", ["get", "name"], { "text-font": ["literal", names.layout["text-font"]] }, "\n", {}, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }], "text-font": names.layout["text-font"], "text-max-width": 9, "text-size": 12, "text-line-height": 1.1, "symbol-sort-key": ["get", "rank"], "text-padding": 2,
+      "text-variable-anchor-offset": ["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0], "bottom-right", [-0.3, -0.4], "top-right", [-0.3, 0.4], "bottom-left", [0.3, -0.4], "top-left", [0.3, 0.4]], "text-justify": "auto" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, countries && countries.id);
+  }
   // After a lost graphics context the map library puts everything back by itself but such a layer.
-  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
-  map.on("load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); });
+  map.on("style.load", () => { addOwnLayers(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
+  map.on("load", () => { addOwnLayers(); addSummits(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
@@ -136,7 +169,17 @@ export function createMapView(container, handlers) {
     } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
   })();
 
-  map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
+  // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
+  // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
+  function namedAt(point) {
+    if (!point || !map.getLayer("summit-minutes") || map.getZoom() >= settings.placeDotZoom) return null;
+    // Of the visitor's places only the ring counts: with all of Europe in view its name can lie over another town.
+    const [ring] = placeDotData.features.map(({ properties }) => { const at = map.project([properties.longitude, properties.latitude]); return { properties, away: Math.hypot(at.x - point.x, at.y - point.y) }; }).filter(({ away }) => away <= 14).sort((one, other) => one.away - other.away);
+    if (ring) return ring.properties;
+    const [found] = map.queryRenderedFeatures(point, { layers: ["summit-minutes"] });
+    return found ? found.properties : null;
+  }
+  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng); });
   // After a tap the browser also sends a mousemove, which does not say that it comes from a finger: the card of the tile is enough there.
   let touchedAt = -Infinity;
   for (const name of ["touchstart", "touchend"]) map.getContainer().addEventListener(name, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
@@ -364,6 +407,15 @@ export function createMapView(container, handlers) {
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
     },
     // The name under the tile everything is compared with; null takes it away.
+    // rows: [{ latitude, longitude, text, rank, name, colour }]; none within 24 points of a place of the visitor.
+    // isFirst: towns with their time choose their room before all other names. The name beside a dot of the visitor can move to another side.
+    showSummits(rows, isFirst) {
+      summitRows = rows; drawSummits(); addSummits(); if (!map.getLayer("summit-minutes")) return;
+      const layers = map.getStyle().layers, order = layers.map((layer) => layer.id), at = order.indexOf("summit-minutes");
+      const country = layers.find((layer) => layer.type === "symbol" && /"country"/.test(JSON.stringify(layer.filter || "")) && !/"match"/.test(JSON.stringify(layer.filter)));
+      if (isFirst ? at < order.length - 2 : country && order[at + 1] !== country.id) map.moveLayer("summit-minutes", isFirst ? undefined : country.id);
+      if (isFirst && map.getStyle().layers.at(-1).id !== "place-dots") map.moveLayer("place-dots");          // the visitor's own places before the towns: one of them can be the best of all
+    },
     setHere(spot) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
       if (!spot) return;
@@ -382,9 +434,9 @@ export function createMapView(container, handlers) {
     setGroundIsGrey(isGrey) { if (groundIsGrey === isGrey) return; groundIsGrey = isGrey; if (map.getSource("hexagons")) paintGround(); },
     setPlaceDots(places) {
       const isMany = places.length > 12;
-      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
-        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
-      const source = map.getSource("place-dots"); if (source) source.setData(placeDotData);
+      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
+        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
+      const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
     },
     // The colour of ring, stem, badge and traced outline.
     setMarkerColour(colour) {

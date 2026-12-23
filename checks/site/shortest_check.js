@@ -1,8 +1,10 @@
 // The browser check of the trial "window" (web/window.js): the second view for several places, whose colours start at the shortest time anywhere.
-//     node checks/site/shortest_check.js <served folder> <page in it, "" for its root> [laptop|phone] [groups[=<part of a name>]]
+//     node checks/site/shortest_check.js <served folder> <page in it, "" for its root> [laptop|phone] [groups[=<part of a name>] | minutes]
 // Without "groups": the switch, the ordinary colours until the shortest time is known, the legend, and that the value stays while the map moves.
 // With "groups": for groups of places all over the map, whether the shortest time found around the places is that of the whole map (the coarsest
 // tiles of all regions, then every tile of the 40 best ones). It takes one to three minutes a group.
+// With "minutes": the towns with their minutes and the rings of the own places in that view: nothing of it without the trials, times that are those
+// of the exact tiles, rings in the colour of their number, and a map that works without the files.
 const playwright = require("playwright"), { serve, address } = require("./serve.js");
 const [folder, page, ...options] = process.argv.slice(2); if (page === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
 const isPhone = options.includes("phone"), groupsOption = options.find((one) => one.startsWith("groups")), outcomes = [];
@@ -12,9 +14,10 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
 
 (async () => {
   const server = await serve(folder), browser = await playwright.chromium.launch();
-  const open = async (fragment) => {
+  const asked = [], open = async (fragment, broken = null) => {
     const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }), tab = await context.newPage();
     tab.on("pageerror", (error) => check("no script errors", false, error.message));
+    tab.on("request", (request) => asked.push(request.url())); if (broken) await tab.route(broken, (route) => route.abort());
     await tab.goto(address + page + fragment); await settled(tab, 0); return tab;
   };
   const settled = (tab, count) => tab.waitForFunction((count) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete(), count, { timeout: 180000 });
@@ -30,7 +33,31 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
   const best = async (tab, seconds = 170) => { await tab.waitForFunction(() => germanyTravelTimes.regionMap.best() !== null, null, { timeout: seconds * 1000 }); return tab.evaluate(() => germanyTravelTimes.regionMap.best()); };
   const seen = (tab) => tab.evaluate(() => ({ isShown: document.body.classList.contains("showsWindow"), title: document.getElementById("legendTitle").textContent, times: [...document.querySelectorAll("#windowTimes span")].map((one) => one.textContent), note: document.getElementById("legendNote").textContent, isOffered: !document.getElementById("windowSwitch").hidden }));
 
-  if (groupsOption) {
+  if (options.includes("minutes")) {
+    const NAMES = ["aachen", "berlin", "munich", "hamburg", "dresden"], LINK = "#trials=1&window=on&dots=on&legendwords=clearer", ofMinutes = /summits\.json|\/s[.-][^/]*\.bin/;
+    const features = (tab, source) => tab.evaluate((source) => { const one = germanyTravelTimes.map.getStyle().sources[source]; return one ? one.data.features.map(({ properties, geometry }) => ({ ...properties, at: geometry.coordinates })) : null; }, source);
+    const exact = (tab, [lng, lat]) => tab.evaluate(([lng, lat]) => germanyTravelTimes.valueOfTile(germanyTravelTimes.regionMap.tiles.at(lat, lng)), [lng, lat]);
+    const minutes = (text) => { const [, hours, rest] = /(?:(\d+) h ?)?(\d+)?/.exec(text); return 60 * (hours || 0) + Number(rest || 0); }, colourFor = (value, shortest, colours) => colours[[15, 30, 45, 60, 120].filter((end) => value - shortest >= end).length];
+    let tab = await open(""); await addPlaces(tab, NAMES.slice(0, 2)); await tab.waitForTimeout(1500);
+    check("without the trials: no file asked for, no layer", !asked.some((one) => ofMinutes.test(one)) && await tab.evaluate(() => !germanyTravelTimes.map.getLayer("summit-minutes") && !germanyTravelTimes.map.getSource("summits"))); await tab.context().close();
+    tab = await open(LINK); await addPlaces(tab, NAMES); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 })); await settled(tab, 5);
+    check("usual colours: open rings, no minutes", !await features(tab, "summits") && (await features(tab, "place-dots")).every((one) => one.dot === "place-dot" && !one.time));
+    // Every number a ring ever carries is written down: none may be the mean of only some of the places.
+    await tab.evaluate(() => { globalThis.log = {}; setInterval(() => { const one = germanyTravelTimes.map.getStyle().sources["place-dots"]; for (const { properties, geometry } of one.data.features) if (properties.time) (log[geometry.coordinates.join()] = log[geometry.coordinates.join()] || {})[properties.time.trim()] = true; }, 20); });
+    let began = Date.now(); await choose(tab, "Best areas in detail"); const shortest = await best(tab), seconds = (Date.now() - began) / 1000; await settled(tab, 5); const untilTowns = (Date.now() - began) / 1000; await tab.waitForTimeout(2500);
+    const log = await tab.evaluate(() => globalThis.log); check("a ring gets one number, the final one", Object.keys(log).length === 5 && Object.values(log).every((one) => Object.keys(one).length === 1), "shortest time after " + seconds.toFixed(1) + " s, everything after " + untilTowns.toFixed(1) + " s");
+    const towns = await features(tab, "summits") || [], rings = await features(tab, "place-dots"), colours = await tab.evaluate(() => [...document.querySelectorAll("#windowLegend .legendBar span")].map((one) => "#" + one.style.background.match(/\d+/g).map((part) => Number(part).toString(16).padStart(2, "0")).join("")));
+    check("the view brings towns and own places with their minutes", towns.length > 5 && rings.length === 5 && rings.every((one) => one.time), towns.slice(0, 5).map((one) => one.name + " " + one.text).join(", ") + " / " + rings.map((one) => one.time.trim()).join(", "));
+    const values = []; for (const ring of rings) values.push(await exact(tab, ring.at));
+    check("rings: the number is the exact time and the middle has its colour", rings.every((ring, at) => Math.abs(minutes(ring.time.trim()) - values[at]) <= 0.51 && ring.dot === "place-dot-" + colourFor(values[at], shortest, colours)), rings.map((ring, at) => values[at].toFixed(1) + " " + ring.dot.slice(10)).join(", "));
+    let wrong = 0; for (const town of towns.slice(0, 6)) { await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 11 }), town.at); await settled(tab, 5); const value = await exact(tab, town.at); if (value === null || Math.abs(minutes(town.text) - value) > 0.51 || town.dot !== "summit-" + colourFor(value, shortest, colours)) { wrong++; console.log("        " + town.name, town.text, value, town.dot); } }
+    check("towns: number and colour are those of the exact tile, seen close up", towns.length > 5 && !wrong);
+    await choose(tab, "Usual colours"); await tab.waitForTimeout(1500); check("back to the usual colours: no minutes", !(await features(tab, "summits")).length && (await features(tab, "place-dots")).every((one) => one.dot === "place-dot" && !one.time)); await tab.context().close();
+    for (const [name, broken] of [["the list", "**/summits.json"], ["the tiles", "**/s.*.bin"]]) {
+      tab = await open(LINK, broken); await addPlaces(tab, NAMES.slice(0, 3)); await choose(tab, "Best areas in detail"); await best(tab); await settled(tab, 3); await tab.waitForTimeout(1500);
+      check("without " + name + " of the minutes the view works, only without towns", (await seen(tab)).isShown && !((await features(tab, "summits")) || []).length && !await tab.evaluate(() => germanyTravelTimes.regionMap.state.failure)); await tab.context().close();
+    }
+  } else if (groupsOption) {
     for (const [name, places, weights] of GROUPS.filter(([name]) => name.includes(groupsOption.split("=")[1] || ""))) {
       const tab = await open("#trials=1&window=on");
       try {
@@ -58,6 +85,7 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
     for (const [lng, lat, zoom] of [[13.4, 52.5, 9], [2.3, 48.8, 7], [10, 51, 6]]) { await tab.evaluate(([lng, lat, zoom]) => germanyTravelTimes.map.jumpTo({ center: [lng, lat], zoom }), [lng, lat, zoom]); await settled(tab, 3); await tab.waitForTimeout(300); check("the shortest time stays while the map moves to " + lng + ", " + lat, await best(tab) === value && (await seen(tab)).isShown); }
     await choose(tab, "→ to the places"); await settled(tab, 3); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("to the places", now.title.startsWith("Average to 3 places"), now.title);
     await choose(tab, "Longest trip"); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("the longest trip", now.isShown && now.title.startsWith("Longest trip to 3 places"), now.title + " / " + now.times[0]);
+    const ends = await tab.evaluate(() => [...document.querySelectorAll("#windowLegend .compareWords span")].map((one) => one.textContent).join()); check("the longest trip: the scale goes from best to worse", ends === "best,worse", ends);
     await choose(tab, "Usual colours"); await tab.waitForTimeout(800); check("back to the usual colours", !(await seen(tab)).isShown);
   }
   await browser.close(); server.kill();

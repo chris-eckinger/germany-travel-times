@@ -190,6 +190,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
 export const TRIALS = [
+  { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are clearly quicker to reach than the land around them carry their time. Zoom in for more of them." },
   { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
   { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Does the legend say whose time the colours show, and what land without colour means?" },
   { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },

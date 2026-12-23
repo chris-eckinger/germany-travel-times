@@ -2,7 +2,7 @@
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
-import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
+import { DOWNLOAD_FAILED, download, downloadJson, fetchDataFile, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
@@ -189,6 +189,7 @@ function renderWindowLegend() {
   const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
   document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
   if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, number) => "<span style=\"flex:" + windowWidth(number) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
+  [...box.querySelectorAll(".compareWords span")].forEach((one, number) => { one.textContent = (longestShown() ? ["best", "worse"] : ["shortest", "longer"])[number]; });   // "shortest" under "Longest trip" reads like a contradiction
   // Every time stands under its border; the first and the last one end with the bar.
   element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number ? " style=\"left:" + (100 * above / WINDOW_SPAN).toFixed(1) + "%\"" : "") + ">" + minutesText(Math.round(shortest) + above) + "</span>").join("");
 }
@@ -200,7 +201,9 @@ function showValues(quietly) {
   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
   const isLongest = longestShown(), parts = isLongest ? partsThatCount() : null;
   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf };
-  regionMap.setShown(shown);
+  shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
+  regionMap.setShown(shown); if (wantsSummits()) loadSummits();
+  regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
   const comparedWith = hereValue(), within = filterInForce(), best = bestTime();
@@ -215,7 +218,33 @@ function showValues(quietly) {
     if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
     return numbers;
   };
-  drawHexagons(!quietly); renderSelection();
+  drawHexagons(!quietly); renderSelection(); renderSummits();
+}
+// Trial "summits": the minutes of the view, average or longest trip as chosen, at places that stand out. None while the map shows a comparison or
+// for a time beyond the filter. "Best areas in detail" (trial "window") has them by itself, as soon as its colours are there.
+const wantsSummits = () => trialChoice("summits") === "on" || wantsWindow(), showsSummits = () => trialChoice("summits") === "on" || showsWindow();
+const colourOfValue = (value) => (showsWindow() ? WINDOW_COLOURS[windowNumbersOf([value], bestTime(), 0)[0]] : SHOWN_COLOURS[colourNumbersOf([value])[0]]);
+let summitsLoading = null, summitsShown = "";
+// The files are fetched before anything asks for them: an addition that is missing must not stop the map. Another try after half a minute at the earliest.
+function loadSummits() {
+  if (summitsLoading) return;
+  const { folder } = regionMap;
+  summitsLoading = downloadJson(folder + "summits.json").then(async (found) => { await Promise.all([found.file, ...Object.values(found.sets).map((set) => set.file)].map((file) => fetchDataFile(folder + file))); regionMap.useSummits(found); })
+    .catch(() => { setTimeout(() => { summitsLoading = null; }, 30000); });
+}
+// The visitor's own places carry the time of their exact tile too, once there are several: one of them can be a good place to meet.
+const timesOwnPlaces = () => showsSummits() && trialChoice("dots") === "on" && state.places.length > 1 && state.places.length <= 12 && !isComparing();
+let dotsShown = "";
+function renderPlaceDots() {
+  const isTimed = timesOwnPlaces(), within = filterInForce(), dots = trialChoice("dots") === "on" ? state.places.map((place) => { const value = isTimed ? regionMap.finalValueAt(place.tile) : null, hasTime = value !== null && value < settings.noConnectionMinutes && (!within || value < within); return { point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || ""), time: hasTime ? minutesText(value) : "", colour: hasTime ? colourOfValue(value) : "" }; }) : [];
+  const now = JSON.stringify(dots); if (now === dotsShown) return; dotsShown = now; mapView.setPlaceDots(dots);
+}
+function renderSummits() {
+  renderPlaceDots();
+  const within = filterInForce(), isOn = showsSummits() && state.places.length && !isComparing();
+  const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom(), bestTime()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: colourOfValue(row.value) })) : [];
+  const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text + row.colour).join() + state.places.map((place) => place.point).join() : ""; if (now === summitsShown) return;
+  summitsShown = now; mapView.showSummits(rows, showsWindow());
 }
 // Which groups of joined countries the places lie in, or null while one of them is not known.
 let stationGroup = null;
@@ -733,7 +762,7 @@ function renderMarkers() {
   mapView.setMarkerColour(settings.markerColour);
   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
   mapView.setGroundIsGrey(trialChoice("ground") === "grey");
-  mapView.setPlaceDots(trialChoice("dots") === "on" ? state.places.map((place) => ({ point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || "") })) : []);
+  renderPlaceDots();
 }
 function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
 
@@ -795,7 +824,7 @@ function valueLines(tile, detailed) {
     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
       if (own === own) return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
-      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
+      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : showsWindow() ? "var(--muted)" : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
   }
   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, !detailed));
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
@@ -1186,7 +1215,7 @@ async function start() {
     onSelect: (latitude, longitude) => { if (tiles) selectPoint(latitude, longitude, "", false); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
-    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); } },
+    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },

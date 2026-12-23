@@ -208,7 +208,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
 #legend .filterRow { margin: 6px 0 4px; font-size: 11.5px; }
 #legend .filterRow.isEmpty { display: none; }
-/* One row per place, with a bar in the colour of its time. */
+/* One row per place, with a bar in the colour of its time; grey while the map has the colours of trial "window", which mean something else. */
 .eachTime { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; gap: 3px 8px; align-items: center; margin: 3px 0; }
 .eachTime + br { display: none; }
 .eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
