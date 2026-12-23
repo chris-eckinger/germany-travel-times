@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-1.svg" type="image/svg+xml">
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
-<title>Legal notice – Germany travel times</title>
+<title>Legal notice – Travel Times</title>
 <link rel="stylesheet" href="notice.css">
 </head>
 <body>
@@ -26,14 +26,36 @@
 <p>The travel times are computed from published timetables and from walking paths in OpenStreetMap. They are estimates for comparing places, not a journey planner; no liability for their accuracy. School holidays, delays and disruptions are not covered.</p>
 <h2>Sources and licences</h2>
 <ul>
-<li>Timetable data: <a href="https://www.delfi.de">DELFI e.V.</a>, provided by <a href="https://gtfs.de">gtfs.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed for this site: reduced to four kinds of day and packed into the site's own file format.</li>
-<li>Walking paths and outline of Germany: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence (ODbL)</a>. The walking tables and the list of tiles in this site's data files are derived from OpenStreetMap and may be used under the same licence.</li>
-<li>Population: Statistische Ämter des Bundes und der Länder, <a href="https://www.zensus2022.de/">Zensus 2022</a> (100 m grid), <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0)</a>. Changed for this site: added up per tile.</li>
+<li>Walking paths and outlines of Germany and of all other countries on the map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence (ODbL)</a>. The walking tables, the walks between stops, the outlines and the lists of tiles in this site's data files, for every country on the map, are derived from OpenStreetMap and may be used under the same licence.</li>
 <li>Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap.</li>
 <li>Address search: Photon by komoot, data © OpenStreetMap contributors.</li>
 <li>Software in the page: MapLibre GL JS (<a href="vendor/maplibre-gl.LICENSE.txt">BSD 3-Clause</a>), h3-js (<a href="vendor/h3-js.LICENSE.txt">Apache 2.0</a>, <a href="vendor/h3-js.NOTICE.txt">notice</a>).</li>
 </ul>
+<h2>Timetables and residents, country by country</h2>
+<p>Changed for this site: the timetables are reduced to four kinds of day and packed into the site's own file format, the residents are added up per tile.</p>
+<ul id="countrySources">
+<li><b>Germany</b>. Timetable: <a href="https://www.delfi.de">DELFI e.V.</a>, provided by <a href="https://gtfs.de">gtfs.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Residents: Statistische Ämter des Bundes und der Länder, <a href="https://www.zensus2022.de/">Zensus 2022</a> (100 m grid), <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0)</a>.</li>
+</ul>
+<p id="sourcesMissing" hidden>The sources of the other countries could not be loaded. They stand in <a href="countries.json">countries.json</a>.</p>
+<noscript><p>The sources of the other countries stand in <a href="countries.json">countries.json</a>.</p></noscript>
 <p><a href="privacy.html">Privacy notice</a></p>
+<script type="module">
+// One entry per country of the map, from the same file the map uses, in alphabetical order with Germany among them.
+const list = document.getElementById("countrySources"), nameOf = (item) => item.dataset.name || "Germany";
+try {
+  const answer = await fetch("countries.json");
+  if (!answer.ok) throw new Error("status " + answer.status);
+  const linkTo = (address, text) => { const link = document.createElement("a"); link.href = address; link.textContent = text; return link; };
+  const source = ({ url, publisher, licence, licence_url: licenceAddress }) => [linkTo(url, publisher), ", ", linkTo(licenceAddress, licence)];
+  for (const country of Object.values((await answer.json()).countries)) {
+    const item = document.createElement("li"), name = document.createElement("b");
+    item.dataset.name = country.name.replace(/^the /, ""); name.textContent = country.name.replace(/^the /, "The ");
+    item.append(name, ". Timetable: ", ...source(country.timetable), ". Residents: ", ...source(country.residents_source), " (an estimate). " + country.notes.filter((note) => !note.includes("D-Ticket")).join(" "));
+    list.append(item);
+  }
+  list.append(...[...list.children].sort((one, other) => nameOf(one).localeCompare(nameOf(other), "en")));
+} catch (error) { document.getElementById("sourcesMissing").hidden = false; }
+</script>
 </main>
 </body>
 </html>
