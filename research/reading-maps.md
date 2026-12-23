@@ -62,7 +62,7 @@ All pictures show real timetable data (Mon–Thu, from the places). Those for 4 
 ![Laptop: with and without the night](reading-maps/night-laptop.jpg)
 ![Phone: with and without the night](reading-maps/night-phone.jpg)
 
-- **What:** "Overall" counts morning, day and evening; the tile card adds one line for the night. The visitor can still weight the night. The existing trial `card=dayparts` already gives the second half.
+- **What:** "Overall" counts morning, day and evening; the tile card adds one line for the night. The visitor can still weight the night. The interface session has since built it as a trial (`#trials=1&night=apart`).
 - **Own measurement** (12 stations, one place each): with the night at one sixth, "Overall" is 11–17 min longer (median) than without; the colour step differs for 8–27% of all residents, and for 21–74% of those within two hours.
 - **Evidence:** no study of 24-hour averages was found. People take an average for a typical single case and underestimate the spread ([Zhang et al. 2023](https://doi.org/10.1073/pnas.2302491120), English, abstract only). A plain list of example trips was understood best among eight ways of showing varying times (30 interviews, [Tseng et al. 2009](https://doi.org/10.1016/s1755-5345(13)70002-2), English, read in full).
 - **Against:** the owner wants all 24 hours kept and the visitor to choose; this only changes the default. Places without night service would no longer look worse, so the line in the card has to be there. The legend already says "nights included". Ready-made lists hold all hours, so they would still work.

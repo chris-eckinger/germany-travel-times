@@ -18,5 +18,6 @@ Idea, from whom, answer, outcome. Newest last. "Interface" is the session "Map: 
 | 23 Dec 2026 | Compare the trial's longest-trip map with a separate calculation | Interface | Same on all 1,619,098 German tiles, "Overall" and "Evening" (largest difference 0.008 min) | Confirmed for one group of four places |
 | 23 Dec 2026 | Is "Longest trip" the right name, or "Fairest"? | Interface | "Longest trip": it says what is measured; what is fair differs between people. The words were not tested | Name stays |
 | 23 Dec 2026 | Should weights count for the longest trip? | Interface | No; a place with weight 0 is left out, which was checked | Stays as built |
-| 23 Dec 2026 | Night out of "Overall", with a line of its own | Reading | Lead: a trial, built by the interface session; the owner decides afterwards | Open |
+| 23 Dec 2026 | Night out of "Overall", with a line of its own | Reading | Lead: a trial, built by the interface session; the owner decides afterwards | Trial `night=apart` on `claude/equal-countries-ui` |
 | 23 Dec 2026 | Tones for colour-blind readers | Reading | Lead: dropped for now | Stays in the note |
+| 23 Dec 2026 | A short bar per person in the tile card, longest first, in the colour of the time | Reading | Interface: taken up | In trial `several=each` |
