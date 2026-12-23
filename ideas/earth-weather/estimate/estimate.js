@@ -44,6 +44,9 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
     return corrections.get(region);
   }
   return {
+    loaded: about,
+    // Whether everything for a place is loaded.
+    isHere(key) { const place = places.get(key); return Boolean(place && placeSides.get(place.direction + "-" + place.region) && tileSides.get(place.direction)); },
     // The corrections of the tiles of one class (a, b, c) of a region, in their order, as a function of the tile; null until they are there.
     correctionsOf(region, name) { const found = known && known.startOf.has(region) && bringCorrections(region); return found ? (tile) => found[name][tile] * known.correctionStep : null; },
     // Whether the hours are the ones the patterns were made for.
