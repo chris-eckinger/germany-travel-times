@@ -2,8 +2,8 @@
 //     SITE_FOLDER=<site with countries> node checks/site/small_tiles_check.js [laptop]
 // Asked: large tiles at first; the picture stays, never empty and never old and new values side by side, until the small tiles have
 // theirs; then exactly the values of a page that starts with the small tiles; no calculation twice, also after a reload.
-const path = require("node:path"), { spawn } = require("node:child_process"), { chromium } = require("playwright");
-const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), port = 20000 + process.pid % 40000, address = `http://localhost:${port}/`;
+const path = require("node:path"), { chromium } = require("playwright");
+const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
 const TRIER = [49.7567, 6.6518, "Trier Hbf"], LUXEMBOURG = [49.6000, 6.1343], ARNHEM = [51.9849, 5.9012];
 const startedAt = Date.now(), outcomes = [];
 const check = (name, passed, detail) => { outcomes.push(Boolean(passed)); console.log(((Date.now() - startedAt) / 1000).toFixed(0).padStart(4) + " s" + (passed ? "  ok      " : "  FAILED  ") + name + (detail === undefined ? "" : ": " + detail)); };
@@ -26,9 +26,7 @@ const withKept = async (browser, places, lists, countries, more = {}) => {
   return context;
 };
 (async () => {
-  const server = spawn("python3", ["-I", "-m", "http.server", String(port), "--directory", siteFolder], { stdio: "ignore" });
-  server.on("exit", (code) => { if (code) { console.error("the web server of this check did not start"); process.exit(1); } });
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const server = await serve(siteFolder);
   const browser = await chromium.launch();
   try {
     const place = (point) => ({ identifierText: "", name: point[2] || "Place", weight: 1, point: tilePoint(point) });
