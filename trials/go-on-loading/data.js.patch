@@ -1,11 +1,12 @@
 --- a/docs/page/data.js
 +++ b/docs/page/data.js
-@@ -33,8 +33,17 @@
+@@ -33,8 +33,18 @@
    if (!running.size) { clearInterval(watch); watch = null; }
  }
  
-+// What has arrived of a file. A later try asks only for the rest, when the server gave the file as it is (not compressed on
-+// the way) with a strong ETag; "If-Range" makes it send the whole file if the file has changed meanwhile.
++// What has arrived of a file. A later try asks only for the rest; "If-Range" makes the server send the whole file if it has changed
++// meanwhile. GitHub Pages compresses files on the way and then marks the ETag as weak (W/). What has arrived counts unpacked, and
++// browsers ask for a range without compression, so the rest fits; the mark without W/ is that of the file as it is.
 +const emptyPart = () => ({ pieces: [], length: 0, etag: null });
 +const headersForRest = (part) => (part.length && part.etag ? { Range: "bytes=" + part.length + "-", "If-Range": part.etag } : {});
 +function continues(response, part) {
@@ -19,7 +20,7 @@
    const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes, run = { started: performance.now(), arrivals: [], stop: () => control.abort() };
    let timer = null, due = 0, stalled = false;
    const restartClock = () => { clearTimeout(timer); due = Date.now() + wait; timer = setTimeout(expired, wait); };
-@@ -43,20 +52,24 @@
+@@ -43,20 +53,24 @@
    const receive = async () => {
      restartClock(); running.add(run); if (!watch) watch = setInterval(watchTrickling, 1000);
      try {
@@ -32,7 +33,7 @@
 +      if (!continues(response, part)) {
 +        if (response.status === 206) { control.abort(); part.length = 0; part.pieces = []; return { status: 0, reason: "the rest of the file did not fit" }; }
 +        const etag = response.headers.get("etag");
-+        part.pieces = []; part.length = 0; part.etag = etag && !etag.startsWith("W/") && !response.headers.get("content-encoding") ? etag : null;
++        part.pieces = []; part.length = 0; part.etag = etag && etag.replace(/^W\//, "");
 +      }
 +      const reader = response.body.getReader(), before = part.length;
        for (;;) {
@@ -52,7 +53,7 @@
        return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
      } catch (error) {
        return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
-@@ -68,9 +81,9 @@
+@@ -68,9 +82,9 @@
  
  // One try. While the file comes far slower than the others of this visit did, a second request for it runs beside the
  // first, which goes on: what is complete first counts. A second request that trickles too is replaced a few times.
@@ -64,7 +65,7 @@
      let extra = null, extrasLeft = settings.downloadExtraRequests, openCount = 1, failure = null;
      // Silence (no byte at all) is left to the clock of the request.
      const isFarTooSlow = (run) => { const speed = recentSpeed(run); return speed > 0 && speed < settings.downloadSlowBytesPerSecond && usualSpeed() >= 10 * Math.max(1, speed); };
-@@ -85,7 +98,7 @@
+@@ -85,7 +99,7 @@
        if (extra && isFarTooSlow(extra) && extrasLeft) { extra.stop(); return; }              // the next look starts another
        if (extra || !extrasLeft || extraRequests >= settings.downloadExtraRequestsAtOnce || !isFarTooSlow(first)) return;
        // Past the browser's cache: there a second request for the same address would wait for the first.
@@ -73,7 +74,7 @@
      }, 1000);
      const finish = (result) => { clearInterval(look); first.stop(); if (extra) extra.stop(); resolve(result); };
      settle(first);
-@@ -104,10 +117,11 @@
+@@ -104,10 +118,11 @@
  // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
  // A file the site does not have (status 404 and the like) is not asked for twice.
  export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {

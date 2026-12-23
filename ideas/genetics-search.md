@@ -680,15 +680,14 @@ Program: `trials/home-by-hour/`.
 
 **The change** (about 40 lines, `trials/go-on-loading/data.js.patch`): keep what has arrived and ask only for the rest. If the file has changed meanwhile, the server sends it whole. As long as a try gets further, the tries are counted afresh. GitHub Pages can send the rest of a file (checked with one request to one of GitHub's own pages).
 
-**Does the browser do it already? Partly.** Chromium keeps the broken piece in its own store and asks for the rest without being told:
+**Does the browser do it already? Not on our site.** *(Corrected the same night. The first version said "hardly any gain for Chrome"; that held only for a server that sends files as they are.)* GitHub Pages compresses our files on the way, and then no browser tried goes on by itself. The first patch did not either. The browser session found this on the real site and repaired it by one line (`trials/browser/resume.md`, branch `claude/research-browser`); the repair is now part of the patch.
 
-| Chromium, one break after 60% | Today | With the change |
+| File of 15 MB with two breaks, server like GitHub Pages (measured by the browser session) | Today | With the change |
 |---|---|---|
-| File of 6 MB, normal or private window | 6.0 MB sent | 6.0 MB |
-| File of 15.6 MB, normal window | 15.6 MB | 15.6 MB |
-| File of 15.6 MB, private window | 25.0 MB | 15.6 MB |
+| WebKit for Linux (Safari's engine, not an iPhone) | 30 MB sent | 15 MB |
+| Chromium, normal window | 30 MB | 15 MB |
 
-**Safari and Firefox could not be tried here.** Where a browser does not go on by itself, this is what a first visit of 29.7 MB looks like on a ride with tunnels (simulated, 20 rides per line, the same tunnels for both; gaps of 15 seconds on average; "Try again" pressed after 2 seconds):
+**Safari on an iPhone and Firefox could not be tried.** This is what a first visit of 29.7 MB looks like on a ride with tunnels (simulated, 20 rides per line, the same tunnels for both; gaps of 15 seconds on average; "Try again" pressed after 2 seconds):
 
 | Speed, time between tunnels | Middle: today | with the change | Slowest tenth: today | with the change | MB sent: today | with the change |
 |---|---|---|---|---|---|---|
@@ -699,9 +698,9 @@ Program: `trials/home-by-hour/`.
 | 0.25 MB/s, 20 s | 419 s | 220 s | 774 s | 290 s | 61.0 | 32.2 |
 
 - On a good connection nothing changes. On a bad one the slowest visits gain most, and "Try again" is hardly needed any more.
-- Every file arrived without a wrong byte, also in Chromium when the file was exchanged in between, when the server ignored the request for the rest, and when it sent the wrong part.
+- Every file arrived without a wrong byte, also in Chromium when the file was exchanged in between, when the server ignored the request for the rest, and when it sent the wrong part. The same holds with a server that compresses, and there the second request beside a trickling file also asks only for the rest: 2.8 instead of 4.8 MB for a file of 3 MB.
 
-**Verdict.** For Chrome in a normal window hardly any gain. Worth building only if Safari on the iPhone starts from zero. **To find out:** load the page on an iPhone, switch to flight mode in the middle of a large file and back, and look whether the server is asked for a `Range`.
+**Verdict.** Worth building: on our real site it helps in every browser tried, and it costs nothing on a good connection. Still open: one try on an iPhone, and breaks on the real site.
 
 **Limits.** The tunnels are invented, not measured. What has arrived is lost when the page is closed. The first visit's files are those of the manifest for one kind of day, not a recording of the page.
 
