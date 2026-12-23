@@ -10,6 +10,8 @@ node checks/site/site_check.js order    # only: a list starts with its central p
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
 
+`node checks/site/fairness_check.js [site folder] [folder for pictures]` checks the trial "Fairness" at both sizes, 1 to 2 minutes.
+
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.
 
 **Changed on 21 Dec 2026 with the kept results in the compact layout.** What comes back from the browser's store is no longer exact, at either size. Three checks that compared every tile exactly after a reload ("second visit", "after a reload the eight places", "Delete them") now ask what the phone size already asked: the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step. Before each reload the check waits until everything is kept (`allKept`), which takes up to half a minute after a list is complete. Exact comparisons within one visit are unchanged.
