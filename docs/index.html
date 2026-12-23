@@ -16,10 +16,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>
 (function () {
-  var staysNew = /(^|[#&])new=1(&|$)/.test(location.hash);
-  try { if (staysNew) sessionStorage.setItem("new-page", "1"); else staysNew = sessionStorage.getItem("new-page") === "1"; } catch (error) { /* no storage */ }
-  var isWebKit = /^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"));
-  if (isWebKit && !staysNew) { location.replace("classic/" + location.search + location.hash); return; }
+  // Safari and iPhones: if the browser ended this page while it was calculating, the visitor goes on in the previous version (classic/), which leads back here with "#new=1".
+  var MARK = "travel-times-v1-calculating", STOPPED = "travel-times-v1-stopped", tab = null;
+  try { if (/^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"))) tab = sessionStorage; } catch (error) { /* no storage */ }
+  if (tab) try {
+    if (/(^#|&)new=1(?=&|$)/.test(location.hash)) {
+      tab.removeItem(MARK); var rest = location.hash.replace(/(^#|&)new=1(?=&|$)/, "").replace(/^[#&]+/, "");
+      history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
+    }
+    if (tab.getItem(MARK)) {
+      tab.removeItem(MARK); tab.setItem(STOPPED, "1");
+      try {
+        var view = localStorage.getItem("travel-times-v1"), old = localStorage.getItem("germany-travel-times-v1");
+        if (view && view !== old) { if (old && !localStorage.getItem("germany-travel-times-v1-before")) localStorage.setItem("germany-travel-times-v1-before", old); localStorage.setItem("germany-travel-times-v1", view); }
+        if (tab.getItem("travel-times-v1-long-run")) tab.setItem("germany-travel-times-v1-long-run", "yes");
+      } catch (error) { /* full: the previous version opens with what it has */ }
+      location.replace("classic/" + location.search + location.hash); return;
+    }
+    tab.removeItem(STOPPED);
+    var look = function () { try { if (!document.hidden && document.body && document.body.dataset.busy === "yes") tab.setItem(MARK, "1"); else tab.removeItem(MARK); } catch (error) { /* full */ } };
+    document.addEventListener("readystatechange", function watch() { if (!document.body) return; document.removeEventListener("readystatechange", watch); new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ["data-busy"] }); look(); });
+    document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); addEventListener("pagehide", function () { tab.removeItem(MARK); });
+  } catch (error) { /* no storage */ }
   // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
   try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
 })();
