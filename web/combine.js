@@ -5,6 +5,7 @@
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
 import { settings } from "./settings.js";
+import { release } from "./data.js";
 import { spreadValues } from "./refine.js";
 
 const HOURS = 24;
@@ -45,7 +46,7 @@ export function createAccumulator(tileCount) {
   let onlyWeight = 0;
   // A ready-made file comes as 16-bit means in 1/16 minutes, which take half the memory of sums. They stay like that
   // (unit: what one step of them is as a sum) until a place is changed.
-  const toSums = () => { if (onlyWeight) { const wide = new Float32Array(sums.length); for (let at = 0; at < wide.length; at++) wide[at] = onlyWeight * sums[at]; sums = wide; onlyWeight = 0; } if (unit !== 1) { const wide = new Float32Array(sums.length); for (let at = 0; at < wide.length; at++) wide[at] = sums[at] * unit; sums = wide; unit = 1; } return sums; };
+  const toSums = () => { if (onlyWeight) { const wide = new Float32Array(sums.length); for (let at = 0; at < wide.length; at++) wide[at] = onlyWeight * sums[at]; sums = wide; onlyWeight = 0; } if (unit !== 1) { const wide = new Float32Array(sums.length); for (let at = 0; at < wide.length; at++) wide[at] = sums[at] * unit; release(sums); sums = wide; unit = 1; } return sums; };
   return {
     tileCount,
     // Counts every change of the sums: equal numbers mean the values are still the same.
@@ -58,14 +59,18 @@ export function createAccumulator(tileCount) {
     jobOf: (key) => (places.has(key) ? places.get(key).job : null),
     keys: () => [...places.keys()],
     get placeCount() { return places.size; },
-    reset() { if (unit !== 1 || onlyWeight) { sums = null; unit = 1; onlyWeight = 0; } if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },
+    // Whether these minutes are what the sums stand on (one place alone).
+    holds: (minutes) => onlyWeight > 0 && sums === minutes,
+    // When another one takes its place: the memory of the sums goes back at once. Nothing can be asked afterwards.
+    release() { if (!onlyWeight) release(sums); sums = null; onlyWeight = 0; places.clear(); },
+    reset() { if (unit !== 1 || onlyWeight) { if (!onlyWeight) release(sums); sums = null; unit = 1; onlyWeight = 0; } if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },
     // minutes: Uint16Array of 24 values per tile. weight 0 takes the place out.
     // job: what the page needs to calculate the place again, kept with it.
     setWeight(key, minutes, weight, job) {
       let place = places.get(key);
       const isAlone = !place && !places.size && weight > 0;
       if (place && places.size === 1 && !(weight > 0)) { this.reset(); return; }
-      if (isAlone) { sums = minutes; unit = 1; onlyWeight = weight; } else if (!sums) sums = new Float32Array(tileCount * HOURS); else toSums();
+      if (isAlone) { if (!onlyWeight) release(sums); sums = minutes; unit = 1; onlyWeight = weight; } else if (!sums) sums = new Float32Array(tileCount * HOURS); else toSums();
       version++;
       const change = weight - (place ? place.weight : 0);
       if (change !== 0) isFromFile = false;
@@ -120,6 +125,7 @@ export function createAccumulator(tileCount) {
     // Takes over what compact.js or listfile.js read: decoded.sums or decoded.sixteenths, decoded.weightSum, decoded.gaps, and per place its key, weight and job.
     fromCompact(decoded, placesOfFile) {
       this.reset();
+      if (!onlyWeight) release(sums);
       onlyWeight = 0; sums = decoded.sums || decoded.sixteenths; unit = decoded.sums ? 1 : decoded.weightSum / 16; weightSum = decoded.weightSum; version++; isFromFile = carriesLoss = true;
       placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
     },
