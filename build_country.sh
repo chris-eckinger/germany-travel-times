@@ -44,8 +44,8 @@ done
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
 # the programs are never older than their sources: an old one silently left out train stations beyond 10 km
-if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/build_walking_tables 2>/dev/null)" ] || [ ! -e walking/target/release/build_walking_tables ]; then
-  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph)
+if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/station_lines 2>/dev/null)" ] || [ ! -e walking/target/release/station_lines ]; then
+  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph target/release/station_lines)
 fi
 
 for step in $steps; do
