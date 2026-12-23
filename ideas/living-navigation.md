@@ -26,6 +26,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 18 | **The same train in two files** (map makers: decide by place and time, let a third trait judge) | joining countries | trains listed twice on a weekday 61 → 28, no ride lost; train numbers confirm the merges; joining Finland and Norway in 5 seconds instead of over 10 minutes; as a patch, `living-navigation/joining.patch` |
 | 19 | **Travelling together:** animals in loose groups join up on the way, not only at the goal. How much of the way do people share? | a note beside a tapped tile, not a new rule | 5 minutes more on the way buy an average of 12 minutes more together, 20 or more in one group out of four; a few groups gain well over an hour; not enough to colour the map differently |
 | 20 | **Birds wait for the wind:** nobody leaves the house at a random minute | a sentence beside the minutes; the colours stay | the wait for the first departure is about 30 of the minutes shown, and up to an hour at rarely served stops; trips under 2 hours show 90 minutes on average where the timetable says 70 |
+| 21 | **Who travels far stays long** (foraging): colours that say what a trip is good for | words beside the legend | up to 1½ hours works for an evening, up to 3 hours for a day out; true for one place and for the "longest trip" view, wrong for a group's average |
 
 ## 1. A map in the head
 
@@ -555,6 +556,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Groups that split and join, flying in formation | titles, four abstracts | idea 19. Bats, dolphins and birds; nothing found that measures joining up on the way as a reason to choose a place |
 | Birds that rest on the way | two abstracts | idea 19, second part: changes of train |
 | When birds set off; when passengers go to the stop | four abstracts | idea 20 |
+| How long to stay after a long way | about 25 titles, six abstracts | idea 21 |
 | Pacific sailors | titles | idea 11 |
 | Full texts, second half of the reading | read in full | [Ullah 2016](https://doi.org/10.1515/geo-2016-0035) and [Moser 2023](https://doi.org/10.1007/s42489-023-00151-9): idea 11. [Pot 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555) (main text): the felt gap between town and country is 62 % smaller than it would be if people lived anywhere at random, because those who mind less, or have a car, live there. More choice helps less and less. So one ranking cannot fit everybody. [Baumann and Mallot 2023](https://doi.org/10.1371/journal.pcbi.1011748): a bent flat map explains how people take short cuts as well as a network without a map does; supports redrawing a country at all, no new method. [L'Hostis 2017](https://doi.org/10.4000/belgeo.19584): counts cities one can visit in a day with 6 hours there, between 5 and 23 h; the same thought as idea 9, proposed in 1970 already |
 | Full texts, the last six (read by a helper, not by me) | done as far as reachable | [Swarms, flies and locusts 2021](https://doi.org/10.1073/pnas.2102157118): animals split a choice between many goals into choices between two. [Meat ants 2025](https://doi.org/10.1093/beheco/araf062): badly placed nests never catch up; six nests watched closely. [Pot 2021](https://doi.org/10.1016/j.jtrangeo.2021.103090): a framework without data; a sixth choice probably adds less than a second. That matters for scores that count choices; ours average travel times. [Mondschein 2009](https://doi.org/10.1177/0042098009351186), a 2007 manuscript: car passengers misjudge distances most (13 people). [Bonn 2024](https://doi.org/10.1007/s42489-024-00167-9): one map of the difference between two networks, not tried with readers. **None gives a new idea.** |
@@ -739,6 +741,8 @@ Programs: `measure/together/`.
 
 **Where it comes from.** Migrating birds rest until conditions are good: they are more likely to leave with a wind from behind (found through PubMed: [sandpipers 2022](https://doi.org/10.1111/1365-2656.13670), [sparrows 2020](https://doi.org/10.1111/1365-2656.13315), abstracts). Waiting on the ground is not part of the flight. Our map counts it: it averages over every minute of the hour, so the wait for the first departure is in the figure, as the specification says ("waiting included"). People do otherwise. In Zürich some looked at the timetable even when a train came every 5 minutes ([Lüthi 2007](https://doi.org/10.3929/ethz-a-005704674), abstract). In Calgary the wait at the stop levelled off at about 11 minutes, however rarely the bus came (Lam and Morrall 1981, abstract).
 
+**Found twice.** The session on games and film had the same idea minutes earlier (idea 17 on its branch: "2 h 48, of it about 23 min until the next departure") and builds the trial. This note is a second witness. New here is the reason not to leave the wait out of the colours, see below.
+
 **Trial.** Complete timetables between places in Germany, Saturday, leaving from 9:00 to 18:00, once with the first wait and once without. Simplified as in idea 19, without the walk to the stop.
 
 | | With the first wait | By timetable |
@@ -755,3 +759,34 @@ Programs: `measure/together/`.
 **Limits.** One day; stops drawn at random, not weighted by residents, so rarely served stops count more than the people who live there. Pairs without a connection until 6:00 the next morning are left out.
 
 Program: `measure/together/first-wait.c`.
+
+## 21. Who travels far stays long
+
+**Where it comes from.** An animal that needs long to reach a feeding place should stay there longer before it moves on (the "marginal value theorem"). People searching for berries on a screen did so in two of three experiments ([Hong 2024](https://doi.org/10.1016/j.visres.2024.108491), abstract, found through PubMed). Traffic researchers know the same as the travel time ratio: every activity has its own accepted share of travel ([Dijst and Vidakovic 2000](https://doi.org/10.1023/a:1005293330869), title; [Susilo and Dijst 2009](https://doi.org/10.3141/2134-11), abstract, Netherlands). So "2 hours" alone says little. The question is: good for what?
+
+**Trial.** For every pair of places in Germany: how long can somebody stay? An evening means leaving after 17:00, home by midnight, at least 3 hours there. A day out means leaving after 8:00, home by 22:00, at least 6 hours there. Then compared with the average travel time from 8:00 to 20:00, as the map would show it. The hours are my assumption. Homes: 450 stops drawn at random, so villages with an early last bus are in it. Places: 500 busy stops. Simplified as in idea 19.
+
+| Average there | Evening works, weekday / Saturday | Day out works, weekday / Saturday |
+|---|---|---|
+| under 1 h | 95% / 97% | 100% / 100% |
+| 1 to 1½ h | 84% / 92% | 100% / 100% |
+| 1½ to 2 h | 44% / 54% | 100% / 100% |
+| 2 to 3 h | 1% / 2% | 99% / 100% |
+| 3 to 4 h | 0% | 82% / 82% |
+| 4 to 5 h | 0% | 15% / 15% |
+| over 5 h | 0% | 0% |
+
+The average alone nearly decides it, and the borders fall on steps the colour scale already has: 90 minutes, 3 and 4 hours.
+
+**For groups only with the longest trip.** Groups of 3 and 5 from one region, Saturday: how often does it work for all of them?
+
+| Shown | Up to 1½ h, evening | 2 to 3 h, day out |
+|---|---|---|
+| Average of the group | 12 to 39% (between 1 and 1½ h) | 63 to 83% |
+| Longest trip of the group | 55 to 98% (between 1 and 1½ h) | 99 to 100% |
+
+With the average the words would promise too much, because somebody has further to go than the others.
+
+**What to make of it.** Three short words beside the legend, or in the card of a tapped tile: "up to 1½ h: works for an evening; up to 3 h: for a day out; over 4 h: stay the night." They cost no calculation. Only with one place, or in the view of the longest trip. A suggestion for the owner after the first trial. It fits "the goal is the feeling, not the literal time" better than another figure. The idea "An evening together" of the session on fair division answers the question exactly for one group; this is the rough and free version.
+
+Programs: `measure/together/stay.c`, `stay-judge.py`.
