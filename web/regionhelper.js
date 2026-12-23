@@ -270,7 +270,11 @@ const jobs = {
     return { minutes: evaluate(room, tiles, place) };
   },
 };
-self.onmessage = async ({ data }) => {
+// One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
+// engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
+let earlier = Promise.resolve();
+self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
+async function work(data) {
   try {
     const answer = await jobs[data.job](data), handed = [];
     if (answer.minutes) handed.push(answer.minutes.buffer);
@@ -279,4 +283,4 @@ self.onmessage = async ({ data }) => {
     if (data.job === "profilesOfPlaces") for (const { counts, pairs } of answer.profiles) handed.push(counts.buffer, pairs.buffer);
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
-};
+}
