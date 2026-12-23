@@ -17,6 +17,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5c. Which tiles of a quick picture can be trusted?** | Black hole pictures from few telescopes | **Can be told beforehand.** The wrong tiles sit at the colour borders, one step off. The most doubtful tenth holds 74 to 100% of them |
 | **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Helps in wide views, no extra search.** 15 to 29% fewer wrong tiles for 14 countries and Germany; near a city or for Benelux no certain gain |
 | **5e. In which order to search the rest of a long list?** | Sequential Bayesian quadrature; the principle was found before by the imaging session | **Works, costs no search.** 16 of 40 places in a good order are about as good as 24 in a random one |
+| **13. Keep what a change does not touch** | Timing analysis in chip design | **Works for switching countries.** The old picture has 99.9 to 100% right colours at once; the unchanged values can be proved. Near the place only for the D-Ticket, failed for a moved pin |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -338,6 +339,47 @@ So this is the usable form, with the two kept:
 - Only two places are shaky: there the new best tile can be up to 11 minutes worse (95% of the lists), and tiles within 10 minutes of the best lie up to 192 km away in the middle case. This supports the rule of `SPEC.md` that the answer is the whole map and not a single best tile.
 - Limit: with every 81st tile, close neighbours of the best tile are missing. In the full map the exact tile will change more often, probably to one nearby.
 
+## 13. From chip design: keep what a change does not touch
+
+**The principle.** Before a chip is built, a program follows the latest arrival of every signal through millions of parts. After a small change it does not start again: it works out anew only what the change can reach.
+
+**Here.** Every finished connection carries a small mark through the search. If a part of the timetable is then left out, all values without the mark stay exact: something was removed, so nothing can get faster, and their own way still exists. The mark fits into bits of the arrival time that are free, so it needs no memory. A second look without the marked connections takes 0.02 to 0.09 s plus the step to the tiles, instead of a new search of 1.4 to 5.9 s.
+
+**Switching a country off: works very well.** 8 places in Germany, 14 countries on, weekday, both directions, every 81st tile outside the country switched off:
+
+| Switched off | Proved unchanged in every hour from 6 to 22 (worst place) | Right colour if the old picture simply stays (worst place) |
+|---|---|---|
+| Netherlands | 99% (96%) | 100.0% (99.9%) |
+| Czechia | 99.9% (99.7%) | 100.0% (99.98%) |
+| Denmark | 100% | 100% |
+
+- No value was called unchanged and was not. For the Netherlands and Czechia the proof finds practically every value that really stays.
+- The page starts again after such a switch and calculates everything anew. **The old picture could stay at once**, without any mark in the engine, while the exact values follow. The same comparison holds for switching a country on: the picture of the others is already right, only the new country is empty.
+- A few far tiles do change: up to 0.8% by more than 10 minutes, single ones by up to 4 hours. They lie along the Dutch border and in Belgium, mostly 5 hours or more away, where one colour covers one hour or more. So the values in the card must wait for the calculation or the proof.
+- **Limits.** "Belongs to the country" was approximated: trips that stop only there. Trips across the border stayed, which the page may handle differently. Not tested: France, Friday to Sunday, places outside Germany, the page itself.
+
+**Switching to "D-Ticket only": helps near the place only.** 16 random tiles and 16 ESN cities, Germany, weekday:
+
+| | Random tiles (worst) | Cities (worst) |
+|---|---|---|
+| Proved unchanged, tiles within 3 hours by D-Ticket | 60 to 63% (22%) | 37% (13%) |
+| Proved unchanged, all of Germany | 3% | 2% |
+| Right colour within 3 hours, marked connections left out | 92 to 93% (67%) | 84 to 85% (53%) |
+
+One hour value of a tile was wrong by a minute: between two equally good arrivals the mark can change which one is kept. For all of Germany the quick picture is useless (17 to 29% right). The search by region probably shows the surroundings about as soon.
+
+**Moving the pin: failed.** Here the mark says at which group of stops near the place a connection ends (16 groups). After a move only the walk to each group is corrected. Right colours for 16 random places, "to" and "from":
+
+| Moved by | 16 groups | One number for the whole map, read from 64 exact far tiles |
+|---|---|---|
+| 1 km | 95 and 96% | 98 and 98% |
+| 3 km | 83 and 80% | 96 and 96% |
+| 10 km | 45 and 30% | 93 and 93% |
+
+The new place has other stops with other rides, and the marks know nothing of them. The simple shift (idea 1, and "Motion correction" of the medical imaging session) stays better.
+
+**Known already in this field:** several conditions in one pass (our searches in bundles), and Monday to Thursday as the reference for other days (the genetics session).
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -407,6 +449,7 @@ So this is the usable form, with the two kept:
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
 | Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: ten read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
+| Timing analysis in chip design | [HeteroSTA](https://arxiv.org/abs/2511.11660) (full text), 15 most cited and 12 newest works by short summary; beside it [T-REX](https://arxiv.org/abs/2605.18778) for timetables (most of it) | idea 13. Open: the papers on incremental updates themselves (OpenTimer v2, IncreGPUSTA), not looked for yet |
 | Planning of sky surveys | two read (the second on [short-term planning at Paranal](https://arxiv.org/abs/2407.16049)), about 25 found, among them three on survey planning from China (2301.07860, 2312.03421, 2410.09881, short summaries only) | order of work: confirmed, known already. The rest is about weather forecasts and time windows, which we do not have |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
@@ -436,6 +479,9 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `place_weights.py`, `place_weights_check.py` | Idea 5d: the search for the setting, and the check on fresh draws (list length, and `far` to keep the two slowest places) |
 | `next_place.py` | Idea 5e, which place to search next, with 8 or 16 control tiles |
 | `change_kernel.py` | 5b with the places of 5d, and with six searches aimed at the change |
+| `make_labels.py`, `labels.c` | Idea 13: the engine with marks, and the program for pin, D-Ticket and country |
+| `country_marks.py` | Idea 13: which trips stay inside a country |
+| `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
