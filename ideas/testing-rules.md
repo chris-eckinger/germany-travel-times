@@ -8,7 +8,7 @@ Programs: `trials/rules/`. All figures: published site of 23 December 2026, Germ
 
 1. **Neighbouring tiles: a real gap in the lists of walks.** Many tiles take far longer than the tile beside them plus the walk there. A remedy was tried and removes about 60% of it.
 2. **Both directions: the rule finds a rare weakness of the search**, already known and counted. Small effect.
-3. **Three more rules hold** everywhere they were tried, and all rules notice faults put in on purpose.
+3. **Five more rules hold** everywhere they were tried, and all rules notice faults put in on purpose.
 4. **Lost service: on Saturdays and Sundays the map had no buses on the island of Sylt.** Found by comparing the finished days with the feed's own ordinary days.
 
 ## 1. No tile may take longer than its neighbour plus the walk there
@@ -68,6 +68,13 @@ A tile takes over stops of the tiles beside it, by the walk over the common stop
 - D-Ticket only is never quicker than all connections.
 - A fifth of all trips taken away never makes a journey shorter (the other way round: an added trip never makes one longer).
 
+**Two rules about changes that must alter nothing** (added 23 December, late evening; idea from the paper of November 2026 below, whose tests include cases where the answer is known to be zero):
+
+- The trips stand in the file in another, random order.
+- Every tenth trip stands in the file twice.
+
+Compared are the values of all 246,884 stations for 8 random places, every hour, both directions. Germany, each kind of day once with other places; Monday to Thursday and Saturday with the older engine file in `docs/data`, Friday and Sunday with the newest one. **Not one of 758 million values changed.** With one trip in a thousand running twice as fast, 1.7% of the values change, so the comparison does see faults. What it means: no hidden dependence on the order when several connections are equally good, trips may be sorted in any way that makes files smaller, and trips listed twice in a feed cost room but falsify nothing. Not tested: the search by region of the new page. `ORDER=only` runs just these two (4 minutes), `ORDER=0` leaves them out.
+
 **Faults put in on purpose** (`FAULT=1000`, 16 places): one trip in a thousand running twice as fast, or, for the first of these three, one value in a thousand 90 minutes too long. All four rules of the program came out broken. The rule about leaving later only sees errors of more than an hour. The rule for neighbours finds 839 of 1,000 tiles that lost every stop but the nearest.
 
 "One more country switched on never makes a time longer" is covered by `checks/site/slower_tiles.js`.
@@ -89,6 +96,7 @@ A feed that thins out towards its end leaves some lines out on the day we take. 
 | [The oracle problem in software testing](https://doi.org/10.1109/tse.2014.2372785) (2014) | abstract | Survey: what to do when nobody knows the right answer |
 | [A survey on metamorphic testing](https://doi.org/10.1109/tse.2016.2532875) (2016) | abstract | Overview |
 | [Performance-driven metamorphic testing](https://doi.org/10.1109/tr.2022.3193070) (2022) | abstract | More than 88% of faults put in on purpose were found |
+| [Metamorphic testing of learned spatial surrogates for transit accessibility](https://arxiv.org/abs/2611.32373) (November 2026) | main text in full, not the appendices | The first such tests we know of for maps of how well places are reached. A network trained to guess the map predicted well on average and still gave gains to stops where no bus runs, in more than 99% of the cases. Checked against the real calculation, all rules held. So: a small average error proves nothing about single cases, which also counts for our quick estimates. Led to the two rules about changes that must alter nothing |
 | [Metamorphic relation generation](https://arxiv.org/abs/2406.05397) (2024) | abstract | How such rules are found |
 
 | [A survey of errors in GTFS static feeds](https://doi.org/10.32866/001c.116694) (2024) | full text | 632 feeds of the United States, 21% with an error against the format. The usual checker only tests the format; severe errors showed only by looking by hand. Led to part 4 |
