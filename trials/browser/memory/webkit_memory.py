@@ -3,13 +3,13 @@
 
     python3 webkit_memory.py SITE [--path trial/] [--places 0,1,2,3] [--rounds 3] [--name "what is measured"] [--json file]
 
-SITE is the folder of the whole site (docs). Needs, on Ubuntu 24.04: apt-get install webkit2gtk-driver libwebkit2gtk-4.1-0 xvfb
+SITE is the folder of the whole site (docs); --path "" measures the page at its root. Needs, on Ubuntu 24.04: apt-get install webkit2gtk-driver libwebkit2gtk-4.1-0 xvfb
 Nothing else may run on the machine meanwhile. One round takes about half a minute without a place and two minutes with places.
 
 Steps with places: open the page (first visit, nothing kept) - Friday - Monday to Thursday again - the other direction - and back.
 A figure is the proportional memory (Pss) of the page's own process. "highest" is the highest of a step, read every 0.15 s, "rest" its end.
 "empty" is the same process with an empty page: browser, libraries and graphics by software, which an iPhone counts differently (README.md).
-WebKit for Linux does not call itself a touch screen; the script therefore answers isPhoneDevice() in regionmap.js with yes while serving it.
+WebKit for Linux does not call itself a touch screen; the script therefore answers isPhoneDevice() (regionmap.js, before: calculations.js) with yes while serving it.
 """
 import argparse, functools, http.server, json, os, re, shutil, signal, statistics, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 
@@ -17,7 +17,13 @@ PLACES = [["Berlin", 525251000, 133694000], ["Hamburg", 535528000, 100067000], [
 WIDTH, HEIGHT, SCALE = 390, 844, 3
 ram = 1536              # megabytes the JavaScript engine is told the device has: iPhones report 1536 or 2048, and it cleans up the more eagerly the less there is
 MINIBROWSERS = ["/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser", "/usr/lib/aarch64-linux-gnu/webkit2gtk-4.1/MiniBrowser"]
-STATE = """const g = globalThis.germanyTravelTimes, m = g && g.regionMap; if (!m) return null; const d = m.drawn();
+STATE = """const g = globalThis.germanyTravelTimes, m = g && g.regionMap;
+if (g && g.calculations && g.isCombining) {             // the page of before, which calculates all tiles of the countries in use at once
+  const values = g.allValues(), places = g.state.places.length, count = values ? values.length : 0;
+  return { done: places ? Boolean(count) && g.isComplete() && !g.isCombining() && !g.isRefining() && g.countedPlaces() === places : Boolean(g.tiles), failure: "", phone: true, drawn: count, coloured: count, places,
+    size: [innerWidth, innerHeight, devicePixelRatio].join("x") };
+}
+if (!m) return null; const d = m.drawn();
 return { done: m.state.isDone && m.isComplete() && !m.searchesLeft(), failure: m.state.failure, phone: m.limits.isPhone, drawn: d ? d.count : 0, coloured: d ? d.coloured : 0, places: g.state.places.length,
   size: [innerWidth, innerHeight, devicePixelRatio].join("x") };"""
 
@@ -32,7 +38,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/empty.html":
             return self.answer(b"<!doctype html><title>empty</title>", "text/html")
-        if path.endswith("/regionmap.js"):
+        if path.endswith(("/regionmap.js", "/calculations.js")):
             with open(self.translate_path(path), encoding="utf-8") as file:
                 text, count = re.subn(r"export const isPhoneDevice = \(\) => .*", "export const isPhoneDevice = () => true;", file.read())
             Handler.patched += count
@@ -223,7 +229,7 @@ def main():
         with open(given.json, "w") as file:
             json.dump({"name": given.name, "steps": ["name", "highest", "rest", "seconds"], "rounds": results}, file, indent=1)
     if not Handler.patched:
-        sys.exit("FAILED: isPhoneDevice() was not found in regionmap.js, so these are not phone settings")
+        sys.exit("FAILED: isPhoneDevice() was not found in regionmap.js or calculations.js, so these are not phone settings")
     sys.exit(1 if failures else 0)
 
 
