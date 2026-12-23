@@ -41,15 +41,23 @@ This covers all starts, all hours, all targets and both directions of the map, b
 
 17 countries, 29 regions of the timetable session (572,883 stations, 33.6 million rides on a weekday, 43,848 of them crossing). Weekday, all connections, every station as a destination.
 
-| | calculated | sampled (timetable session, an earlier state with 14 countries) |
-|---|---|---|
-| rides in the table | 237,092 (0.71%) | about 2.45% |
-| station-hours that differ from the full search | 0 of 164.7 million | 0.038%, at Zittau 0.26% |
-| marks file, packed | 0.21 MB | - |
+| All connections | rides in the table | of all rides | marks file, packed | differences from the full search | time |
+|---|---|---|---|---|---|
+| Weekday | 237,982 | 0.71% | 0.21 MB | 0 of 164.7 million | 22 min (first version) |
+| Friday | 235,814 | 0.69% | 0.21 MB | 0 of 147.6 million | 12 min |
+| Saturday | 149,833 | 0.71% | 0.11 MB | 0 of 118.0 million | 5.5 min |
+| Sunday | 123,230 | 0.77% | 0.09 MB | 0 of 140.2 million | 8.5 min |
 
-Compared at every station and hour, to and from: Zittau, Emmerich, Aachen, Flensburg, Monschau, Tønder, Frankfurt, Prague, Stockholm, Kiruna. None slower, none faster.
-Time: 18.5 minutes for the links and 3 for the rides, 4 cores, one run, while other programs ran beside it. Not measured on a quiet machine yet.
-**Not tested yet:** the other kinds of day, "D-Ticket only", other cuts, and how much larger the finished file gets than its marks.
+Differences: station-hours that are slower or faster, compared at every station and hour, to and from: Zittau, Emmerich, Aachen, Flensburg, Monschau, Tønder,
+Frankfurt, Prague, Stockholm, Kiruna. On the weekday also six stops at Weil near Basel (107.9 million values, no difference).
+For comparison, sampling by the timetable session on an earlier state with 14 countries: about 2.45% of the rides, 0.038% of the station-hours too slow, at Zittau 0.26%.
+Its finished shared file went from 0.82 to 0.54 MB (weekday marks), and its page gave today's values on all 4.61 million tiles for the searches it compared.
+Time: one run each on 4 cores, partly with the comparison running beside it, so only a rough measure.
+
+**Longer walks.** Walks must not cross a cut. With 800 m in a straight line between all stations in use, 3,406 pairs would. If each group of stations joined by walks
+moves as a whole to the region with most of its rides, 2,069 stations move and the crossing rides rise from 0.135% to 0.147%; the largest group has 11,042 stations.
+
+**Not known:** how far the table is from the smallest possible one, and the times on a quiet machine.
 
 ## Traps found on the way
 

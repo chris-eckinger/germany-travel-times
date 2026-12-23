@@ -18,4 +18,4 @@ times as the search over everything. It uses no sample journeys. The method, why
 | `choose.cpp` | for these links the rides, as few new ones as possible; goes on until it has seen every link work with the rides of the table alone |
 | `export.cpp`, `check.c` | the comparison |
 
-`marks-17-countries/`: results for the 17 countries and the cut `regions-weekday-17-countries.bin` of `prototype/always-on`, packed with zlib. The weekday file is complete for weekday searches.
+`marks-17-countries/`: results for the 17 countries and the cut `regions-weekday-17-countries.bin` of `prototype/always-on`, packed with zlib. All connections: complete and compared.
