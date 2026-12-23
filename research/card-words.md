@@ -68,3 +68,13 @@ A trial line on the card says how much of the average passes before the next dep
 - A first round with a wrongly cut picture was thrown away (my mistake).
 
 **Settled:** the line now stands below the parts of the day, and with several places below the bars (commit `1ecd6770`): "on average about 2 h 17 if you check the timetable"; for a group "about 3 h 08 if everyone checks the timetable". Still open: the card does not say that the first time includes the wait.
+
+## Do people read an average as an upper limit?
+
+Looked up on 23 December 2026, because the card shows one bar per place and every bar is an average.
+
+- **In bar charts about one person in five does.** 149 people from 26 countries drew the single values they imagined behind bars that show averages; about a fifth put them all below the end of the bar, although 93% of the bars had been read correctly before ([Kerns & Wilmer 2021](https://doi.org/10.1167/jov.21.12.17), English, first third read in full, with methods; the results from the summary). The bars came from psychology textbooks, not from travel times.
+- **Single values beside the average help.** So says a 2026 preprint with 40 repetitions ([Wilmer et al.](https://doi.org/10.31234/osf.io/4nyh5_v2), abstract only, not yet reviewed). It fits the older finding that a list of example trips was understood best ([Tseng et al. 2009](https://doi.org/10.1016/s1755-5345(13)70002-2)).
+- **Not found:** a study on how people understand an average travel time in public transport. Searched: OpenAlex by meaning (English), web in Japanese (所要時間 平均 ばらつき 提示 利用者 理解 実験) and Chinese (公交 出行时间 可靠性 信息 表达方式 平均时间 区间 乘客 理解 实验). The hits were about measuring reliability or about roads, not about understanding.
+
+**What follows for the card, my judgement:** the danger is that somebody plans with "2 h 41" as the longest it can take. The words "on average" stand there already and should stay. An open idea is one short line with the spread over the day, such as "between 2 h 10 and 3 h 30, depending on when you leave" (invented numbers). Before anyone builds it, two things have to be checked: whether the page holds these values without a new search, and whether the line is worth its room beside the trial line on waiting.
