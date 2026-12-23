@@ -33,6 +33,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 26 | **First level:** the panel first offers only what already works | method (games), suggestion, trial built | before the first place 6 controls instead of 20 (phone) or 21 (laptop); all others come with the first place; not tried with people |
 | 27 | **Colour script:** the day as four small maps | method (animated film), not worth it around cities | around most cities morning, day and evening look nearly alike; around small towns off the main lines up to half or more of the map changes colour, above all in the evening |
 | 28 | **Subtitles:** does every short message stand long enough to be read? | method (film), check | yes, nothing to change; a rule for new messages |
+| 29 | **The trailer:** the picture a chat shows with the link is the map itself | method (film), picture ready | today it shows only the page icon and words that stand beneath it anyway, cut off where a chat uses a square |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -871,6 +872,28 @@ By place, mean of the four views. "Evening" in the last column: share of the vie
 
 - The ghost of racing games, the last tile beside the present one: `research/difference.md` (branch `claude/research-reading-maps`).
 - The overlays of city-building games, here "where am I stranded in the evening?": `ideas/living-navigation.md` (27), with a picture and a patch.
+
+## 29. The trailer: what a chat shows with the link (film; a literal method)
+
+**The principle.** A trailer shows scenes from the film, not its title alone. The page's trailer is the small picture that a chat puts beside a shared link; most new visitors will see it before anything else.
+
+**Today** (`docs/index.html`, `preview-2.png`): three coloured hexagons, the name and one line. Name and line stand beneath the picture anyway. That there is a map is not shown. Where a chat cuts a square out of the middle, icon and name are cut off.
+
+**Trial.** A picture from the real page, 1200 by 630 pixels, 0.15 MB: Berlin main station, Mon–Thu, the star with its arms along the railways, four colours explained (`link-picture.js`).
+
+![Today and the trial, as wide preview and as square](../trials/games-film/link-picture-chat.jpg)
+
+![The picture](../trials/games-film/link-picture.jpg)
+
+- **The words stay in the middle 630 pixels,** so a square keeps them.
+- **No town names and no motorway numbers:** at this size nobody reads them.
+- **Nobody's own places:** the picture is the same for every link. A picture for each link would need a server, and own places never travel in a link.
+- **To use it:** save the picture under a new name (chats keep old pictures for a long time) and change one line, `og:image`. Size and shape are the same as before.
+- **The trial page** (`docs/trial/`) has no preview lines at all: a link to it, sent to testers, shows no picture. The same lines would help there.
+
+**Reading.** [Meta's page on link previews](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/) (search summary): under 600 kB and at least 300 pixels wide; other sources say 300 kB. [Johnston and others 2016](https://openalex.org/W2554417035) (abstract), a survey on film trailers: people watch them for information, but for other reasons too. I found no study on link pictures that show the product against ones that show a logo, so the benefit is a judgement, not measured.
+
+**Limits.** The chat in the picture is built by hand; no real chat was tried, and whether and how one cuts a square is not confirmed. "Longer" stands for everything beyond 2 hours. One city stands for a page that covers many countries. The picture grows old with the timetable and the colours; the script makes a new one.
 
 ## Reading: what is read and what is open
 
