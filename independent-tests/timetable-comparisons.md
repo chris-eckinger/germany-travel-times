@@ -40,3 +40,19 @@ Trips of a December weekday against the sample day in January, then against the 
 | Others | Single trips only, or compared with the holiday week only (Belgium, Netherlands, Ireland) |
 | Cyprus | All seven files: no line shrinks between 7 and 21 January; every weekday trip of the six large ones is on the map |
 | Finland, long-distance coaches | Of 13 lines thinner than on 23 December, 30 of 282 trips have no replacement (OnniBus OB2, OB3, OB5, OB9, OB54, Helsinki 349BK); possibly holiday extras |
+
+## Great Britain (weekday 7 January 2027 unless stated; operators' timetables from 13 December 2026)
+
+| Trips | Official source | Result |
+|---|---|---|
+| Plymouth–Penzance | GWR, K1 | weekday 31 of 31 trains, Sunday 23 of 23 (one a minute apart) |
+| Liskeard–Looe | GWR, K2 | 13 of 13; no Sunday trains, as published |
+| Shrewsbury–Aberystwyth | Transport for Wales, Cambrian | all but the last: Machynlleth 23:03 to Aberystwyth is missing (weekday), a bus at 23:15 is there, probably works |
+| Shrewsbury–Llandrindod–Swansea | Transport for Wales, Heart of Wales | weekday and Sunday, all direct trains |
+| Llandudno Junction–Blaenau Ffestiniog | Transport for Wales | weekday 6 of 6, Sunday 4 of 4 |
+| Aberdeen–Lerwick | NorthLink, 2027 page | all four kinds of day; departure 30 minutes earlier, which is the end of check-in |
+| Wales and Scotland, all buses and ferries | regional bus files | every trip is on the map (18,764 and 43,234) |
+| Night trains Aberdeen and Fort William to London | operator's description | not whole: the through coaches end in Edinburgh |
+| Holyhead–Dublin | Stena Line's check-in rule (40 minutes) | the map changes from train to ship in 5 minutes |
+
+Not compared: ScotRail and LNER (both refuse automated access), CalMac, London, bus lines against printed timetables.
