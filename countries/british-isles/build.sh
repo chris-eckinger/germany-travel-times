@@ -70,6 +70,7 @@ for step in $steps; do
       ROUNDS=${ROUNDS:-$rounds} CHECK=1 WALK_OPTIONS="--island-component-nodes 10" walking/missing_stops.sh "$built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$walk" "$work/tiles_on_land/population.bin" "$work/missing"
       rm -rf "$work/missing"
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
+      python3 -I walking/harbour_walks.py "$tables/footpaths.bin" "$built" "$work/connected_graph" "$work/own_stations.bin"
       python3 -I $here/count_tiles.py "$tables"
       # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields; Ayr, a stop of the coach from Belfast
       if [ "$country" = ireland ]; then ports="53.3475,-6.2000 52.2530,-6.3370 51.8300,-8.3220 54.6358,-5.8813 54.8500,-5.7960"
