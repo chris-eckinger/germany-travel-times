@@ -1,6 +1,6 @@
 # What today's browsers can do that the page does not use yet
 
-State: 23 December 2026. Prototypes, not in use: nothing in `web/`, `engine/` or `docs/` was changed. Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; no real phone yet. "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
+State: 23 December 2026. Prototypes, and one part that is in the page's code: the picture of the last visit (`web/main.js`, `web/storage.js`). Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; the figures of one real phone stand in the next section. "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
 
 ## In short
 
@@ -86,6 +86,26 @@ The core has to hold the sums (430 MB for 4.5 million tiles), in place of the pa
 `page/lab-graphics.js`. Whole numbers only; on the coarse tiles all values equal `evaluate_tiles` in both directions. It ran on an imitation in software, so its 2.6-3.5 s mean nothing. Not run on the full tile set. The search itself does not suit a graphics processor: each connection depends on earlier ones, and published gains are for one departure time, not for a whole day [4].
 
 *Against it:* a study on five mobile devices and one headset found that WebAssembly with WebGPU takes work off the processor but does not reliably give smoother pictures, because the cost moves elsewhere [11]. In speech recognition on a laptop WebGPU gave small models little or no gain over four processor threads [12]. Of both only the summary was read.
+
+## The first real phone
+
+A recent Android phone with much memory, Chrome 159, 23 December 2026, one run of the test page. One phone says nothing about cheap or old ones, nor about iPhones.
+
+| Step | Result |
+|---|---|
+| Loading and building Germany's 1,619,098 tiles, download of 48 MB included | 9.4 s |
+| Tile step as today | 4.1 s |
+| The same on 1 / 2 / 3 / 4 helpers | 3.3 / 1.7 / 1.3 / 1.0-1.2 s |
+| The same on the graphics processor (WebGPU) | 0.8-0.9 s, identical values |
+| Moving the map, 1.6 million tiles, canvas: middle / slowest frame (two runs) | 17 / 175 and 17 / 42 ms |
+| The same with WebGL 2 | 17 / 17 ms, both runs |
+| Moving the map, 4.9 million tiles, canvas | 17 / 225 and 17 / 58 ms |
+| The same with WebGL 2 | 17 / 17 ms, both runs |
+| New colours for 1.6 / 4.9 million tiles, canvas | 69-230 / 80-387 ms |
+| The same with WebGL 2 | 12-27 / 22-40 ms |
+| Memory | 3,000 MB more were given without trouble |
+
+What follows: the WebGL 2 drawing goes into the page, with the canvas as the way back. The tiles are shared out among up to four helpers. WebGPU is left out for now: four helpers are nearly as fast, and it runs on fewer devices.
 
 ## The test for a real phone
 
