@@ -79,6 +79,8 @@ Limits: two helpers per pair, language models and not people, text only. The per
 
 **Evidence.** [Brychtová & Çöltekin 2015](https://doi.org/10.1080/23729333.2015.1055643) (English, read in full; 211 people online, 32 in the laboratory) asked whether two marked areas of a map have the same colour. With shades of one colour, 98% were right online at a colour distance of 10 (CIEDE2000), 78% at a distance of 2. The authors call 10 safe and do not recommend the smaller distances they tested. Shades of one colour took longer than different colours. The same authors found in [2016](https://doi.org/10.1080/15230406.2016.1140074) (abstract only) that it gets harder the further apart the two areas lie.
 
+**And with a whole legend?** [Gilmartin & Shelton 1989](https://doi.org/10.3138/w836-5k13-1432-4480) (English, read in full; 40 geography students with 90 maps each in shades of a single colour, in a laboratory) is closer to our case: find the shade of one area in the legend. With four classes 91.9% were right, with eight 68.2%. Six and seven classes did not differ reliably. More classes also took longer. They cite a dissertation with printed maps (Mersey 1984, not seen by me): 96% right with three classes, 70% with five, 66% with seven, 26% with nine, after an allowance for guessing. So nine shades of one colour are too many, and even six will not be read rightly by everybody. Old screens, evenly spaced shades, and only one area asked about: the order counts, not the exact figures.
+
 **Calculated for our tiles as drawn on the land (68%):**
 
 | Scale | Distance between neighbouring steps |
