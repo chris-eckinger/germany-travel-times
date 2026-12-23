@@ -25,6 +25,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **19. Save as picture** | Finding charts for telescopes | **Works, trial ready.** One button makes a picture that says itself what it shows: from where, which day, legend, places, date, address |
 | **20. Hold to see before** | The blink comparator that found Pluto | **Works, trial ready.** Hold a button in the legend and the map before the last change lies there |
 | **21. Best hour to leave** | Visibility charts of observers | **Works, trial ready.** The card shows the 24 hours as bars and names the good ones: Frankfurt to Görlitz 5 to 19 o'clock, about 7 h 09, otherwise up to 10 h 24 |
+| **22. See the connections** | Links between star catalogues | **Works, trial ready; the owner decides about privacy.** A link in the card opens a journey planner with everything filled in |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -646,6 +647,34 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 
 **Read without use.** [Gnuastro's colour pictures](https://arxiv.org/abs/2401.03814) (full text): bright parts in colour, faint parts in grey on white, so that both ends of a wide range stay visible. Our map has steps for the whole range already, and grey means "no connection" here.
 
+## 22. See the connections: the card links on, like a star catalogue
+
+![A card with the link, and a journey planner opened by such a link](astro-physics/journeys.jpg)
+
+*Left the card, right the planner, for another trip: Frankfurt to Görlitz.*
+
+**In the sky.** The star catalogue SIMBAD knows a little about every object and links from each one to the archives that know the rest. Its makers say why: a link to the full catalogue is better "rather than overloading" the own database ([Wenger and others 2000](https://arxiv.org/abs/astro-ph/0002110), section 3.4, read in part).
+
+**Here.** The card says "7 h 25". The next question is: with which trains? The map cannot answer that and need not. A link in the card opens a journey planner with start, destination, day and hour filled in. Trial: `#trials=1&journeys=transitous` or `&journeys=google`, off by default. No new data, no calculation.
+
+| Planner | For it | Against it |
+|---|---|---|
+| [Transitous](https://transitous.org/) | Free and open, no advertising, no borders; takes the day and hour | The form of the link is seen on its home page and tried out, not documented. Its rules (open licence, not commercial, few requests) are written for programs; whether a plain link falls under them is not said. Our repository has no licence file |
+| [Google Maps](https://developers.google.com/maps/documentation/urls/get-started) | Documented, needs no key and no permission | A large advertising company; no way to pass the day or hour |
+| bahn.de | Best known | No official description of such links found |
+
+**Privacy: for the owner to decide.** `SPEC.md` says that a visitor's places stay on their device. Nothing is sent until somebody taps the link, and the card says beforehand who then learns both spots. The name given to a place ("Anna") is not sent, only the middle of the tile. The privacy page would need a sentence.
+
+**Tried.** From and to, Mon-Thu, Saturday, one and two places, phone; with the other trials. Transitous opened four times with public spots: start, destination and time were filled in and connections came. Google Maps was not opened. No link for lists of more than 6 places, while comparing, or before the calculation is finished.
+
+**Does the planner say the same as the map?** The map gives the average over an hour, with the waiting; the planner lists single trips without it.
+- Frankfurt to Görlitz, leaving 9 to 10: about 6 h 47 from the planner's trips, the map says 7 h 00 (not exactly the same spot).
+- Frankfurt to Schotten-Einartshausen: about 3 h 13 against 2 h 44. **Not explained;** passed on to the independent tester.
+- By default Transitous allows only short walks and missed the hourly connection to that village. The link asks for walks of up to 60 minutes.
+- The map takes most trains from 7 January and buses from 13 January 2027. The link uses the 13th, because on the 7th fewer buses ran to the village (still school holidays in Hesse, I think).
+
+**Risk.** Whoever sees another time there may doubt the map. A sentence "single trips, without the waiting" may be needed. The card grows by one or two lines.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -677,6 +706,7 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 
 | Source | Read | Used as |
 |---|---|---|
+| [Wenger and others 2000, SIMBAD](https://arxiv.org/abs/astro-ph/0002110) | In part | Principle for idea 22: link to who knows more |
 | [Gafton and Losada 2026, Visplot](https://arxiv.org/abs/2604.14151) | In part | Principle for idea 21: the hours in which a target stands well |
 | [Infante-Sainz and Akhlaghi 2024, Gnuastro colour pictures](https://arxiv.org/abs/2401.03814) | Full text | No use found |
 | [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
@@ -762,6 +792,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
 | `save_picture.py`, `picture.js` | Idea 19: the trial; `#trials=1&picture=on`. Goes in after `summit_minutes.py` and before `spread_play.py` |
 | `hours_chart.py` | Idea 21: the trial, `#trials=1&hours=on`; goes in before `blink.py` |
+| `journeys.py` | Idea 22: the trial, `#trials=1&journeys=transitous` or `google`; before `blink.py` |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
