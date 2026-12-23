@@ -31,6 +31,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; patch prepared, off by default |
 | 24 | **The lean season** (animals need a home that also feeds them in the poor months): is a home that is good on a weekday also good on a Sunday? | check | yes, nearly always: Sunday is 3 minutes longer for half of the homes, over 15 for one in ten; dropped |
 | 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the trips, over 0.6 minutes for one in ten. But it must be the right one: starting at the nearest stop costs 5 minutes or more for 4 to 14% of residents in cities, 20 to 36% in the country; patch "Best stop" prepared, off by default |
+| 26 | **Room to live:** where is it quick to get to and not crowded? | a switch that fades crowded tiles | picture made, nothing built; travel time alone doesn't answer it. Suggestion for the owner |
 
 ## 1. A map in the head
 
@@ -553,6 +554,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
+| Food against crowding (ideal free distribution) | five abstracts | idea 26 |
 | Choosing a home: habitat, nests, settlements | titles, few abstracts | idea 10. Meat ants with a badly placed nest never make up for it ([2025](https://doi.org/10.1093/beheco/araf062)) |
 | Nomads, sailors, delivery riders | titles, two abstracts | Traditional navigators combine many cues ([2023](https://doi.org/10.1016/j.tics.2023.09.004)); herders in Mongolia decide where to go largely by talking ([2021](https://doi.org/10.1007/s10745-021-00268-3)). No use found yet |
 | Newcomers, passengers | abstracts and titles | How people travel shapes what they know of a city ([2009](https://doi.org/10.1177/0042098009351186), title). Led to the dropped "surprisingly near" |
@@ -914,7 +916,38 @@ Typical in the country: the nearest stop has a rare bus, the railway station is 
 
 **Open**
 - **Long walks.** Lines such as "48 min on foot" appear in the country. That is what the page's minutes assume already; the line only makes it visible. A limit (say 30 minutes) would hide it, not change it.
-- The line of the games session ("about 2 h 17 if you check the timetable") goes above this one. Both patches change the same places in `regionmap.js` (`sendWork`), `tileworker.js` and the list of trials; they and "the map in words" have to be put together by hand.
+- **Putting the patches together** (waiting line, best stop, map in words). Waiting line and best stop change the same six places: `main.js` before `renderSelection` (each adds a function), in `renderSelection` (one `lines.push` each before the residents: waiting line first, then best stop) and in `onChange` in `start`; `regionmap.js` `sendWork` (both add the same last argument, once is enough), the messages from the worker and the list of what is handed out; `settings.js` the list `TRIALS`; `tileworker.js` after `work` and in `handle`. The waiting line also needs its new `tiles.wasm` and was made against `docs/page`, not `web/`. The words collide with best stop in `renderSelection`, in `start` and in `TRIALS`. Everywhere both sides stay; nothing contradicts.
+- Example checked on the page: Berlin, Mittelbruchzeile to Berlin Hbf takes 39 minutes from the nearest stop, 36 by the page's figure. Under 5 minutes, so no line. The 39 against 27 of the first trial came from the wrong walks.
 - Not looked up: walks to stops of additional sets (Paris, Lyon). Not tested: outside Germany, a real phone, Firefox and Safari, the page's long checks.
 
 Programs: `measure/words/board.c` and `board.py` (first part), `boards.js` (on the page; give it the folder of the packed page).
+
+## 26. Room to live: quick to reach and not crowded (ecology)
+
+**What animals do.** An animal looking for a home weighs food against crowding. A rich meadow full of others can be worth less than a poorer, empty one. Ecologists call the balance the ideal free distribution. According to PubMed (abstracts only): [the idea and why the same place is worth more or less depending on how full it is, 2020](https://doi.org/10.1111/1365-2656.13352); [elk in Yellowstone looked for food when there were many of them and for safety when there were few, 2023](https://doi.org/10.1111/ele.14155); [mosquitoes avoid places already taken, 2022](https://doi.org/10.1086/721009). Against it: [caribou did not follow the simple rule, 2024](https://doi.org/10.1038/s41467-024-48657-8).
+
+**For the map.** Many people look for exactly this: quick to work, but quiet. Today the map shows only the first half, and its best colours are nearly always the densest districts. The residents of each tile are in the page already.
+
+**Trial.** Neighbours = residents within 1 km. 77 goals in Germany (of 80; the others have fewer than 50,000 residents within 45 minutes), weekday, tiles with 20 residents or more.
+
+| Of the residents within 45 minutes of a goal | Middle goal | From, to |
+|---|---|---|
+| have fewer than 10,000 neighbours | 34% | 5 to 73% |
+| fewer than 5,000 | 9% | 1 to 31% |
+| fewer than 2,000 | 1% | 0 to 7% |
+
+Travel time explains about a third of the differences in crowding (middle goal; from nothing to three quarters). So the colours don't show where it is quiet.
+
+![Berlin Hbf: all tiles, then crowded ones faded at 8,000 and 3,000 neighbours](living-navigation/room-to-live.png)
+
+*Berlin Hbf, the page's colours roughly: green under 30 minutes, blue up to 60, yellow and orange up to 2 hours. Grey: more neighbours than chosen.* With the crowded tiles faded, quick and quiet spots appear that nobody sees in the first picture: the edge of the forest in the west, villages at the ends of the S-Bahn.
+
+**How it could look:** one slider, "Neighbours within 1 km: any ... few", that turns fuller tiles grey. Areas and colours stay, no list, no best tile: it fits the rules for the map. Off as a rule.
+
+**Limits**
+- Few neighbours is not the same as quiet: a motorway or a factory also has few. The page has no data on noise.
+- Residents outside Germany come from other sources; not compared.
+- Speed in the page not measured: neighbours need one sum for each tile, once.
+- Not built. It is a new control on the page, so the owner decides.
+
+Program: `measure/words/room.py`.
