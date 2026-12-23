@@ -57,3 +57,15 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 `node checks/site/site_check.js tiles` runs only the checks of the tile sets (16 per size): the page's own tiles are the mixed set and are, value for value, the set that `walking/make_mixed_tiles.py` builds from the walking tables (SHA-256 of ids, points and walks; skipped with a note where `data/walking/germany-mixed` is missing); a place in a city is a fine tile, tooltip and outline fit it; a device that reports 2 GB of memory gets the coarse tiles, opens a ready-made list from the same file without a calculation with the values the mixed set has on those tiles, and calculates exactly the mixed set's values; "Try the fine tiles" works; a page closed under the mixed tiles starts with the coarse tiles and stays there; what a browser kept before the fine tiles came is read; and the trials mechanism.
 
 Some checks hold a time limit (for example "the visitor's own starts within 5 s"). On a slow or busy machine they can fail without a fault in the page: on 22 Dec 2026 the cloud machine took about a third longer for everything, the full check failed one to three of them in every run (the state published before that day's change included), and the same checks run alone at laptop size passed, with the same times before and after the change. `results.json` holds that day's last run with its three failed time limits.
+
+## The page by regions
+
+`site_check.js` does not fit the page whose map works by regions (`web/regionmap.js`): it asks for the values of all tiles at once. In its place:
+
+```
+node checks/site/region_page_check.js <served folder> <page in it> <site folder with the whole timetables> [laptop|phone] [chromium|firefox|webkit] [trial] [quick] [answers=<file>]
+```
+
+It asks what a visitor would: is the map there, is the view coloured, are tile, 24 hours, mean, card and colour right at 17 points, other places, weights, parts of the day, kinds of day, ticket and direction, the next visit, a list by its link, files that do not come. The right values come from `full_search.mjs`: one search over the whole timetable without regions, for exactly the same data (19 countries: about 4 minutes for 53 places, 25 s for each further kind of day). It also asks for every file named in `countries.json`, `regions.json` and the index of the regions; with `trial`, missing files of the older page are only counted.
+
+Proven on 23 December 2026 with faults put in on purpose: another walking speed, hours weighted wrongly and one missing tile file are each found. Not looked at: memory, speed limits, Firefox and WebKit, "D-Ticket only" (no page by regions offered it yet), links with a view, own lists, "Longest trip" and "Where is it quicker than here?".
