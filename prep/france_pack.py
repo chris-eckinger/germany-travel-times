@@ -3,6 +3,7 @@
   python3 -I prep/france_pack.py <data/france> <version> <output folder> <countries/france.md>
 
 <output> gets the layout of countries/BRIEF.md: built, tiles, land.geojson, border-strip-*.bin and the joined timetable.zip.
+The versions odbl and full can be packed too, but only inside <data/france>, with a copy of the notes, until the owner has decided.
 The list of sources names the files of the full version, with their trips in it, and says which of them the published version holds.
 """
 import glob
@@ -16,11 +17,11 @@ data, version, output, notes = sys.argv[1:5]
 LARGEST, KINDS = 90_000_000, ["weekday", "friday", "saturday", "sunday"]
 LICENCES = {"lov2": "Licence Ouverte 2.0", "fr-lo": "Licence Ouverte", "odc-odbl": "ODbL 1.0", "mobility-licence": "Licence Mobilités", "notspecified": "not named in the catalogue"}
 own = f"{data}/{version}"
-if version != "open":
-    sys.exit("only the version made from Licence Ouverte files may be published (countries/france.md, Licences)")
+if version != "open" and not os.path.realpath(output).startswith(os.path.realpath(data) + os.sep):
+    sys.exit("only the version made from Licence Ouverte files may be published; the others can be packed inside the data folder, which git ignores")
 report = json.load(open(f"{own}/work/sources.json", encoding="utf-8"))
-allowed = {"lov2", "fr-lo"}
-assert report["version"] == "open" and all(entry["licence"] in allowed for entry in report["files"])
+allowed = {"open": {"lov2", "fr-lo"}, "odbl": {"lov2", "fr-lo", "odc-odbl"}, "full": {entry["licence"] for entry in report["files"]}}[version]
+assert report["version"] == version and all(entry["licence"] in allowed for entry in report["files"])
 cleared = {entry["file"] for entry in report["files"]}
 for kind in KINDS:                                                    # once more from the finished files: which file every trip came from
     with gzip.open(f"{own}/built/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as rows:
@@ -33,7 +34,11 @@ for name in ("stations.bin", "change-times.bin", *(f"service-day-{kind}.bin" for
     shutil.copy(f"{own}/built/{name}", f"{output}/built/")
 for path in glob.glob(f"{own}/tiles/*"):
     shutil.copy(path, f"{output}/tiles/")
-shutil.copy(f"{own}/timetable.zip", output)
+if version == "full":                                                 # Paris stands beside the rest (prep/france_paris_apart.py); one file would be over 90 MB
+    shutil.copy(f"{own}/apart/rest.zip", f"{output}/timetable.zip")
+    shutil.copy(f"{own}/apart/paris.zip", f"{output}/timetable-paris.zip")
+else:
+    shutil.copy(f"{own}/timetable.zip", output)
 for name in ("border-strip-north.bin", "border-strip-south.bin", "border-strip-ports.bin"):          # one file would be over 90 MB
     shutil.copy(f"{data}/work/{name}", output)
 land = json.load(open(f"{data}/work/land.geojson"))
