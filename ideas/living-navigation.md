@@ -32,7 +32,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 24 | **The lean season** (animals need a home that also feeds them in the poor months): is a home that is good on a weekday also good on a Sunday? | check | yes, nearly always: Sunday is 3 minutes longer for half of the homes, over 15 for one in ten; dropped |
 | 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the trips, over 0.6 minutes for one in ten. But it must be the right one: starting at the nearest stop costs 5 minutes or more for 4 to 14% of residents in cities, 20 to 36% in the country; patch "Best stop" prepared, off by default |
 | 26 | **Room to live:** where is it quick to get to and not crowded? | a switch that fades crowded tiles | picture made, nothing built; travel time alone doesn't answer it. Suggestion for the owner |
-| 27 | **Home before dawn** (bats): when does the last trip home leave? | a line in the tile's card, or a second map | half of the homes 30 to 120 minutes away: midnight; two homes equally far by day differ by over an hour in 26%. Nothing built; suggestion for the owner |
+| 27 | **Home before dawn** (bats): when does the last trip home leave? | a line in the tile's card, or a second map | half of the homes 30 to 120 minutes away: midnight; two homes equally far by day differ by over an hour in 26%. Patch prepared, off by default |
 | 28 | **The bees' dance:** pass a find on to the others in one breath | a button on the tile's card that copies the result as text | example written, nothing built; suggestion for the owner |
 
 ## 1. A map in the head
@@ -987,7 +987,21 @@ Example, from Hannover Hbf, all about 65 minutes away by day: Nordstemmen until 
 - 20 goals, all in cities. Goals in the country would be earlier.
 - Real evenings have delays and cancelled trains; a last trip with a tight change is a risk the line must not hide.
 - The first run used the Saturday file by mistake. It showed when buses ran all night to villages on a "weekday"; everything above is the weekday, run again. Ideas 22 and 24 to 26 were checked: they had used the weekday.
-- Not built, not measured on the page.
+- The figures above come from the trial; on the page only the correctness and speed were checked (below).
+
+**Prepared as a patch, off by default:** `living-navigation/last-trip.patch`, against b27e2551 (`web/`), as for "Best stop". Switch: `#trials=1&lasttrip=on`.
+
+![Two places at phone size](living-navigation/last-trip-card.png)
+
+- **One place:** "Last trip 0:31, next arrives 5:18 (timetable)". The time is when to leave the door. **Several places:** the one where it is over first, "Last trip 22:04 from Göttingen Bahnhof/ZOB (timetable)". At phone size a long name cuts off the end, "(timetable)".
+- **Both directions.** "To the places" is the way home when friends meet at the tapped tile.
+- **No line** if no gap of 2 hours follows, if one is there within an hour at any time, if a place has no trip after noon, with long lists and while comparing.
+- **Friday to Sunday, "from the places":** the search joins everything that leaves after midnight. If one still gets there before 4:00, the line says "Last trip after midnight (timetable)", without a time. A time would need the search of the next day as well. "To the places" gives the time on every day.
+- **Below the buttons, in one line:** in 62 taps no button moved.
+- **Right?** The trips it reads give the page's own hourly minutes again: 300 tiles, 7,200 hours, 58 of them more than a minute apart. The 50 or so looked at are night hours in which the page is quicker, as it does when walking all the way beats waiting.
+- **Speed:** 0.1 ms in the worker as a rule, 2.8 at most. No new file.
+- **Putting it together with the others:** the same places as "Best stop" (`sendWork` with the same change, the list of messages, `TRIALS`, `onChange`, after `work`). Keep both sides. It adds nothing to the lines of the card itself.
+- **Not tested:** outside Germany, a real phone, Firefox and Safari, the page's long checks, screen readers (the line is not read out when it arrives). On-demand buses missing in the data make a last trip look earlier than it is.
 
 Programs: `measure/words/late.c`, `late2.py` (figures), `latemap.py` (picture).
 
