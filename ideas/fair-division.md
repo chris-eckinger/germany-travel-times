@@ -34,6 +34,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 23 | **Half the group in one place decides everything** | finding, easy to understand | with more than half of the weight in one city the best average lay in that city in 98 to 100% of the groups; "Short and fair" helps up to about 70% | suggestion: one sentence in the legend when a place has more than half of the weight |
 | 24 | **Two people: the average finds no middle, "Short and fair" does** | check, nothing to build | average: one of the two travels under 10% of the time in 58% of 153 pairs; "Short and fair": 2%, for 15 minutes more together | an argument for keeping "Short and fair" |
 | 25 | **Two jobs, one home: the average puts the whole way on one person** | finding, better decisions | jobs 15 to 30 km apart: 6 and 88 min at the best average, 48 and 64 at "Short and fair", for 5 min more on average | suggestion: with two people's jobs, point to "Short and fair" |
+| 26 | **"Whose yes do you need first?"** What if one of the group cannot come? | method, bold | with 5 people under "Short and fair" the place hangs on exactly one person in 58% of the groups, on nobody in 28%; it is no more often than by chance the one with the longest trip | possible line for organisers, later; switching a place off shows the same by hand |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -805,6 +806,35 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Where it breaks down.** Whoever *wants* to live beside one job (small children, shift work, one person at home most days) is served well by the average, or by different weights. Workplaces are drawn by residents, not by jobs; real couples more often have both jobs in one direction. Rents are left out, and only homes from a sample were looked at, so beside a workplace there may be a slightly better one still. **Kind:** method, with an existing view.
 
+## 26. "Whose yes do you need first?"
+
+**Principle.** In the theory of voting and public goods a person's influence is measured by asking what the group would decide without them ([Tideman and Tullock 1976](https://doi.org/10.1086/260505) on Clarke's method, abstract). There the person pays for that influence; here nobody pays, only the question is taken over.
+
+**Here.** Whoever organises a meeting seldom knows for certain who comes. If the best place would be the same without Anna, her answer can wait. If it hangs on Ben, ask Ben first.
+
+**Test** (`who_comes.py`, 18 cities, 60 random groups per row, Mon-Thu average). The best place is chosen for all; then one person drops out. "Hangs on a person" = the kept place is over 15 minutes worse than the new best one, measured by the same view. For "Short and fair":
+
+| People | Kept place over 15 min worse, all drop-outs | Hangs on nobody | On exactly one | It is the one with the longest trip (by chance) |
+|---|---|---|---|---|
+| 3 | 58% | 2% | 28% | 27% (33%) |
+| 4 | 28% | 27% | 42% | 23% (25%) |
+| 5 | 18% | 28% | 58% | 21% (20%) |
+| 6 | 12% | 42% | 47% | 14% (17%) |
+| 8 | 5% | 70% | 22% | 6% (12%) |
+
+(Last column: only groups where the place hangs on somebody.)
+
+- **It cannot be guessed.** The person who matters most is no more often than by chance the one with the longest trip.
+- **Example Hamburg, Köln, München:** best near Fulda. Without Köln it stays exactly there. Without Hamburg it moves to Stuttgart (2 h 47 and 2 h 27 instead of 2 h 56 and 3 h 33), without München to Bielefeld. So Köln's answer can wait, the other two cannot.
+- **From 8 people on** one cancellation hardly matters: a reassuring result for groups.
+- **The views differ:** with 8 people the longest trip hangs on exactly one person in 67% of the groups, "Short and fair" in 22%, the average in 8%. Whoever goes by the longest trip lets the two ends of the group decide.
+
+**Would a visitor notice it, and miss it?** An organiser would find it useful, a couple would not need it. Nobody would miss it, since switching one place off shows the same.
+
+**Smallest form, if ever.** One line for 3 to 8 places: "If Köln drops out, the best area stays. If Hamburg does, it moves to Stuttgart." It needs one more evaluation of the times already in memory per place, no new search. Not timed in the page. It names a place, so it touches the wish for no single best tile; hence only "stays" or "moves".
+
+**Where it breaks down.** Big cities only; one drop-out at a time; 60 groups per row, so the shares are rough (about 6 points either way). It must not sound as if somebody were a burden to the group: the line may name who is *needed for the decision*, never what someone "costs". **Kind:** a method turned into a question.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -881,3 +911,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 15. Half the group in one place (section 23): `python3 majority.py <numbers>` (a few minutes).
 16. Two people (section 24): `python3 two_people.py <numbers>` (a few minutes).
 17. Two jobs, one home (section 25): `python3 two_jobs.py <folder>` with the folder of point 9 (a few minutes at most).
+18. Who comes (section 26): `python3 who_comes.py <numbers>` (several minutes).
