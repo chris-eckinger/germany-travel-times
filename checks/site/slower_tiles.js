@@ -8,7 +8,7 @@
 // Every slower tile counts, however little, except those accepted by name in ACCEPTED. Exit code 1 if one is left.
 const path = require("node:path");
 const { chromium } = require("playwright");
-const siteFolder = path.resolve(process.env.SITE_FOLDER || path.join(__dirname, "..", "..", "site")), { address, serve } = require("./serve.js");
+const siteFolder = path.resolve(process.env.SITE_FOLDER || path.join(__dirname, "..", "..", "site")), { address, serve, chosenByHand } = require("./serve.js");
 
 // Accepted one by one, each with its entry in DECISIONS.md: the area, and by how many minutes at most. Never widen one to make the check pass.
 const ACCEPTED = [
@@ -53,7 +53,7 @@ async function values(browser, chosen, [latitude, longitude]) {
 const SAME = (one, other) => one.length === other.length && one.every((key) => other.includes(key));
 
 (async () => {
-  const browser = await chromium.launch(), earlier = new Map(), folderBefore = process.env.SITE_BEFORE;
+  const browser = chosenByHand(await chromium.launch()), earlier = new Map(), folderBefore = process.env.SITE_BEFORE;
   if (folderBefore) {
     const server = await serve(path.resolve(folderBefore));
     for (const place of places) earlier.set(place, await values(browser, keys, place));
