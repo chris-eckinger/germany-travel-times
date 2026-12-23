@@ -19,7 +19,8 @@ new: tiles/, border-strip.bin, land.geojson or land.geojson.gz. A country withou
 
 Every step writes <data folder>/<country>/work/log-<step>.txt and a mark with the content of its inputs: running the command again repeats only what failed or
 changed. --list shows the plan with memory and state and starts nothing. A failed step stops only what depends on it. Exit code 1 if anything is missing.
-Afterwards: read the reports of the links, checks/countries_lost.py for every pair, package, checks/countries_changes.mjs.
+Afterwards: read the reports of the links, checks/countries_lost.py for every pair, package, checks/countries_changes.mjs and last
+python3 -I checks/countries_near_stops.py <site folder>: no stops beside each other in two joined countries without a walk.
 """
 import argparse
 import hashlib
