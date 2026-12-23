@@ -9,9 +9,9 @@ export const WINDOW_CHOICES = [{ key: "all", label: "All times" }, { key: "windo
 // Written under the scale: minutes above the shortest time. The last one is where the last step begins.
 export const WINDOW_LABELS = [0, 30, 60, 120];
 
-// The colour number of every tile: firstNumber + step. shortest: minutes, or null while it is not known: then every tile has waitingNumber.
-export function windowNumbersOf(values, shortest, firstNumber, waitingNumber) {
-  const numbers = new Uint8Array(values.length); if (shortest === null) return numbers.fill(waitingNumber);
+// The colour number of every tile: firstNumber + step. shortest: minutes.
+export function windowNumbersOf(values, shortest, firstNumber) {
+  const numbers = new Uint8Array(values.length);
   for (let tile = 0; tile < values.length; tile++) { const above = values[tile] - shortest; numbers[tile] = firstNumber + (above < WINDOW_STEP * WINDOW_STEPS ? Math.max(0, Math.floor(above / WINDOW_STEP)) : WINDOW_STEPS); }   // no connection: the last step
   return numbers;
 }

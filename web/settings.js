@@ -152,6 +152,8 @@ export const settings = {
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
   // Trial "window": in so many regions, those with the shortest coarse tiles, every tile is looked at for the best time.
   regionsLookedAtForBest: 4,
+  // ... and it is looked for around the places, with this much room: so many degrees and this share of their extent.
+  roomAroundPlacesForBest: { degrees: 0.5, share: 0.15 },
   // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
   millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon

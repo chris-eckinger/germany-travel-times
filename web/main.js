@@ -175,21 +175,22 @@ function renderCompareLegend() {
 // Trial "window": the colours start at the shortest time anywhere, a view one chooses (window.js). A comparison with a chosen tile goes first.
 let windowChosen = false;
 const windowOffered = () => trialChoice("window") === "on" && Boolean(shares) && targetOfPlaces().size > 1;
-const showsWindow = () => windowChosen && windowOffered() && !isComparing() && !placesAreApart();
+const wantsWindow = () => windowChosen && windowOffered() && !isComparing() && !placesAreApart();
+// Until the shortest time is known the map keeps the ordinary colours, and the legend theirs.
+const bestTime = () => { const best = wantsWindow() ? regionMap.best() : null; return best === Infinity ? null : best; };     // minutes; null while it is not known, or when no tile reaches all places
+const showsWindow = () => bestTime() !== null;
 // Where the shortest time is looked for: around the places, with some room.
 function boxAroundPlaces() {
-  const points = wantedJobs().map((job) => tiles.point(job.tile)), latitudes = points.map(([latitude]) => latitude / 1e7), longitudes = points.map(([, longitude]) => longitude / 1e7);
-  const [south, north, west, east] = [Math.min(...latitudes), Math.max(...latitudes), Math.min(...longitudes), Math.max(...longitudes)], room = 0.5 + 0.15 * Math.max(north - south, (east - west) * 0.6);
-  return { west: west - room / 0.6, east: east + room / 0.6, south: south - room, north: north + room };
+  const points = wantedJobs().map((job) => tiles.point(job.tile)), room = settings.roomAroundPlacesForBest, latitudes = points.map(([latitude]) => latitude / 1e7), longitudes = points.map(([, longitude]) => longitude / 1e7);
+  const [south, north, west, east] = [Math.min(...latitudes), Math.max(...latitudes), Math.min(...longitudes), Math.max(...longitudes)], degrees = room.degrees + room.share * Math.max(north - south, (east - west) * 0.6);
+  return { west: west - degrees / 0.6, east: east + degrees / 0.6, south: south - degrees, north: north + degrees };
 }
-const bestTime = () => (showsWindow() ? regionMap.best() : null);     // minutes; null while it is not known
 function renderWindowLegend() {
   const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
   document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
-  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div><div id=\"windowWait\"><span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.</div>";
+  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour) => "<span style=\"background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
   // Every time stands under its border; the first and the last one end with the bar.
-  element("windowTimes").innerHTML = shortest === null ? "" : WINDOW_LABELS.map((above, number) => "<span" + (number && number < WINDOW_LABELS.length - 1 ? " style=\"left:" + (100 * above / WINDOW_STEP / (WINDOW_STEPS + 1)).toFixed(1) + "%\"" : "") + ">" + (number === WINDOW_LABELS.length - 1 ? "over " : "") + minutesText(Math.round(shortest) + above) + "</span>").join("");
-  element("windowWait").hidden = shortest !== null;
+  element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number && number < WINDOW_LABELS.length - 1 ? " style=\"left:" + (100 * above / WINDOW_STEP / (WINDOW_STEPS + 1)).toFixed(1) + "%\"" : "") + ">" + (number === WINDOW_LABELS.length - 1 ? "over " : "") + minutesText(Math.round(shortest) + above) + "</span>").join("");
 }
 // Tells the region map how the hours and places become one value and how values become colours, and paints.
 function showValues(quietly) {
@@ -201,7 +202,7 @@ function showValues(quietly) {
   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf };
   regionMap.setShown(shown);
   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
-  const isWindow = showsWindow(); regionMap.seekBest(isWindow ? boxAroundPlaces() : null);
+  regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
   const comparedWith = hereValue(), within = filterInForce(), best = bestTime();
   const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
@@ -210,7 +211,7 @@ function showValues(quietly) {
   // of countries above follow from the places and the data, and are known too late at the start to be part of it.
   shown.pictureMark = isLongest || isWindow || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), within].join("|");
   shown.coloursOf = (values) => {
-    const numbers = isWindow ? windowNumbersOf(values, best, NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length, NOT_YET_NUMBER) : comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
+    const numbers = isWindow ? windowNumbersOf(values, best, NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length) : comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
     if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
     return numbers;
   };
@@ -333,6 +334,7 @@ function renderLegend() {
     return;
   }
   const parts = showsWindow() ? [] : [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
+  if (wantsWindow() && !showsWindow() && regionMap.best() === null) parts.unshift("Looking for the shortest time…");
   if (longestShown() && !showsWindow()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   // On a phone only this sentence is shown: the colours are not yet those of all places.
