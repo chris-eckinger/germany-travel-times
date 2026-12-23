@@ -29,7 +29,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 
 ## What is delivered
 
-`country-data/sweden/`: `built/` and `tiles/` as in the shared brief, `border-strip.bin`, `land.geojson.gz` (unpack it to `land.geojson`; about a metre exact) and `timetable.zip`, the published file unchanged.
+`country-data/sweden/`: `built/` and `tiles/` as in the shared brief, `border-strip.bin` and `land.geojson.gz` (unpack it to `land.geojson`; about a metre exact). The published `timetable.zip` is not in the repository; its address stands below.
 
 ## What was built
 
@@ -39,7 +39,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 | Rides from stop to stop | 2,775,966 | 2,859,910 | 1,531,016 | 1,338,246 |
 | Double trips left out (each is fully contained in another) | 228 | 219 | 58 | 39 |
 
-48,279 stations, 618 of them with trains, 113 abroad.
+48,408 stations (129 of them new with the lines carried on), 618 of them with trains, 113 abroad.
 
 - **Platforms:** the source names none. It gives one stop per stop area and no `parent_station`. Only 68 stops with the same name were joined into 34 stations.
 - **Change times:** the source gives its own for every stop area, so the table of `change_scheme.py` is hardly used: 5 minutes at 92% of them, 10 at Lund, Uppsala and Hässleholm, 15 at Göteborg and Malmö, 20 at Stockholm Central.
@@ -89,6 +89,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - 219,243 tiles have a stop within 800 metres. 31,919 have no path within reach and use straight lines (islands without paths, the empty north). 530,974 walks of 18.2 hours or more were left out.
 - **No walks over the sea** (`walking/pack_own_tables.py`): before, 7,055 tiles with 27,626 residents walked across water, because their island has no path that counts. Those walks are gone. Norway and Finland count as land (`land_around.py`); without them 2,800 tiles near the border would have lost their walks wrongly. A tile that lost walks gets straight lines to the three nearest stops within 5 km that it reaches over land, mostly the island's own quay (1,046 tiles).
 - **Farther stops, chosen by line** (23 December 2026, `walking/README.md`, "Chosen by line", default options): 54,768 coarse tiles gain 125,591 walks to stops and 166,178 fine ones 475,782, up to 4 km; 99,368 walks between stations instead of 46,974, up to 1,000 metres. Compared with the tables before: no walk got longer, and only those to "Plutonsvägen endast för förare" are gone (28), a stop where only drivers may get on. The walks over the sea left out are the same tiles as before. Tile files 28.99 MB instead of 27.41.
+- **Missing stops** (23 December 2026, `build.sh missing`, 10 rounds): 8,965,013 walks to stops instead of 7,790,525. Residents in tiles 10 minutes or more too slow, on 12 places that chose nothing: 283,000 to 23,000 for an average place, 1,225,000 to 180,000 for at least one, measured before the sea rule and before 19,208 walks of the published version that the new lists no longer held were put back (`KEEP=<commit> build.sh pack`). Every published walk is still there with the same time.
 - **Without any walk to a stop:** 14,667 tiles, 18,991 residents (before: 9,729 tiles, 697 residents). Most are islands without a stop. On some a ferry runs that the source does not contain: Fårö, Rörö, Hyppeln. A few lie on an island with a quay, but across a bay.
 - **124 country bus stops**, no train station, stood 500 metres to 2 km from the path network and could not be reached. They now have a link over land (`walking/connect_stops.py`).
 - 183 stations have no walking path: 113 lie abroad, most others stand in the sea or on islands without paths.

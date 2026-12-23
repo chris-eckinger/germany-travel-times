@@ -63,9 +63,14 @@ for step in ${*:-graph tiles timetable water walking missing strip pack}; do
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/lines/walk" "$data/tiles" "$work/island_graph" "$work/land_around.geojson"
       python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built"
       mkdir -p country-data/sweden/built country-data/sweden/tiles
-      cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/built/trip-facts-*.tsv.gz country-data/sweden/built/
+      cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/built/ship-check-in.json "$data"/built/trip-facts-*.tsv.gz country-data/sweden/built/
+      # walks of the published version that the new lists no longer hold come back (KEEP=<commit with the published version>)
+      if [ -n "${KEEP:-}" ]; then
+        rm -rf "$work/published"; mkdir -p "$work/published"; git archive "$KEEP" country-data/sweden/built/stations.bin country-data/sweden/tiles | tar -x -C "$work/published" --strip-components=2
+        python3 -I walking/keep_earlier_walks.py "$work/published/tiles" "$work/published/built/stations.bin" "$data/tiles" "$data/built/stations.bin"
+      fi
       cp "$data"/tiles/* country-data/sweden/tiles/
-      cp "$work/border-strip.bin" "$data/raw/timetable.zip" country-data/sweden/
+      cp "$work/border-strip.bin" country-data/sweden/
       # the outline to about a metre (five decimals), which halves the file
       sed -E 's/([0-9]+\.[0-9]{5})[0-9]+/\1/g' "$work/land.geojson" | gzip -9n > country-data/sweden/land.geojson.gz ;;
     *) echo "unknown step $step"; exit 1 ;;
