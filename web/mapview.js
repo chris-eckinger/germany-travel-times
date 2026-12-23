@@ -53,6 +53,14 @@ export function createMapView(container, handlers) {
     const order = map.getLayersOrder();
     map.addLayer(graphicsLayer, order[order.indexOf("hexagon-fill") + 1]);
   }
+  // Countries whose last day has passed: their tiles are covered with the colour of the land.
+  let coveredShapes = null;
+  function addCover() {
+    if (!coveredShapes || !map.getLayer("hexagon-fill") || map.getSource("cover")) return;
+    const layers = map.getStyle().layers, labels = layers.find((layer) => layer.type === "symbol"), ground = layers.find((layer) => layer.type === "background");
+    map.addSource("cover", { type: "geojson", data: coveredShapes });
+    map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, labels ? labels.id : undefined);
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -79,8 +87,8 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
   // After a lost graphics context the map library puts everything back by itself but such a layer.
-  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); });
-  map.on("load", () => { addOwnLayers(); addGraphicsLayer(); });
+  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); });
+  map.on("load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
@@ -131,6 +139,11 @@ export function createMapView(container, handlers) {
       overviewFilter = { shown: ["in", ["get", "key"], ["literal", keysIn(["waiting", "ready"])]], opacity: ["case", ["in", ["get", "key"], ["literal", keysIn(["ready"])]], pictureOpacity, pictureOpacity * 0.7] };
       if (map.getLayer("overview")) { map.setFilter("overview", overviewFilter.shown); map.setPaintProperty("overview", "fill-opacity", overviewFilter.opacity); }
       else if (map.getLayer("hexagon-fill")) addOverview("hexagon-fill");
+    },
+    // The rings of the countries to cover, all of them each time.
+    cover(rings) {
+      coveredShapes = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } })) };
+      if (map.getSource("cover")) map.getSource("cover").setData(coveredShapes); else addCover();
     },
     showCredits,                                       // the whole text of the credits
     openCredits() { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (!box) return; box.classList.add("maplibregl-compact-show"); box.setAttribute("open", ""); const button = box.querySelector(".maplibregl-ctrl-attrib-button"); if (button) button.focus(); },

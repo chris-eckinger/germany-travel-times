@@ -22,9 +22,10 @@ const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbe
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
 // A country may carry shown_until, the last day its timetable may be shown (countries.json). Afterwards the page treats it as if the site
 // had never offered it: no files are loaded, its links and groups go, and a country that was joined through it alone stands by itself.
-// Returns the keys that were taken out; index.expired keeps their names and dates for the note.
+// The page by regions covers such a country instead (main.js: closeExpired). takeOutExpired returns the keys that were taken out; index.expired keeps their names and dates for the note.
+export const expiredCountries = (index, day = today()) => Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
 export function takeOutExpired(index, day = today()) {
-  const gone = Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
+  const gone = expiredCountries(index, day);
   index.expired = Object.assign({}, index.expired);
   for (const key of gone) { index.expired[key] = { name: index.countries[key].name, shownUntil: index.countries[key].shown_until }; delete index.countries[key]; }
   const isLeft = (joined) => !joined.countries.some((key) => gone.includes(key));

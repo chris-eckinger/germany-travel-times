@@ -2,7 +2,7 @@
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, downloadJson, loadManifest, onTrickling } from "./data.js";
-import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
+import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { loadRegions } from "./regions.js";
@@ -478,8 +478,8 @@ function renderClockNote() {
 function renderCountries() { element("countriesSection").hidden = !countryIndex; renderClockNote(); renderCoverage(); renderAwayNote(); }
 const nameWithCapital = (key) => (key === HOME_KEY ? "Germany" : countryNames([key]).replace(/^the /, "The "));
 function renderCoverage() {
-  const box = element("coverage"), all = countryIndex ? [HOME_KEY, ...Object.keys(countryIndex.countries)].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en")) : [];
-  element("countriesNote").textContent = ""; box.hidden = !all.length;
+  const box = element("coverage"), all = countryIndex ? [HOME_KEY, ...Object.keys(countryIndex.countries).filter((key) => !closed.has(key))].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en")) : [];
+  element("countriesNote").textContent = closedText(); box.hidden = !all.length;
   if (!all.length) return;
   const wasOpen = Boolean(box.querySelector("details[open]")), withGaps = all.filter((key) => KNOWN_GAPS[key]), whole = all.filter((key) => !KNOWN_GAPS[key]), apart = all.filter((key) => key !== HOME_KEY && countriesApart(countryIndex).includes(key));
   const list = (keys) => keys.map(nameWithCapital).map(escapeText).join(", ");
@@ -497,9 +497,29 @@ function renderAwayNote() {
   const count = state.awayPlaces.length; element("awayNote").hidden = !count;
   if (count) element("awayText").textContent = (count === 1 ? "1 place of this list lies outside the countries on this map. It does" : count + " places of this list lie outside the countries on this map. They do") + " not count now.";
 }
-// Where the search looks: Germany and every country the site offers, switched on or not.
+// A country may be shown until a certain day only (countries.json: shown_until). Its files belong to those of all others, so they stay; but
+// from the next day on its tiles are covered, no point in it can be chosen, and its places wait like those outside the map.
+const closed = new Set();
+async function closeExpired() {
+  const gone = countryIndex && tiles ? expiredCountries(countryIndex).filter((key) => !closed.has(key)) : [];
+  if (!gone.length) return;
+  await loadOutlinesAt(countryIndex, gone.map((key) => { const [west, south, east, north] = countryIndex.countries[key].bounds; return [(south + north) / 2, (west + east) / 2]; }));
+  const ready = gone.filter((key) => countryIndex.countries[key].rings && !closed.has(key));       // one without its outline: at the next look
+  if (!ready.length) return;
+  if (!closed.size) { const { at } = tiles; tiles.at = (latitude, longitude) => (closed.has(countryAt(countryIndex, latitude, longitude)) ? -1 : at(latitude, longitude)); }
+  for (const key of ready) closed.add(key);
+  mapView.cover([...closed].flatMap((key) => countryIndex.countries[key].rings));
+  const isClosed = (tile) => tile >= 0 && closed.has(keyOfTile(tile)), leaving = state.places.filter((place) => isClosed(place.tile));
+  state.ownLists = state.ownLists.map((list) => (!list.isAway && list.places.some((place) => isClosed(tiles.ofIdText(place.identifierText))) ? { name: list.name, places: list.places.map(keptPlace), isAway: true } : list));
+  if (state.selection && isClosed(state.selection.tile)) state.selection = null;
+  if (leaving.length) { state.awayPlaces.push(...leaving.map(keptPlace)); state.places = state.places.filter((place) => !leaving.includes(place)); placesChanged(); }
+  loadPrestoredLists().catch(() => { /* the page works without them */ });
+  renderCountries(); renderSelection();
+}
+const closedText = () => [...closed].map((key) => nameWithCapital(key) + " is not shown any more: its timetable could be used until " + dateText(Number(countryIndex.countries[key].shown_until.replaceAll("-", ""))) + ".").join(" ");
+// Where the search looks: Germany and every country the site shows.
 function searchArea() {
-  const offered = countryIndex ? Object.values(countryIndex.countries) : [], box = settings.searchBoundingBox.split(",").map(Number);
+  const offered = countryIndex ? Object.entries(countryIndex.countries).filter(([key]) => !closed.has(key)).map(([, country]) => country) : [], box = settings.searchBoundingBox.split(",").map(Number);
   for (const { bounds } of offered) { box[0] = Math.min(box[0], bounds[0]); box[1] = Math.min(box[1], bounds[1]); box[2] = Math.max(box[2], bounds[2]); box[3] = Math.max(box[3], bounds[3]); }
   return { countryCodes: ["DE", ...offered.map((country) => country.search_code.toUpperCase())], box: box.join(",") };
 }
@@ -1154,7 +1174,9 @@ async function start() {
   // The walking tables hold station numbers; they are only right together with the stations file they were built for.
   if (manifest.tiles.stations_identifier !== manifest.stations.identifier || manifest.footpaths.stations_identifier !== manifest.stations.identifier)
     throw new Error("The data files of this site do not belong together (stations and walking tables). Nothing was calculated.");
-  await outlinesOfPlaces();
+  await outlinesOfPlaces(); await closeExpired();
+  const lookAgain = () => closeExpired().catch(() => { /* at the next look */ });
+  document.addEventListener("visibilitychange", lookAgain); setInterval(lookAgain, settings.millisecondsBetweenExpiryLooks);
   mapView.showCredits(allCredits()); renderAbout(); renderCountries(); renderPlaces(); renderSelection();
   searchCanStart();
 }
