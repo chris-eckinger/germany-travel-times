@@ -328,7 +328,7 @@ For two and three meetings of the list the search for hosts was checked against 
 
 ## Limits
 
-Only 23 stations, mostly of large cities, five of them around Frankfurt; places are drawn at random, not as real groups form. Germany alone, Mon–Thu. The distant person was tried around one hub only. No person and no reader has seen any of this. Real friends do not seem to avoid unequal trips much (see `research/reading-maps/sources-meeting.md`), so a fairness map should stay a choice beside the average.
+Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of them around Frankfurt; the others use the list of 49 as well. Places are drawn at random, not as real groups form. Germany alone, Mon–Thu. The distant person was tried around one hub only. No person and no reader has seen any of this. Real friends do not seem to avoid unequal trips much (see `research/reading-maps/sources-meeting.md`), so a fairness map should stay a choice beside the average.
 
 ## Map of the reading
 
@@ -355,7 +355,7 @@ Only 23 stations, mostly of large cities, five of them around Frankfurt; places 
 | Touring orchestras and theatres | one search, nothing on fair travel | | nothing |
 | Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | ideas 12 and 13 |
 
-**How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10.
+**How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
 
 ## Running it
 
