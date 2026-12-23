@@ -10,7 +10,7 @@
 
 1. Read the answer: may the file be used, changed, and the results published, commercially too? With conditions such as share-alike: ask first.
 2. In `countries/sources/<country>.json` set `cleared`, `licence` and `licence_url`; keep the answer in writing.
-3. Download the file again and choose new days. Many files end between 20 December and 7 January, so the ones read in December will have expired.
+3. Download the file again and choose new days. Many files end between 20 December and 7 January, so the ones read in December will have expired. Then look for lines that end around New Year without a successor (`ideas/lines-that-end/lines_that_end.py` on the branch `claude/ideas-medical-imaging`; files of one area in one call), and ask the operator's page whether each is carried on.
 4. `./build_alone.sh romania`, then `./build_alone.sh bulgaria` (always both, in this order: the link is made with Bulgaria).
 5. Checks: `countries_lost.py`, `countries_seams.py`, `countries_doubles.py`, `checks/site/country_check.js`.
 6. Credits in `countries/licences/<country>.txt` and `countries.json`, the sentence about what is missing, the numbers in `countries/<country>.md`.
