@@ -204,7 +204,7 @@ function loadSummits() { if (!summitsLoading) summitsLoading = downloadJson(regi
 function renderSummits() {
   const within = filterInForce(), isOn = trialChoice("summits") === "on" && state.places.length && !isComparing();
   const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: SHOWN_COLOURS[colourNumbersOf([row.value])[0]] })) : [];
-  const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text).join() + state.places.map((place) => place.point).join() : ""; if (now === summitsShown) return;
+  const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text + row.colour).join() + state.places.map((place) => place.tile).join() : ""; if (now === summitsShown) return;
   summitsShown = now; mapView.showSummits(rows);
 }
 // Which groups of joined countries the places lie in, or null while one of them is not known.
