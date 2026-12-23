@@ -138,7 +138,15 @@ France and Spain were also compared leg by leg between the kinds of day (coming 
 
 **Principle.** Laboratories compare a new blood value with the same patient's last one. A jump means a real change or a swapped sample, and either way somebody looks. This "delta check" and the running averages over all patients find faults without any test sample.
 
-`delta_check.py OLD NEW` does it per company and kind of day and names whoever loses or gains more than 30%. A few seconds per country. Tried on the pairs of states at hand: France, Spain, the Netherlands and Sweden, no false alarm. **No pair with a real fault was at hand**, so its use is not shown yet; the repaired British timetable will be the first case. It cannot see what was missing before.
+`delta_check.py OLD NEW` does it per company and kind of day and names whoever loses or gains more than 30%. A few seconds per country. Tried on the pairs of states at hand: France, Spain, the Netherlands and Sweden, no false alarm. It now also compares stops made per square of about 5 km, which works where the company is not recorded. It cannot see what was missing before.
+
+**First real use:** the published state against the rebuilt one of 23 December, 19 countries.
+- **Luxembourg:** weekday stops 347,540 → 383,135, squares in the south doubled. The gap is filled, and `legs_by_day.py` finds nothing left.
+- **Denmark:** 95 more weekday trips, six squares around the island of Ærø gain service, mostly on Monday to Friday. Nothing left either.
+- **The other 17:** no square changed by more than 30%. That is a comparison only: it does not say these countries are complete.
+- **No square lost more than 30%,** so an accidental loss has still not been caught in real use.
+
+`legs_by_day.py` still lists on-call buses in the Netherlands (around Hilversum, Kollumersweach, Luttelgeest) and two Swedish lines. The Swedish lines (651, 611) run about as often on weekdays as at weekends, only on other routes. The listed Dutch on-call lines have more trips on Saturday or Sunday (line 6401: 7 on weekdays, 30 on Saturday; line 7581: 5 on weekdays and Saturday, 26 on Sunday), and Friday has as many as the week, so they probably stand in for regular buses. That is a conclusion from the counts, not checked with the companies.
 
 Sources, abstracts only: [Patient-Based Real-Time Quality Control: Review and Recommendations](https://doi.org/10.1373/clinchem.2019.305482) (2019, names the delta check beside averages over patients), [Benefits, limitations and controversies](https://doi.org/10.1515/cclm-2021-0072) (2021), [simulation with 460,000 past values per measurement](https://doi.org/10.1093/clinchem/hvaa094) (2020: "not always able to detect" a tolerable error, false alarms rise when the mix of patients changes).
 
@@ -250,6 +258,20 @@ Middle place of 20; tiles in the surroundings are counted as exact (1 to 5% of a
 
 In a contest for quick MRI reconstruction, the best programs sometimes drew vessels that were not there, or turned a lesion into normal tissue, and the usual quality number hardly noticed. For us: a share of right colours does not show *where* an estimate is wrong. Every quick picture should also be judged by its largest errors and by whether it moves the best tile, and stay marked as an estimate.
 
+## Showing doubt: what readers do with it
+
+**Principle.** An estimate can be shown with its doubt as a number, as shading, as several possible pictures, or as a plain mark "not sure here". Studies measure which of these helps and which only costs trust.
+
+- **On maps, for ordinary readers** ([161 people, 2026](https://arxiv.org/abs/2602.00248), main parts of the full text): maps with visible doubt got lower trust ratings (odds of a higher rating 0.37 times as large). The more of the map was doubtful, the stronger the effect. Where doubt was mostly low, no clear difference was found. Readers doubted the accuracy, hardly the honesty of the maker. One way of drawing doubt, invented doubt values, US states only.
+- **A mark beats a number, for a program** ([2026](https://arxiv.org/abs/2607.20582), full text): the reader was a language model, not a doctor. With raw numbers it caught 63% of the errors, with a yes/no mark 79%. Whether people behave the same is not shown there.
+- **Several possible pictures** ([six radiologists, 200 cases, 2026](https://doi.org/10.1117/1.JMI.13.S2.S22409), abstract from PubMed, full text not supplied): quality score 0.75 instead of 0.71 with one picture, significant only at the 10% level, and 35 to 56% more reading time than the plain picture.
+- **Examples to compare with** ([69 doctors, 2024](https://arxiv.org/abs/2412.00372), full text): when the program was right, doctors were right in 69% with examples, 64% without. The ranges overlap widely. When it was wrong, nothing helped (25 to 27%).
+- **Which doubt score is best** depends on what is checked, points or whole regions ([2026](https://arxiv.org/abs/2610.21616), abstract and passages).
+
+**Here.** Our estimates last seconds and are replaced by the exact picture. So: one plain mark for the whole estimate, gone when the exact picture stands; no shading by degree of doubt and no several pictures. That is what the page's rule already asks for, so nothing to build. If a lasting gap has to be shown, mark the place itself and say why, instead of making the whole map look doubtful.
+
+**Where it breaks down.** Doctors look for minutes and decide about one person; our visitors look for seconds. None of these studies tested a picture that corrects itself. Our recommendation is an inference, not a measured result.
+
 ## Sources
 
 | Work | Read | What it gave |
@@ -274,6 +296,8 @@ In a contest for quick MRI reconstruction, the best programs sometimes drew vess
 
 Searched in English, Chinese (few-view CT with an earlier picture as the base: faults of the earlier picture carry over, which fits our failed "weekday as a base for Sunday") and Japanese (subtraction of earlier pictures).
 
+**Other languages, titles and abstracts only.** French: theses on [sampling along paths a scanner can really follow, denser where it matters](https://theses.hal.science/tel-01235202) (2015), [moving pictures without estimating the motion](https://theses.hal.science/tel-00842572) (2013) and [quality control in under ten minutes a week](http://www.theses.fr/2014LORR0002/document) (2014). German: a [thesis on one reconstruction that corrects several faults at once](http://publications.rwth-aachen.de/record/61970) (2003). Japanese: a [teaching series on few views](https://tokyo-metro-u.repo.nii.ac.jp/records/4284) (2014) and work on [missing data](https://openalex.org/W568180067) (1993). A second Chinese search brought [an earlier picture as a base](https://openalex.org/W967814322) (2013). All belong to families already tried or noted above; one or two searches per language, so a rare idea may have been missed.
+
 **Map of the reading**
 
 | Branch | State | Gave |
@@ -282,10 +306,12 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Fewer receivers, control measurements | looked into | idea 2 |
 | Subtraction, comparing sides and dates | looked into | ideas 1 and 3 |
 | Order of measurements, stopping, course of the picture | first round | idea 5b |
-| Doubt shown to doctors; wording | first round, abstracts | wording hint; doubt maps mislead |
+| Doubt shown to doctors; wording | second round, three full texts or their main parts, rest abstracts | one plain mark rather than shading; doubt maps mislead |
 | Ultrasound; triage | one search each | hints only |
 | Daily checks of scanners and laboratories | first round, abstracts | `delta_check.py` (1) |
 | Time as an extra axis (k-t BLAST 2003, k-t PCA 2009, [review 2012](https://doi.org/10.1002/jmri.23640)) | abstracts | nothing new: a few hours stand for the whole day, which `ideas/astro-physics.md` has already tested on our hours |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
-| **Open:** full texts on displayed doubt with reader studies; French, German and Japanese sources | | |
+| French, German, Japanese, more Chinese | one or two searches each, titles and abstracts | the same families as in English |
+
+**State:** the last two branches brought no new idea to test. For this map the field looks dry; what is left is using the checks from section 1.
