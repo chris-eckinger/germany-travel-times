@@ -108,3 +108,5 @@ mkdir -p way; head -49 p | awk '!x[$0]++' > way/p47; ./sample in 0 1 0 way/hours
 python3 $OLDPWD/ideas/medical-imaging/undisturbed.py $W/whole
 # an hour's appointment (dropped; W/p = places, out/ from above)
 (cd $OLDPWD/ideas/medical-imaging; clang -O3 -w -I. -o $W/appointment appointment.c -lm; $W/appointment $W $W/p $W/appointment.out 81 60 8 10 12 14 16 18; python3 appointment.py $W)
+# half a scan (section 6; needs out/wf, out/wt and days/ from above)
+python3 $OLDPWD/ideas/medical-imaging/half_scan.py $W
