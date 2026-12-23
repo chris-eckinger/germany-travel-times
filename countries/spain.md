@@ -138,7 +138,8 @@ Counted in the table `repairs` of the build. In the cleared package: 733 trips c
 - Four days: packed files, full tables and database agree (`prep/verify_outputs.py`; its lines on the German ticket and on straight-line footpaths do not apply here).
 - Random trips looked up in the publishers' own files with a separate small script: all 264 trips from 18 files of the cleared package were found, ride by ride, with the same minutes.
 - Joining with France and Portugal (cleared and private): no ride inside a country lost or slower; the joined timetable equals one put together independently, ride by ride, on all four days (with Germany and France); no walk in a link is shorter than the straight line. The trains Paris/Lyon/Marseille to Barcelona and Madrid are there once each.
-- One leftover: one or two trains a day between Figueres and Barcelona stand in twice (AVE in France's file, Avant a few minutes apart in Renfe's). It may be one train; hardly any effect on travel times.
+- Trains that stand in both countries' files count once. `checks/countries_doubles.py` still names one pair a day between Figueres and Barcelona: the AVE from Marseille (11:36) and Avant 08316 (11:30). They are two trains: Renfe's own file lists the Avant under its own number with other times.
+- Madrid's main hall and its commuter station stay two stations, each with its own change times.
 - Page, laptop and phone size: all checks passed; every tile has the values of the native program.
 - **Not checked:** an official planner.
 
@@ -146,14 +147,14 @@ Counted in the table `repairs` of the build. In the cleared package: 733 trips c
 
 - Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable.
 - Spain and Portugal: no trip crosses the border in either version, only walks. The trains Vigo–Porto and Lisbon's connections need a yes for CP's file.
-- The link with France is in `country-data/spain/link-france`, made with the French files of commit be96f70. It holds times of both countries, so it is offered under ODbL 1.0 like the French timetable.
+- The link with France is in `country-data/spain/link-france`, made with the French files of commit 651ae42 with those of 0732822 copied over. It holds times of both countries, so it is offered under ODbL 1.0 like the French timetable.
 
 ## Publishing, in this order
 
-1. France first, from its own branch (its entry in `countries.json`, `country-data/france` with `set-paris-lyon`). `package_countries.py` stops there until it knows the key "stations" in "built_for" of `set.json`.
-2. From this branch: `country-data/spain`, the entry "spain" in `countries.json` (after "france"), `countries/iberia/licences-spain.txt` into the site folder, `checks/site/slower_tiles.js`. Not the entry "portugal" yet.
+1. France first, from its own branch (its entry in `countries.json`, `country-data/france` with `set-paris-lyon`).
+2. From this branch: `country-data/spain`, the entry "spain" in `countries.json` (after "france"), `countries/iberia/licences-spain.txt` into the site folder. Not the entry "portugal" yet.
 3. `package_countries.py` with France and Spain. It repairs France's outline by itself; `countries/iberia/valid_outline.py` is only needed for joining again.
-4. `checks/countries_lost.py france spain`, `checks/site/slower_tiles.js france,spain 41.3790 2.1400 43.6112 1.4537 48.8443 2.3730 50.1069 8.6621`, `checks/site/site_check.js quick`.
+4. `checks/countries_lost.py france spain`, `checks/site/slower_tiles.js france,spain 41.3790 2.1400 43.6112 1.4537 48.8443 2.3730 50.1069 8.6621`, `checks/site/site_check.js quick`, `checks/site/country_check.js spain`. The last one passed at both sizes on the published site with France and Spain added.
 
 If the French stations, days or tiles change again, the link has to be made again: `countries/iberia/build.sh cleared joining walking`.
 - The walking tables are a derived database of OpenStreetMap, offered under the ODbL 1.0.

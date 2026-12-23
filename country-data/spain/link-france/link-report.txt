@@ -67,9 +67,9 @@ stations of france within 500 m of one of spain: 126; of spain: 83
        4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
 
 seconds between the two halves at a seam: 
+  124 m apart, kept as a station of its own beside Madrid-Puerta de Atocha-Almudena Grandes: Estación de tren Madrid Pta.Atocha - Almudena Grandes | Madrid-Atocha Cercanías
 
-the same station in both countries: 25
-   124 m  Estación de tren Madrid Pta.Atocha - Almudena Grandes  =  Madrid-Atocha Cercanías  (name and place)
+the same station in both countries: 24
    113 m  Nafarroa 18  =  Avda Navarra, 18 (irun)  (name and place)
     58 m  Hendaye  =  Hendaia  (name and place)
     45 m  PRATS-DE-MOLLO-LA-PRESTE - Foiral  =  Prats de Molló  (name and place)
@@ -78,22 +78,22 @@ the same station in both countries: 25
     22 m  Fermin Calbetón  =  Irun - Fermín Calbetón Kalea 3  (name and place)
     12 m  Portbou  =  Portbou  (name and place)
      6 m  Latour-de-Carol - Enveitg  =  La Tor de Querol-Enveig  (name and place)
-     0 m  Estación de tren Madrid Pta.Atocha - Almudena Grandes  =  Madrid-Puerta de Atocha-Almudena Grandes  (24 trips in common)
-     0 m  Estación de tren Guadalajara - Yebes  =  Guadalajara-Yebes  (12 trips in common)
-     0 m  Estación de tren Zaragoza-Delicias  =  Zaragoza Delicias  (24 trips in common)
-     0 m  Estación de tren Camp Tarragona  =  Camp de Tarragona  (24 trips in common)
-     0 m  Estación de tren Barcelona-Sants  =  Barcelona-Sants  (48 trips in common)
-     0 m  Estación de tren Girona  =  Girona  (32 trips in common)
      0 m  Estación de tren Figueres Vilafant  =  Figueres-Vilafant  (64 trips in common)
+     0 m  Estación de tren Barcelona-Sants  =  Barcelona-Sants  (48 trips in common)
      0 m  Estación de tren Perpignan  =  Perpignan  (48 trips in common)
      0 m  Estación de tren Narbonne  =  Narbonne  (48 trips in common)
-     0 m  Estación de tren Marseille St Charles  =  Marseille St Charles  (24 trips in common)
      0 m  Estación de tren Montpellier  =  Montpellier Saint-Roch  (48 trips in common)
      0 m  Estación de tren NIMES  =  Nimes  (48 trips in common)
+     0 m  Estación de tren Girona  =  Girona  (32 trips in common)
+     0 m  Estación de tren Madrid Pta.Atocha - Almudena Grandes  =  Madrid-Puerta de Atocha-Almudena Grandes  (24 trips in common)
+     0 m  Estación de tren Zaragoza-Delicias  =  Zaragoza Delicias  (24 trips in common)
+     0 m  Estación de tren Camp Tarragona  =  Camp de Tarragona  (24 trips in common)
+     0 m  Estación de tren Marseille St Charles  =  Marseille St Charles  (24 trips in common)
      0 m  Estación de tren Aix en Provence  =  Aix en Provence TGV  (24 trips in common)
      0 m  Estación de tren Avignon  =  Avignon TGV  (24 trips in common)
      0 m  Estación de tren Valence  =  Valence TGV  (24 trips in common)
      0 m  Estación de tren Lyon Part Dieu  =  Lyon Part Dieu  (24 trips in common)
+     0 m  Estación de tren Guadalajara - Yebes  =  Guadalajara-Yebes  (12 trips in common)
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
