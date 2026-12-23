@@ -154,6 +154,7 @@ export const TRIALS = [
   { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
   { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
   { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
+  { key: "night", label: "Night hours", options: [{ key: "counts", label: "As now, in Overall" }, { key: "apart", label: "Apart" }], default: "counts", restarts: true },
   { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one's time, longest trip" }], default: "average", restarts: true },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
