@@ -1,0 +1,202 @@
+// Works out the tiles of some regions for the page, from the profiles of the places. Holds no timetable.
+// In:  { type: "start", index, folder, engineFile, widestGap, walkingKilometresPerHour, detourFactor }
+//      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome }      a place, whose walks across land are worked out here
+//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
+//      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
+//      { type: "forget", place }
+// Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
+// The H3 library is no module; it is run as a plain script.
+let h3 = null;
+const h3Ready = fetch("vendor/h3-js.umd.js").then((answer) => answer.text()).then((text) => { (0, eval)(text); h3 = globalThis.h3; });
+let engine = null, index = null, folder = "", settings = null;
+const regions = new Map(), places = new Map(), containers = new Map();
+
+const containerOf = (file) => { if (!containers.has(file)) containers.set(file, fetchDataFile(folder + file).then(readContainerDirectory)); return containers.get(file); };
+// Which tiles a region has: position (18 bits: the digits 4 to 9 of the H3 id), kind (bit 0: small, bit 1: German), and the class of each.
+async function shapeOf(region) {
+  if (regions.has(region)) return regions.get(region);
+  const loading = (async () => {
+    await h3Ready;
+    const bytes = await unpackStream(await containerOf("shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.subarray(0, count), numbers = { a: [], b: [], c: [] };
+    let position = 0, last7 = -1, last8 = -1;
+    for (let tile = 0; tile < count; tile++) {
+      position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
+      const of7 = position >>> 6, of8 = position >>> 3;
+      (of7 !== last7 ? numbers.a : of8 !== last8 ? numbers.b : numbers.c).push(tile); last7 = of7; last8 = of8;
+    }
+    return { positions, kinds, numbers, high: parseInt(index.regions[region].cell.slice(0, 7), 16), blocks: {} };
+  })();
+  regions.set(region, loading); loading.then((shape) => regions.set(region, shape));
+  return loading;
+}
+// The H3 id of a tile: the region's first digits, its own six, and 7 for every digit it does not have.
+const highOf = (shape, position, resolution) => ((shape.high & 0x000FFFF0) | 0x08000000 | (resolution << 20) | (position >>> 14)) >>> 0;
+const lowOf = (position, resolution) => (((position & 0x3FFF) << 18) | 0x3FFFF | (resolution < 9 ? 7 << 18 : 0) | (resolution < 8 ? 7 << 21 : 0)) >>> 0;
+const middleOf = (shape, position, resolution) => { const [latitude, longitude] = h3.cellToLatLng([lowOf(position, resolution), highOf(shape, position, resolution)]); return [Math.round(latitude * 1e7), Math.round(longitude * 1e7)]; };
+
+async function blockOf(region, name) {
+  const shape = await shapeOf(region);
+  if (shape.blocks[name]) return shape.blocks[name];
+  const loading = (async () => {
+    const container = await containerOf(index.regions[region][name]), bytes = await unpackStream(container, name === "a" ? String(region) : "block"), number = (at) => bytes[at] | (bytes[at + 3] << 8) | (bytes[at + 6] << 16) | (bytes[at + 9] << 24);
+    if (name !== "a") containers.delete(index.regions[region][name]);
+    const count = number(0), entryCount = number(1), addedCount = number(2), numbers = Uint32Array.from(shape.numbers[name]);
+    if (count !== numbers.length) throw new Error("The files of a region do not belong together");
+    let at = 12;
+    const plane = (length) => { const start = at; at += length; return start; };
+    const residents = plane(3 * count), counts = plane(count), codes = plane(entryCount), added = plane(3 * addedCount), walks = plane(3 * entryCount);
+    const block = { count, numbers, latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), offsets: new Int32Array(count + 1), stations: new Int32Array(entryCount), seconds: new Int32Array(entryCount) };
+    // Station numbers become positions in the row of all stations of the regions in needs (firstOfNeed).
+    const { needs } = index.regions[region], starts = []; let before = 0; for (const need of needs) { starts.push(index.regions[need].firstStation - before); before += index.regions[need].stations; }
+    const ends = needs.map((need) => index.regions[need].firstStation + index.regions[need].stations), localOf = (station) => { let need = 0; while (station >= ends[need]) need++; return station - starts[need]; };
+    const recent = new Int32Array(256); let recentCount = 0, nextAdded = 0, lastAdded = 0;
+    const population = new Uint32Array(count), small = new Uint8Array(count), high = new Uint32Array(count), low = new Uint32Array(count);
+    for (let tile = 0, entry = 0; tile < count; tile++) {
+      const position = shape.positions[numbers[tile]], resolution = shape.kinds[numbers[tile]] & 1 ? 9 : 8;
+      [block.latitudeE7[tile], block.longitudeE7[tile]] = middleOf(shape, position, resolution); high[tile] = highOf(shape, position, resolution); low[tile] = lowOf(position, resolution); small[tile] = resolution - 8;
+      population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16);
+      let walk = 0;
+      for (const end = entry + bytes[counts + tile]; entry < end; entry++) {
+        const code = bytes[codes + entry]; let local;
+        if (code === 255) { const step = bytes[added + nextAdded] | (bytes[added + addedCount + nextAdded] << 8) | (bytes[added + 2 * addedCount + nextAdded] << 16); nextAdded++; lastAdded += (step >>> 1) ^ -(step & 1); local = localOf(lastAdded); if (recentCount < 250) recentCount++; for (let back = recentCount - 1; back > 0; back--) recent[back] = recent[back - 1]; }
+        else { local = recent[code]; for (let back = code; back > 0; back--) recent[back] = recent[back - 1]; }
+        recent[0] = local; block.stations[entry] = local;
+        const step = bytes[walks + entry] | (bytes[walks + entryCount + entry] << 8) | (bytes[walks + 2 * entryCount + entry] << 16); walk += (step >>> 1) ^ -(step & 1); block.seconds[entry] = walk;
+      }
+      block.offsets[tile + 1] = entry;
+    }
+    // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
+    const middles = (resolution) => { const latitudeE7 = new Int32Array(count), longitudeE7 = new Int32Array(count); for (let tile = 0; tile < count; tile++) [latitudeE7[tile], longitudeE7[tile]] = middleOf(shape, shape.positions[numbers[tile]], resolution); return { latitudeE7, longitudeE7 }; };
+    const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
+    if (name !== "c") drawn[8] = middles(8);
+    if (name === "a") drawn[7] = middles(7);
+    postMessage({ type: "tiles", region, name, count, population, small, high, low, drawn }, [population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
+    return block;
+  })();
+  shape.blocks[name] = loading; loading.then((block) => { shape.blocks[name] = block; });
+  return loading;
+}
+
+// How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
+async function walksFrom([placeLatitude, placeLongitude], isHome) {
+  const cell = 125, reach = DAY_SECONDS * settings.walkingKilometresPerHour / 3.6 / settings.detourFactor, half = Math.ceil(reach / cell) + 3, width = 2 * half + 1, furthest = (half - 3) * cell;
+  const metresPerUnit = Math.PI / 180e7 * EARTH_RADIUS_METRES, eastPerUnit = metresPerUnit * Math.cos(placeLatitude * Math.PI / 180e7), covered = new Uint8Array(width * width);
+  const near = index.regions.map((region, number) => number).filter((number) => { const { cell: name, tiles } = index.regions[number]; return tiles && h3.greatCircleDistance(h3.cellToLatLng(name), [placeLatitude / 1e7, placeLongitude / 1e7], "m") < furthest * Math.SQRT2 + 90000; });
+  let hasForeign = !isHome;
+  for (const shape of await Promise.all(near.map(shapeOf))) for (let tile = 0; tile < shape.positions.length; tile++) {
+    const isSmall = shape.kinds[tile] & 1, [latitude, longitude] = middleOf(shape, shape.positions[tile], isSmall ? 9 : 8), north = (latitude - placeLatitude) * metresPerUnit, east = (longitude - placeLongitude) * eastPerUnit;
+    if (north > furthest || north < -furthest || east > furthest || east < -furthest) continue;
+    if (!(shape.kinds[tile] & 2)) hasForeign = true;
+    const radius = isSmall ? 200 : 530, column = east / cell + half, row = north / cell + half, cells = radius / cell;
+    covered[Math.round(row) * width + Math.round(column)] = 1;
+    for (let y = Math.ceil(row - cells); y <= row + cells; y++) for (let x = Math.ceil(column - cells); x <= column + cells; x++) if ((x - column) ** 2 + (y - row) ** 2 <= cells * cells) covered[y * width + x] = 1;
+  }
+  if (!hasForeign) return { reached: null, rays: 0, metresPerUnit, eastPerUnit };
+  const step = cell / 2, rays = Math.ceil(2 * Math.PI * furthest / cell), reached = new Float32Array(rays);
+  for (let ray = 0; ray < rays; ray++) {
+    const angle = 2 * Math.PI * ray / rays, x = Math.cos(angle) / cell, y = Math.sin(angle) / cell;
+    let last = 0;
+    for (let distance = step; distance <= furthest; distance += step) { if (covered[Math.round(half + distance * y) * width + Math.round(half + distance * x)]) last = distance; else if (distance - last > settings.widestGap) break; }
+    reached[ray] = last;
+  }
+  return { reached, rays, metresPerUnit, eastPerUnit };
+}
+function fillDirectWalk(place, walks, block, kinds, directWalk) {
+  const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6, [placeLatitudeE7, placeLongitudeE7] = place.position, placeLatitude = placeLatitudeE7 * toRadians, placeLongitude = placeLongitudeE7 * toRadians, placeCosine = Math.cos(placeLatitude);
+  for (let tile = 0; tile < block.count; tile++) {
+    const latitude = block.latitudeE7[tile] * toRadians, longitude = block.longitudeE7[tile] * toRadians;
+    const sineLatitude = Math.sin((latitude - placeLatitude) / 2), sineLongitude = Math.sin((longitude - placeLongitude) / 2);
+    const seconds = Math.ceil(2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(sineLatitude * sineLatitude + placeCosine * Math.cos(latitude) * sineLongitude * sineLongitude)) * settings.detourFactor / metresPerSecond);
+    directWalk[tile] = seconds < DAY_SECONDS ? seconds : NEVER;
+    if (walks.reached && seconds < DAY_SECONDS && (!place.isHome || !(kinds[block.numbers[tile]] & 2))) {
+      const north = (block.latitudeE7[tile] - placeLatitudeE7) * walks.metresPerUnit, east = (block.longitudeE7[tile] - placeLongitudeE7) * walks.eastPerUnit;
+      const ray = Math.round((Math.atan2(north, east) / (2 * Math.PI) + 1) * walks.rays) % walks.rays;
+      if (Math.hypot(north, east) > walks.reached[ray] + 530) directWalk[tile] = NEVER;
+    }
+  }
+}
+
+let floor = 0;
+const room = (bytes) => { const pointer = engine.allocate(Math.max(16, bytes)); if (!pointer) throw new Error("too little memory"); return pointer; };
+// Short numbers: seven bits a byte. Both numbers of a pair fall along a list; the last seven bits of the arrival often stay the same.
+async function pack({ place, region, counts, pairs }) {
+  let bytes = new Uint8Array(1024 + 5 * counts.length + 12 * (pairs.length >> 1)), at = 0, pair = 0;
+  const put = (number) => { while (number > 127) { bytes[at++] = (number & 127) | 128; number >>>= 7; } bytes[at++] = number; }, signed = (number) => ((number << 1) ^ (number >> 31)) >>> 0;
+  for (const count of counts) {
+    put(count);
+    let leave = 0, arrive = 0, rest = -1;
+    for (let one = 0; one < count; one++, pair += 2) {
+      const nextLeave = pairs[pair], nextArrive = pairs[pair + 1] >> 7, nextRest = pairs[pair + 1] & 127, isOther = nextRest === rest ? 0 : 1;
+      put(signed(leave - nextLeave)); put(2 * signed(arrive - nextArrive) + isOther); if (isOther) bytes[at++] = nextRest;
+      leave = nextLeave; arrive = nextArrive; rest = nextRest;
+    }
+    pair += 2 * (count & 1);
+  }
+  bytes = new Uint8Array(await new Response(new Blob([new Uint32Array([counts.length, pairs.length]), bytes.subarray(0, at)]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+}
+async function unpack(packed) {
+  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+  let at = 0, pair = 0;
+  const get = () => { let number = 0, shift = 0, byte; do { byte = bytes[at++]; number += (byte & 127) * 2 ** shift; shift += 7; } while (byte > 127); return number; }, unsigned = (number) => (number % 2 ? -(number + 1) / 2 : number / 2);
+  for (let station = 0; station < stations; station++) {
+    const count = counts[station] = get();
+    let leave = 0, arrive = 0, rest = 0;
+    for (let one = 0; one < count; one++, pair += 2) { leave -= unsigned(get()); const step = get(); arrive -= unsigned(Math.floor(step / 2)); if (step % 2) rest = bytes[at++]; pairs[pair] = leave; pairs[pair + 1] = arrive * 128 + rest; }
+    pair += 2 * (count & 1);
+  }
+  return { counts, pairs };
+}
+// The profiles of a place at the stations of several regions, behind each other. What was unpacked lately is kept: neighbours need it too.
+const unpacked = new Map();
+async function joinProfiles(place, given) {
+  const pieces = await Promise.all(given.map((one) => { if (one.counts) return one; const key = place + "/" + one.region; let piece = unpacked.get(key); if (piece) unpacked.delete(key); else piece = unpack(one.packed); unpacked.set(key, piece); return piece; }));
+  while (unpacked.size > 60) unpacked.delete(unpacked.keys().next().value);
+  return pieces;
+}
+async function work({ place: name, region, classes, profiles }) {
+  const place = places.get(name), blocks = await Promise.all(classes.map((one) => blockOf(region, one))), shape = await shapeOf(region), walks = await place.walks, parts = {};
+  const pieces = await joinProfiles(name, profiles), stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
+  engine.release_from(floor);
+  const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount);
+  let countAt = 0, pairAt = 0;
+  for (const { counts, pairs } of pieces) { new Uint32Array(engine.memory.buffer, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(engine.memory.buffer, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
+  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
+  const blocksFloor = room(16);
+  blocks.forEach((block, position) => {
+    engine.release_from(blocksFloor);
+    const { count } = block, offsets = room(4 * count + 4), stations = room(4 * block.stations.length), seconds = room(4 * block.seconds.length), directWalk = room(4 * count), minutes = room(48 * count), memory = engine.memory.buffer;
+    new Int32Array(memory, offsets, count + 1).set(block.offsets); new Int32Array(memory, stations, block.stations.length).set(block.stations); new Int32Array(memory, seconds, block.seconds.length).set(block.seconds);
+    fillDirectWalk(place, walks, block, shape.kinds, new Int32Array(memory, directWalk, count));
+    engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
+    parts[classes[position]] = new Uint16Array(memory, minutes, 24 * count).slice();
+  });
+  postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
+}
+let earlier = h3Ready;
+// Downloads begin at once; the calculations go one after the other.
+self.onmessage = (event) => { const { type, region, classes } = event.data; if (type === "start") ({ index, folder } = event.data); if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
+async function handle(message) {
+  if (message.type === "start") {
+    settings = message;
+    engine = (await WebAssembly.instantiate(await (await fetch(message.engineFile)).arrayBuffer(), {})).instance.exports; floor = room(16);
+    postMessage({ type: "started" });
+  } else if (message.type === "accessOf") {                          // the walks of one tile, for the search: { region, position, resolution }
+    const shape = await shapeOf(message.region); let found = null;
+    for (const [position, resolution] of message.candidates) {
+      const number = shape.positions.indexOf(position); if (number < 0 || (shape.kinds[number] & 1 ? 9 : 8) !== resolution) continue;
+      const name = ["a", "b", "c"].find((one) => shape.numbers[one].includes(number)), block = await blockOf(message.region, name), tile = shape.numbers[name].indexOf(number), { needs } = index.regions[message.region];
+      const stationOf = (local) => { for (const need of needs) { if (local < index.regions[need].stations) return index.regions[need].firstStation + local; local -= index.regions[need].stations; } return -1; };
+      found = { stations: Array.from(block.stations.subarray(block.offsets[tile], block.offsets[tile + 1]), stationOf), seconds: Array.from(block.seconds.subarray(block.offsets[tile], block.offsets[tile + 1])), position: [block.latitudeE7[tile], block.longitudeE7[tile]], isHome: Boolean(shape.kinds[number] & 2) };
+      break;
+    }
+    postMessage({ type: "access", place: message.place, found });
+  } else if (message.type === "place") places.set(message.place, { ...message, walks: walksFrom(message.position, message.isHome) });
+  else if (message.type === "load") for (const name of message.classes) await blockOf(message.region, name);
+  else if (message.type === "work") await work(message);
+  else if (message.type === "pack") await pack(message);
+  else if (message.type === "drop") { const shape = await shapeOf(message.region); delete shape.blocks[message.name]; }
+  else if (message.type === "forget") places.delete(message.place);
+}
