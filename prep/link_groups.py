@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -35,6 +36,7 @@ from country_ticket import covered_where_it_runs
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 LARGEST_DIFFERENCE = 120                                    # as SAME_EVENT_SECONDS in link_countries.py
 THIRD_COUNTRY_SECONDS = 300                                 # as in link_countries.py: more is not a difference between two files but another ride
+SAME_END_SECONDS, SAME_END_METRES = 300, 5000      # see same_end()
 output, *countries = sys.argv[1:]
 order = ["germany"] + list(json.load(open("countries.json"))["neighbours"])
 countries = sorted(countries, key=order.index)
@@ -47,11 +49,12 @@ rule_of = {country: country_settings(country)["ticket_rule"] for country in coun
 clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
 border_point = re.compile(r"\((Gr|fr|Grenze)\)$")
 
-names, where = {}, {}
+names, where, points = {}, {}, {}
 for country in countries:
     header, streams = read_container(f"{built[country]}/stations.raw.bin")
     text_of, offsets = streams["names_utf8"].tobytes(), streams["name_offsets"]
     names[country] = [text_of[offsets[index]:offsets[index + 1]].decode() for index in range(header["station_count"])]
+    points[country] = np.array([streams["latitude_e7"], streams["longitude_e7"]]) / 1e7
     where[country] = mark_countries(",".join(f"{name}={path}" for name, path in land.items()), streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7)
 
 
@@ -124,6 +127,30 @@ def is_border_point(country, station):
     return bool(border_point.search(names[country][station]))
 
 
+def same_end(whole, trip, pairs):
+    """The files can disagree by some minutes, or by some kilometres, about the outer stops of one train, so that the links did not name them one stop each
+    (Praha - København: 6:28 in the Danish file, 6:31 in the Czech and German ones; the Danish one has Praha 2.5 km off). From the shared stops outwards the
+    next stop of the one and of the other are the same as long as their names begin with the same word and they lie near each other in time and space."""
+    first_word = lambda name: re.split(r"[^a-z]+", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower())[0]
+
+    def moments(pieces, index):         # arrival and departure
+        return ([pieces[index - 1][1][3]] if index else []) + ([pieces[index][1][2]] if index < len(pieces) else [])
+
+    def same(mine, theirs):
+        (country, station), other = whole.station(mine), trip.stations[theirs]
+        (latitude, longitude), (their_latitude, their_longitude) = (points[country][:, station], points[trip.country][:, other])
+        metres = 111195 * np.hypot(latitude - their_latitude, (longitude - their_longitude) * np.cos(np.radians(latitude)))
+        seconds = min(abs(one - two) for one in moments(whole.pieces, mine) for two in moments([(trip, hop) for hop in trip.hops], theirs))
+        return metres <= SAME_END_METRES and seconds <= SAME_END_SECONDS and first_word(names[country][station]) == first_word(names[trip.country][other])
+
+    pairs = list(pairs)
+    while min(pairs[0]) > 0 and same(pairs[0][0] - 1, pairs[0][1] - 1):
+        pairs.insert(0, (pairs[0][0] - 1, pairs[0][1] - 1))
+    while pairs[-1][0] < len(whole.pieces) and pairs[-1][1] < len(trip.hops) and same(pairs[-1][0] + 1, pairs[-1][1] + 1):
+        pairs.append((pairs[-1][0] + 1, pairs[-1][1] + 1))
+    return pairs
+
+
 def add(whole, trip, class_of):
     """None, or why the trip cannot be put together with what there is."""
     position = {name: index for index, name in reversed(list(enumerate(whole.classes))) if name is not None}
@@ -135,6 +162,7 @@ def add(whole, trip, class_of):
             last = at
     if not pairs:
         return "no common stop"
+    pairs = same_end(whole, trip, pairs)
     own_stops = [index for index in range(len(trip.stations)) if not is_border_point(trip.country, trip.stations[index])]
     matched = {index for _, index in pairs}
     adds_nothing = matched.issuperset(own_stops)            # then only its times count, and only inside its own country
