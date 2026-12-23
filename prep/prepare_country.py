@@ -12,6 +12,7 @@ Usage: python3 -I prep/prepare_country.py <country> <database_file>
      (stops.vehicle_type, Norway): more than half of their stops are not railway stops.
   5. A trip that is under way for more than three days (the coastal steamer) is cut every 72 hours; the later part counts as a
      trip of its own that starts three days later. select_service_days.py drops everything a trip does after 72 hours.
+  6. add_hours in countries.json puts a country with another clock on Germany's (Iceland in winter: 1). Only for hours ahead of the feed's.
 """
 import math
 import os
@@ -31,6 +32,11 @@ connection.execute("PRAGMA memory_limit='4GB'")
 connection.execute("PRAGMA threads=1")
 if "parent_station" not in [row[0] for row in connection.execute("DESCRIBE stops").fetchall()]:
     connection.execute("ALTER TABLE stops ADD COLUMN parent_station VARCHAR")
+
+hours = settings.get("add_hours", 0)
+if hours:
+    connection.execute(f"UPDATE stop_times SET arrival_seconds = arrival_seconds + {hours * 3600}, departure_seconds = departure_seconds + {hours * 3600}")
+    print(f"{country}: {hours} hour(s) added to every time (German clock)")
 
 passed = connection.execute(
     """CREATE OR REPLACE TEMP TABLE passed AS SELECT s.trip_id, s.stop_sequence FROM stop_times s
@@ -119,4 +125,6 @@ if limit or train_limit:
         stop_lat = CASE WHEN m.station_id = stops.stop_id THEN m.latitude::VARCHAR ELSE stop_lat END,
         stop_lon = CASE WHEN m.station_id = stops.stop_id THEN m.longitude::VARCHAR ELSE stop_lon END
         FROM merged m WHERE m.stop_id = stops.stop_id""")
+    # platforms whose own station was merged into another one follow it
+    connection.execute("UPDATE stops SET parent_station = m.station_id FROM merged m WHERE m.stop_id = stops.parent_station AND m.station_id <> m.stop_id")
     print(f"{country}: {len(merged):,} stops merged into {len({row[1] for row in merged}):,} stations")
