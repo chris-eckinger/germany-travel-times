@@ -73,6 +73,12 @@ pages) and 5.9 GB on disk. About 1 GB of it is a fixed working area. For 25 coun
 (0.55%); 0 differences in 198.3 million values, to and from: Zittau, Emmerich, Aachen, Flensburg, Monschau, Tønder, Frankfurt, London King's Cross, Croydon, Watford, Newry, Berwick,
 Edinburgh, Penzance. 13.5 minutes on 4 cores in a single run on an almost quiet machine; at most 1.4 GB of its own memory (3.9 GB with file pages), 4.9 GB on disk.
 
+**Rehearsal with 19 countries, France included.** Saturday and Sunday, all connections and D-Ticket only, at 12 places, to and from (Zittau, Emmerich, Aachen, Flensburg, Frankfurt, London,
+two in Paris, Lyon, Strasbourg, Lille, Marseille): 499 million values, 4 of them one minute later, all from Flensburg on a Sunday with the D-Ticket, at two stops in Bavaria. The cause is not the
+table but the engine: from the place, a profile is sorted by the moment one is ready to change, so of two vehicles with the same such moment only the one that leaves the place later stays. A
+train that arrives a minute earlier but takes a minute longer to get off can disappear behind a bus. In the full search a second vehicle at the same second happened to keep the arrival; in
+the stages the train itself was found with the right time, and in the other direction nothing differs.
+
 **Dividing London.** 10,739 stations there are joined by walks, so they stay in one region of 5.1 million rides a day. Cut into two halves, walks included, 44,838 more rides would cross,
 and 25,918 arrivals a day could walk across. Each of these would have to be treated as a crossing ride, since the change time depends on the vehicle one arrives with. The method
 allows that; the programs do not have it.
@@ -80,6 +86,8 @@ allows that; the programs do not have it.
 **Not known:** how far the table is from the smallest possible one, and the spread of the times over several runs on a quiet machine.
 
 ## Traps found on the way
+
+- Counting new rides in 16 lanes needs a last lane for "fifteen and more". With 19 countries some pairs needed more and were never found; the program stopped, it wrote no wrong table.
 
 Each of these gave wrong or possibly wrong tables. The comparison with the full search at every station and hour found the first one; reading the rules again found the others.
 
