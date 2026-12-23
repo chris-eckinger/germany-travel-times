@@ -64,6 +64,16 @@ By hand (a plain search forwards, `trace.c` with the real tables of the middle c
 - Why 20 lines: in an earlier build, which still missed some of these stops, 15 lines lost the place with the largest gain and 10 lost most. Not repeated with the final build; more than 20 not tried.
 - The farther stops come on top of the ordinary choice. Chosen together with it, a nearer stop of "the same" line could push out a train station, and single values rose by hours.
 
+**Time in WebAssembly** (Node, one run per search, two per tile step, Berlin and Köln, both directions, all 1,619,098 tiles), old lists and as built:
+
+| | old lists | as built |
+|---|---|---|
+| Search | 1.5 to 3.3 s | 2.3 to 4.1 s |
+| Tile step, published engine's way | 4.3 to 5.7 s | 5.9 to 9.1 s |
+| Tile step, the new way (`claude/research-walks-tiles`) | 0.7 to 1.1 s | 0.9 to 1.4 s |
+
+Both ways gave the same values for every tile, also where a block of 128 tiles has more than 256 stations (up to 276). Not timed on a phone or in the page.
+
 ## How the engine treats two walks in a row
 
 Between two rides exactly one footpath counts, never two joined. So the footpaths need not be closed under joining, and longer ones can simply be added to the file. At the start and the end, a walk from the list may go on along one more footpath.
