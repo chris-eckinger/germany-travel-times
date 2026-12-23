@@ -499,7 +499,7 @@ The first colours come no later (41.4 instead of 41.6 s; 8.0 to 8.1 instead of 7
 
 **A mistake on the way:** a first version also said "Loading" on a quick line while the page was really calculating. That would have been the opposite untruth; hence the rule "without a gap".
 
-**Limits.** The megabytes also hold walks between stops and names, not only timetables. Not tried: lists, Safari, Firefox, a real phone, a screen reader (it still hears "Calculating"). The patch goes on top of `ready-here.patch` and `give-up.patch`. Program: `measure/loading_or_calculating.mjs`.
+**Limits.** The megabytes also hold walks between stops and names, not only timetables. Not tried: lists, Safari, Firefox, a real phone, a screen reader (it still hears "Calculating"). The patch goes on top of all the others in the folder, in the order of the sections; with `ready-here.patch` alone it does not fit. Program: `measure/loading_or_calculating.mjs`.
 
 **Looked at beside it and dropped: waiting at changes of train.** Waiting there feels worse in steps: some unease from 2 to 5 minutes, sharp refusal over 10 ([Walther 1975](https://openalex.org/W192038581), German, abstract). Air passengers may even prefer a longer change to a hasty one ([Theis and others 2006](https://doi.org/10.1177/0361198106195100104), abstract). The page does not know the changes, and the session on living things has tried counting them and dropped it.
 
