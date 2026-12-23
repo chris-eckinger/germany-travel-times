@@ -1,7 +1,7 @@
 {
  "trips": {
   "weekday": {
-   "all": 30490
+   "all": 30528
   },
   "friday": {
    "all": 30770
@@ -15,7 +15,7 @@
  },
  "trips_by_vehicle": {
   "bus": {
-   "weekday": 25799,
+   "weekday": 25837,
    "friday": 26065,
    "sunday": 13644,
    "saturday": 14897
@@ -39,7 +39,7 @@
    "sunday": 199
   }
  },
- "stations": 11276,
+ "stations": 11278,
  "stations_outside_the_country_or_on_water": 2,
  "train_stations": 122,
  "tiles_shown": 211815,
@@ -47,11 +47,11 @@
  "tiles_shown_fine": 127134,
  "residents": 2719223,
  "tiles_without_residents": 39029,
- "tiles_without_station_within_an_hour": 24550,
+ "tiles_without_station_within_an_hour": 24535,
  "tiles_without_any_walk": 104,
  "residents_without_any_walk": 719,
- "tiles_with_neither": 10846,
- "residents_without_station_within_an_hour": 84418,
+ "tiles_with_neither": 10844,
+ "residents_without_station_within_an_hour": 84353,
  "larger_tiles_on_empty_land": {
   "resolution_7": {
    "larger_tiles_without_residents": 844,
@@ -72,19 +72,19 @@
   "built/service-day-friday.bin": 259873,
   "built/service-day-saturday.bin": 152130,
   "built/service-day-sunday.bin": 138774,
-  "built/service-day-weekday.bin": 255748,
-  "built/stations.bin": 148866,
+  "built/service-day-weekday.bin": 256836,
+  "built/stations.bin": 148874,
   "built/trip-facts-friday.tsv.gz": 155095,
   "built/trip-facts-saturday.tsv.gz": 92283,
   "built/trip-facts-sunday.tsv.gz": 85329,
-  "built/trip-facts-weekday.tsv.gz": 152800,
+  "built/trip-facts-weekday.tsv.gz": 153129,
   "land.geojson": 350685,
-  "tiles/coarse-000.bin": 2587095,
-  "tiles/footpaths.bin": 73183,
-  "tiles/split-000.bin": 3254160,
+  "tiles/coarse-000.bin": 2588255,
+  "tiles/footpaths.bin": 73187,
+  "tiles/split-000.bin": 3255048,
   "tiles/tiles.json": 674,
   "tiles/water-tiles.json": 7314,
   "timetable.zip": 8027728,
-  "all": 32772724
+  "all": 32776201
  }
 }

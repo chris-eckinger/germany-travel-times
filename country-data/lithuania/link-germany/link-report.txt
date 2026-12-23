@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of lithuania: 8; of lithuania: 56
 
-== weekday: trips touching the common stations: germany 10, lithuania 10,776
+== weekday: trips touching the common stations: germany 10, lithuania 10,786
   matched trips by line (germany, lithuania): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 0
   inside the other country and unknown to its own feed, dropped: 0
