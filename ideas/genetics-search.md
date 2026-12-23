@@ -293,3 +293,7 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 **When to fetch the sources again** (from web crawling): not worth a trial. The [estimate of how often pages change](https://arxiv.org/abs/2004.02167) (2020, full text) helps when there are far more pages than one can visit. We have a few hundred sources and can ask each one whether it has changed. One lesson to keep: counting "changed or not" at each visit underestimates sources that change several times between two visits.
 
 **Rank lookup** (from web search): `ideas/rank-lookup.md`. The step from stations to tiles up to 1.35 times as fast with the same values, by a change of about ten lines.
+
+**Planned changes** (from "essential genes", counting what is missing): `ideas/planned-changes.md`. The timetable shows which change times it was planned for. Czechia's are too long on our map, and the railway's own printed minutes confirm it.
+
+**Smaller timetable files** (from genome compression): not tried. The storage session's pattern format already does what genome files do: each chain of stops is written as "like that earlier one, except", each trip as a start time only.
