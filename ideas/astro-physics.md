@@ -20,6 +20,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **13. Keep what a change does not touch** | Timing analysis in chip design | **Works for switching countries.** The old picture has 99.9 to 100% right colours at once for places in Germany, 97% for Antwerp without the Netherlands; the unchanged values can be proved. Near the place only for the D-Ticket, failed for a moved pin |
 | **14. Another day or direction from the map that is there** | Flat field of a camera | **Works for lists.** 0.3 MB per change turn the weekday map of 8 cities into Sunday with 96% right colours instead of 85 to 89%, into the other direction with 95% instead of 88%, without a search |
 | **15. The last picture stays, faded** | Reference pictures of telescopes | **Works, trial ready.** After a change of direction or day the map is no longer empty for 2 to 6 s; the finished picture is the same |
+| **16. Minutes at the summits** | Basins of attraction, prominence | **Looks good, not yet on the page.** A fixed list of 2,371 points holds 95 to 99% of the places that stand out, from any starting place tried |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -489,6 +490,27 @@ Expected: 93 to 96% right colours with 2 of 8 places, 96 to 98% with 4 of 8, 94 
 
 **A moved pin (idea 14) has no use at present:** the new page has no pins that can be moved.
 
+## 16. Minutes at the summits, like heights on a hiking map
+
+**The principle.** Astronomers divide the universe into basins: each galaxy belongs to the point its stream leads to, and a basin counts only if it returns in most of the reconstructions. The same can be done with a map of travel times: every place that is quicker to reach than all the land around it is a summit, and its *prominence* is how many minutes one loses before it gets better elsewhere.
+
+**Source.** [Valade and others 2024](https://arxiv.org/abs/2409.17261), basins of attraction in the local universe, full text. Prominence itself is the mountaineers' measure. **Where the comparison breaks down:** there a basin follows a flow; here it is only the shape of the finished map, no route is followed.
+
+**What a visitor gets.** The colours say "2 to 3 hours". They do not say "Erfurt 2:03", nor that Kinding, a village in the Altmühl valley with a stop on the fast line, is reached in 4:54 while the land around it takes up to two hours longer. A few numbers on the map say both, without a tap and without the legend. It stays the map of everything, no shortlist.
+
+![The map from Berlin without and with minutes at the summits](astro-physics/summits.png)
+
+(Drawn by a script with the page's times and colour steps, not a picture of the page. The numbers are the average of the hours 6 to 22.)
+
+**What was found** (Germany, one place at a time):
+
+- From Berlin there are 21,628 summits, most of them one bus stop. 1,295 stand out by 30 minutes or more and have at least 50 tiles, without islands and land cut off by water.
+- **They are fixed places.** On changing the direction or to Sunday 89 to 95% are still within 1 km (by chance 3 to 4%).
+- **They are the same from everywhere.** One list of 2,371 points, made from the maps of Berlin, Hamburg, Frankfurt, Munich, Cologne and Rostock, contains 95 to 97% of the summits seen from Freiburg, Regensburg, Osnabrück, Dresden and Saarbrücken (98 to 99% of the large ones; a random tile 8%). For at least 95% of those found, the listed point has the same minutes as the true summit.
+- **So the page need not search.** It would load the list once (some 10 to 20 KB, estimated) and write the values it already has. The search itself would take 0.6 to 0.9 s for all of Germany (native, one core).
+
+**Limits.** The number is that of the best tile, usually the one at the station; the town around it takes longer. The list has to be made again with new timetables, and for each country. D-Ticket only and lists of places with different weights are not tested; with the average of three cities the number of summits is the same (1,293). Whether the numbers help or disturb on a small screen only a trial on the page can show.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -594,6 +616,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
 | `waiting_colours.py`, `page_blank.js`, `page_same_end.js`, `keep_near.py` | Idea 15: the trial; seconds without colours; same finished picture; how right the old one is |
 | `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
+| `summits.c`, `summits.py`, `summit_check.py`, `summit_origin.py`, `summit_picture.py` | Idea 16: summits and prominence, other days and directions, other starting places, picture |
 | `labels_near.py`, `labels_pin_rule.py` | Idea 14: the pin moved by 0.5 to 10 km, and when the shifted map may be shown |
 | `flat_field.py`, `flat_field_lists.py`, `flat_field_rounded.py`, `flat_field_size.py`, `flat_field_templates.py` | Idea 14: single places, lists, rounding, size, templates. Run in `FOLDER` after `flat_field_maps.sh`, which makes the maps in `FOLDER/lab` |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
