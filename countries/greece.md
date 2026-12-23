@@ -25,7 +25,7 @@
 | OASA / STASY | Athens metro and tram; the terms allow personal use only | oasa@oasa.gr |
 | OASA / OSY | a current file of the Athens buses; the licence is clear, the file ended on 30 November | oasa@oasa.gr |
 | Thessaloniki metro | no terms found | the publisher named in `countries/sources/greece.json` |
-| Attica Group | ferries; no terms found | https://www.attica-group.com/contact-general |
+| Attica Group | ferries; no terms of its own found, but the only file known holds them together with the trains of Hellenic Train, so it needs that consent too, or a file of its own | https://www.attica-group.com/contact-general |
 | KTEL companies | coaches; no current file known | each company for itself |
 
 **Not built, on purpose:** the Thessaloniki buses alone would be a map of one city that nothing connects with the rest.

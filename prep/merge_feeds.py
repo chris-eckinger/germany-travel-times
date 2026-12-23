@@ -1,12 +1,14 @@
 """Make one timetable out of the many files of a country without a national one. Run before load_feed.py.
 
-Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the downloaded files> <output timetable.zip> <report.json> [--cleared-only] [--without <id>,<id>]
+Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the downloaded files> <output timetable.zip> <report.json> [--cleared-only | --unless-forbidden] [--without <id>,<id>]
 
 <sources.json> (countries/sources/<country>.json) lists the files in order of preference and, for each, the real date it
 stands for on each of the four kinds of day ("parts" for a source of many small files). The files end and start on different dates, so there is no one date that is
 normal in all of them. In the merged timetable every trip runs on the country's nominal dates (the "days" at the top of
 sources.json) instead. --cleared-only leaves out every file whose licence is not confirmed ("cleared": false), and takes station
-positions from "positions_if_cleared" where a file's own ones are under another licence than its times.
+positions from "positions_if_cleared" where a file's own ones are under another licence than its times. --unless-forbidden does the same with
+the positions, but leaves out only the files whose terms do not allow the use without consent ("terms_forbid": true); its result is private.
+A file marked "expired" is never taken.
 
 The result is on the German clock, like every file of this project: "clock_shift_seconds" of sources.json is added to all times.
 A trip that would start before midnight then moves by 24 hours into the kind of day before: Saturday's into Friday, Sunday's into
@@ -150,12 +152,12 @@ def mend_jumps(events, stops, count):
     return events
 
 
-def read_source(source, folder, count, mark, cleared_only):
+def read_source(source, folder, count, mark, cleared_positions):
     """Returns stops {id: (latitude, longitude, name, parent)}, routes, agencies, trips [(route, kinds, events)], transfers."""
     archive = zipfile.ZipFile(f"{folder}/{source['file']}")
     prefix = source.get("folder", "")
     raw = {row["stop_id"]: row for row in rows_of(archive, "stops.txt", prefix)}
-    if cleared_only and "positions_if_cleared" in source:
+    if cleared_positions and "positions_if_cleared" in source:
         other = source["positions_if_cleared"]
         shapes = json.loads(zipfile.ZipFile(f"{folder}/{other['file']}").read(other["geojson"]))["features"]
         places = {shape["properties"][other["id"]]: shape["geometry"]["coordinates"] for shape in shapes}
@@ -242,6 +244,9 @@ def main():
     cleared_only = "--cleared-only" in arguments
     if cleared_only:
         arguments.remove("--cleared-only")
+    unless_forbidden = "--unless-forbidden" in arguments
+    if unless_forbidden:
+        arguments.remove("--unless-forbidden")
     if "--without" in arguments:
         position = arguments.index("--without")
         without = set(arguments[position + 1].split(","))
@@ -251,13 +256,13 @@ def main():
     all_stops, all_routes, all_agencies, all_trips, all_transfers, report = {}, {}, {}, [], [], []
     seen = collections.defaultdict(list)                      # (kind of vehicle, first departure, last arrival) -> trips taken
     for source in settings["sources"]:
-        if source["id"] in without or (cleared_only and not source["cleared"]):
+        if source["id"] in without or source.get("expired") or (cleared_only and not source["cleared"]) or (unless_forbidden and source.get("terms_forbid")):
             report.append({"id": source["id"], "left_out": True})
             continue
         count = collections.Counter()
         stops, routes, agencies, trips, transfers = {}, {}, {}, [], []
         for number, part in enumerate(source.get("parts", [{}])):     # many small files of one publisher count as one source
-            found = read_source({**source, **part}, folder, count, source["id"] + (f":{number}:" if part else ":"), cleared_only)
+            found = read_source({**source, **part}, folder, count, source["id"] + (f":{number}:" if part else ":"), cleared_only or unless_forbidden)
             for known, new in zip((stops, routes, agencies), found[:3]):
                 known.update(new)
             trips += found[3]

@@ -9,12 +9,13 @@
 #
 # Needs in data/<country>/raw: files/<id>.zip (every file of countries/sources/<country>.json), openstreetmap.osm.pbf and
 # kontur_population.gpkg. Two versions are kept apart: VERSION=cleared (the default) leaves out every file whose licence is not
-# confirmed, VERSION=complete takes all. Only the cleared one may be pushed, and only it can be packed.
+# confirmed, VERSION=private leaves out only those whose terms do not allow the use without consent,
+# VERSION=complete takes all. Only the cleared one may be pushed, and only it can be packed.
 set -euo pipefail
 cd "$(dirname "$0")"
 country=$1; shift
 steps=${*:-tiles merge timetable joining water walking pack}
-version=${VERSION:-cleared}; options=; [ "$version" = complete ] || options=--cleared-only
+version=${VERSION:-cleared}; options=--cleared-only; [ "$version" != private ] || options=--unless-forbidden; [ "$version" != complete ] || options=
 raw=data/$country/raw; area=data/$country/work             # the same for both versions
 data=data/$country/$version; work=$data/work; outlines=$country=$area/land.geojson; sources=countries/sources/$country.json
 setting() { python3 -I -c "import json; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
@@ -60,7 +61,7 @@ for step in $steps; do
       done ;;
     water)       # the tiles without open water; reads the whole map file, some minutes
       others=; for other in $partners; do others="$others data/$other/$version/built/stations.raw.bin"; done
-      python3 -I walking/leave_out_water.py "$raw/openstreetmap.osm.pbf" "$area/walk_graph" "$area/land.geojson" "$area/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $others ;;
+      python3 -I walking/leave_out_water.py "$raw/openstreetmap.osm.pbf" "$area/walk_graph" "$area/land.geojson" "$area/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $others $(setting "'--wide-water' if value.get('wide_water') else ''") ;;
     walking)
       graphs=; for other in $partners; do graphs=$graphs,data/$other/work/walk_graph; done
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"

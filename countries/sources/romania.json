@@ -51,6 +51,7 @@
   },
   {
    "id": "bucharest",
+   "terms_forbid": true,
    "name": "Bucharest and Ilfov (TPBI)",
    "file": "bucharest.zip",
    "url": "https://gtfs.tpbi.ro/regional/BUCHAREST-REGION.zip",
@@ -66,6 +67,7 @@
   },
   {
    "id": "cluj",
+   "terms_forbid": true,
    "name": "Cluj-Napoca (CTP)",
    "file": "cluj.zip",
    "url": "https://external.gtfs.ro/cluj/CLUJ.zip",
@@ -171,6 +173,7 @@
   },
   {
    "id": "sibiu",
+   "terms_forbid": true,
    "name": "Sibiu (Tursib)",
    "file": "sibiu.zip",
    "url": "https://tursib.ro/trasee/gtfs",

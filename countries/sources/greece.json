@@ -11,6 +11,7 @@
  "sources": [
   {
    "id": "rail",
+   "terms_forbid": true,
    "name": "Hellenic Train, trains and rail buses",
    "file": "rail.zip",
    "url": "https://jbb.ghsq.de/gtfs/gr-hellenic-train.gtfs.zip",
@@ -30,6 +31,8 @@
   },
   {
    "id": "ferries",
+   "terms_forbid": true,
+   "terms_forbid_why": "comes in the same file as the trains of Hellenic Train, whose terms ask for prior written consent",
    "name": "Ferries of the Attica group (Blue Star, Hellenic Seaways, Superfast, Anek)",
    "file": "ferries.zip",
    "url": "https://jbb.ghsq.de/gtfs/gr-hellenic-train.gtfs.zip",
@@ -48,6 +51,7 @@
   },
   {
    "id": "athens-metro",
+   "terms_forbid": true,
    "name": "Athens metro and tram (STASY)",
    "file": "athens-metro.zip",
    "url": "https://gtfs.sorunome.de/athensmetro.zip",

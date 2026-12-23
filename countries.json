@@ -606,6 +606,7 @@
     "licence_url": "licences-romania.txt"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "wide_water": true,
    "ticket_rule": "nowhere",
    "platform_counts": {"București Nord Gr.A": 14, "Brașov": 9, "Ploiești Sud": 10, "Ploiești Vest": 4, "Buzău": 5, "Timișoara Nord": 9, "Iași": 9, "Cluj Napoca": 8, "Arad": 7, "Sinaia": 4, "Bușteni Hm.": 4, "Predeal": 4, "Craiova": 7, "Mizil": 3},
    "links": ["hungary", "serbia", "bulgaria", "ukraine", "moldova"],
@@ -634,6 +635,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "wide_water": true,
    "ticket_rule": "nowhere",
    "platform_counts": {"София": 13, "Пловдив": 11},
    "links": ["romania", "serbia", "north-macedonia", "greece", "turkey"],
