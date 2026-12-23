@@ -864,8 +864,8 @@ let latestPoint = null;
 async function selectTapped(latitude, longitude) {
   if (!(await selectPoint(latitude, longitude, "", false))) return;
   const selection = state.selection; if (!selection) return;
-  selection.isTapped = true; keepTappedInView();
-  mapView.map.once("dragstart", () => { selection.isTapped = false; });
+  selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
+  for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
 }
 async function selectPoint(latitude, longitude, name, moveMap) {
   const point = (latestPoint = {}), around = [[latitude, longitude]];
@@ -969,15 +969,20 @@ function renderSelection() {
   keepTappedInView();
 }
 // Trial "tapped": on a phone the card lies over the map. When it covers the spot that was tapped, the map moves down, just far enough that the
-// spot and the name above it stand under the card. Once per height of the card, and no more after the visitor has moved the map.
+// spot and the name above it stand under the card. The card grows while its times come in, so the map waits until the times are there and the
+// height has stayed the same for a moment: one move, not three. No move any more after the visitor has moved the map.
+let tappedTimer = 0;
 function keepTappedInView() {
-  const selection = state.selection;
-  if (!selection || !selection.isTapped || !narrowScreen.matches || trialChoice("tapped") !== "seen") return;
-  const card = element("selectionCard").getBoundingClientRect(), frame = element("map").getBoundingClientRect(), [latitude, longitude] = tiles.point(selection.tile);
-  if (!card.height || selection.roomBelow === card.bottom) return;
-  const { x, y } = mapView.map.project([longitude / 1e7, latitude / 1e7]), missing = card.bottom + settings.tappedRoom - (frame.top + y);
-  selection.roomBelow = card.bottom;
-  if (missing > 0 && frame.left + x < card.right) mapView.map.panBy([0, -missing], { duration: 300 });
+  clearTimeout(tappedTimer); const selection = state.selection;
+  if (!selection || !selection.isTapped || !narrowScreen.matches || trialChoice("tapped") !== "visible") return;
+  const height = element("selectionCard").clientHeight, isWaiting = hasValues() && valueAt(selection.tile) === null && performance.now() - selection.tappedAt < settings.tappedPatience;
+  tappedTimer = setTimeout(() => {
+    if (state.selection !== selection || !selection.isTapped) return;
+    const card = element("selectionCard").getBoundingClientRect(), frame = element("map").getBoundingClientRect(), [latitude, longitude] = tiles.point(selection.tile);
+    if (isWaiting || element("selectionCard").clientHeight !== height) { keepTappedInView(); return; }
+    const { x, y } = mapView.map.project([longitude / 1e7, latitude / 1e7]), missing = card.bottom + settings.tappedRoom - (frame.top + y);
+    if (missing > 1 && frame.left + x < card.right) mapView.map.panBy([0, -missing], { duration: 300 });
+  }, settings.tappedPause);
 }
 // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
 async function addResultAsPlace(result) {

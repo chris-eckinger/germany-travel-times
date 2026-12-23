@@ -26,12 +26,13 @@ const FULDA = [9.684, 50.5547], HAMBURG = [10.0067, 53.5528], NUREMBERG = [11.08
   const isStill = (one, other) => Math.abs(one.centre - other.centre) < 1e-6 && one.zoom === other.zoom;
 
   let tab = await open("#trials=1"), before = await where(tab, FULDA), after = await tap(tab, FULDA); check("without the trial the map stays where it is", isStill(before, after)); await tab.context().close();
-  tab = await open("#trials=1&tapped=seen");
+  tab = await open("#trials=1&tapped=visible");
+  await tab.evaluate(() => { const { map } = germanyTravelTimes, panBy = map.panBy.bind(map); globalThis.moves = 0; map.panBy = (...all) => { moves++; return panBy(...all); }; });
   before = await where(tab, NUREMBERG); after = await tap(tab, NUREMBERG); check("a spot the card does not cover: the map stays where it is", after.below > 0 && isStill(before, after), Math.round(after.y) + " under " + Math.round(after.below)); await close(tab);
-  for (const [name, spot] of [["Fulda", FULDA], ["Hamburg", HAMBURG]]) { before = await where(tab, spot); after = await tap(tab, spot); check(name + ": in view under its card, same zoom", after.below > 0 && after.y >= after.below + 40 && after.y < 700 && after.zoom === before.zoom, Math.round(before.y) + " to " + Math.round(after.y) + ", card ends at " + Math.round(after.below)); await close(tab); }
+  for (const [name, spot] of [["Fulda", FULDA], ["Hamburg", HAMBURG]]) { before = await where(tab, spot); after = await tap(tab, spot); check(name + ": in view under its card, same zoom", after.below > 0 && after.y >= after.below + 40 && after.y < 700 && after.zoom === before.zoom, Math.round(before.y) + " to " + Math.round(after.y) + ", card ends at " + Math.round(after.below)); const open = after; const moves = await tab.evaluate(() => { const count = globalThis.moves; globalThis.moves = 0; return count; }); check(name + ": in one move", moves === 1, moves); await close(tab); await tab.waitForTimeout(1500); check(name + ": closing the card does not move the map", isStill(open, await where(tab, spot))); }
   await tap(tab, FULDA); await tab.evaluate(() => { const { map } = germanyTravelTimes; map.fire("dragstart"); map.panBy([0, 150], { duration: 0 }); }); before = await where(tab, FULDA);
   await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((one) => one.textContent === "Longest trip").click()); await tab.waitForTimeout(3000); after = await where(tab, FULDA); check("once the visitor has moved the map, it stays there", isStill(before, after)); await tab.context().close();
-  tab = await open("#trials=1&tapped=seen", LAPTOP); before = await where(tab, FULDA); after = await tap(tab, FULDA); check("laptop: the map stays where it is", after.below > 0 && isStill(before, after)); await tab.context().close();
+  tab = await open("#trials=1&tapped=visible", LAPTOP); before = await where(tab, FULDA); after = await tap(tab, FULDA); check("laptop: the map stays where it is", after.below > 0 && isStill(before, after)); await tab.context().close();
   await browser.close(); server.kill();
   console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
 })().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
