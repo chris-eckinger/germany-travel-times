@@ -41,7 +41,7 @@ for other in germany $(python3 -I -c "import json; print(*json.load(open('countr
 done
 mkdir -p data/walking/work; [ -e data/walking/work/germany_land.geojson ] || ln -s ../../germany/work/land.geojson data/walking/work/germany_land.geojson        # the joining looks there, for pairs without Germany too
 # The paths of every third country joined with both: from Germany to Clervaux, or to a Belgian file's stop in Maastricht, the way leads through it
-THIRD_GRAPHS=""
+THIRD_GRAPHS=""; THIRD_LANDS=""
 for third in $(python3 -I -c "
 import json, sys
 links = {name: value.get('links', []) for name, value in json.load(open('countries.json'))['neighbours'].items()}; first, second = sys.argv[1:]
@@ -53,9 +53,12 @@ print(*[name for name in ['germany', *links] if name not in (first, second) and 
     [ -e "$folder/graph.json" ] && [ ! "$strip" -nt "$folder/graph.json" ] || python3 -I walking/border_strip.py unpack "$strip" "$folder"
     THIRD_GRAPHS=${THIRD_GRAPHS:+$THIRD_GRAPHS,}$folder
   done
+  [[ $THIRD_GRAPHS == *third-paths/$third-* ]] || continue
+  [ -e "data/$third/work/land.geojson" ] || python3 -I walking/unpack_country.py --outline "country-data/$third" "data/$third/work"
+  THIRD_LANDS=${THIRD_LANDS:+$THIRD_LANDS,}$third=data/$third/work/land.geojson
 done
 echo "paths of third countries: ${THIRD_GRAPHS:-none}"
-export THIRD_GRAPHS
+export THIRD_GRAPHS THIRD_LANDS
 export JOIN_WITH=$first PARTNERS=$first
 before=$(sha256sum "data/$second/link-$first/link-stations.bin" 2>/dev/null | cut -d" " -f1 || true)
 ./build_country.sh "$second" joining
