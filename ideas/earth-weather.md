@@ -1,6 +1,6 @@
 # Ideas from earthquakes, weather and climate
 
-23 December 2026. Four ideas and one combination with another session's idea, each tried on the published German data, the best one also with 14 countries. One works well, one a little, two failed. Programs: `ideas/earth-weather/`. `SPEC.md` ranks above this note.
+23 December 2026. Five ideas and one combination with another session's idea, each tried on the published German data, the two best also with several countries. Two work well (1 and 1d), one a little, two failed. Programs: `ideas/earth-weather/`. `SPEC.md` ranks above this note.
 
 **How the field thinks.** Never calculate everything at full effort. Calculate a few well-chosen cases, measure at a few points how wrong that is, and correct with the measurement. A quick estimate counts only if it beats simply showing the old picture.
 
@@ -129,6 +129,78 @@ So: **use it from about 30 places on**, at 25 only for a wide view with one or t
 **Checked:** the ends can be swapped across these countries too: 2,940 means of parts of the day between 10 tiles and the 49 cities, none more than 0.02 minutes apart.
 **Not tested:** the picture on the page itself, a phone, other kinds of day, D-Ticket, uneven weights. The accuracy comes from the native engine on the same timetables, the seconds from the region search; that both give the same values was checked by the session that built it, not here. The native trial walks straight across water, which the page does not.
 
+## 1d. The whole country from a few patterns, without any search (works as a first picture)
+
+**Principle.** Two habits of the field together:
+- **Climate:** thousands of weather maps are nearly all mixtures of a few basic patterns. Keep the patterns and, for each map, how much of each.
+- **Tsunami warning:** nobody calculates when the earth shakes. The expensive runs were made years before, one per measuring point and *backwards*, which works because source and receiver can be swapped. In the emergency they are only added up.
+
+**Sources**
+- [Empirical orthogonal functions, a review](https://doi.org/10.1002/joc.1499) (2007), abstract only.
+- [A digital twin for tsunami early warning](https://arxiv.org/abs/2504.16344) (2025), passages on the method: one backwards run per sensor and per forecast place, 621 in all, 538 hours beforehand; then under 0.2 s in the emergency. Their waves could *not* be reduced to a few patterns; our travel times can.
+- [Sparse sensors](https://arxiv.org/abs/1701.07569) (2017), most of the text: with patterns learnt from the subject's own data, few and well-chosen measuring points are enough.
+- [Large earthquake simulations with compressed tables](https://doi.org/10.1016/j.procs.2011.04.158) (Japan, 2011), abstract only, and [HierX](https://arxiv.org/abs/2609.08676) (2026), most of the text: near things exactly, far things in summary. HierX does it for reachability on the British road network.
+- [Scenario bank for tsunami floods](https://doi.org/10.24732/nied.00002206) (Japan, 2019), abstract only: prepared results are looked up, not calculated.
+
+**Not new here:** living navigation tried 8 to 32 "broad patterns" (its idea 7: 78 to 81%, no better than its table of 256 stations). New are three additions: distance is taken out first, both directions are fitted separately with errors counted relative to the length of the trip, and every tile has a fixed correction to its cell (what climate people call downscaling).
+
+**Here.** Estimated minutes from place p to tile q = a curve over the distance + an average for the cell of q + 16 or 32 numbers of p's cell times 16 or 32 numbers of q's cell + the corrections of both tiles. Cells are about 5 km². All of it comes from 800 ordinary searches beforehand (400 landmarks, both directions; minutes on 4 cores). One file serves "to the places" and "from the places". A list of any length first becomes one row of 32 numbers, so 49 places cost the same as one.
+
+**Trial 1, all methods on the same 207 places and 20,000 tiles, both drawn by residents** (Mon-Thu, default parts of the day, numbers not rounded; 160 single places, 60 lists of 8, the ESN list)
+
+| Estimate | One place: right colour | Worst place | Middle error | List of 8 | ESN 47 |
+|---|---|---|---|---|---|
+| table of 256 stations (living navigation, its published file) | 81% | 52% | 15 min | 90% | 87% |
+| the same with my corrections per tile | 80% | 66% | 15 min | 87% | 84% |
+| 32 patterns, my reading of its idea 7 | 80% | 23% | 16 min | 89% | 85% |
+| 16 patterns, this note, without corrections per tile | 82% | 58% | 14 min | 89% | 78% |
+| **16 patterns, this note** | **88%** | 80% | 9 min | **95%** | **95%** |
+| **32 patterns, this note** | **91%** | 86% | 6 min | **97%** | **97%** |
+
+At most one step off: 99% or more in every row. The table is smaller (0.2 MB) and its places are known only by their cell; that is part of the difference.
+
+**Trial 2, as a real file:** everything rounded, one correction per tile for both directions
+
+| Patterns, rounding | File, estimated | One place (worst) | List of 8 (worst) | ESN 47 |
+|---|---|---|---|---|
+| 16, 3 min | 1.2 MB | 85% (68) | 94% (86) | 95% |
+| 16, 2 min | 1.4 MB | 86% (74) | 94% (91) | 95% |
+| 32, 2 min | 1.7 MB | 88% (68) | 95% (88) | 96% |
+| 32, 1 min | 2.2 MB | 90% (69) | 95% (93) | 96% |
+
+0.7 MB of it are the corrections of all 1.6 million tiles. A place's own row is needed only for its cell, so that third or so could be fetched in pieces. It is one kind of day.
+
+**The weak spot: near the place.** 32 patterns, one place, by true time:
+
+| under 1 h | 1 to 2 h | 2 to 4 h | 4 to 6 h | over 6 h |
+|---|---|---|---|---|
+| 21% | 66% | 88% | 87% | 95% |
+
+So it must never colour the surroundings of a place. The table of stations is no better there (26% and 59%).
+
+**Together with finished places** (cells, not rounded): replace the estimate by the exact values place by place. ESN list 97.4% with none finished, 97.8% with 8, 98.5% with 24. Shifting the rest by the average error of the finished ones makes it *worse* (96.5% with 8); leave that out.
+
+**Trial 3, several countries.** The connected part of the 14 countries around Germany: 121,072 cells, 1.9 million tiles, 320 landmarks in both directions (640 searches, about 6 minutes on 4 cores). Judged on 20,000 tiles with at least 6 stations, evenly drawn; 100 such tiles as places and the 49 cities of 1c. Corrections rounded to 4 minutes, patterns not rounded.
+
+| Patterns | One place (worst) | List of 8 (worst) | 49 cities | Under 1 h | 1 to 2 h | 2 to 4 h |
+|---|---|---|---|---|---|---|
+| 32 | 91% (84) | 97% (96) | 98% | 8% | 33% | 72% |
+| 64 | 92% (85) | 98% (97) | 98% | 11% | 40% | 76% |
+
+The commonest colour alone gets 49% here for one place. Trips are longer, so the wide colour steps help; near the place it is weaker than in Germany. Set against 1c, which needs 16 searches for the same 49 cities and gets 95 to 96%, this needs none.
+
+**Small improvement from seismology:** multiply the base time by the correction instead of adding it. 32 patterns: 91.1 to 91.8% for one place, 96.6 to 97.1% for 8, under one hour 18 to 27%. Costs nothing; not yet in the tables above.
+
+**Parts of the day from the same file** (tried after the tide tables: few constants per harbour, one shared clock): one extra correction per tile and per place for each part gives 76% in the morning, 78% midday, 73% in the evening, 80% at night for one place; ESN list 83 to 93%. Even the *exact* day value with the same corrections gets no further, so other hours need their own patterns.
+
+**What it would mean.** The whole map in its nearly final colours before the first search has finished, for any list, and while a pin is dragged. The exact values then replace it. For lists it would make the quick searches of 1c unnecessary as a first picture; 1c stays better where the numbers must be close.
+
+**Where it breaks down**
+- Near the place, see above.
+- It is an estimate: no minutes in the tile card, no ranking, no "best place" from it. Hurricane maps show how easily a picture of something uncertain is misread ([2004 season](https://doi.org/10.1175/bams-88-5-651), abstract only).
+- "No connection" is not in it. Tiles without connection in a counted hour were left out of the comparison and need a small list of their own.
+- Every kind of day and D-Ticket need their own file, or shared patterns; the parts of the day are fixed at the default. **Not tested:** other days, D-Ticket, other hours, the browser, a phone.
+
 ## 2. The night later (works a little)
 
 **Principle.** A forecast is run only as far as somebody needs it. The night has weight 0 at first, yet the search looks 24 hours into tomorrow to get it right.
@@ -168,6 +240,28 @@ Eight control tiles did not repair it, except for one list on Saturday (92%). So
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
 
+## Map of the reading (second round, continued)
+
+"Text" = the parts on the method were read in the paper itself; "abstract" = only that; "list" = seen in search results only.
+
+| Branch | Looked at | What it gave |
+|---|---|---|
+| Patterns in climate data | review 2007 (abstract), sparse sensors 2017 (text), cheap and expensive runs mixed when learning patterns [2026](https://arxiv.org/abs/2605.29213) (text) | **1d.** The last one saves on the preparing runs; ours take minutes, so not needed |
+| Tsunami and earthquake warning | digital twin 2025 (text), Japanese scenario bank 2019 (abstract), adding up prepared backward runs in a Japanese thesis [2019](https://doi.org/10.15083/0002003021) (abstract), Loomis 1979 (list) | **1d**, the swap of ends |
+| Travel times inside the earth | factored eikonal equation [2016](https://arxiv.org/abs/1607.00973) (abstract) and later ones (list) | Multiply a simple base time instead of adding to it: a small gain in 1d |
+| Compressed big tables | Japan 2011 (abstract), HierX 2026 (text), tables in blocks [2025](https://doi.org/10.1093/gji/ggaf230) (abstract) | Near exactly, far in summary. Open: a table in blocks by distance instead of one set of patterns |
+| Updating a forecast without a new run | [2026](https://arxiv.org/abs/2609.12274), [2025](https://arxiv.org/abs/2511.12620) (abstracts) | Tried as "shift the estimate by the finished places": worse |
+| Fine maps from coarse ones | overview by search (list) | The fixed correction per tile in 1d |
+| Tides | regularised harmonics 2022 (list) | Few constants per place and one shared clock: tried for the parts of the day, weak |
+| Extra measurements where they matter | review [2016](https://doi.org/10.1175/bams-d-14-00259.1) (abstract): gain on average below 10% | A warning not to expect much from placing control tiles cleverly |
+| Cheap model corrected by few expensive runs | review [2016](https://arxiv.org/abs/1609.07196) and new ones (list) | Already in 1 |
+| Rivers | fast routing 2026, two papers (list) | Nothing yet |
+| Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
+| Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
+| Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
+
+**Open:** ensemble design, reanalysis, adjoint methods, seismic noise, ocean models, Chinese journals beyond OpenAlex.
+
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
