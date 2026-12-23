@@ -36,6 +36,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 29 | **The trailer:** the picture a chat shows with the link is the map itself | method (film), picture ready | today it shows only the page icon and words that stand beneath it anyway, cut off where a chat uses a square |
 | 30 | **Forgiving a near miss:** a tap just beside the land counts for the nearest tile | method (games), taken as a repair | far out about one tap in three at a town by the water chooses nothing (simulated); with the trial 71 of 72 taps chose a tile instead of 49 |
 | 31 | **Example before the first place:** one button shows the map at work | method (arcade machines), suggestion, trial built | today the page opens as a plain map of Europe without a single travel time; with the trial one tap shows what it is for, and the first own place takes the seat of the example |
+| 32 | **Continuity:** what jumps although it should stand still? | method (film cutting), found a fault, repair ready | on a phone the slider of the legend vanishes at every first change of day or direction, here for 12 to 15 s with three places; five lines keep it in place |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -955,6 +956,29 @@ Of the 12, Konstanz is hit hardest (63% at zoom 7), then the island of Lindau (5
 **Limits.** Not tested with people. While the example is shown the legend still says "From your places". Berlin is one choice; a visitor from France may think the page is about Germany. A tap in Kassel while the example is on first shows the time from Berlin, which is right but may surprise. Other trials switched on at the same time were not tried; the entry stands at the end of TRIALS like those of 25 and 26, to be joined by hand.
 
 **Not taken further today, because others have it:** the card's length on the phone (`research/small-screens.md`, branch `claude/research-reading-maps`) and the warning about missing buses that comes with every tap (`ideas/astro-physics.md`, 29).
+
+## 32. Continuity: what jumps although it should stand still? (film cutting; a literal method)
+
+**The principle.** At a cut, everything that has nothing to do with the change must stay as it was: the glass in the same hand, the lamp in the same corner. Otherwise the eye looks at the mistake and not at the scene. (General knowledge, no source read.)
+
+**Measured** (`jumps.js`, state 1757ce92 with the four repairs of 23 December, phone and laptop size). The place and size of every visible control, in every picture drawn, before and after 16 actions. Switches of the panel stand still in all of them. Two things move:
+
+**1. On a phone the slider vanishes while a new result is awaited.** The legend shrinks from 146 to 99 pixels and grows again. It happens at the first change to another direction or kind of day, the results are kept after that. With three places (`steady-legend.js`):
+
+| Slider gone after pressing | Today | With the repair |
+|---|---|---|
+| "to the places" | 12.5 s | 0 |
+| "Friday" | 15.0 s | 0 |
+| "Sunday" | 12.6 s | 0 |
+| "from the places" (Sunday) | 11.6 s | 0 |
+
+These seconds come from a slow test computer without a graphics chip; how long it is on a real phone was not measured.
+
+**Repair** (`steady-legend.patch`, five lines in `main.js`; fits 1757ce92 alone and after the four repairs). As long as there are places to calculate, the slider stays where it is, grey, with its knob where the visitor left it. Without places it is hidden as before. Checked: two processor speeds, with and without a filter, clearing; no script errors.
+
+**2. On a laptop the card of a tapped tile pushes the whole panel down** by 172 pixels at 800 pixels of window height, and "Night" and "＋ new" out of sight; closing brings them back. Whoever wants to see one tile at night and by day has to scroll in between. No repair made: where the card stands on a laptop is a question of design. It could stand on the map, as on the phone.
+
+**Limits.** Chromium only. Small changes of the legend by one line (14 to 16 pixels, when its heading needs two) stay.
 
 ## Reading: what is read and what is open
 
