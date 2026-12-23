@@ -361,3 +361,21 @@ Trial (`trials/station-ways/`): Germany, weekday, 1,000 starting stations, 15 st
 - Not covered: ticket gates (Germany has none), queues, waiting for lifts, large train stations, other countries. Where gates and deep stations are common (London, Paris) the gap may be larger.
 
 Read: [Estimate Passengers' Walking and Waiting Time in Metro Station Using Smart Card Data](https://doi.org/10.1109/access.2020.2965155) (2020, full text) and [Exploiting smartcard data to estimate distributions of passengers' walking speed and distances along an urban rail transit line](https://doi.org/10.1016/j.trpro.2017.03.006) (2017, full text). Searches in Chinese and Japanese brought mostly other subjects; only abstracts were seen there.
+
+**Coupled trains: a real gap in the rules, but almost never in the timetable.** From genetics: people who share a long identical stretch of the genome share an ancestor, and the positional Burrows-Wheeler transform finds such stretches quickly by sorting (textbook knowledge; of the papers only the first lines in a result list were seen). Here: two trips with the same stations at the same minutes are probably one train of two parts. A traveller who comes with the one part and goes on with the other is already sitting in the right train. Our map asks for the full 5 to 8 minutes of change time, so it misses the connection and waits for the next train.
+
+Searched in 17 countries, Monday to Thursday, trains without S-Bahn and underground (`trials/coupled-trains/`). Counted is a way from train 1 to train 2 that only the change time prevents:
+
+| Country | Pairs of trains with a shared hop | Ways missed | of these, two hops or more together |
+|---|---|---|---|
+| Germany | 1,761 | 97 | 20 |
+| Belgium | 346 | 228 | 72 |
+| Netherlands | 162 | 86 | 0 |
+| Spain | 545 | 41 | 6 |
+| France | 161 | 2 | 0 |
+| 12 others together | 113 | 0 | 0 |
+
+- **Most hits look like chance:** two trains side by side on parallel tracks, as in Brussels between the South and North stations, or in Cologne between Deutz and the main station. The files do not say whether two trips are coupled.
+- **What looks real is tiny.** The clearest case in Germany: Neuenmarkt-Wirsberg to Lichtenfels, 8 trains a day from Nuremberg, going on to Bamberg, 14 minutes lost, which hardly anybody rides, since direct trains go from Nuremberg to Bamberg. Coupled trains mostly start or end together, and then nobody has to cross over.
+- **Verdict:** no rule of its own, no repair. For a new country the program takes under a minute.
+- Not looked at: S-Bahn, and the other days of the week.
