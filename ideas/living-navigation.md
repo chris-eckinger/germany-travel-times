@@ -35,6 +35,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 27 | **Home before dawn** (bats): when does the last trip home leave? | a line in the tile's card, or a second map | half of the homes 30 to 120 minutes away: midnight; two homes equally far by day differ by over an hour in 26%. Patch prepared, off by default |
 | 28 | **The bees' dance:** pass a find on to the others in one breath | a button on the tile's card that copies the result as text | example written, nothing built; suggestion for the owner |
 | 29 | **The chimpanzees' breakfast:** does the average hold for somebody who must be there at 9:00? And who gets there for an early shift? | check | yes, it holds: usually a few minutes less than the average. The first trip only matters at weekends |
+| 30 | **The troop goes at the pace of its small ones:** is the map still right for somebody who walks slowly? | check | yes: at 3.4 instead of 4.8 km/h half of the trips take 3 minutes longer, and the order of homes stays |
+| 31 | **Asleep on the way** (frigatebirds): which far places can be reached overnight in one vehicle? | check | about one far pair in three, with a stop up to 30 km away; noted for a map of more countries |
 
 ## 1. A map in the head
 
@@ -558,6 +560,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
 | Swarms choosing a home | two abstracts used, one more read | idea 28 |
+| Groups of unequal walkers (baboons), walking speed by age | two abstracts | idea 30 |
+| Sleep in flight (frigatebirds) | one abstract | idea 31 |
 | Planning for a time (chimpanzees) | one abstract | idea 29 |
 | When bats fly home | two abstracts used, one more read | idea 27 |
 | Food against crowding (ideal free distribution) | five abstracts | idea 26 |
@@ -1057,3 +1061,46 @@ On Sunday, of two homes equally far on a weekday (30 to 90 minutes), the first a
 **Looked at and left alone:** taking turns, as animals on guard do, instead of meeting in the middle. The session on fair division has it.
 
 Programs: `measure/words/morning.c`, `first.c`.
+
+## 30. The troop goes at the pace of its small ones
+
+**What animals do.** According to PubMed (abstract only), baboons of different size change their pace to stay together; the small ones bear most of the cost ([2021](https://doi.org/10.1098/rspb.2021.0839)).
+
+**For the map.** It walks at 4.8 km/h. A grandmother or a family with a small child does not. According to PubMed (abstract only), the average normal pace runs from 5.2 km/h (men in their forties) to 3.4 (women over 80), from 41 studies ([2011](https://doi.org/10.1016/j.physio.2010.12.004)). The session on medical imaging has tried 4.7 to 4.2 km/h: 94% of the colours stay.
+
+**Trial.** Germany, Mon-Thu, 8:00 to 20:00, from 20 stations to 20,000 homes drawn by residents. All walks at 3.4 km/h, those between stops too; the change time of 3 minutes stays.
+
+| Minutes at 4.8 km/h | Pairs | Longer at 3.4: one in ten below / half / nine in ten below |
+|---|---|---|
+| 30 to 60 | 5,330 | 1 / 3 / 5 |
+| 60 to 90 | 9,016 | 1 / 3 / 6 |
+| 90 to 120 | 11,350 | 1 / 3 / 7 |
+
+- Two homes equally far at 4.8 km/h (30 to 90 minutes) differ by 1 minute at 3.4 (middle), never by over 10.
+- Groups of four with one slow walker: the best of the 20 stations changes in 0.2%.
+
+**So no setting for the pace is needed.** One control fewer to discuss.
+
+**Limits.** Starts are stations, so one walk is missing; from a home to a home it is about twice the walk to the stop. Walking all the way is left out. Stairs, lifts, wheelchairs and the fear of missing a change are something else and not in it.
+
+Program: `measure/words/late.c` with walks multiplied by 1.41.
+
+## 31. Asleep on the way
+
+**What animals do.** According to PubMed (abstract only), frigatebirds on flights of up to 10 days sleep in the air, but only 0.7 hours a day ([2016](https://doi.org/10.1038/ncomms12468)). So possible, but poor sleep.
+
+**For the map.** Eight hours by day cost a day; eight hours in a night train cost a night. The map counts both the same, and its usual average from 8:00 to 20:00 does not see the night train.
+
+**Trial.** One vehicle, on board by 1:00 and after 19:30, 6 hours or more in it, arrival between 5:00 and 10:00. 60,000 random pairs of homes in Germany; half of them lie over 300 km apart, a fifth over 450.
+
+| Distance | Stops within 15 km of both homes | within 30 km | within 30 km, without Flix |
+|---|---|---|---|
+| 300 to 450 km, Mon-Thu | 7% | 17% | 8% |
+| over 450 km, Mon-Thu | 14% | 29% | 19% |
+| over 450 km, Friday | 16% | 33% | 17% |
+
+**Not proposed for now.** Within Germany it helps few pairs, most of the rides are long-distance buses, and nobody promises a bed. With more countries joined, the far pairs grow in number: then a line in the card ("overnight without a change: leaves 22:04, arrives 7:12") could be worth another look.
+
+**Limits.** Distance as the crow flies stands in for the way to the stop; whether a bus or train runs there so late was not checked. Seats and prices are unknown.
+
+Program: `measure/words/asleep.py`.
