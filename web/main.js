@@ -1243,6 +1243,13 @@ function daypartLineOf(tile) {
   return parts.length > 1 ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 }
 const escapeText = (text) => text.replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[character]));
+// Residents are counted in Germany and estimated elsewhere: an estimate says so and is rounded to two digits.
+function residentsText(tile) {
+  const residents = tiles.population[tile];
+  if (!countries || keyOfTile(tile) === HOME_KEY || !residents) return residents.toLocaleString("en");
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(residents)) - 1);
+  return "about " + (Math.round(residents / step) * step).toLocaleString("en");
+}
 function renderSelection() {
   const card = element("selectionCard"), selection = state.selection;
   card.hidden = !selection;
@@ -1253,12 +1260,19 @@ function renderSelection() {
   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
   const lines = valueLines(selection.tile, true);
   if (placeNumber < 0 && lines.length) lines[0] += daypartLineOf(selection.tile);
-  lines.push(tiles.population[selection.tile].toLocaleString("en") + " residents in this tile");
+  lines.push(residentsText(selection.tile) + " residents in this tile");
   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
   element("selectionValues").innerHTML = lines.join("<br>");
   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
   button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : "＋ Add as place";
+}
+// Trial "add": a search result becomes a place at once, and the map shows it with its surroundings.
+async function addResultAsPlace(result) {
+  if (!selectPoint(result.latitude, result.longitude, result.label, false)) return;
+  await addSelectionAsPlace();
+  if (state.places.length) showSurroundings();
+  element("searchInput").value = "";
 }
 async function addSelectionAsPlace() {
   const selection = state.selection, coarse = selection && countryWithLargeTilesAt(selection.tile);
@@ -1275,8 +1289,9 @@ async function addSelectionAsPlace() {
   placesChanged();
   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
   // Only when the page moved the map there and the visitor has not moved it since.
-  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
+  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
 }
+function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
 
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
@@ -1325,6 +1340,10 @@ function setUpSearch() {
       detail.textContent = [result.detail, country.replace(/^the /, "The ") + (lacking && !isEverywhere() ? ", not switched on" : "")].filter(Boolean).join(" · ");
       button.append(label, detail); button.onclick = () => pick(result);
       box.append(button);
+      if (trialChoice("add") !== "direct" || lacking) continue;
+      const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
+      add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
+      const row = document.createElement("div"); row.className = "resultRow"; button.replaceWith(row); row.append(button, add);
     }
     box.hidden = !answer.results.length;
     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
@@ -1338,11 +1357,11 @@ function setUpSearch() {
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { clearTimeout(typingTimer); pickFirst = true; run(); }
     if (event.key === "Escape") { hide(); input.blur(); }
-    if (event.key === "ArrowDown" && !box.hidden) { event.preventDefault(); box.firstElementChild.focus(); }
+    if (event.key === "ArrowDown" && !box.hidden) { event.preventDefault(); box.querySelector(".searchResult").focus(); }
   });
   // The arrow keys walk through the results; above the first one lies the search field.
   box.addEventListener("keydown", (event) => {
-    const here = event.target.closest(".searchResult"), next = !here ? null : event.key === "ArrowDown" ? here.nextElementSibling || here : event.key === "ArrowUp" ? here.previousElementSibling || input : event.key === "Escape" ? input : null;
+    const all = [...box.querySelectorAll(".searchResult")], here = event.target.closest(".searchResult"), next = !here ? null : event.key === "ArrowDown" ? all[all.indexOf(here) + 1] || here : event.key === "ArrowUp" ? all[all.indexOf(here) - 1] || input : event.key === "Escape" ? input : null;
     if (next) { event.preventDefault(); next.focus(); if (event.key === "Escape") hide(); }
   });
   element("locateButton").onclick = () => {
@@ -1380,6 +1399,7 @@ function renderSwitches() {
 function renderFilter() {
   const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
   slider.disabled = choices.length < 2;
+  slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled);
   slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
   slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
   const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
@@ -1447,22 +1467,25 @@ function allCredits() {
 }
 const aboutSets = (key) => setsInUse().filter((set) => set.country === key).map((set) => "<b>" + escapeText(set.name) + "</b>: an additional set under a licence of its own. It is kept in files of its own and brought together with the timetable of " + escapeText(countryNames([key])) + " only in this browser. " +
   set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...set.notes, "Changes on foot between its stops and the others are estimated from the straight line."].map(escapeText).join(" ") + "<br><br>").join("");
-// The part about each country in use: its days and what is special there.
+// Every country in use, Germany among them, in alphabetical order: its timetable days and what is special there.
 function aboutCountries() {
-  if (!countries) return "";
-  return countries.keys.map((key) => {
-    const country = countryIndex.countries[key];
-    return "<b>" + escapeText(country.name) + "</b>: the timetable of " + KINDS_OF_DAY.map((kind) => dateText(country.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + country.notes.map(escapeText).join(" ") + " Residents are an estimate per 0.7 km², not a census count.<br><br>" + aboutSets(key);
-  }).join("") + "Across the border, stops that both timetables know are treated as one and trips they both hold as one trip. Where the two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason.<br><br>";
+  const dayText = (key, kind) => {
+    const day = (key === HOME_KEY ? manifest : countryIndex.countries[key]).days[kind.key];
+    return dateText(day.date) + (day.train_date && day.train_date !== day.date ? ", trains " + dateText(day.train_date) : "") + (day.fill_date ? ", routes without a trip that day " + dateText(day.fill_date) : "");
+  };
+  const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : countryIndex.countries[key].notes).map(escapeText).join(" ");
+  const keys = [HOME_KEY, ...(countries ? countries.keys : [])].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en"));
+  return "<b>Timetable days</b><br>" + keys.map((key) => "<b>" + escapeText(nameWithCapital(key)) + "</b>: " + KINDS_OF_DAY.map((kind) => dayText(key, kind)).join("; ") + ". " + notesOf(key)).join("<br>") + "<br><br>" + keys.map(aboutSets).join("") +
+    "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either." +
+    (countries ? " Residents are a census count in Germany and an estimate elsewhere.<br><br>Across a border, stops that both timetables know are treated as one and trips they both hold as one trip. Where two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason." : "") + "<br><br>";
 }
 function renderAbout() {
-  const days = KINDS_OF_DAY.map((kind) => { const day = manifest.days[kind.key]; return "<b>" + kind.label + "</b>: " + (day.train_date ? "trains of " + dateText(day.train_date) + ", everything else of " : "") + dateText(day.date) + (day.fill_date ? " (routes without any trip that day are filled in from " + dateText(day.fill_date) + ")" : ""); });
   element("aboutText").innerHTML = "<b>" + PAGE_TITLE + "</b> shows travel times by public transport and on foot, door to door, between your places and every tile of " + areaText() + " (" + (tiles ? tiles.count : manifest.tiles.count + (tileSetOfVisit === "coarse" ? 0 : manifest.finer_tiles.groups.split.tiles / 7 * 6)).toLocaleString("en") + (tileSetOfVisit === "mixed" ? " hexagons: about 0.1 km² where people live, 0.7 km² elsewhere). " : " hexagons of about 0.7 km²). ") +
     "Each value is the average over the departures within an hour, waiting included; walking is at " + manifest.walking.kilometres_per_hour + " km/h on real paths. A change takes at least 3 minutes between buses or trams and 5 between trains, and up to 10 between trains at the largest stations; where a country publishes its own change times, those count.<br><br>" +
-    "<b>Timetable days used</b> (feed " + escapeText(manifest.feed.version) + "):<br>" + days.join("<br>") + "<br>" + (manifest.days.weekday.train_date ? "Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map. " : "") + "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either.<br><br>" +
+    aboutCountries() +
     "<b>D-Ticket only</b> leaves out every trip the Deutschlandticket does not cover: long-distance trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
-    "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" + aboutCountries() +
+    "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" +
     "Everything is calculated on this device, except the prestored lists: their results were calculated the same way when the site was built and are downloaded ready-made. " +
     "To keep them small they are rounded: nearly all values keep their colour, but some are a few minutes off, and a single hour of a very long journey can be up to about a quarter of an hour off. Everything the page keeps in this browser of your own places and lists is packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
   element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · " + allCredits();
@@ -1523,6 +1546,7 @@ async function start() {
 
   applyTrials(false); renderCoarseNote();
   // Trial "panel": the switches come first, so that they can be reached while the map stays in view.
+  if (trialChoice("filter") === "map") { document.body.classList.add("filterOnMap"); element("legendScale").after(document.querySelector(".filterRow")); }
   if (trialChoice("panel") === "low" && matchMedia("(max-width: 700px)").matches) { document.body.classList.add("lowPanel"); element("panelBody").prepend(element("showSection")); }
   if (isEverywhere()) {
     mapView.map.setMinZoom(settings.everywhereLeastZoom);

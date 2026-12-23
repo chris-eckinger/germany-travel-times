@@ -92,11 +92,13 @@ export function searchStations(stations, question, isOnMap) {
   const words = simplified(question).split(" ").filter(Boolean);
   if (!words.length) return [];
   if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(stations.nameOf(station)); }
-  const found = [], whole = words.join(" ");
+  // "Köln Hauptbahnhof" also finds "Köln Hbf", and the other way round: timetables write both.
+  const OTHER_SPELLING = { hauptbahnhof: "hbf", hbf: "hauptbahnhof" };
+  const found = [], wholes = [words.join(" "), words.map((word) => OTHER_SPELLING[word] || word).join(" ")];
   for (let station = 0; station < stations.count; station++) {
     const name = stations.simplifiedNames[station];
-    if (!words.every((word) => name.includes(word))) continue;
-    const score = (name.startsWith(whole) ? 0 : name.startsWith(words[0]) ? 1 : 2) * 2 + (stations.trainStation[station] ? (MAIN_STATION.test(name) ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1) + name.length / 1000;
+    if (!words.every((word) => name.includes(word) || (OTHER_SPELLING[word] && name.includes(OTHER_SPELLING[word])))) continue;
+    const score = (wholes.some((whole) => name.startsWith(whole)) ? 0 : name.startsWith(words[0]) ? 1 : 2) * 2 + (stations.trainStation[station] ? (MAIN_STATION.test(name) ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1) + name.length / 1000;
     found.push([score, station]);
   }
   found.sort((first, second) => first[0] - second[0]);
