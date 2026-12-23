@@ -1063,7 +1063,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Timing of contrast agents (a small test shot first) | one search, no hit used | open |
 | Eye tests and hearing aids: finding a setting by comparing pairs | three searches, six abstracts | idea 5u |
 | Remembered pain, second search; bottlenecks in vessels; keyhole pictures in MRI | one search each, no hit used | nothing new; speed by order in memory is done elsewhere (no gain) |
-| Scout views before a CT scan | six searches, six abstracts | idea 5v |
+| Scout views before a CT scan | five searches, six abstracts | idea 5v |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
