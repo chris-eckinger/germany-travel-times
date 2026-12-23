@@ -25,6 +25,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 18 | **Time lapse:** press play and watch the reach grow from the place | method (film), suggestion | runs with the page's own slider; shows islands that are reached before the land in front of them; a step costs the page about 28 ms; not tried with people or on a real phone |
 | 19 | **The first tap comes closer:** far out a tap zooms in, near it chooses | method (strategy games), suggestion | choosing one's town by tapping only: 84 km beside it today, 1.5 km with the trial (middle of 24 simulated tries); 3 taps instead of 1; not tried with people |
 | 20 | **Out, across and in:** the way to a searched place as an establishing shot | method (film), suggestion | on far ways start and destination are both out of sight for 60 to 80% of the time today, 0 to 9% with the trial; takes 0.5 to 1.8 s instead of 0.6 s; not tried with people |
+| 21 | **"Look here":** a link that shows one spot of the map to others | method (games), suggestion | works on the page: the link holds only the spot, and whoever opens it sees their own time to it; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -572,6 +573,37 @@ The pictures were painted in peace afterwards; in the movement itself the colour
 **Would a visitor notice it, and miss it?** Notice: a little, as a calmer way. Miss: hardly; whoever searches Berlin mostly knows where it lies, and after "Add" the page pulls back anyway and shows all places. It helps with places one does not know.
 
 **Where it breaks down.** Up to 1.2 s later at the goal, every time. Large movements make some people dizzy. Weaker phones may not show the movement smoothly. Not tried on a phone nor with people. The page was run at 29edef6; the patch was made for the state after it. A list or a link opens without movement and stays as it is.
+
+## 21. "Look here": showing one spot to others (games; a literal method)
+
+**The principle.** In team games one tap on the map puts a mark there that all others see, a "ping". It says "here", and words are not needed.
+
+**Here.** A group that looks for a meeting place talks about spots: "what about Göttingen?" Today the page can pass on only ready-made lists. Somebody who has found a good tile must describe it, and the others must find it again.
+
+**Trial** (`show-spot.patch`, off by default, `#trials=1&look=on`; `show-spot.js`). The card of a tile gets the button "Show this spot to others". On phones it is meant to open the phone's own share window (not tried), elsewhere it copies a link like `#spot=51.5368,9.9237`. Whoever opens it sees "Look here" at the spot, and:
+
+- **with places of their own** (they are still in their browser): at once their own time to it, with place and spot in view;
+- **on a first visit:** "Somebody shows you this spot. Search where you start, and you see how long it takes you." After the search the card of the spot comes back with their time;
+- **with a ready-made list loaded by the sender:** the list travels along, as in "Copy link".
+
+![From the left: the sender with the button; first visit; the same after searching Köln; somebody whose place is Munich; with a ready-made list](../trials/games-film/show-spot.jpg)
+
+**What the link holds.** The middle of the tile, a ready-made list and its view if one is loaded, and the trial switches. Not the sender's own places: this keeps "own places never travel in a link". The button is missing on tiles that are own places. The part after `#` is not sent to the site's server; the background map learns which part of the map is looked at, as always.
+
+**Tried** in the browser, phone size, with four visitors, without errors; the address search was answered by the test itself. "Look here" is free to see at 390 x 844 and on a laptop. At 360 x 640 the card covers it. The first version hid the spot under the card at every phone size; that is why the badge and the space for the card came in.
+
+**Sources, abstracts only.** [Leavitt and others 2016](https://doi.org/10.1145/2858036.2858132): 84,489 players, 10,293 matches; more pings go with better play, but less and less so. [Wuertz and others 2017](https://doi.org/10.1145/3025453.3025967): survey of 167 players; pings count as essential for winning, drawing on the map does not. So: a point, no drawing tools. Both are about quick games, not about planning a meeting.
+
+**Would a visitor notice it, and miss it?** Somebody who plans alone: no. A group: probably yes, because everybody sees their own time without telling anybody where they live. That is my judgement, nobody was asked.
+
+**Where it breaks down.**
+
+- Each person sees their own time; nobody sees all times together. For that the places would have to travel, which is decided against.
+- A tile near somebody's home can be passed on; that is the sender's choice.
+- After loading, the spot is gone from the address (as with other parts the page does not keep), so a reload loses it.
+- A third button makes the card longer.
+- If a list travels along and the receiver has places in no list, the page asks before it replaces them; the page has done so before, but it was not tried here.
+- The patch was run on 29edef6; on the newest state it was only checked to apply. Its line in `TRIALS` must be joined by hand with those of the other patches.
 
 ## Reading: what is read and what is open
 
