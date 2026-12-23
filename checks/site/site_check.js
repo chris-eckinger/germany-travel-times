@@ -359,10 +359,15 @@ async function runSize(sizeName, browser, memory) {
   const session = await context.newCDPSession(page); await session.send("Network.enable");
   session.on("Network.loadingFinished", (event) => { transferred += event.encodedDataLength; });
   await waitUntilSumsKept(page);
+  await page.waitForFunction(() => germanyTravelTimes.pictureIsKept(), null, { timeout: 30000, polling: 100 });
   const valuesBeforeReload = await valuesOf(page), firstCalculation = record.calculations[0], reloadStarted = Date.now();
   await page.reload();
   await page.waitForFunction(() => globalThis.germanyTravelTimes, null, { timeout: 120000 });
+  await page.waitForFunction(() => germanyTravelTimes.showsLastPicture() || germanyTravelTimes.allValues(), null, { timeout: 120000, polling: 20 });
+  record.secondVisitSecondsUntilLastPicture = (Date.now() - reloadStarted) / 1000;
+  const lastPicture = await page.evaluate(() => ({ isShown: germanyTravelTimes.showsLastPicture(), share: germanyTravelTimes.paintedShare(), note: document.getElementById("legendNote").textContent }));
   await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 1 && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  check("second visit: the colours of the last visit stand on the map before the values are read back, and the legend says so", lastPicture.isShown && lastPicture.share > 0.01 && /colours of your last visit/.test(lastPicture.note) && !(await page.evaluate(() => germanyTravelTimes.showsLastPicture())), record.secondVisitSecondsUntilLastPicture.toFixed(1) + " s from the reload");
   record.secondVisitSecondsUntilColoured = (Date.now() - reloadStarted) / 1000;
   await page.waitForTimeout(600);
   const secondVisit = await page.evaluate(() => ({ finished: germanyTravelTimes.calculations.state.finishedCount, engine: Boolean(germanyTravelTimes.calculations.state.engine), running: Boolean(germanyTravelTimes.calculations.state.running), note: document.getElementById("storedText").textContent }));

@@ -69,7 +69,7 @@ function createHelper() {
 // Opens the store for one data version and removes what belongs to any other version. Resolves to null without storage.
 export async function openResultStore(version, onChange) {
   let cache = null;
-  const prefix = new URL("results/" + version + "/", location.href).href, indexAddress = prefix + "index";
+  const prefix = new URL("results/" + version + "/", location.href).href, indexAddress = prefix + "index", pictureAddress = prefix + "picture";
   const items = new Map();                 // name -> { bytes, usedAt }
   let indexTimer = null;
   const addressOf = (name) => prefix + "file/" + encodeURIComponent(name);
@@ -165,7 +165,25 @@ export async function openResultStore(version, onChange) {
     singlesOpen: () => singlesWaiting.length + singlesBeingPacked,
     helperCount: helper.count,
     remove,
-    async clear() { clears++; for (const waiting of singlesWaiting.splice(0)) waiting.resolve(false); for (const name of [...items.keys()]) await remove(name); onChange(); },
+    // The picture last shown: one colour number per tile (Uint8Array). name says everything it depends on; readPicture
+    // gives { name, numbers } or null. It is about a tenth of a megabyte and stands outside the list of results.
+    async readPicture() {
+      try {
+        const kept = await cache.match(pictureAddress);
+        return kept ? { name: kept.headers.get("x-name"), numbers: new Uint8Array(await throughStream([await kept.blob()], new DecompressionStream("deflate-raw"))) } : null;
+      } catch (error) { return null; }
+    },
+    async keepPicture(name, numbers) {
+      const clearsBefore = clears;
+      try {
+        const packed = await throughStream([numbers], new CompressionStream("deflate-raw"));
+        if (clears !== clearsBefore) return false;
+        await cache.put(pictureAddress, new Response(packed, { headers: { "x-name": name } }));
+        if (clears !== clearsBefore) { await cache.delete(pictureAddress); return false; }          // everything was deleted meanwhile
+        return true;
+      } catch (error) { return false; }
+    },
+    async clear() { clears++; try { await cache.delete(pictureAddress); } catch (error) { /* gone anyway */ } for (const waiting of singlesWaiting.splice(0)) waiting.resolve(false); for (const name of [...items.keys()]) await remove(name); onChange(); },
   };
   return store;
 }

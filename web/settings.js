@@ -96,6 +96,7 @@ export const settings = {
   // has looked at.
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
+  millisecondsBeforePictureIsKept: 1000,             // how long a complete view must stand before its colours are kept for the next visit
   resultFormat: 3,                                   // raise when the stored files change their layout
   keptSumToleranceMinutes: 1,
   keptSumToleranceShare: 0.01,                       // for long times: this share of the value, when that is more

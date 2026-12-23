@@ -39,7 +39,7 @@ function persist() {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
       direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
-  followAddress();
+  followAddress(); dropPictureOfOtherView(); keepPictureSoon();
 }
 // A place as it is kept in the browser: the id of the coarse tile around it, its name, its weight and its point (the
 // middle of its tile). Both tile sets read this: the coarse set takes the id, the mixed set the tile at the point.
@@ -189,6 +189,43 @@ async function collectPlaceTimes() {
   } finally { collectingTimes = false; }
   if (isNew) { showValues(); renderSwitches(); }
 }
+// The picture of the last visit. The values behind the colours take seconds to read back; the colours alone are one byte per
+// tile. They are kept when a view is complete, and painted at the next visit until the values are there. The name holds
+// everything the colours depend on: under any other name the picture is not shown.
+let lastPicture = null, pictureKeptAs = "", pictureTimer = null;
+const tileMarks = new WeakMap();
+// Names the tiles and their order, by every 16th tile.
+function tileMarkOf(tiles) {
+  if (!tileMarks.has(tiles)) { let mark = 7; for (let tile = 0; tile < tiles.count; tile += 16) mark = Math.imul(mark ^ tiles.low[tile], 16777619) ^ tiles.high[tile]; tileMarks.set(tiles, tiles.count + "/" + mark); }
+  return tileMarks.get(tiles);
+}
+function pictureName() {
+  const pictureShares = hourShares(state.dayparts, state.activeDaypart), target = calculations && pictureShares ? targetOfPlaces() : null;
+  if (!target || !target.size) return "";
+  return shortHash([dataVersionOf(manifest), tileMarkOf(tiles), signatureOf([...target].map(([key, entry]) => [key, entry.weight])), Array.from(pictureShares).join(","), state.filterMinutes, FIELD_ENDS.join(","), SHOWN_COLOURS.join(",")].join("|"));
+}
+const pictureOfLastVisit = () => (!tileValues && lastPicture ? lastPicture.numbers : null);
+async function showPictureOfLastVisit() {
+  const kept = store ? await store.readPicture() : null;
+  if (!kept || tileValues || kept.numbers.length !== tiles.count || kept.name !== pictureName()) return;
+  lastPicture = kept; pictureKeptAs = kept.name;
+  drawHexagons(true);
+}
+// The visitor has changed something before the values were there: the colours of the last visit are no longer the answer.
+function dropPictureOfOtherView() {
+  if (!lastPicture || lastPicture.name === pictureName()) return;
+  lastPicture = null;
+  if (!tileValues) drawHexagons(true);
+}
+// Kept once the view has stood complete for a moment. The map by the longest trip is not kept: every visit starts with the average.
+function keepPictureSoon() {
+  clearTimeout(pictureTimer);
+  if (store) pictureTimer = setTimeout(async () => {
+    if (!foregroundComplete || combining || refinement || !tileValues || tilesNotYet || longestShown() || homePreviewShown()) return;
+    const name = pictureName();
+    if (name && name !== pictureKeptAs && await store.keepPicture(name, filteredTiles())) pictureKeptAs = name;
+  }, settings.millisecondsBeforePictureIsKept);
+}
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
   shares = hourShares(state.dayparts, state.activeDaypart);
@@ -212,6 +249,7 @@ function showValues(quietly) {
     }
     for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) { if (!tilesNotYet || !tilesNotYet[tile]) tilesWithoutConnection++; } else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
   } else tileValues = null;
+  if (tileValues) lastPicture = null;
   colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
   drawHexagons(!quietly); renderSelection();
@@ -438,7 +476,7 @@ async function refreshValues() {
   showValues(); renderStatus();
   if (trialChoice("several") === "each") renderSwitches();
   foregroundComplete = complete;
-  if (complete) keepSumsSoon();
+  if (complete) { keepSumsSoon(); keepPictureSoon(); }
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
   // name the places and an edit finds them.
   if (complete && countedJobs.length <= calculations.resultsKeptInMemory) calculations.bringIntoMemory(countedJobs.map((job) => calculations.keyOf(job)));
@@ -549,9 +587,10 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
   const box = mapView.box(settings.paintedMarginShare), start = performance.now();
   // Without values (no place chosen yet, or the first result still being calculated): every tile in a pale grey.
-  const waiting = !tileValues;
+  // Until the values are there, the colours of the last visit stand in for them if they were kept for this very view.
+  const kept = pictureOfLastVisit(), waiting = !tileValues && !kept;
   if (waiting && !waitingColours) waitingColours = new Uint8Array(tiles.count);
-  const tileColours = waiting ? waitingColours : filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
+  const tileColours = waiting ? waitingColours : kept || filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
   // Small tiles without values of their own yet are painted as the large tile they come from, whose middle the first of the seven has.
@@ -662,6 +701,7 @@ function renderLegend() {
   if (!tileValues) {
     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
+    if (pictureOfLastVisit()) note.textContent = "These are the colours of your last visit. The travel times behind them follow in a moment.";
     if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
     return;
   }
@@ -1103,7 +1143,7 @@ function setUpLists() {
   };
   element("heldBackButton").onclick = () => { heldBack = false; placesChanged(); };
   element("meetingButton").onclick = () => { state.direction = "from"; switchesChanged(); };
-  element("storedDelete").onclick = async () => { sumKept = ""; stopPreparation(); if (store) await store.clear(); updatePreparation(); };
+  element("storedDelete").onclick = async () => { sumKept = pictureKeptAs = ""; clearTimeout(pictureTimer); stopPreparation(); if (store) await store.clear(); updatePreparation(); };
   element("preparationButton").onclick = () => {
     if (preparationView().offer) preparationAsked = true; else { preparationPaused = !preparationPaused; calculations.setBackgroundPaused(preparationPaused); }
     updatePreparation();
@@ -1682,6 +1722,7 @@ async function start() {
     if (before.panelIsOpen) { element("panel").classList.remove("collapsed"); element("panelHeader").setAttribute("aria-expanded", "true"); }
     if (before.selection && isInUse(before.selection.latitude, before.selection.longitude)) selectPoint(before.selection.latitude, before.selection.longitude, before.selection.name, false);
   } else if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 });
+  showPictureOfLastVisit();
   if (isEverywhere()) {
     // Those that load only when a place in them is picked look like the others: the same grey.
     const here = [HOME_KEY, ...(countries ? countries.keys : [])];
@@ -1691,6 +1732,7 @@ async function start() {
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
+    showsLastPicture: () => Boolean(pictureOfLastVisit()), pictureIsKept: () => Boolean(pictureKeptAs) && pictureKeptAs === pictureName(),
     drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },

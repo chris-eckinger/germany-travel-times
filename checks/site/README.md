@@ -48,6 +48,8 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 
 **Tested against a supplied answer only:** the Photon address search. Photon cannot be reached from the build machine, so the script answers the page's request itself with a reply in Photon's GeoJSON format. The fallback over the station names, the background map (OpenFreeMap) and everything else are tested for real.
 
+**Added on 23 Dec 2026 with the last picture.** One check per size in the full check: on the second visit the colours of the last visit stand on the map before the values are read back, and the legend says so.
+
 **Memory figures:** "engine memory" is the size of the WebAssembly memory. "Largest page process" is the peak resident memory of the browser process that holds the page and its worker, read from the system; in this headless Chromium the map is drawn by software, so the figure is higher than on a device with a graphics chip.
 
 **Added on 21 Dec 2026 with the direct links.** Nine checks per size, in the quick and the full check: an address that names a ready-made list and a view opens them on a first visit without a calculation; the same after a reload; "Copy link" puts the link on the clipboard and says so; the address follows the view; an edit of the list takes the name out of the address and hides "Copy link"; a visitor with own places in no list is asked first, and "Cancel" keeps them; a link put into the open page's address opens that list; an unknown name leaves the page as it was, with a note; no script errors.
