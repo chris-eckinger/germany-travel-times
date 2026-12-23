@@ -184,6 +184,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .daypartTime { white-space: nowrap; }
 .daypartTime b { font-weight: 600; }
 /* A button beside each search result. */
+.searchMore { padding: 10px 12px; color: #555; font-size: 13px; }
 .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
 .resultRow:last-child { border-bottom: 0; }
 .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
