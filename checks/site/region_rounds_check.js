@@ -4,11 +4,12 @@
 // 2. A place chosen as early as possible after opening, in an empty browser, 8 times: the page must always finish.
 //     node checks/site/region_rounds_check.js <served folder> <page in it, "" for root> [laptop|phone] [rounds=6] [tries=8]      (rounds=0: only the second)
 const fs = require("fs"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+const pageFile = (folder, name) => { let list = []; try { list = JSON.parse(fs.readFileSync(path.join(folder, "files.json"), "utf8")); } catch (error) { /* names without a mark */ } const [stem, ending] = name.split("."), marked = list.find((one) => new RegExp(`^${stem}-[0-9a-f]{10}\\.${ending}$`).test(one)); return path.join(folder, marked || name); };      // published files carry a mark in their names
 const [folder, inFolder = "", ...options] = process.argv.slice(2), given = (name, usual) => Number((options.find((one) => one.startsWith(name + "=")) || "=" + usual).split("=")[1]);
 if (!folder) { console.log("The folder of the site is missing"); process.exit(2); }
 const sizes = ["laptop", "phone"].filter((size) => options.includes(size)), began = Date.now(), sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)); let failed = 0, count = 0;
 const check = (name, passed, detail = "") => { count++; if (!passed) failed++; console.log(`${String(Math.round((Date.now() - began) / 1000)).padStart(4)} s ${passed ? "ok     " : "FAILED "} ${name}${detail ? "  (" + detail + ")" : ""}`); };
-const storageKey = /storageKey: "([^"]+)"/.exec(fs.readFileSync(path.join(folder, inFolder, "settings.js"), "utf8"))[1];
+const storageKey = /storageKey: "([^"]+)"/.exec(fs.readFileSync(pageFile(path.join(folder, inFolder), "settings.js"), "utf8"))[1];
 const VIEWS = [["Germany", [51.0, 10.4], 5.6], ["Upper Franconia", [50.0, 11.5], 8.5], ["Erfurt", [50.98, 11.03], 8.5], ["Germany", [51.0, 10.4], 5.6], ["Erfurt, close", [50.98, 11.03], 10.5], ["Europe", [50.0, 9.0], 4.2]];
 (async () => {
   const server = await serve(path.resolve(folder)), site = address + (fs.existsSync(path.join(folder, inFolder, "index.html")) ? inFolder : ""), browser = await playwright.chromium.launch(), list = JSON.parse(fs.readFileSync(path.join(folder, inFolder, "lists.json"))).lists[0].places.slice(0, 16);
