@@ -683,7 +683,7 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 
 **Does the planner say the same as the map?** The map gives the average over an hour, with the waiting; the planner lists single trips without it.
 - Frankfurt to Görlitz, leaving 9 to 10: about 6 h 47 from the planner's trips, the map says 7 h 00 (not exactly the same spot).
-- Frankfurt to Schotten-Einartshausen: about 3 h 13 against 2 h 44. **Not explained;** passed on to the independent tester.
+- Frankfurt to Schotten-Einartshausen: about 3 h 13 against 2 h 44. The independent tester found the reason: our connection exists (Frankfurt 9:49, Friedberg, Nidda 10:58, bus 362), but the bus leaves 4 minutes after the train arrives. Our rule for that change needs exactly 4 minutes, Transitous 5, so it leaves this connection out. No fault in the data; which of the two is right for Nidda is open. It shows how one minute in a rule for changes can become half an hour in the country.
 - By default Transitous allows only short walks and missed the hourly connection to that village. The link asks for walks of up to 60 minutes.
 - The map takes most trains from 7 January and buses from 13 January 2027. The link uses the 13th, because on the 7th fewer buses ran to the village (still school holidays in Hesse, I think).
 
