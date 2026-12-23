@@ -70,7 +70,7 @@ Fewer than 4 tiles asked for in a block are done the old way, one by one.
 
 **Two mistakes found on the way.** The comparison program packed the walks after the search, which discards the search's result: for one direction both ways then saw only the walk and agreed about nothing. It now searches again and prints the share of values that contain timetables. And the first version refused walks above 18.2 hours, which would have stopped the page for D-Ticket only with a neighbouring country on; the check over all files found it.
 
-**Not tested:** a real phone; Safari and Firefox (the engine now needs WebAssembly SIMD, which the reader of the ready-made lists needed already; a browser without it could so far still calculate and now only gets the sentence); graphics processor; several helpers on this form; `engine_speed` and `symmetry` (their data is not here).
+**Not tested:** a real phone; Safari and Firefox (the engine now needs WebAssembly SIMD, which the reader of the ready-made lists needed already; a browser without it could so far still calculate and now only gets the sentence); graphics processor; helpers on a phone; `engine_speed` and `symmetry` (their data is not here).
 
 ## Ready-made lists stay valid
 
@@ -86,6 +86,7 @@ They are made by the old step in `engine.c`, which is untouched; the values are 
 | Predict a tile's walk from its neighbour's | Neighbours' walks to the same station differ by 299 s (Germany) and 538 s (Sweden) in the middle: not similar enough |
 | Four, six or eight walks at once instead of two in the innermost loop (tried by the reader session, after [BRIK](https://arxiv.org/abs/2612.13422)) | Berlin, in WebAssembly: all forms 519 to 530 ms (from) and 584 to 598 ms (to). No gain |
 | Number and seconds of a walk packed into one word (worked out by the reader session, after [PackSELL](https://arxiv.org/abs/2604.13433)) | 19.3 to 19.7 instead of 23.2 bytes per tile by its count, about 6 MB for Germany, for more work at every reading. Not built |
+| Several helpers that share the blocks (built and measured by the browser session: a trial page in Chromium, Germany, 6 searches, middle of 5 runs, packing and hand-over counted) | 398 to 577 ms without helpers, 257 to 434 with two, which is the best; more are slower again. Two helpers take 152 MB. 0 values differ. Not worth about 0.14 s. Not measured on phones |
 
 Not tried: numbers of 16 bits instead of 32 (eight at a time); prefix sums for tiles with one station; tile numbers and centres worked out from the hexagon tree instead of stored (16 bytes per tile, probably under 5; an estimate).
 
