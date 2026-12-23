@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Trial: a map in the head</title>
+<style>body{margin:0;font:15px system-ui;background:#f4f3ef;color:#222}header{padding:10px 14px}canvas{display:block;margin:auto;touch-action:none;cursor:grab}b{font-weight:650}</style>
+<header><b>Estimate, not a calculation.</b> Drag the pin, tap to add a place, double-click a pin to remove it. <span id="say"></span></header><canvas id="c"></canvas>
+<script type="module">
+// Trial for ideas/living-navigation.md. Average minutes from the places, Mon-Thu, night left out, from a file with 256 big stations,
+// the minutes between them, and two gateways for each inhabited cell of about 5 square kilometres in Germany.
+const head = await (await fetch("map-in-the-head.json")).json(), raw = await (await fetch("map-in-the-head.bin")).arrayBuffer(), { cells, K, n } = head;
+let at = 0; const take = (Type, count) => { const part = new Type(raw.slice(at, at + count * Type.BYTES_PER_ELEMENT)); at += part.byteLength; return part; };
+const lat = take(Float32Array, cells), lon = take(Float32Array, cells), table = take(Uint8Array, K * K), gate = take(Uint16Array, n * cells), added = Float32Array.from(take(Uint8Array, n * cells), (value) => (value / 4) ** 2);
+export function estimate(place, sum) {                     // adds the minutes from the place's cell to every cell
+  let own = 0, least = 1e9; for (let c = 0; c < cells; c++) { const d = (lat[c] - place[0]) ** 2 + ((lon[c] - place[1]) * 0.63) ** 2; if (d < least) { least = d; own = c; } }
+  const via = new Float32Array(K).fill(1e6);
+  for (let g = 0; g < n; g++) { const a = gate[g * cells + own], t = added[g * cells + own]; for (let b = 0; b < K; b++) via[b] = Math.min(via[b], t + 4 * table[a * K + b]); }
+  for (let c = 0; c < cells; c++) {
+    let best = Math.hypot((lat[c] - place[0]) * 111.2, (lon[c] - place[1]) * 111.2 * Math.cos(place[0] * Math.PI / 180)) * 16.625;   // on foot
+    for (let g = 0; g < n; g++) { const v = via[gate[g * cells + c]] + added[g * cells + c]; if (v < best) best = v; }
+    sum[c] += best;
+  }
+}
+const ends = [15, 30, 40, 50, 60, 90, 120, 180, 240, 300, 360, 480, 720, 1080, 1440], colours = ["#a5e68c", "#1f7a2c", "#9ccdf7", "#5480b2", "#0a2f6e", "#ffe58f", "#d47800", "#ffbdb3", "#c17e7b", "#823f43", "#42000b", "#dcc6f7", "#a187c5", "#674993", "#2c0a58"];
+const height = Math.min(innerHeight - 70, 900), scale = height / (Math.log(Math.tan(Math.PI / 4 + 55.1 * Math.PI / 360)) - Math.log(Math.tan(Math.PI / 4 + 47.2 * Math.PI / 360))), my = (l) => Math.log(Math.tan(Math.PI / 4 + l * Math.PI / 360)), top_ = my(55.1);
+const X = (l) => (l - 5.7) * Math.PI / 180 * scale, Y = (l) => (top_ - my(l)) * scale, back = (x, y) => [(Math.atan(Math.exp(top_ - y / scale)) - Math.PI / 4) * 360 / Math.PI, x / scale * 180 / Math.PI + 5.7];
+const canvas = document.getElementById("c"), ratio = devicePixelRatio || 1, width = X(15.2); canvas.width = width * ratio; canvas.height = height * ratio; canvas.style.width = width + "px"; canvas.style.height = height + "px";
+const g = canvas.getContext("2d"); g.scale(ratio, ratio); const px = Float32Array.from(lon, X), py = Float32Array.from(lat, Y), dot = Math.max(1.6, height / 330);
+let places = [[50.107, 8.663]]; const took = [];
+function paint(given) {
+  const started = performance.now(), sum = new Float32Array(cells); for (const place of places) estimate(place, sum); const calculated = performance.now() - started; if (given) sum.set(given);
+  g.clearRect(0, 0, width, height); const groups = colours.map(() => new Path2D());
+  for (let c = 0; c < cells; c++) { const value = sum[c] / places.length; let k = 0; while (k < 14 && value > ends[k]) k++; groups[k].rect(px[c] - dot / 2, py[c] - dot / 2, dot, dot); }
+  groups.forEach((path, k) => { g.fillStyle = colours[k]; g.fill(path); });
+  for (const [a, b] of places) { g.beginPath(); g.arc(X(b), Y(a), 7, 0, 7); g.fillStyle = "#0b0b0b"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke(); }
+  took.push(calculated); document.getElementById("say").textContent = `${places.length} place(s): estimated in ${calculated.toFixed(1)} ms`;
+}
+let held = -1; const near = (e) => places.findIndex(([a, b]) => Math.hypot(X(b) - e.offsetX, Y(a) - e.offsetY) < 16);
+canvas.onpointerdown = (e) => { held = near(e); if (held < 0) { places.push(back(e.offsetX, e.offsetY)); held = places.length - 1; } canvas.setPointerCapture(e.pointerId); paint(); };
+canvas.onpointermove = (e) => { if (held >= 0) { places[held] = back(e.offsetX, e.offsetY); paint(); } }; canvas.onpointerup = () => { held = -1; };
+canvas.ondblclick = (e) => { const k = near(e); if (k >= 0 && places.length > 1) { places.splice(k, 1); paint(); } };
+paint(); globalThis.trial = { set: (list, given) => { places = list; paint(given); }, took, estimate, cells };
+</script>
