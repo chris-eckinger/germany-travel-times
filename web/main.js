@@ -964,7 +964,7 @@ function applyTrials(repaint) {
     renderSwitch(row, entry.options, trial.choices[entry.key], (key) => { trial.choices[entry.key] = key; followAddress(); if (entry.restarts) location.reload(); else applyTrials(true); });
     switches.append(label, row);
   }
-  if (repaint && tiles) drawHexagons(true);
+  if (repaint && tiles) { drawHexagons(true); renderSelection(); }
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
 // The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
@@ -1214,6 +1214,12 @@ function valueLines(tile, detailed) {
   entries.sort((first, second) => first.minutes - second.minutes);
   return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();
 }
+// Trial "card": the tile's time in each part of the day, once every place is in.
+function daypartLineOf(tile) {
+  if (trialChoice("card") !== "dayparts" || state.activeDaypart >= 0 || !tileValues || !countedJobs.length || countedJobs.length < wantedJobs().length || homePreviewShown() || tilesNotYet) return "";
+  const parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(accumulator.valueAt(tile, own)) + "</b></span>");
+  return parts.length > 1 ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
+}
 const escapeText = (text) => text.replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[character]));
 function renderSelection() {
   const card = element("selectionCard"), selection = state.selection;
@@ -1224,6 +1230,7 @@ function renderSelection() {
   const placeNumber = state.places.findIndex((place) => place.tile === selection.tile);
   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
   const lines = valueLines(selection.tile, true);
+  if (placeNumber < 0 && lines.length) lines[0] += daypartLineOf(selection.tile);
   lines.push(tiles.population[selection.tile].toLocaleString("en") + " residents in this tile");
   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
   element("selectionValues").innerHTML = lines.join("<br>");
@@ -1244,6 +1251,8 @@ async function addSelectionAsPlace() {
   if (!selection || state.places.some((place) => place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
   state.places.push({ identifierText: tileIdentifierText(tiles, selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 });
   placesChanged();
+  // Trial "added": from street level back to where the colours say something, with all places in view.
+  if (trialChoice("added") === "around" && mapView.map.getZoom() > settings.zoomAfterAdding) mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
 }
 
 function showTooltip(latitude, longitude, x, y) {
@@ -1486,6 +1495,8 @@ async function start() {
   });
 
   applyTrials(false); renderCoarseNote();
+  // Trial "panel": the switches come first, so that they can be reached while the map stays in view.
+  if (trialChoice("panel") === "low" && matchMedia("(max-width: 700px)").matches) { document.body.classList.add("lowPanel"); element("panelBody").prepend(element("showSection")); }
   if (isEverywhere()) {
     PAGE_TITLE = "Travel Times"; document.title = element("pageName").textContent = PAGE_TITLE;
     mapView.map.setMinZoom(settings.everywhereLeastZoom);
