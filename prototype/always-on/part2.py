@@ -1,4 +1,5 @@
-# partition v2: big connected pieces cut by METIS, small ones join the nearest region. args: name target_hops ufactor
+# partition v2: big connected pieces cut by METIS, small ones join the nearest region. args: name target_hops ufactor [seeds] [ufactor for the British Isles]
+# Stations joined by walks are one point for METIS. The British Isles are cut by themselves: London needs a larger region than the rest.
 import numpy as np, scipy.sparse as sp, scipy.sparse.csgraph as cg, pymetis, sys
 from scipy.spatial import cKDTree
 E='../europe/'; name,target,uf=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]); seeds=int(sys.argv[4]) if len(sys.argv)>4 else 8
@@ -10,7 +11,13 @@ a,b=dep[ok],arr[ok]; act=np.bincount(a,minlength=n)+np.bincount(b,minlength=n); 
 fo=np.fromfile(E+'fp_offsets.i4','<i4'); ft=np.fromfile(E+'fp_targets.i4','<i4'); src=np.repeat(np.arange(n),np.diff(fo))
 m=a!=b; lo,hi=np.minimum(a[m],b[m]),np.maximum(a[m],b[m]); G=sp.coo_matrix((np.ones(len(lo)),(lo,hi)),shape=(n,n)).tocsr()
 f=(act[src]>0)&(act[ft]>0)&(src<ft); G=G+sp.coo_matrix((20+20*(act[src]+act[ft])[f],(src[f],ft[f])),shape=(n,n)).tocsr()
-S=(G+G.T).tocsr(); nc,l=cg.connected_components(S,directed=False); size=np.bincount(l,weights=act)
+_,group=cg.connected_components(sp.coo_matrix((np.ones(len(src)),(src,ft)),shape=(n,n)),directed=False)
+N=n; full_act=act; ng=group.max()+1; M=sp.coo_matrix((np.ones(n),(np.arange(n),group)),shape=(n,ng)).tocsr(); G=(M.T@G@M).tocsr(); G.setdiag(0); G.eliminate_zeros(); act=np.bincount(group,weights=act,minlength=ng); n=ng
+S=(G+G.T).tocsr(); import json
+parts=json.load(open(E+'meta.json'))['parts']; off=[x['offset'] for x in parts]; keys=[x['key'] for x in parts]; c=np.searchsorted(off,np.arange(N),side='right')-1
+isles=np.zeros(n,bool); isles[group[np.isin(c,[i for i,x in enumerate(keys) if x in ('great-britain','ireland')])]]=True
+C=S.tocoo(); q=isles[C.row]==isles[C.col]; nc,l=cg.connected_components(sp.coo_matrix((C.data[q],(C.row[q],C.col[q])),shape=(n,n)),directed=False); size=np.bincount(l,weights=act)
+UF={True:int(sys.argv[5]) if len(sys.argv)>5 else 2500,False:uf}
 part=np.full(n,-1,np.int32); k=0
 for c in np.argsort(-size):
     if size[c]<150000: break
@@ -18,11 +25,12 @@ for c in np.argsort(-size):
     if kc>1:
         s=S[idx][:,idx].tocsr(); best=None
         for seed in range(seeds):
-            cut,p=pymetis.part_graph(kc,xadj=s.indptr.astype(np.int32),adjncy=s.indices.astype(np.int32),eweights=np.maximum(1,s.data).astype(np.int32),vweights=(act[idx]+1).astype(np.int32),options=pymetis.Options(ufactor=uf,contig=1,seed=seed,ncuts=4,niter=20))
+            cut,p=pymetis.part_graph(kc,xadj=s.indptr.astype(np.int32),adjncy=s.indices.astype(np.int32),eweights=np.maximum(1,s.data).astype(np.int32),vweights=(act[idx]+1).astype(np.int32),options=pymetis.Options(ufactor=UF[bool(isles[idx[0]])],contig=1,seed=seed,ncuts=4,niter=20))
             if best is None or cut<best[0]: best=(cut,np.array(p))
         p=best[1]
     else: p=np.zeros(len(idx),int)
     u,p=np.unique(p,return_inverse=True); part[idx]=p+k; k+=len(u)
+part=part[group]; n=N; act=full_act
 known=np.flatnonzero(part>=0); tree=cKDTree(xyz[known]); rest=np.flatnonzero((part<0)&(can==np.arange(n)))
 d,i=tree.query(xyz[rest]); part[rest]=np.where(d<150,part[known[i]],-1)
 far=np.flatnonzero((part<0)&(can==np.arange(n)))
