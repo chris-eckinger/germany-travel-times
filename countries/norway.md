@@ -143,6 +143,7 @@ Some places are linked to the rest of the country on other weekdays only. `line_
 Made with `walking/walks_by_line.sh` and `walking/missing_stops.sh` (10 rounds) on the same path network and tiles, then `pack_own_tables.py`, then `keep_earlier_walks.py`. With `WALK_OPTIONS="--island-component-nodes 10"`: a first run without it joined tiles of small islands to the mainland and was thrown away; the script now stops in that case.
 
 - **Residents 10 minutes or more too slow** for an average place: 149,000 before the step, 28,000 after; for at least one of 12 places 1,014,000 and 235,000.
-- 5,507,494 walks became 6,274,319, footpaths 105,472 became 105,478; the tile files 19.9 MB became 21.8 MB.
+- 5,507,494 walks became 6,274,319, footpaths 105,472 became 105,520; the tile files 19.9 MB became 21.8 MB.
 - **Against the published version:** 10 random places, Thursday and Sunday, both directions: no tile is slower. 6,067 earlier walks were put back, none is longer.
 - **Checked:** `check_tables.py` finds no problem, and every tile joins the paths where it does in the first tables.
+- **Ship stops without a change to a stop on land:** 373 of 846. `walking/harbour_walks.py` with the whole path network (`walk_graph`) gave 17 of them a walk of up to 3 km (40 footpaths), among them Mortavika, Nesvik, Nissedal, Brensholmen, Vadsø and Berlevåg. None leads over the sea. **By hand:** the ferry and the bus at Bognes, 109 m apart, 103 seconds; the paths of the map have a gap there. Of the other 355, none has a stop on land within 600 m in a straight line, and at the 24 with one within 1.2 km the quay stands on a separate small piece of the path network or has no path (Bårøyna): most are islands; not looked at one by one.

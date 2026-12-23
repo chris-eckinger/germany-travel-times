@@ -12,7 +12,7 @@
   "licence": "NLOD 2.0",
   "licence_url": "https://data.norge.no/nlod/no/2.0"
  },
- "bytes": 133847166,
+ "bytes": 133847370,
  "files": {
   "border-strip.bin": {
    "bytes": 37338367,
@@ -75,8 +75,8 @@
    "sha256": "1814279e88d8d0394ab0a5dbdbd2ea600f5e230e039e9598fcb048a591d98254"
   },
   "tiles/footpaths.bin": {
-   "bytes": 334115,
-   "sha256": "e6c3a1ef61a66afdf1b9184e8763c74cce6d109ab81fc36ea8ca6214e3314d7a"
+   "bytes": 334319,
+   "sha256": "6fdeea2a9a83c43d973bd2ecf05e2af977ed262e71e54b51f71f16be1fb27f8b"
   },
   "tiles/split-000.bin": {
    "bytes": 6401106,
