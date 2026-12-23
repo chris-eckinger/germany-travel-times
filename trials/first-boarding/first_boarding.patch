@@ -1,0 +1,208 @@
+--- a/engine/engine.c
++++ b/engine/engine.c
+@@ -165,6 +165,20 @@
+ }
+ static void give_block(Pair *block, int32_t capacity) { int size_class = 31 - __builtin_clz((uint32_t)capacity); *(Pair **)block = free_blocks[size_class]; free_blocks[size_class] = block; }
+ 
++// The first boarding needs no change time, so a pair that is beaten for whoever changes may still be the best for whoever starts here: it really
++// leaves later than the pair that beats it (leave + taken_off). From the place it is the last getting off: it really arrives earlier.
++// Such pairs are rare (one in some thousands). They are noted during the scan and put into their lists after it (merge_apart), when no change is asked for any more.
++typedef struct { uint32_t next; int32_t station, leave, arrive; } ApartPair;       // next: like StationState.block, 0 = the last. leave: the true time
++static uint32_t apart_newest = 0; static int32_t station_count;
++static __attribute__((noinline)) void keep_apart(const StationState *state, int32_t leave, int32_t arrive) {
++    if (state >= station_states + station_count) return;                             // nobody starts at the second list of a large station
++    ApartPair *pair = (ApartPair *)take_memory(sizeof(ApartPair)); if (!pair) { out_of_memory = 1; return; }
++    release_floor = heap_top;
++    pair->next = apart_newest; pair->station = (int32_t)(state - station_states); pair->leave = leave + taken_off(arrive); pair->arrive = pack_arrival(arrival_of(arrive), 0);
++    apart_newest = (uint32_t)(((size_t)pair - block_base) >> 4);
++}
++static inline __attribute__((always_inline)) int leaves_later(int32_t leave, int32_t arrive, int32_t other_leave, int32_t other_arrive) { return leave + taken_off(arrive) > other_leave + taken_off(other_arrive); }
++
+ // The arrival of the pair that leaves earliest among those leaving at this time or later.
+ static inline int32_t profile_evaluate(const StationState *state, int32_t time) {
+     if (state->newest.leave >= time) return arrival_of(state->newest.arrive);
+@@ -180,10 +194,14 @@
+     Pair *pairs = pairs_of(state); const int32_t count = (int32_t)state->count, capacity = state->room ? 1 << state->room : 0;
+     int32_t position = count;
+     while (position > 0 && pairs[position - 1].leave < leave) position--;
+-    if (position > 0 && pairs[position - 1].arrive <= arrive) return;                 // beaten: that pair leaves no earlier and arrives no later
++    if (position > 0 && pairs[position - 1].arrive <= arrive) {                       // beaten: that pair leaves no earlier and arrives no later
++        if (leaves_later(leave, arrive, pairs[position - 1].leave, pairs[position - 1].arrive)) keep_apart(state, leave, arrive);
++        return;
++    }
+     while (position > 0 && pairs[position - 1].leave == leave) position--;            // same leaving time, worse arrival: replaced
+     int32_t end = position;
+     while (end < count && pairs[end].arrive >= arrive) end++;                         // pairs that leave earlier and arrive no sooner
++    for (int32_t index = position; index < end; index++) if (leaves_later(pairs[index].leave, pairs[index].arrive, leave, arrive)) keep_apart(state, pairs[index].leave, pairs[index].arrive);
+     const int32_t tail = count - end, new_count = position + 1 + tail;
+     if (new_count > capacity) {                                                       // only ever by one pair
+         const int32_t room = state->room ? state->room + 1 : 2;
+@@ -205,7 +223,10 @@
+     state->count = (uint32_t)new_count; state->newest = pairs[new_count - 1]; state->second = new_count > 1 ? pairs[new_count - 2] : NO_PAIR;
+ }
+ static inline __attribute__((always_inline)) void profile_insert(StationState *state, int32_t leave, int32_t arrive) {
+-    if (state->newest.leave >= leave && state->newest.arrive <= arrive) return;       // beaten by the newest pair: the usual case
++    if (state->newest.leave >= leave && state->newest.arrive <= arrive) {             // beaten by the newest pair: the usual case
++        if (leaves_later(leave, arrive, state->newest.leave, state->newest.arrive)) keep_apart(state, leave, arrive);
++        return;
++    }
+     // The other usual case: the pair leaves earlier and arrives sooner than all others and the block has room for it.
+     const uint32_t count = state->count;
+     if (leave < state->newest.leave && count >> state->room == 0) {
+@@ -215,6 +236,22 @@
+     }
+     profile_insert_anywhere(state, leave, arrive);
+ }
++// After the scan: a station with pairs that were kept apart gets one list by the true times, with nothing taken off. Whoever reads a list asks for
++// leave + taken_off, so nobody has to know. A list like that must not be asked for a change.
++#define IS_MERGED 0x7ffffffe                      /* in boarding.leave, which has no other use after the scan */
++static void merge_pair(int32_t station, int32_t leave, int32_t arrive) {
++    StationState *state = &station_states[station];
++    if (state->boarding.leave != IS_MERGED) {
++        const Pair *pairs = pairs_of(state); const int32_t count = (int32_t)state->count;
++        state->newest = state->second = NO_PAIR; state->count = 0; state->room = 0; state->block = 0; state->boarding.leave = IS_MERGED;       // the old block stays where it is until the next scan
++        for (int32_t index = 0; index < count; index++) profile_insert(state, pairs[index].leave + taken_off(pairs[index].arrive), pack_arrival(arrival_of(pairs[index].arrive), 0));
++    }
++    profile_insert(state, leave, arrive);
++}
++static void merge_apart(void) {
++    for (uint32_t next = apart_newest; next;) { const ApartPair *pair = (const ApartPair *)(block_base + ((size_t)next << 4)); next = pair->next; merge_pair(pair->station, pair->leave, pair->arrive); }
++    apart_newest = 0;
++}
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // Stations and footpaths
+@@ -235,6 +272,7 @@
+ static int32_t *station_twin; static int32_t twin_count = 0;     // station_twin is only read for stations with an extra
+ 
+ static void empty_station_states(void) {
++    apart_newest = 0;
+     for (int32_t station = 0; station < station_count + twin_count; station++) {
+         StationState *state = &station_states[station];
+         state->newest = NO_PAIR; state->second = NO_PAIR; state->boarding = NO_PAIR; state->count = 0; state->room = 0; state->block = 0;
+@@ -627,7 +665,7 @@
+     StationState *state = &station_states[station], *twin = &station_states[station_twin[station]];
+     const int32_t ready = board_time - part - extra, arrive = pack_arrival(arrival, (part + extra) / CHANGE_UNIT_SECONDS);
+     Pair *earlier = extra ? &state->boarding : &twin->boarding;
+-    if (earlier->leave >= ready && earlier->arrive <= arrive) return;
++    if (earlier->leave >= ready && earlier->arrive <= arrive && earlier->leave + taken_off(earlier->arrive) >= board_time) return;
+     earlier->leave = ready; earlier->arrive = arrive;
+     profile_insert(state, ready, arrive); profile_insert(twin, ready, arrive);
+     for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) {
+@@ -641,7 +679,7 @@
+     const int32_t *parts = change_parts[state->change_class], part = parts[mode];
+     if (parts[3]) { board_at_large_station(station, board_time, part, mode == MODE_TRAIN ? parts[3] : 0, arrival); return; }
+     const int32_t ready = board_time - part, arrive = pack_arrival(arrival, part / CHANGE_UNIT_SECONDS);
+-    if (state->boarding.leave >= ready && state->boarding.arrive <= arrive) return;
++    if (state->boarding.leave >= ready && state->boarding.arrive <= arrive && state->boarding.leave + taken_off(state->boarding.arrive) >= board_time) return;
+     state->boarding.leave = ready; state->boarding.arrive = arrive;
+     profile_insert(state, ready, arrive);
+     for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) {
+@@ -762,6 +800,7 @@
+     for (int32_t station = 0; station < station_count; station++) if (walk_to_place[station] != NEVER) { walk_marks[station >> 5] |= (uint32_t)1 << (station & 31); access_total++; }
+ 
+     if (direction == DIRECTION_TO_PLACE) scan_hops_to_place(); else scan_hops_from_place();
++    merge_apart();
+ 
+     int32_t total_pairs = 0;
+     for (int32_t station = 0; station < station_count; station++) total_pairs += station_states[station].count;
+--- a/prototype/always-on/places.h
++++ b/prototype/always-on/places.h
+@@ -46,10 +46,32 @@
+ static inline WideFast wide_arrival(WideFast packed) { return packed >> CHANGE_UNIT_BITS; }
+ static inline WideFast wide_pack(WideFast arrival, int32_t units) { return (arrival << CHANGE_UNIT_BITS) + (CHANGE_UNIT_LIMIT - units) | ((arrival == WIDE_NEVER) & 127); }
+ 
++// As keep_apart in engine.c, per column: the columns in which the row (leave, arrive) is beaten by the other one but really leaves later.
++typedef struct { uint32_t next; int32_t station, leave, arrive; } WideApart;
++static uint32_t wide_apart[COLUMNS];
++static inline __attribute__((always_inline)) WideFast wide_taken_off(WideFast packed) { return (CHANGE_UNIT_LIMIT - (packed & ((1 << CHANGE_UNIT_BITS) - 1))) * CHANGE_UNIT_SECONDS; }
++static inline __attribute__((always_inline)) WideFast wide_leaves_later(int32_t leave, WideFast arrive, int32_t other_leave, WideFast other_arrive) {
++    return (other_arrive <= arrive) & (wide_arrival(arrive) < WIDE_NEVER) & (leave + wide_taken_off(arrive) > other_leave + wide_taken_off(other_arrive));
++}
++static __attribute__((noinline)) void wide_keep_apart(const WideState *state, int32_t leave, WideFast arrive, WideFast columns) {
++    if (state >= wide_states + station_count) return;
++    for (int32_t column = 0; column < COLUMNS; column++) if (columns[column]) {
++        WideApart *pair = (WideApart *)take_memory(sizeof(WideApart)); if (!pair) { out_of_memory = 1; return; }
++        pair->next = wide_apart[column]; pair->station = (int32_t)(state - wide_states); pair->leave = leave + taken_off(arrive[column]); pair->arrive = pack_arrival(arrival_of(arrive[column]), 0);
++        wide_apart[column] = (uint32_t)(((size_t)pair - block_base) >> 4);
++    }
++}
++#define WIDE_MARGIN (most_taken_off - CHANGE_UNIT_LEAST * CHANGE_UNIT_SECONDS)      /* a row that leaves earlier by this much never really leaves later */
++static inline __attribute__((always_inline)) void wide_check_apart(const WideState *state, int32_t leave, WideFast arrive, int32_t other_leave, WideFast other_arrive) {
++    if (leave + WIDE_MARGIN <= other_leave) return;
++    const WideFast columns = wide_leaves_later(leave, arrive, other_leave, other_arrive); if (__builtin_expect(wide_any(columns), 0)) wide_keep_apart(state, leave, arrive, columns);
++}
++
+ static __attribute__((noinline)) void wide_insert_anywhere(WideState *state, int32_t leave, WideFast arrive) {
+     int32_t count = (int32_t)state->count, position = count; Row *rows = rows_of(state);
+     while (position > 0 && rows[position - 1].leave < leave) position--;
+-    if (position > 0) { const WideFast before = rows[position - 1].arrive; if (!wide_any(arrive < before)) return; arrive = wide_min(arrive, before); }
++    if (position > 0) { const WideFast before = rows[position - 1].arrive; wide_check_apart(state, leave, arrive, rows[position - 1].leave, before); if (!wide_any(arrive < before)) return; arrive = wide_min(arrive, before); }
++    for (int32_t at = position > 0 && rows[position - 1].leave == leave ? position - 1 : position; at < count && rows[at].leave + WIDE_MARGIN > leave; at++) wide_check_apart(state, rows[at].leave, rows[at].arrive, leave, arrive);
+     if (position > 0 && rows[position - 1].leave == leave) { position--; rows[position].arrive = arrive; }
+     else {
+         const int32_t room = state->room ? 1 << state->room : 0;
+@@ -73,9 +95,10 @@
+     if (kept > 1) { state->second = rows[kept - 2].arrive; state->second_leave = rows[kept - 2].leave; } else { state->second = wide_all(0x7fffffff); state->second_leave = EXHAUSTED; }
+ }
+ static inline __attribute__((always_inline)) void wide_insert(WideState *state, int32_t leave, WideFast arrive) {
+-    if (state->newest_leave >= leave) { if (!wide_any(arrive < state->newest)) return; }
++    if (state->newest_leave >= leave) { if (!wide_any(arrive < state->newest)) { wide_check_apart(state, leave, arrive, state->newest_leave, state->newest); return; } }
+     const uint32_t count = state->count;
+     if (leave < state->newest_leave && count >> state->room == 0) {
++        wide_check_apart(state, leave, arrive, state->newest_leave, state->newest);
+         arrive = wide_min(arrive, state->newest);
+         Row *row = rows_of(state) + count; row->leave = leave; row->arrive = arrive;
+         state->second = state->newest; state->second_leave = state->newest_leave; state->newest = arrive; state->newest_leave = leave; state->count = count + 1; return;
+@@ -98,7 +121,7 @@
+     WideState *state = &wide_states[station]; const int32_t *parts = change_parts[station_states[station].change_class], part = parts[mode], extra = mode == MODE_TRAIN ? parts[3] : 0, is_large = parts[3] != 0;
+     const int32_t ready = board_time - part - extra; const WideFast arrive = wide_pack(arrival, (part + extra) / CHANGE_UNIT_SECONDS);
+     WideState *twin = is_large ? &wide_states[station_twin[station]] : state, *keeper = is_large && !extra ? twin : state;
+-    if (keeper->boarding_leave >= ready && !wide_any(arrive < keeper->boarding)) return;
++    if (keeper->boarding_leave >= ready && !wide_any(arrive < keeper->boarding) && !wide_any(wide_leaves_later(ready, arrive, keeper->boarding_leave, keeper->boarding))) return;
+     keeper->boarding = keeper->boarding_leave >= ready ? wide_min(arrive, keeper->boarding) : arrive; keeper->boarding_leave = ready;
+     wide_insert(state, ready, arrive); if (is_large) wide_insert(twin, ready, arrive);
+     for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) {
+@@ -169,7 +192,7 @@
+         if (!room || !wide_walks || !wide_walk_number || !wide_seats[0] || !wide_seats[1] || !wide_seats[2]) return -1;
+         wide_states = room; wide_station_room = states; wide_start = heap_top;
+     } else if (profile_memory_start != wide_end) wide_start = profile_memory_start;      // the caller has taken memory since: stay behind it
+-    profile_memory_start = wide_start; discard_profiles(); out_of_memory = 0; for (int32_t at = 0; at < 32; at++) wide_free[at] = 0;
++    profile_memory_start = wide_start; discard_profiles(); out_of_memory = 0; for (int32_t at = 0; at < 32; at++) wide_free[at] = 0; for (int32_t at = 0; at < COLUMNS; at++) wide_apart[at] = 0;
+     for (int32_t at = 0; at < states; at++) { WideState *state = &wide_states[at]; state->newest = state->second = state->boarding = wide_all(0x7fffffff); state->newest_leave = state->second_leave = state->boarding_leave = EXHAUSTED; state->count = 0; state->room = 0; state->block = 0; }
+     for (int32_t day = 0; day < 3; day++) for (int32_t trip = 0; trip < day_copies[day].trip_count; trip++) wide_seats[day][trip] = wide_all(WIDE_NEVER);
+     for (int32_t word = 0; word < (station_count + 31) / 32; word++) walk_marks[word] = 0;
+@@ -205,5 +228,6 @@
+         StationState *state = &station_states[at]; state->count = (uint32_t)count; state->block = (uint32_t)(((size_t)pairs - block_base) >> 4);
+         heap_top = (size_t)pairs + ((sizeof(Pair) * (size_t)count + 15) & ~(size_t)15);           // what was not needed goes back
+     }
+-    return 0;
++    for (uint32_t next = wide_apart[column]; next;) { const WideApart *pair = (const WideApart *)(block_base + ((size_t)next << 4)); next = pair->next; merge_pair(pair->station, pair->leave, pair->arrive); }
++    return out_of_memory ? -1 : 0;
+ }
+--- a/prototype/always-on/seeds.patch
++++ b/prototype/always-on/seeds.patch
+@@ -9,7 +9,7 @@
+  #endif
+  
+  #define NEVER 0x3fffffff
+-@@ -740,6 +740,10 @@
++@@ -778,6 +778,10 @@
+  // station joins the list with the walking seconds through that station; this makes the two directions mirror images of each other.
+  // Returns the number of stations in the place's list, -1 when memory ran out, -2 when the setup is incomplete.
+  // Afterwards and until the next scan: hourly(), earliest_arrival(), evaluate_tiles(), profile_length(), profile_data().
+@@ -20,12 +20,12 @@
+  EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t extend_by_footpaths) {
+      if (!days_chosen || station_count == 0 || (direction != DIRECTION_TO_PLACE && direction != DIRECTION_FROM_PLACE)) return -2;
+      out_of_memory = 0; scan_direction = direction; hourly_minutes_ready = 0;
+-@@ -761,6 +765,8 @@
++@@ -799,6 +803,8 @@
+      int32_t access_total = 0;
+      for (int32_t station = 0; station < station_count; station++) if (walk_to_place[station] != NEVER) { walk_marks[station >> 5] |= (uint32_t)1 << (station & 31); access_total++; }
+  
+ +    for (int32_t seed = 0; seed < seed_count; seed++) profile_insert(&station_states[seed_stations[seed]], seed_leave[seed], pack_arrival(seed_arrival[seed], 0));
+ +    seed_count = 0;
+      if (direction == DIRECTION_TO_PLACE) scan_hops_to_place(); else scan_hops_from_place();
++     merge_apart();
+  
+-     int32_t total_pairs = 0;
