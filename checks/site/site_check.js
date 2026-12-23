@@ -1413,7 +1413,7 @@ async function runOrder(sizeName, browser) {
     const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
-      else if (words.includes("lists")) { await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
+      else if (words.includes("lists")) { results.sizes[sizeName] = { calculations: [] }; await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
       else if (words.includes("links")) await runLinks(sizeName, browser);
       else if (words.includes("view")) await runViewFirst(sizeName, browser);
       else if (words.includes("tiles")) await runTileSets(sizeName, browser);
