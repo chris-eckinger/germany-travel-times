@@ -75,9 +75,17 @@
 - **Known gap, Lithuania:** its trains still follow the timetable of before 13 December 2026, because the national file has no newer one. The page says so; take a newer file as soon as there is one.
 - **South Tyrol and Trentino are joined with Germany (23 December 2026)**, with the Railjets Munich-Verona, Venice and Bologna as through trains (`through_trains` with `cut_by_first`, `countries/south-tyrol-trentino.md`).
 - **When Germany's own timetable is repaired** (stop 1f83, Rheinfelden (CH), has a parent station 81 km away), every link and group with Germany has to be built anew, South Tyrol's too.
+- **Cyprus has the new timetables of Nicosia's village lines (23 December 2026)**, valid since 26 and 28 December.
+- **The page:** the night has weight 0 at first, so "Overall" leaves it out; the card names the parts of the day and each place's time; one tap adds a place; the panel on phones leaves half of the map free.
+- **Open:** with the Netherlands on, 26 Belgian tiles near Knokke become up to 0.7 minutes slower (from Bruxelles, weekday; `slower_tiles.js`). The cause is not found yet.
+- **Great Britain, joined with Ireland (23 December 2026)**: 186,400 stations, buses and trains; 42 checks passed at both sizes; no tile in Germany slower from Berlin, Frankfurt and Hamburg (weekday). London to Dublin: about 12 hours on average, because only six ships a day leave Holyhead; by day 8 h 40 with the 09:00 train and the 14:20 ship.
+- **Three links made again with the better pairing of stations** (Germany with the Netherlands and Czechia, Czechia with Slovakia), and a group for the trains Copenhagen-Prague (4 a day). Ostrava to Praha 7 minutes shorter on average, København to Praha 40.
+- **Stations with every country on: 759,283** of at most 1,048,576 the engine can number.
+- **`docs/trial/`** is a trial page of all countries at once, made on another branch, 91 MB; not linked. Packaging leaves it and `docs/speed-test/` alone. A new version replaces it.
+- **For the common rebuild of all links:** corrected files of Sweden, Czechia, Luxembourg, Denmark and Germany.
 
 **Next**
-- To publish again: `python3 -I package_site.py`, `python3 -I package_countries.py luxembourg netherlands denmark belgium czechia slovakia slovenia ireland finland estonia latvia lithuania cyprus sweden norway iceland south-tyrol-trentino` (all countries that are live, in this order), `python3 -I checks/countries_lost.py germany <country> …` after any new joining, `node checks/site/site_check.js quick` (about two minutes; the full check takes about 12 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
+- To publish again: `python3 -I package_site.py`, `python3 -I package_countries.py luxembourg netherlands denmark belgium czechia slovakia slovenia ireland finland estonia latvia lithuania cyprus sweden norway iceland south-tyrol-trentino great-britain` (all countries that are live, in this order), `python3 -I checks/countries_lost.py germany <country> …` after any new joining, `node checks/site/site_check.js quick` (about two minutes; the full check takes about 12 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
 - Untested on the live site: the Photon address search (unreachable from the build machine), "my location", a real phone.
 - Only the owner can do: fill in the legal notice and privacy pages before passing the address on; try phone and laptop.
 - Ranking (steps 3 and 4): nice-to-have, after the site is live.

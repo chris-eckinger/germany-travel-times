@@ -65,6 +65,7 @@ for step in $steps; do
         done
         python3 -I prep/load_feed.py "${folders#,}" "$work/feed.duckdb" "$work" "$newest"
         rm -r "$data/raw/feed"
+        python3 -I prep/repair_stops.py "$work/feed.duckdb" "countries/$country-repairs.json" "data/$country/repairs.json"
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
         # names in the language of the place, where a country needs a script of its own for it
         [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"

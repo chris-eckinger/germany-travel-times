@@ -37,6 +37,7 @@ const COUNTRIES = {
   "south-tyrol-trentino": { name: "South Tyrol and Trentino", main: [46.4966, 11.3584, "Bozen / Bolzano"], near: [48.1402, 11.5583, "München Hbf"], inside: [46.0722, 11.1194, "Trento"], minutes: [220, 420], search: "Bozen", coveredWithTicket: false, far: true, empty: 0.4 },
   sweden: { name: "Sweden", main: [55.6090, 13.0007, "Malmö C"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.3303, 18.0586, "Stockholm C"], minutes: [330, 800], search: "Malmö", coveredWithTicket: false, far: true, empty: 0.48 },
   norway: { name: "Norway", main: [59.9110, 10.7530, "Oslo S"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [800, 1430], search: "Oslo", coveredWithTicket: false, far: true, empty: 0.68 },
+  "great-britain": { name: "Great Britain", apart: true, main: [51.5284, -0.1337, "London Euston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [53.4770, -2.2300, "Manchester Piccadilly"], minutes: [150, 400], search: "London" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
@@ -76,7 +77,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", "great-britain": "GB", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
@@ -143,7 +144,7 @@ async function runSize(size, browser) {
   // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
   const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
   if (facts.coveredAbroad && size === "laptop") {                   // from the German place alone: the other one is out of reach. A phone does not keep the hours of any tile.
-    const germanPlace = await page.evaluate(([at, along]) => germanyTravelTimes.state.places.findIndex(({ point }) => Math.abs(point[0] / 1e7 - at) < 0.02 && Math.abs(point[1] / 1e7 - along) < 0.02), facts.near);
+    const germanPlace = await page.evaluate(([at, along]) => { const { tiles, state } = germanyTravelTimes; return state.places.findIndex(({ tile }) => Math.abs(tiles.latitudeE7[tile] / 1e7 - at) < 0.02 && Math.abs(tiles.longitudeE7[tile] / 1e7 - along) < 0.02); }, facts.near);
     for (const [at, along, name] of facts.coveredAbroad) {
       const reached = await page.evaluate(([place, at, along]) => { const tile = germanyTravelTimes.tileAt(at, along); germanyTravelTimes.calculations.watched.tile = tile; return Array.from(germanyTravelTimes.hourlyMinutes(place, tile) || []); }, [germanPlace, at, along]);
       check(`D-Ticket only reaches ${name}`, reached.length === 24 && reached.every((minutes) => minutes > 0 && minutes < 1440), reached.map(Math.round).join(" "));
