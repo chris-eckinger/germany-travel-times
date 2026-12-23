@@ -664,9 +664,23 @@ Programs: `ideas/earth-weather/bicycle/` (`pick.py`, `blind.py`; `bikeaccess.py`
 
 Tried with one country's data whose terms are not cleared.
 
+**Repeated with Germany's own data.** The repository has no two yearly timetables, but it has the state before and after the repair of 23 December (`40827e6`, `856919c`), made from the same source file. So this shows what a repair changes, not a new year. 60 start stops, all stops with at least 10 calls a day, Monday to Thursday and Friday, leaving 6 to 20 h. A simple search between stops, not the page's engine; 3½ minutes for all four days on four cores.
+
+| Better in both kinds of day | Stops | of these, calls within 10% of before |
+|---|---|---|
+| at least 10 min, average over the starts | 1,135 | 14% |
+| at least 5 min, average over the starts | 7,197 | 85% (a ghost, see below) |
+| **at least 10 min, middle value over the starts** | **1,005** | 7% |
+| at least 5 min, middle value over the starts | 1,062 | 7% |
+
+- **It finds the known repairs without being told:** Korbach (calls 12 to 586, 112 minutes better), Rhede and Ense (0 to 230 and 270). Also around Dülmen and Tirschenreuth. No stop became 5 minutes worse, so the repair took nothing away.
+- **Take the middle value, not the average.** One start, Dülmen-Westhagen, had hardly any buses before. Its own improvement of over four hours made 6,000 unrelated stops look 5 to 10 minutes better.
+- **Against counting:** here counting calls would have found nearly the same stops. What the travel times add is how much it matters, and the certainty that nothing got worse. Lost connections with all buses still there did not occur in this pair.
+- **Weekday against Friday is no measure of the usual fluctuation:** 28% of the trips differ by 5 minutes or more. The reason was not looked into.
+
 **As a check at every update:** a suggestion, together with the count per company (medical imaging, "delta check"): travel times can also show lost connections although all buses are still there. **As a feature for visitors:** no recommendation. Data errors would look like news.
 
-Programs: `ideas/earth-weather/yearly-change/` (`read.py`, `csa.c`).
+Programs: `ideas/earth-weather/yearly-change/` (`prep.py`, `csa.c`, `look.py`, `robust.py`; `container.py` comes from `prep/`).
 
 ## Searched
 
