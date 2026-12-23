@@ -757,3 +757,24 @@ Program: `trials/home-by-hour/`.
 **Limits.** Drawn wishes, no real visitors: how people really type, and whether they want a station, a town or an address, is not known. "Busy" is drawn by the same departures that make the order, so "near home" is the fairer test. Lists that change under the finger are a danger of their own; the page avoids that today.
 
 **Looked at and left:** positional Burrows-Wheeler transform for genomes, "Faster Iterative φ Queries on the Positional BWT" ([2605.04244](https://arxiv.org/abs/2605.04244), most of it): pure theory, no measurements. A search in Chinese for surveys on search engines brought nothing of use.
+
+## Too good to be true? The winner's curse (genetics; 23 December, night)
+
+**Principle.** Whoever looks through a million places of the genome and reports the strongest ones reports them too strong: chance helped them win. Later studies find less. According to PubMed, two papers describe this and how to correct it: "Quantifying and correcting for the winner's curse in genetic association studies" ([10.1002/gepi.20398](https://doi.org/10.1002/gepi.20398)) and the review "Review and further developments in statistical corrections for Winner's Curse in genetic association studies" ([10.1371/journal.pgen.1010546](https://doi.org/10.1371/journal.pgen.1010546)); abstracts only. The first says that the overestimate shrinks as the study gets stronger.
+
+**Here.** The engine takes the quickest of many ways from every home, and the eye then goes to the best tiles. If each walk is a little wrong, both choices favour the walks that are wrong in the good direction.
+
+**Trial.** Germany, page engine, 60 places, 3,000 homes each within 40 km, Mon-Thu, 6 to 22 h, middle travel time 113 minutes. The walks as they are count as the truth; the map sees each walk from a home to a stop with an invented error of its own.
+
+| Usual error of a walk | Shown minus true, all homes | In the 1% best homes | In the worst tenth | Spread of the single homes |
+|---|---|---|---|---|
+| 10% | -0.4 min | -0.1 | -0.5 | 1.8 |
+| 20% | -1.4 min | -0.3 | -1.5 | 3.8 |
+| 30% | -2.9 min | -0.8 | -2.8 | 6.0 |
+| 20%, the same for all walks of a home | -0.4 min | -0.3 | +0.8 | 4.6 |
+
+- The curse is there, but small: about 1% of the travel time with errors of 20%.
+- The best homes suffer least, because their walks are short. The 1% that the map calls best take 22.8 minutes on average in truth; the best possible 1% take 22.7.
+- **Nothing to correct.** Chance errors in single walks hardly harm the map. If more work goes into walks, it should go to errors that all walks share, such as the rule for slopes.
+
+**Limits.** The size of the errors is invented; how wrong our walks really are is not known. Only walks at the home were changed, not walks between stops and not the timetable. Late vehicles are a different matter: "When trains are late" of the living-navigation session.
