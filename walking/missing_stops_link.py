@@ -6,7 +6,7 @@
 
 prepare  tiles.bin: the tiles of the run "joint" that the countries really have, with their own walks and the link's; behind them the random places
 ways     the places get no ways to neighbours: they only stand for themselves. With outlines of all land around: which tiles are joined to their path across
-         the sea (the rule of pack_own_tables.py); they get no walks
+         the sea (stricter than pack_own_tables.py, which lets the first 500 m pass: a small island must not get the stops of the next shore); they get no walks
 ask      the page's station numbers in wanted.bin become those of the run "joint"
 add      the walks found go into link-tiles.bin
 """
@@ -108,11 +108,11 @@ elif mode == "ways":
     over = np.zeros(here, dtype=bool)
     if len(sys.argv) > 8:
         import shapely
-        from sea_walks import OWN_TILE_METRES, over_the_sea, small_pieces
+        from sea_walks import SEA_METRES, over_the_sea, small_pieces
 
         tree = shapely.STRtree([piece for path in sys.argv[8].split(",") for piece in small_pieces(shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])))])
         asked, node = np.fromfile(f"{work}/asked_tiles.bin", dtype=TILE), np.fromfile(f"{work}/tile_nodes.bin", dtype="<u4")
-        far = np.flatnonzero((node != NONE) & (data[:here] > 100 * OWN_TILE_METRES))
+        far = np.flatnonzero((node != NONE) & (data[:here] > 100 * SEA_METRES))
         at = np.array(np.memmap(f"{sys.argv[7]}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)[node[far]]) / 1e7
         over[far] = over_the_sea(tree, None, asked["latitude"][far], asked["longitude"][far], at[:, 0], at[:, 1])
         print(f"{int(over.sum()):,} tiles are joined to their path across the sea: no walks for them")
