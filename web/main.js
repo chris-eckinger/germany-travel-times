@@ -340,7 +340,7 @@ function rememberPicture() {
   while (recentPictures.size > settings.recentPictures) recentPictures.delete(recentPictures.keys().next().value);
 }
 function showRecentPicture() {
-  if (here || isFairnessChosen()) return;                                 // compared with a tile, or by fairness, the map shows other colours than these
+  if (here || acrossPlaces !== "average") return;                                 // compared with a tile, or by fairness, the map shows other colours than these
   const name = calculations && recentPictures.size ? pictureName() : "", numbers = recentPictures.get(name);
   if (!numbers || numbers.length !== tiles.count || [...targetOfPlaces().keys()].every((key) => calculations.isInMemory(key))) return;
   lastPicture = { name, numbers, isRecent: true };
