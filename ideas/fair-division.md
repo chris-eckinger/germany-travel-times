@@ -35,6 +35,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 24 | **Two people: the average finds no middle, "Short and fair" does** | check, nothing to build | average: one of the two travels under 10% of the time in 58% of 153 pairs; "Short and fair": 2%, for 15 minutes more together | an argument for keeping "Short and fair" |
 | 25 | **Two jobs, one home: the average puts the whole way on one person** | finding, better decisions | jobs 15 to 30 km apart: 6 and 88 min at the best average, 48 and 64 at "Short and fair", for 5 min more on average | suggestion: with two people's jobs, point to "Short and fair" |
 | 26 | **"Whose yes do you need first?"** What if one of the group cannot come? | method, bold | with 5 people under "Short and fair" the place hangs on exactly one person in 58% of the groups, on nobody in 28%; it is no more often than by chance the one with the longest trip | possible line for organisers, later; switching a place off shows the same by hand |
+| 27 | **"How many can manage it?"** Everybody names the longest trip they accept | method, with a picture | a place inside all limits often exists, but the best tile breaks somebody's limit in 21 to 77% of those groups; the best place inside costs 0 to 14 min more on average | suggestion: a limit per place, for meetings and for homes |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -835,6 +836,41 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Where it breaks down.** Big cities only; one drop-out at a time; 60 groups per row, so the shares are rough (about 6 points either way). It must not sound as if somebody were a burden to the group: the line may name who is *needed for the decision*, never what someone "costs". **Kind:** a method turned into a question.
 
+## 27. "How many can manage it?"
+
+**Principle.** In approval voting nobody ranks or weighs. Everyone only says which options are acceptable, and the option acceptable to most wins. On the map: everybody names the longest trip they accept, and each tile shows how many can manage it.
+
+**Why.** An average cannot know that one person has to be home with a child, or that work may be 45 minutes away and no more. A weight does not say it either: more weight pulls the area closer but promises nothing. "At most 3 hours" is said in one breath.
+
+![Hamburg at most 3 h, Köln and München at most 5 h 30](fair-division/own_limits.jpg)
+
+**Example** (`own_limits_picture.py`). Hamburg at most 3 h, Köln and München at most 5 h 30. The best average is Frankfurt (3 h 15), but that is 4 h 15 for Hamburg. Hannover costs 3 minutes more on average and suits all three (1 h 41, 3 h 16, 4 h 55), Kassel 12 minutes more. On the map of the average, nothing points to this.
+
+**Test** (`own_limits.py`, 18 cities, 100 random groups per row, Mon-Thu average):
+
+| People | Limits | A place inside all limits exists | Of these, the best tile keeps all limits: average / "Short and fair" / longest trip | Best place inside costs on average (middle / worst tenth from) | If none exists: one for all but one |
+|---|---|---|---|---|---|
+| 3 | 3, 4, 5 or 6 h at random | 70% | 59 / 79 / 73% | 0 / 28 min | 97% |
+| 4 | the same | 44% | 50 / 66 / 61% | 1 / 27 min | 84% |
+| 6 | the same | 20% | 55 / 55 / 45% | 0 / 29 min | 51% |
+| 3 | one 2 h 30, the others 5 h | 60% | 45 / 43 / 28% | 8 / 36 min | 100% |
+| 4 | the same | 34% | 29 / 32 / 41% | 14 / 37 min | 95% |
+| 6 | the same | 13% | 23 / 38 / 62% | 7 / 22 min | 72% |
+
+(5 people lie between; see the program. In the second kind of row one person has much less time than the others.)
+
+- **No view of the page looks after limits,** not even the longest trip: it protects whoever travels longest, not whoever has the least time.
+- **A hard cut would be a bad picture.** First try: everything outside a limit grey. With 3 h, 5 h and 5 h, 481 of 785,379 tiles were left, an almost empty map. Counting how many can manage it always shows something, also when no place suits everybody (30 to 87% of the groups).
+- **The page's filter** ("Show tiles within ...") works on the value shown, so it cannot say "Hamburg at most 3 h".
+
+**What is known.** That people use such limits, and that models of choice should allow for them, is an old subject in transport research ([Swait 2001](https://doi.org/10.1016/s0191-2615(00)00030-8), title only; [He and others 2016](https://doi.org/10.1016/j.jtrangeo.2016.09.007) on the longest acceptable way to work in Kunming, title only). A warning from another branch's reading: people who filtered by price more often chose nothing ([Loosschilder and others 2016](https://doi.org/10.1057/s41272-016-0074-9)). That again speaks for counting instead of hiding.
+
+**Would a visitor notice it, and miss it?** For a home, probably yes: "work at most 45 minutes, parents at most 4 hours" is how people talk. Whoever has once set it would miss it. Not asked of anyone yet.
+
+**Smallest form.** In a place's settings, beside its weight, an optional "at most ... h", empty at first. Only when at least one limit is set: one more choice beside "Average": "How many can manage it?". The map needs only the times of the places already in memory (one comparison per tile and place), no new search. Without a limit nothing on the page changes. Even smaller, as a first step: the tile's card marks "over the 3 h of Hamburg".
+
+**Where it breaks down.** The limits in the test are invented and the groups are big cities. The time is an average with waiting; somebody who picks a good train may keep a limit that the map calls broken (section 19b), so near the limit the map is too strict. Two colours close to one limit look like a hard border though a minute decides. With many places few will fill in a limit. **Kind:** method, taken over literally.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -883,6 +919,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Bargaining, vetoes, tacit agreement | abstracts: [Heckathorn 1978](https://doi.org/10.1002/bs.3830230204) (two people bargaining end nearer to "equal share of what each could have had" than to the best product), [Filzmoser and Gettinger 2018](https://doi.org/10.1007/s40070-018-0093-4) (crossing out options instead of making offers: in complex cases fewer but better agreements, and less satisfied people), [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (one side names a few, the other picks) | full text of Filzmoser (open, the page did not load for the reader used); Mehta and others 1994, where people meet without talking | "cross out where you do not want to go" is not worth a trial: people liked it less |
 | Voting for a meeting point | [Dennisen 2021](https://doi.org/10.21268/20211124-1) (German thesis, abstract; its server could not be reached): in simulations, points chosen by adding up ratings leave small groups with a much longer longest trip than points chosen by the worst-off; with larger groups the gap shrinks. For small groups the thesis therefore advises the worst-off rule if fairness counts | the chapter itself | agrees with sections 23 to 25 |
 | French literature | search only: group decisions in companies, public debate about tram routes; nothing on meeting places of private groups | Spanish | nothing taken over |
+| Sharing the cost of a journey | search only: airport fees and the Shapley value ([Dubey 1982](https://doi.org/10.1287/mnsc.28.8.869), abstract), shared taxis ([Chau and others 2020](https://arxiv.org/abs/2007.08064), abstract) | | the page has no prices, so nothing to take over |
 | Majorities and minorities | abstracts: Goldman and Witzgall 1970, Azzi 1992 and [1993](https://doi.org/10.1006/jesp.1993.1009), [McGann 2004](https://doi.org/10.1177/0951629804038902) | weights between "per head" and "per place" (square root rule, seats in the European Parliament) | section 23 |
 | Election maps | Furrer 2023 (main text), Rutchick 2009, [Gao and others 2018](https://doi.org/10.1080/14498596.2018.1440649) (abstracts) | mixed colours for three parties: Schöley 2021 | section 22 |
 | Focal points | abstracts: Crawford 2008, Isoni 2014, Brown 2014 (section 21), [Parravano and Poulsen 2015](https://doi.org/10.1016/j.geb.2015.05.001) (higher stakes help only when gains are equal) | Mehta and others 1994 (closed), Schelling 1960 | section 21 |
@@ -912,3 +949,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 16. Two people (section 24): `python3 two_people.py <numbers>` (a few minutes).
 17. Two jobs, one home (section 25): `python3 two_jobs.py <folder>` with the folder of point 9 (a few minutes at most).
 18. Who comes (section 26): `python3 who_comes.py <numbers>` (several minutes).
+19. Own limits (section 27): `python3 own_limits.py <numbers>` (2 to 3 minutes); picture: `python3 own_limits_picture.py <numbers> own_limits.jpg`.
