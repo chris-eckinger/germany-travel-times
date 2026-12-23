@@ -9,7 +9,7 @@ LARGE_EXTRA, LARGEST_EXTRA = 60, 90                # what a train takes on top a
 LARGE = (8, 150)                                   # platforms with trains in use, and trains on a Monday-Thursday (S-Bahn not counted)
 LARGEST = (14, 500)
 UNIT = 15                                          # the engine keeps the boarding part in steps of this
-SUBURBAN_LINE = {"germany": "^S ?[0-9]", "france": "^[A-E]$"}   # names of S-Bahn lines, in the countries that have them (in the Dutch feed "S48" is an ordinary local train; in France the RER)
+SUBURBAN_LINE = {"germany": "^S ?[0-9]", "switzerland": "^S ?[0-9]", "france": "^[A-E]$"}   # names of S-Bahn lines, in the countries that have them (in the Dutch feed "S48" is an ordinary local train; in France the RER)
 
 
 def mode_sql(country):

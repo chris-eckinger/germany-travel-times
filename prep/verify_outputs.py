@@ -21,7 +21,7 @@ from ticket_coverage import TRIP_COVERAGE
 
 database_file, native_folder = sys.argv[1:3]
 connection = duckdb.connect(database_file, read_only=True)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 station_count = connection.execute("SELECT count(*) FROM stations").fetchone()[0]
 
