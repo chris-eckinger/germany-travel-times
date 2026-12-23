@@ -1,0 +1,18 @@
+{
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "source_page": "https://www.mvv-muenchen.de/service-hilfe/mvv-content-fuer-entwickler",
+ "feed_version": "20261222",
+ "credit": "Münchner Verkehrs- und Tarifverbund GmbH (MVV)",
+ "downloaded": "2026-12-23",
+ "prefix": "mvv",
+ "districts": [
+  "Landkreis Ostallgäu"
+ ],
+ "dates": {
+  "weekday": "20270113",
+  "friday": "20270115",
+  "saturday": "20270116",
+  "sunday": "20270117"
+ }
+}

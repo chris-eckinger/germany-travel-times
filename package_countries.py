@@ -26,6 +26,7 @@ import json
 import math
 import os
 import shutil
+import subprocess
 import sys
 
 REPOSITORY = os.path.dirname(os.path.abspath(__file__))
@@ -469,6 +470,8 @@ def main():
                 os.remove(path)
     total = sum(os.path.getsize(path) for path in glob.glob(os.path.join(site_folder, "**"), recursive=True) if os.path.isfile(path))
     print(f"countries.json {os.path.getsize(os.path.join(site_folder, 'countries.json')):,} bytes; the site is now {total / 1e6:.1f} MB")
+    # The countries' tile files come with Kontur's residents; the census puts them into the right tiles, for all countries together (residents/README.md).
+    subprocess.run([sys.executable, "-I", os.path.join(REPOSITORY, "residents", "replace_residents.py"), site_folder], check=True)
 
 
 if __name__ == "__main__":

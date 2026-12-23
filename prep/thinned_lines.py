@@ -11,19 +11,25 @@ The line's name does not tell the two apart; its stops do. The rule:
     days of that week with the same timetable (a school bus of every second day is not missing).
   - A line with leftovers needs an ordinary fill day: one more such day within a week has at least LIKE_FILL_DAY of its trips. A line without any
     trip left does not (it may run on Tuesdays only). On a weekend before Christmas both must also run on some day from 21 December on,
-    or it was a special service.
+    or it was a special service. That says nothing where the operator itself has nothing left on the service date: night buses of Saturdays only
+    (Hildesheim N1 to N9) then have no later ordinary Saturday to show themselves on.
   - Its stop pairs decide: how often are two neighbouring stops of the line served on the service date, by all lines together, compared with the fill
     day? Averaged over the line's rides. More than STILL_SERVED: the service is there, whatever it is called, and nothing is filled. Otherwise the
     line takes its trips from the fill day INSTEAD of its leftovers.
-  - Buses in place of a train (lines named like a railway line) are never filled: their works are over.
+  - Buses in place of a train (table replacement_routes, and lines with a name such as RE8 or SEV 3) are never filled: their works are over. A bus named
+    S5 away from the stations of an S-Bahn S5 is an ordinary line (town buses in East Westphalia).
   - On Fridays only lines that are filled from Monday to Thursday too, if both have the same fill day: night buses differ on Fridays for good reason.
+  - A line that is missing on the service date alone is filled from a date close by, not from the fill day (965 Bad Grönenbach - Memmingen has no trip on
+    Friday 15 January, but on Friday 8 January and on every other day of that week): it has none on the service date, but runs on the same day of the week
+    before and on another day from Monday to Thursday of the service week; Monday to Thursday also if it runs on the three others of these days. Its stop
+    pairs decide here too. This holds without a fill day as well. Not on weekends: there it only found lines of the holidays (a cable car, extra buses).
   - A filled trip that another line runs anyway on the service date (same start, middle and end within TWICE_SECONDS) is left out.
 """
 import collections
 import datetime
 
 MOST_LEFT, LIKE_FILL_DAY, STILL_SERVED, TWICE_SECONDS = 0.5, 0.8, 0.5, 3 * 60
-RAIL_NAME = "^(S|RE|RB|RS|IRE|MEX|IC|ICE|FEX|EV|SEV)[ -]?[0-9]+"
+RAIL_NAME = "^((RE|RB|RS|IRE|MEX|IC|ICE|FEX|EV|SEV)[ -]?[0-9]+|S?EV$|EVS)"
 SAME_TIMETABLE = {**{day: (0, 1, 2, 3) for day in range(4)}, 4: (0, 1, 2, 3, 4), 5: (5,), 6: (6,)}
 
 
@@ -57,7 +63,13 @@ def split_routes(connection):
     print(f"routes that are several lines: {sum(len(tops) > 1 for tops in parts.values())}, lines in them: {sum(len(tops) for tops in parts.values() if len(tops) > 1)}")
 
 
-def candidates(connection, counts, service_date, fill_date):
+def named_like_trains(connection):
+    """The bus routes that stand in for a train."""
+    return {row[0] for row in connection.execute(f"""SELECT route_id FROM routes WHERE route_type::INTEGER = 3 AND regexp_matches(upper(coalesce(route_short_name, '')), '{RAIL_NAME}')
+                                                  UNION SELECT route_id FROM replacement_routes""").fetchall()}
+
+
+def candidates(connection, counts, service_date, fill_date, operator_of):
     """{route: (trips on the service date, trips on the fill day)} for the lines that come into question."""
     known = {date for days in counts.values() for date in days}
     service, fill = day_of(service_date), day_of(fill_date)
@@ -68,15 +80,34 @@ def candidates(connection, counts, service_date, fill_date):
 
     same_week, around_fill = near(service, 4), near(fill, 7)
     after_christmas = [day for day in known if day >= datetime.date(fill.year, 12, 21)] if fill.weekday() >= 5 and fill.month == 12 and fill.day < 25 else []
-    excluded = {row[0] for row in connection.execute(f"SELECT route_id FROM routes WHERE route_type::INTEGER = 3 AND regexp_matches(upper(coalesce(route_short_name, '')), '{RAIL_NAME}')").fetchall()}
+    excluded = named_like_trains(connection)
+    still_there = {operator_of.get(route.split('/')[0]) for route, days in counts.items() if days.get(service)}
     found = {}
     for route, days in counts.items():
         left, full = days.get(service, 0), days.get(fill, 0)
         if (full and left <= MOST_LEFT * full and route.split('/')[0] not in excluded
                 and max((days.get(day, 0) for day in same_week), default=0) <= MOST_LEFT * full
                 and (not left and not any(days.get(day, 0) for day in same_week) or not around_fill or max(days.get(day, 0) for day in around_fill) >= LIKE_FILL_DAY * full)
-                and (not after_christmas or any(day in days for day in after_christmas))):
+                and (not after_christmas or any(day in days for day in after_christmas) or operator_of.get(route.split('/')[0]) not in still_there)):
             found[route] = (left, full)
+    return found
+
+
+def missing_alone(counts, service_date, taken):
+    """{date: {route: (0, trips on that date)}} for the lines that have no trip on the service date only, by the date that stands in. taken are the routes that have trips by now."""
+    service, found = day_of(service_date), collections.defaultdict(dict)
+    week = service - datetime.timedelta(7)
+    monday = service - datetime.timedelta(service.weekday())
+    others = [day for day in (monday + datetime.timedelta(step) for step in range(7)) if day != service and day.weekday() in SAME_TIMETABLE[service.weekday()]]
+    for route, days in counts.items():
+        if days.get(service) or route in taken:
+            continue
+        there = [day for day in others if days.get(day)]
+        if days.get(week) and there:
+            found[week.strftime("%Y%m%d")][route] = (0, days[week])
+        elif len(others) == 3 and len(there) == 3:
+            nearest = min(there, key=lambda day: (abs((day - service).days), day < service))
+            found[nearest.strftime("%Y%m%d")][route] = (0, days[nearest])
     return found
 
 
@@ -129,33 +160,58 @@ def run_anyway(connection, kind, fill_date, routes):
     return [(route, trip) for (route, trip), (start, middle, end) in ends.items() if carried(start, middle, route) and carried(middle, end, route)]
 
 
-def fill(connection, choices, operators={}):
-    """Fills service_day_trips. choices is {kind: (service date, fill date or None, train date or None)}, operators {kind: name}: only its lines, and all without a trip. Needs date_trips, stop_station, and
+def fill(connection, choices, operators={}, others={}):
+    """Fills service_day_trips. choices is {kind: (service date, fill date or None, train date or None)}, operators {kind: name}: only its lines, and all without a trip,
+    others {kind: [fill date, name]}: one operator more with a fill date of its own, in the same way. Needs date_trips, stop_station, and
     service_day_trips with the trips of the service dates."""
     split_routes(connection)
     names = {row[0]: f"{row[1]} ({row[2]})" for row in connection.execute(
         "SELECT route_id, coalesce(route_short_name, '?'), coalesce(agency_name, '?') FROM routes LEFT JOIN agency USING(agency_id)").fetchall()}
+    operator_of = dict(connection.execute("SELECT route_id, agency_id FROM routes").fetchall())
     all_counts = {True: collections.defaultdict(dict), False: collections.defaultdict(dict)}     # with the trains, without them
     for route, date, with_trains, trips in connection.execute("SELECT route_id, date::VARCHAR, with_trains, count(*) FROM line_trips GROUP BY ALL").fetchall():
         for trains_too in ((True,) if with_trains else (True, False)):
             all_counts[trains_too][route][day_of(date)] = trips
-    filled = {}
-    for kind in ("weekday", "friday", "saturday", "sunday"):
-        service_date, fill_date, train_date = choices[kind]            # with a date of their own the trains are never filled
+    filled, looked_at, by_day = {}, {}, {}                              # by_day: the lines filled by the main step, per kind of day
+    kinds = ("weekday", "friday", "saturday", "sunday")
+    excluded = named_like_trains(connection)
+
+    def steps():
+        """(kind of day, date to fill from, operator, lines chosen here, what they are): the last ones are looked for when all others are filled."""
+        yield from ((kind, choices[kind][1], operators.get(kind), None, '') for kind in kinds)
+        yield from ((kind, *others[kind], {}, '') for kind in kinds if kind in others)
+        for kind, other in (("saturday", "sunday"), ("sunday", "saturday")):         # a line filled on one day of the weekend is filled on the other too
+            lines = {route: trips for route, trips in looked_at.get(kind, {}).items() if route in by_day.get(other, ()) and route not in by_day[kind]}
+            if lines:
+                yield kind, choices[kind][1], None, lines, "weekend, "
+        for kind in kinds:
+            taken = {row[0] for row in connection.execute("SELECT DISTINCT route_id FROM line_of JOIN service_day_trips USING(trip_id) WHERE kind = ?", [kind]).fetchall()}
+            for date, lines in sorted(missing_alone(all_counts[not choices[kind][2]], choices[kind][0], taken).items()):
+                lines = {route: trips for route, trips in lines.items() if route.split("/")[0] not in excluded}
+                if lines:
+                    yield kind, date, None, lines, "missing alone, "
+
+    for kind, fill_date, operator, alone, what in steps():
+        service_date, _, train_date = choices[kind]                     # with a date of their own the trains are never filled
         if not fill_date:
             continue
-        if operators.get(kind):
+        if alone:
+            found = alone
+            served = still_served(connection, kind, service_date, fill_date, found)
+        elif operator:
             found = {route: (0, trips) for route, trips in connection.execute("""SELECT route_id, count(DISTINCT trip_id) FROM line_trips JOIN agency USING(agency_id)
                          WHERE agency_name = ? AND date::VARCHAR = ? AND route_id NOT IN (SELECT route_id FROM line_trips WHERE date::VARCHAR = ?) GROUP BY ALL""",
-                         [operators[kind], fill_date, service_date]).fetchall()}
-            assert found, f"{kind}: {operators[kind]} has no line to fill from {fill_date}"
+                         [operator, fill_date, service_date]).fetchall()}
+            assert found, f"{kind}: {operator} has no line to fill from {fill_date}"
             served = {}
         else:
-            found = candidates(connection, all_counts[not train_date], service_date, fill_date)
+            found = candidates(connection, all_counts[not train_date], service_date, fill_date, operator_of)
             served = still_served(connection, kind, service_date, fill_date, found) if found else {}
-        filled[kind] = {route for route in found if served.get(route, 0) <= STILL_SERVED}
-        if kind == "friday" and choices["weekday"][1] == fill_date:
+        filled[kind] = {route for route in found if served.get(route, 0) <= STILL_SERVED or what == "weekend, "}
+        if alone is None and kind == "friday" and choices["weekday"][1] == fill_date:
             filled[kind] &= filled["weekday"]
+        if alone is None and not operator:
+            looked_at[kind], by_day[kind] = found, set(filled[kind])
         twice = run_anyway(connection, kind, fill_date, filled[kind])
         connection.execute("CREATE OR REPLACE TEMP TABLE filled_routes (route_id VARCHAR)")
         connection.execute("INSERT INTO filled_routes SELECT unnest(?::VARCHAR[])", [list(filled[kind])])
@@ -167,7 +223,7 @@ def fill(connection, choices, operators={}):
         left_out = collections.Counter(route for route, _ in twice)
         for route in sorted(found, key=lambda route: (route not in filled[kind], found[route][0] - found[route][1], route)):
             left, full = found[route]
-            print(f"{kind} {'filled' if route in filled[kind] else 'not filled'}: line {names[route.split('/')[0]]} {route}, {left} trips instead of {full}, its stop pairs still have {served.get(route, 0):.0%} of the rides"
+            print(f"{kind} {what}{'filled' if route in filled[kind] else 'not filled'}: line {names[route.split('/')[0]]} {route}, {left} trips instead of {full}, its stop pairs still have {served.get(route, 0):.0%} of the rides"
                   + (f", {left_out[route]} trips left out because another line runs them" if left_out[route] else ""))
         for label, chosen in (("filled", filled[kind]), ("not filled, their stops are still served", set(found) - filled[kind])):
-            print(f"{kind} {label}: {len(chosen)} lines, {sum(found[route][1] for route in chosen):,} trips on {fill_date}; {sum(not found[route][0] for route in chosen)} of them had none left on {service_date}")
+            print(f"{kind} {what}{label}: {len(chosen)} lines, {sum(found[route][1] for route in chosen):,} trips on {fill_date}; {sum(not found[route][0] for route in chosen)} of them had none left on {service_date}")

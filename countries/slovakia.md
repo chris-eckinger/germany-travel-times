@@ -52,6 +52,9 @@ CC BY also asks to link the licence and to say that the data was changed. Read a
 - 7 and 8 January are normal for trains. In Bratislava 7 January still has the school-holiday timetable (9,852 trips instead of 11,236), in Prešov also 8 January. So their buses come from a week later.
 - **Works all winter:** between Košice and Moldava nad Bodvou half of the trains are missing (37 of 74 calls). That is so on every date until at least April. By the closure check 1.1 % of the train calls are missing on 2 and 3 January, just above its limit; no other winter weekend is better, so the dates stay.
 
+- **Places without any way out on our day (rule of 23 December):** none, so nothing changes. Banská Štiavnica's line and the trains to Tatranská Lomnica that go by Studený Potok run at weekends and daily over Christmas only; on a normal weekday "not on this day" is true. Vojka–Kyselica runs every day. Found with `checks/other_days.py`.
+- **Coaches that run on some of the four days only:** the four files hold no coach line.
+
 ## Change times
 
 The files name no platforms. The numbers for the largest stations were counted from the tracks and platforms in OpenStreetMap: Žilina 11, Košice 11, Bratislava hl.st. 9 (these three count as large, 7 minutes from train to train); Zvolen 7, Trnava 6 and Bratislava-Vinohrady 6 stay below the limit of 8. **Trnava and Vinohrady are among the five busiest, so two of the five are not in the top two classes.** S and a number does not occur as a line name of trains.
@@ -81,3 +84,4 @@ Ask these for a GTFS timetable under an open licence; nothing has to be accepted
 - Trains abroad are whole, up to Kiel, Hamburg, Berlin, Zürich, Innsbruck, Warszawa and Budapest. All foreign stops have a position in the right place. Polish names lack their accents in the source (Dabrowa Gornicza).
 - Walking lists: 25 tiles recomputed by an independent search, 131 entries, no difference. The path strip along the border unpacks to the same number of paths.
 - Not checked: whether the timetable lists engineering works planned for January.
+- **Walks, update after 23 December 2026:** on the path map of the published version, with `walking/missing_stops.sh` (10 rounds). Residents in tiles 10 minutes or more too slow, for an average of 12 places (measured over coarse and fine tiles together, so everybody counts twice): 1,101,616 before, 43,166 after. No published walk is missing. Seven are slower, at three tiles with 23 residents near the Hungarian border: straight lines before, real paths now. Timetable files unchanged, so the days are too.
