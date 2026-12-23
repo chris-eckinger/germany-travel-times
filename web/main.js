@@ -257,14 +257,13 @@ const isComparing = () => { const value = hereValue(); return value === value; }
 function compareWith(selection) {
   here = selection ? { tile: selection.tile, latitude: tiles.latitudeE7[selection.tile] / 1e7, longitude: tiles.longitudeE7[selection.tile] / 1e7, name: (state.places.find((place) => place.tile === selection.tile) || selection).name.replace(/^Near /, "") } : null;
   mapView.setHere(here); showValues();
-  announce(here ? "The map now shows where trips are shorter or longer than for " + here.name : "Comparison ended. The map shows travel times.");
+  announce(here ? "The map now shows where it is quicker or slower than " + here.name : "Comparison ended. The map shows travel times.");
 }
-const thanHere = () => (state.direction === "to" ? "than from " : "than to ") + here.name;
-const shorterOrLonger = (difference) => (Math.abs(difference) < 0.5 ? "the same" : minutesText(Math.abs(difference)) + (difference < 0 ? " shorter" : " longer"));
+const quickerOrSlower = (difference) => (Math.abs(difference) < 0.5 ? "the same" : minutesText(Math.abs(difference)) + (difference < 0 ? " quicker" : " slower"));
 function differenceLine(tile) {
   const difference = tileValues[tile] - hereValue();
   if (!isComparing() || tile === here.tile || difference !== difference) return "";
-  return Math.abs(difference) < 0.5 ? "<b>As long</b> as " + escapeText(thanHere().slice(5)) : "<b>" + shorterOrLonger(difference) + "</b> " + escapeText(thanHere());
+  return Math.abs(difference) < 0.5 ? "<b>As quick</b> as " + escapeText(here.name) : "<b>" + quickerOrSlower(difference) + "</b> than " + escapeText(here.name);
 }
 function renderCompareLegend() {
   const box = element("compareLegend");
@@ -273,7 +272,7 @@ function renderCompareLegend() {
   if (!here) { box.textContent = ""; return; }
   if (!box.childElementCount) {
     const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
-    box.innerHTML = "<div id=\"compareSentence\"></div><div id=\"compareScale\"><div class=\"compareWords\"><span>shorter</span><span>about the same</span><span>longer</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
+    box.innerHTML = "<div id=\"compareSentence\"></div><div id=\"compareScale\"><div class=\"compareWords\"><span>quicker</span><span>about the same</span><span>slower</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
       "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
     element("compareEnd").onclick = () => compareWith(null);
   }
@@ -1420,12 +1419,13 @@ function valueLines(tile, detailed) {
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && (!many || detailed)) {
     const parts = partsThatCount(), each = countedJobs.map((job) => ({ job, minutes: placeTimes.at(calculations.keyOf(job), tile, parts) }));
-    each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
+    // Compared, the places keep the order of the list, so that two cards can be read side by side.
+    if (!isComparing()) each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
     // Longest first, each with a bar in the colour of its time: who travels far is seen before it is read.
     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0));
     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
       const own = isComparing() && tile !== here.tile ? entry.minutes - placeTimes.at(calculations.keyOf(entry.job), here.tile, parts) : NaN;
-      if (own === own) return "<span class=\"eachName\">" + escapeText(entry.job.name) + "</span> <span class=\"eachDifference\">" + shorterOrLonger(own) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>";
+      if (own === own) return "<span class=\"eachName\">" + escapeText(entry.job.name) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
       return "<span class=\"eachName\">" + escapeText(entry.job.name) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
   }
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
@@ -1466,7 +1466,7 @@ function renderSelection() {
   element("selectionValues").innerHTML = lines.join("<br>");
   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
-  button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : "＋ Add as place";
+  button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
   const compare = element("compareButton"), value = tileValues && !(tilesNotYet && tilesNotYet[selection.tile]) ? tileValues[selection.tile] : NaN;
   compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
 }
@@ -1475,6 +1475,7 @@ async function addResultAsPlace(result) {
   if (!selectPoint(result.latitude, result.longitude, result.label, false)) return;
   await addSelectionAsPlace();
   if (state.places.length) showSurroundings();
+  if (state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
   element("searchInput").value = "";
 }
 async function addSelectionAsPlace() {

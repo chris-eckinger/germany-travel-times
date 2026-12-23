@@ -197,7 +197,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .eachTime + br { display: none; }
 .eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eachBar { height: 9px; } .eachBar i { display: block; height: 100%; border-radius: 2px; }
-.eachDifference { white-space: nowrap; font-weight: 600; color: var(--ink); }
+.eachDifference { white-space: nowrap; }
 .eachTime:has(.eachDifference) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .eachMinutes { text-align: right; color: var(--ink); }
 #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
