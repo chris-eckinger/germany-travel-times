@@ -427,6 +427,48 @@ Old map plus one number for the whole map. 16 random tiles and 16 ESN cities, bo
 
 Places here are tiles of about 500 m, so a move of 300 m within one tile was not tested. The search by region has the surroundings first, so the middle column needs no extra search; how soon they are there in the page was not measured here. Tiles under 60 minutes are too near: 85 to 98%. The marks of idea 13 add up to 3 points for "from" and nothing for "to".
 
+### How to build it (for the tiles session)
+
+All values are the minutes the map colours: the mean over the chosen hours, one value per tile and place.
+
+**A. A pin was moved**
+
+1. Keep the old values of this place until the new ones are complete.
+2. Show the new exact values as they arrive, as today.
+3. As soon as at least 20 exact tiles with 60 to 150 new minutes are there, take `new - old` on each of them. The **number** is the middle one (median). The **spread** is the distance between the quarter points (75% minus 25%).
+4. **Show it only if the pin moved at most 3 km and the spread is under 6 minutes.** Then each tile without an exact value gets `old + number`. Otherwise do as today.
+5. Every exact value replaces the estimate at once. Work the number out again when more exact tiles arrive.
+6. In a list, use `old + number` for the moved place only and put it into the weighted mean as usual.
+
+What to expect on the tiles that are not exact yet (150 minutes and more), 32 places, both directions, right colours (worst case):
+
+| Moved by | Old map | With the number, always | With the number, spread under 6 | Share of cases with spread under 6 |
+|---|---|---|---|---|
+| 0.5 km | 94% | 99% (97) | 99% (97) | 60 of 62 |
+| 1 km | 87% | 97% (82) | 98% (94) | 47 of 62 |
+| 2 km | 80% | 96% (83) | 96% (83) | 44 of 62 |
+| 3 km | 77% | 94% (69) | 96% (86) | 33 of 64 |
+| 5 km | 71% | 91% (70) | 94% (90) | 10 of 64 |
+| 10 km | 58% | 84% (54) | too few cases | 1 of 64 |
+
+Why 3 km: with a spread under 6, 6% of the tiles are more than 15 minutes off there, and at 5 km only one case in six passes. The limits 20 tiles, 3 km and 6 minutes were chosen on these same 32 places, not checked on others. In the test all exact tiles between 60 and 150 minutes were there, not only the first 20.
+
+**B. The day or the direction was changed, list of places, no file**
+
+1. Keep the old values of every place.
+2. For each tile, take the places whose new value is already exact there. The **difference** is the mean of `new - old` over these places, with their weights.
+3. Show `old mean of the list + difference` on this tile once **at least 2 places** are exact there, for more than 8 places at least 4. Before that, do as today.
+4. When all places are exact on a tile, the formula gives the exact mean by itself.
+
+Expected: 93 to 96% right colours with 2 of 8 places, 96 to 98% with 4 of 8, 94 to 97% with 4 of 40. The test had equal weights and whole finished places; the formula uses only the tile itself, so finished regions should do the same. Not for a single place, and not when the list itself changes.
+
+**For both: when it must not be shown**
+
+- **No minutes** in the card, no ranking and no "best tile" from estimated tiles, until the exact value is there.
+- Not across a tile that cannot be reached in the old or the new values: leave it as it is today.
+- Not when two things change at once (for example pin and day).
+- Not tested: other countries, a changed choice of hours, phones, the page itself. Whether the change from estimate to exact is visible as flicker has to be looked at in the page.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -530,7 +572,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `make_labels.py`, `labels.c` | Idea 13: the engine with marks, and the program for pin, D-Ticket and country |
 | `country_marks.py` | Idea 13: which trips stay inside a country |
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
-| `labels_near.py` | Idea 14: the pin moved by 0.5 to 2 km |
+| `labels_near.py`, `labels_pin_rule.py` | Idea 14: the pin moved by 0.5 to 10 km, and when the shifted map may be shown |
 | `flat_field.py`, `flat_field_lists.py`, `flat_field_rounded.py`, `flat_field_size.py`, `flat_field_templates.py` | Idea 14: single places, lists, rounding, size, templates. Run in `FOLDER` after `flat_field_maps.sh`, which makes the maps in `FOLDER/lab` |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
