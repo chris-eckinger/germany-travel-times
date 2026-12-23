@@ -616,6 +616,46 @@ Programs: `ideas/earth-weather/service-season/` (`season.py` for each kind of da
 
 Program: `ideas/earth-weather/person-lines/lines.py`.
 
+## 12. The blind zone, and the bicycle to the station (works; a suggestion)
+
+**Principle.** An earthquake warning always comes too late near the epicentre: the waves are there before the message. This "blind zone" is part of every honest warning map. Carried over: around every place there is a zone where public transport always comes too late, because a bicycle is there first. How large is it? The page knows only walking so far.
+
+**Trial.** 60 places in Germany drawn by residents, the page's usual weekday average (6 to 20 h, with waiting for the departure). Bicycle: distance as the crow flies x 1.3, 15 km/h, 3 minutes extra. No real cycle paths, no hills.
+
+| Distance | 4 to 6 km | 8 to 10 | 10 to 15 | 15 to 20 | 20 to 30 |
+|---|---|---|---|---|---|
+| Residents reached quicker by bicycle | 99% | 90% | 78% | 60% | 34% |
+| the same at 12 km/h, longer detours | 92% | 69% | 48% | 32% | 14% |
+
+So for most trips of up to about 10 km the map shows a time that a bicycle beats. Of everything it shows as 30 to 40 minutes, two thirds are quicker by bicycle, typically by 16 minutes. Part of that is waiting: whoever plans for one departure waits less than the average says.
+
+**The useful step: by bicycle to the station.** Only the way from the chosen place changes: stations with trains or underground/suburban rail (at least 10 calls a day) within 5 km, ride plus 4 minutes for parking. From there everything is as before, at the far end on foot.
+
+![Near Magdeburg: on foot and by bicycle to the station](earth-weather/bicycle/bike.jpg)
+
+| Trips of 15 to 200 km | Slow: 12 km/h, 3 km | **Usual: 15 km/h, 5 km** | Electric: 20 km/h, 8 km |
+|---|---|---|---|
+| Saved on the middle trip, middle place | 2 min | **7 min** | 9 min |
+| best quarter / tenth of the places | 7 / 11 min | **12 / 20 min** | 21 / 40 min |
+| Places that save at least 10 min | 15% | **35%** | 47% |
+| Residents within 2 hours | +9% | **+20%** | +31% |
+
+With a ride all the way where that is quicker, 0.29 instead of 0.19 million residents are within one hour (usual bicycle).
+
+**Would a visitor notice it, and miss it?** Whoever cycles to the station today sees times that are not theirs, in villages and suburbs by 20 to 35 minutes.
+
+**What it would take:** one switch, "By bicycle to the station". No new data for the tiles: the page knows the stations and their positions, and only the few ways from the place change. The search itself stays the same. Not built, so the effort in the page is an estimate.
+
+**Limits**
+- It fits when the chosen places are the homes (meeting place). For "where to live" the bicycle stands at the tile, not at the place: that needs a second set of ways for all tiles, so much more data.
+- Taking the bicycle on the train is not included. Prepared surroundings (section 8) would not fit this setting.
+- Station positions are taken from the nearest tile (within 5 minutes' walk for 81% of the stations). In 9 of the 60 places no such station is within 5 km.
+- Germany, weekday, "from the places" only. It is a new wish, not in `SPEC.md`: the owner's decision.
+
+**Read (abstracts):** [Netherlands 2026](https://doi.org/10.1016/j.jcmr.2026.100124): with a bicycle at both ends up to 3.4% of car trips have a competitive public transport alternative, on foot 0.9%. [Vienna 2017](https://doi.org/10.1553/giscience2017_02_s137) compares hired bicycles with public transport by travel time ratio and sees them as a supplement.
+
+Programs: `ideas/earth-weather/bicycle/` (`pick.py`, `blind.py`; `bikeaccess.py`, `bikefull.c`, `gain.py`, `bikedraw.py`).
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.

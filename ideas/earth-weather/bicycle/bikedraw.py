@@ -1,0 +1,7 @@
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from matplotlib.colors import ListedColormap; from lib import *
+w=np.fromfile('residents.bin','<f4').astype(float);la=get('tiles.bin','latitude_e7',np.int32)/1e7;lo=get('tiles.bin','longitude_e7',np.int32)/1e7;A=np.load('gain.npy');j=int(np.argsort(-A[:,1])[3]);p=int(open('rand.txt').read().split()[j]);print(la[p],lo[p],A[j])
+m=np.fromfile(f'b/{j}','<f4');b=np.fromfile(f'k/{j}','<f4');S=[60,90,120,180,240];C=['#0b2c5e','#1b5cb0','#4b97e6','#94c3f5','#cfe3fb','#e9e7e2'];t=['walking to the station','by bicycle to the station'];r=1.35
+fig,ax=plt.subplots(1,2,figsize=(12,6.9),facecolor='white')
+for a,v,n in zip(ax,(m,b),t):
+    k=np.where((w>0)&(abs(la-la[p])<r)&(abs(lo-lo[p])<r/.62))[0];k=k[np.argsort(-v[k])];a.scatter(lo[k],la[k],c=np.digitize(v[k],S),cmap=ListedColormap(C),vmin=-.5,vmax=5.5,s=2.2,linewidths=0,rasterized=True);a.plot(lo[p],la[p],'o',ms=10,mfc='#eb6834',mec='white',mew=2);a.set_title(f'{n}: {w[v<=120].sum()/1e6:.1f} million residents within 2 hours',loc='left',fontsize=12);a.set_xlim(lo[p]-r/.62,lo[p]+r/.62);a.set_ylim(la[p]-r,la[p]+r);a.set_aspect(1/.62);a.axis('off')
+fig.legend([plt.Line2D([],[],marker='h',ls='',ms=10,color=c) for c in C],['up to 1 h','1½ h','2 h','3 h','4 h','longer'],loc='lower center',ncol=6,frameon=False);fig.subplots_adjust(left=.01,right=.99,top=.94,bottom=.06,wspace=.02);fig.savefig('bike.jpg',dpi=100,pil_kwargs={'quality':84})
