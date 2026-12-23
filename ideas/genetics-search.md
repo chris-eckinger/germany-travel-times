@@ -314,3 +314,18 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 - One by-product: nearly all holes are there on both kinds of day (Germany 14,750, of which Friday fills 30). They look intended, or are the same mistake on both days; this cannot tell them apart.
 
 Read for it: [Recurring Public Transit Schedules](https://arxiv.org/abs/2606.14713) (2026, results in the text, the rest searched by keyword). It sorts the dates of a timetable by which of them have the same trips. Of 39 Japanese operators, the listed ones have 3 to 39 such kinds of day. For us: one weekday stands for all, and this method would show for which operators that is a poor choice. It needs the full timetables with their calendars, not the finished files. Not tried.
+
+**Residents within 45 minutes: the sketch loses, two things learned on the way.** From web search: HyperLogLog and its relatives count "how many different ones" in very little memory, and two such counts can be joined without counting anybody twice. So one pass backwards through the day could give every station its count at once. Germany, weekday, 245,446 stations, simplified network (`trials/reach-sketch/`), exact searches from 1,000 stations beside it.
+
+- **It works, but is slower than counting.** Right on average (0.99 of the exact value), single values off by about 13% with 16 registers, half the error of the usual estimate, as the paper promises. It was stopped after two minutes, with 9 of 16 hours done. An exact search that ends after 45 minutes takes 0.07 ms from a station: for all stations at 16 start times that is under 5 minutes (worked out, not run). The sketch would only win if every minute of the day were wanted. Dropped.
+- **Start times on the clock mislead.** Average over 6 to 21 h, against a start every 2 minutes. Timetables repeat by the hour, so a sample every hour or half hour meets the same minute again and again. A start by chance within each stretch costs the same and is far better:
+
+| Starts between 6 and 21 h | Evenly spaced from 6:00: middle error, 9 of 10 below | By chance in each stretch |
+|---|---|---|
+| 15 (hourly) | 18.3%, 65% | 7.5%, 31% |
+| 30 (half-hourly) | 12.4%, 44% | 4.8%, 18% |
+| 90 (every 10 minutes) | 5.7%, 20% | 1.9%, 8% |
+
+- **What for.** Every check or trial of ours that samples start times should draw them by chance within each stretch. The page is not concerned, it counts all minutes. For a ranking (only if the owner wants one) 144 such starts a day from 1.03 million tiles would be about 2 to 3 hours on one core for "within 45 minutes", against about 9 hours for the full count in `ideas/medical-imaging.md`. That is extrapolated from the simplified network; walks from tiles to several stops come on top.
+
+Read: [All-Distances Sketches, Revisited](https://arxiv.org/abs/1306.3284) (2013, beginning and estimators), and the abstract of [City-Scale Visibility Graph Analysis via HyperBall](https://arxiv.org/abs/2604.08374) (2026).
