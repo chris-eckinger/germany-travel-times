@@ -290,9 +290,22 @@ Limits used below: an hour at most 3 minutes or 4% off, a part of the day at mos
 - Tiles far apart (every 30th only, roughly as sparse as the coarsest class) take 3.6 / 5.1 bytes.
 - Not measured: a phone, the page itself, the 12 million tiles, the page's own order by classes.
 
+**Several places and a changed weight** (`list_check.mjs`, Germany, from / to). Two ways: every place packed on its own, or together: one mean per place and one common day of the whole list.
+
+| | 3 places, each on its own | 3 together | 8 places, each on its own | 8 together |
+|---|---|---|---|---|
+| Bytes a tile | 12.1 / 19.3 | 9.5 / 11.6 | 32.1 / 51.4 | 19.4 / 21.2 |
+| 6 to 9, one weight doubled: other colour | **1.1 / 0.8%** | 5.9 / 5.8% | 0.9 / 0.6% | 3.3 / 3.4% |
+| 6 to 9, one place removed | **1.3 / 0.9%** | 11.7 / 11.3% | 0.9 / 0.6% | 4.0 / 4.4% |
+| Largest error, any change tried | **1 step** | 2 steps | 1 step | 1 step |
+
+"Overall" stays right in all of them (0.0 to 0.2%). **So: up to a few places each on its own; together only for long lists, and there as a first picture after a changed weight.** With three places the common day saves little and is wrong too often.
+
+**In small portions.** A portion is a block of up to 4,096 tiles, fewer when its 255 shapes are used up. On this computer it takes 1.8 to 2.5 ms, 9 of 10 below 3.1, the longest 5.3. A worker can look for new work after every portion. How long it takes on a phone was not measured.
+
 **Tried on the way:** plain compression of the 24 hours (deflate): 22 bytes, differences between the hours 14, and it has to be unpacked. Idea 6 (a few basic shapes for the whole map) had 87 to 94% right for single hours at 8 numbers a tile: shapes have to be local.
 
-**Programs:** `small-tiles/`: `shapes.h` (the method), `trial.c` (all views, lists, largest errors), `small.c` and `small.wasm` (packer for a worker, 4 KB), `reader.mjs` (20 lines), `page_check.mjs` (packs in WebAssembly, reads in JavaScript, compares with the exact values). Input: `sample.c` with whole blocks of 4,096 neighbouring tiles.
+**Programs:** `small-tiles/`: `shapes.h` (the method), `trial.c` (all views, lists, largest errors), `small.c` and `small.wasm` (packer for a worker, 4 KB), `reader.mjs` (20 lines), `list_check.mjs` (lists and changed weights), `weights.py` (the first quick look at them), `page_check.mjs` (packs in WebAssembly, reads in JavaScript, compares with the exact values). Input: `sample.c` with whole blocks of 4,096 neighbouring tiles.
 
 **Sources**
 - [Near-lossless coding of CT and MRI](https://doi.org/10.1109/tip.2012.2186147) (2012), abstract only: a limit for every point instead of a good average.
