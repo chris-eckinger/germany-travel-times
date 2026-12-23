@@ -167,4 +167,8 @@ Seconds until the view is complete (19 countries, the 49 sections of the ready-m
 
 The last line needed no storage: the page forgot a place that was taken out of a list of more than 40 at once and then had to work out all others again. It now stays until it is subtracted. The highest memory of the page's process in that run was 1,264 instead of 1,315 MB.
 
+Kinds of day, directions and tickets: all 16 combinations, for all of Germany and for the Berlin area, each against a new calculation in an empty browser, while up to 15 others were kept; read back; 27 switches in a row in one page; switches before the map was complete. All sums and gaps equal, and the sums of the 16 all differ from each other, so a mix-up would have shown. A switch to a day that is kept took at most 0.5 s, mostly about 0.05, instead of 7 to 13.
+
+This check found a fault first: after some orders of switches a third of the places had no connection in one region. A region's tiles were made twice when the walks around a place ended at the wrong moment, and tiles already given back were used again. It came to light through the kept lists (8 of 8 visits in the forced order); the present tile worker, which holds a region's tiles in one place only, gives 0 of 8.
+
 2.8 million sums and all gaps were equal to a new calculation, bit for bit. With weights such as 0.3 the last digits can differ after a place is taken out, because adding and subtracting rounds. Not tested: Firefox, Safari, a real phone.
