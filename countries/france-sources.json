@@ -86,7 +86,10 @@
    "fr-lo",
    "odc-odbl"
   ],
-  "full": null
+  "full": null,
+  "paris": [
+   "mobility-licence"
+  ]
  },
  "number_is_headsign": [
   "83582"
