@@ -945,7 +945,7 @@ function setUpSearch() {
     if (!answer || isAsking !== asking || input.value.trim() !== question) return;
     show(answer.results, question); box.dataset.source = answer.source; box.dataset.question = question;
     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
-    showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search is not answering. These are stops from the timetable." : "The address search is not answering, and no stop has this name.")
+    showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
       : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
     if (pickFirst && answer.results.length) pick(answer.results[0]);
     pickFirst = false;
