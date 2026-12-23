@@ -1,0 +1,202 @@
+diff --git a/web/main.js b/web/main.js
+index 438954c4..8f4521ed 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -760,6 +760,22 @@ function valueLines(tile, detailed) {
+   entries.sort((first, second) => first.minutes - second.minutes);
+   return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();
+ }
++// Trial "beststop": the stop to use for this tile, always the same one, where the nearest costs clearly more. With several places it is only named
++// if it serves each of them well. Named is where one boards or gets off, not a stop one only walks past, and only if that is nearly always the same.
++const STOP_WORTH_MINUTES = 5, STOP_FOR_ALL_MINUTES = 3, STOP_LEAST_SHARE = 0.6;
++function bestStopLineOf(tile) {
++  const counted = jobsAt(tile), value = valueAt(tile), nameOf = (station) => { const own = regionMap.pageStation(station); return own < 0 ? "" : stations.nameOf(own); };
++  if (trialChoice("beststop") !== "on" || !shares || !stations || !(value > 0) || isComparing() || !counted.length || counted.length > settings.placesNamedPerTile || counted.length < wantedJobs().length) return "";
++  const found = counted.map((job) => regionMap.stopsAt(keyOf(job), tile)); if (found.some((one) => !one || !one.stations.length)) return "";
++  const { stations: stops, seconds } = found[0], means = found.map(({ minutes }) => stops.map((_, stop) => minutesOfTile(minutes, stop, shares))), weights = counted.reduce((sum, job) => sum + job.weight, 0);
++  const all = stops.map((_, stop) => (longestShown() ? Math.max(...means.map((own) => own[stop])) : means.reduce((sum, own, place) => sum + counted[place].weight * own[stop], 0) / weights)), best = all.indexOf(Math.min(...all));
++  if (all[0] - all[best] < STOP_WORTH_MINUTES || means.some((own) => own[best] > Math.min(...own) + STOP_FOR_ALL_MINUTES)) return "";          // the nearest stands first
++  const boards = counted.map((job) => regionMap.boardsAt(keyOf(job), tile, best)); if (boards.some((one) => !one)) return "";
++  const named = boards.map((own) => { const names = new Map(); let sum = 0; for (const { station, seconds: walk, hours } of own) { const share = hours.reduce((total, moments, hour) => total + shares[hour] * moments, 0), name = nameOf(station), held = names.get(name) || { name, walk, share: 0 }; sum += share; names.set(name, { name, walk: Math.min(walk, held.walk), share: held.share + share }); }
++    const most = [...names.values()].sort((one, other) => other.share - one.share)[0]; return most && most.share >= STOP_LEAST_SHARE * sum ? most : null; });
++  if (named.some((one) => !one || !one.name || one.name !== named[0].name) || named[0].name === nameOf(stops[0])) return "";
++  return "Best stop: " + named[0].name + ", " + Math.max(1, Math.round(named[0].walk / 60)) + " min on foot";
++}
+ // The tile's time in each part of the day, once every place is in.
+ function daypartLineOf(tile) {
+   if (longestShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+@@ -787,6 +803,7 @@ function renderSelection() {
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+   const lines = valueLines(selection.tile, true);
+   if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
++  const bestStop = bestStopLineOf(selection.tile); if (bestStop) lines.push(escapeText(bestStop));
+   if (tiles.residents(selection.tile)) lines.push(residentsText(selection.tile) + " residents in this tile");
+   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
+   element("selectionValues").innerHTML = lines.join("<br>");
+@@ -1175,6 +1192,7 @@ async function start() {
+     onChange(what) {
+       if (!regionMap) return;
+       if (what === "tiles") { drawSoon(); return; }
++      if (what === "stops") { renderSelection(); return; }
+       if (what === "values" || what === "done") showValuesSoon();
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+       if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
+diff --git a/web/regionmap.js b/web/regionmap.js
+index b0bc0e47..90149a60 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -229,14 +229,46 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Neighbouring regions need the same times: each worker gets them once and keeps the latest. heldBy[worker] is what it keeps now; both
+   // sides follow the same rule in the same order (joinProfiles in tileworker.js), so nothing has to be asked.
+   const heldBy = [];
+-  function sendWork(one, region, classes) {
++  function sendWork(one, region, classes, more = { type: "work" }) {
+     const worker = workerFor(region), number = chunks.get(region).worker, held = heldBy[number] || (heldBy[number] = new Set()), buffers = [];
+     const profiles = index.regions[region].needs.map((need) => {
+       const key = one.identifier + "/" + need; if (held.delete(key)) { held.add(key); return { region: need }; }
+       held.add(key); const profile = profileOf(one, need); if (profile.counts) buffers.push(profile.counts.buffer, profile.pairs.buffer); return profile;
+     });
+     while (held.size > limits.unpacked) held.delete(held.values().next().value);
+-    worker.postMessage({ type: "work", place: one.identifier, region, classes, profiles }, buffers);
++    worker.postMessage({ place: one.identifier, region, classes, profiles, ...more }, buffers);
++  }
++  // The stops of one tile, each with its minutes to or from a place (trial "beststop"), or null while they are not known. Not for long lists.
++  const stopsOfTiles = new Map();                                       // place and tile -> the stops, or null once asked for
++  function stopsAt(key, tile) {
++    const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
++    const name = one.identifier + "/" + tile; if (stopsOfTiles.has(name)) return stopsOfTiles.get(name);
++    if (!isAtHand(one, place.chunk.region) || !chunks.get(place.chunk.region)) return null;
++    if (stopsOfTiles.size > 200) stopsOfTiles.clear();
++    stopsOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "stops", at: place.at, tile }); return null;
++  }
++  const pageStation = (station) => (station < 0 || !stationNames ? -1 : stationNames[station] ?? -1);
++  // The stops from which one can walk to a stop, [number in the index, seconds], from the walks the search uses. Those of additional sets are not looked up.
++  // In the file every walk stands once, at the stop with the lower number: how many, then the steps to the other stops, then the seconds (web/regions.js puts the file together for the engine).
++  const walksOfParts = new Map();
++  async function walksToStop(station, needs) {
++    const regions = await stationsReady(), today = order[station], part = partOfStation[today], file = regions.regions[part] && regions.regions[part].walks; if (!file) return [];
++    if (!walksOfParts.has(part)) { const loading = partsIn(file); walksOfParts.set(part, loading); loading.catch(() => walksOfParts.delete(part)); }
++    const bytes = await walksOfParts.get(part), [count, , second, third] = new Int32Array(bytes.buffer, 0, 4), wanted = numberInPart[today], at = [16, 16 + second, 16 + third], found = new Map();
++    const next = (list) => { let number = 0, shift = 0, byte; do { byte = bytes[at[list]++]; number |= (byte & 127) << shift; shift += 7; } while (byte > 127); return number; };
++    for (let stop = 0; stop < count; stop++) { let other = stop; for (let left = next(0); left; left--) { other += next(1) + 1; const both = next(2); let there = both >> 1, back = there; if (both & 1) { there = next(2); back = next(2); } if (stop === wanted && back) found.set(other, back); else if (other === wanted && there) found.set(stop, there); } }
++    const all = [];
++    for (const { firstStation, stations } of needs.map((need) => index.regions[need])) for (let own = firstStation; own < firstStation + stations; own++) { const seconds = partOfStation[order[own]] === part ? found.get(numberInPart[order[own]]) : undefined; if (seconds !== undefined) all.push([own, seconds]); }
++    return all;
++  }
++  // Where one really boards with a stop of a tile (its place in the tile's list), or null while that is not known: the stop itself, or others one walks on to.
++  const boardsOfStops = new Map();
++  function boardsAt(key, tile, stop) {
++    const one = searches.get(key), found = one && stopsOfTiles.get(one.identifier + "/" + tile); if (!found) return null;
++    const station = found.stations[stop], name = one.identifier + "/" + tile + "/" + station; if (boardsOfStops.has(name)) return boardsOfStops.get(name);
++    if (boardsOfStops.size > 200) boardsOfStops.clear(); boardsOfStops.set(name, null);
++    walksToStop(station, index.regions[placeOf(tile).chunk.region].needs).then((neighbours) => { const place = placeOf(tile); if (searches.get(key) === one && place && isAtHand(one, place.chunk.region) && chunks.get(place.chunk.region)) sendWork(one, place.chunk.region, [place.chunk.name], { type: "boards", tile, stop: [station, found.seconds[stop]], neighbours }); else boardsOfStops.delete(name); }).catch(() => { /* the card then names no stop */ });
++    return null;
+   }
+   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Set(); worker.postMessage({ type: "rest" }); }); }
+   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
+@@ -637,6 +669,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     else if (message.type === "tiles") {
+       const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
+       chunk.geometry = message; if (isOnMap(message.region)) onChange("tiles"); if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
++    } else if (message.type === "stops") { stopsOfTiles.set(message.place + "/" + message.tile, message); onChange("stops");
++    } else if (message.type === "boards") { boardsOfStops.set(message.place + "/" + message.tile + "/" + message.stop, message.boards); onChange("stops");
+     } else if (message.type === "nearest") {           // a stop of an additional set can be the nearest one
+       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && chunk.geometry) chunk.geometry.firstStation = message.firstStation;
+     } else if (message.type === "minutes") {
+@@ -672,6 +706,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
+     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
+     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
++    stopsAt, boardsAt, pageStation,
+     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The keys of the places that are in the values of the view, wherever they have arrived first.
+     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
+diff --git a/web/settings.js b/web/settings.js
+index b017740c..ed9b21eb 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "beststop", label: "Best stop", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a few tiles. Where the nearest stop is a poor choice, the card names a better one." },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
+diff --git a/web/tileworker.js b/web/tileworker.js
+index f25b8e5c..8cb9d7d1 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -222,14 +222,18 @@ async function joinProfiles(place, given) {
+   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
+   return pieces;
+ }
+-async function work({ place: name, region, classes, profiles }) {
+-  const place = places.get(name), blocks = await Promise.all(classes.map((one) => wholeBlockOf(region, one))), walks = await walksOf(name).ready, parts = {};
+-  const pieces = await joinProfiles(name, profiles), stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
++// Gives the engine the times of a place at the stations of the regions of a block.
++function useProfiles(place, pieces) {
++  const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
+   engine.release_from(floor);
+   const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount);
+   let countAt = 0, pairAt = 0;
+   for (const { counts, pairs } of pieces) { new Uint32Array(engine.memory.buffer, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(engine.memory.buffer, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
+   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
++}
++async function work({ place: name, region, classes, profiles }) {
++  const place = places.get(name), blocks = await Promise.all(classes.map((one) => wholeBlockOf(region, one))), walks = await walksOf(name).ready, parts = {};
++  useProfiles(place, await joinProfiles(name, profiles));
+   const blocksFloor = room(16);
+   blocks.forEach((block, position) => {
+     engine.release_from(blocksFloor);
+@@ -241,6 +245,38 @@ async function work({ place: name, region, classes, profiles }) {
+   });
+   postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
+ }
++// Trial "beststop": the minutes of one tile (number at in its block) with each of its stops alone, for each hour of the day. For the engine every stop is a tile of its own.
++async function stopsOfTile({ place: name, region, classes: [own], at, tile, profiles }) {
++  const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), began = performance.now();
++  const begin = block.offsets[at], count = block.offsets[at + 1] - begin, stations = block.stations.slice(begin, begin + count), seconds = block.seconds.slice(begin, begin + count);
++  useProfiles(place, pieces);
++  const offsetsAt = room(4 * count + 4), stationsAt = room(4 * count), secondsAt = room(4 * count), directWalkAt = room(4 * count), minutesAt = room(48 * count), memory = engine.memory.buffer, directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
++  fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
++  new Int32Array(memory, offsetsAt, count + 1).forEach((_, stop, offsets) => { offsets[stop] = stop; }); new Int32Array(memory, stationsAt, count).set(stations); new Int32Array(memory, secondsAt, count).set(seconds); new Int32Array(memory, directWalkAt, count).fill(directWalk[0]);
++  engine.evaluate_tiles(count, offsetsAt, stationsAt, secondsAt, directWalkAt, 0, minutesAt);
++  const minutes = new Uint16Array(memory, minutesAt, 24 * count).slice();
++  postMessage({ type: "stops", place: name, tile, stations: Array.from(stations, (local) => { for (const need of index.regions[region].needs) { if (local < index.regions[need].stations) return index.regions[need].firstStation + local; local -= index.regions[need].stations; } return -1; }), seconds: Array.from(seconds), minutes, took: performance.now() - began });
++}
++// Trial "beststop": where one really boards (or gets off) with one stop of a tile. The times of a stop hold those of its neighbours, moved by the walk
++// there; such a copy is known by its twin at the neighbour: the same arrival, and the leaving time later by just that walk. stop, neighbours: [number in
++// the index, seconds on foot]; those of the stop from the tile, those of the neighbours from the stop. Gives for each the moments of every hour (12 are looked at).
++async function boardsOfStop({ place: name, tile, stop, neighbours, profiles }) {
++  const place = places.get(name), pieces = await joinProfiles(name, profiles), began = performance.now(), walk = stop[1];
++  const pairsOf = (station) => { const at = profiles.findIndex(({ region }) => station >= index.regions[region].firstStation && station < index.regions[region].firstStation + index.regions[region].stations); if (at < 0) return null;
++    const { counts, pairs } = pieces[at], own = station - index.regions[profiles[at].region].firstStation; let begin = 0; for (let one = 0; one < own; one++) begin += counts[one] + (counts[one] & 1); return pairs.subarray(2 * begin, 2 * (begin + counts[own])); };
++  const own = pairsOf(stop[0]), count = own ? own.length / 2 : 0, takenOff = (at) => (123 - (own[2 * at + 1] & 127)) * 15,          // engine.c, pack_arrival
++     arrivalOf = (at) => own[2 * at + 1] >> 7;
++  const around = neighbours.map(([station, seconds]) => { const pairs = pairsOf(station), leaves = new Map(); if (pairs) for (let at = 0; at < pairs.length; at += 2) leaves.set(pairs[at + 1], pairs[at]); return { station, seconds, leaves }; });
++  const boards = [{ station: stop[0], seconds: walk, hours: new Array(24).fill(0) }, ...around.map(({ station, seconds }) => ({ station, seconds: walk + seconds, hours: new Array(24).fill(0) }))];
++  for (let moment = 0; moment < 288; moment++) {
++    const second = 300 * moment + 150; let used = -1;
++    if (place.direction !== "from") { for (let at = count - 1; at >= 0; at--) if (own[2 * at] - walk + takenOff(at) >= second) { used = at; break; } }
++    else for (let at = 0; at < count; at++) if (-arrivalOf(at) >= second) { let arrival = Infinity; for (let later = at; later < count && (later === at || -own[2 * later] - index.mostTakenOff < arrival); later++) { const own_ = -own[2 * later] - takenOff(later); if (own_ < arrival) { arrival = own_; used = later; } } break; }
++    if (used < 0) continue;
++    const from = around.findIndex(({ leaves, seconds }) => leaves.get(own[2 * used + 1]) === own[2 * used] + seconds); boards[from + 1].hours[Math.floor(moment / 12)]++;
++  }
++  postMessage({ type: "boards", place: name, tile, stop: stop[0], boards: boards.filter(({ hours }) => hours.some(Boolean)), took: performance.now() - began });
++}
+ const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
+ let earlier = h3Ready;
+ // Downloads begin at once; the calculations go one after the other.
+@@ -278,6 +314,8 @@ async function handle(message) {
+   else if (message.type === "place") places.set(message.place, message);
+   else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
+   else if (message.type === "work") await work(message);
++  else if (message.type === "stops") await stopsOfTile(message);
++  else if (message.type === "boards") await boardsOfStop(message);
+   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
+   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
+   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }

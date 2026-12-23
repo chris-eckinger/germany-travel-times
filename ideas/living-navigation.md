@@ -30,7 +30,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 22 | **A step to the side** (bacteria climb towards food): does a home nearby have shorter trips? | figure in the tile card | 11.8 min within 2 km, but "nearer to the station or the busiest stop" already gives 9.4; dropped |
 | 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; patch prepared, off by default |
 | 24 | **The lean season** (animals need a home that also feeds them in the poor months): is a home that is good on a weekday also good on a Sunday? | check | yes, nearly always: Sunday is 3 minutes longer for half of the homes, over 15 for one in ten; dropped |
-| 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the homes, over 3 minutes for fewer than one in ten. But it must be the right stop: the nearest one, which the card names today, is over 10 minutes slower for 21%; suggestion |
+| 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the trips, over 0.6 minutes for one in ten. But it must be the right one: starting at the nearest stop costs 5 minutes or more for 4 to 14% of residents in cities, 20 to 36% in the country; patch "Best stop" prepared, off by default |
 
 ## 1. A map in the head
 
@@ -885,34 +885,36 @@ Program: `measure/words/lean.py` (it needs a weekday and a Sunday run of `all.c`
 
 That people behave like this on public transport is my assumption, not from these papers.
 
-**Trial.** Germany, weekday, 40 goals, 20,000 homes drawn by residents, leaving every 5 minutes from 8:00 to 20:00 with waiting. 80,653 pairs with 15 to 150 minutes. Stops within 200 m of each other count as one.
+**Trial, first part: is one stop enough?** Germany, weekday, 20 goals, 20,000 homes drawn by residents, leaving every 5 minutes from 8:00 to 20:00 with waiting, 40,256 pairs with 15 to 150 minutes. Always boarding at the same, well-chosen stop is 0.0 minutes longer than the page's figure for half of the pairs, 0.6 for one in ten; 5 minutes or more for 1%. **The map is honest for people with habits. No change needed.** (The walks between stops are straight lines times 1.3 here.)
 
-| Longer than the page's minutes | Half of the pairs | One in ten more than | Other colour range |
-|---|---|---|---|
-| always the same, well-chosen stop | 0.0 min | 2.6 min | 3% |
-| two stops known, the better one each time | 0.0 min | 0.2 min | 0% |
-| always the nearest stop | 3.9 min | 26 min | 22% |
+**Second part: is it the nearest stop?** The card of a tapped tile says "Near ..." with the nearest one. Measured on the page itself, homes drawn by residents:
 
-- The habitual stop is as good as the best one (within 1 minute) at 95% of all moments.
-- The nearest stop is more than 3 minutes worse than the well-chosen one in 49% of the pairs, more than 10 in 21%. In 8% the nearest stop has no connection for part of the day.
-- The well-chosen stop belongs to the home more than to the goal: for 62% of the homes one stop is the best for all goals tried, two are enough for 92% (homes with 4 goals or more in reach).
+| Goal and view | Starting at the nearest stop costs 5 min or more |
+|---|---|
+| Berlin Hbf, Berlin | 4 to 10% of homes |
+| Bochum Hbf, Ruhr | 12 to 14% |
+| Frankfurt Hbf, Wetterau and around | 19 to 25% |
+| Berlin Hbf, Brandenburg | 36% |
 
-**Two results**
-1. The map is honest for people with habits. No change needed.
-2. The card of a tapped tile says "Near ..." with the nearest stop. For about half of the homes that is not the stop one would use. **Suggestion:** one more line, "Best stop: Barmen Bf, 14 min on foot".
+Typical in the country: the nearest stop has a rare bus, the railway station is 10 to 20 minutes away on foot.
 
-Examples (minutes to the goal, average with waiting):
+**Correction.** An earlier version said the nearest stop was the wrong one for about half of the homes, and over 10 minutes slower for 21%. That came from walks between stops that were 2 minutes too long each. On the page, "from the nearest stop" may include walking on from there to another stop, so the difference is smaller.
 
-| Goal | Nearest stop | Best stop | Page |
-|---|---|---|---|
-| Berlin Hbf | Mittelbruchzeile, 3 min walk: 39 | U Franz-Neumann-Platz, 10 min walk: 27 | 27 |
-| Solingen Mühlenplatz | Wuppertal Rotter Platz, 1 min walk: 74 | Wuppertal Barmen Bf, 14 min walk: 64 | 64 |
-| Bochum Hbf | Essen Schultenkamp, 5 min walk: 48 | Essen Krankenhaus Stoppenberg, 7 min walk: 39 | 39 |
+**Prepared as a patch, off by default:** `living-navigation/best-stop.patch`, against b27e2551 (`web/`). Switch: `#trials=1&beststop=on`.
 
-They were drawn at random from pairs in which the nearest stop costs 8 to 20 minutes.
+![One place on a laptop, one and three places at phone size](living-navigation/best-stop.png)
 
-**What it would take.** The page already has the walks of a tile and the kept search of a place; the stop with the smallest average falls out of the same calculation for one tapped tile. Not built, cost not measured.
+- One line, "Best stop: Nidda Bahnhof, 17 min on foot", only if starting at the nearest stop takes 5 minutes or more longer on average over the chosen hours. Otherwise the card is as today.
+- **Smallest average, not "best most often":** a stop that is best most of the time can still be a bad habit if it fails badly in between.
+- **The named stop is where one boards** (or gets off, "from the places"). In 45 of 290 cases the stop with the smallest average was one that one only walks past; the page then names the one behind it. It finds that out from the walks between stops, which the search has loaded already. If no stop has 60% of the moments, there is no line.
+- "If two are equal, the nearer one" was tried and taken out: the nearer one is often just the one that is walked past.
+- **Several places:** named only if the stop is within 3 minutes of the best for each of them and one boards at the same stop for all; no line in long lists and while comparing.
+- **Speed:** the card does not wait. The line comes 0 to 0.7 s after the tap, half of them within 0.45 s on a laptop. About 1 ms of work a tap on the page's thread; with 20 taps there were as many pauses with the switch on as off (both from painting the map). Over nine taps in ten in a city end after the first, small question.
+- Checked at laptop and phone size, both directions, one and three places, switched off. In 800 tiles no single stop was ever better than the page's own figure, as it must be.
 
-**Limits.** Germany and a weekday only. Direction "to the place" only. The stop is fixed, but from there the best connection is taken each time. Walks as in the data, everybody equally willing to walk 14 minutes. Goals within 150 minutes, so they are mostly in the same region, which makes "one stop for all" easier.
+**Open**
+- **Long walks.** Lines such as "48 min on foot" appear in the country. That is what the page's minutes assume already; the line only makes it visible. A limit (say 30 minutes) would hide it, not change it.
+- The line of the games session ("about 2 h 17 if you check the timetable") goes above this one. Both patches change the same places in `regionmap.js` (`sendWork`), `tileworker.js` and the list of trials; they and "the map in words" have to be put together by hand.
+- Not looked up: walks to stops of additional sets (Paris, Lyon). Not tested: outside Germany, a real phone, Firefox and Safari, the page's long checks.
 
-Programs: `measure/words/habit.c` and `habit.py`; for the stop itself instead of the share of moments, write `w1` to `o[4]`.
+Programs: `measure/words/board.c` and `board.py` (first part), `boards.js` (on the page; give it the folder of the packed page).
