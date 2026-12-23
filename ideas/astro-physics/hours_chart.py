@@ -8,14 +8,35 @@ def changed(name, pairs):
         if text.count(old) != 1: sys.exit(f"{name}: found {text.count(old)} times instead of once: {old[:70]}")
         text = text.replace(old, new)
     return name, text
-entry = '  { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Off" }, { key: "on", label: "Chart in the card" }], default: "off", look: "Tap the map, best far away from your places: the card shows how long the trip takes for each hour of leaving." },'
+entry = '  { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Off" }, { key: "on", label: "One chart, average" }, { key: "rows", label: "A row per place" }], default: "off", look: "Tap the map, best far away from your places: the card shows how long the trip takes for each hour of leaving. The two versions differ with two to six places." },'
 results = [
  changed("settings.js", [("export const TRIALS = [", "export const TRIALS = [\n" + entry)]),
  changed("main.js", [
+  ("<span class=\\\"eachBar\\\"><i style=\\\"width:\"", "<span class=\\\"eachBar\\\">\" + (detailed && hourRowsShown(tile) ? hourRowOf(entry.job, tile) : \"<i style=\\\"width:\""),
+  ("(isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + \"\\\"></i></span> <span class=\\\"eachMinutes\\\">\"", "(isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + \"\\\"></i>\") + \"</span> <span class=\\\"eachMinutes\\\">\""),
   ("lines[0] += daypartLineOf(selection.tile);", "lines[0] += hoursChartOf(selection.tile) || daypartLineOf(selection.tile);"),
+  ("minutesText(entry.minutes) + \"</span>\"; }).join(\" \") + \"</span>\");", "minutesText(entry.minutes) + \"</span>\"; }).join(\" \") + (detailed && hourRowsShown(tile) ? \"<span></span>\" + HOURS_AXIS + \"<span></span>\" : \"\") + \"</span>\");"),
   ("// The tile's time in each part of the day, once every place is in.\n", r'''// Trial "best hour to leave": the time for each hour of leaving, once every place is in. Hours that do not count in the value are pale.
+// "A row per place": each place's hours stand in its own line of the card, like the lines of a chart that tells observers when the sky is clear. A good hour is a column in which nobody has it bad.
+const hourRowsShown = (tile) => trialChoice("hours") === "rows" && !isComparing() && Boolean(shares) && wantedJobs().length > 1 && jobsAt(tile).length >= wantedJobs().length && jobsAt(tile).length <= settings.placesNamedPerTile && !regionMap.isApartAt(tile) && jobsAt(tile).every((job) => regionMap.hoursAt(keyOf(job), tile));
+const hoursOfPlace = (job, tile) => Array.from(regionMap.hoursAt(keyOf(job), tile), (time) => (time >= settings.noConnectionMinutes ? NaN : time));
+const HOURS_AXIS = "<span class=\"hoursAxis\" aria-hidden=\"true\"><i data-hour=\"0\"></i><i data-hour=\"6\"></i><i data-hour=\"12\"></i><i data-hour=\"18\"></i><i data-hour=\"24 h\"></i></span>";
+const clockOf = (hour) => (hour % 24) + ":00";
+const middleOf = (times) => { const sorted = times.filter((time, hour) => shares[hour] > 0).map((time) => (time === time ? time : Infinity)).sort((one, other) => one - other); return sorted[Math.floor((sorted.length - 1) / 2)]; };
+function hourRowOf(job, tile) {
+  const times = hoursOfPlace(job, tile), most = Math.max(...times.filter((time) => time === time));
+  return "<span class=\"hourRow\" role=\"img\" aria-label=\"" + times.map((time, hour) => clockOf(hour) + ": " + minutesText(time)).join(", ") + "\">" + times.map((time, hour) => "<i" + (shares[hour] > 0 ? "" : " class=\"notCounted\"") + " title=\"" + clockOf(hour) + " to " + clockOf(hour + 1) + ": " + minutesText(time) + "\" style=\"height:" + (time === time ? Math.max(8, 100 * time / most) : 100).toFixed(0) + "%;background:" + (time === time ? colourOf(time) : NO_CONNECTION_COLOUR) + "\"></i>").join("") + "</span>";
+}
+function commonHoursOf(tile) {
+  const rows = jobsAt(tile).map((job) => hoursOfPlace(job, tile)), limits = rows.map((times) => { const middle = middleOf(times); return Math.max(middle + 20, 1.15 * middle); });
+  const isGood = (hour) => rows.every((times, row) => times[hour % 24] <= limits[row]);
+  let from = 0, length = 0;
+  for (let start = 0; start < 24; start++) { let run = 0; while (run < 24 && isGood(start + run)) run++; if (run > length) { from = start; length = run; } }
+  return length === 24 ? "" : !length ? "No hour is good for everybody." : "Good hours to leave for " + (rows.length === 2 ? "both" : "all") + ": <b>" + clockOf(from) + " to " + clockOf(from + length) + "</b>";
+}
 function hoursChartOf(tile) {
-  if (trialChoice("hours") !== "on" || longestShown() || !shares || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+  if (hourRowsShown(tile)) return "<span class=\"hoursChart\">" + commonHoursOf(tile) + "</span>";
+  if (trialChoice("hours") === "off" || longestShown() || !shares || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
   const times = Array.from({ length: 24 }, (_, hour) => regionMap.valueForShares(tile, Float64Array.from({ length: 24 }, (_, other) => (other === hour ? 1 : 0))));
   const known = times.filter((time) => time === time), counted = times.filter((time, hour) => shares[hour] > 0 && time === time);
   if (!counted.length) return "";
@@ -44,6 +65,9 @@ with open(os.path.join(folder, "style.css"), "a", encoding="utf-8") as style: st
 .hoursBars i { flex: 1; min-width: 0; box-shadow: inset 0 0 0 1px rgba(11, 11, 11, 0.25); }
 .hoursBars i.notCounted { opacity: 0.35; }
 .hoursAxis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.eachTime:has(.hourRow) { grid-template-columns: minmax(0, 74px) minmax(0, 1fr) auto; }
+.eachBar:has(.hourRow) { height: 22px; } .hourRow { display: flex; align-items: flex-end; gap: 1px; height: 100%; border-bottom: 1px solid var(--muted); }
+.eachBar .hourRow i { flex: 1; min-width: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(11, 11, 11, 0.18); } .eachBar .hourRow i.notCounted { opacity: 0.4; }
 .hoursAxis i { font-style: normal; }
 .hoursAxis i::before { content: attr(data-hour); }
 ''')

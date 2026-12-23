@@ -647,6 +647,20 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 
 **Read without use.** [Gnuastro's colour pictures](https://arxiv.org/abs/2401.03814) (full text): bright parts in colour, faint parts in grey on white, so that both ends of a wide range stay visible. Our map has steps for the whole range already, and grey means "no connection" here.
 
+### Second version: a row per place
+
+![The hours of four places as rows, for Görlitz and Kassel](astro-physics/hours_rows.jpg)
+
+**In the sky.** The Clear Sky Chart tells amateur astronomers when observing is worth it. Cloud, clarity and steadiness of the air each have their own row, the hours stand below each other, and a good hour is a column that is good in every row ([Wikipedia](https://en.wikipedia.org/wiki/Clear_Sky_Chart); only the search excerpt read, the layout is partly from memory).
+
+**Here.** With several places, one chart of the average hides who has it bad at which hour. `&hours=rows` puts each place's hours into the line it already has, in place of its single bar. Above stands "Good hours to leave for all: 5:00 to 17:00": the longest run of hours in which every place stays within 15% or 20 minutes of its own middle hour. With one place, or more than six, the single chart appears as before.
+
+**What it shows.** Görlitz from four cities: Hamburg would be fine until 19:00 or later, Freiburg and Kiel are not after 17:00. The average chart cannot say that.
+
+**Tried.** One, four and six places, from and to, Mon-Thu and Sunday, phone and laptop; no script errors. The card is 379 px high on a phone with four places, 27 px more than without any chart. Long names are cut on phones and laptops. A screen reader gets all 24 times per place, which is a lot to listen to; not tried with one.
+
+**Where it breaks down.** Every place is judged against itself, so "good" does not mean short. All are assumed to leave at the same hour; when all should arrive together, the hours differ.
+
 ## 22. See the connections: the card links on, like a star catalogue
 
 ![A card with the link, and a journey planner opened by such a link](astro-physics/journeys.jpg)
