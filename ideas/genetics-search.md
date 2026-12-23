@@ -638,3 +638,34 @@ Program: `trials/what-slows-a-walk/`. Paths and lights: © OpenStreetMap contrib
 **Limits.** In real strikes some trains run by an emergency timetable, so these are upper bounds. Trains of other companies can stand still too when signal boxes are on strike. The company is known from its name in the timetable (24,512 trips a weekday counted as Deutsche Bahn).
 
 Program: `trials/two-failures/`.
+
+## A home for every hour? (plant breeding; 23 December, night)
+
+**Principle.** A wheat variety can win on wet fields and lose on dry ones ("genotype by environment"). So breeders grow every variety on many fields and ask two things: does the same one win everywhere, and if not, what should the final order go by? Homes are the varieties here, hours and days are the fields.
+
+**Read:** "An axiomatic approach to cultivar ranking in multi-environment trials" (bioRxiv [10.64898/2026.06.27.734959](https://doi.org/10.64898/2026.06.27.734959)), main text in full, appendix only begun. Many usual measures of "steady" can put a variety that is worse on every field above one that is better on every field. A few plain demands, such as "better everywhere must rank higher" and "a third candidate must not change the order of two", leave only the family of power means: plain average, geometric mean, squared average and so on, down to the smallest and up to the largest value.
+
+**Trial.** Germany, page engine, both directions. 40 lists of two places and 18 of three, drawn by residents, 10 to 60 km from the first. For each 1,200 homes drawn by residents within 40 km. Which home is best from Monday to Thursday, 6 to 22 h, and how many minutes does it lose against the best one in other hours?
+
+| Hours | Two places: middle | 1 in 4 over | 1 in 10 over | Most | Three places: 1 in 10 over | Most |
+|---|---|---|---|---|---|---|
+| Mon-Thu 6-9 | 0 | 0 | 1 | 11 | 6 | 15 |
+| Mon-Thu 9-15 | 0 | 0 | 1 | 9 | 4 | 27 |
+| Mon-Thu 15-19 | 0 | 0 | 1 | 6 | 0 | 3 |
+| Saturday 8-19 | 0 | 0 | 1 | 12 | 1 | 34 |
+| Sunday 8-19 | 0 | 0 | 3 | 10 | 2 | 40 |
+| Mon-Thu 19-24 | 0 | 6 | 9 | 52 | 18 | 34 |
+| Friday 19-24 | 0 | 6 | 13 | 24 | 8 | 30 |
+| Saturday 19-24 | 0 | 6 | 25 | 76 | 9 | 31 |
+| Sunday 19-24 | 0 | 6 | 14 | 50 | 19 | 33 |
+
+- **By day the same home wins almost always,** on weekends too, although the times themselves differ. Nobody has to think hard about which daytime hours to count.
+- **Late evenings are another field.** In one of four pairs of places the usual best home loses about 6 minutes or more against the best one for the evening, in one of ten 9 to 25.
+- **A steadier home is rarely to be had.** Among homes at most 5 minutes slower in the usual hours, one that saves 10 minutes or more at the worst time exists in 10% of the pairs and 17% of the threes.
+- **Which average hardly matters over the hours.** Squared instead of plain average over the nine kinds of hours: the same home in 90 and 94%.
+
+**What follows.** The page's one weighted average is a sound basis for daytime life, and that is now measured, not only assumed. For those who are often out late it can pay to look at the evening hours by themselves; the page can do that already. **Nothing to build**; at most a sentence in the help: "Which daytime hours you count hardly changes the best area. Evenings can."
+
+**Limits.** Homes are drawn, so the true best tile can be a little better. "19-24" also holds departures close to midnight, some of which arrive only the next morning; that makes the evening differences large. All places of a list count alike. The walk all the way is a straight line at 975 seconds per km.
+
+Program: `trials/home-by-hour/`.
