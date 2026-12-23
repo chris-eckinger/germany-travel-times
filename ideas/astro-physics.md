@@ -16,6 +16,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5b. A long list changes** | Reduced basis for gravitational waves | **Works, also with regions.** Up to 8 of 49 places changed: old sum + estimate of the change is 98 to 99.9% right after 0.03 s; exact takes 1 to 6 s |
 | **5c. Which tiles of a quick picture can be trusted?** | Black hole pictures from few telescopes | **Can be told beforehand.** The wrong tiles sit at the colour borders, one step off. The most doubtful tenth holds 74 to 100% of them |
 | **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Helps in wide views, no extra search.** 15 to 29% fewer wrong tiles for 14 countries and Germany; near a city or for Benelux no certain gain |
+| **5e. In which order to search the rest of a long list?** | Sequential Bayesian quadrature | **Works, costs no search.** 16 of 40 places in a good order are about as good as 24 in a random one |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -289,6 +290,30 @@ So this is the usable form, with the two kept:
 - **Only positive weights**, as others demand for safety, changed little: the weights are positive already in 126 of 128 cases.
 - **Limits:** the same 49 cities throughout, one weekday, native engine, no page.
 
+## 5e. In which order should the rest of a long list be searched?
+
+**The principle.** To estimate an average, take the next measurement where it lowers the expected error most, and work out the weights of all measurements anew. A proof from December 2026 says that for smooth quantities choosing one by one like this converges as fast as any choice could.
+
+**What it means here.** After the 8 places of 5d the page goes on until every place is exact. The order is free, and the finished places can stand for the open ones until the end. The rule needs only the control tiles and the distances, both already there.
+
+**Test.** 40 of the 49 cities, 30 fresh draws, every 41st tile, 8 control tiles, native engine. Percent of the tiles in the right colour after so many finished places; the mean of the 30 draws, in brackets the worst.
+
+| | Order | 8 | 12 | 16 | 24 | 32 |
+|---|---|---|---|---|---|---|
+| from, 14 countries | random | 97.1 (95.9) | 97.3 (95.5) | 97.7 (96.1) | 98.5 (96.9) | 99.1 (98.2) |
+| | **best next** | 97.1 (95.9) | 97.8 (97.1) | 98.5 (97.4) | 99.1 (98.4) | 99.5 (99.1) |
+| to, 14 countries | random | 96.6 (94.8) | 97.2 (95.5) | 97.6 (96.3) | 98.5 (96.5) | 99.1 (98.0) |
+| | **best next** | 96.6 (94.8) | 97.9 (97.0) | 98.4 (97.4) | 99.1 (98.6) | 99.5 (99.2) |
+| from, Benelux | random | 98.0 (95.9) | 98.3 (96.0) | 98.6 (96.1) | 99.1 (97.8) | 99.5 (99.1) |
+| | **best next** | 98.0 (95.9) | 98.7 (98.1) | 99.0 (98.2) | 99.4 (99.2) | 99.7 (99.5) |
+
+- **It helped in all 8 views and directions**, on average and in the worst draw. For 14 countries and Germany a third fewer wrong tiles after 16 places.
+- **The simple rule is nearly as good:** always take the place furthest from all finished ones. It is 0 to 0.6 points behind and needs no weights to choose.
+- **New weights are what counts.** If each open place only takes the times of its nearest finished one, the picture stays at 92 to 95% up to 16 places, whatever is finished.
+- **Tiles that some place cannot reach** are wrongly coloured in at most 0.35% of a view after 8 places. After 12 and 16 the best next order is no better there than chance, in Benelux slightly worse; after 24 it is mostly better. "Furthest" is best here early on.
+- **Where the comparison breaks down.** The proof needs smooth quantities. Ours jump at colour borders and missed trains, so only the test counts.
+- **Limits:** one weekday, 49 cities, equal weights, no page. If the page shows no new picture between the first 8 and the end, the order brings nothing.
+
 ## 6. How firmly is the best meeting place known?
 
 **The principle.** Whoever searches many places for the largest signal finds one by chance alone. Particle physics calls this the look-elsewhere effect and demands more proof the more places were searched. We pick the best of 1.6 million tiles.
@@ -347,6 +372,9 @@ So this is the usable form, with the two kept:
 | [Tiglio and Villanueva 2021, what the step-by-step choice really optimises](https://arxiv.org/abs/2009.06151) | Nearly all | Explains the failure: three different goals gave them nearly the same points and errors |
 | [Hayakawa and others 2022, positive weights from a similarity rule](https://arxiv.org/abs/2107.09597) | In part | Method for idea 5d |
 | [Bělík and others 2026, pruning a sum to few points](https://arxiv.org/abs/2510.14916) | In part | Method, positive weights: little change |
+| [Karvonen and Santin 2026, choosing measuring points one by one](https://arxiv.org/abs/2612.30488) | In part | Method for idea 5e, with the proof |
+| [Santin and others 2020, the same rule before the proof](https://arxiv.org/abs/2004.00556) | Most of it | Method for idea 5e |
+| [Hernández and others 2026, weights that adapt to the state](https://arxiv.org/abs/2609.03068) | In part | Up to 97% fewer points there. Their weights change with the case, as ours do for each list already; changing them across the map failed here |
 | [Event Horizon Telescope 2019, paper IV](https://arxiv.org/abs/1906.11241) | In part | Inspiration for 5c: blind teams, then many pictures |
 | [Cai and others 2017, error bars for radio pictures](https://arxiv.org/abs/1711.04819) | In part | Inspiration for 5c: borders are least sure, large patches surest |
 | [2410.23178, repeated pictures with a calibrated limit](https://arxiv.org/abs/2410.23178) | In part | Method for the limit in 5c. Plain repetition covered 0% there, calibrated 91% |
@@ -370,7 +398,7 @@ So this is the usable form, with the two kept:
 | Triggers and data reduction | two papers read | ideas 3, 7, 9 |
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
-| Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: six read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b and 5d; two refinements failed |
+| Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: nine read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
 | Planning of sky surveys | one read, about 18 found | order of work: confirmed, known already |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
@@ -398,6 +426,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `doubt.py`, `doubt_lists.py` | Idea 5c, and the limit that has to hold for single lists |
 | `local_weights.py`, `control_choice.py` | Weights that change across the map (and how many steps wrong tiles are off); choice of control tiles |
 | `place_weights.py`, `place_weights_check.py` | Idea 5d: the search for the setting, and the check on fresh draws (list length, and `far` to keep the two slowest places) |
+| `order.py` | Idea 5e, which place to search next |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
