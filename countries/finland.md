@@ -50,17 +50,21 @@ About 6,000 of the ferry trips are the small road ferries (Finferries, 47 lines)
 | | Tiles |
 |---|---|
 | No residents | 315,208 |
-| No stop within an hour's walk | 410,311 |
-| Neither | 264,618 (36% of all) |
+| No stop within an hour's walk | 408,848 |
+| Neither | 263,594 (35% of all) |
 
-584,506 people (11%) live more than an hour's walk from any stop. They are spread over the countryside: no small tile with 150 or more residents is among them.
+583,199 people (11%) live more than an hour's walk from any stop. They are spread over the countryside: no small tile with 150 or more residents is among them.
+
+**No walks over the sea** (corrected on 23 December). Before, 3,520 tiles (10,162 residents) "walked" across the water. Now 8,366 tiles on the map with 6,945 residents have no walk to a stop at all: islands without a served quay, and places more than 18.2 hours on foot from every stop their list names. 126 stops on 111 small pieces of path, mostly islands, use the paths there.
+
+**455 stops on land** (none with trains) lay 500 m to 2 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. 37 of the 49,149 stops still have no path.
 
 What larger tiles would save, only where a whole larger tile has no residents. Nothing is decided; the files have the usual sizes.
 
 | Larger tile | Where no residents | Only where also no stop within an hour |
 |---|---|---|
-| 7 tiles in one (resolution 7) | 133,656 fewer tiles (18%) | 117,732 fewer (16%) |
-| 49 tiles in one (resolution 6) | 44,448 fewer (6%) | 40,848 fewer (5%) |
+| 7 tiles in one (resolution 7) | 133,656 fewer tiles (18%) | 117,180 fewer (16%) |
+| 49 tiles in one (resolution 6) | 44,448 fewer (6%) | 40,800 fewer (5%) |
 
 All tiles together are only 19 MB, so the gain in size is small, about 3 MB. It would mostly be fewer tiles to compute and draw.
 

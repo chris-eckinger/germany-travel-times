@@ -26,8 +26,10 @@ const COUNTRIES = {
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
   estonia: { name: "Estonia", apart: true, main: [59.4400, 24.7370, "Tallinn"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [58.3737, 26.7070, "Tartu"], minutes: [130, 330], search: "Tallinn" },
   latvia: { name: "Latvia", apart: true, main: [56.9470, 24.1200, "Rīga"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [55.8720, 26.5270, "Daugavpils"], minutes: [190, 450], search: "Riga" },
+  cyprus: { name: "Cyprus", apart: true, main: [35.1725, 33.3617, "Nicosia Solomou"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [34.6786, 33.0413, "Limassol"], minutes: [70, 260], search: "Nicosia" },
   sweden: { name: "Sweden", apart: true, main: [59.3303, 18.0586, "Stockholm C"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.8580, 17.6460, "Uppsala C"], minutes: [45, 200], search: "Stockholm" },
   norway: { name: "Norway", apart: true, main: [59.9110, 10.7530, "Oslo S"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [40, 180], search: "Oslo" },
+  iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
 if (!facts) { console.error("which country?"); process.exit(1); }
@@ -35,7 +37,9 @@ const startedAt = Date.now(), outcomes = [];
 let sizeNow = "";
 const check = (name, passed, detail) => { outcomes.push(Boolean(passed)); console.log(((Date.now() - startedAt) / 1000).toFixed(0).padStart(4) + " s " + sizeNow.padEnd(6) + (passed ? "  ok      " : "  FAILED  ") + name + (detail === undefined ? "" : ": " + detail)); };
 const ready = (page) => page.waitForFunction(() => globalThis.germanyTravelTimes && !document.getElementById("countriesSection").hidden, null, { timeout: 180000 });
-const complete = (page) => page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.calculations.state.running, null, { timeout: 600000, polling: 200 });
+// What the page is doing, for a wait that takes too long.
+const stateOf = (page) => page.evaluate(() => { const page = germanyTravelTimes, { calculations } = page, { state } = calculations, { running } = state; return JSON.stringify({ complete: page.isComplete(), refining: page.isRefining(), running: running && [running.name, running.ticketMode, running.step, running.fraction, running.background, running.finer], waiting: state.waiting, loading: state.loadingText, engine: state.engine, failure: state.failure, finished: state.finishedCount, inMemory: calculations.resultsInMemory(), held: calculations.resultsKeptInMemory, counted: page.countedPlaces(), places: page.state.places.length, sums: page.homePreviewShown(), status: document.getElementById("statusLine").textContent }); });
+const complete = async (page) => { try { await page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.calculations.state.running, null, { timeout: 300000, polling: 200 }); } catch (error) { throw new Error(error.message + " " + await Promise.race([stateOf(page), new Promise((resolve) => setTimeout(resolve, 10000, "the page does not answer"))]).catch((other) => other.message)); } };
 const selectAndAdd = (page, [latitude, longitude, name]) => page.evaluate(([at, along]) => { germanyTravelTimes.map.jumpTo({ center: [along, at], zoom: 11 }); }, [latitude, longitude]).then(async () => {
   await page.waitForTimeout(800);
   const box = await (await page.$("#map")).boundingBox();
@@ -56,7 +60,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action()]); await ready(page); };
@@ -148,11 +152,20 @@ async function runSize(size, browser) {
     const output = path.join(require("node:os").tmpdir(), `country-native-${process.pid}.bin`);
     execFileSync("python3", ["-I", path.resolve(__dirname, "..", "country_native.py"), country, String(facts.main[0]), String(facts.main[1]), output]);
     const native = fs.readFileSync(output), count = native.readUInt32LE(0); fs.rmSync(output);
-    const minutesOf = new Map(); for (let tile = 0; tile < count; tile++) minutesOf.set(native.readUInt32LE(8 + 8 * tile) + "," + native.readUInt32LE(4 + 8 * tile), 4 + 8 * count + 48 * tile);
+    const minutesOf = new Map(); for (let tile = 0; tile < count; tile++) minutesOf.set(native.readUInt32LE(8 + 8 * tile) + "," + native.readUInt32LE(4 + 8 * tile), tile);
     const shown = await only.evaluate(() => { const { tiles } = germanyTravelTimes, all = []; for (let tile = tiles.homeCount; tile < tiles.count; tile++) all.push([tiles.high[tile], tiles.low[tile], ...(germanyTravelTimes.hourlyMinutes(0, tile) || [])].join()); return all; });
     let same = 0, different = 0, missing = 0;
-    for (const line of shown) { const [high, low, ...hours] = line.split(",").map(Number), at = minutesOf.get(high + "," + low); if (at === undefined || hours.length !== 24) missing++; else if (hours.every((minutes, hour) => minutes === native.readUInt16LE(at + 2 * hour))) same++; else different++; }
-    check("all 24 hourly values of every tile are those of the native program", same > 1000 && !different && !missing, `${same} tiles the same, ${different} different, ${missing} missing`);
+    // A tile shows the native values with a walk straight from the place, or those without it where the walk would cross open water.
+    let without = 0, clearRight = 0, clearWrong = 0, waterRight = 0, waterWrong = 0;
+    for (const line of shown) {
+      const [high, low, ...hours] = line.split(",").map(Number), tile = minutesOf.get(high + "," + low);
+      if (tile === undefined || hours.length !== 24) { missing++; continue; }
+      const agrees = (start) => hours.every((minutes, hour) => minutes === native.readUInt16LE(start + 48 * tile + 2 * hour)), walked = agrees(4 + 8 * count), unwalked = agrees(4 + 56 * count), line50 = native[4 + 104 * count + tile];
+      if (walked) same++; else if (unwalked) without++; else different++;
+      if (line50 === 1) { if (walked) clearRight++; else clearWrong++; } else if (line50 === 2) { if (unwalked) waterRight++; else waterWrong++; }
+    }
+    check("all 24 hourly values of every tile are those of the native program", same > 1000 && !different && !missing, `${same} tiles the same, ${without} without the walk across water, ${different} different, ${missing} missing`);
+    check("walks straight to a tile count over land and not across open water", clearWrong <= clearRight / 100 && waterWrong <= waterRight / 100, `lines tried: over land ${clearRight} right, ${clearWrong} wrong; across water ${waterRight} right, ${waterWrong} wrong`);
     await context.close(); await page.goto(address); await ready(page);
   }
 

@@ -477,6 +477,72 @@
     "58.9210,5.5825",
     "60.3990,5.3130"
    ]
+  },
+  "cyprus": {
+   "name": "Cyprus",
+   "outline_relation": 307787,
+   "more_outline_relations": [
+    3263728
+   ],
+   "time_zone": "Asia/Nicosia",
+   "search_code": "cy",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+    "publisher": "Public Works Department of Cyprus (national access point)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [],
+   "notes": [
+    "The northern part of the island has no timetable here, so its tiles are reached on foot only. Private airport shuttles are missing too, and there are no trains in Cyprus.",
+    "“D-Ticket only” counts nothing in Cyprus."
+   ]
+  },
+  "iceland": {
+   "name": "Iceland",
+   "outline_relation": 299133,
+   "time_zone": "Atlantic/Reykjavik",
+   "search_code": "is",
+   "add_hours": 1,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.straeto.is/en/open-data",
+    "publisher": "ASHB (Strætó)",
+    "licence": "Open data licence of ASHB",
+    "licence_url": "https://www.straeto.is/en/open-data#terms-and-conditions"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "denmark",
+    "faroe-islands"
+   ],
+   "ferry_ports_abroad": [
+    "65.2622,-14.0060"
+   ],
+   "notes": [
+    "Based on data from ASHB (Byggt á gögnum frá ASHB).",
+    "Only the buses of Strætó, Reykjanesbær and Akureyri: ferries, domestic flights and other bus companies publish no timetable file.",
+    "“D-Ticket only” counts nothing in Iceland."
+   ],
+   "walking_options": "--island-component-nodes 10"
   }
  }
 }

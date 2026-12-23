@@ -53,8 +53,10 @@ State: 22 December 2026. Ready, standing alone. Not joined to any neighbour. Fil
 
 - 626,708 coarse and 200,543 fine tiles, 5,471,098 residents (5,028 more lie outside the tiles). 14,323 tiles left out as water. Svalbard and Jan Mayen left out.
 - **Empty land:** 440,768 coarse tiles (70%) have neither residents nor a stop. Resolution 7 where all of them are empty: 29% fewer tiles in all (798,602 to 566,322). Resolution 6: 13% fewer. Not decided.
-- 1,086 small pieces of the path network count, because 1,298 stops lie there and no large piece is within 500 m.
-- 37,254 tiles have a straight line times a factor instead of a path for at least one kind of day. 212 stations have no path within 500 m.
+- **Packed again on 23 December:** walks of 18.2 hours or more and walks over the sea are left out (`countries/README.md`). Over the sea: 116,472 walks in 29,491 tiles (30,561 residents), of which 15,276 tiles (17,037 residents) have no walk to a stop any more. Mostly small islands without a served quay. Walks through Sweden, Finland and Russia stay. Then 4,334 tiles on islands got straight lines to stops within 5 km over land, so 2,000 tiles (2,292 residents) have a walk again. **In all, 14,949 coarse tiles (14,827 residents) have no walk to any stop.**
+- **553 bus stops on the mainland** lay 500 m to 2 km from the path network, because the road beside them is not open to walkers in OpenStreetMap. They are linked to it over land (`walking/connect_stops.py`); no train station among them. Oteråga station keeps only its own small piece: the next large one is across the fjord.
+- 598 small pieces of the path network count, because 751 stops lie there and no large piece is within 500 m.
+- 34,851 tiles have a straight line times a factor instead of a path for at least one kind of day. 197 stations have no path within 500 m.
 
 ## Checks
 
