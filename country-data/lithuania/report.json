@@ -79,12 +79,12 @@
   "built/trip-facts-sunday.tsv.gz": 85329,
   "built/trip-facts-weekday.tsv.gz": 153129,
   "land.geojson": 350685,
-  "tiles/coarse-000.bin": 3545239,
-  "tiles/footpaths.bin": 73187,
-  "tiles/split-000.bin": 4165576,
+  "tiles/coarse-000.bin": 3540751,
+  "tiles/footpaths.bin": 73191,
+  "tiles/split-000.bin": 4162424,
   "tiles/tiles.json": 678,
   "tiles/water-tiles.json": 7314,
   "timetable.zip": 8027728,
-  "all": 34643717
+  "all": 34636081
  }
 }
