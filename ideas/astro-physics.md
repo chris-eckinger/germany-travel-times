@@ -24,6 +24,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **17. Press play** | Light echoes of exploding stars | **Works, trial ready.** The time filter runs by itself for six seconds: railway lines shoot ahead, the land between them follows |
 | **19. Save as picture** | Finding charts for telescopes | **Works, trial ready.** One button makes a picture that says itself what it shows: from where, which day, legend, places, date, address |
 | **20. Hold to see before** | The blink comparator that found Pluto | **Works, trial ready.** Hold a button in the legend and the map before the last change lies there |
+| **21. Best hour to leave** | Visibility charts of observers | **Works, trial ready.** The card shows the 24 hours as bars and names the good ones: Frankfurt to Görlitz 5 to 19 o'clock, about 7 h 09, otherwise up to 10 h 24 |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -611,6 +612,40 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 **Where the comparison breaks down.** On the photographic plates one dot moves before a still background. Here whole areas change at once, so the eye gets "less everywhere" at a glance, but not how many minutes. That is what the comparison with a tile is for.
 
+## 21. Best hour to leave: the observers' chart for one star
+
+![Three cards from Frankfurt: Görlitz, Helgoland, Paris](astro-physics/hours_chart.jpg)
+
+**In the sky.** Before a night, observers draw for each target how high it stands hour by hour. The hours in which it stands well are dark, the others pale, so one sees at a glance when to look. [Visplot](https://arxiv.org/abs/2604.14151) (read in part: model, drawing, use) has done this for ten years at the Nordic Optical Telescope, in the browser.
+
+**Here.** The card of a tapped tile shows 24 bars: how long the trip takes when one leaves in that hour, in the colours of the map. Hours that do not count in the value are pale. One sentence names the window: "Good hours to leave: 5:00 to 19:00, about 7 h 09. Otherwise up to 10 h 24." It replaces the line with the parts of the day. Trial: `#trials=1&hours=on`, off by default. It needs no new calculation and no download.
+
+**What it shows (all from Frankfurt, Mon-Thu, except where said).**
+
+| To | Card today | Good hours | Otherwise up to |
+|---|---|---|---|
+| Görlitz | 7 h 25 | 5 to 19, about 7 h 09 | 10 h 24 |
+| Paris, Gare de Lyon | 5 h 31 | 4 to 19, about 5 h 02 | 10 h 26 |
+| Schotten-Einartshausen (village) | 2 h 43 | 7 to 21, about 2 h 40 | 8 h 30 |
+| the same on a Sunday | 2 h 52 | 6 to 16, about 2 h 42 | 8 h 52 |
+| Helgoland | 21 h 58 | 13 to 2, 12 h 15 to 23 h 42 | a day or more |
+
+Helgoland is the clearest: one boat in the morning, and every hour one leaves later in the evening is an hour less of waiting.
+
+**The rule for "good".** At most 15% or 20 minutes slower than the middle one of the hours that count; the longest run of such hours, also over midnight. A first version measured against the best hour: one lucky hour then cut the window short (Paris "5 to 11").
+
+**Checked.** On 29edef6: from and to, Mon-Thu and Sunday, one and two places, phone and laptop, with all other trials on. In 7 of 7 spots the bars, weighted by the parts of the day, give the value of the card (within 1 minute). Nothing changes in the card without the trial.
+
+**Where it breaks down.**
+- A bar is the average over one hour. The last train may go in the middle of an hour that already counts as bad, so the window can end too early, by an hour or more. For the last way home the real departures are needed (see 13c of the notes on fair division).
+- One slow hour ends the window although later hours are good again (Sunday above: 16 to 17 is slow, 17 to 18 is good). The bars show it, the sentence does not.
+- On a phone the card grows from 283 to 356 of 844 points. If that is too much, the sentence alone would do.
+- Not shown for "longest trip" and in a comparison. Not tested on a real phone, nor read by anybody.
+
+**Neighbours.** The notes on earth and weather (6) and on fair division suggested one sentence for long trips; this is the picture to it, with the same message.
+
+**Read without use.** [Gnuastro's colour pictures](https://arxiv.org/abs/2401.03814) (full text): bright parts in colour, faint parts in grey on white, so that both ends of a wide range stay visible. Our map has steps for the whole range already, and grey means "no connection" here.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -642,6 +677,8 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 | Source | Read | Used as |
 |---|---|---|
+| [Gafton and Losada 2026, Visplot](https://arxiv.org/abs/2604.14151) | In part | Principle for idea 21: the hours in which a target stands well |
+| [Infante-Sainz and Akhlaghi 2024, Gnuastro colour pictures](https://arxiv.org/abs/2401.03814) | Full text | No use found |
 | [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
 | [Dehnen 2002, a hierarchical force calculation](https://arxiv.org/abs/astro-ph/0202512) | Most of it | Method for idea 1 in spirit, principle for idea 4 |
 | [Springel 2005, GADGET-2](https://arxiv.org/abs/astro-ph/0505010) | The parts on the tree and the memory order | Method for ideas 8 and 11. There, the curve made the code nearly twice as fast as random order |
@@ -724,6 +761,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `waiting_colours.py`, `page_blank.js`, `page_same_end.js`, `keep_near.py` | Idea 15: the trial; seconds without colours; same finished picture; how right the old one is |
 | `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
 | `save_picture.py`, `picture.js` | Idea 19: the trial; `#trials=1&picture=on`. Goes in after `summit_minutes.py` and before `spread_play.py` |
+| `hours_chart.py` | Idea 21: the trial, `#trials=1&hours=on`; goes in before `blink.py` |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
