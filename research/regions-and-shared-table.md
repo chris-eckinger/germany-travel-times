@@ -79,6 +79,13 @@ table but the engine: from the place, a profile is sorted by the moment one is r
 train that arrives a minute earlier but takes a minute longer to get off can disappear behind a bus. In the full search a second vehicle at the same second happened to keep the arrival; in
 the stages the train itself was found with the right time, and in the other direction nothing differs.
 
+**After a change, only the changed regions afresh.** What happens inside a region (its links between crossing rides, the arrivals at its stations) depends on its own rides, walks, change times and
+crossings only. These results are kept under a fingerprint of exactly that, in numbers that hold inside the region, and taken over when it is the same. The old cut is carried over; a new country
+gets regions of its own. Tested on a weekday, all connections, from 19 countries to 20: Spain new, Norway joined with its neighbours. 26 of 46 regions taken over, all kept results identical to a
+full run; 648 instead of 966 seconds (one run each). The table: 279 million values at 16 places (among them Madrid, Barcelona, San Sebastian, Oslo, Trondheim, Stockholm), no difference.
+The calculation over all regions and the choice of rides run again after every change. New days, walks, links or change times count as a change for the regions they lie in; moved station numbers
+do not, as long as the order inside the region stays. Another cut changes everything.
+
 **Dividing London.** 10,739 stations there are joined by walks, so they stay in one region of 5.1 million rides a day. Cut into two halves, walks included, 44,838 more rides would cross,
 and 25,918 arrivals a day could walk across. Each of these would have to be treated as a crossing ride, since the change time depends on the vehicle one arrives with. The method
 allows that; the programs do not have it.
