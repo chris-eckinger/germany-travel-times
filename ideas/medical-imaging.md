@@ -20,6 +20,7 @@
 | 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | method, suggestion | 20 people from 20 places share 53% of the riding time at the quickest meeting place, 5 people 25%; a place a few minutes slower gives 7 to 13 points more; not tried with visitors |
 | 5i | **The way home, minute by minute:** one row per person, across it the minute the meeting ends | method, suggestion | the right minute saves the group of 47 in Göttingen 14 to 21 minutes a head against ending on the full hour, for nothing; in six towns 0 to 41; not tried with visitors |
 | 5j | **"Half an hour less for this one":** a direct wish instead of a weight | method, suggestion | counting one person double changes nothing for them in 44% of groups of 5, 70% of 10, 91% of 20; the wish does what it says and names its price; not tried with visitors |
+| 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -540,7 +541,27 @@ Three things are seen at one glance:
 
 **Sources** (OpenAlex): [first clinical trial of pulling directly](https://doi.org/10.1016/j.radonc.2007.06.020) (2007, title only), [the thesis behind it](https://kluedo.ub.rptu.de/files/1847/diss.pdf) (2006, abstract), [moving between plans in real time](https://doi.org/10.1118/1.3292636) (2010, abstract).
 
+## 5k. Hear the map
+
+**Principle.** In the operating theatre nobody has to look at the oxygen: the beep falls when it falls, while eyes and hands are busy.
+
+**Here (method, a trial page).** [`hear_map.html`](medical-imaging/hear_map.html), one file, opens in any browser: travel times from Göttingen, "Overall", Monday-Thursday. Moving over the map gives a pulse, high and quick for near, low and slow for far; Enter says the time in words; "Fly to München" lets you hear a journey across the country. For visitors who cannot see the map, and for everybody else simply another feeling of far and near.
+
+**What the literature changed.** With pitch alone, as in today's devices, 20 anaesthetists named the range rightly in 57% of cases; with a second trait of the sound (trembling, brightness) in 100%, and they noticed a change after 3 instead of 27 seconds ([2020](https://doi.org/10.1016/j.bja.2020.05.038); a [laboratory test](https://doi.org/10.1093/bja/aex343) before it, 57 against 83 and 96%, in 2017). So each range has its own sound here: soft up to 2 hours, fuller up to 5, rough beyond.
+
+People who cannot see got a good picture of simple maps by sound: 20 blind and 10 blindfolded people picked the right one of four tactile maps equally well ([2007](https://doi.org/10.1037/e512682013-032)).
+
+**Where it breaks down**
+- Checked by program only: tones, keys, words, no errors. No person has listened, blind or not.
+- The ear follows one point at a time. It cannot show the whole country at once, so it tells *how it changes on the way*, not where the good regions are.
+- Every 81st tile only, so the times are those of the nearest sampled tile (München 4 h 31 instead of the time from its centre).
+- Sound must never start by itself. Here it needs a press of the button.
+
+**Sources:** the two on oxygen from PubMed, abstracts; the one on maps from OpenAlex, abstract.
+
 ## 6. Tried and dropped
+
+- **The few hours that differ** (`hours_that_differ.py`). Films of a swallowed camera are condensed to the few pictures that matter: 10 instead of 58 minutes, with 93% of the findings kept ([2025](https://doi.org/10.1016/j.ijmedinf.2025.105792), PubMed, abstract). Are there a few hours that stand for the whole day? No: two hours (7 and 20 h) still leave 28% of the tiles in another colour, five hours 19%. From one hour to the next 16 to 33% change, least from 6 to 11 h, most in the evening and at night. Left over: the map has a day face and an evening face, and the change lies between 16 and 19 h.
 
 - **A line laid out straight** (`straight_line.py`). Radiologists lay a winding vessel out straight to see its whole length at once. Tried with Göttingen-Munich, 70 km on both sides: nothing is seen that the map hides, and every bend tears a hole on the outside and presses whole regions into one stripe on the inside. A vessel lies in tissue nobody needs to look at; here the land beside the line is the point. Left over: 5 km beside the line cost about 20 minutes, 10 to 20 km about 50. Sources (PubMed, abstracts): [Curved surface reformation](https://doi.org/10.1109/TVCG.2013.215), [two linked views](https://doi.org/10.1007/s11548-010-0534-4).
 
@@ -607,6 +628,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Ultrasound | second round, abstracts | M-mode: idea 5i. Laying several views on top of each other is what corrected idea 5g |
 | Triage | one search | hints only |
 | Radiotherapy planning | first round, titles and abstracts, English and one German thesis | idea 5j. Open: equivalent uniform dose (one number between mean and longest) |
+| Sounds of devices | first round, abstracts | idea 5k |
+| Capsule endoscopy | one round, abstracts; one search in Chinese without a hit | few hours do not stand for the day (6) |
 | Nerve paths (tractography) | abstracts | ideas 5g and 5h |
 | Nuclear medicine (partial volume) | abstracts | idea 5f, not wanted |
 | Digital pathology: how slides are viewed and loaded | one round, abstracts, one search in Chinese (nothing) | no idea to test. [32 pathologists](https://doi.org/10.1016/j.jpi.2022.100104): more changes of zoom and longer looking go with better diagnoses; [88 students](https://doi.org/10.1186/s13000-014-0208-6): wrong answers go with longer, more scattered looking; so the two disagree. Loading the pieces beside the view first is [common there too](https://doi.org/10.1109/ichi69079.2026.00245) |

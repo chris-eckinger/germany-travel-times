@@ -34,3 +34,5 @@ python3 $OLDPWD/ideas/medical-imaging/bundles_picture.py $W group 51.5367,9.9239
 for m in $(seq 0 5 55); do LAST=24 LIST=$W/p SHIFT=$((m*60)) ./bundles $W 415836 /dev/null home$m; done; head -49 $W/p > list; python3 $OLDPWD/ideas/medical-imaging/way_home.py $W home 415836 way_home.png list
 # idea 5j
 python3 $OLDPWD/ideas/medical-imaging/pull_one.py $W
+# idea 5k and the hours that differ (from the folder of the programs)
+(cd $OLDPWD/ideas/medical-imaging; python3 hear_map.py $W hear_map.html; python3 hours_that_differ.py $W)
