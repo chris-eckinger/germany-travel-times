@@ -11,6 +11,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 3 | **Sharpen first where a colour could still change** | method | after half the work 1 to 35% of the wrong colours are left, instead of 39 to 67% |
 | 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right in the mean of the day, **but single hours up to 4 hours too long, unnoticed**; not used for the published lists, at most for a first quick picture |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
+| 10 | **Find the places where the old picture is no longer true,** and work out only those exactly | method | of the times more than an hour off, 79 to 95% are gone after 20% of the areas (chosen at random: about 20%); a rest stays |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
@@ -197,6 +198,29 @@ Mean of 8 new places. With 8 old pictures and one tile per 36 km², 9 of 10 tile
 **Where it breaks down.** The old pictures must be held: 8 of them for all of Germany are 13 million values. Whether choosing is fast enough was not measured.
 
 **Source.** [Long-term memory motion-compensated prediction, 1999](https://doi.org/10.1109/76.744276): up to 34% fewer bits in one test film (abstract only).
+
+## 10. Find the places where the old picture is no longer true (real-time graphics; a literal method)
+
+**The principle.** A game that reuses its last picture checks for every spot whether the old value still holds, and draws only the doubtful spots anew. The doubt comes from comparing a few freshly computed points with what the old picture predicted.
+
+**Source.** [Overview of adaptive sampling 2015](https://doi.org/10.1111/cgf.12592) and [variance-guided filtering 2017](https://doi.org/10.1145/3105762.3105770) (abstracts only).
+
+**What it means here.** Kept detail (ideas 1 and 9) was only tested on the mean of the day. In single hours it is weaker, above all in the late afternoon and evening, when some places are only reached the next morning. New place, median of 8 old ones, 4.8% of the tiles exact, three places, tiles under 10 hours (`trials/games-film/hours.c`, `repair-suspicious.py`):
+
+| | wrong colour | more than 1 hour off | after the 20% most doubtful areas are exact | after 20% at random |
+|---|---|---|---|---|
+| from, 8 h | 4.2% | 0.09% | 2.2%, 0.006% | 3.3%, 0.07% |
+| from, 12 h | 4.5% | 0.25% | 2.4%, 0.01% | 3.7%, 0.20% |
+| from, 17 h | 6.7% | 2.1% | 3.1%, 0.14% | 5.4%, 1.7% |
+| from, 20 h | 6.9% | 3.2% | 2.6%, 0.42% | 5.6%, 2.6% |
+| to, 8 h | 4.9% | 0.04% | 3.0%, 0.004% | 3.9%, 0.03% |
+| to, 12 h | 4.8% | 0.03% | 2.9%, 0.002% | 3.9%, 0.02% |
+| to, 17 h | 8.6% | 1.2% | 6.0%, 0.20% | 6.9%, 1.0% |
+| to, 20 h | 10.4% | 2.8% | 5.8%, 0.59% | 8.3%, 2.2% |
+
+The doubt of an area is the larger of two numbers: how much the 8 old pictures disagree there, and how far off one second exact tile in the area is. Neither needs the right answer. That second tile costs about another 5% of the tiles. A list of 10 places with 3 worked out in full is much steadier: 96.4 to 99.1% right in every hour tried, practically never two colours off (`single-hours.py`).
+
+**Where it breaks down.** It makes errors rarer, it does not rule them out: at 20 h a few in a thousand stay more than an hour off, and single tiles far more. So it is the order in which to make a first picture exact, not a replacement for the exact one. Ten places in Germany on one weekday, three of them as the new place; time not measured, not tried in the browser.
 
 ## Reading: what is read and what is open
 
