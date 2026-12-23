@@ -806,7 +806,7 @@ function chooseTileSet() {
   return "mixed";
 }
 // ---- the other countries ----
-const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
+const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
 const areaText = () => (isEverywhere() ? "this map" : countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 // The country a tile lies in, by name.
 const countryNameOfTile = (tile) => { const part = countries ? partOfTile(countries, tiles.homeCount, tile) : null; return part ? countryNames([part.key]) : "Germany"; };
@@ -1590,7 +1590,6 @@ async function start() {
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; loadingShare = null; renderStartNote(); markFineBusy(false);
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
-  if (countriesClosed.length) showFinderNote(isEverywhere() ? "This device ran short of memory. A country now loads when you pick a place in it." : "This device closed the page while it worked with " + countryNames(countriesClosed) + ". It now runs with Germany alone; see Countries.", true);
   // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.
   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
   if (tileSetOfVisit === "coarse") await listsLoaded;        // the coarse set finds the ready-made results through the lists
@@ -1620,7 +1619,12 @@ async function start() {
     // share of the hexagon picture that is painted (for the checks)
     paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
   // The list of countries is asked for only now when none is in use, so that it holds nothing up.
-  (countryIndex ? Promise.resolve(countryIndex) : loadCountryIndex(manifest)).then((index) => { countryIndex = index; renderCountries(); removeOutdatedDataFiles(manifest, index ? countryFilesOf(index) : null); });
+  (countryIndex ? Promise.resolve(countryIndex) : loadCountryIndex(manifest)).then((index) => {
+    countryIndex = index; renderCountries();
+    // Only now the countries have names.
+    if (countriesClosed.length) showFinderNote(isEverywhere() ? "This device ran short of memory. A country now loads when you pick a place in it." : "This device closed the page while it worked with " + countryNames(countriesClosed) + ". It now runs with Germany alone; see Countries.", true);
+    removeOutdatedDataFiles(manifest, index ? countryFilesOf(index) : null);
+  });
   loadStations(manifest, countries, canonicalStations).then((loaded) => { stations = loaded; if (state.selection && !state.selection.named) { state.selection.name = nameOfTile(state.selection.tile); renderSelection(); } }).catch(() => { /* names are a convenience */ });
 }
 // Trial "everywhere": all countries between the panels.
