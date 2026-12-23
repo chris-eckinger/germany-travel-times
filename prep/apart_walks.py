@@ -7,7 +7,10 @@ off nothing else holds it.
 
 near_*: stops of one file inside the other country, far from the border, where the link has no paths: the coaches from Tromsø stop in Rovaniemi 20 m from
 the bus station of the Finnish file, under a Norwegian name. Such a stop without a partner and without any walk gets the estimated walks to that country's
-own stops near it, by the formula of web/countries.js (walksBetween; TECHNICAL-NOTES 14.8)."""
+own stops near it, by the formula of web/countries.js (walksBetween; TECHNICAL-NOTES 14.8).
+The same for two stops in a country that has no file at all. Real paths come first: a stop with any calculated walk in the link gets no estimated one, however
+far the calculated walks reach, and where they lie in a third
+country that is joined with one of the two, that country's links decide."""
 import math
 import os
 
