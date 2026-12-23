@@ -34,6 +34,7 @@
 | 5v | **The scout view first:** all trains plus the buses within 30 km, the rest by a stored extra time | method, tested by calculation | Germany: a search in 0.04 instead of 1.0 s (to the places 0.07 instead of 1.5); right colour for 92 to 93% of the tiles, both ways; Sweden 91% and Spain 92 to 93% if long-distance buses count too, but single places clearly worse; useless for naming the best tile |
 | 5w | **Does the quick picture know where it is wrong?** As in elastography, hide what was measured badly | method, half failed | on average yes (promised 85%, kept 81 to 87%), but it does not notice its bad places (promised 86%, true 55%). Their cause: the first bus to the main line is missing; 60 instead of 30 km around the place helps |
 | 5x | **Trips you know on the time scale:** "Hamburg" and "Berlin" stand at the colour of their time | suggestion, picture | 5 to 8 known towns find a place on the scale for each of 47 places, without a further search |
+| 5y | **Ten people instead of a curve:** ten residents of Germany, each in the colour of their trip | suggestion, picture | two of 47 places differ in 6 of the 10 people on average, only 2% of the pairs look alike; no further search |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1045,6 +1046,31 @@ The search takes practically as long as before. In dense countries 60 km bring i
 - The scale gets fuller; on a phone two or three names at most.
 - Nobody was asked.
 
+## 5y. Ten people instead of a curve
+
+**Principle.** "A risk of 20%" says little to many patients. So doctors draw ten small figures and colour two of them. One sees people, not a percentage.
+
+**Sources (from PubMed, abstracts only)**
+- [Zipkin and others 2014](https://doi.org/10.7326/M14-0295), a review of 91 studies: rows of figures and bars improve understanding and are liked.
+- [Tubau and others 2018](https://doi.org/10.1007/s00426-018-1041-4): figures help people see a share, where numbers mislead them.
+- Against it: [Etnel and others 2020](https://doi.org/10.1016/j.ijmedinf.2019.104005), 393 people: no help in turning one percentage into another number. [Amelunxen and others 2024](https://doi.org/10.1002/cam4.70453), 136 doctors: a clear table was enough, figures added nothing.
+
+**Here (a suggestion).** "Ten residents of Germany travel home from here." Each figure stands for a tenth of the residents and has the map's colour for its trip. It says in one look what the growth chart (5o) says with a curve.
+
+![Ten residents travel home](medical-imaging/ten_people.png)
+
+**Tried** (`ten_people.py`; 47 places, from them, Monday to Thursday, "Overall", all tiles of Germany).
+
+- **It tells places apart:** two places differ in 6 of the 10 people on average; 2% of the pairs look exactly alike.
+- **It shows more than an average.** Berlin's nearest tenth needs 1:09, less than Göttingen's (2:27). From the third person on Göttingen is ahead.
+- **No further search:** the times come from the finished map, if the residents of each tile are loaded. While far tiles are still being calculated, their figures would have to stay grey.
+
+**Where it breaks down**
+- Few visitors want to meet "a resident of Germany". It answers "how central is this place", not "where do we meet". For a group the ten people should be the members themselves; the bars per person, on trial elsewhere, do that.
+- The colours lie close together between 2 and 6 hours; the times below are needed.
+- Without the word "tenth", ten people look like ten real ones. The sentence must not claim that.
+- Nobody was asked.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1149,7 +1175,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Scout views before a CT scan | five searches, six abstracts | idea 5v |
 | Elastography: trust maps | one search, six abstracts | idea 5w |
 | Anaesthesia monitors: a little figure instead of numbers ("Visual Patient") | two searches, six abstracts from PubMed | not tried here. [Seen from the corner of the eye](https://doi.org/10.2196/13041) 30 people noticed 8 to 12 changes instead of 3. But [in 52 teams](https://doi.org/10.1016/j.bja.2021.01.015) the figure beside the numbers was no worse than the numbers alone, and people liked the figure alone less. For us: a sign may stand beside the minutes, not in their place; our day shapes are already such a sign |
-| Bolus timing, sleep and social jetlag, risk shown as rows of small figures | one search each, no abstract read | open |
+| Bolus timing | two searches, no abstract read | open |
 | Hearing charts with familiar sounds, scales of risk | two searches, two abstracts | idea 5x |
 | Thermography: the left side as a check on the right | one search, no abstract read | for us "there" against "back", done before |
 | Loading of X-ray pictures step by step, smallest visible difference, follow-up scans with less dose, travel time to hospitals, blood supply areas | one search each, nothing or one hit | open; the queries were too long |
@@ -1162,6 +1188,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Smallest visible difference in compressed X-rays | one search, two abstracts | experts see nothing at 15:1, nearly always something at 60:1; others see less ([1994](https://doi.org/10.1007/BF03168505)). Our tiles are flat colours, so no use |
 | Few blood samples instead of a whole day's curve | one search, no abstract read | our idea "few hours", section 6 |
 | Sleep, social jetlag | one search, two abstracts | open; about people, not about maps |
+| Risk shown as rows of small figures | two searches, seven abstracts | idea 5y |
+| "Your heart is 60 years old" instead of a risk | one search, three abstracts ([review 2021](https://doi.org/10.2196/31056), 16 studies) | remembered better and felt more strongly, but believed less and not more exact. For us "München is as near as ..." exists already (5l, and `games-film`, 14). A warning: a translated number moves people more than it informs them |
+| Heart mapping: which point to measure next | two searches, nothing fitting | dropped; the order of the tiles is worked on elsewhere |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

@@ -84,3 +84,5 @@ python3 $OLDPWD/ideas/medical-imaging/scout_sure.py scout/c/sweden_bones; python
 for k in 1 2 3; do for d in 0 1; do for i in 0 1 2; do ./sample in $k $d 81 days/k$k.d$d.$i days/p $i 3 & done; wait; done; done; (cd $OLDPWD/ideas/medical-imaging; python3 other_day.py $W $W/days)
 # peak and end (dropped; about 22 minutes on 4 cores); whole.tiles: 2,400 tiles drawn by residents, one per line
 gcc -O2 -w -o whole_trip $OLDPWD/ideas/medical-imaging/whole_trip.c -lm; mkdir -p whole; for t in 415836 $(head -49 days/p | sed -n '1~6p'); do for i in 0 1 2 3; do ./whole_trip $W $t whole/$t.$i $i 4 10 12 14 16 18 20 < whole.tiles & done; wait; done; python3 $OLDPWD/ideas/medical-imaging/peak_end.py whole
+# idea 5y (needs every/from.0 to .2 of 5s)
+(cd $OLDPWD/ideas/medical-imaging; python3 ten_people.py $W ten_people.png Frankfurt:1606450 Göttingen:415836 München:1056262 Berlin:774886 Greifswald:174531)
