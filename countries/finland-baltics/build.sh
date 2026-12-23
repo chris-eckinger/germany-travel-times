@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds Estonia, Latvia, Lithuania or Finland standing alone, from the raw files to country-data/<country>/.
 #
-#   countries/finland-baltics/build.sh <country> [timetable|tiles|walking|pack] ...      without a step: all of them, in this order
+#   countries/finland-baltics/build.sh <country> [timetable|tiles|days|walking|pack] ...      without a step: all of them, in this order
 # Only a build from cleared sources goes to country-data/ (CLEARED_ONLY=1 where a country has others too); a build with any
 # source that is not cleared stays in data/<country>/package-complete, because this repository is public.
 #
@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 country=$1; shift
-steps=${*:-timetable tiles walking pack}
+steps=${*:-timetable tiles days walking pack}
 here=countries/finland-baltics; data=data/$country; work=$data/work
 setting() { python3 -I -c "import json; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 relation=$(setting "value['outline_relation']")
@@ -41,31 +41,31 @@ for step in $steps; do
       : > "$work/no_tiles.bin"
       python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson"
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
-    walking)
-      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
-      rm -rf "$work/walk"
-      # stops on land more than 500 m from the path network get a link of their own (needs scipy); the Baltic states share one network
-      case $country in estonia|latvia|lithuania) lands="data/estonia data/latvia data/lithuania" ;; *) lands=$data ;; esac
-      python3 -I $here/land_around.py "$work/land_around.geojson" $(printf '%s/work/land.geojson ' $lands)
-      python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
-      ${WALKING_TOOL:-walking/target/release/build_walking_tables} "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --island-component-nodes 10
-      python3 -I walking/check_tables.py "$work/walk" "$work/own_stations.bin"
-      python3 -I walking/make_station_input.py stations "$data/built/stations-before.raw.bin" "$work/own_stations_before.bin"
-      if ! cmp -s "$work/own_stations_before.bin" "$work/own_stations.bin"; then      # trips of year_end/ push no walk out
-        rm -rf "$work/walk_before"
-        python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations_before.bin" "$work/land_around.geojson" "$work/graph_before"
-        ${WALKING_TOOL:-walking/target/release/build_walking_tables} "$work/graph_before" "$work/tiles_on_land/tiles.bin" "$work/own_stations_before.bin" "$work/walk_before" --island-component-nodes 10
-        python3 -I walking/check_tables.py "$work/walk_before" "$work/own_stations_before.bin"
-        python3 -I $here/keep_walks.py "$work/walk" "$work/walk_before"
-        rm -r "$work/graph_before"
-      fi ;;
-    pack)        # the four kinds of day need the outline, so they come after the tiles
+    days)        # the four kinds of day need the outline, so they come after the tiles; the walks need the days
       for kind in weekday friday saturday sunday; do
         python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$country=$work/land.geojson" > "$work/day-$kind.log" 2>&1 &
         jobs[${#jobs[@]}]=$!
       done
       for job in "${jobs[@]}"; do wait "$job"; done
       cat "$work"/day-*.log
+      # stops in the wrong place and impossible times; checks/wrong_stations_live.py on the result must end with 0
+      rm -rf "$work/repaired" "$work/evened"
+      from=$data/built
+      if [ -e "countries/$country-repairs.json" ]; then python3 -I prep/repair_built.py "$data/built" "countries/$country-repairs.json" "$work/repaired"; from=$work/repaired; fi
+      python3 -I $here/even_out.py "$from" "$work/evened"
+      python3 -I prep/unpack_built.py "$work/evened" "$data/built"
+      cp "$work/evened"/service-day-*.bin "$work/evened/stations.bin" "$data/built/"
+      rm -rf "$work/repaired" "$work/evened" ;;
+    walking)     # the walks chosen by line (walking/README.md)
+      case $country in estonia|latvia|lithuania) lands="data/estonia data/latvia data/lithuania" ;; *) lands=$data ;; esac
+      python3 -I $here/land_around.py "$work/land_around.geojson" $(printf '%s/work/land.geojson ' $lands)
+      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
+      python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
+      rm -rf "$work/walk"
+      walking/walks_by_line.sh "$data/built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/walk" --island-component-nodes 10
+      # with trips of year_end/: "walk_before", a run of build_walking_tables for the stations from before alone, so that they push no walk out
+      [ ! -d "$work/walk_before" ] || python3 -I $here/keep_walks.py "$work/walk" "$work/walk_before" "$work/own_stations.bin" ;;
+    pack)
       ports=$(python3 -I -c "import json; print(' '.join(f'{a},{b}' for a, b in json.load(open('$here/sources.json'))['$country']['ports'].values()))")
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $ports
       python3 -I $here/pack.py "$country" "$data"
@@ -74,7 +74,9 @@ for step in $steps; do
         python3 -I walking/add_terminals.py passages "$work/terminal_graph" countries/terminals.json
         python3 -I walking/add_terminals.py own "$work/terminal_graph" countries/terminals.json "country-data/$country/tiles/footpaths.bin" "country-data/$country/built/stations.bin"
         rm -rf "$work/terminal_graph"
-      fi ;;
+      fi
+      # changes on foot that the timetable names, where ours are longer or missing
+      python3 -I walking/add_timetable_walks.py "country-data/$country/tiles/footpaths.bin" "$data/built" ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done

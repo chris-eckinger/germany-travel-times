@@ -53,5 +53,5 @@ Not checked: the added trips of small operators against a timetable of January, 
 ## To build again
 
 1. `calendar_end.py` with the new files, then `year_end.py`. It stops at an operator that `year_end.json` does not know.
-2. `build.sh <country>`. It needs the finished files of before in `country-data/<country>/` to keep their numbers.
+2. `build.sh <country>`. It needs the finished files of before in `country-data/<country>/` to keep their numbers, and the shared tools for the repairs (`prep/repair_built.py`) and for the walks chosen by line (`walking/walks_by_line.sh`, `walking/add_timetable_walks.py`).
 3. Join, then `keep_link_walks.py` for each link.
