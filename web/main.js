@@ -1538,7 +1538,7 @@ function whenSearchIsReady(run) {
 function searchCanStart() {
   if (searchIsReady) return;
   searchIsReady = true;
-  if (new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();
+  if (element("finderNote").hidden && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();      // a question that stands there goes first
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
 }
