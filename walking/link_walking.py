@@ -395,9 +395,17 @@ from country_outlines import mark_countries
 
 at_home = mark_countries(f"home={first_land}", first["latitude"], first["longitude"]) == "home"
 second_at_home = mark_countries(f"home={first_land}", second["latitude"], second["longitude"]) == "home"
+# The same for stations inside a third country whose paths came along (link_pair.sh): Clervaux and Troisvierges in Belgium's timetable lie in Luxembourg
+if third_lands := os.environ.get("THIRD_LANDS", ""):
+    first_known_less, second_known_less = (at | (mark_countries(third_lands, side["latitude"], side["longitude"]) != "") for at, side in ((at_home, first), (second_at_home, second)))
+else:
+    first_known_less, second_known_less = at_home, second_at_home
 # Its word does not count either for stations inside the first country, also those that both timetables have: there it knew no paths
 # (Bad Bentheim, 16 minutes from Dutch tiles; the two halves of Köln Messe/Deutz).
-unknown_to_it = lambda codes: only_first(codes) | np.where(codes >= 0, at_home[np.maximum(codes, 0)], second_at_home[np.maximum(-codes - 1, 0)])
+# Nor for a stop of its own at which only the first country's timetable has trains (Glanerbrug, a bus stop in the Dutch one).
+trains_from_first = np.zeros(len(first), dtype=bool)
+trains_from_first[link["same_first"]] = (first["flag"][link["same_first"]] & np.uint64(1) > 0) & (second["flag"][link["same_second"]] & np.uint64(1) == 0)
+unknown_to_it = lambda codes: only_first(codes) | (codes >= 0) & trains_from_first[np.maximum(codes, 0)] | np.where(codes >= 0, first_known_less[np.maximum(codes, 0)], second_known_less[np.maximum(-codes - 1, 0)])
 if strip_only:
     more &= unknown_to_it(codes)
 beyond = np.where(joint_codes >= 0, ~at_home[np.maximum(joint_codes, 0)], True)
