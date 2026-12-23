@@ -1,6 +1,13 @@
-// Trial "compare": the map in minutes shorter or longer than at one tile, "here", instead of travel times.
+// "Compare with here": the map in minutes shorter or longer than at one tile, "here", instead of travel times.
 // A scale of its own: blue is shorter, orange longer, near white about the same. The two hues and the steps stay apart in
 // simulated red-blind, green-blind and blue-blind vision at the strength of the map (research/reading-maps.md).
+// What the page says about it. here: the name of the tile; places: the names of the places that count; isTo: trips to the places.
+export const COMPARE_BUTTON = "Where is it better than here?", COMPARE_BUTTON_AGAIN = "Compare with this one instead", COMPARE_END = "Back to travel times";
+const LONGEST_NAMES = 44;
+export function compareSentence(here, places, isTo, isLongest) {
+  const names = places.length < 3 && places.join(" and ").length <= LONGEST_NAMES ? places.join(" and ") : "your " + places.length + " places";
+  return "<b>Blue:</b> " + (isLongest ? "a shorter longest trip" : "shorter trips") + (isTo ? " to " : " from ") + names + " than" + (isTo ? " from " : " to ") + here + ". <b>Orange:</b> longer.";
+}
 export const COMPARE_BORDERS = [-120, -60, -30, -10, 10, 30, 60, 120];          // minutes; a step holds its lower border
 export const COMPARE_COLOURS = ["#062a5c", "#2f6fae", "#7fb2dc", "#c3dcef", "#fbfaf6", "#fbd9a8", "#f0a24a", "#c0640f", "#5e2a00"];
 

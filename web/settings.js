@@ -159,12 +159,10 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
+// look: what to look for, one short sentence.
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
     look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
-  { key: "compare", label: "Compare", options: [{ key: "off", label: "As now" }, { key: "on", label: "With a tile" }], default: "off",
-    look: "Tap a tile and press “Compare with here”: the map shows minutes shorter (blue) or longer (orange) than there." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
