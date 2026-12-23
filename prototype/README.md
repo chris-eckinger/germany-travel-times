@@ -82,6 +82,20 @@ The street map alone takes 340 to 490 of it. **Memory still climbs slowly** on a
 
 `build_regions.mjs` writes the region files from the site's data. `assemble.py` puts the page together, with the search from a checkout of the timetables branch; both must come from the same data (`docs/` of commit bfde2e3), and the page refuses to mix them. `page.js` is the page, `tileworker.js` works out tiles. `middles.js` and `unpack_walks.c` are the fast reader of the region files from branch `claude/storage-format` (trials/tile-regions, with its measurements): middles of the tiles without a library call each, and the lists of walks unpacked in compiled code.
 
+## From new timetables to the page
+
+One command does everything between a site with new timetables and the packed page, in about two minutes with 9 GB of memory:
+
+    prototype/pack_all.sh <site folder> <new folder for the region files> <new folder for the packed page>
+
+- **Site folder:** `docs/` of the state with the new timetables. It must hold `regions.json`, and `regions-set-<key>.json` for every additional set.
+- **Steps:** tiles of all regions (`build_regions.mjs`), walks to the stops of each set (`build_set_regions.mjs`), names of the stops by region (`names_by_region.mjs`), towns of the trial "minutes on the map" (`fit_summits.mjs`, from the points in `summits/points.json`), then `pack_trial.py`, which also writes `trains.json` for the order of the station search.
+- **Afterwards:** the packed page goes to `docs/trial` of a commit, and `update_page.sh` takes it from there.
+
+**What visitors load after an update.** The tile files are named by their content and lie in `tiles/`, which all versions share: a file that has not changed is not loaded again. The lists that name them lie in a folder of their own for every version, `regions-<mark>-<mark of the sets>/`, so a page that was open during the update goes on with its own list. Files that no list names any more leave the browser once a visit, five seconds after the first complete picture.
+
+**Size of the site.** Until the next update the files of the version before stay, for pages that are open. Changed tiles therefore count twice; look at the size before publishing.
+
 ## To be decided
 
 - **Walks across water.** Decided: one rule everywhere, Germany included, together with the next German timetable, because the ready-made lists are calculated again only once. Until then the prototype keeps the exception (bit 1 of the shapes). Open: countries that have no tiles yet count as water, for example the Austrian and Swiss shore of Lake Constance.
