@@ -287,3 +287,5 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 **Later the same evening:** the search for lines without a way back now covers all 21 countries on the finished files ([README](../trials/one-way-lines/README.md)); hidden borders now include 16 national borders; and what the missing ferries cost is measured ([missing ferries](missing-ferries.md)).
 
 **Many stops in the same minute** (from "imputation"): `ideas/same-minute.md`. Rare, the repair works, useful as a check at updates.
+
+**Between two cities** (from "admixture"): `ideas/between-cities.md`. In 16% of places the nearest big city is not the quickest to reach.
