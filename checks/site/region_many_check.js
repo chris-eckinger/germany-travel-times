@@ -1,7 +1,7 @@
 // Many places and points on the page by regions against the full search, every hour by itself: above all, no hour may be "no connection" where there is one.
 //     node --max-old-space-size=9000 checks/site/full_search.mjs <site folder with the whole timetables> <questions.json> <answers.json>
 //     node checks/site/region_many_check.js <served folder> <page in it, "page/" for the published site> <answers.json> [first=0] [count=all]
-//     node checks/site/region_many_check.js <served folder> <page in it> <answers.json> together=3 rounds=20 [seed=1] [names=Strasbourg,Venlo,Berlin]
+//     node checks/site/region_many_check.js <served folder> <page in it> <answers.json> together=3 rounds=20 [seed=1] [names=Strasbourg,Venlo,Berlin] [turning]
 // together: so many places at once, drawn at random, nothing kept from before, and the map jumps, zooms and is dragged while they are worked out (jobs of
 // the helpers that get mixed up would show as wrong values). Then every place is compared at 8 points.
 // One view per run (kind of day, ticket and direction of the first answer). About a second per point.
@@ -21,8 +21,10 @@ if (!answersFile) { console.log("Usage: see the first lines of this file"); proc
       await page.goto("about:blank"); await page.goto(site); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.map); let moves = 0; const from = Date.now();
       while (Date.now() - from < 90000 && !await page.evaluate((count) => germanyTravelTimes.isReady() && germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === count, together).catch(() => false)) {
         const [latitude, longitude] = cities[Math.floor(next() * cities.length)][1], zoom = 5 + 6 * next(); await page.evaluate(([latitude, longitude, zoom, slowly]) => germanyTravelTimes.map[slowly ? "easeTo" : "jumpTo"]({ center: [longitude, latitude], zoom, duration: 400 }), [latitude, longitude, zoom, moves % 2]); moves++; await sleep(100 + 500 * next());
+        if (options.includes("turning") && next() < 0.6) await page.evaluate((direction) => document.querySelector(`#directionSwitch button[data-value="${direction}"]`).click(), next() < 0.5 ? "to" : "from");      // From/To pressed quickly
         if (Date.now() - from > 20000) break;      // in the end it must be able to finish
       }
+      if (options.includes("turning")) await page.evaluate((direction) => document.querySelector(`#directionSwitch button[data-value="${direction}"]`).click(), chosen[0].direction);
       const seconds = (Date.now() - from) / 1000; if (!await done(90, together)) wrong.push("not finished");
       for (let number = 0; number < 8; number++) {
         const [name, [latitude, longitude]] = cities.splice(Math.floor(next() * cities.length), 1)[0]; await page.evaluate(([latitude, longitude]) => germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 11 }), [latitude, longitude]); await done(60, together); points++;
