@@ -964,6 +964,7 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 - **Cleverly chosen control tiles.** The same field picks its measuring points step by step, each where the ones before explain least. Tried with straight-line distances, with maps of other cities, and even with the true maps of the list: no better than tiles that are simply far apart (16 draws, mostly within 1 point, the clever ones up to 2.5 points worse). Random tiles do nearly as well too, except from 14 countries (95.0 against 96.4%). Keep "far apart".
 
 - **Threads of the cosmic web** as a picture of which corridors carry a region. Not tried here: "Nerve bundles" (`ideas/medical-imaging.md`, 5g) does it already, with the real trips.
+- **Comparison stars: "1 h 44, about as long as to Fulda".** Observers judge a star by known stars near it. The session for living navigation had tried it with 40 large cities (`ideas/living-navigation.md`, section 6): it failed under 2 hours. Tried again with well-known towns *near the place* (98 to 160 towns up to rank 7.5 of idea 16, within 5% or 3 minutes; Frankfurt, Göttingen, Hamburg, Bamberg, Passau, Freiburg; `yardstick.py`, `rank` is the zoom at which a town appears). 20 to 40 minutes: never a town. 40 to 60: 0 to 63%. 60 to 90: 0 to 89%. Over 3 hours: always. So it stays silent where homes are chosen, and near towns are rarely that close. The minutes at the towns on the map (idea 16) do the same better: like the chart of a star observer, with the brightness written beside the stars.
 
 ## Not tried
 
@@ -1049,6 +1050,8 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
 | Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; round 2: 15 of 52 references of a 2025 paper on dark matter maps, one read; round 3: the 12 newest of 75 works citing the test that removes a feature (BUQO, abstracts only). Nearly all are about noise or learned pictures, which we do not have, and the removal test comes down to 5c for us: can the tile be the other colour within the error? **The last round brought nothing new, so this branch is dry** | idea 5c |
 | Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; a third search, on reduced models with greedy choice: 2,106 hits, the first 10 all beside the point; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
+| Judging by comparison | [Whiting 2012](https://arxiv.org/abs/1203.6394) (full text) and [2023](https://arxiv.org/abs/2401.00798) (main parts): how far apart the comparison stars are does not change the spread between observers. [Cao and others 2023](https://arxiv.org/abs/2308.01535) (main parts), on comparisons for large sums of money: familiar ones help more, and in 28% of the cases people wanted none | see "What did not help" |
+| Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
 
 ## How to run it
 
@@ -1086,6 +1089,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `which_limit.py`, `which_limit_example.py` | Idea 26: whose limit to loosen, test and example; need the times of `run.c` |
 | `gaps_near.py` | Idea 29: the trial, `#trials=1&gaps=near`, before `blink.py` |
 | `for_everybody.py`, `for_whom.py` | Idea 30: the trial, `#trials=1&whom=on`, after `gaps_near.py` and before `blink.py`; how often the average hides a loser |
+| `yardstick.py` | Comparison with known towns; reads lists of towns written by the page |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
