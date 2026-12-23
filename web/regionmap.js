@@ -488,11 +488,21 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const near = new Set(); for (const { tile } of target.values()) { const region = regionOf(tile); near.add(region); for (const other of neighbours(region)) near.add(other); }
     for (const region of near) if (index.regions[region].b) yield [region, "b"];
   }
+  // New ones begin when the map has been still for a moment. Working out again those that were there before, for another day, part of the day or weight,
+  // costs no line but 20 to 30 seconds of all processors: only after a longer rest, and not when the battery runs low (as far as the browser says).
+  const STILL_FOR_NEW = 600, STILL_FOR_AGAIN = 5000;
+  let battery = null, mediumTimer = 0;
+  if (navigator.getBattery) navigator.getBattery().then((found) => { battery = found; found.addEventListener("chargingchange", () => goOnQuietly()); }).catch(() => { /* not told */ });
+  const isBatteryLow = () => Boolean(battery) && !battery.charging && battery.level <= 0.2;
   function loadMedium(now) {
+    const still = performance.now() - state.marks.movedAt, mayAgain = still >= STILL_FOR_AGAIN && !isBatteryLow(); let isPutOff = false;
+    const goOnIn = (milliseconds) => { clearTimeout(mediumTimer); mediumTimer = setTimeout(goOnQuietly, milliseconds); };
+    if (still < STILL_FOR_NEW) { goOnIn(STILL_FOR_NEW - still); return; }
     for (const [region, { geometry }] of glimpses) if (geometry.corners && !wantedRegions.includes(region)) geometry.corners = null;
     const isThere = (region) => { const { b } = chunks.get(region) || {}; if (b && isUpToDate(b)) { if (b.seenAt || b.asked.size) return true; letGoOf(b); } return Boolean(glimpseOf(region)); };
-    function* missing() { for (const [region, name] of mediumChunks()) if (!isThere(region)) yield [region, name]; }
+    function* missing() { for (const [region, name] of mediumChunks()) if (!isThere(region)) { if (glimpses.has(region) && !mayAgain) isPutOff = true; else yield [region, name]; } }
     if (!askFor(missing(), now, workers.length, true, false, true)) { state.isLoadingMedium = true; return; }
+    if (isPutOff && !isBatteryLow()) goOnIn(STILL_FOR_AGAIN - still);
     if (state.isLoadingMedium && ![...everyChunk()].some(isUnderWay)) { state.isLoadingMedium = false; clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
   }
   // A glimpse is what stays of the medium tiles of a region out of view: 6 bytes a tile instead of 36, enough to paint them at once when
