@@ -1,0 +1,13 @@
+diff --git a/web/main.js b/web/main.js
+index 438954c4..405b5f80 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1135,7 +1135,7 @@ async function start() {
+     onSelect: (latitude, longitude) => { if (tiles) selectPoint(latitude, longitude, "", false); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+-    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); } },
++    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderStatus(); } },
+     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },

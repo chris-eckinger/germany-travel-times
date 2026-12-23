@@ -1,0 +1,10 @@
+// Moves the map several times in small and large steps: how long is the page at rest though unfinished, and how often does the status line change?
+import { createRequire } from "module"; const pw=createRequire("/opt/x.js")("playwright"); const port=process.env.PORT||8000;
+const b=await pw.chromium.launch({args:["--host-resolver-rules=MAP tiles.openfreemap.org 127.0.0.1:9, MAP photon.komoot.io 127.0.0.1:9"]});
+const p=await(await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true})).newPage();
+await p.goto(`http://localhost:${port}/trial/`);await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:120000});
+await p.evaluate(async()=>{const g=germanyTravelTimes,r=g.regionMap;g.map.jumpTo({center:[9.2,50.4],zoom:8});await r.tiles.bring([[50.107,8.663]]);const tile=r.tiles.at(50.107,8.663);g.state.places=[{identifierText:r.tiles.idText(tile),tile,name:"Frankfurt",weight:1}];[...document.querySelectorAll("button")].find(x=>x.textContent.includes("→ to the places")).click();
+ globalThis.C=[];globalThis.N=0;new MutationObserver(()=>N++).observe(document.body,{attributes:true,attributeFilter:["data-busy"]});setInterval(()=>{const d=r.drawn();C.push([performance.now(),document.body.dataset.busy,d.count>0&&d.coloured===d.count&&r.isComplete()]);},20);});
+const rest=()=>p.waitForFunction(()=>{const l=C.slice(-60);return l.length===60&&l.every(x=>x[1]==="no"&&x[2])},null,{timeout:120000,polling:100});await rest();
+for(const [name,c,z] of [["small step",[9.25,50.42],8],["small step back",[9.2,50.4],8],["larger step",[10.4,50.0],8],["closer",[10.4,50.0],10.5],["far away",[13.3,52.5],9],["back",[9.2,50.4],8]]){await p.evaluate(([c,z])=>{C.length=0;N=0;germanyTravelTimes.map.jumpTo({center:c,zoom:z});},[c,z]);await rest();console.log(port,name,JSON.stringify(await p.evaluate(()=>{let early=0,all=0;for(let i=1;i<C.length;i++){const d=C[i][0]-C[i-1][0];if(!C[i][2])all+=d;if(C[i][1]==="no"&&!C[i][2])early+=d;}return {unfinishedMs:Math.round(all),ofThatAtRest:Math.round(early),switches:N};})));}
+await b.close();

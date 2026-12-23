@@ -22,6 +22,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 15 | **"Too perfect":** is a single minute worth showing? (section 13) | inspiration, became a measure | next-door tiles differ by about 3 minutes, so rounding would hide what matters | leave as it is; one small wording suggestion |
 | 16 | **The upbeat:** a press shows at once (section 14) | inspiration, found a fault | taps were lost when the map finished under the finger; a pressed look answers after about 0.02 s instead of 0.4 to 1.1 s in 46 of 64 presses | two small patches ready |
 | 17 | **The false solution:** "let's meet in the middle" (section 15) | inspiration, became a measure | even the best tile around the middle costs 41 to 54 minutes more per person than the best place | nothing to build; an example of what the map is for |
+| 18 | **The false cadence:** the page says "finished" too early after the map was moved (section 16) | inspiration, found a fault | up to 6.8 s "at rest" with unfinished tiles; with one more call 0 s in 12 moves | patch ready |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -425,6 +426,29 @@ These numbers are too high for a real phone in one way: this computer draws the 
 **What follows for the page: nothing to build.** The map shows the answer itself, and a mark at the middle would only plant the false solution. It is a good example for explaining what the map is for.
 
 **Limits.** Starting at main stations flatters the homes and the cities. Only the average counts here; by the longest trip, a home is a poor meeting place. That a second area is often nearly as good is not new: section 14 of the branch on living things has it, with "Short and fair".
+
+## 16. The false cadence: "finished", and then it goes on
+
+**Picture.** A cadence tells the listener that a phrase is over. Untrained listeners hear it too ([Boltz 1989](https://doi.org/10.1037/0096-1523.15.4.749), abstract). Composers play with it: an evaded cadence announces the end and does not bring it ([Sears, Caplin and McAdams 2012](https://doi.org/10.1525/mp.2014.31.5.397), abstract, on how strongly each kind closes). **On the map** the bar and the status line are the cadence. Do they ever announce the end too early?
+
+**Measured** (b27e2551, Chromium; every 50 ms: does the page say it is at rest, and is every tile in view there in its final fineness?):
+- **After choosing 1, 3 or 6 places: never.** Laptop on a quick line and phone size at 4 Mbit/s.
+- **After moving the map: yes.** The page knows that the view is unfinished but does not tell the status line, which hears of it only when the next piece of work comes back. Until then it goes on saying "To 1 place, Mon–Thu", without the bar, while coarse or missing tiles are on the map: 0.7 to 1.5 s in two of three laptop runs, up to 6.8 s at phone size at 4 Mbit/s.
+
+**Repair** (`perception/patches/true-ending.patch`, one call in main.js): the status line is told when the map has moved. Phone size, 4 Mbit/s, one place, two runs each; seconds unfinished, and of these "at rest":
+
+| move | as is | with the repair |
+|---|---|---|
+| small steps, all tiles there | 0 / 0 | 0 / 0 |
+| larger step | 1.8 to 2.5 / 0 to 0.4 | 1.8 / 0 |
+| closer | 4.9 to 5.1 / 3.9 to 4.0 | 4.9 to 5.0 / 0 |
+| far away | 4.0 / 3.7 | 4.0 to 4.1 / 0 |
+
+The map is finished just as soon as before. The bar does not flash on small steps. What people see is an existing bar and an existing sentence ("Working out the tiles in view…"), only at the right time.
+
+**Limits.** One browser, moves by the program instead of a finger, no real phone. Programs: `measure/cadence.mjs`, `measure/ending_after_moves.mjs`.
+
+**Looked at beside it and dropped: should an estimate lean to the long side?** Waiting less than expected pleases more than waiting longer annoys, but not when the expectation comes from outside, such as an estimate by the shop ([Caruelle and others 2023](https://doi.org/10.1016/j.jretai.2023.03.003), abstract). Ours comes from outside, and leaning on purpose would be a wrong value. Shifting the estimate by its average error was already tried by the weather session and made it worse.
 
 ## Reading map
 
