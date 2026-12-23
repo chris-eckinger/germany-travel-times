@@ -673,6 +673,17 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 - By default Transitous allows only short walks and missed the hourly connection to that village. The link asks for walks of up to 60 minutes.
 - The map takes most trains from 7 January and buses from 13 January 2027. The link uses the 13th, because on the 7th fewer buses ran to the village (still school holidays in Hesse, I think).
 
+**Draft of the question to Transitous.** Not sent. Only for the owner to send, if the link is wanted.
+
+> Hello, I run a small free website without advertising: a map that shows how long trips by public transport take from chosen places to everywhere else. All travel times are calculated in the visitor's browser; it does not use your API.
+>
+> May I add a plain link to your journey search? It would open your page with start, destination, day and time filled in, and only when a visitor clicks on it, for example:
+> https://api.transitous.org/?fromPlace=50.10778,8.66284&toPlace=51.15326,14.98456&time=2027-01-13T08:00:00Z&maxPreTransitTime=3600&maxPostTransitTime=3600
+>
+> Is that all right with you? Is this the right address and form for such links, and will it stay stable? Are walks of up to 60 minutes too heavy for your server? The source code is public but has no open licence yet: is that a problem for a plain link?
+>
+> Thank you for running this service.
+
 **Risk.** Whoever sees another time there may doubt the map. A sentence "single trips, without the waiting" may be needed. The card grows by one or two lines.
 
 ## What did not help
