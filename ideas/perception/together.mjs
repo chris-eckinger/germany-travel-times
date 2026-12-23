@@ -1,0 +1,16 @@
+// Times a list of places from the click to the complete picture; pictures per region, checksum, peak memory (Linux).
+// Usage: node together.mjs off|on PLACES ZOOM laptop|phone. Needs web/ together with the data of docs/trial on a local server, port 8133.
+import pw from "playwright"; import fs from "fs"; const [,,mode,n="5",zoom="5.6",size="laptop"]=process.argv; const b=await pw.chromium.launch(); const phone=size==="phone";
+const c=await b.newContext(phone?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1366,height:768}}); const p=await c.newPage(); p.on("pageerror",e=>console.log("ERR",e.message.slice(0,300)));
+await p.goto(`http://localhost:${process.env.PORT||8133}/index.html#trials=1&ahead=off&together=`+mode); await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.regionMap.isComplete(),null,{timeout:20000,polling:50});
+await p.evaluate(z=>germanyTravelTimes.map.jumpTo(z>7?{center:[8.68,50.11],zoom:z}:{center:[10.4,51.2],zoom:z}),+zoom); await p.waitForTimeout(700); await p.waitForFunction(()=>germanyTravelTimes.regionMap.isComplete());
+const out=await p.evaluate(async(n)=>{const g=germanyTravelTimes,r=g.regionMap;const pts=[[51.3184,9.4896],[51.3455,12.3821],[53.553,10.006],[48.784,9.182],[50.943,6.959],[52.525,13.369],[48.14,11.56],[50.107,8.663],[49.446,11.083],[51.04,13.732],[53.083,8.814],[47.997,7.842]].slice(0,n);await r.tiles.bring(pts);
+ g.state.places=pts.map(([a,o],i)=>{const tile=r.tiles.at(a,o);return {identifierText:r.tiles.idText(tile),tile,name:"P"+i,weight:1}}); let longest=0;new PerformanceObserver(l=>{for(const e of l.getEntries())longest=Math.max(longest,e.duration)}).observe({entryTypes:["longtask"]});
+ const button=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("→ to the places"));const t=performance.now();button.click();let last=r.drawn(),first=0,seen=[],states=new Map(),done=0;
+ while(performance.now()-t<45000){await new Promise(x=>requestAnimationFrame(x));const d=r.drawn(),now=performance.now()-t;if(d!==last){last=d;if(d.coloured){if(!first)first=now;seen.push(Math.round(now)+":"+Math.round(100*d.coloured/d.count)+"%")}}
+  for(const [reg,h] of r.chunks)for(const k of ["a","b","c"])if(h[k]&&h[k].sums&&h[k].values){const m=h[k].placesMark,q=states.get(reg+k);if(!q)states.set(reg+k,[m,1]);else if(q[0]!==m){q[0]=m;q[1]++}}
+  if(r.isComplete()&&g.countedPlaces()===n&&d.coloured===d.count&&now>200){done=now;break}}
+ let s=0;for(const [reg,h] of [...r.chunks].sort((x,y)=>x[0]-y[0]))for(const k of ["a","b","c"]){const v=h[k]&&r.valuesOf(h[k]);if(v)for(const x of v)s=(Math.imul(s,31)+(x===x?Math.round(x*50):-1))>>>0}
+ return {first:Math.round(first),done:Math.round(done),longestBlock:Math.round(longest),picturesPerRegionMean:+([...states.values()].reduce((a,q)=>a+q[1],0)/Math.max(1,states.size)).toFixed(2),sum:s,failure:r.state.failure}},+n);
+await p.waitForTimeout(1500);const cdp=await b.newBrowserCDPSession(),{processInfo}=await cdp.send("SystemInfo.getProcessInfo");let peak=0;for(const q of processInfo)if(q.type==="renderer")peak=Math.max(peak,+/VmHWM:\s+(\d+)/.exec(fs.readFileSync(`/proc/${q.id}/status`,"utf8"))[1]);
+console.log(mode,n,zoom,size,JSON.stringify(out),"peakMB",Math.round(peak/1024)); await b.close();

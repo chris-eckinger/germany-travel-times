@@ -118,7 +118,7 @@ Two other sessions found quick estimates that are right for most tiles ([genetic
 
 **Here.** A change of direction, day or ticket clears all colours in the new page, so the visitor sees grey for seconds: the blank of the experiments. A view that is worked out already appears at once.
 
-**Trial, now part of the page's code on this branch** (`web/ahead.js`, `prepare` in `web/regionmap.js`; `#trials=1&ahead=on`, off by default). One mechanism for this idea and for idea 1, in a fixed order: what the visitor asked for, then the tapped tile or first search suggestion, then the other direction of up to 5 places. A new wish or a drag of the map stops it. It is off on phones, with data saving, on mobile or slow connections and on a battery below a third. A prepared search that nobody asks for is not kept in the browser.
+**Trial, now part of the page's code on this branch** (`web/ahead.js`, `prepare` in `web/regionmap.js`; `#trials=1&ahead=on`, off by default). One mechanism for this idea and for idea 1, in a fixed order: what the visitor asked for, then the tapped tile or first search suggestion, then the other direction of up to 3 places (first 5). A new wish or a drag of the map stops it. It is off on phones, with data saving, on mobile or slow connections and on a battery below a third. A prepared search that nobody asks for is not kept in the browser.
 
 Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now" is commit 89b5fed. "Add" is pressed 1.5 s after the tap or the suggestion. One to three runs each:
 
@@ -138,12 +138,32 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 - The checksum of all values in view after the switch was the same with and without, for 1 and 5 places. After a tap, five sample tiles were the same.
 - Between the two directions 31 to 38% of the tiles fall into another full hour (18% near Kassel), so there is something to see.
 - Adding a place while something was being prepared was not slower: 2.4 instead of 2.7 s with 5 places, one run each.
-- **Cost: memory.** Peak with 1 place 0.1 to 0.3 GB more, with 5 places 3.1 instead of 2.5 GB. The limit of 5 places may have to come down.
+- **Cost: memory.** Peak with 1 place 0.1 to 0.3 GB more; with 5 places 3.1 instead of 2.5 GB, too much. Hence the limit of 3: 2.26 and 2.31 instead of 2.04 and 2.15 GB. What was prepared and never asked for goes first, only the latest three such places stay.
 - The check of kept searches (`checks/site/kept_region_map_check.js`) passes with the trial's code in place, trial off. The full site check was not run.
 
 **A fault found on the way.** A tile worker sends the tiles of a region once. When it needed them for a place's walks before the page had asked, the page threw them away, and that region stayed empty with the view never complete. It showed in the trial with a search suggestion; on the page without the trial I could not bring it about. The tiles are now kept (`receive` in `web/regionmap.js`).
 
 **Where the comparison breaks down.** In the experiments people looked for one change in a photo; here a third of the map changes. That visitors understand more by it was not tested. Other days and D-Ticket are not covered: they need other timetable files, and the trial data has only Mon-Thu, all connections.
+
+## 6b. The whole table in the page, and a waste found on the way
+
+**A waste.** The page put a place's station times together about nine times over, once for each neighbouring region of tiles, and copied them each time, all on its own thread. Results of the search queued up behind that. Now each tile worker gets them once. Five places over Germany, one after the other: 14.2 and 14.6 s before, 8.8 to 10.8 s after. One place: 3.5 s before, 3.4 s after. No value differs. This is not a trial but a change of its own, commit "a place's station times go to each worker once".
+
+**Trial "together"** (`#trials=1&together=on`, off by default). Several places are searched in one go (idea 2), and a region shows once all of that search are in. From the click to the complete picture, headless Chromium, 4 cores:
+
+| places, view | one after the other | together, up to 3 a search | peak memory |
+|---|---|---|---|
+| 2, Germany | 4.6, 4.8 s | 4.2, 4.2 s | 1.95 -> 1.97 GB |
+| 5, Germany | 8.8, 8.9 s | 7.3, 7.5 s | 2.2 -> 2.35 GB |
+| 5, Frankfurt | 9.7 s | 7.1 s | 2.0 -> 2.2 GB |
+| 12, Germany | 22.6 s | 15.8, 16.0 s | 2.4 -> 2.5 GB |
+| 5, phone-sized window | 10.4 s | 7.9 s | 1.5 -> 1.7 GB |
+
+- The checksum of all values in view was the same in every case. A single place takes the same path as before.
+- Each region changes its colours 1.3 times instead of 5 (5 places, Germany), and 1.8 instead of 12 (12 places).
+- The first colours come later: after 2.0 to 2.2 s instead of 1.6 s (5 places). The early ones as now are those of one place alone, not of the list.
+- **Larger searches are faster but take too much memory.** 12 places in one search: 11.2 s, but 4.3 GB. Six: 12.8 s, 3.8 GB. Four: 14.1 and 15.7 s, 3.3 GB. A way to keep less in memory while searching would open up the rest.
+- Not done: long lists (from about 25), where an estimate should come first; a real phone.
 
 ## 7. Too little: start with the region already on the workbench
 

@@ -27,7 +27,7 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 
 // getRegions(): resolves to what regions.js read (the timetables cut into regions).
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, folder = "regions/" }) {
+export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isTogether = () => false, folder = "regions/" }) {
   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, tiles: 300000, megabytes: 90, searches: 6, idleMilliseconds: 20000, unpacked: 60, keptMegabytes: 200 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, tiles: 1200000, megabytes: 500, searches: 40, idleMilliseconds: 180000, unpacked: 150, keptMegabytes: 600 };
   const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
@@ -36,8 +36,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     region.box = [Math.min(...ring.map((one) => one[0])) - 0.1, Math.min(...ring.map((one) => one[1])) - 0.15, Math.max(...ring.map((one) => one[0])) + 0.1, Math.max(...ring.map((one) => one[1])) + 0.15];
   }
   const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number]));
-  let running = null;                                  // the search under way; state.searching names it only when the visitor asked for it
-  const state = { failure: "", searchSeconds: [], get searching() { return running && target.has(running.key) ? running : null; }, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
+  let running = null;                                  // the search under way: { identifier, members }, one place or, in the trial "together", several; state.searching names the first only when the visitor asked for it
+  const state = { failure: "", searchSeconds: [], get searching() { return running && running.members.find((one) => target.has(one.key)) || null; }, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
   const fail = (text) => { if (!state.failure) { state.failure = String(text); onChange("failed"); } };
 
   // ---- tiles by number -----------------------------------------------------------------------------------------------
@@ -143,35 +143,51 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     worker.postMessage({ type: "start", regions, countries: null, tiles: null, ticketMode: job.ticketMode, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed() });
     return worker;
   }
-  function endSearch() { clearTimeout(idleTimer); if (search) search.terminate(); search = null; searchFor = ""; if (running) { running.raw = []; running.packed = []; running.isBegun = false; running = null; } }
+  function endSearch() { clearTimeout(idleTimer); if (search) search.terminate(); search = null; searchFor = ""; if (running) for (const one of running.members) if (!one.isKept) { one.raw = []; one.packed = []; one.isBegun = false; } running = null; }
   function searchNext() {
-    if (running && target.has(running.key)) return;
+    if (state.searching) return;
     const waiting = (wanted) => [...wanted.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun), open = waiting(target); state.waitingSearches = open.length;
     // What was asked for goes first; only when all of that is there comes what is prepared, in its order.
-    const next = open.find((one) => one.access) || (!open.length && isComplete() ? waiting(ahead).find((one) => one.access) : undefined);
+    const prepared = !open.length && isComplete() ? waiting(ahead) : [], next = groupOf(open) || groupOf(prepared);
     if (running) {
-      const order = [...ahead.keys()]; if (ahead.has(running.key) && (!next || !target.has(next.key) && order.indexOf(running.key) < order.indexOf(next.key))) return;
-      const stopped = running; running = null; if (search) search.postMessage({ type: "stop", identifier: stopped.identifier }); searches.delete(stopped.key); forgetPlace(stopped); for (const chunk of everyChunk()) { chunk.minutes.delete(stopped.key); chunk.asked.delete(stopped.key); }
-      if (ahead.has(stopped.key)) enter(stopped.job);
+      const order = [...ahead.keys()], rank = (one) => order.indexOf(one.key); if (running.members.some((one) => ahead.has(one.key)) && (!next || !target.has(next[0].key) && Math.min(...running.members.map(rank).filter((place) => place >= 0)) < rank(next[0]))) return;
+      const stopped = running; running = null; if (search) search.postMessage({ type: "stop", identifier: stopped.identifier });
+      for (const one of stopped.members) if (!one.isKept) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { chunk.minutes.delete(one.key); chunk.asked.delete(one.key); } if (ahead.has(one.key)) enter(one.job); }
     }
     if (!next) { if (!open.length && search) { clearTimeout(idleTimer); idleTimer = setTimeout(endSearch, limits.idleMilliseconds); } return; }
-    next.isBegun = true; running = next; if (target.has(next.key)) state.waitingSearches--;
-    searchWorkerFor(next.job).then((worker) => {
-      if (!worker || running !== next) return;
-      worker.postMessage({ type: "search", identifier: next.identifier, direction: next.job.direction, stations: next.access.stations.map((station) => order[station]), seconds: next.access.seconds, firstRegions: [...new Set(wantedRegions.flatMap((region) => waitsFor[region]))] });
-    }).catch((error) => { if (target.has(next.key)) fail(error.message || error); else { ahead = new Map(); searches.delete(next.key); if (running === next) running = null; } });
+    const group = running = { identifier: next[0].identifier, members: next }, isAsked = target.has(next[0].key), stationsOf = (one) => ({ stations: one.access.stations.map((station) => order[station]), seconds: one.access.seconds });
+    for (const one of next) one.isBegun = true; if (isAsked) state.waitingSearches -= next.length;
+    searchWorkerFor(next[0].job).then((worker) => {
+      if (!worker || running !== group) return;
+      const firstRegions = [...new Set(wantedRegions.flatMap((region) => waitsFor[region]))], { identifier } = group, { direction } = next[0].job;
+      worker.postMessage(next.length === 1 ? { type: "search", identifier, direction, ...stationsOf(next[0]), firstRegions } : { type: "search", identifier, direction, places: next.map(stationsOf), firstRegions });
+    }).catch((error) => { if (next.some((one) => target.has(one.key))) fail(error.message || error); else { ahead = new Map(); for (const one of next) searches.delete(one.key); if (running === group) running = null; } });
     onChange("search");
+  }
+  // What is searched next of these: one place, or in the trial "together" as many as go into one search, once all of them know their stations.
+  function groupOf(waiting) {
+    if (!isTogether() || waiting.length < 2) { const one = waiting.find((one) => one.access); return one ? [one] : null; }
+    const [first] = waiting, view = (one) => one.job.direction + "|" + viewOf(one.job), alike = waiting.filter((one) => view(one) === view(first)).slice(0, settings.mostSearchedTogether);
+    return alike.every((one) => one.access) ? alike : null;
   }
   function fromSearch(data) {
     if (data.type === "failed") { fail(data.text); return; }
     if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
-    const one = running; if (!one || data.identifier !== one.identifier) return;
+    if (!running || data.identifier !== running.identifier) return;
+    const { members } = running;
     // The surroundings searched alone come first and can still improve: left out, so that no value changes on the screen.
     if (data.type === "profiles" && data.isFinal) {
-      const starts = new Uint32Array(data.counts.length + 1); for (let station = 0; station < data.counts.length; station++) starts[station + 1] = starts[station] + data.counts[station] + (data.counts[station] & 1);
-      one.raw[data.region] = { counts: data.counts, pairs: data.pairs, starts }; look();
+      const one = members[data.place || 0], starts = new Uint32Array(data.counts.length + 1); for (let station = 0; station < data.counts.length; station++) starts[station + 1] = starts[station] + data.counts[station] + (data.counts[station] & 1);
+      if (!one.isKept) one.raw[data.region] = { counts: data.counts, pairs: data.pairs, starts };
+      if (members.length > 1) search.postMessage({ type: "taken", identifier: data.identifier });
+      look();
     }
-    if (data.type === "searched" && !data.isStopped) { one.isSearched = true; state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); if (target.has(one.key)) state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; running = null; look(); searchNext(); packWhenQuiet(); onChange("search"); }
+    if (data.type === "searched" && !data.isStopped) {
+      const seconds = data.seconds / members.length;                         // for each place of a search of several: its share
+      for (const one of members) { one.isSearched = true; if (target.has(one.key)) state.finished.unshift({ job: one.job, seconds }); }
+      state.searchSeconds.unshift(seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576;
+      running = null; look(); searchNext(); packWhenQuiet(); onChange("search");
+    }
   }
   const forgetPlace = (one) => { for (const worker of workers) worker.postMessage({ type: "forget", place: one.identifier }); };
   const isAtHand = (one, region) => Boolean(one && one.position) && (one.packed.length === index.regions.length && !one.open || Boolean(waitsFor) && waitsFor[region].every((part) => one.raw[part]));
@@ -210,7 +226,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
   function forgetOldSearches() {
     const spare = [...searches.values()].filter((one) => !target.has(one.key) && !ahead.has(one.key)).sort((first, second) => first.usedAt - second.usedAt);
-    while (spare.length && searches.size > Math.max(limits.searches, target.size)) { const one = spare.shift(); searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { chunk.minutes.delete(one.key); chunk.asked.delete(one.key); } }
+    // What was prepared and never asked for goes first: of that only the latest few stay.
+    const unasked = spare.filter((one) => !one.wasAsked), tooMany = unasked.slice(0, Math.max(0, unasked.length - settings.ahead.mostPlaces));
+    while (tooMany.length || spare.length && searches.size > Math.max(limits.searches, target.size)) { const one = tooMany.shift() || spare.shift(); if (!searches.has(one.key)) continue; searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { chunk.minutes.delete(one.key); chunk.asked.delete(one.key); } }
   }
   // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
   function want(jobs) {
@@ -226,7 +244,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
     if (!jobs.length) for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; chunk.sums = null; }
     for (const job of jobs) {
-      const one = enter(job); one.usedAt = now; if (one.isSearched && !one.open && !one.isKept && !one.isHandedOver && one.packed.length === index.regions.length) keepSearch(one);
+      const one = enter(job); one.usedAt = now; one.wasAsked = true; if (one.isSearched && !one.open && !one.isKept && !one.isHandedOver && one.packed.length === index.regions.length) keepSearch(one);
     }
     if (kept) kept.setInUse(target.keys());
     prepareSearch(); forgetOldSearches(); look(); searchNext();
@@ -265,7 +283,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     clearTimeout(timer);
   }
   function takeKept(one, { pieces, about }) {
-    if (running === one) { if (search) search.postMessage({ type: "stop", identifier: one.identifier }); running = null; }
+    if (running && running.members.length === 1 && running.members[0] === one) { if (search) search.postMessage({ type: "stop", identifier: running.identifier }); running = null; }
     Object.assign(one, { packed: pieces, raw: [], open: 0, position: about.position, isHome: about.isHome, access: about.access, isLookedUp: true, isBegun: true, isSearched: true, isPacking: true, isKept: true });
     announcePlace(one); stationsReady().catch((error) => fail(error.message || error));
   }
@@ -349,6 +367,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (!chunk.geometry || !target.size) return false;
     const ready = [...target].filter(([key]) => isAtHand(searches.get(key), chunk.region) || !needsMinutes(chunk, key));
     if (!ready.length || ready.some(([key]) => needsMinutes(chunk, key))) return false;
+    // Places searched together show together, region by region: no half-finished average in between.
+    if (running && running.members.length > 1 && ready.length < target.size && running.members.some((one) => target.has(one.key) && !isAtHand(one, chunk.region))) return false;
     let { sums } = chunk; const mark = ready.map(([key, job]) => key + "*" + job.weight).join("\n");
     if (chunk.placesMark === mark && sums) return false;
     const leaving = sums ? sums.keys().filter((key) => !target.has(key) || sums.weightOf(key) !== target.get(key).weight) : [];
@@ -487,7 +507,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     // The keys of the places that are in the values of the view, wherever they have arrived first.
     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); } return found; },
     isSearchReady: () => Boolean(search),
-    searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
+    searchesLeft: () => state.waitingSearches + (state.searching ? running.members.filter((one) => target.has(one.key)).length : 0),
     drawn: () => drawn, limits,
     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
     usageOfKept: async () => (await openKept()).usage(),

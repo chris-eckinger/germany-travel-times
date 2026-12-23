@@ -325,7 +325,7 @@ function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
 function renderCalculations() {
   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
   note.hidden = !failure; note.textContent = failure ? (isDownloadFailure(failure) ? "No connection." : failure) + " Changing a place or a switch tries again." : "";
-  element("calculationNow").textContent = searching ? "Running: " + arrow(searching.job.direction) + " " + searching.job.name + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
+  element("calculationNow").textContent = searching ? "Running: " + arrow(searching.job.direction) + " " + searching.job.name + (regionMap.searchesLeft() - regionMap.state.waitingSearches > 1 ? " and " + (regionMap.searchesLeft() - regionMap.state.waitingSearches - 1) + " more together" : "") + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
     : finished.length ? "" : "Nothing calculated yet. One search of the timetable covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\". The tiles are worked out from it as they come into view.";
   list.textContent = "";
   for (const { job, seconds } of finished) {
@@ -1058,7 +1058,7 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(),
+    mapView, isPhone: isPhoneDevice(), isTogether: () => trialChoice("together") === "on",
     getRegions: async () => { await described; return loadRegions(countries, manifest); },
     onChange(what) {
       if (!regionMap) return;

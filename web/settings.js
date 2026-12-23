@@ -97,7 +97,8 @@ export const settings = {
   // Memory.
   tilesPerEvaluationStep: 16384,
   // Trial "ahead" (ahead.js): pauses in milliseconds, the most places whose other direction is prepared, the share of a battery below which nothing is.
-  ahead: { pauseAfterTap: 200, pauseAfterView: 400, mostPlaces: 5, lowestBatteryShare: 1 / 3 },
+  ahead: { pauseAfterTap: 200, pauseAfterView: 400, mostPlaces: 3, lowestBatteryShare: 1 / 3 },
+  mostSearchedTogether: 3,                           // trial "together": the most places in one search. More is faster but costs memory: 12 places 15.8 s with 3, 11.2 s with 12, peak 2.5 and 4.3 GB
   placesThatTakeAWhile: 15,                          // from here on the page says that the first calculation takes a while
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
@@ -170,7 +171,8 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
-export const TRIALS = [{ key: "ahead", label: "Before the click", options: [{ key: "off", label: "As now" }, { key: "on", label: "Work ahead" }], default: "off" }];
+export const TRIALS = [{ key: "ahead", label: "Before the click", options: [{ key: "off", label: "As now" }, { key: "on", label: "Work ahead" }], default: "off" },
+  { key: "together", label: "Several places", options: [{ key: "off", label: "One after the other" }, { key: "on", label: "Searched together" }], default: "off" }];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 
