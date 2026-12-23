@@ -805,6 +805,11 @@ const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
 const downloadText = (key) => { const bytes = { coarse: 0, fine: 0 }; for (const { download_bytes } of [countryIndex.countries[key], ...countryIndex.sets.filter((set) => set.country === key)]) { bytes.coarse += download_bytes.coarse; bytes.fine += download_bytes.fine; } return (bytes.coarse / 1e6).toFixed(1) + (countriesAreFine() ? "–" + (bytes.fine / 1e6).toFixed(1) : "") + " MB"; };
 const keysInText = (text) => String(text || "").toLowerCase().split(",").map((key) => key.trim()).filter((key) => /^[a-z-]+$/.test(key));
 const lackingKeysOf = (linked) => keysInText(linked.get("countries")).filter((key) => countryIndex && countryIndex.countries[key] && !(countries && countries.keys.includes(key)));
+// What the page says before it uses countries that together probably need more memory than this device has, or "" when they fit.
+function memoryWarning(keys, advice) {
+  const megabytes = expectedMegabytes(countryIndex, keys), limit = isPhoneDevice() ? settings.countriesUpToMegabytesOnPhones : navigator.deviceMemory > 8 ? Infinity : settings.countriesUpToMegabytes;
+  return megabytes > limit ? "Germany with " + countryNames(keys) + " needs about " + (megabytes / 1000).toFixed(1) + " GB of memory. That may be too much for this device, and the browser would then close the page." + advice : "";
+}
 // Starts the page again with these countries. point: { latitude, longitude, name } to select then. hash: an address part to keep as it is.
 // fromList: switched in the list of countries, where a warning then stands. goAhead: the visitor has read the warning.
 // withoutSets: the additional sets to leave out for the next visit.
@@ -813,10 +818,9 @@ function switchCountries(keys, point, hash, { fromList, goAhead, withoutSets = [
   if (planned && !planned.fitsEngine) { showFinderNote(countryNames(planned.keys) + " together with Germany have more trips a day than this page can hold. Switch another country off first.", true); renderCountries(); return; }
   // Memory: a clear sentence before the start rather than a page that the browser closes.
   const inUse = countries ? countries.keys : [], isMore = Boolean(planned) && planned.keys.some((key) => !inUse.includes(key));
-  const megabytes = isMore ? expectedMegabytes(countryIndex, planned.keys) : 0, limit = isPhoneDevice() ? settings.countriesUpToMegabytesOnPhones : navigator.deviceMemory > 8 ? Infinity : settings.countriesUpToMegabytes;
-  if (megabytes > limit && !goAhead) {
+  const text = isMore && !goAhead ? memoryWarning(planned.keys, inUse.length ? " Better switch another country off first." : "") : "";
+  if (text) {
     renderCountries();
-    const text = "Germany with " + countryNames(planned.keys) + " needs about " + (megabytes / 1000).toFixed(1) + " GB of memory. That may be too much for this device, and the browser would then close the page. Better switch another country off first.";
     showNote(element(fromList ? "countriesWarning" : "finderNote"), text, { label: "Switch on anyway", run: () => switchCountries(keys, point, hash, { goAhead: true }) });
     if (fromList) element("countriesWarning").scrollIntoView({ block: "nearest" });
     return;
@@ -1407,6 +1411,7 @@ async function start() {
   // The tile set is chosen before anything is loaded. The sizes in the settings are those of the coarse tiles; fine ones are smaller by the square root of 7.
   const choice = readCountryChoice(keysInText(countriesInAddress().get("countries")));
   countriesClosed = choice.closed;
+  let linkWaits = null;
   const fineAtStart = new Set();      // the countries with a place, on the map or in a list of the visitor's own: with small tiles from the start
   tileSetOfVisit = chooseTileSet();
   if (tileSetOfVisit === "mixed") { settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7); }
@@ -1437,11 +1442,14 @@ async function start() {
     if (countryIndex && choice.afterStart) for (const key of choice.afterStart.withoutSets || []) countryIndex.setsLeftOut.add(key);
     await loadOutlinesAt(countryIndex, keptPlacePoints());
     for (const [latitude, longitude] of keptPlacePoints()) fineAtStart.add(countryAt(countryIndex, latitude, longitude));
-    const planned = describeCountries(countryIndex, choice.keys, manifest, (key) => countriesAreFine() && fineAtStart.has(key));
+    const describe = (keys) => describeCountries(countryIndex, keys, manifest, (key) => countriesAreFine() && fineAtStart.has(key));
+    let planned = describe(choice.keys);
+    // Countries that only the link names, and too many for this device: the page asks first. What the visitor chose stays on.
+    if (planned && planned.fitsEngine && !choice.afterStart) { const chosen = describe(choice.chosen), before = chosen ? chosen.keys : [], text = planned.keys.some((key) => !before.includes(key)) ? memoryWarning(planned.keys, " So what the link asks for is not switched on yet.") : ""; if (text) { linkWaits = { keys: planned.keys, hash: location.hash, text }; planned = chosen; } }
     if (planned && !planned.fitsEngine) showFinderNote("The countries chosen have more trips a day together than this page can hold. It runs with Germany alone.", true);
-    else if (!planned) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true, { label: "Try again", run: () => location.reload() });
+    else if (!planned && !linkWaits) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true, { label: "Try again", run: () => location.reload() });
     // The address loses the names of the countries when no list goes with them: the choice is kept as if made in the panel.
-    else { if (!linkInAddress()) keepCountryChoice(planned.keys); markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
+    else if (planned) { if (!linkInAddress() && !linkWaits) keepCountryChoice(planned.keys); markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
   }
   renderAbout();
   loadingText = "Loading the tiles of Germany…"; renderStatus();
@@ -1509,6 +1517,7 @@ async function start() {
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
   if (countriesClosed.length) showFinderNote("This device closed the page while it worked with " + countryNames(countriesClosed) + ". It now runs with Germany alone; see Countries.", true);
   sayWhichSetsAreMissing();
+  if (linkWaits) showFinderNote(linkWaits.text, true, { label: "Switch on anyway", run: () => switchCountries(linkWaits.keys, null, linkWaits.hash, { goAhead: true }) });
   // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.
   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
   if (tileSetOfVisit === "coarse") await listsLoaded;        // the coarse set finds the ready-made results through the lists

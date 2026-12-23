@@ -48,6 +48,7 @@ sh engine/build.sh
 | `python3 -I checks/additional_set_whole.py <site with a set> <folder>`, then `additional_set.mjs <folder> <results> whole\|rule <kind> coarse\|fine` and `… compare …` | The same for a real set: country and set merged in Python, without the page's code, against what the page puts together. The merged country may not be published | 1 minute, then 1-3 minutes each |
 | `node checks/site/additional_set_check.js <stand-in> [laptop\|phone]` | One box for both, licence and credits apart, every file of the set missing or broken, names of kept results, small tiles while the page runs | about 5 minutes a size |
 | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
+| `node checks/site/phone_warning_check.js <site> [<country> [<small country>]]` | A phone is asked before France (or another country named) is switched on, by the box and by a link; the visitor's own choice stays | 1 minute |
 | `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of Germany gets slower when countries are switched on, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
