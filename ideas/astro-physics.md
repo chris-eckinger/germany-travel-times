@@ -18,6 +18,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Helps in wide views, no extra search.** 15 to 29% fewer wrong tiles for 14 countries and Germany; near a city or for Benelux no certain gain |
 | **5e. In which order to search the rest of a long list?** | Sequential Bayesian quadrature; the principle was found before by the imaging session | **Works, costs no search.** 16 of 40 places in a good order are about as good as 24 in a random one |
 | **13. Keep what a change does not touch** | Timing analysis in chip design | **Works for switching countries.** The old picture has 99.9 to 100% right colours at once for places in Germany, 97% for Antwerp without the Netherlands; the unchanged values can be proved. Near the place only for the D-Ticket, failed for a moved pin |
+| **14. Another day or direction from the map that is there** | Flat field of a camera | **Works for lists.** 0.3 MB per change turn the weekday map of 8 cities into Sunday with 96% right colours instead of 85 to 89%, into the other direction with 95% instead of 88%, without a search |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -381,6 +382,41 @@ The new place has other stops with other rides, and the marks know nothing of th
 
 **Known already in this field:** several conditions in one pass (our searches in bundles), and Monday to Thursday as the reference for other days (the genetics session).
 
+## 14. Flat field: another day or direction from the map that is already there
+
+**The principle.** Every camera has pixels that are a little too bright or too dark, always the same ones. Astronomers measure that pattern once, as the middle of many pictures, and take it out of every new one.
+
+**Here.** A village with three buses on Sunday is later on Sunday from nearly everywhere. So each tile has its own usual difference between weekday and Sunday, or between "to" and "from". Measured once from about 40 other places (middle value per tile), it turns the finished weekday map into a Sunday map without any search.
+
+**Right colours for a list of 8 cities**, Germany, mean of the hours 6 to 22, 30 random lists, none of them among the places the pattern was measured from (worst list):
+
+| Change | Old map simply kept | With the stored pattern |
+|---|---|---|
+| "to" becomes "from" | 88% (85) | **95%** (94) |
+| "from" becomes "to" | 88% (85) | **95%** (94) |
+| Weekday to Friday, "to" / "from" | 96 / 92% | **97 / 97%** |
+| Weekday to Sunday, "to" / "from" | 85 / 89% | **96 / 96%** |
+
+- **Lists gain, single places less.** One city: direction 84 to 88%, Friday 91 to 93% becomes 93 to 94%, Sunday 82 to 86% becomes 92 to 93%. Single random tiles go down to 64%. In a list the special cases cancel out.
+- **Size: about 0.3 MB for all of Germany and one change**, rounded to 10 minutes, which costs 0.4 to 0.8 points. In steps of 5 minutes 0.42 to 0.44 MB, 0.1 to 0.3 points. The size was measured for two changes, with a pattern from 14 places. All changes would be 7 such files, each loaded only when needed. They must be made anew with every timetable (about 40 searches per view).
+- **Without a file:** the finished places of the list itself give the pattern. With 2 of 8 places finished in the new view the map is right for 93% (direction), 96% (Friday) and 95% (Sunday), with 4 of 8 for 96 to 98%. With one finished place it is hardly better than the old map for the direction, and for Friday "to" worse. Stored pattern and finished places together: 96 to 98% after 2 of 8.
+- **Long lists (40 cities):** the stored pattern gives 96% (direction), 98% (Friday), 93 to 95% (Sunday) at once. After 8 finished places the list's own differences are as good (96 to 98%), about like the 8 places of idea 5d.
+- **Where it breaks down.** The usual difference is not the difference for this place: a direct train that runs on Sundays only is not in it. So it is a first picture, no minutes in the card.
+- **Neighbours.** The perception session gets the other direction ready beforehand, exactly. That is better where there is time and memory. This is for what is not ready yet, above all lists and other days. The genetics session showed that Friday's few other trips change many colours; the pattern is a cheap answer to that.
+- **Not tested:** other countries, Saturday, the D-Ticket, the page's own weighting of the day parts, the page itself.
+
+### A pin moved by a few hundred metres
+
+Old map plus one number for the whole map. 16 random tiles and 16 ESN cities, both directions, right colours (worst place):
+
+| Moved by about | Old map unchanged | Number read from the exact tiles 60 to 150 min away | Number from 16 far tiles |
+|---|---|---|---|
+| 0.5 km (the next tile) | 92 to 96% (85) | **99 to 100%** (97) | 99 to 100% (97) |
+| 1 km | 84 to 90% (63) | **96 to 98%** (82) | 98 to 99% (93) |
+| 2 km | 74 to 84% (58) | **95 to 96%** (83) | 98% (93) |
+
+Places here are tiles of about 500 m, so a move of 300 m within one tile was not tested. The search by region has the surroundings first, so the middle column needs no extra search; how soon they are there in the page was not measured here. Tiles under 60 minutes are too near: 85 to 98%. The marks of idea 13 add up to 3 points for "from" and nothing for "to".
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -451,6 +487,7 @@ The new place has other stops with other rides, and the marks know nothing of th
 | Best of many, blind analysis | one read in part | idea 6 |
 | Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: ten read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
 | Timing analysis in chip design | [HeteroSTA](https://arxiv.org/abs/2511.11660) (full text), [Guo and others 2023](https://tsung-wei-huang.github.io/papers/tcad-23-sta.pdf) (most of it: 16 conditions in one pass 5.7 to 6.3 times as fast on a graphics card; small changes only in the region they reach), 15 most cited and 12 newest works by short summary; beside it [T-REX](https://arxiv.org/abs/2605.18778) for timetables (most of it) | idea 13. Open: the papers on incremental updates themselves (OpenTimer v2, IncreGPUSTA), not looked for yet |
+| Flat fields | 18 works with it in the title and 12 found by content, short summaries only, except [dark-sky flats](https://arxiv.org/abs/2504.14914) (main parts of the full text). References not followed yet | idea 14. The paper takes the middle value of 90 pictures and shows the trap: if the pictures do not differ enough, their own light ends up in the pattern |
 | Planning of sky surveys | two read (the second on [short-term planning at Paranal](https://arxiv.org/abs/2407.16049)), about 25 found, among them three on survey planning from China (2301.07860, 2312.03421, 2410.09881, short summaries only) | order of work: confirmed, known already. The rest is about weather forecasts and time windows, which we do not have |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
@@ -483,6 +520,8 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `make_labels.py`, `labels.c` | Idea 13: the engine with marks, and the program for pin, D-Ticket and country |
 | `country_marks.py` | Idea 13: which trips stay inside a country |
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
+| `labels_near.py` | Idea 14: the pin moved by 0.5 to 2 km |
+| `flat_field.py`, `flat_field_lists.py`, `flat_field_rounded.py`, `flat_field_size.py` | Idea 14: single places, lists, rounding, size. Run in `FOLDER` after `flat_field_maps.sh`, which makes the maps in `FOLDER/lab` |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
