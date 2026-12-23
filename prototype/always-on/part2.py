@@ -11,10 +11,14 @@ a,b=dep[ok],arr[ok]; act=np.bincount(a,minlength=n)+np.bincount(b,minlength=n); 
 fo=np.fromfile(E+'fp_offsets.i4','<i4'); ft=np.fromfile(E+'fp_targets.i4','<i4'); src=np.repeat(np.arange(n),np.diff(fo))
 m=a!=b; lo,hi=np.minimum(a[m],b[m]),np.maximum(a[m],b[m]); G=sp.coo_matrix((np.ones(len(lo)),(lo,hi)),shape=(n,n)).tocsr()
 f=(act[src]>0)&(act[ft]>0)&(src<ft); G=G+sp.coo_matrix((20+20*(act[src]+act[ft])[f],(src[f],ft[f])),shape=(n,n)).tocsr()
-_,group=cg.connected_components(sp.coo_matrix((np.ones(len(src)),(src,ft)),shape=(n,n)),directed=False)
+# Around cities whose dense timetables may come as a set of their own (the stations' country, latitude, longitude, km) everything stays in one region: the set is searched together
+# with the regions its walks lead to. By place alone, so that these files are the same with and without a set.
+import json; parts=json.load(open(E+'meta.json'))['parts']; off=[x['offset'] for x in parts]; keys=[x['key'] for x in parts]; country=np.searchsorted(off,np.arange(n),side='right')-1; near=[(src,ft)]
+for key,x,y,km in [('france',48.857,2.35,135),('france',45.76,4.84,70)]:
+    if key in keys: q=np.flatnonzero((country==keys.index(key))&(111.2*np.hypot(lat-x,(lon-y)*np.cos(np.radians(x)))<km)); near.append((q[:-1],q[1:]))
+rows,columns=(np.concatenate(z) for z in zip(*near)); _,group=cg.connected_components(sp.coo_matrix((np.ones(len(rows)),(rows,columns)),shape=(n,n)),directed=False)
 N=n; full_act=act; ng=group.max()+1; M=sp.coo_matrix((np.ones(n),(np.arange(n),group)),shape=(n,ng)).tocsr(); G=(M.T@G@M).tocsr(); G.setdiag(0); G.eliminate_zeros(); act=np.bincount(group,weights=act,minlength=ng); n=ng
-S=(G+G.T).tocsr(); import json
-parts=json.load(open(E+'meta.json'))['parts']; off=[x['offset'] for x in parts]; keys=[x['key'] for x in parts]; c=np.searchsorted(off,np.arange(N),side='right')-1
+S=(G+G.T).tocsr(); c=country
 isles=np.zeros(n,bool); isles[group[np.isin(c,[i for i,x in enumerate(keys) if x in ('great-britain','ireland')])]]=True
 C=S.tocoo(); q=isles[C.row]==isles[C.col]; nc,l=cg.connected_components(sp.coo_matrix((C.data[q],(C.row[q],C.col[q])),shape=(n,n)),directed=False); size=np.bincount(l,weights=act)
 UF={True:int(sys.argv[5]) if len(sys.argv)>5 else 2500,False:uf}
@@ -46,7 +50,7 @@ if len(x):
 print('groups cut',torn.sum(),'stations in them',len(x),'moved',(part!=before).sum(),'largest group',np.bincount(group).max())
 _,part=np.unique(part,return_inverse=True); part=part.astype(np.int32); k=part.max()+1             # a region may have lost its last station
 if (part[src]!=part[ft]).any(): raise SystemExit('a walk crosses a cut')
-if np.bincount(part).max()>65535: raise SystemExit('a region has more than 65,535 stations: the page numbers them with 16 bits')
+if np.bincount(part).max()>1000000: raise SystemExit('a region has more than 1,000,000 stations: one engine holds 1,048,576, crossings included')
 if k>255: raise SystemExit('more than 255 regions: the page numbers them with 8 bits')
 cross=(part[a]!=part[b]); hop=np.bincount(part[a],minlength=k)
 fc=part[src]!=part[ft]

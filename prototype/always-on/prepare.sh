@@ -44,7 +44,7 @@ export_all() {                                                          # one af
 }
 cut_regions() {
   cd "$lab"
-  if [ -n "${REGIONS:-}" ]; then "$python" -I -c 'import sys,zlib,numpy as np,json; p=np.frombuffer(zlib.decompress(open(sys.argv[1],"rb").read()),"u1").astype("<i4"); n=json.load(open(sys.argv[2]+"/meta.json"))["stationCount"]; assert len(p)==n,(len(p),n); p.tofile(sys.argv[2]+"/part_b.i4")' "$REGIONS" "$dump"
+  if [ -n "${REGIONS:-}" ]; then "$python" -I "$here/take_cut.py" "$REGIONS" "$dump"
   else "$python" -W ignore -I part2.py b "${REGION_RIDES:-1500000}" 1000 8; fi
 }
 find_marks() {

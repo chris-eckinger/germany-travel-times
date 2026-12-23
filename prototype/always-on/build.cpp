@@ -32,7 +32,7 @@ int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);string base=v[1];size_t n;i32
  int K=0;for(size_t i=0;i<n;i++)K=max(K,part[i]+1);
  i32*FO=(i32*)rd(v[1],"fp_offsets.i4",0,4),*FT=(i32*)rd(v[1],"fp_targets.i4",0,4),*FS=(i32*)rd(v[1],"fp_seconds.i4",0,4);uint8_t*CR=(uint8_t*)rd(v[1],"change_row.u1",0,1);double*LA=(double*)rd(v[1],"lat.f8",0,8),*LO=(double*)rd(v[1],"lon.f8",0,8);
  for(size_t s=0;s<n;s++)for(i32 e=FO[s];e<FO[s+1];e++)if(part[FT[e]]!=part[s]){fprintf(stderr,"a walk crosses a cut: stations %d and %d\n",(int)s,(int)FT[e]);exit(4);}
- {vector<i32> z(K);for(size_t s=0;s<n;s++)if(++z[part[s]]>65535||K>255){fprintf(stderr,"too many stations in region %d, or too many regions\n",(int)part[s]);exit(5);}}
+ {vector<i32> z(K);for(size_t s=0;s<n;s++)if(++z[part[s]]>1000000||K>255){fprintf(stderr,"too many stations in region %d, or too many regions\n",(int)part[s]);exit(5);}}
  // station numbers inside the regions
  vector<i32> loc(n),glob(n),roff(K+1);{vector<i32> o(n);iota(o.begin(),o.end(),0);vector<uint32_t> key(n);if(order)for(size_t s=0;s<n;s++){uint32_t x=(LO[s]/1e7+30)*1000,y=LA[s]/1e7*1700,d=0;for(uint32_t q=1u<<16;q;q>>=1){uint32_t rx=(x&q)>0,ry=(y&q)>0;d=d*4+((3*rx)^ry);if(!ry){if(rx){x=~x&0x1ffff;y=~y&0x1ffff;}swap(x,y);}}key[s]=d;}
   stable_sort(o.begin(),o.end(),[&](i32 a,i32 b){return part[a]!=part[b]?part[a]<part[b]:key[a]<key[b];});for(size_t i=0;i<n;i++){glob[o[i]]=i;roff[part[o[i]]+1]=i+1;}for(size_t i=0;i<n;i++)loc[i]=glob[i]-roff[part[i]];}
