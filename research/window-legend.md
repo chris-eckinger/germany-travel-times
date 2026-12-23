@@ -37,3 +37,25 @@ The recommended words are form 4 with the last two points mended ("shortest", "o
 Four of five wanted the name of the best place in the legend. That is left out on purpose: `SPEC.md` asks for a map of all tiles, not a single best one. Place names on the map itself, with the minutes beside them, answer the same wish.
 
 Two web searches (maps of differences against absolute values; rescaled colour scales) found no study on exactly this.
+
+## The built view, shown to fresh readers
+
+The interface session has built the view as a trial (commit `d8d993c7` on `claude/equal-countries-ui`, pictures `trials/interface/shortest-phone.jpg` and `shortest-laptop.jpg`): light for the shortest times, eight steps of 15 minutes, the darkest step for everything more than two hours above the shortest. Four fresh language-model helpers, **not people**, saw one still picture each, two the phone, two the laptop.
+
+- **The numbers are read rightly.** All four took them for average times of the five places, none for differences. All four would meet around Leipzig and Halle, with Berlin close behind.
+- **The dark area is not mistaken for missing data.** Three read "over 5 h 20", one of them after wondering about missing data. The fourth would only say "clearly not among the best", because the colour matches no step of the legend.
+- **The legend shows other colours than the map; all four said so unasked.** The far land is a medium grey-green on the map and almost black in the legend. Calculated as in [legend-colours.md](legend-colours.md): 8 of the 9 steps look closer to a quicker step of the legend than to their own. The same remedy fits, and here it should be built in from the start.
+- **Also missed by all four:** a mark for the visitor's own places. One warned that the bright stars could be taken for the friends' homes. "not connected yet." left all four in doubt whether data or trains are missing.
+
+### Words for the switch
+
+"All times | Near the shortest" was understood by both laptop readers only with the help of map and legend. Three more fresh helpers got the row of buttons as text. Each was asked for a first impression of one wording, then ranked four. They had the explanation in the same text, so the first impressions are not truly blind.
+
+| Wording | Places given | Mistaken for |
+|---|---|---|
+| All colours / Best places in detail | 3, 1, 1 | a choice of palette; a zoom |
+| Everywhere / Close to the best | 1, 3, 2 | near in distance |
+| Whole map / Best areas | 2, 2, 3 | a zoom; a plain filter |
+| All times / Near the shortest | 4, 4, 4 | times of day; fastest connection; short distance |
+
+**My recommendation: "Whole map | Best areas in detail".** It joins the left button and the right ending the helpers liked. "Areas" instead of "places", because "places" on this page are the ones the visitor enters. This exact pair was not tested. All three said that no short label explains the newly spread colours; the legend has to, and with the numbers under the bar it does.
