@@ -162,7 +162,8 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 - The checksum of all values in view was the same in every case. A single place takes the same path as before.
 - Each region changes its colours 1.3 times instead of 5 (5 places, Germany), and 1.8 instead of 12 (12 places).
 - The first colours come later: after 2.0 to 2.2 s instead of 1.6 s (5 places). The early ones as now are those of one place alone, not of the list.
-- **Larger searches are faster but take too much memory.** 12 places in one search: 11.2 s, but 4.3 GB. Six: 12.8 s, 3.8 GB. Four: 14.1 and 15.7 s, 3.3 GB. A way to keep less in memory while searching would open up the rest.
+- **Larger searches are faster but take too much memory.** 12 places in one search: 11.2 s, but 4.3 GB. Six: 12.8 s, 3.8 GB. Four: 14.1 and 15.7 s, 3.3 GB.
+- **Failed: less memory for larger searches.** Tried with 12 places, one run each. Packing each region's times as soon as they are complete: 14.8 s and 6.7 GB, because the packing work waits behind the busy tile workers and holds copies. With a brake on top, so that the search waits while much is on its way: 18.3 s and 4.6 GB. The raw times of one region are needed until its neighbours are in, so little can be let go early. The search itself also grows, from about 240 to 670 MB.
 - Not done: long lists (from about 25), where an estimate should come first; a real phone.
 
 ## 7. Too little: start with the region already on the workbench
