@@ -11,6 +11,7 @@
 //   --processes      how many native engines run side by side (each needs about 0.5 GB for the engine and 1.1 GB here,
 //                    and at the end of a view about 1.5 GB for packing)
 //   --only           one kind of day and ticket setting only, or several joined by "+" (for trying out)
+//   --data           the folder to read from and write to instead of data/ (prestore_from_site.py makes one from a finished site)
 //   --exact-folder   also writes every exact sum (32-bit, tiles x 24) there, to measure the files against
 // The values come from engine/build/list_results, which calculates exactly as the page's worker does; engine/build/pack_list
 // packs them, reads each file back and measures it. The layout also needs the values at the stations themselves: every
@@ -23,14 +24,14 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { listKeyOf } from "./web/storage.js";
 
-const repository = path.dirname(fileURLToPath(import.meta.url)), HOURS = 24, NO_CONNECTION_MINUTES = 1440;
-const h3 = createRequire(import.meta.url)(path.join(repository, "data", "raw", "vendor", "h3-js@4.5.0_dist_h3-js.umd.js"));
+const repository = path.dirname(fileURLToPath(import.meta.url)), dataAt = process.argv.indexOf("--data"), dataFolder = dataAt >= 0 ? path.resolve(process.argv[dataAt + 1]) : path.join(repository, "data"), HOURS = 24, NO_CONNECTION_MINUTES = 1440;
+const h3 = createRequire(import.meta.url)(path.join(dataFolder, "raw", "vendor", "h3-js@4.5.0_dist_h3-js.umd.js"));
 const KINDS_OF_DAY = ["weekday", "friday", "saturday", "sunday"], TICKET_MODES = ["all", "deutschlandticket"], DIRECTIONS = ["from", "to"];
 // Which service-day table stands for yesterday, today and tomorrow; the same as in package_site.py.
 const TABLES_OF_KIND = { weekday: ["weekday", "weekday", "weekday"], friday: ["weekday", "friday", "saturday"], saturday: ["friday", "saturday", "sunday"], sunday: ["saturday", "sunday", "weekday"] };
 const option = (name, fallback) => { const at = process.argv.indexOf("--" + name); return at >= 0 ? process.argv[at + 1] : fallback; };
 const processCount = Number(option("processes", 2)), only = option("only", ""), exactFolder = option("exact-folder", ""), tileSet = option("tile-set", "");
-const nativeFolder = path.join(repository, "data", "built", "native"), walkingFolder = path.join(repository, "data", "walking", "germany"), outputFolder = path.join(repository, "data", tileSet ? "prestored-" + tileSet : "prestored");
+const nativeFolder = path.join(dataFolder, "built", "native"), walkingFolder = path.join(dataFolder, "walking", "germany"), outputFolder = path.join(dataFolder, tileSet ? "prestored-" + tileSet : "prestored");
 if (tileSet && tileSet !== "mixed") throw new Error("unknown tile set " + tileSet);
 const sha256Of = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 
@@ -47,7 +48,7 @@ function streamOf(bytes, name, arrayType) {
 
 // The tiles in their order, as the page names them (tiles.js: tileIdentifierText).
 const walkingManifest = JSON.parse(fs.readFileSync(path.join(walkingFolder, "manifest.json")));
-const mixedFolder = path.join(repository, "data", "walking", "germany-mixed"), mixedSummary = tileSet === "mixed" ? JSON.parse(fs.readFileSync(path.join(mixedFolder, "summary.json"))) : null;
+const mixedFolder = path.join(dataFolder, "walking", "germany-mixed"), mixedSummary = tileSet === "mixed" ? JSON.parse(fs.readFileSync(path.join(mixedFolder, "summary.json"))) : null;
 const tilePartFiles = mixedSummary ? mixedSummary.parts.map((part) => path.join(mixedFolder, part.file)) : walkingManifest.tile_parts.map((part) => path.join(walkingFolder, part.native.file));
 const tilePartsSha256 = mixedSummary ? mixedSummary.parts.map((part) => part.sha256) : walkingManifest.tile_parts.map((part) => part.native.sha256);
 const tileOfIdentifier = new Map(), namedStations = new Set();
@@ -93,7 +94,7 @@ const lists = JSON.parse(fs.readFileSync(listsFile)).lists.map((list) => {
 const placeTiles = [...new Set(lists.flatMap((list) => list.places.map((place) => place.tile)))];
 
 // What the results depend on. package_site.py works out the same and compares.
-const timetableManifest = JSON.parse(fs.readFileSync(path.join(repository, "data", "built", "site", "manifest.json")));
+const timetableManifest = JSON.parse(fs.readFileSync(path.join(dataFolder, "built", "site", "manifest.json")));
 const builtFor = { engine_source_sha256: sha256Of(path.join(repository, "engine", "engine.c")), lists_sha256: sha256Of(listsFile), stations_sha256: walkingManifest.stations_file.sha256,
   footpaths_sha256: walkingManifest.footpaths.native.sha256, tile_parts_sha256: tilePartsSha256, list_reader_sha256: sha256Of(path.join(repository, "engine", "list_file.wasm")),
   service_days: Object.fromEntries(KINDS_OF_DAY.map((kind) => [kind, timetableManifest.days[kind].site.file])) };
