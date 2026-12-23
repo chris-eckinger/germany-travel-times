@@ -167,7 +167,7 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 
 - One correction for the whole country is slightly better than one per tile.
 - The simplest way wins for lists of 8: a fixed correction, taken from places outside the list. The reason: the stored map of a cell is made for its best served tile, so it is nearly always a little too fast. For lists of 47 too few places were left over to test that.
-- This should work for any quick estimate that errs in one direction, also for the small file of `ideas/living-navigation.md` (not tried).
+- It only helps an estimate that errs in one direction. The session on animals and brains checked it on its small file (`ideas/living-navigation.md`, their figures): that errs 3 minutes high at 2 to 6 hours and 10 low above 6 hours, and a correction brings only 80% instead of 78% for single places.
 
 ## 5b. A long list changes: new weights instead of new searches
 
