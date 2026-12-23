@@ -40,14 +40,15 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
     walking)
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
+      python3 -I countries/british-isles/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
       rm -rf "$work/walk"
-      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --tiles-per-part 400000 --small-pieces "$work/island_pieces.bin" ;;
+      walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --tiles-per-part 400000 --small-pieces "$work/island_pieces.bin" ;;
     strip)       # the paths near the land border and around every port with a ferry abroad (Ystad, Trelleborg, Malmö, Helsingborg, Halmstad,
                  # Göteborg, Strömstad, Karlshamn, Karlskrona, Nynäshamn, Stockholm, Kapellskär, Grisslehamn, Umeå)
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" 55.427,13.826 55.372,13.156 55.619,13.000 \
         56.044,12.693 56.657,12.849 57.701,11.943 58.939,11.169 56.156,14.824 56.166,15.634 58.901,17.954 59.340,18.110 59.720,19.065 60.100,18.810 63.676,20.348 ;;
     pack)        # the finished files, for the repository
-      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/walk" "$data/tiles" "$work/walk_graph" "$work/land.geojson"
+      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/walk" "$data/tiles" "$work/connected_graph" "$work/land.geojson"
       python3 -I countries/sweden/add_timetable_walks.py "$work/walk" "$data/tiles" "$data/built"
       mkdir -p country-data/sweden/built country-data/sweden/tiles
       cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/built/trip-facts-*.tsv.gz country-data/sweden/built/
