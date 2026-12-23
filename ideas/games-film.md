@@ -32,6 +32,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 25 | **Onion skin:** the border from before stays as a line when the day changes | method (animated film), suggestion, trial built | shows at a glance what gets lost on Sunday: 39 to 44% of the area within 1 hour, 26 to 27% within 2 hours (Kassel, Münster); not tried with people |
 | 26 | **First level:** the panel first offers only what already works | method (games), suggestion, trial built | before the first place 6 controls instead of 20 (phone) or 21 (laptop); all others come with the first place; not tried with people |
 | 27 | **Colour script:** the day as four small maps | method (animated film), not worth it around cities | around most cities morning, day and evening look nearly alike; around small towns off the main lines up to half or more of the map changes colour, above all in the evening |
+| 28 | **Subtitles:** does every short message stand long enough to be read? | method (film), check | yes, nothing to change; a rule for new messages |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -849,6 +850,27 @@ By place, mean of the four views. "Evening" in the last column: share of the vie
 - **Sundays more than Mon–Thu, "to the places" more than "from"**, as a rule. The strongest single case by day is Keswick, to the place, on Sunday: 19% the same.
 
 **Limits.** Fifteen places, chosen by hand. Times over the sea have no tiles, so near coasts fewer points count. A missing timetable looks like a bad connection.
+
+## 28. Subtitles: does every short message stand long enough? (film; a literal method)
+
+**The principle.** Film has rules for how long a line must stand. One large film service asks for at least 5/6 of a second and at most 7 seconds, and in several languages for no more than 17 characters a second ([general rules](https://backlothelp.netflix.com/hc/en-us/articles/215758617), [Dutch](https://backlothelp.netflix.com/hc/en-us/articles/215350158-Dutch-Timed-Text-Style-Guide); search summary read).
+
+**Studies (abstracts only).** [Kruger and others 2021](https://doi.org/10.1017/s0142716421000503), 12, 20 and 28 characters a second: the faster, the less was understood and the more lines were not read to the end. [Szarkowska and Gerber-Morón 2018](https://doi.org/10.1371/journal.pone.0199331), 74 viewers, 12, 16 and 20: most could keep up. Viewers wait for subtitles; a message on our page comes unexpected, so it should stand longer.
+
+**Checked on fa0cb389**
+
+- **Notes that go by themselves** stand for 6 seconds. The longest I found in the code, "The location is not available. Search or tap the map instead.", has 61 characters: 10 a second. "Link copied" stands 2.5 seconds: 4 a second.
+- **Longer notes** and those with a button do not go by themselves, except the note about running trials.
+- **The line at the bottom** (`subtitles.js`, list of 49 places, phone size): 2 texts in 72 seconds, none too short; the same on a processor slowed four times.
+
+**So:** nothing to change. For new messages: at least 2 seconds, and one second more for every 12 characters; whatever asks for an answer stays.
+
+**Limits.** The list of notes was read from the code by hand. No people. Whoever looks elsewhere on the map misses a note, however long it stands.
+
+**Looked at before it and dropped, because others have it**
+
+- The ghost of racing games, the last tile beside the present one: `research/difference.md` (branch `claude/research-reading-maps`).
+- The overlays of city-building games, here "where am I stranded in the evening?": `ideas/living-navigation.md` (27), with a picture and a patch.
 
 ## Reading: what is read and what is open
 
