@@ -34,6 +34,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 27 | **Colour script:** the day as four small maps | method (animated film), not worth it around cities | around most cities morning, day and evening look nearly alike; around small towns off the main lines up to half or more of the map changes colour, above all in the evening |
 | 28 | **Subtitles:** does every short message stand long enough to be read? | method (film), check | yes, nothing to change; a rule for new messages |
 | 29 | **The trailer:** the picture a chat shows with the link is the map itself | method (film), picture ready | today it shows only the page icon and words that stand beneath it anyway, cut off where a chat uses a square |
+| 30 | **Forgiving a near miss:** a tap just beside the land counts for the nearest tile | method (games), suggestion, trial built | far out about one tap in three at a town by the water chooses nothing (simulated); with the trial 71 of 72 taps chose a tile instead of 49 |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -894,6 +895,34 @@ By place, mean of the four views. "Evening" in the last column: share of the vie
 **Reading.** [Meta's page on link previews](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/) (search summary): under 600 kB and at least 300 pixels wide; other sources say 300 kB. [Johnston and others 2016](https://openalex.org/W2554417035) (abstract), a survey on film trailers: people watch them for information, but for other reasons too. I found no study on link pictures that show the product against ones that show a logo, so the benefit is a judgement, not measured.
 
 **Limits.** The chat in the picture is built by hand; no real chat was tried, and whether and how one cuts a square is not confirmed. "Longer" stands for everything beyond 2 hours. One city stands for a page that covers many countries. The picture grows old with the timetable and the colours; the script makes a new one.
+
+## 30. Forgiving a near miss (games; a literal method)
+
+**The principle.** Good jumping games let the figure jump a moment after it has left the ledge. The player meant to jump in time, and the game takes the intention, not the hair's breadth ([the maker of Celeste on forgiveness](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html), search summary).
+
+**Here.** Who taps a town by the sea and lands a little beside the tiles gets "That point is outside this map.", although the town is on it. A fingertip hides the spot it taps. [Bi and others 2013](https://doi.org/10.1145/2470654.2466180) (abstract): touch has an error of its own that does not go away by aiming slowly.
+
+**How often** (`forgive.js`, state fa0cb389, phone size; 1,500 simulated taps for each place and zoom, scattered around the town by 9 pixels in each direction, about 1.5 mm; that width is assumed, not measured). Share of taps that choose nothing:
+
+| Zoom | 12 towns by the water | 2 towns at the edge of the tiles | 3 towns inland |
+|---|---|---|---|
+| 7 | 36% | 37% | 0% |
+| 9 | 17% | 12% | 0% |
+| 11 | 3% | 0% | 0% |
+| 13 | 0% | 0% | 0% |
+
+Of the 12, Konstanz is hit hardest (63% at zoom 7), then the island of Lindau (59%) and Westerland (57%).
+
+**Trial** (key `nearmiss`, off by default; `near-miss.patch` for fa0cb389). A tap by finger that finds no tile takes the nearest one within 16 pixels, about a quarter of a centimetre.
+
+![Near Warnemünde, the ring is the tap: today and with the trial](../trials/games-film/near-miss.jpg)
+
+**Real taps in the page** (`near-miss.js`, zoom 8, six towns, 12 taps each): 49 of 72 chose a tile without the trial, 71 of 72 with it. Taps far out at sea still choose nothing and say so. With a mouse, which is exact, nothing changes. No errors.
+
+- **Nothing is hidden:** the card names the tile and the map outlines it, as always.
+- **It works together with "the first tap comes closer"** (19): that one leads to a zoom where misses are rare. This one also helps with every later tap, but only the simpler half of the problem: a tap that hits the wrong tile stays wrong.
+
+**Limits.** The nearest tile need not be the one meant; at Warnemünde it was one with 4 residents beside the estuary. At the border of a country without tiles, a tap just beyond it chooses a tile on this side. A search result or "My location" in the water still says "outside this map"; not changed. Taps are simulated, no people. Both trials switched on together were not tried.
 
 ## Reading: what is read and what is open
 
