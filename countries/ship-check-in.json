@@ -8,7 +8,8 @@
   {"operator": "Destination Gotland", "minutes": 20, "source": "https://www.destinationgotland.se/en/terms-and-conditions/travel/"}
  ],
  "denmark": [
-  {"operator": "Mols-Linien", "minutes": 10, "source": "https://bornholmslinjen.com/practical-information/getting-on-board"}
+  {"operator": "Mols-Linien", "minutes": 10, "source": "https://bornholmslinjen.com/practical-information/getting-on-board"},
+  {"operator": "Øresundslinjen", "minutes": 5, "source": "https://www.oresundslinjen.dk/alt-det-praktiske/kom-godt-om-bord"}
  ],
  "great-britain": [
   {"operator": "Ferry", "minutes": 30, "at": {"Holyhead": 40, "Dublin Port Terminal 1": 40, "Dublin Port Terminal 2": 40, "Harwich International": 45, "Hoek van Holland": 45}, "source": "https://www.stenaline.co.uk/customer-service/at-the-port/how-long-before-departure-do-i-need-to-check-in", "note": "Stena Line's times for people on foot; the file does not tell Irish Ferries (part of Holyhead - Dublin) from Stena, assumed the same"}
