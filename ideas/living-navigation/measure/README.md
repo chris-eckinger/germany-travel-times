@@ -7,3 +7,4 @@
 4. `D=FOLDER python3 labels.py` fits and judges the small file for several sizes, `cell.py` as the page would use it, `order.py` lists of places, `decide.py` meeting places, `pack.py` writes the file of the trial page.
 5. Second round, same `D`: `calib.py` corrects the estimate of idea 1, `asfar.py` "about as long as to X", `veins.py PICTURE` draws the branches.
 6. `ahead.cjs SITE now|ahead PAUSES laptop|phone [WRONG_TAP_PAUSE]` times "calculate what is tapped" in a browser. It changes `main.js` only on its way to the browser. Pauses in milliseconds.
+7. Third round, same `D`: `fair.py` four rules for groups; `embed.py` points and patterns instead of big stations; `timeland.py PICTURE.jpg PAGE.bin` the country by travel time.

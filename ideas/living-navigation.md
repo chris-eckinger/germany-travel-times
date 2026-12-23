@@ -12,6 +12,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 4 | **Think ahead at the fork:** calculate a tapped tile while the visitor still reads its card | method | clear gain, same result | joined with the same idea of the session on music, magic and waiting |
 | 5 | **Veins of a leaf:** draw what carries the trips of a place | inspiration, bold | the picture explains the map; only roughly calculated | noted for later |
 | 6 | **"About as long as to X":** name a known city as a yardstick | inspiration | fails where it matters most, under 2 hours | not passed on |
+| 7 | **The country redrawn by travel time:** places move as close together as the train brings them | inspiration, bold, with a trial page | the picture holds: three numbers per cell predict 76% of the colour steps | shown to the lead session |
 
 ## 1. A map in the head
 
@@ -137,6 +138,48 @@ People and animals judge by landmarks. Known things help with unfamiliar measure
 
 Meeting and living are mostly decided under 2 hours, where it fails. And it helps only those who know the trip to X.
 
+## 7. The country redrawn by travel time
+
+**Principle.** Does a head keep a true map, a net of links, or something in between? One proposal: a flat map, bent until its distances fit the ways one has gone.
+
+**Sources**
+- [Baumann and Mallot 2023](https://doi.org/10.1371/journal.pcbi.1011748), abstract only: people learnt a maze with "wormholes". A bent flat map predicted their short cuts as well as a net of links did. Equally well, not better.
+- The picture is not new: [Spiekermann and Wegener 1994](https://doi.org/10.1068/b210653) drew Europe by rail times (abstract). A [comparison for Germany 1990 to 2020](https://doi.org/10.1007/s42489-023-00151-9) (abstract, 2023) finds usual maps **easier to read**, while such pictures may show some properties better. What I add is the climb and every inhabited cell of 5 km².
+
+**Here.** Every cell gets a point on a plane and a "climb": the minutes to get away from there, waiting included. Travel time = distance on the plane + both climbs. All of it is fitted to the times from 512 big stations.
+
+![Left the map, right the same places by travel time; the bar is one hour](living-navigation/country-by-time.jpg)
+
+**Trial,** same 240 test tiles and 5,000 cells as in idea 1:
+
+| Per cell | Right colour step | At most one off | Middle error | Under 2 h right |
+|---|---|---|---|---|
+| point on a plane + climb (3 numbers) | 76% | 99% | 26 min | 35% |
+| point in 3, 5, 8 dimensions + climb | 77, 79, 79% | 99% | 25, 23, 23 min | 40 to 42% |
+| 8, 16, 32 broad patterns, as grid cells are thought to work | 78, 80, 81% | 99 to 100% | 24, 21, 21 min | 10, 31, 50% |
+| for comparison: two gateways and 256 big stations | 78% | 99% | 23 min | 43% |
+
+- The middle climb is 111 minutes, a tenth of the cells has less than 52, a tenth more than 194. It counts at both ends: away from the big lines, much of a trip is getting to the train.
+- The plane shows corridors with holes between them. 197 of 68,890 cells did not fit, among them the East Frisian islands, and are left out.
+- None of these is clearly better than the file of idea 1 (32 patterns are a little better near the place). The plane is the simplest: one square root per cell.
+
+**Trial page:** `living-navigation/country-by-time.html` (needs a local web server; 0.5 MB packed). "Play" moves every place from the map to its position by time. A tap colours the country from there. 3 to 4 ms per picture on this computer; tried in a laptop and a phone window, no real phone.
+
+**What it could mean.** Something to feel, not to choose by: a second view, or the opening picture. **Where it breaks down:** it has no "from" and "to", no time of day, and it is wrong by 26 minutes in the middle. Nobody can find their village in it without the movement. None of the three goals needs it.
+
+## Squared average beside "short and fair"
+
+`measure/fair.py`, 300 random groups per row. Minutes more on average / longest trip above the best possible:
+
+| Group | Average | Squared | Average × (1 + Gini) | Longest trip |
+|---|---|---|---|---|
+| 2, anywhere | 0 / 90 | 6 / 15 | 11 / 3 | 18 / 0 |
+| 3, anywhere | 0 / 63 | 5 / 31 | 12 / 14 | 31 / 0 |
+| 5, anywhere | 0 / 55 | 3 / 36 | 7 / 26 | 28 / 0 |
+| 10, anywhere | 0 / 54 | 2 / 40 | 5 / 32 | 27 / 0 |
+
+78 to 89% of the cells get the same colour from both middle rules. With equal weights the Gini form is the sorted trips weighted 1, 3, 5 …, so for two people the longer trip simply counts three times. For small groups it protects the last person better. The squared one remains useful for long lists, because two sums per station are enough.
+
 ## Checked and dropped
 
 - **Correcting the estimate of idea 1** by travel time and distance, learnt on half of the places and judged on the others: 78 to 80% in the right step overall, but under 2 hours only 43 to 44%. The surroundings have to come from the exact calculation.
@@ -147,3 +190,20 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 - Loops in leaves, which keep feeding it after an injury: would lead to a map of places that hang on a single station. Not tried; none of the three goals asks for it.
 
 Searched in English, Japanese and Chinese. The Chinese search led to the London studies and two reviews of cognitive maps, nothing for us.
+
+## Map of the reading
+
+Europe PMC (40 searches in titles and abstracts, each once for the most cited and once since mid-2021), OpenAlex, Crossref. Titles were looked through; about 25 abstracts read. Full texts: only where a source above says so.
+
+| Branch | State | What it gave |
+|---|---|---|
+| Planning in steps, taxi drivers | recent work read as abstracts | People and drivers use the borders of districts: [2025](https://doi.org/10.1016/j.cognition.2024.106014), [2024 preprint](https://doi.org/10.1101/2024.10.31.620595). Larger surroundings and scarce time make people plan in steps: [2026](https://doi.org/10.1126/science.aeg1460). Same direction as the region search that is being built; no new method |
+| Maps in the head, grid and place cells | begun | idea 7 |
+| Replay | begun | Goes over what may be needed later, not only the present goal ([2025](https://doi.org/10.1016/j.neuron.2025.09.021), a model): supports preparing other views in the background, which the page does |
+| Groups on the move | begun | Guineafowl settle in the middle when directions differ little and follow the majority when they differ much ([2024](https://doi.org/10.1038/s42003-024-05782-w)): fits idea 2, adds nothing to it |
+| Loops in leaves, fungi | begun | Trees are cheapest while nothing changes; damage and changing load call for loops ([Katifori 2010](https://doi.org/10.1103/physrevlett.104.048704), [Corson 2010](https://doi.org/10.1103/physrevlett.104.048703)). Open: a map of places that hang on one line |
+| How far people go | begun | Visitors fall with the square of distance times frequency ([2021](https://doi.org/10.1038/s41586-021-03480-9)). Open: a weight for the ranking |
+| Bees visiting many flowers, primates' paths, bats | titles only | open |
+| Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
+| Migration, immune cells, prediction of movement | titles only | open |
+| Chinese and Japanese | first search only | open |
