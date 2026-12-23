@@ -2,19 +2,19 @@
  "denmark": {
   "stations": "b47702ce479597342c49be227f90f271b5849737eb28346b0cc3fa378de2a969",
   "days": {
-   "weekday": "71fa19d4ea",
-   "friday": "8d8e3ccc69",
-   "saturday": "62cd160ee3",
-   "sunday": "4553ef1d79"
+   "weekday": "c463bae52b",
+   "friday": "c33704bafa",
+   "saturday": "78dbebf0a5",
+   "sunday": "5a3d58b015"
   }
  },
  "sweden": {
-  "stations": "e6a02c0cf3fd20238394aeccfc2657c519088f9b07daf197f485103a9ba935f2",
+  "stations": "580ffad74c4d79804db8ad309ff464e00d1a143bace9335482b5330cdb099d38",
   "days": {
-   "weekday": "592e5cabbb",
-   "friday": "3b9eb41542",
-   "saturday": "4185ad079a",
-   "sunday": "f1bd9b2495"
+   "weekday": "abbf4e8738",
+   "friday": "89f25be08d",
+   "saturday": "5e86d39700",
+   "sunday": "41c5ca7ce5"
   }
  }
 }

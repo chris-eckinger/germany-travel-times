@@ -103,7 +103,7 @@ async function run(size, browser) {
 }
 (async () => {
   await new Promise((done) => server.listen(0, done));
-  const browser = await chromium.launch();
+  const browser = chosenByHand(await chromium.launch());
   for (const size of Object.keys(SIZES)) if (!onlySize || size === onlySize) await run(size, browser);
   await browser.close(); server.closeAllConnections(); server.close();
   console.log(outcomes.every(Boolean) ? `PASSED, ${outcomes.length} checks` : `FAILED, ${outcomes.filter((passed) => !passed).length} of ${outcomes.length}`);

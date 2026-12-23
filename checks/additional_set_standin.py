@@ -202,7 +202,7 @@ licence = {"licence": "Test Licence", "licence_url": "https://example.org/licenc
 source_of = lambda name: {"publisher": f"Publisher of {name}", "database": name, "url": f"https://example.org/{name}", **licence, "updated": "2026-12-21", "notice": f"Contains information from {name}, made available under the terms of the Test Licence"}
 json.dump({"key": KEY, "country": country, "name": "Amsterdam and Utrecht (stand-in)", "sources": [source_of("local-transport"), source_of("trains")], "notes": ["This is a stand-in for tests."], "built_for": hashes,
            "walks_source": {"publisher": "OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/"}}, open(f"{work}/set.json", "w"))
-described = package_set(work, KEY, country, {size: entry["tiles"][size]["tiles"] for size in ("coarse", "split")}, hashes, publish)
+described = package_set(work, KEY, country, {size: entry["tiles"][size]["tiles"] for size in ("coarse", "split")}, hashes, None, publish)
 json.dump({"format": 1, "countries": {country: changed}, "links": [relinked], "groups": [], "sets": [described]}, open(f"{site}/countries.json", "w"))
 shutil.rmtree(f"{output}/real-walks", ignore_errors=True)
 shutil.copytree(site, f"{output}/real-walks", symlinks=True)

@@ -61,10 +61,10 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 
 ## Checks
 
-- 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720.
+- 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720. (Before the repairs named below.)
 - Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 448 entries, no mismatch.
 - Every service day fits its trip facts and the station numbers; the border strip unpacks again (2,266,238 nodes).
-- **One bus stop is in the wrong place** in the source: St Fanchea's College (Enniskillen) stands near Armagh, 77 km away. Two rides a day. Not corrected; found by `countries/british-isles/find_misplaced.py`.
+- **Wrong stops and impossible times:** `countries/ireland-repairs.json` corrects or leaves out 17 of them, on about 40 trips (`prep/repair_stops.py`), each with its reason. St Fanchea's College (Enniskillen), 77 km from its place in the source, and Tamlaght Road End keep their station numbers but nothing stops there any more. `checks/wrong_stations_live.py` then ends with 0 open and unexplained.
 - Not checked: against a journey planner; whether single published times are right.
 
 ## Files
@@ -77,14 +77,3 @@ The two parts of the island are one country here because Kontur's tiles on the b
 
 Put the files into `data/ireland/raw/{all/all.zip, ni/ni.zip, ferry/ferry.zip}` and `data/osmraw/{ireland.osm.pbf, uk.osm.pbf, kontur_IE.gpkg, kontur_GB.gpkg}`, then
 `countries/british-isles/build.sh great-britain outline` and `countries/british-isles/build.sh ireland`.
-
-## Walks chosen by line, 23 December 2026
-
-Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) with its default limits and `--island-component-nodes 10`, on the extracts of Ireland and the United Kingdom of 23 December 2026. Stations, days and tiles are unchanged.
-
-- 2,362,454 walks from tiles became 2,621,731, 50,660 footpaths 100,522; 9.5 MB became 10.2 MB.
-- **Nothing lost:** compared with the old rule on the same paths, no walk to a stop in use is gone and none takes longer. 26 walks to the two stops where nobody may get on or off (Tamlaght Road End, St Fanchea's College) are left out on purpose.
-- The path map is two days newer than that of the tables before. That alone took 20 walks out of the lists and made 1,291 others longer, 116 of them by more than a minute, and 3,082 shorter.
-- **Independent program:** 20 random tiles and 20 random stations, no difference. It looks 4 km around a tile; 66 tiles with farther lists were skipped.
-- **Open water:** no straight piece crosses more than the rule allows. Spike Island still has no walk to the mainland.
-- Northern Ireland's paths have to come from the extract of the whole United Kingdom: the small one of Northern Ireland lacks paths along the border, near Clones.

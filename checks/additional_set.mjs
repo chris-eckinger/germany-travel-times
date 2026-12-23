@@ -12,11 +12,27 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [standin, output, variant, kind, size, ticketMode = "all"] = process.argv.slice(2);
-const PLACES = [["Amsterdam, Dam", 52.3731, 4.8926], ["Utrecht, Kanaleneiland", 52.0725, 5.0950], ["Hilversum", 52.2258, 5.1816], ["Haarlem", 52.3878, 4.6386], ["Groningen", 53.2106, 6.5641], ["Emmerich", 51.8343, 6.2542], ["Köln Hbf", 50.9430, 6.9589]];
+const PLACES_OF = {
+  netherlands: [["Amsterdam, Dam", 52.3731, 4.8926], ["Utrecht, Kanaleneiland", 52.0725, 5.0950], ["Hilversum", 52.2258, 5.1816], ["Haarlem", 52.3878, 4.6386], ["Groningen", 53.2106, 6.5641], ["Emmerich", 51.8343, 6.2542], ["Köln Hbf", 50.9430, 6.9589]],
+  france: [["Paris, Châtelet", 48.8586, 2.3470], ["Versailles", 48.8010, 2.1300], ["Meaux", 48.9560, 2.8740], ["Lyon, Bellecour", 45.7578, 4.8320], ["Villefranche-sur-Saône", 45.9850, 4.7200], ["Marseille", 43.2965, 5.3698], ["Lille", 50.6366, 3.0635]],
+};
+const PLACES = PLACES_OF[Object.keys(JSON.parse(fs.readFileSync(path.join(standin, "with-set", "countries.json"), "utf8")).countries)[0]];
 const fileOf = (name) => path.join(output, [name, kind, size, ticketMode].join("-") + ".bin");
 
 if (variant === "compare") {
   const read = (name) => { const buffer = fs.readFileSync(fileOf(name)); return new Uint16Array(buffer.buffer, buffer.byteOffset, buffer.length / 2); };
+  // After additional_set_whole.py there are no real walks to compare with: the merged country has the walks of the rule.
+  if (!fs.existsSync(fileOf("real-walks"))) {
+    const files = ["whole", "rule"].map((name) => fs.openSync(fileOf(name))), [bytes, others] = files.map((file) => fs.fstatSync(file).size), pieces = files.map(() => new Uint16Array(1 << 24));
+    if (bytes !== others) throw new Error("not the same tiles");
+    let different = 0, reached = 0;                                   // read piece by piece: with the small tiles a file has more than 2 GB
+    for (let at = 0; at < bytes; at += pieces[0].byteLength) {
+      const length = Math.min(pieces[0].byteLength, bytes - at); files.forEach((file, number) => { if (fs.readSync(file, pieces[number], 0, length, at) !== length) throw new Error("a file ended early"); });
+      for (let value = 0; value < length / 2; value++) { if (pieces[0][value] < 1440) reached++; if (pieces[0][value] !== pieces[1][value]) different++; }
+    }
+    console.log(`${kind}, ${size}, ${ticketMode}: ${PLACES.length} places, both directions = ${bytes / 2} values, ${reached} of them with a connection. Merged country and country with set: ${different} values differ`);
+    process.exit(different ? 1 : 0);
+  }
   const whole = read("whole"), real = read("real-walks"), rule = read("rule"), count = whole.length / 24 / 2 / PLACES.length;
   if (real.length !== whole.length || rule.length !== whole.length) throw new Error("not the same tiles");
   let different = 0;

@@ -1,7 +1,7 @@
-// Trial "several": the time of each place for every tile. The sums of combine.js do not know the single places any more. These
+// The time of each place for every tile. The sums of combine.js do not know the single places any more. These
 // do, with one 16-bit number per tile, place and part of the day (3.2 MB each for Germany's tiles), so that another part of the
 // day or another weight needs no calculation.
-import { spreadValues } from "./refine.js?v=8434962d5c";
+import { spreadValues } from "./refine.js?v=673751c929";
 
 const HOURS = 24, STEPS = 16, NONE = 65535;          // kept in 1/16 minutes; NONE: no connection in any hour of that part
 
@@ -53,11 +53,23 @@ export function createPlaceTimes(noConnection) {
       places.set(key, new Map(parts.map((part, index) => [part.text, all.subarray(index * count, (index + 1) * count)])));
       return true;
     },
+    // tile -> the time of this place, for many tiles in a row.
+    reader(key, parts) { const lists = listsOf(key, parts); return (tile) => timeAt(lists, parts, tile); },
     at: (key, tile, parts) => timeAt(listsOf(key, parts), parts, tile),
     // Per tile the time of the place that has the longest one; NaN = one of them has no connection, as in the average. Weights do not count here.
     longest(keys, parts) {
       const all = keys.map((key) => listsOf(key, parts)), values = new Float32Array(all[0][0].length);
       for (let tile = 0; tile < values.length; tile++) { let most = 0; for (const lists of all) { const time = timeAt(lists, parts, tile); if (time !== time) { most = NaN; break; } if (time > most) most = time; } values[tile] = most; }
+      return values;
+    },
+    // Per tile what valueOf(times, weights, count) makes of the places' times; NaN = one of them has no connection. weights: one per key.
+    across(keys, weights, parts, valueOf) {
+      const all = keys.map((key) => listsOf(key, parts)), count = all.length, times = new Float64Array(count), values = new Float32Array(all[0][0].length);
+      for (let tile = 0; tile < values.length; tile++) {
+        let place = 0;
+        while (place < count) { const time = timeAt(all[place], parts, tile); if (time !== time) break; times[place++] = time; }
+        values[tile] = place < count ? NaN : valueOf(times, weights, count);
+      }
       return values;
     },
   };

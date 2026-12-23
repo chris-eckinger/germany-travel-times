@@ -1,0 +1,50 @@
+{
+ "key": "paris-lyon",
+ "country": "france",
+ "name": "Paris and Lyon",
+ "sources": [
+  {
+   "publisher": "Île-de-France Mobilités",
+   "database": "Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM)",
+   "url": "https://transport.data.gouv.fr/datasets/reseau-urbain-et-interurbain-dile-de-france-mobilites",
+   "licence": "Mobility Data Licence (Licence Mobilités)",
+   "licence_url": "https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilites_V_02_2021_EN.pdf",
+   "updated": "2026-12-21",
+   "notice": "Contains information from Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM), currently made available under the terms of the “Mobility Data Licence”."
+  },
+  {
+   "publisher": "SYTRAL Mobilités",
+   "database": "Réseau urbain TCL",
+   "url": "https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais",
+   "licence": "Mobility Data Licence (Licence Mobilités)",
+   "licence_url": "https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilites_V_02_2021_EN.pdf",
+   "updated": "2026-12-23",
+   "notice": "Contains information from Réseau urbain TCL, currently made available under the terms of the “Mobility Data Licence”."
+  }
+ ],
+ "walks_source": {
+  "publisher": "OpenStreetMap contributors",
+  "url": "https://www.openstreetmap.org/copyright",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+ },
+ "notes": [
+  "The timetables of Paris and Lyon were changed: double trips are left out, stops are grouped into stations and times are stored as rides between stops. The scripts are public.",
+  "In Paris, Sunday shows the timetable of 17 January 2027, because part of metro line 13 is closed on 10 January."
+ ],
+ "built_for": {
+  "coarse": [
+   "5f5b07df3d",
+   "c2cce0a3eb"
+  ],
+  "split": [
+   "60f725dea4",
+   "a0c63a1961",
+   "a81a3e0014",
+   "bfd0e6d321",
+   "fec6db9f68",
+   "b5ee34ff90"
+  ],
+  "stations": "de75834a32"
+ }
+}

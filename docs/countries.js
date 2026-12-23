@@ -11,11 +11,27 @@
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
-import { settings } from "./settings.js?v=8434962d5c";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=8434962d5c";
+import { settings } from "./settings.js?v=673751c929";
+import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js?v=673751c929";
 
 const HOME = "germany";
+const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
+
+// The day it is in Germany, as "2027-01-31": such texts can be compared.
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
+// A country may carry shown_until, the last day its timetable may be shown (countries.json). Afterwards the page treats it as if the site
+// had never offered it: no files are loaded, its links and groups go, and a country that was joined through it alone stands by itself.
+// Returns the keys that were taken out; index.expired keeps their names and dates for the note.
+export function takeOutExpired(index, day = today()) {
+  const gone = Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
+  index.expired = Object.assign({}, index.expired);
+  for (const key of gone) { index.expired[key] = { name: index.countries[key].name, shownUntil: index.countries[key].shown_until }; delete index.countries[key]; }
+  const isLeft = (joined) => !joined.countries.some((key) => gone.includes(key));
+  index.links = index.links.filter(isLeft); index.groups = (index.groups || []).filter(isLeft);
+  index.sets = (index.sets || []).filter((set) => !gone.includes(set.country));
+  return gone;
+}
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
@@ -23,6 +39,7 @@ const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbe
 export async function loadCountryIndex(manifest) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
+    takeOutExpired(index);
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
     const meant = chainsFrom(index);
@@ -107,7 +124,8 @@ export function countryAt(index, latitude, longitude) {
 }
 
 // The page's memory at its peak with these countries, roughly: it grows with the tiles, hardly with the trips.
-export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + settings.megabytesPerMillionTilesAbroad * keys.reduce((sum, key) => sum + index.countries[key].tiles.coarse.tiles, 0) / 1e6;
+export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + keys.reduce((sum, key) => { const { tiles, days } = index.countries[key];
+  return sum + settings.megabytesPerMillionTilesAbroad * tiles.coarse.tiles / 1e6 + settings.engineBytesPerHop * Math.max(...Object.values(days).map((day) => day.hops)) / 1048576; }, 0);
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
 // WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water; 3: a station has the change times of the country it lies in).
@@ -120,7 +138,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   const offsets = { [HOME]: 0 };
   let stationCount = manifest.stations.count;
   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
-  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, days: set.days, walks: set.walks, version: set.version }; });
+  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, between: set.between ? set.between.file : null, days: set.days, walks: set.walks, version: set.version }; });
   const feeds = [...parts, ...sets];                 // everything with stations and trips of its own; only parts have tiles
   const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
@@ -129,7 +147,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
   const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + feeds.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
   const resultMark = "|+" + WALK_RULE + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version), sets.map((set) => set.key + "." + set.version)).join("+") + (areCoarse ? "+coarse" : "");
-  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
+  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT && stationCount < LARGEST_STATION_COUNT, mostHops: largest("hops") };
 }
 
 // How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
@@ -139,6 +157,14 @@ export function areApart(countries, keys) {
   const wanted = [...new Set(keys)].map((key) => key || HOME), reached = new Set(wanted.slice(0, 1));
   for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
   return wanted.some((key) => !reached.has(key));
+}
+// The tiles of the countries in use (Germany included) that no chain of links joins to any of these: [{ key, from, to }].
+export function tileRangesApart(countries, homeCount, keys) {
+  const reached = new Set(keys), joints = [...countries.links, ...(countries.groups || [])], found = [];
+  for (let size = -1; size !== reached.size;) { size = reached.size; for (const joint of joints) if (joint.countries.some((key) => reached.has(key))) joint.countries.forEach((key) => reached.add(key)); }
+  let from = 0;
+  for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { if (!reached.has(key)) found.push({ key, from, to: from + count }); from += count; }
+  return found;
 }
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;
@@ -217,11 +243,17 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
     const container = await containerOf(link.footpaths), from = await unpackStream(container, "source"), to = await unpackStream(container, "target"), seconds = await unpackStream(container, "seconds");
     sources.push((use) => { for (let at = 0; at < from.length; at++) use(stationOfLink(link, canonical, from[at]), stationOfLink(link, canonical, to[at]), seconds[at]); });
   }
-  // Between a set and its country, and between two sets of one country, no file may hold the walks: they are worked out here.
+  // Between a set and its country the set brings the real walks in a file of its own (each once, for both ways). Without that file,
+  // between two sets of one country, and inside a set without footpaths, they are worked out here from the positions.
   const positionsOf = async (feed) => { const container = await ofFeed(feed, containerOf(feed.stations)); return ofFeed(feed, Promise.all(["latitude_e7", "longitude_e7"].map((name) => unpackStream(container, name)))); };
   for (const [number, set] of countries.sets.entries()) {
-    const own = await positionsOf(set), others = [countries.parts.find((part) => part.key === set.country), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
+    const part = countries.parts.find((part) => part.key === set.country), others = [...(set.between ? [] : [part]), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
     if (!set.footpaths) others.push(set);
+    if (set.between) {
+      const container = await ofFeed(set, containerOf(set.between)), [offsets, targets, seconds] = await ofFeed(set, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
+      sources.push((use) => { for (let stop = 0; stop + 1 < offsets.length; stop++) for (let at = offsets[stop]; at < offsets[stop + 1]; at++) { const one = canonical[set.offset + stop], two = canonical[part.offset + targets[at]]; use(one, two, seconds[at]); use(two, one, seconds[at]); } });
+    }
+    const own = others.length ? await positionsOf(set) : null;
     for (const other of others) {
       const walks = walksBetween(own, other === set ? own : await positionsOf(other));
       sources.push((use) => { for (const [from, to, walk] of walks) { const one = canonical[set.offset + from], two = canonical[other.offset + to]; use(one, two, walk); if (other !== set) use(two, one, walk); } });
@@ -314,6 +346,7 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
   async function numbered(source, name, values) {
     const country = source.group && values.length ? await unpackStream(source.container, COUNTRY_OF[name]) : null;
     for (let at = 0; at < values.length; at++) values[at] = source.link ? stationOfLink(source.link, canonical, values[at]) : canonical[(country ? source.offsets[country[at]] : source.offset) + values[at]];
+    release(country);
     return values;
   }
   async function fill(target) {
@@ -324,7 +357,7 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
       for (const source of sources) {
         const stream = source.container.streams[name], values = stream.count ? await ofFeed(source.feed, unpackStream(source.container, name)) : new stream.type(0);
         if (name === "trip_first_station" || name === "hop_arrival_station") { if (source !== own[0]) await numbered(source, name, values); }
-        array().set(values, source[first]);
+        array().set(values, source[first]); release(values);
       }
     }
     for (const [hopName, valueName] of HOP_LISTS) {

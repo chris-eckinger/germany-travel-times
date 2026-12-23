@@ -31,6 +31,9 @@ stations of finland within 500 m of one of estonia: 3; of estonia: 4
 seconds between the two halves at a seam: 
 
 the same station in both countries: 0
+  1.9 km from the stop of that name in estonia, no walks estimated: Tallinn
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 0
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 

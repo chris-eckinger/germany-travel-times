@@ -2,11 +2,10 @@
 
   python3 -I walking/make_tiles.py frankfurt <old map.html> <tiles.bin>
       The 948 tiles of the old Frankfurt map, in the order of the old map.
-  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson> [<whole outline.geojson> [<south,west,north,east>]]]
+  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson> [<whole outline.geojson>]]
       Every resolution-8 cell whose centre lies inside the outline (the member ways of the OpenStreetMap
       boundary relation, written into the graph folder by extract_walk_graph) and not in the sea
-      (coastline.json in the same folder). Sorted by H3 id. With a box, only the pieces of the outline whose
-      middle lies in it count (Norway without Svalbard and Jan Mayen). Several relations: 51701+1155955.
+      (coastline.json in the same folder). Sorted by H3 id.
 """
 import json
 import re
@@ -93,21 +92,14 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     return land
 
 
-def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None, whole_path=None, box_text=None):
+def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None, whole_path=None):
     import shapely
     from shapely.ops import polygonize, unary_union
 
-    lines_by_path = {path: lines_of(json.load(open(path))) for path in outline_path}
-    for path, lines in lines_by_path.items():      # an extract cut off at a border holds only a part of the neighbour's outline (Liechtenstein in Switzerland's)
-        if not list(polygonize(unary_union(lines))):
-            sys.exit(f"STOPPED: the outline in {path} does not close, so the map would silently lack that country. The OpenStreetMap extract has to hold all of it.")
-    outline_lines = [line for lines in lines_by_path.values() for line in lines]
+    outline_lines = lines_of(json.load(open(outline_path)))
     pieces = list(polygonize(unary_union(outline_lines)))
-    if box_text:
-        limits = [float(value) for value in box_text.split(",")]
-        chosen = [piece for piece in pieces if limits[0] <= piece.centroid.y <= limits[2] and limits[1] <= piece.centroid.x <= limits[3]]
-        print(f"{len(pieces) - len(chosen)} of {len(pieces)} pieces of the outline lie outside the box and are left out")
-        pieces = chosen
+    if not pieces:                                  # an extract cut off at a border holds only a part of the neighbour's outline
+        sys.exit(f"STOPPED: the outline in {outline_path} does not close, so the map would silently lack that country. The OpenStreetMap extract has to hold all of it.")
     whole = area = unary_union(pieces)
     west, south, east, north = area.bounds
     print(f"outline: {len(outline_lines):,} ways, bounds {west:.4f} {south:.4f} {east:.4f} {north:.4f}")
@@ -138,7 +130,7 @@ if mode == "frankfurt":
     write_tiles(frankfurt_cells(sys.argv[2]), sys.argv[3])
 elif mode == "germany":
     graph_folder, relation = sys.argv[2:4]
-    write_tiles(outline_cells(graph_folder, [f"{graph_folder}/outline_relation_{number}.json" for number in relation.split("+")], f"{graph_folder}/coastline.json",
-                              *sys.argv[5:8]), sys.argv[4])
+    write_tiles(outline_cells(graph_folder, f"{graph_folder}/outline_relation_{relation}.json", f"{graph_folder}/coastline.json",
+                              *sys.argv[5:7]), sys.argv[4])
 else:
     sys.exit(__doc__)
