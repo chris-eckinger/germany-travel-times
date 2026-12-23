@@ -15,7 +15,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5. Lists: fill in and correct** | Control variates in cosmology | **Works.** 2 of 8 places finished: 98 to 99% right for ESN places instead of 52% |
 | **5b. A long list changes** | Reduced basis for gravitational waves | **Works, also with regions.** Up to 8 of 49 places changed: old sum + estimate of the change is 98 to 99.9% right after 0.03 s; exact takes 1 to 6 s |
 | **5c. Which tiles of a quick picture can be trusted?** | Black hole pictures from few telescopes | **Can be told beforehand.** The wrong tiles sit at the colour borders, one step off. The most doubtful tenth holds 74 to 100% of them |
-| **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Works, no extra search.** A better choice of the 8: 20 to 35% fewer wrong tiles for lists of 40 in most views; 6 places do about as well as 8 did |
+| **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Helps in wide views, no extra search.** 15 to 29% fewer wrong tiles for 14 countries and Germany; near a city or for Benelux no certain gain |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -260,21 +260,31 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 
 **Here.** The method so far starts from the middles of 8 groups, always includes the two slowest places, and exchanges the rest until the 8 control tiles fit best. New: the error at the control tiles **plus** an expected error from distance alone (two places are alike by exp(-distance / 300 km), strength 60 minutes), and both are made small together. No additional search, only arithmetic on small tables. The two numbers were chosen on 16 draws; this table is from 40 fresh draws of the same 49 cities.
 
-| Right colour, average (worst draw) | 25 places, so far | 25, new | 40 places, so far | 40, new | 40, new with 6 instead of 8 |
-|---|---|---|---|---|---|
-| from, 14 countries | 96.3 (93.2) | 97.2 (95.7) | 95.5 (91.9) | 97.1 (94.1) | 96.3 (94.3) |
-| from, Germany | 96.4 (92.3) | 97.3 (95.8) | 96.4 (94.4) | 97.4 (96.3) | 96.5 (94.7) |
-| from, Benelux | 97.9 (96.1) | 98.1 (95.9) | 97.8 (96.0) | 98.3 (96.7) | 97.7 (95.0) |
-| from, Berlin 100 km | 99.0 (97.8) | 99.1 (98.1) | 98.9 (97.8) | 99.2 (98.5) | 99.0 (98.1) |
-| to, 14 countries | 96.2 (93.7) | 97.2 (94.0) | 96.1 (93.5) | 97.3 (96.2) | 96.0 (93.7) |
-| to, Germany | 96.6 (94.6) | 97.6 (95.6) | 96.3 (93.4) | 97.5 (96.3) | 96.5 (94.5) |
-| to, Benelux | 98.3 (96.7) | 98.5 (95.0) | 98.4 (96.8) | 98.5 (96.5) | 98.1 (94.9) |
-| to, Berlin 100 km | 98.7 (97.0) | 99.0 (97.5) | 98.6 (97.0) | 98.9 (97.6) | 98.7 (96.7) |
+**The two slowest places must stay among the 8.** Without them the choice is freer and up to 35% fewer tiles are wrong, but it hides gaps: tiles that some place of the list cannot reach were coloured as reachable.
 
+| Lists of 25, 40 draws | Gaps shown as reachable, slowest two kept | Without them |
+|---|---|---|
+| 14 countries, Germany | 0.04 to 0.16% of the tiles (worst draw 0.9%) | 0.3 to 0.5% (1.3%) |
+| Benelux | 0.03% (0.2%) | 0.3 to 1.3% (4.1%) |
+| Berlin, 100 km | no gaps there | no gaps there |
+
+So this is the usable form, with the two kept:
+
+| Right colour, average (worst draw) | 25 places, so far | 25, new | 40 places, so far | 40, new |
+|---|---|---|---|---|
+| from, 14 countries | 96.3 (93.2) | 96.9 (95.1) | 95.5 (91.9) | 96.8 (93.6) |
+| from, Germany | 96.4 (92.3) | 97.1 (95.5) | 96.4 (94.4) | 97.1 (94.8) |
+| from, Benelux | 97.9 (96.1) | 97.9 (96.1) | 97.8 (96.0) | 98.0 (95.2) |
+| from, Berlin 100 km | 99.0 (97.8) | 98.9 (97.8) | 98.9 (97.8) | 99.0 (98.0) |
+| to, 14 countries | 96.2 (93.7) | 97.2 (95.9) | 96.1 (93.5) | 96.6 (95.2) |
+| to, Germany | 96.6 (94.6) | 97.2 (94.8) | 96.3 (93.4) | 97.0 (95.7) |
+| to, Benelux | 98.3 (96.7) | 98.6 (97.6) | 98.4 (96.8) | 98.1 (94.6) |
+| to, Berlin 100 km | 98.7 (97.0) | 98.7 (97.0) | 98.6 (97.0) | 98.7 (97.5) |
+
+- **Use it for wide views.** For Benelux and Berlin the two methods are equal within the scatter; once the new one was slightly worse.
 - **What helps is the choice of the places.** The old places with the new weights gain at most 0.2 points; the new places with the old weights gain nearly everything.
-- **6 places instead of 8** give about the old quality, at a quarter less searching. 12 places give 98 to 99.5%.
-- **The control tiles stay necessary.** Distance alone, without them: 89 to 94% on average, worst draw 67%.
-- **Part of the gain comes from not forcing the two slowest places in.** If they stay forced, 15 to 24% fewer wrong tiles remain for 14 countries and Germany, 15% for Benelux "to", and nothing certain for the other near views. They were forced for a reason: tiles that some places cannot reach at all. Such tiles were left out here, so that case has to be checked before the rule is dropped.
+- **More places help more:** 12 instead of 8 give 98 to 99.4%, for half as much searching again. 6 are not enough (95 to 98.7%).
+- **The control tiles stay necessary.** Distance alone, without them: 90 to 94% on average, worst draw 72% (lists of 25).
 - **Only positive weights**, as others demand for safety, changed little: the weights are positive already in 126 of 128 cases.
 - **Limits:** the same 49 cities throughout, one weekday, native engine, no page.
 
@@ -385,5 +395,6 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `doubt.py` | Idea 5c |
 | `local_weights.py`, `control_choice.py` | Weights that change across the map (and how many steps wrong tiles are off); choice of control tiles |
 | `place_weights.py`, `place_weights_check.py` | Idea 5d: the search for the setting, and the check on fresh draws (list length, and `far` to keep the two slowest places) |
+| `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
