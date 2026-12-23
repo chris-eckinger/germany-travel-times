@@ -49,20 +49,26 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027. For the local buses of 
 - In Rīga the two files put the main station 231 m apart. They stay two stations, with a walk of just under 4 minutes between them.
 - **Two trains stand in both files** and are kept apart, because the times differ: Vilnius 11:35 (Poland's file) and 11:24 (Lithuania's) to Mockava, and Mockava 14:07 to Vilnius 16:25. This makes no trip faster than published.
 
-**To join again,** for example when Poland's Warsaw version is there (about a minute). The link in `country-data/lithuania/link-latvia/` fits only the files named in its `built-for.json`.
+**To join again,** for example when Poland's Warsaw version is there (about a minute), in the published version (tried on 5e383b7), with Lithuania's entry in `countries.json` after Poland and Latvia. The link in `country-data/lithuania/link-latvia/` fits only the files named in its `built-for.json`. Trip facts, `border-strip.bin` and `land.geojson` come from the branch of each country. For Lithuania and the neighbour each:
 
 ```
-countries/finland-baltics/join.sh lithuania country-data/lithuania poland=<Poland's country-data folder> latvia=<Latvia's, from this branch>
+python3 -I prep/unpack_built.py <delivery>/built data/<country>/built
+python3 -I walking/unpack_country.py <delivery> data/<country>/work
+cp -r <delivery>/tiles data/<country>/
 ```
 
-It needs the joining programs of the published branch (tried on 5ab3ea4) and from this branch `prep/unpack_built.py`, `countries/finland-baltics/` and Lithuania's entry in `countries.json`, placed after Poland and Latvia. **Building the country again** needs the same, and `WALKING_TOOL=<build_walking_tables compiled from this branch>`, because the published version does not know `--island-component-nodes`.
+Then `PARTNERS=latvia ./build_country.sh lithuania joining walking` (or `PARTNERS=poland`). Without Germany built, `data/walking/work/germany_land.geojson` has to exist all the same.
+
+**All three Baltic countries need no group:** no trip in any of the files touches both Estonia and Lithuania.
+
+**Building the country again** (`countries/finland-baltics/build.sh lithuania`) was done on the published version 5ab3ea4, with `WALKING_TOOL=<build_walking_tables compiled from this branch>`, which knows `--island-component-nodes`.
 
 ## Checks
 
 - `check_trips.py`: all trips of the four kinds of day are in the published file with the same times. 564 trips that stood twice are in once.
-- Page, on the published version 5ab3ea4: `country_check.js lithuania` laptop 22 of 22, phone 20 of 20. All 24 hourly values of 211,815 tiles equal the native program's (402 of them without the walk across water). The check needs this line in `COUNTRIES`, and `lithuania: "LT"` among its country codes:
+- Page, on the published version 5e383b7: `country_check.js lithuania` laptop 22 of 22, phone 20 of 20. All 24 hourly values of 211,815 tiles equal the native program's (402 of them without the walk across water). The check needs this line in `COUNTRIES`, and `lithuania: "LT"` among its country codes:
   `lithuania: { name: "Lithuania", apart: true, main: [54.6705, 25.2846, "Vilnius"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [54.8867, 23.9306, "Kaunas"], minutes: [60, 200], search: "Vilnius" },`
-- Joined with Latvia: `countries_join` identical hop by hop on all four kinds of day. With Latvia and Poland: `countries_lost.py` 0, no walk shorter than the straight line, `countries_doubles.py` only the two trains named above. From Vilnius the page reaches Rīga, Daugavpils, Suwałki, Białystok and Warszawa.
+- Joined with Latvia: `countries_join` identical hop by hop on all four kinds of day. With the neighbours: `countries_lost.py` 0 (with Estonia too), `countries_changes.mjs` 0 (with Estonia too), no walk shorter than the straight line, `countries_doubles.py` only the two trains named above. From Vilnius the page reaches Rīga, Daugavpils, Suwałki, Białystok and Warszawa.
 - No tile is slower with the other country on: tried from Rīga, Daugavpils, Jelgava, Bauska, Vilnius, Šiauliai, Turmantas and Klaipėda, on all tiles of the country the place lies in.
 - `countries_seams.py` was not run: it needs the databases of the neighbours, and there is no seam.
 - Trains Kraków–Vilnius: arrival in Vilnius is 16:25 on the German clock in both railways' files.
