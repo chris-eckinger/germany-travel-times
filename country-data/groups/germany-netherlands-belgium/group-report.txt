@@ -1,0 +1,819 @@
+germany, netherlands, belgium: weekday 35 trips in place of 164, friday 35 trips in place of 164, saturday 34 trips in place of 160, sunday 32 trips in place of 149
+
+weekday: Aachen, Hbf 6:17 > Liège-Guillemins 7:53, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 6:17 > Liège-Guillemins 7:53, 14 stops, from: belgium S43
+    Vise(fr) 7:29 > Liège-Guillemins 7:53, 4 stops, from: germany R
+    Aachen, Hbf 6:17 > Eygelshoven Markt 6:35, 5 stops, from: germany RE18
+    Aachen Hbf 6:17 > Liège-Guillemins 7:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 7:17 > Liège-Guillemins 8:54, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 7:17 > Liège-Guillemins 8:54, 14 stops, from: belgium S43
+    Vise(fr) 8:29 > Liège-Guillemins 8:54, 4 stops, from: germany R
+    Aachen, Hbf 7:17 > Eygelshoven Markt 7:35, 5 stops, from: germany RE18
+    Aachen Hbf 7:17 > Liège-Guillemins 8:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: belgium S43
+    Vise(fr) 9:29 > Liège-Guillemins 9:50, 4 stops, from: germany R
+    Aachen, Hbf 8:17 > Eygelshoven Markt 8:35, 5 stops, from: germany RE18
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: belgium S43
+    Vise(fr) 10:29 > Liège-Guillemins 10:50, 4 stops, from: germany R
+    Aachen, Hbf 9:17 > Eygelshoven Markt 9:35, 5 stops, from: germany RE18
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: belgium S43
+    Vise(fr) 11:29 > Liège-Guillemins 11:50, 4 stops, from: germany R
+    Aachen, Hbf 10:17 > Eygelshoven Markt 10:35, 5 stops, from: germany RE18
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: belgium S43
+    Vise(fr) 12:29 > Liège-Guillemins 12:50, 4 stops, from: germany R
+    Aachen, Hbf 11:17 > Eygelshoven Markt 11:35, 5 stops, from: germany RE18
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: belgium S43
+    Vise(fr) 13:29 > Liège-Guillemins 13:50, 4 stops, from: germany R
+    Aachen, Hbf 12:17 > Eygelshoven Markt 12:35, 5 stops, from: germany RE18
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: belgium S43
+    Vise(fr) 14:29 > Liège-Guillemins 14:50, 4 stops, from: germany R
+    Aachen, Hbf 13:17 > Eygelshoven Markt 13:35, 5 stops, from: germany RE18
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: belgium S43
+    Vise(fr) 15:29 > Liège-Guillemins 15:50, 4 stops, from: germany R
+    Aachen, Hbf 14:17 > Eygelshoven Markt 14:35, 5 stops, from: germany RE18
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: belgium S43
+    Vise(fr) 16:29 > Liège-Guillemins 16:50, 4 stops, from: germany R
+    Aachen, Hbf 15:17 > Eygelshoven Markt 15:35, 5 stops, from: germany RE18
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: belgium S43
+    Vise(fr) 17:29 > Liège-Guillemins 17:50, 4 stops, from: germany R
+    Aachen, Hbf 16:17 > Eygelshoven Markt 16:35, 5 stops, from: germany RE18
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: belgium S43
+    Vise(fr) 18:29 > Liège-Guillemins 18:50, 4 stops, from: germany R
+    Aachen, Hbf 17:17 > Eygelshoven Markt 17:35, 5 stops, from: germany RE18
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: belgium S43
+    Vise(fr) 19:29 > Liège-Guillemins 19:50, 4 stops, from: germany R
+    Aachen, Hbf 18:17 > Eygelshoven Markt 18:35, 5 stops, from: germany RE18
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: belgium S43
+    Vise(fr) 20:29 > Liège-Guillemins 20:50, 4 stops, from: germany R
+    Aachen, Hbf 19:17 > Eygelshoven Markt 19:35, 5 stops, from: germany RE18
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: belgium S43
+    Vise(fr) 21:29 > Liège-Guillemins 21:50, 4 stops, from: germany R
+    Aachen, Hbf 20:17 > Eygelshoven Markt 20:35, 5 stops, from: germany RE18
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: belgium S43
+    Vise(fr) 22:29 > Liège-Guillemins 22:50, 4 stops, from: germany R
+    Aachen, Hbf 21:17 > Eygelshoven Markt 21:35, 5 stops, from: germany RE18
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: belgium S43
+    Vise(fr) 23:29 > Liège-Guillemins 23:50, 4 stops, from: germany R
+    Aachen, Hbf 22:17 > Eygelshoven Markt 22:35, 5 stops, from: germany RE18
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: netherlands RE18
+
+weekday: Aachen, Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: belgium S43
+    Vise(fr) 24:29 > Liège-Guillemins 24:50, 4 stops, from: germany R
+    Aachen, Hbf 23:17 > Eygelshoven Markt 23:35, 5 stops, from: germany RE18
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 5:08 > Aachen, Hbf 6:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 5:08 > Aachen Hbf 6:42, 14 stops, from: belgium S43
+    Liège-Guillemins 5:08 > Vise(fr) 5:29, 4 stops, from: germany R
+    Eygelshoven Markt 6:25 > Aachen, Hbf 6:42, 5 stops, from: germany RE18
+    Liège-Guillemins 5:08 > Aachen Hbf 6:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 6:08 > Aachen, Hbf 7:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 6:08 > Aachen Hbf 7:42, 14 stops, from: belgium S43
+    Liège-Guillemins 6:08 > Vise(fr) 6:29, 4 stops, from: germany R
+    Eygelshoven Markt 7:25 > Aachen, Hbf 7:42, 5 stops, from: germany RE18
+    Liège-Guillemins 6:08 > Aachen Hbf 7:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 7:07 > Aachen, Hbf 8:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 7:07 > Aachen Hbf 8:42, 14 stops, from: belgium S43
+    Liège-Guillemins 7:07 > Vise(fr) 7:29, 4 stops, from: germany R
+    Eygelshoven Markt 8:25 > Aachen, Hbf 8:42, 5 stops, from: germany RE18
+    Liège-Guillemins 7:08 > Aachen Hbf 8:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 8:08 > Aachen, Hbf 9:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: belgium S43
+    Liège-Guillemins 8:08 > Vise(fr) 8:29, 4 stops, from: germany R
+    Eygelshoven Markt 9:25 > Aachen, Hbf 9:42, 5 stops, from: germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 9:08 > Aachen, Hbf 10:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 13 stops, from: belgium S43
+    Liège-Guillemins 9:08 > Vise(fr) 9:29, 4 stops, from: germany R
+    Eygelshoven Markt 10:25 > Aachen, Hbf 10:42, 5 stops, from: germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 10:08 > Aachen, Hbf 11:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: belgium S43
+    Liège-Guillemins 10:08 > Vise(fr) 10:29, 4 stops, from: germany R
+    Eygelshoven Markt 11:25 > Aachen, Hbf 11:42, 5 stops, from: germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 11:08 > Aachen, Hbf 12:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: belgium S43
+    Liège-Guillemins 11:08 > Vise(fr) 11:29, 4 stops, from: germany R
+    Eygelshoven Markt 12:25 > Aachen, Hbf 12:42, 5 stops, from: germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 12:08 > Aachen, Hbf 13:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: belgium S43
+    Liège-Guillemins 12:08 > Vise(fr) 12:29, 4 stops, from: germany R
+    Eygelshoven Markt 13:25 > Aachen, Hbf 13:42, 5 stops, from: germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 13:08 > Aachen, Hbf 14:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: belgium S43
+    Liège-Guillemins 13:08 > Vise(fr) 13:29, 4 stops, from: germany R
+    Eygelshoven Markt 14:25 > Aachen, Hbf 14:42, 5 stops, from: germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 14:08 > Aachen, Hbf 15:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: belgium S43
+    Liège-Guillemins 14:08 > Vise(fr) 14:29, 4 stops, from: germany R
+    Eygelshoven Markt 15:25 > Aachen, Hbf 15:42, 5 stops, from: germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 15:08 > Aachen, Hbf 16:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: belgium S43
+    Liège-Guillemins 15:08 > Vise(fr) 15:29, 4 stops, from: germany R
+    Eygelshoven Markt 16:25 > Aachen, Hbf 16:42, 5 stops, from: germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 16:08 > Aachen, Hbf 17:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: belgium S43
+    Liège-Guillemins 16:08 > Vise(fr) 16:29, 4 stops, from: germany R
+    Eygelshoven Markt 17:25 > Aachen, Hbf 17:42, 5 stops, from: germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 17:08 > Aachen, Hbf 18:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: belgium S43
+    Liège-Guillemins 17:08 > Vise(fr) 17:29, 4 stops, from: germany R
+    Eygelshoven Markt 18:25 > Aachen, Hbf 18:42, 5 stops, from: germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 18:08 > Aachen, Hbf 19:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: belgium S43
+    Liège-Guillemins 18:08 > Vise(fr) 18:29, 4 stops, from: germany R
+    Eygelshoven Markt 19:25 > Aachen, Hbf 19:42, 5 stops, from: germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 19:08 > Aachen, Hbf 20:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: belgium S43
+    Liège-Guillemins 19:08 > Vise(fr) 19:29, 4 stops, from: germany R
+    Eygelshoven Markt 20:25 > Aachen, Hbf 20:42, 5 stops, from: germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 22:08 > Aachen, Hbf 23:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: belgium S43
+    Liège-Guillemins 22:08 > Vise(fr) 22:29, 4 stops, from: germany R
+    Eygelshoven Markt 23:25 > Aachen, Hbf 23:42, 5 stops, from: germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: netherlands RE18
+
+weekday: Liège-Guillemins 23:08 > Aachen, Hbf 24:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: belgium S43
+    Liège-Guillemins 23:08 > Vise(fr) 23:29, 4 stops, from: germany R
+    Eygelshoven Markt 24:25 > Aachen, Hbf 24:42, 5 stops, from: germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 6:17 > Liège-Guillemins 7:53, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 6:17 > Liège-Guillemins 7:53, 14 stops, from: belgium S43
+    Vise(fr) 7:29 > Liège-Guillemins 7:53, 4 stops, from: germany R
+    Aachen, Hbf 6:17 > Eygelshoven Markt 6:35, 5 stops, from: germany RE18
+    Aachen Hbf 6:17 > Liège-Guillemins 7:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 7:17 > Liège-Guillemins 8:54, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 7:17 > Liège-Guillemins 8:54, 14 stops, from: belgium S43
+    Vise(fr) 8:29 > Liège-Guillemins 8:54, 4 stops, from: germany R
+    Aachen, Hbf 7:17 > Eygelshoven Markt 7:35, 5 stops, from: germany RE18
+    Aachen Hbf 7:17 > Liège-Guillemins 8:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: belgium S43
+    Vise(fr) 9:29 > Liège-Guillemins 9:50, 4 stops, from: germany R
+    Aachen, Hbf 8:17 > Eygelshoven Markt 8:35, 5 stops, from: germany RE18
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: belgium S43
+    Vise(fr) 10:29 > Liège-Guillemins 10:50, 4 stops, from: germany R
+    Aachen, Hbf 9:17 > Eygelshoven Markt 9:35, 5 stops, from: germany RE18
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: belgium S43
+    Vise(fr) 11:29 > Liège-Guillemins 11:50, 4 stops, from: germany R
+    Aachen, Hbf 10:17 > Eygelshoven Markt 10:35, 5 stops, from: germany RE18
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: belgium S43
+    Vise(fr) 12:29 > Liège-Guillemins 12:50, 4 stops, from: germany R
+    Aachen, Hbf 11:17 > Eygelshoven Markt 11:35, 5 stops, from: germany RE18
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: belgium S43
+    Vise(fr) 13:29 > Liège-Guillemins 13:50, 4 stops, from: germany R
+    Aachen, Hbf 12:17 > Eygelshoven Markt 12:35, 5 stops, from: germany RE18
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: belgium S43
+    Vise(fr) 14:29 > Liège-Guillemins 14:50, 4 stops, from: germany R
+    Aachen, Hbf 13:17 > Eygelshoven Markt 13:35, 5 stops, from: germany RE18
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: belgium S43
+    Vise(fr) 15:29 > Liège-Guillemins 15:50, 4 stops, from: germany R
+    Aachen, Hbf 14:17 > Eygelshoven Markt 14:35, 5 stops, from: germany RE18
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: belgium S43
+    Vise(fr) 16:29 > Liège-Guillemins 16:50, 4 stops, from: germany R
+    Aachen, Hbf 15:17 > Eygelshoven Markt 15:35, 5 stops, from: germany RE18
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: belgium S43
+    Vise(fr) 17:29 > Liège-Guillemins 17:50, 4 stops, from: germany R
+    Aachen, Hbf 16:17 > Eygelshoven Markt 16:35, 5 stops, from: germany RE18
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: belgium S43
+    Vise(fr) 18:29 > Liège-Guillemins 18:50, 4 stops, from: germany R
+    Aachen, Hbf 17:17 > Eygelshoven Markt 17:35, 5 stops, from: germany RE18
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: belgium S43
+    Vise(fr) 19:29 > Liège-Guillemins 19:50, 4 stops, from: germany R
+    Aachen, Hbf 18:17 > Eygelshoven Markt 18:35, 5 stops, from: germany RE18
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: belgium S43
+    Vise(fr) 20:29 > Liège-Guillemins 20:50, 4 stops, from: germany R
+    Aachen, Hbf 19:17 > Eygelshoven Markt 19:35, 5 stops, from: germany RE18
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: belgium S43
+    Vise(fr) 21:29 > Liège-Guillemins 21:50, 4 stops, from: germany R
+    Aachen, Hbf 20:17 > Eygelshoven Markt 20:35, 5 stops, from: germany RE18
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: belgium S43
+    Vise(fr) 22:29 > Liège-Guillemins 22:50, 4 stops, from: germany R
+    Aachen, Hbf 21:17 > Eygelshoven Markt 21:35, 5 stops, from: germany RE18
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: belgium S43
+    Vise(fr) 23:29 > Liège-Guillemins 23:50, 4 stops, from: germany R
+    Aachen, Hbf 22:17 > Eygelshoven Markt 22:35, 5 stops, from: germany RE18
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: netherlands RE18
+
+friday: Aachen, Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: belgium S43
+    Vise(fr) 24:29 > Liège-Guillemins 24:50, 4 stops, from: germany R
+    Aachen, Hbf 23:17 > Eygelshoven Markt 23:35, 5 stops, from: germany RE18
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 5:08 > Aachen, Hbf 6:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 5:08 > Aachen Hbf 6:42, 14 stops, from: belgium S43
+    Liège-Guillemins 5:08 > Vise(fr) 5:29, 4 stops, from: germany R
+    Eygelshoven Markt 6:25 > Aachen, Hbf 6:42, 5 stops, from: germany RE18
+    Liège-Guillemins 5:08 > Aachen Hbf 6:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 6:08 > Aachen, Hbf 7:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 6:08 > Aachen Hbf 7:42, 14 stops, from: belgium S43
+    Liège-Guillemins 6:08 > Vise(fr) 6:29, 4 stops, from: germany R
+    Eygelshoven Markt 7:25 > Aachen, Hbf 7:42, 5 stops, from: germany RE18
+    Liège-Guillemins 6:08 > Aachen Hbf 7:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 7:07 > Aachen, Hbf 8:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 7:07 > Aachen Hbf 8:42, 14 stops, from: belgium S43
+    Liège-Guillemins 7:07 > Vise(fr) 7:29, 4 stops, from: germany R
+    Eygelshoven Markt 8:25 > Aachen, Hbf 8:42, 5 stops, from: germany RE18
+    Liège-Guillemins 7:08 > Aachen Hbf 8:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 8:08 > Aachen, Hbf 9:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: belgium S43
+    Liège-Guillemins 8:08 > Vise(fr) 8:29, 4 stops, from: germany R
+    Eygelshoven Markt 9:25 > Aachen, Hbf 9:42, 5 stops, from: germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 9:08 > Aachen, Hbf 10:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 13 stops, from: belgium S43
+    Liège-Guillemins 9:08 > Vise(fr) 9:29, 4 stops, from: germany R
+    Eygelshoven Markt 10:25 > Aachen, Hbf 10:42, 5 stops, from: germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 10:08 > Aachen, Hbf 11:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: belgium S43
+    Liège-Guillemins 10:08 > Vise(fr) 10:29, 4 stops, from: germany R
+    Eygelshoven Markt 11:25 > Aachen, Hbf 11:42, 5 stops, from: germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 11:08 > Aachen, Hbf 12:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: belgium S43
+    Liège-Guillemins 11:08 > Vise(fr) 11:29, 4 stops, from: germany R
+    Eygelshoven Markt 12:25 > Aachen, Hbf 12:42, 5 stops, from: germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 12:08 > Aachen, Hbf 13:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: belgium S43
+    Liège-Guillemins 12:08 > Vise(fr) 12:29, 4 stops, from: germany R
+    Eygelshoven Markt 13:25 > Aachen, Hbf 13:42, 5 stops, from: germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 13:08 > Aachen, Hbf 14:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: belgium S43
+    Liège-Guillemins 13:08 > Vise(fr) 13:29, 4 stops, from: germany R
+    Eygelshoven Markt 14:25 > Aachen, Hbf 14:42, 5 stops, from: germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 14:08 > Aachen, Hbf 15:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: belgium S43
+    Liège-Guillemins 14:08 > Vise(fr) 14:29, 4 stops, from: germany R
+    Eygelshoven Markt 15:25 > Aachen, Hbf 15:42, 5 stops, from: germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 15:08 > Aachen, Hbf 16:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: belgium S43
+    Liège-Guillemins 15:08 > Vise(fr) 15:29, 4 stops, from: germany R
+    Eygelshoven Markt 16:25 > Aachen, Hbf 16:42, 5 stops, from: germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 16:08 > Aachen, Hbf 17:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: belgium S43
+    Liège-Guillemins 16:08 > Vise(fr) 16:29, 4 stops, from: germany R
+    Eygelshoven Markt 17:25 > Aachen, Hbf 17:42, 5 stops, from: germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 17:08 > Aachen, Hbf 18:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: belgium S43
+    Liège-Guillemins 17:08 > Vise(fr) 17:29, 4 stops, from: germany R
+    Eygelshoven Markt 18:25 > Aachen, Hbf 18:42, 5 stops, from: germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 18:08 > Aachen, Hbf 19:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: belgium S43
+    Liège-Guillemins 18:08 > Vise(fr) 18:29, 4 stops, from: germany R
+    Eygelshoven Markt 19:25 > Aachen, Hbf 19:42, 5 stops, from: germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 19:08 > Aachen, Hbf 20:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: belgium S43
+    Liège-Guillemins 19:08 > Vise(fr) 19:29, 4 stops, from: germany R
+    Eygelshoven Markt 20:25 > Aachen, Hbf 20:42, 5 stops, from: germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 22:08 > Aachen, Hbf 23:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: belgium S43
+    Liège-Guillemins 22:08 > Vise(fr) 22:29, 4 stops, from: germany R
+    Eygelshoven Markt 23:25 > Aachen, Hbf 23:42, 5 stops, from: germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: netherlands RE18
+
+friday: Liège-Guillemins 23:08 > Aachen, Hbf 24:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: belgium S43
+    Liège-Guillemins 23:08 > Vise(fr) 23:29, 4 stops, from: germany R
+    Eygelshoven Markt 24:25 > Aachen, Hbf 24:42, 5 stops, from: germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 6:17 > Liège-Guillemins 7:53, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 6:17 > Liège-Guillemins 7:53, 14 stops, from: belgium S43
+    Vise(fr) 7:29 > Liège-Guillemins 7:53, 4 stops, from: germany R
+    Aachen, Hbf 6:17 > Eygelshoven Markt 6:35, 5 stops, from: germany RE18
+    Aachen Hbf 6:17 > Liège-Guillemins 7:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 7:17 > Liège-Guillemins 8:52, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 7:17 > Liège-Guillemins 8:52, 14 stops, from: belgium S43
+    Vise(fr) 8:29 > Liège-Guillemins 8:52, 4 stops, from: germany R
+    Aachen, Hbf 7:17 > Eygelshoven Markt 7:35, 5 stops, from: germany RE18
+    Aachen Hbf 7:17 > Liège-Guillemins 8:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: belgium S43
+    Vise(fr) 9:29 > Liège-Guillemins 9:50, 4 stops, from: germany R
+    Aachen, Hbf 8:17 > Eygelshoven Markt 8:35, 5 stops, from: germany RE18
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: belgium S43
+    Vise(fr) 10:29 > Liège-Guillemins 10:50, 4 stops, from: germany R
+    Aachen, Hbf 9:17 > Eygelshoven Markt 9:35, 5 stops, from: germany RE18
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: belgium S43
+    Vise(fr) 11:29 > Liège-Guillemins 11:50, 4 stops, from: germany R
+    Aachen, Hbf 10:17 > Eygelshoven Markt 10:35, 5 stops, from: germany RE18
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: belgium S43
+    Vise(fr) 12:29 > Liège-Guillemins 12:50, 4 stops, from: germany R
+    Aachen, Hbf 11:17 > Eygelshoven Markt 11:35, 5 stops, from: germany RE18
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: belgium S43
+    Vise(fr) 13:29 > Liège-Guillemins 13:50, 4 stops, from: germany R
+    Aachen, Hbf 12:17 > Eygelshoven Markt 12:35, 5 stops, from: germany RE18
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: belgium S43
+    Vise(fr) 14:29 > Liège-Guillemins 14:50, 4 stops, from: germany R
+    Aachen, Hbf 13:17 > Eygelshoven Markt 13:35, 5 stops, from: germany RE18
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: belgium S43
+    Vise(fr) 15:29 > Liège-Guillemins 15:50, 4 stops, from: germany R
+    Aachen, Hbf 14:17 > Eygelshoven Markt 14:35, 5 stops, from: germany RE18
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: belgium S43
+    Vise(fr) 16:29 > Liège-Guillemins 16:50, 4 stops, from: germany R
+    Aachen, Hbf 15:17 > Eygelshoven Markt 15:35, 5 stops, from: germany RE18
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: belgium S43
+    Vise(fr) 17:29 > Liège-Guillemins 17:50, 4 stops, from: germany R
+    Aachen, Hbf 16:17 > Eygelshoven Markt 16:35, 5 stops, from: germany RE18
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: belgium S43
+    Vise(fr) 18:29 > Liège-Guillemins 18:50, 4 stops, from: germany R
+    Aachen, Hbf 17:17 > Eygelshoven Markt 17:35, 5 stops, from: germany RE18
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: belgium S43
+    Vise(fr) 19:29 > Liège-Guillemins 19:50, 4 stops, from: germany R
+    Aachen, Hbf 18:17 > Eygelshoven Markt 18:35, 5 stops, from: germany RE18
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: belgium S43
+    Vise(fr) 20:29 > Liège-Guillemins 20:50, 4 stops, from: germany R
+    Aachen, Hbf 19:17 > Eygelshoven Markt 19:35, 5 stops, from: germany RE18
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: belgium S43
+    Vise(fr) 21:29 > Liège-Guillemins 21:50, 4 stops, from: germany R
+    Aachen, Hbf 20:17 > Eygelshoven Markt 20:35, 5 stops, from: germany RE18
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: belgium S43
+    Vise(fr) 22:29 > Liège-Guillemins 22:50, 4 stops, from: germany R
+    Aachen, Hbf 21:17 > Eygelshoven Markt 21:35, 5 stops, from: germany RE18
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: belgium S43
+    Vise(fr) 23:29 > Liège-Guillemins 23:50, 4 stops, from: germany R
+    Aachen, Hbf 22:17 > Eygelshoven Markt 22:35, 5 stops, from: germany RE18
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: netherlands RE18
+
+saturday: Aachen, Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: belgium S43
+    Vise(fr) 24:29 > Liège-Guillemins 24:50, 4 stops, from: germany R
+    Aachen, Hbf 23:17 > Eygelshoven Markt 23:35, 5 stops, from: germany RE18
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 6:08 > Aachen, Hbf 7:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 6:08 > Aachen Hbf 7:42, 14 stops, from: belgium S43
+    Liège-Guillemins 6:08 > Vise(fr) 6:29, 4 stops, from: germany R
+    Eygelshoven Markt 7:25 > Aachen, Hbf 7:42, 5 stops, from: germany RE18
+    Liège-Guillemins 6:08 > Aachen Hbf 7:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 7:07 > Aachen, Hbf 8:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 7:07 > Aachen Hbf 8:42, 14 stops, from: belgium S43
+    Liège-Guillemins 7:07 > Vise(fr) 7:29, 4 stops, from: germany R
+    Eygelshoven Markt 8:25 > Aachen, Hbf 8:42, 5 stops, from: germany RE18
+    Liège-Guillemins 7:08 > Aachen Hbf 8:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 8:08 > Aachen, Hbf 9:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: belgium S43
+    Liège-Guillemins 8:08 > Vise(fr) 8:29, 4 stops, from: germany R
+    Eygelshoven Markt 9:25 > Aachen, Hbf 9:42, 5 stops, from: germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 9:08 > Aachen, Hbf 10:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 14 stops, from: belgium S43
+    Liège-Guillemins 9:08 > Vise(fr) 9:29, 4 stops, from: germany R
+    Eygelshoven Markt 10:25 > Aachen, Hbf 10:42, 5 stops, from: germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 10:08 > Aachen, Hbf 11:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: belgium S43
+    Liège-Guillemins 10:08 > Vise(fr) 10:29, 4 stops, from: germany R
+    Eygelshoven Markt 11:25 > Aachen, Hbf 11:42, 5 stops, from: germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 11:08 > Aachen, Hbf 12:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: belgium S43
+    Liège-Guillemins 11:08 > Vise(fr) 11:29, 4 stops, from: germany R
+    Eygelshoven Markt 12:25 > Aachen, Hbf 12:42, 5 stops, from: germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 12:08 > Aachen, Hbf 13:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: belgium S43
+    Liège-Guillemins 12:08 > Vise(fr) 12:29, 4 stops, from: germany R
+    Eygelshoven Markt 13:25 > Aachen, Hbf 13:42, 5 stops, from: germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 13:08 > Aachen, Hbf 14:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: belgium S43
+    Liège-Guillemins 13:08 > Vise(fr) 13:29, 4 stops, from: germany R
+    Eygelshoven Markt 14:25 > Aachen, Hbf 14:42, 5 stops, from: germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 14:08 > Aachen, Hbf 15:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: belgium S43
+    Liège-Guillemins 14:08 > Vise(fr) 14:29, 4 stops, from: germany R
+    Eygelshoven Markt 15:25 > Aachen, Hbf 15:42, 5 stops, from: germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 15:08 > Aachen, Hbf 16:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: belgium S43
+    Liège-Guillemins 15:08 > Vise(fr) 15:29, 4 stops, from: germany R
+    Eygelshoven Markt 16:25 > Aachen, Hbf 16:42, 5 stops, from: germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 16:08 > Aachen, Hbf 17:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: belgium S43
+    Liège-Guillemins 16:08 > Vise(fr) 16:29, 4 stops, from: germany R
+    Eygelshoven Markt 17:25 > Aachen, Hbf 17:42, 5 stops, from: germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 17:08 > Aachen, Hbf 18:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: belgium S43
+    Liège-Guillemins 17:08 > Vise(fr) 17:29, 4 stops, from: germany R
+    Eygelshoven Markt 18:25 > Aachen, Hbf 18:42, 5 stops, from: germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 18:08 > Aachen, Hbf 19:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: belgium S43
+    Liège-Guillemins 18:08 > Vise(fr) 18:29, 4 stops, from: germany R
+    Eygelshoven Markt 19:25 > Aachen, Hbf 19:42, 5 stops, from: germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 19:08 > Aachen, Hbf 20:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: belgium S43
+    Liège-Guillemins 19:08 > Vise(fr) 19:29, 4 stops, from: germany R
+    Eygelshoven Markt 20:25 > Aachen, Hbf 20:42, 5 stops, from: germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 22:08 > Aachen, Hbf 23:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: belgium S43
+    Liège-Guillemins 22:08 > Vise(fr) 22:29, 4 stops, from: germany R
+    Eygelshoven Markt 23:25 > Aachen, Hbf 23:42, 5 stops, from: germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: netherlands RE18
+
+saturday: Liège-Guillemins 23:08 > Aachen, Hbf 24:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: belgium S43
+    Liège-Guillemins 23:08 > Vise(fr) 23:29, 4 stops, from: germany R
+    Eygelshoven Markt 24:25 > Aachen, Hbf 24:42, 5 stops, from: germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 7:17 > Liège-Guillemins 8:52, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 7:17 > Liège-Guillemins 8:52, 14 stops, from: belgium S43
+    Vise(fr) 8:29 > Liège-Guillemins 8:52, 4 stops, from: germany R
+    Aachen, Hbf 7:17 > Eygelshoven Markt 7:35, 5 stops, from: germany RE18
+    Aachen Hbf 7:17 > Liège-Guillemins 8:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: belgium S43
+    Vise(fr) 9:29 > Liège-Guillemins 9:50, 4 stops, from: germany R
+    Aachen, Hbf 8:17 > Eygelshoven Markt 8:35, 5 stops, from: germany RE18
+    Aachen Hbf 8:17 > Liège-Guillemins 9:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: belgium S43
+    Vise(fr) 10:29 > Liège-Guillemins 10:50, 4 stops, from: germany R
+    Aachen, Hbf 9:17 > Eygelshoven Markt 9:35, 5 stops, from: germany RE18
+    Aachen Hbf 9:17 > Liège-Guillemins 10:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: belgium S43
+    Vise(fr) 11:29 > Liège-Guillemins 11:50, 4 stops, from: germany R
+    Aachen, Hbf 10:17 > Eygelshoven Markt 10:35, 5 stops, from: germany RE18
+    Aachen Hbf 10:17 > Liège-Guillemins 11:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: belgium S43
+    Vise(fr) 12:29 > Liège-Guillemins 12:50, 4 stops, from: germany R
+    Aachen, Hbf 11:17 > Eygelshoven Markt 11:35, 5 stops, from: germany RE18
+    Aachen Hbf 11:17 > Liège-Guillemins 12:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: belgium S43
+    Vise(fr) 13:29 > Liège-Guillemins 13:50, 4 stops, from: germany R
+    Aachen, Hbf 12:17 > Eygelshoven Markt 12:35, 5 stops, from: germany RE18
+    Aachen Hbf 12:17 > Liège-Guillemins 13:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: belgium S43
+    Vise(fr) 14:29 > Liège-Guillemins 14:50, 4 stops, from: germany R
+    Aachen, Hbf 13:17 > Eygelshoven Markt 13:35, 5 stops, from: germany RE18
+    Aachen Hbf 13:17 > Liège-Guillemins 14:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: belgium S43
+    Vise(fr) 15:29 > Liège-Guillemins 15:50, 4 stops, from: germany R
+    Aachen, Hbf 14:17 > Eygelshoven Markt 14:35, 5 stops, from: germany RE18
+    Aachen Hbf 14:17 > Liège-Guillemins 15:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: belgium S43
+    Vise(fr) 16:29 > Liège-Guillemins 16:50, 4 stops, from: germany R
+    Aachen, Hbf 15:17 > Eygelshoven Markt 15:35, 5 stops, from: germany RE18
+    Aachen Hbf 15:17 > Liège-Guillemins 16:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: belgium S43
+    Vise(fr) 17:29 > Liège-Guillemins 17:50, 4 stops, from: germany R
+    Aachen, Hbf 16:17 > Eygelshoven Markt 16:35, 5 stops, from: germany RE18
+    Aachen Hbf 16:17 > Liège-Guillemins 17:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: belgium S43
+    Vise(fr) 18:29 > Liège-Guillemins 18:50, 4 stops, from: germany R
+    Aachen, Hbf 17:17 > Eygelshoven Markt 17:35, 5 stops, from: germany RE18
+    Aachen Hbf 17:17 > Liège-Guillemins 18:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: belgium S43
+    Vise(fr) 19:29 > Liège-Guillemins 19:50, 4 stops, from: germany R
+    Aachen, Hbf 18:17 > Eygelshoven Markt 18:35, 5 stops, from: germany RE18
+    Aachen Hbf 18:17 > Liège-Guillemins 19:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: belgium S43
+    Vise(fr) 20:29 > Liège-Guillemins 20:50, 4 stops, from: germany R
+    Aachen, Hbf 19:17 > Eygelshoven Markt 19:35, 5 stops, from: germany RE18
+    Aachen Hbf 19:17 > Liège-Guillemins 20:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: belgium S43
+    Vise(fr) 21:29 > Liège-Guillemins 21:50, 4 stops, from: germany R
+    Aachen, Hbf 20:17 > Eygelshoven Markt 20:35, 5 stops, from: germany RE18
+    Aachen Hbf 20:17 > Liège-Guillemins 21:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: belgium S43
+    Vise(fr) 22:29 > Liège-Guillemins 22:50, 4 stops, from: germany R
+    Aachen, Hbf 21:17 > Eygelshoven Markt 21:35, 5 stops, from: germany RE18
+    Aachen Hbf 21:17 > Liège-Guillemins 22:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: belgium S43
+    Vise(fr) 23:29 > Liège-Guillemins 23:50, 4 stops, from: germany R
+    Aachen, Hbf 22:17 > Eygelshoven Markt 22:35, 5 stops, from: germany RE18
+    Aachen Hbf 22:17 > Liège-Guillemins 23:50, 14 stops, from: netherlands RE18
+
+sunday: Aachen, Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: germany RE18 + netherlands RE18 + belgium S43
+    Heerlen 23:49 > Liège-Guillemins 24:50, 9 stops, from: belgium S43
+    Vise(fr) 24:29 > Liège-Guillemins 24:50, 4 stops, from: germany R
+    Aachen, Hbf 23:17 > Eygelshoven Markt 23:35, 5 stops, from: germany RE18
+    Aachen Hbf 23:17 > Liège-Guillemins 24:50, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 7:07 > Aachen, Hbf 8:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 7:07 > Aachen Hbf 8:42, 14 stops, from: belgium S43
+    Liège-Guillemins 7:07 > Vise(fr) 7:29, 4 stops, from: germany R
+    Eygelshoven Markt 8:25 > Aachen, Hbf 8:42, 5 stops, from: germany RE18
+    Liège-Guillemins 7:08 > Aachen Hbf 8:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 8:08 > Aachen, Hbf 9:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: belgium S43
+    Liège-Guillemins 8:08 > Vise(fr) 8:29, 4 stops, from: germany R
+    Eygelshoven Markt 9:25 > Aachen, Hbf 9:42, 5 stops, from: germany RE18
+    Liège-Guillemins 8:08 > Aachen Hbf 9:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 9:08 > Aachen, Hbf 10:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 14 stops, from: belgium S43
+    Liège-Guillemins 9:08 > Vise(fr) 9:29, 4 stops, from: germany R
+    Eygelshoven Markt 10:25 > Aachen, Hbf 10:42, 5 stops, from: germany RE18
+    Liège-Guillemins 9:08 > Aachen Hbf 10:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 10:08 > Aachen, Hbf 11:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: belgium S43
+    Liège-Guillemins 10:08 > Vise(fr) 10:29, 4 stops, from: germany R
+    Eygelshoven Markt 11:25 > Aachen, Hbf 11:42, 5 stops, from: germany RE18
+    Liège-Guillemins 10:08 > Aachen Hbf 11:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 11:08 > Aachen, Hbf 12:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: belgium S43
+    Liège-Guillemins 11:08 > Vise(fr) 11:29, 4 stops, from: germany R
+    Eygelshoven Markt 12:25 > Aachen, Hbf 12:42, 5 stops, from: germany RE18
+    Liège-Guillemins 11:08 > Aachen Hbf 12:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 12:08 > Aachen, Hbf 13:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: belgium S43
+    Liège-Guillemins 12:08 > Vise(fr) 12:29, 4 stops, from: germany R
+    Eygelshoven Markt 13:25 > Aachen, Hbf 13:42, 5 stops, from: germany RE18
+    Liège-Guillemins 12:08 > Aachen Hbf 13:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 13:08 > Aachen, Hbf 14:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: belgium S43
+    Liège-Guillemins 13:08 > Vise(fr) 13:29, 4 stops, from: germany R
+    Eygelshoven Markt 14:25 > Aachen, Hbf 14:42, 5 stops, from: germany RE18
+    Liège-Guillemins 13:08 > Aachen Hbf 14:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 14:08 > Aachen, Hbf 15:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: belgium S43
+    Liège-Guillemins 14:08 > Vise(fr) 14:29, 4 stops, from: germany R
+    Eygelshoven Markt 15:25 > Aachen, Hbf 15:42, 5 stops, from: germany RE18
+    Liège-Guillemins 14:08 > Aachen Hbf 15:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 15:08 > Aachen, Hbf 16:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: belgium S43
+    Liège-Guillemins 15:08 > Vise(fr) 15:29, 4 stops, from: germany R
+    Eygelshoven Markt 16:25 > Aachen, Hbf 16:42, 5 stops, from: germany RE18
+    Liège-Guillemins 15:08 > Aachen Hbf 16:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 16:08 > Aachen, Hbf 17:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: belgium S43
+    Liège-Guillemins 16:08 > Vise(fr) 16:29, 4 stops, from: germany R
+    Eygelshoven Markt 17:25 > Aachen, Hbf 17:42, 5 stops, from: germany RE18
+    Liège-Guillemins 16:08 > Aachen Hbf 17:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 17:08 > Aachen, Hbf 18:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: belgium S43
+    Liège-Guillemins 17:08 > Vise(fr) 17:29, 4 stops, from: germany R
+    Eygelshoven Markt 18:25 > Aachen, Hbf 18:42, 5 stops, from: germany RE18
+    Liège-Guillemins 17:08 > Aachen Hbf 18:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 18:08 > Aachen, Hbf 19:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: belgium S43
+    Liège-Guillemins 18:08 > Vise(fr) 18:29, 4 stops, from: germany R
+    Eygelshoven Markt 19:25 > Aachen, Hbf 19:42, 5 stops, from: germany RE18
+    Liège-Guillemins 18:08 > Aachen Hbf 19:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 19:08 > Aachen, Hbf 20:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: belgium S43
+    Liège-Guillemins 19:08 > Vise(fr) 19:29, 4 stops, from: germany R
+    Eygelshoven Markt 20:25 > Aachen, Hbf 20:42, 5 stops, from: germany RE18
+    Liège-Guillemins 19:08 > Aachen Hbf 20:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 22:08 > Aachen, Hbf 23:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: belgium S43
+    Liège-Guillemins 22:08 > Vise(fr) 22:29, 4 stops, from: germany R
+    Eygelshoven Markt 23:25 > Aachen, Hbf 23:42, 5 stops, from: germany RE18
+    Liège-Guillemins 22:08 > Aachen Hbf 23:42, 14 stops, from: netherlands RE18
+
+sunday: Liège-Guillemins 23:08 > Aachen, Hbf 24:42, 14 stops, from: belgium S43 + netherlands RE18 + germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: belgium S43
+    Liège-Guillemins 23:08 > Vise(fr) 23:29, 4 stops, from: germany R
+    Eygelshoven Markt 24:25 > Aachen, Hbf 24:42, 5 stops, from: germany RE18
+    Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: netherlands RE18
+
+Stays open beside the whole trip, because this ride would be lost: 0

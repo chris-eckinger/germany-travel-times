@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=dce916ce0c">
+<link rel="stylesheet" href="style.css?v=427c06294e">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -63,6 +63,7 @@
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
         <div id="coarseNote" class="note" hidden><span id="coarseText"></span> <button id="coarseButton" type="button" class="quiet">Try the fine tiles</button></div>
+        <div id="weightsHint" hidden>How many people, or how many trips, for each place? Only the ratio counts.</div>
         <div id="placesList"></div>
         <div id="awayNote" class="note" hidden><span id="awayText"></span> <button id="awayButton" type="button" class="quiet"></button></div>
         <div id="placesHint" class="note"></div>
@@ -122,8 +123,9 @@
 
 <div id="legend">
   <div id="legendTitle"></div>
-  <div id="legendScale"></div>
+  <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div><div id="legendScale"></div>
   <div id="compareLegend" hidden></div>
+  <div id="legendGrey" hidden></div>
   <div id="legendNote"></div>
   <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
 </div>
@@ -132,6 +134,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=dce916ce0c"></script>
+<script type="module" src="main.js?v=427c06294e"></script>
 </body>
 </html>

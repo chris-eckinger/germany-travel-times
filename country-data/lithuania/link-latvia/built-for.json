@@ -1,20 +1,20 @@
 {
  "latvia": {
-  "stations": "cf101c74768d9270a48fc11e742ff5ea0ceca2a5a218df4e8889f7d2204e2e80",
+  "stations": "23895b1ca2c09586417976b4bb5901fe6bfc3ed5484e8db6189f0c367f1ae3c5",
   "days": {
-   "weekday": "3840004183",
-   "friday": "29f09dae69",
-   "saturday": "fe9c8cf048",
-   "sunday": "3d6fdf1503"
+   "weekday": "6e0cfd8913",
+   "friday": "60b3b65f02",
+   "saturday": "15d55396f6",
+   "sunday": "f98cc9c6b9"
   }
  },
  "lithuania": {
-  "stations": "6d23b0a6f0c0d017b69e14a40ad047e5fa7d8ed9296cf5574976f65e77ce8168",
+  "stations": "bcba94b6f7eef4085525d52fb0337bc991a98e96fd756c160a1ec9d877119297",
   "days": {
-   "weekday": "f07b3de824",
-   "friday": "67a8c154d0",
-   "saturday": "2c7d93c265",
-   "sunday": "85af36c92b"
+   "weekday": "7de97068ad",
+   "friday": "b336126ca9",
+   "saturday": "33f827c0f8",
+   "sunday": "413cf30f58"
   }
  }
 }

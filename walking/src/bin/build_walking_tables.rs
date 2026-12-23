@@ -493,7 +493,7 @@ fn main() {
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
 
-    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its node in the graph as read, 4294967295 = none (for sea_walks.py)
+    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its node in the graph as read, 4294967295 = none (for sea_walks.py, pack_own_tables.py)
     let mut keep = vec![0u64; node_count / 64 + 1];
     for &node in station_node.iter().chain(&tile_node).filter(|&&node| node != UNREACHED) {
         keep[node as usize / 64] |= 1 << (node % 64);

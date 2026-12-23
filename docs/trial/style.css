@@ -1,0 +1,205 @@
+:root {
+  --surface: #fcfcfb; --page: #f9f9f7; --ink: #0b0b0b; --ink2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11, 11, 11, 0.14); --accent: #256fc9; --failure: #b3261e;
+  --side-width: 348px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--ink); background: var(--page); overflow: hidden; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.segments button:focus-visible, .chip.on:focus-visible, .searchResult:focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.onlyRead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* for screen readers, not seen */
+
+#map { position: absolute; top: 0; right: 0; bottom: 0; left: var(--side-width); }
+#side { position: absolute; top: 0; left: 0; bottom: 0; width: var(--side-width); display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--grid); z-index: 3; }
+
+#finder { padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--grid); }
+.searchRow { display: flex; gap: 8px; }
+#searchInput { flex: 1; min-width: 0; height: 42px; padding: 0 12px; font-size: 16px; background: #fff; border: 1px solid var(--border); border-radius: 9px; }
+#searchInput:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#locateButton { width: 42px; height: 42px; flex: none; display: grid; place-items: center; background: #fff; border: 1px solid var(--border); border-radius: 9px; color: var(--ink2); }
+#searchResults { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 9px; overflow: hidden auto; max-height: 46vh; }
+.searchResult { text-align: left; padding: 9px 12px; background: none; border: 0; border-bottom: 1px solid var(--grid); display: flex; flex-direction: column; gap: 1px; }
+.searchResult:last-child { border-bottom: 0; }
+.searchResult:hover, .searchResult:focus { background: var(--page); }
+.searchResult small { color: var(--muted); font-size: 12px; }
+.note { color: var(--ink2); font-size: 12.5px; line-height: 1.45; }
+#selectionCard { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.selectionHead { display: flex; gap: 8px; align-items: flex-start; }
+#selectionName { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+#selectionClose { border: 0; background: none; color: var(--muted); font-size: 15px; width: 32px; height: 32px; margin: -7px -9px -7px 0; padding: 0; }
+button.primary { height: 40px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
+button.primary:disabled { background: var(--grid); color: var(--ink2); cursor: default; }
+button.quiet { align-self: flex-start; border: 1px solid var(--border); background: var(--surface); color: var(--ink2); border-radius: 7px; font-size: 12px; padding: 4px 9px; }
+
+#panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#panelHeader { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px 8px; text-align: left; background: none; border: 0; font-weight: 600; cursor: default; }
+#statusLine { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panelArrow { display: none; color: var(--muted); }
+#progressBar { height: 3px; background: transparent; overflow: hidden; }
+#progressBar.busy { background: var(--grid); }
+#progressFill { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+#progressBar:not(.busy) #progressFill { width: 0 !important; }
+#progressBar.unknown #progressFill { width: 30% !important; animation: slide 1.2s linear infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+#panelBody { flex: 1; overflow-y: auto; padding: 4px 14px 18px; -webkit-overflow-scrolling: touch; }
+section { padding: 10px 0 12px; border-bottom: 1px solid var(--grid); display: flex; flex-direction: column; gap: 8px; }
+section:last-child { border-bottom: 0; }
+h2 { margin: 0; font-size: 13px; font-weight: 600; }
+
+#listsRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#listSelect { flex: 1 1 150px; min-width: 0; height: 36px; padding: 0 6px; font: inherit; color: inherit; background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
+#listsRow button.quiet { align-self: auto; height: 36px; padding: 0 10px; font-size: 13px; }
+#listsRow button:disabled { color: var(--muted); cursor: default; }
+#heldBackNote button, #meetingHint button, #storedNote button { display: inline; }
+#placesList { max-height: 300px; overflow-y: auto; }             /* a long list scrolls inside the panel */
+#placesList:empty { display: none; }
+.placeRow { display: flex; gap: 6px; align-items: center; }
+.placeBadge { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+.placeMarkerOpen { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.placeMarkerBadge { display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; background: var(--marker, var(--ink)); color: #fff; font-size: 10.5px; font-weight: 700; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); pointer-events: auto; cursor: default; opacity: 0.92; }
+.placeMarkerWaiting .placeMarkerBadge, .placeMarkerWaiting .placeMarkerStem { visibility: hidden; }
+.placeMarkerOpen:not(.placeMarkerWaiting) { z-index: 5; }
+.placeMarkerBadge { white-space: nowrap; }
+.placeMarkerStem { width: 1.5px; height: 12px; background: var(--marker, var(--ink)); box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.8); }
+.placeMarkerRing { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.25px solid var(--marker, var(--ink)); box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.9), inset 0 0 0 0.75px rgba(255, 255, 255, 0.9); }
+.placeRow input, .daypartRow input { height: 36px; padding: 0 8px; background: var(--page); border: 1px solid var(--border); border-radius: 7px; min-width: 0; }
+.placeRow input[type=text], .daypartRow input[type=text] { flex: 1; }
+.placeRow input[type=number], .daypartRow input[type=number] { width: 62px; flex: none; }
+.placeRow button { width: 32px; height: 36px; flex: none; border: 0; background: none; color: var(--muted); font-size: 16px; padding: 0; }
+.placeRow button:hover { color: var(--ink); }
+
+.segments { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.segments button { flex: 1; min-height: 36px; padding: 4px 6px; border: 0; border-right: 1px solid var(--border); background: var(--surface); color: var(--ink2); font-size: 13px; }
+.segments button:last-child { border-right: 0; }
+.segments button.on { background: var(--accent); color: #fff; }
+
+#daypartBar { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--ink2); padding: 6px 12px; font-size: 13px; }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+#daypartEditor { display: flex; flex-direction: column; gap: 8px; }
+.daypartRow { display: flex; gap: 6px; }
+#hourGrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+#hourGrid button { border: 1px solid var(--border); background: var(--page); color: var(--muted); border-radius: 6px; font-size: 12px; padding: 7px 0; }
+#hourGrid button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.calculationRow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; padding: 3px 0; }
+.calculationRow .seconds { font-variant-numeric: tabular-nums; font-weight: 600; }
+.calculationDetail { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; }
+.failure { color: var(--failure); font-size: 13px; line-height: 1.4; }
+
+#legend { position: absolute; left: calc(var(--side-width) + 12px); bottom: 12px; z-index: 2; width: 300px; max-width: calc(100vw - 24px); background: rgba(252, 252, 251, 0.94); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 12px; color: var(--ink2); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); }
+#legendTitle { color: var(--ink); font-weight: 600; margin-bottom: 5px; }
+#legendScale { display: flex; gap: 4px; }
+.legendRange { flex: 1; min-width: 0; }
+.legendRange[data-range="beyond"] { flex: 0 0 34px; }
+.legendRangeLabel { font-size: 10.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; }
+.legendBar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+.legendBar span { flex: 1; }
+.legendEnds { display: flex; justify-content: space-between; font-size: 10.5px; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.comparing #legendScale, body.comparing .filterRow { display: none; }
+.compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
+#compareEnd { margin-top: 5px; }
+#compareSentence { line-height: 1.35; margin-bottom: 5px; }
+.hereMarker { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.hereMarker .hereStem { width: 2px; height: 12px; background: #000; }
+.hereMarker .hereBadge { background: #fff; color: #000; border: 2px solid #000; border-radius: 9px; padding: 0 7px; font-size: 12px; font-weight: 700; line-height: 18px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#legendCredits { margin-top: 3px; font-size: 10px; color: var(--muted); line-height: 1.3; }
+#legendNote { margin-top: 4px; line-height: 1.35; font-size: 11.5px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; opacity: 0.75; }
+
+#tooltip { position: fixed; z-index: 6; pointer-events: none; max-width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.quietText { color: var(--ink2); }
+#startNote { position: absolute; z-index: 5; top: 14px; left: calc(var(--side-width) + 50%); transform: translateX(calc(-50% - var(--side-width) / 2)); max-width: min(520px, calc(100vw - var(--side-width) - 90px)); background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 9px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+#startNote.failure { color: var(--failure); border-color: var(--failure); }
+.maplibregl-ctrl-attrib { font-size: 11px; }
+.maplibregl-ctrl-attrib-inner { max-height: 45vh; overflow-y: auto; }
+#creditsButton { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; text-decoration: underline; }
+.maplibregl-ctrl-bottom-right { max-width: calc(100% - 330px); }
+
+/* Phone size: the map fills the screen, the search floats on top and the controls sit in a sheet at the bottom. */
+@media (max-width: 700px) {
+  #map { left: 0; bottom: 46px; }
+  #side { display: contents; }
+  #finder { position: absolute; top: 0; left: 0; right: 52px; z-index: 4; padding: 8px 0 0 8px; border: 0; pointer-events: none; }
+  #finder > * { pointer-events: auto; }
+  #searchInput, #locateButton, #searchResults, #selectionCard { box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); }
+  #finderNote { background: rgba(252, 252, 251, 0.95); border-radius: 8px; padding: 6px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 44%; background: var(--surface); border-top: 1px solid var(--grid); border-radius: 14px 14px 0 0; box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.16); }
+  #panelHeader { min-height: 43px; cursor: pointer; }
+  #panelArrow { display: block; font-size: 15px; transition: transform 0.2s; }
+  #panel:not(.collapsed) #panelArrow { transform: rotate(180deg); }
+  #panel.collapsed #panelBody { display: none; }
+  #panelBody { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #legend { left: 8px; bottom: 54px; width: 296px; padding: 6px 8px; }
+  #legendNote { display: none; }
+  .maplibregl-ctrl-bottom-right { z-index: 3; }
+  #legendTitle { font-size: 11.5px; margin-bottom: 3px; }
+  #startNote { left: 8px; right: 8px; top: 62px; transform: none; max-width: none; }
+  .searchWaits #startNote { top: 122px; }
+  .maplibregl-ctrl-bottom-right { bottom: 0; max-width: 100%; }
+  .maplibregl-ctrl-scale { display: none; }
+}
+
+.countryRow { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px; }
+.countryRow input { width: 18px; height: 18px; margin: 0; flex: none; }
+.countryRow .quietText { margin-left: auto; white-space: nowrap; }
+@media (min-width: 700px) { .countryRow { min-height: 28px; } }
+.filterRow { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; font-size: 13px; }
+.filterRow input { flex: 1; min-width: 80px; height: 12px; margin: 6px 0; appearance: none; -webkit-appearance: none; background: var(--track); border: 1px solid var(--border); border-radius: 6px; }
+.filterRow input::-webkit-slider-runnable-track { height: 10px; background: transparent; }
+.filterRow input::-moz-range-track { height: 10px; background: transparent; }
+.filterRow input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.filterRow input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.filterRow input:disabled { opacity: 0.5; }
+#filterValue { min-width: 92px; text-align: right; }
+.filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
+.filterRow input { order: 3; flex: 1 0 100%; }
+
+/* Fingers need more room than a mouse. */
+@media (max-width: 700px) {
+  .segments button, #listsRow button.quiet, #listSelect { min-height: 42px; }
+  .placeRow input, .placeRow button, .daypartRow input { height: 42px; }
+  .placeRow button { width: 38px; }
+  .chip, button.quiet { min-height: 38px; }
+  #hourGrid button { padding: 10px 0; }
+  #selectionClose { width: 44px; height: 44px; margin: -12px -14px -12px 0; }
+}
+@media (prefers-reduced-motion: reduce) { #progressBar.unknown #progressFill { animation: none; width: 100% !important; opacity: 0.5; } #progressFill, #panelArrow { transition: none !important; } }
+#prepareLabel { display: block; margin: 6px 0; }
+#prepareLabel input { vertical-align: -2px; }
+/* On phones the map stays in view above the open panel. */
+@media (max-width: 700px) { #placesList { max-height: 160px; } }
+/* Trial "everywhere": what the timetables hold, country by country. */
+#coverage summary { cursor: pointer; padding: 6px 0; }
+#coverage p { margin: 6px 0; }
+#coverage ul { margin: 4px 0; padding-left: 16px; }
+/* The parts of the day in the card. */
+.daypartTimes { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.daypartTimes + br { display: none; }
+.daypartTime { white-space: nowrap; }
+.daypartTime b { font-weight: 600; }
+/* A button beside each search result. */
+.resultRow { display: flex; border-bottom: 1px solid var(--grid); }
+.resultRow:last-child { border-bottom: 0; }
+.resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
+.addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
+.addResult:hover { background: var(--page); }
+/* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
+#legend .filterRow { margin: 6px 0 4px; font-size: 11.5px; }
+#legend .filterRow.isEmpty { display: none; }
+/* One row per place, with a bar in the colour of its time. */
+.eachTime { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; gap: 3px 8px; align-items: center; margin: 3px 0; }
+.eachTime + br { display: none; }
+.eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eachBar { height: 9px; } .eachBar i { display: block; height: 100%; border-radius: 2px; }
+.eachDifference { white-space: nowrap; }
+.eachTime:has(.eachDifference) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.eachMinutes { text-align: right; color: var(--ink); }
+#tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
+.trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+#legendApart { font-size: 12px; margin-top: 4px; }

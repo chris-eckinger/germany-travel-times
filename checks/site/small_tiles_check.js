@@ -44,7 +44,18 @@ const withKept = async (browser, places, lists, countries, more = {}) => {
     await page.evaluate(([west, south, east, north]) => {
       const points = []; for (let row = 0; row < 12; row++) for (let column = 0; column < 12; column++) points.push([south + (north - south) * row / 11, west + (east - west) * column / 11]);
       globalThis.seen = [];
-      const look = () => { const values = points.map(([latitude, longitude]) => { const tile = germanyTravelTimes.tileAt(latitude, longitude); return tile < 0 ? "outside" : germanyTravelTimes.valueOfTile(tile); }), text = values.join(); if (!seen.length || seen[seen.length - 1].text !== text) seen.push({ text, empty: values.filter((value) => value === null || Number.isNaN(value)).length, count: germanyTravelTimes.tiles.count, at: performance.now() }); { const mark = germanyTravelTimes.pictureMark(); if (!globalThis.pictures) globalThis.pictures = []; if (pictures[pictures.length - 1] !== mark) pictures.push(mark); } globalThis.leastPainted = Math.min(globalThis.leastPainted ?? 1, germanyTravelTimes.paintedShare()); globalThis.looking = requestAnimationFrame(look); };
+      // Drawn by the graphics processor, borders between tiles can move by a part of a pixel when the tiles are swapped. So two pictures
+      // count as different when a pixel inside a tile (all pixels up to two away alike, in both pictures) has another colour.
+      // On the canvas every pixel counts.
+      globalThis.otherColours = (first, second) => {
+        if (first.width !== second.width || first.height !== second.height) return true;
+        const a = new Uint32Array(first.data.buffer), b = new Uint32Array(second.data.buffer), width = first.width;
+        if (germanyTravelTimes.drawsBy() === "canvas") return a.some((pixel, at) => pixel !== b[at]);
+        const isInside = (pixels, at) => { for (let down = -2; down <= 2; down++) for (let across = -2; across <= 2; across++) if (pixels[at + down * width + across] !== pixels[at]) return false; return true; };
+        for (let at = 2 * width + 2; at < a.length - 2 * width - 2; at++) if (a[at] !== b[at] && isInside(a, at) && isInside(b, at)) return true;
+        return false;
+      };
+      const look = () => { const values = points.map(([latitude, longitude]) => { const tile = germanyTravelTimes.tileAt(latitude, longitude); return tile < 0 ? "outside" : germanyTravelTimes.valueOfTile(tile); }), text = values.join(); if (!seen.length || seen[seen.length - 1].text !== text) seen.push({ text, empty: values.filter((value) => value === null || Number.isNaN(value)).length, count: germanyTravelTimes.tiles.count, at: performance.now() }); { const mark = germanyTravelTimes.pictureMark(); if (!globalThis.pictures) globalThis.pictures = []; if (mark !== globalThis.lastMark) { globalThis.lastMark = mark; const now = germanyTravelTimes.shownPicture(); if (!globalThis.lastPicture || otherColours(lastPicture, now)) { pictures.push(mark); globalThis.lastPicture = now; } } } globalThis.leastPainted = Math.min(globalThis.leastPainted ?? 1, germanyTravelTimes.paintedShare()); globalThis.looking = requestAnimationFrame(look); };
       globalThis.startLooking = look;
     }, LOOKED_AT.box);
     await lookAt(page, THERE, 11.5);
@@ -56,7 +67,7 @@ const withKept = async (browser, places, lists, countries, more = {}) => {
     await page.screenshot({ path: path.join(__dirname, "screenshots", "small-tiles-done.png") });
     const seen = await page.evaluate(() => { cancelAnimationFrame(looking); return { steps: globalThis.seen.map(({ text, ...rest }) => rest), leastPainted, pictures }; });
     check("zoomed into the country: it has its small tiles, the Netherlands keep their large ones", await partsOf(page) === sizes("small", "large"), `tiles after ${swapped.toFixed(1)} s, their own values after ${done.toFixed(1)} s, ${countAtFirst.toLocaleString("en")} -> ${(await page.evaluate(() => germanyTravelTimes.tiles.count)).toLocaleString("en")} tiles`);
-    check("the picture changed once: the same to the last pixel until the small tiles have their values", seen.pictures.length === 2 && seen.pictures[0] !== seen.pictures[1], seen.pictures.join(" "));
+    check("the picture changed once: no tile gets another colour until the small tiles have their values", seen.pictures.length === 2 && seen.pictures[0] !== seen.pictures[1], seen.pictures.join(" "));
     // Two steps at most: at the change of tiles a point near the edge of a large tile can fall into a small one of the neighbour.
     check("the values in view were never missing and changed together", seen.steps.length <= 3 && seen.steps.every((step) => step.empty === seen.steps[0].empty), JSON.stringify(seen.steps));
     check("the picture was never empty", seen.leastPainted > 0.3, "least painted share " + seen.leastPainted.toFixed(2));
