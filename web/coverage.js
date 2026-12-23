@@ -13,3 +13,5 @@ export const KNOWN_GAPS = {
   spain: "Only part of Spain is in: Renfe's trains, and buses in Catalonia, the Basque Country, Navarre, Valencia and Mallorca; Iryo, Ouigo, national coaches, most city transport and the country buses elsewhere are missing, so trips there can be quicker in reality.",
 };
 export const TICKET_COUNTRIES = ["czechia", "denmark", "germany", "luxembourg", "netherlands"];
+// Countries that no train, bus or ferry of the timetables will ever join to the others.
+export const ISLANDS_WITHOUT_WAY = ["iceland", "cyprus"];

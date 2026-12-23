@@ -158,13 +158,32 @@ export function withOwnStation(results, stations, question, isOnMap) {
   return isTown ? [others[0], ...own, ...others.slice(1)] : [...own, ...others];
 }
 
+// What is on the screen already stays where it is; the rest of the full answer follows below it.
+export function belowShown(shown, results) {
+  const isShown = (result) => shown.some((own) => own.label === result.label && Math.abs(own.latitude - result.latitude) < 0.04 && Math.abs(own.longitude - result.longitude) < 0.06 || (/^(stop|station|train station)\b/.test(result.detail) && isNear(own, result)));
+  return [...shown, ...results.filter((result) => !isShown(result))];
+}
+
 // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
 // area: { countryCodes, box }: where to search. loadNames(): the station names.
 // prepare(results): loads what isOnMap needs to judge these results.
-export async function search(question, mapCentre, loadNames, isOnMap, area, prepare) {
+// showEarly(results): called when the address search is slow, with the site's own train stations (perhaps none). They then
+// stay the first entries of the full answer.
+export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
   const ticket = (runningRequest = {});
   let results = null;
   const names = loadNames().catch(() => null);
+  let shown = [], isAnswered = false;
+  (async () => {
+    await wait(settings.searchOwnStationsAfterMilliseconds);
+    if (isAnswered || ticket !== runningRequest) return;
+    showEarly([]);
+    const stations = await names, matches = (test) => (stations ? searchStations(stations, question, test, true).filter((station) => station.begins).slice(0, ASKS_FOR_STATION.test(simplified(question)) ? settings.searchOwnStationsFirst : 1) : []);      // asked for a town: only its station, so that the town follows at once
+    await prepare(matches(() => true));
+    if (isAnswered || ticket !== runningRequest) return;
+    shown = matches(isOnMap);
+    if (shown.length) showEarly(shown);
+  })().catch(() => {});
   if (performance.now() - photonFailedAt > settings.searchRetryAfterFailureMilliseconds) {
     // One request that breaks off says little: only after a second one do the station names answer.
     for (let attempt = 0; attempt < 2 && !results && ticket === runningRequest; attempt++) {
@@ -178,11 +197,13 @@ export async function search(question, mapCentre, loadNames, isOnMap, area, prep
     // Both answers are shown together: a first line that changes under the finger would be worse than a short wait.
     const stations = await Promise.race([names, wait(settings.searchWaitForStationsMilliseconds)]);
     if (ticket !== runningRequest) return null;
+    isAnswered = true;
     const onMap = results.filter((result) => isOnMap(result.latitude, result.longitude));
-    return { source: "photon", results: (stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap).slice(0, settings.searchResultCount) };
+    return { source: "photon", results: belowShown(shown, stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap).slice(0, settings.searchResultCount) };
   }
   const stations = await loadNames();
   await prepare(searchStations(stations, question, () => true));
   if (ticket !== runningRequest) return null;
-  return { source: "stations", results: searchStations(stations, question, isOnMap) };
+  isAnswered = true;
+  return { source: "stations", results: belowShown(shown, searchStations(stations, question, isOnMap)).slice(0, settings.searchResultCount) };
 }

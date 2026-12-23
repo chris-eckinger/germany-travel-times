@@ -26,6 +26,17 @@ const PHOTON_ANSWER = { type: "FeatureCollection", features: [
   { type: "Feature", geometry: { type: "Point", coordinates: [8.4, 47.4] }, properties: { osm_key: "place", osm_value: "village", type: "city", name: "Oberursel (not in Germany)", country: "Schweiz", countrycode: "CH" } },
 ] };
 
+// A computer with enough memory loads every country (everywhere_check.js). These checks are about Germany and its values, so
+// their browser is one that names no memory and has no mouse pointer: there countries come one by one, as on a phone.
+const loadingOnDemand = (browser) => {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => undefined, configurable: true }); const ask = window.matchMedia.bind(window); window.matchMedia = (question) => ask(question === "(pointer: fine)" ? "not all" : question); });
+    return context;
+  };
+  return browser;
+};
 const isThorough = process.argv.includes("thorough");            // also the list of all 49 sections calculated in the page (47 calculations)
 const outcomes = [], results = { date: new Date().toISOString(), sizes: {} }, exactValues = {};
 // Minutes and seconds since the start, in front of every line: shows where a run spends its time.
@@ -674,7 +685,7 @@ async function runReadyMade(sizeName, browser, memory) {
   record.eastSeconds = (Date.now() - started) / 1000;
   const east = await pageState();
   record.eastFile = readyMadeRequests()[0];
-  check("the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded", east.finished === 0 && !east.engine && east.counted === 8 && readyMadeRequests().length === 1 && engineRequests().length === 0 && /^8 places · from/.test(east.status),
+  check("the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded", east.finished === 0 && !east.engine && east.counted === 8 && readyMadeRequests().length === 1 && engineRequests().length === 0 && /^From 8 places, /.test(east.status),
     record.eastSeconds.toFixed(1) + " s from choosing the list to the coloured map; " + readyMadeRequests()[0]);
   // --- the other direction: one more download; compared with the page's own calculation of the lists run ---
   started = Date.now();
@@ -741,7 +752,7 @@ async function runReadyMade(sizeName, browser, memory) {
     const allTo = await pageState(), allAgainstOwn = exactValues["laptop all to"] ? compareValues(exactValues["laptop all to"], await valuesOf(page)) : null, ownIsFine = isThorough ? allAgainstOwn && allAgainstOwn.sameGrey && allAgainstOwn.sameStep >= 0.95 : true;
     record.allSectionsAgainstOwnCalculation = allAgainstOwn; record.allSectionsLargestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
     check("all 49 sections are coloured from the ready-made result without a calculation, in both directions" + (isThorough ? "; against the page's own 47 calculations: the same tiles without a connection, at least 95% of the tiles in the same colour step" : ""),
-      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^49 places · to/.test(allTo.status),
+      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^To 49 places,/.test(allTo.status),
       record.allSectionsSeconds.toFixed(1) + " s from choosing the list to the coloured map (" + record.allSectionsOtherViewSeconds.toFixed(1) + " s for the other direction); " + (allAgainstOwn ? allAgainstOwn.text : "not compared with the page's own calculation (thorough run only)") + "; largest page process " + memory.peak.largestPageProcessMegabytes + " MB");
     await choose("directionSwitch", "from"); await complete();
   }
@@ -775,7 +786,7 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background; }, null, { timeout: 60000, polling: 50 });
   const preparing = await pageState();
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^2 places · (from|to)/.test(preparing.status) && preparing.finished === unsaved.finished,
+  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
     preparing.note + " [" + preparing.button + "] | " + preparing.status);
   // --- pause and resume ---
   await press(page, "#preparationButton", isPhone);
@@ -816,10 +827,10 @@ async function runReadyMade(sizeName, browser, memory) {
     gaveWay.map((entry) => entry.label + ": own calculation started after " + entry.secondsUntilTheVisitorsCalculationStarted.toFixed(2) + " s, shown after " + entry.secondsUntilShown.toFixed(1) + " s").join("; "));
   // the background takes its timetable up again: the status line must not speak of it
   const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
-    if (!/^2 places · /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+    if (!/^(From|To) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
     if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
   const resumedAfter = await pageState();
-  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^2 places · /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
+  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
   // --- an edit of the list ends it; the edit itself is served at once ---
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background && running.step === "search"; }, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(400);
@@ -896,12 +907,15 @@ async function runQuick(sizeName, browser) {
     painted: germanyTravelTimes.paintedShare(), counted: germanyTravelTimes.countedPlaces(), withValue: germanyTravelTimes.allValues() ? germanyTravelTimes.allValues().reduce((count, value) => count + (value === value ? 1 : 0), 0) : 0, failure: germanyTravelTimes.calculations.state.failure }));
   const choose = async (switchName, value) => { await page.evaluate(([name, key]) => document.querySelector("#" + name + " button[data-value=" + key + "]").click(), [switchName, value]); await page.waitForTimeout(100); await complete(); };
 
-  const loadStarted = Date.now();
   await page.goto(address);
   await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
   await page.waitForTimeout(1500);
-  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent }));
-  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend), ((Date.now() - loadStarted) / 1000).toFixed(1) + " s");
+  // The start view holds all countries; Germany's own tiles are looked at from nearer, and the view is put back.
+  const startView = await page.evaluate(() => { const map = germanyTravelTimes.map, view = { center: map.getCenter().toArray(), zoom: map.getZoom() }; map.jumpTo({ center: [10.2, 51.2], zoom: 5 }); return view; });
+  await page.waitForTimeout(2500);
+  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent, title: document.getElementById("legendTitle").textContent }));
+  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend) && start.title === "Travel times by public transport", "painted share " + start.painted.toFixed(3));
+  await page.evaluate((view) => germanyTravelTimes.map.jumpTo(view), startView);
   // --- one place: search, selection, calculation, coloured map, a known value ---
   const found = await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
   const frankfurtTile = await selectedTile(page), selectionName = await page.textContent("#selectionName");
@@ -910,14 +924,14 @@ async function runQuick(sizeName, browser) {
   await complete();
   const one = await look(), oberurselTile = await page.evaluate((point) => germanyTravelTimes.tileAt(point.latitude, point.longitude), OBERURSEL);
   const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
-  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^1 place · from · Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^From 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
     one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");
   // --- every switch once ---
   const fromDigest = await valuesDigest(page);
   await openPanel(page, isPhone, true);
   await choose("directionSwitch", "to");
   const to = await look(), toDigest = await valuesDigest(page);
-  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^1 place · to/.test(to.status), to.status);
+  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^To 1 place,/.test(to.status), to.status);
   await choose("kindOfDaySwitch", "friday");
   const friday = await look(), fridayDigest = await valuesDigest(page);
   check("the kind-of-day switch: Friday is one new calculation with other values", friday.finished === 3 && fridayDigest !== toDigest && /Friday/.test(friday.status), friday.status);
@@ -965,7 +979,7 @@ async function runQuick(sizeName, browser) {
   if (!await page.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored)))
     check("without ready-made results on the site a prestored list is calculated", list.finished > before.finished && list.counted === 8 && readyMadeRequests.length === 0 && list.painted > 0.08 && list.withValue > 400000,
       ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
-  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
+  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^(From|To) 8 places, /.test(list.status),
     ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
   check("no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -1349,7 +1363,7 @@ async function runTileSets(sizeName, browser) {
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
   // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
-  await triedPage.evaluate(() => { location.hash = "#trials=1&everywhere=off&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => { location.hash = "#trials=1&everywhere=on&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
   await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
   check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; a trial that has ended changes nothing; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
@@ -1400,7 +1414,7 @@ async function runOrder(sizeName, browser) {
   let failure = null;
   // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.
   const runOneSize = (sizeName) => runningSize.run(sizeName, async () => {
-    const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
+    const browserServer = await chromium.launchServer(), browser = loadingOnDemand(await chromium.connect(browserServer.wsEndpoint())), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
       else if (words.includes("links")) await runLinks(sizeName, browser);
@@ -1413,7 +1427,7 @@ async function runOrder(sizeName, browser) {
   });
   try {
     await Promise.all(sizeNames.map(runOneSize));
-    if (!isQuick) { const browser = await chromium.launch(); try { await runWithoutServices(browser); } finally { await browser.close(); } }
+    if (!isQuick) { const browser = loadingOnDemand(await chromium.launch()); try { await runWithoutServices(browser); } finally { await browser.close(); } }
   } catch (error) { failure = failure || error; console.log("\nThe check stopped: " + (error && error.stack || error)); } finally { server.kill(); }
   results.checks = outcomes; results.minutes = Number(((Date.now() - startedAt) / 60000).toFixed(1));
   if (!isQuick) fs.writeFileSync(path.join(__dirname, "results.json"), JSON.stringify(results, null, 1));      // the quick check leaves the full check's record alone
