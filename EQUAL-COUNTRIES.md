@@ -8,7 +8,7 @@ Written on 23 December 2026. `SPEC.md`, section 3, asks for it: every country ha
 - Built on the interface branch: section 1, numbers 4 to 9; section 2, numbers 1 to 6, 10 and 18 to 21 (20 except the zoom buttons).
 - On trial by link (`#trials=1`, see `web/README.md`): section 1, numbers 1 to 3 and 10, and section 2, number 17 (`everywhere=on`; the loading behind it is a stand-in); section 2, numbers 7 (`card=dayparts`) and 11 (`panel=low`).
 - Also built: one list of all countries under About; estimated residents say "about" (section 1, number 13, the words).
-- On trial for several places on a phone: `filter=map` and `add=direct` (`web/README.md`). Open there: from about four places on, a tile does not say how long each person travels, because only the sum is kept.
+- For several places on a phone: the time filter stands on the map (decided by the owner). On trial: `add=direct` (`web/README.md`). `several=each` names each place's time and can colour by the longest trip.
 - Everything else is open.
 
 ## 1. Where Germany is favoured

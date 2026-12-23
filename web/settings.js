@@ -104,6 +104,7 @@ export const settings = {
   millisecondsBeforeSumsAreKept: 1500,
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
+  severalMostPlaces: 12, severalMostPlacesOnPhones: 6,      // trial "several": with more places the single times are not kept
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
@@ -153,8 +154,9 @@ export const TRIALS = [
   { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
   { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
   { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
-  { key: "filter", label: "Time filter", options: [{ key: "panel", label: "As now" }, { key: "map", label: "On the map" }], default: "panel", restarts: true },
   { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
+  { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one's time, longest trip" }], default: "average", restarts: true },
 ];
+export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 
