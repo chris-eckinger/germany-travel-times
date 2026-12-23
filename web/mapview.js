@@ -57,9 +57,9 @@ export function createMapView(container, handlers) {
   let coveredShapes = null;
   function addCover() {
     if (!coveredShapes || !map.getLayer("hexagon-fill") || map.getSource("cover")) return;
-    const layers = map.getStyle().layers, labels = layers.find((layer) => layer.type === "symbol"), ground = layers.find((layer) => layer.type === "background");
+    const layers = map.getStyle().layers, ground = layers.find((layer) => layer.type === "background");
     map.addSource("cover", { type: "geojson", data: coveredShapes });
-    map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, labels ? labels.id : undefined);
+    map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, aboveColours);
   }
   // ON TRIAL (dots): 14 points wide with its white edge, drawn three times as fine.
   function dotPicture(colour) {
@@ -81,6 +81,7 @@ export function createMapView(container, handlers) {
       else if (layer.type === "fill" && ["park", "landcover"].includes(layer["source-layer"]) && !(layer.paint || {})["fill-pattern"]) { set(layer, "fill-color", settings.farGroundColour, "#f8f4f0"); if ((layer.paint || {})["fill-outline-color"]) set(layer, "fill-outline-color", settings.farGroundColour, "#f8f4f0"); }
     }
   }
+  let aboveColours;                                          // the layer of the map style that follows the colours
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -89,7 +90,10 @@ export function createMapView(container, handlers) {
     for (const layer of map.getStyle().layers || []) if (layer.type === "symbol" && layer["source-layer"] === "place" && layer.layout && layer.layout["icon-image"] !== undefined) {
       map.setLayoutProperty(layer.id, "icon-image", ""); map.setLayoutProperty(layer.id, "text-offset", [0, 0]); map.setLayoutProperty(layer.id, "text-anchor", "center");
     }
-    const below = firstLabelLayer ? firstLabelLayer.id : undefined;
+    // The colours lie above the bridges too, which the map style draws after its first symbols (the arrows of one-way streets): otherwise
+    // main roads on bridges stand out of the colours. Buildings, borders and names stay on top.
+    const order = map.getStyle().layers || [], lastBridge = order.findLastIndex((layer) => layer.id.startsWith("bridge_")), afterBridges = order[lastBridge + 1];
+    const below = aboveColours = lastBridge >= 0 && afterBridges && order.indexOf(firstLabelLayer) <= lastBridge ? afterBridges.id : firstLabelLayer ? firstLabelLayer.id : undefined;
     map.addSource("hexagons", { type: "canvas", canvas: hexagonCanvas, coordinates: hexagonCorners, animate: false });
     // The traced borders of the places' tiles. The line lies half inside a tile; a line of width w leaves the share
     // (1 - w / (2 r))^2 of a hexagon with inner radius r free, so w = 2 r (1 - sqrt(share)) keeps exactly the wanted share.
