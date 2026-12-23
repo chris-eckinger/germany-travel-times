@@ -39,6 +39,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 28 | **Must one enter how many come from each place?** | finding, easy to understand | long lists: no, unless the large groups come from one region. 3 to 5 places: only if one brings many more than the others; then a rough "many" is mostly enough | a help line at most; nothing to build |
 | 29 | **Where would most people come?** | finding, better decisions | the best average is nearly that place already, whatever we assume about how willing people are to travel; "Short and fair" costs guests if a long trip keeps people at home | nothing to build |
 | 30 | **Voting goes round in a circle** | finding and picture, easy to understand | with three people a vote between cities often has no real winner, and the city proposed last wins | a picture or two sentences that explain what the map is for; no function |
+| 31 | **Pulling the place closer by a false entry** | finding, better decisions | from three people on, the average is the hardest to cheat with a false home and the easiest with a double weight | nothing to build while one person enters everything; to remember if groups ever enter their places themselves |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1054,6 +1055,29 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** People do not vote by travel time alone. The example was chosen because it is clear; the table says how common circles are. With an even number of people, a draw leaves the earlier proposal standing.
 
+## 31. Pulling the place closer by a false entry
+
+**Principle.** A rule can invite people to say something untrue, because it pays. On a straight road the middle person's home cannot be shifted by exaggerating; the middle between the two outermost can.
+
+**Sources.** [Procaccia and Tennenholtz 2013](https://doi.org/10.1145/2542174.2542175) (abstract: choosing a place for all when everybody states their own position, on a line); [Moulin 1980](https://doi.org/10.1007/bf00128122) (title and own knowledge, text closed).
+
+**Test** (`false_home.py`, homes out of the 49 cities, every ninth tile, 150 random groups with 2 or 3 people, 120 with 5, 40 with 10). One person knows all other homes and names the city that brings the best tile closest to the true home, or enters the true home with weight 2. How often does that save over 15 minutes, and how much on average?
+
+| People | False home: average | "Short and fair" | Longest trip | Double weight: average | "Short and fair" | Longest trip |
+|---|---|---|---|---|---|---|
+| 2 | 57%, 91 min | 67%, 49 min | 73%, 50 min | 81%, 166 min | 55%, 47 min | 0 |
+| 3 | **9%, 7 min** | 62%, 52 min | 80%, 64 min | **68%, 107 min** | 54%, 46 min | 0 |
+| 5 | 21%, 13 min | 45%, 34 min | 79%, 61 min | 48%, 58 min | 34%, 27 min | 0 |
+| 10 | 12%, 8 min | 42%, 26 min | 65%, 45 min | 22%, 25 min | 28%, 17 min | 0 |
+
+- **As in the theory:** from three people on, the average hardly rewards a false home; the longest trip rewards it most, because somebody can pretend to live far beyond.
+- **With weights it is the other way round.** The average follows them strongly, the longest trip ignores them.
+- **The others mostly pay more than the one gains**, all together.
+
+**Would a visitor notice it, and miss it?** No. Today one person enters all places, and they stay in that browser; whoever cheats there cheats alone. It would matter only if the members of a group entered their homes themselves. Then: average as the first view, and weights visible to all. **Kind:** finding, nothing to build.
+
+**Where it breaks down.** The one who cheats knows everything and always gets the best tile; real groups talk. With two people the average has many equally good tiles, so its first column says little.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1146,3 +1170,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 23. One friend more (section 14): `python3 one_more_place.py <folder of the workplaces>` (a few minutes).
 24. Who stays away (section 29): `python3 who_stays_away.py <numbers>` (a few minutes).
 25. Voting (section 30): `python3 put_to_vote.py <numbers> ../../docs/lists.json`, `vote_example.py` the same way (seconds to a few minutes); `vote_picture.py` draws the picture.
+26. False entries (section 31): `python3 false_home.py <numbers>` (several minutes).
