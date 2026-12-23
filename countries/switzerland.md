@@ -21,7 +21,15 @@ Until the answer is there, only scripts and notes are in the repository: no time
 | Residents per 100 m, end of 2025, Federal Statistical Office (STATPOP) | https://data.geo.admin.ch, collection `ch.bfs.statistik-bevoelkerung_haushalte` | open use, source must be named |
 | Residents of Liechtenstein | Kontur Population | CC BY 4.0 |
 | Walking paths, outline, lakes | OpenStreetMap, https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf | ODbL |
-| Heights every 30 m | Copernicus GLO-30, https://copernicus-dem-30m.s3.amazonaws.com (N45 to N48, E005 to E011) | free with the credit "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"; wording not read at the source yet |
+| Heights every 30 m | Copernicus GLO-30, https://copernicus-dem-30m.s3.amazonaws.com (N45 to N48, E005 to E011) | free of charge, with the two sentences below |
+
+**Copernicus heights, duties** (licence read on 23 December 2026: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf, article 6). Whoever publishes the heights or something changed from them must add:
+
+> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+
+> The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+The second may be translated. Nothing may suggest that the programme endorses the site. Whether walking times count as "modified" data is not said; naming both is the safe way.
 
 Into `data/switzerland/raw`: `ch-gtfs.zip`, `ch.osm.pbf` (linked as `openstreetmap.osm.pbf`), `residents_100m.csv` (the file `..._2025_ha_2056.csv`), `kontur_LI.gpkg`, and the height tiles in `heights/`. `walking/add_slopes.py` needs `rasterio`.
 
@@ -64,6 +72,8 @@ The file has its own for 7,647 stations, and they are used: Zürich HB 7 minutes
 - 9.18 million residents. The finer tiles have real counts, not an even share. The office publishes 1 to 3 residents as 3, so the sum is about 1 % too high. 62,000 residents live in tiles whose centre lies abroad.
 - Walks only on mapped ways.
 - **Steep ways are slower** (`walking/add_slopes.py`): 10 % slope takes 1.2 times as long, 20 % 1.7 times, 30 % 2.4 times. It is the mean of up and down, because the network has one time per way. Zürich's centre takes 1.01 times as long, Bern 1.07, St. Gallen 1.11, Pilatus 2.2. Bridges and tunnels count as flat.
+- **Compared with the official Swiss hiking times:** on nine mountain routes ours are 10 % shorter on average (5 to 15 %), taken as the mean of both directions. Nearly all of it is the speed on the flat: 4.8 km/h here, 4.2 there. The effect of slope alone agrees within about 10 % up to 35 % slope. Uphill alone is slower than our mean, downhill faster (Rigi Kulm–Vitznau: ours 181 minutes, official 161 down, 246 up). The formula's constants come from the federal map's own program code (`ProfileService.js` in geoadmin/mf-geoadmin3); no signpost was read.
+- **What the slopes change:** the walk to the nearest stop gets more than 5 minutes longer in 15,999 of the 127,064 finer tiles (12.6 %), home to 69,000 people (0.8 %), and in 31,273 of the 57,456 larger tiles (54 %), mostly mountains far from any stop.
 - The straight-line walk the page allows between two tiles knows no slopes.
 
 ## Checks
@@ -76,5 +86,5 @@ The file has its own for 7,647 stations, and they are used: Zürich HB 7 minutes
 ## Gaps and limits
 
 - Some stop positions are wrong: St. Anton a. A., Hotel Alpenhof (Austria), lies 40 km from its neighbours on the line. A full list was not made.
-- Not checked: the slope factors against signposted hiking times; the page with this data; overlap of border tiles with Germany.
+- Not checked: the page with this data; overlap of border tiles with Germany.
 - The finished package (129 MB, largest file 63 MB) is kept outside the repository. It has to be built again if the machine is gone; that takes about ten minutes after the downloads.
