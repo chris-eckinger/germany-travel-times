@@ -449,6 +449,11 @@ def pieces_of(item):
     return item.pieces if isinstance(item, Joined) else [(item, hop) for hop in item.hops]
 
 
+def fills_gap(trip):
+    """Whether countries.json names this train of the first country as missing in the second country's own files."""
+    return trip.side is FIRST and rail(trip) and any(re.search(entry["line"], trip.line) and re.search(entry["operator"], trip.operator) for entry in known_gaps)
+
+
 def join_kind(kind):
     cut_at = np.array([any(entry.get("cut_by_first") and re.search(entry["station"], name) for entry in through_trains) for name in FIRST.names])
     trips = [FIRST.load_day(kind, near_first | cut_at), SECOND.load_day(kind, near_second)]
@@ -636,7 +641,7 @@ def join_kind(kind):
         in_joined = {id(original) for item in joined for original in item.originals}
         for side in (0, 1):
             for number, trip in trips[side].items():
-                if number not in dropped[side] and id(trip) not in in_joined and not all(where_is(station) == (second, first)[side] for station, _, _ in trip.events):
+                if number not in dropped[side] and id(trip) not in in_joined and (fills_gap(trip) or not all(where_is(station) == (second, first)[side] for station, _, _ in trip.events)):
                     yield side, trip                        # trips wholly inside the other country are left to step 3
         for item in joined:
             yield 2, item
@@ -724,8 +729,7 @@ def join_kind(kind):
             if number in dropped[side] or id(trip) in in_joined or number in taken[side] or number in kept[side]:
                 continue
             places = [where_is(station) for station, _, _ in trip.events]
-            if side == 0 and rail(trip) and all(place == other for place in places) and any(
-                    re.search(entry["line"], trip.line) and re.search(entry["operator"], trip.operator) for entry in known_gaps):
+            if fills_gap(trip) and all(place == other for place in places):
                 filled[f"{trip.line} ({trip.operator})"] += 1
                 continue
             if all(place == other for place in places):
