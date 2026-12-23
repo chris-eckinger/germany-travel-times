@@ -36,6 +36,8 @@ Range over six regions: around Berlin, Magdeburg, Hamburg, Munich, Prague and Ut
 
 **What it could save.** Only the step from the stops to the tiles, not the search. In the trial page that step was a bit over half of the helpers' work (2.1 of 3.8 s in total); the rest, unpacking and joining the stops' values, stays. So one place gains about half of the helpers' work at best, and a long list gains most: every place coarse, one to three places in full.
 
+**A caution about the saving.** In the trial page a coarse tile costs about as much as any other (3.3 against 2.9 millionths of a second). In the faster program of the session on genetics and web search, neighbouring tiles share work, and every 16th tile alone cost a third of all tiles. There 3 to 6% of the tiles would cost clearly more than 3 to 6% of the time. Not measured for this idea.
+
 **Where it breaks down.** It is an estimate and has to be replaced by exact values. The worst single tiles are 12 to 114 minutes off, so a number that is shown on tapping should come from the exact calculation. Tested on the mean of the day, not on single hours, and on a list of 6, not 49. A picture must be there already, or one place must be worked out in full first.
 
 **Relatives in the other notes.** Correcting station sums with every 16th tile (earthquakes and weather) and moving a finished picture to a neighbouring place (medical imaging, 90 to 93% at 10 km) are the same family. This one needs no station sums and does not depend on the distance.
