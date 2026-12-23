@@ -44,7 +44,11 @@ export function middles({ steps, beyond }, positions, latitudeE7, longitudeE7) {
   for (let tile = 0; tile < positions.length; tile++) {
     const position = positions[tile], a = 3 * (position >>> 12), b = 3 * (64 + (position >>> 6 & 63)), c = 3 * (128 + (position & 63));
     let x = steps[a] + steps[b] + steps[c], y = steps[a + 1] + steps[b + 1] + steps[c + 1], z = steps[a + 2] + steps[b + 2] + steps[c + 2];
-    for (let index = 0; index < beyond.length; index++) { const { other, turn } = beyond[index]; if (other[0] * x + other[1] * y + other[2] * z > 1 + 1e-15) { [x, y, z] = folded(turn, [x, y, z]); break; } }
+    for (let index = 0; index < beyond.length; index++) {
+      const { other, turn } = beyond[index]; if (!(other[0] * x + other[1] * y + other[2] * z > 1 + 1e-15)) continue;
+      const wasX = x, wasY = y, wasZ = z;                // folded, without making arrays for every tile
+      x = turn[0] * wasX + turn[1] * wasY + turn[2] * wasZ + turn[9]; y = turn[3] * wasX + turn[4] * wasY + turn[5] * wasZ + turn[10]; z = turn[6] * wasX + turn[7] * wasY + turn[8] * wasZ + turn[11]; break;
+    }
     latitudeE7[tile] = Math.round(Math.atan2(z, Math.sqrt(x * x + y * y)) * scale); longitudeE7[tile] = Math.round(Math.atan2(y, x) * scale);
   }
 }

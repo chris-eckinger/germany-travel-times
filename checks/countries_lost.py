@@ -10,6 +10,7 @@ A ride that begins or ends in a country not given may be up to five minutes off:
 """
 import collections
 import glob
+import gzip
 import json
 import os
 import re
@@ -88,6 +89,12 @@ def given_up(country, kind, numbers):
     entries = [entry for other in countries if other in every for entry in every[other].get("operators_file_counts", []) if entry["with"] == country]
     if not entries:
         return set()
+    if not os.path.exists(f"{built[country]}/trip-ids-{kind}.txt"):          # a country delivered finished: line and operator stand in its trip facts
+        with gzip.open(f"{built[country]}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as handle:
+            columns = handle.readline().rstrip("\n").split("\t")
+            rows = [line.rstrip("\n").split("\t") for line in handle]
+        line_of, operator_of = columns.index("line"), columns.index("operator")
+        return {number for number in numbers if any(re.search(entry["line"], rows[number][line_of]) and re.search(entry["operator"], rows[number][operator_of]) for entry in entries)}
     import duckdb
     names = [line.rstrip("\n").rsplit(",", 3)[0] for line in open(f"{built[country]}/trip-ids-{kind}.txt", encoding="utf-8")][1:]
     database = duckdb.connect(f"{data}/work/feed.duckdb" if country == "germany" else f"{data}/{country}/work/feed.duckdb", read_only=True)

@@ -1,0 +1,702 @@
+stations of germany within 500 m of one of belgium: 304; of belgium: 543
+  1147 m apart with the same name, taken for one if trips confirm it: Dolhain-Gileppe | Dolhain-Gileppe
+
+== weekday: trips touching the common stations: germany 19,345, belgium 34,767
+  matched trips by line (germany, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 14 = 14: 70, 7, 20, 240
+    one kept, rail NJ = NJ: 1, 8, 3, 60
+    one kept, rail R = S41: 34, 3, 0, 0  *
+    one kept, rail RE18 = S43: 35, 4, 1, 60  *
+    repeats a part, dropped, rail NJ = NJ: 1, 5, 0, 0
+    repeats a part, dropped, rail R = S43: 35, 3, 1, 0  *
+    repeats a part, dropped, rail S41 = S41: 34, 2, 1, 0
+  seams put together: 0
+  in both feeds with other times on the way, belgium's kept: 1
+  in both feeds, belgium's kept: 66
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 73
+  repeats a part of a trip already matched, germany's dropped: 70
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 140
+      71  germany's feed, partly inside belgium: bus 24 (Aachener Straßenbahn)
+      20  germany's feed, partly inside belgium: rail ICE 79 (DB Fernverkehr AG)
+      11  germany's feed, partly inside belgium: rail THA (EUROSTAR)
+       3  germany's feed, partly inside belgium: rail ES (European Sleeper)
+       2  germany's feed, partly inside belgium: bus N179 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N300 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 820 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N770 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 180 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 181 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1387 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N884 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N136 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1325 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N84 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1360B (Flixbus)
+       2  germany's feed, partly inside belgium: bus N81 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1310 (Flixbus)
+       2  belgium's feed, partly inside germany: bus 722 (LETEC)
+       1  germany's feed, partly inside belgium: bus N36 (Flixbus)
+       1  germany's feed, partly inside belgium: bus 14 (Aachener Straßenbahn)
+       1  germany's feed, partly inside belgium: bus 380 (Flixbus)
+       1  germany's feed, partly inside belgium: bus N1328 (Flixbus)
+       1  belgium's feed, partly inside germany: bus 14 (LETEC)
+
+== friday: trips touching the common stations: germany 19,706, belgium 35,004
+  matched trips by line (germany, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 14 = 14: 71, 7, 20, 240
+    one kept, rail NJ = NJ: 1, 6, 4, 120
+    one kept, rail R = S41: 34, 3, 0, 0  *
+    one kept, rail RE18 = S43: 35, 4, 1, 60  *
+    repeats a part, dropped, rail NJ = NJ: 1, 5, 0, 0
+    repeats a part, dropped, rail R = S43: 35, 3, 1, 0  *
+    repeats a part, dropped, rail S41 = S41: 34, 2, 1, 0
+  seams put together: 0
+  in both feeds with other times on the way, belgium's kept: 1
+  in both feeds, belgium's kept: 66
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 74
+  repeats a part of a trip already matched, germany's dropped: 70
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 164
+      73  germany's feed, partly inside belgium: bus 24 (Aachener Straßenbahn)
+      20  germany's feed, partly inside belgium: rail ICE 79 (DB Fernverkehr AG)
+      11  germany's feed, partly inside belgium: rail THA (EUROSTAR)
+       5  germany's feed, partly inside belgium: bus N7 (Aachener Straßenbahn)
+       4  germany's feed, partly inside belgium: bus 380 (Flixbus)
+       4  germany's feed, partly inside belgium: bus N84 (Flixbus)
+       3  germany's feed, partly inside belgium: bus 820 (Flixbus)
+       3  germany's feed, partly inside belgium: rail ES (European Sleeper)
+       2  germany's feed, partly inside belgium: bus N179 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N79 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N300 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N770 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 180 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 181 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1387 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N846 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N884 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N136 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N36 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 280 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1325 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1328 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N81 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N818 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 328 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1310 (Flixbus)
+       2  belgium's feed, partly inside germany: bus 722 (LETEC)
+       1  germany's feed, partly inside belgium: bus 14 (Aachener Straßenbahn)
+       1  germany's feed, partly inside belgium: bus N1360B (Flixbus)
+       1  belgium's feed, partly inside germany: bus 14 (LETEC)
+
+== saturday: trips touching the common stations: germany 15,378, belgium 24,604
+  matched trips by line (germany, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 14 = 14: 56, 27, 0, 120
+    one kept, bus 385 = 385: 8, 19, 0, 120
+    one kept, rail R = S41: 34, 11, 0, 0  *
+    one kept, rail RE18 = S43: 34, 4, 1, 60  *
+    repeats a part, dropped, bus 385 = 385: 8, 12, 1, 120
+    repeats a part, dropped, rail R = S43: 34, 3, 1, 0  *
+    repeats a part, dropped, rail S41 = S41: 34, 2, 1, 0
+  seams put together: 0
+  in both feeds, belgium's kept: 65
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 67
+  repeats a part of a trip already matched, belgium's dropped: 8
+  repeats a part of a trip already matched, germany's dropped: 68
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 141
+      57  germany's feed, partly inside belgium: bus 24 (Aachener Straßenbahn)
+      20  germany's feed, partly inside belgium: rail ICE 79 (DB Fernverkehr AG)
+      10  germany's feed, partly inside belgium: rail THA (EUROSTAR)
+       5  germany's feed, partly inside belgium: bus N7 (Aachener Straßenbahn)
+       4  germany's feed, partly inside belgium: bus 380 (Flixbus)
+       4  germany's feed, partly inside belgium: bus N84 (Flixbus)
+       3  germany's feed, partly inside belgium: bus 820 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1153 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N179 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N79 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N300 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N770 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 180 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 181 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1387 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N846 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N884 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N136 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N36 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 280 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1325 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1360B (Flixbus)
+       2  germany's feed, partly inside belgium: bus N81 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N818 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 328 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1310 (Flixbus)
+
+== sunday: trips touching the common stations: germany 10,847, belgium 18,219
+  matched trips by line (germany, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 14 = 14: 32, 40, 0, 120
+    one kept, bus 385 = 385: 8, 19, 0, 120
+    one kept, rail NJ = NJ: 1, 8, 3, 60
+    one kept, rail R = S41: 34, 11, 0, 0  *
+    one kept, rail R = S43: 1, 3, 1, 0  *
+    one kept, rail RE18 = S43: 31, 4, 1, 60  *
+    repeats a part, dropped, bus 385 = 385: 8, 6, 0, 60
+    repeats a part, dropped, rail NJ = NJ: 1, 5, 0, 0
+    repeats a part, dropped, rail R = S43: 31, 3, 1, 0  *
+    repeats a part, dropped, rail S41 = S41: 34, 2, 1, 0
+  seams put together: 0
+  in both feeds, belgium's kept: 64
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 43
+  repeats a part of a trip already matched, belgium's dropped: 8
+  repeats a part of a trip already matched, germany's dropped: 66
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 115
+      31  germany's feed, partly inside belgium: bus 24 (Aachener Straßenbahn)
+      20  germany's feed, partly inside belgium: rail ICE 79 (DB Fernverkehr AG)
+      12  germany's feed, partly inside belgium: rail THA (EUROSTAR)
+       4  germany's feed, partly inside belgium: bus 380 (Flixbus)
+       4  germany's feed, partly inside belgium: bus N84 (Flixbus)
+       3  germany's feed, partly inside belgium: rail ES (European Sleeper)
+       2  germany's feed, partly inside belgium: bus N179 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N79 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N300 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 820 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N770 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 180 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 181 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1387 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N846 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N884 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N136 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N36 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 280 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1325 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1328 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1360B (Flixbus)
+       2  germany's feed, partly inside belgium: bus N81 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N818 (Flixbus)
+       2  germany's feed, partly inside belgium: bus 328 (Flixbus)
+       2  germany's feed, partly inside belgium: bus N1310 (Flixbus)
+       1  belgium's feed, partly inside germany: bus 14 (LETEC)
+
+seconds between the two halves at a seam: 
+  245 m apart with other names, kept as two stations: Aachen, Normaluhr | AACHEN Kapitelstrasse (112 trips in common)
+  237 m apart with other names, kept as two stations: Aachen, Hauptbahnhof (Bus) | AACHEN Normaluhr (112 trips in common)
+  460 m apart with other names, kept as two stations: Aachen, Misereor | AACHEN Hauptbahnhof (110 trips in common)
+  331 m apart with other names, kept as two stations: Aachen, Alter Posthof | AACHEN Misereor (110 trips in common)
+  279 m apart with other names, kept as two stations: Aachen, Elisenbrunnen | AACHEN Alter Posthof (110 trips in common)
+  333 m apart with other names, kept as two stations: Aachen, Bushof | AACHEN Elisenbrunnen (49 trips in common)
+  258 m apart with other names, kept as two stations: Monschau, Unterer Kalk | MONSCHAU Burgau (4 trips in common)
+  256 m apart with other names, kept as two stations: Monschau, Burgau | MONSCHAU Unterer Kalk (4 trips in common)
+  242 m apart with other names, kept as two stations: Monschau, Unterer Kalk | MONSCHAU St. Vither Strasse (4 trips in common)
+
+the same station in both countries: 175
+  1147 m  Dolhain-Gileppe  =  Dolhain-Gileppe  (8 trips in common)
+   331 m  Monschau, Mützenich Kirche  =  MUTZENICH Kirche  (16 trips in common)
+   280 m  Monschau, Mützenich Schiffenborn  =  MUTZENICH Schiffenborn  (16 trips in common)
+   231 m  Rosenheim  =  Rosenheim  (name and place)
+   223 m  Monschau, Bahnhof  =  MONSCHAU Bahnhof  (16 trips in common)
+   218 m  Eupen, Kaplan-Arnold-Strasse  =  EUPEN Kaplan-Arnold-Strasse  (16 trips in common)
+   209 m  Eupen, Meyerskreuz  =  EUPEN Meyerskreuz  (16 trips in common)
+   187 m  Wien Meidling  =  Wien Meidling  (name and place)
+   178 m  Brussels Airport - Zaventem  =  Brussels Airport-Zaventem  (name and place)
+   167 m  Köln Ehrenfeld Bf Ehrenfeld  =  KOLN-EHRENFELD  (name and place)
+   162 m  Eupen, Bahnhof (Bus)  =  EUPEN Bahnhof  (221 trips in common)
+   161 m  Eupen, Bushof  =  Eupen, Bushof  (231 trips in common)
+   154 m  Antwerpen Centraal  =  Antwerpen-Centraal  (name and place)
+   152 m  Wien Hbf  =  Wien HBF  (name and place)
+   145 m  Monschau, Mützenich Alter Gerstenhof  =  MUTZENICH Alter Gerstenhof  (16 trips in common)
+   141 m  Leuven Station (Perron 15)  =  Leuven Station perron 14  (name and place)
+   137 m  Brussels Zaventem Airport  =  Zaventem Brussels Airport perron B  (name and place)
+   136 m  Brussels Zaventem Airport  =  Zaventem Brussels Airport perron C  (name and place)
+   136 m  Brussels Zaventem Airport  =  Zaventem Brussels Airport perron A  (name and place)
+   131 m  Hasselt Station  =  Hasselt  (name and place)
+   127 m  Bressoux  =  Bressoux  (136 trips in common)
+   119 m  Aachen, Normaluhr  =  AACHEN Normaluhr  (117 trips in common)
+   112 m  Breda  =  Breda  (name and place)
+   112 m  Antwerp (P+R Luchtbal)  =  Antwerpen P+R Luchtbal  (name and place)
+   104 m  Leuven  =  Leuven, Station  (name and place)
+   103 m  Eupen, Bahnhof (Bus)  =  Eupen  (name and place)
+   102 m  Angleur  =  ANGLEUR Gare  (name and place)
+    99 m  Leuven Station (Perron 15)  =  Leuven Station perron 15  (name and place)
+    98 m  Eupen, Kehrweg  =  EUPEN Kehrweg  (16 trips in common)
+    93 m  Heerlen  =  Heerlen  (name and place)
+    91 m  Paris Nord  =  Paris Nord  (name and place)
+    88 m  Monschau Höfen Perlenau  =  MONSCHAU Perlenau  (8 trips in common)
+    88 m  Brussels Zaventem Airport  =  BRUSSELS AIRPORT  (name and place)
+    85 m  Leuven  =  Leuven  (name and place)
+    83 m  Luxembourg  =  Luxembourg  (name and place)
+    81 m  Liège Guillemins  =  Liège, Gare des Guillemins  (name and place)
+    77 m  Bruxelles-Nord  =  Bruxelles-Nord / Brussel-Noord  (name and place)
+    73 m  Aachen, Bushof  =  AACHEN Bushof  (180 trips in common)
+    73 m  Monschau Bergstr.  =  MONSCHAU Bergstrasse  (8 trips in common)
+    69 m  Bruxelles Midi  =  Bruxelles-Midi / Brussel-Zuid  (name and place)
+    69 m  Kelmis, Lohmühle  =  KELMIS Lohmühle  (name and place)
+    68 m  Ostbahnhof  =  München Ost  (name and place)
+    66 m  Aachen, Misereor  =  AACHEN Misereor  (119 trips in common)
+    65 m  Raeren, Neustrasse  =  RAEREN Neustrasse (Neustr.)  (name and place)
+    65 m  Maastricht, Station (Bus)  =  Maastricht  (name and place)
+    65 m  Aachen, Jahnplatz  =  AACHEN Jahnplatz  (219 trips in common)
+    63 m  Raeren, Eynatten Autobahn  =  EYNATTEN Autobahn  (185 trips in common)
+    63 m  Liège-Carré  =  Liège-Carré  (128 trips in common)
+    63 m  Aachen, Goldbachstraße  =  AACHEN Goldbachstrasse  (221 trips in common)
+    61 m  Roosendaal  =  Roosendaal  (name and place)
+    60 m  Monschau, Kalterherberg Bahnhof  =  KALTERHERBERG Bahnhof  (8 trips in common)
+    60 m  Linz/Donau Hbf  =  Linz Hbf  (name and place)
+    59 m  Kelmis, B.B.L.  =  KELMIS B.B.L. (Fischenich)  (name and place)
+    57 m  Eupen, Werthplatz  =  EUPEN Werthplatz  (229 trips in common)
+    53 m  Raeren, Driesch  =  RAEREN Driesch (Hauptstrasse)  (34 trips in common)
+    48 m  Aachen West  =  Aix-la-Chapelle Ouest  (135 trips in common)
+    48 m  Nessonvaux  =  NESSONVAUX Gare  (name and place)
+    42 m  Aachen, Alter Posthof  =  AACHEN Alter Posthof  (119 trips in common)
+    39 m  Nessonvaux  =  Nessonvaux  (134 trips in common)
+    38 m  Rotterdam Centraal  =  Rotterdam Centraal  (name and place)
+    37 m  Monschau Flora  =  MONSCHAU Flora  (32 trips in common)
+    37 m  Raeren, Hauset Getenberg  =  HAUSET Getenberg  (34 trips in common)
+    37 m  Fraipont  =  Fraipont  (134 trips in common)
+    36 m  Angleur  =  Angleur  (134 trips in common)
+    35 m  Eupen, Ternell Naturzentrum  =  TERNELL Naturzentrum  (16 trips in common)
+    34 m  Aachen, Augustinerweg  =  KOPFCHEN Augustinerweg  (221 trips in common)
+    34 m  Welkenraedt  =  Welkenraedt  (136 trips in common)
+    33 m  Aachen, Elisenbrunnen  =  AACHEN Elisenbrunnen  (119 trips in common)
+    32 m  St-Quentin(Aisne)  =  Saint-Quentin  (name and place)
+    32 m  Raeren, Botz  =  RAEREN Botz  (34 trips in common)
+    32 m  Maastricht, Wilhelminasingel  =  MAASTRICHT Wilhelminasingel  (name and place)
+    31 m  Kelmis, B.B.L.  =  KELMIS B.B.L. (Knauf)  (name and place)
+    30 m  Vaals, Sint Jozefplein  =  VAALS St. Jozefplein  (name and place)
+    30 m  Raeren, Driesch  =  RAEREN Driesch (Burgstrasse)  (name and place)
+    30 m  Mons  =  Mons  (name and place)
+    29 m  Aulnoye Aymeries  =  Aulnoye Aymeries  (name and place)
+    27 m  Chenee  =  Chênée  (134 trips in common)
+    27 m  Kelmis, SADAR  =  KELMIS SADAR  (name and place)
+    27 m  Monschau Altstadt  =  MONSCHAU Altstadt  (32 trips in common)
+    26 m  Liège-Guillemins  =  Liège-Guillemins  (270 trips in common)
+    26 m  Monschau, Kalterherberg Im Winkel  =  KALTERHERBERG Im Winkel  (8 trips in common)
+    26 m  Trooz  =  Trooz  (134 trips in common)
+    25 m  Eupen, Meier-Dael-Weg  =  EUPEN Meier-Dael-Weg  (16 trips in common)
+    25 m  Monschau, Kalterherberg Monschauer Straße  =  KALTERHERBERG Monschauer Strasse  (8 trips in common)
+    25 m  Salzburg Hbf  =  Salzburg Hbf  (6 trips in common)
+    24 m  Freilassing  =  Freilassing  (name and place)
+    24 m  Liège-Saint-Lambert  =  Liège-Saint-Lambert  (128 trips in common)
+    23 m  Hergenrath  =  Hergenrath  (272 trips in common)
+    23 m  Arlon Gare  =  Arlon Gare  (name and place)
+    23 m  Raeren, Driesch  =  RAEREN Driesch (Neustrasse)  (name and place)
+    21 m  Monschau Dreistegen  =  MONSCHAU Dreistegen  (8 trips in common)
+    21 m  Raeren, Eynatten Feld (Gendarmerie)  =  EYNATTEN Eynattener Feld  (179 trips in common)
+    20 m  Aachen, Köpfchen Altes Zollamt  =  KOPFCHEN Altes Zollamt  (219 trips in common)
+    20 m  Monschau, Mützenich Reichensteiner Straße  =  MUTZENICH Reichensteiner Strasse  (16 trips in common)
+    20 m  Kelmis, Bruch  =  KELMIS Bruch  (name and place)
+    19 m  Aachen, Hbf  =  Aachen Hbf  (274 trips in common)
+    18 m  Köln Hbf  =  Köln Hbf  (name and place)
+    18 m  Bastogne (Gare Sud)  =  Bastogne Gare du Sud  (name and place)
+    16 m  St.Pölten Hbf  =  St.Poelten Hbf  (name and place)
+    16 m  Eupen, Kettenis Dorf  =  KETTENIS Dorf  (213 trips in common)
+    15 m  Monschau Bienenhaus  =  MONSCHAU Bienenhaus  (16 trips in common)
+    15 m  Eupen, Schilsweg  =  EUPEN Schilsweg  (16 trips in common)
+    14 m  Vaals, Bloemendal  =  VAALS Bloemendael  (name and place)
+    13 m  Raeren, Eynatten Grossenbusch  =  EYNATTEN Grossenbusch  (185 trips in common)
+    13 m  Raeren, Hauset Schnellenwind  =  HAUSET Schnellenwind  (34 trips in common)
+    13 m  Vise  =  Visé  (136 trips in common)
+    13 m  Aachen, Hauptbahnhof (Bus)  =  AACHEN Hauptbahnhof  (117 trips in common)
+    13 m  Vaals, Busstation  =  VAALS Busstation  (name and place)
+    12 m  Pepinster  =  Pepinster  (134 trips in common)
+    12 m  Vaals, Parklaan  =  VAALS Parklaan  (name and place)
+    12 m  Koblenz Hauptbahnhof  =  Koblenz Hbf  (name and place)
+    11 m  Monschau, Kalterherberg Kirche  =  KALTERHERBERG Kirche  (8 trips in common)
+    10 m  Eupen, Hookstrasse  =  EUPEN Hookstrasse  (221 trips in common)
+    10 m  Aachen, Ronheider Weg  =  AACHEN Ronheider Weg  (229 trips in common)
+    10 m  Eygelshoven Markt  =  Eygelshoven markt  (135 trips in common)
+    10 m  Raeren, Eynatten Eynattener Heide  =  EYNATTEN Eynattener Heide  (185 trips in common)
+    10 m  St Vith, An den Linden  =  SANKT VITH An den Linden  (name and place)
+    10 m  Raeren, Belven 60  =  RAEREN Belven 60  (34 trips in common)
+    10 m  Aachen, Diepenbenden  =  AACHEN Diepenbenden  (219 trips in common)
+    10 m  Monschau Vennbad  =  MONSCHAU Vennbad  (8 trips in common)
+    10 m  Chaudfontaine  =  Chaudfontaine  (134 trips in common)
+     9 m  Monschau, Burgau  =  MONSCHAU Burgau  (12 trips in common)
+     9 m  Monschau, Unterer Kalk  =  MONSCHAU Unterer Kalk  (12 trips in common)
+     9 m  Raeren, Bergscheid  =  RAEREN Bergscheid  (34 trips in common)
+     9 m  Eupen, Kettenis Libermé  =  KETTENIS Libermé  (213 trips in common)
+     9 m  Raeren, Hauset Frepert  =  HAUSET Frepert  (34 trips in common)
+     9 m  Raeren, Eynatten Schöne Aussicht  =  EYNATTEN Schöne Aussicht  (34 trips in common)
+     7 m  Raeren, Altenbau  =  RAEREN Altenbau  (34 trips in common)
+     7 m  Eupen, Ternell Nahtsief  =  TERNELL Nahtsief  (16 trips in common)
+     7 m  Raeren, Eynatten Depot  =  EYNATTEN Depot  (179 trips in common)
+     7 m  Raeren, Titfeld  =  RAEREN Titfeld  (34 trips in common)
+     7 m  Raeren, Eynatten Eynattener Mühle  =  EYNATTEN Eynattener Mühle  (185 trips in common)
+     7 m  Aachen, Zweiweiherweg  =  AACHEN Zweiweiherweg  (219 trips in common)
+     7 m  Eupen, Kettenis Schöne Aussicht  =  KETTENIS Schöne Aussicht  (213 trips in common)
+     7 m  Verviers Central  =  Verviers-Central  (136 trips in common)
+     7 m  Raeren, Eynatten Vogelsang  =  EYNATTEN Vogelsang  (34 trips in common)
+     6 m  Raeren, Eynatten Loos  =  EYNATTEN Loos  (179 trips in common)
+     6 m  Kelmis, Hattich  =  KELMIS Hattigweg  (name and place)
+     6 m  Bonn Hbf  =  Bonn Hbf  (name and place)
+     6 m  Herzogenrath  =  Herzogenrath  (135 trips in common)
+     6 m  Vaals, Flats  =  VAALS Flat  (name and place)
+     6 m  Eupen, Kettenis Gut Luft  =  KETTENIS Gut Luft  (213 trips in common)
+     5 m  Raeren, Knoppenburg  =  RAEREN Knoppenburg  (34 trips in common)
+     5 m  Kelmis, Friedhof  =  KELMIS Friedhof  (name and place)
+     5 m  Raeren, Köpfchen Grenze  =  KOPFCHEN Grenze  (219 trips in common)
+     5 m  Monschau St. Vither Str.  =  MONSCHAU St. Vither Strasse  (12 trips in common)
+     5 m  Bonn Beuel Bf  =  Bonn-Beuel  (name and place)
+     5 m  Eupen, Schnellewindgasse  =  EUPEN Schnellewindgasse  (213 trips in common)
+     5 m  Raeren, Eynatten Dorf  =  EYNATTEN Dorf  (219 trips in common)
+     4 m  Aachen, Linzenshäuschen  =  AACHEN Linzenshäuschen  (219 trips in common)
+     4 m  Monschau, Mützenich Zoll  =  MUTZENICH Zoll  (16 trips in common)
+     4 m  Raeren, Neudorf  =  RAEREN Neudorf  (34 trips in common)
+     3 m  Aachen, Burtscheid Sebastianstraße  =  AACHEN Sebastianstrasse  (name and place)
+     3 m  Vaals, De Lange Akker  =  VAALS De Lange Akker  (name and place)
+     3 m  Raeren, Hauset Kapelle  =  HAUSET Kapelle  (34 trips in common)
+     2 m  Raeren, Hauset Windmühle  =  HAUSET Windmühle  (34 trips in common)
+     2 m  Raeren, Belven 96  =  RAEREN Belven 96  (34 trips in common)
+     2 m  Raeren, Eynatten Einkaufszentrum  =  EYNATTEN Einkaufszentrum  (185 trips in common)
+     2 m  Raeren, Eynatten Merols  =  EYNATTEN Merols  (213 trips in common)
+     2 m  Raeren, Neuenbau  =  RAEREN Neuenbau  (34 trips in common)
+     2 m  Aachen, Neu-Linzenshäuschen  =  AACHEN Neu-Linzenshäuschen  (219 trips in common)
+     2 m  Kelmis, Belgisches Zollamt Tulje  =  KELMIS Zollamt Tülje  (name and place)
+     2 m  Raeren, Eynatten Am Waldring  =  EYNATTEN Am Waldring  (219 trips in common)
+     2 m  Raeren, Pley  =  RAEREN Pley  (34 trips in common)
+     1 m  Raeren, Neustrasse  =  RAEREN Neustrasse  (34 trips in common)
+     1 m  Raeren, Eynatten Teeheide  =  EYNATTEN Teeheide  (179 trips in common)
+     1 m  Kelmis, B.B.L.  =  KELMIS B.B.L.  (name and place)
+     1 m  Raeren, Hauset Kirche  =  HAUSET Kirche  (34 trips in common)
+     1 m  Eupen, Kettenis Raerenpfad  =  KETTENIS Raerenpfad  (213 trips in common)
+     1 m  Raeren, Hauset Heide  =  HAUSET Heide  (34 trips in common)
+     1 m  Eupen, Kettenis Tal  =  KETTENIS Tal  (213 trips in common)
+     1 m  Eupen, Zur Clouse  =  EUPEN Zur Clouse  (16 trips in common)
+     0 m  Raeren, Eynatten Rothausstrasse  =  EYNATTEN Rothausstrasse  (34 trips in common)
+     0 m  Eupen, Kettenis An den Weihern  =  KETTENIS An den Weihern  (213 trips in common)
+     0 m  Raeren, Hauset Brücke  =  HAUSET Brücke  (34 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 17
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  germany's feed: bus 14 (Aachener Straßenbahn)
+        for example 14: Aachen, Hauptbahnhof (Bus) 7:17 > Aachen, Normaluhr 7:18
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  germany's feed: bus 14 (Aachener Straßenbahn)
+        for example 14: Aachen, Hauptbahnhof (Bus) 7:17 > Aachen, Normaluhr 7:18
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (germany's feed, belgium's feed, joined)
+  bus      0    4     4   ALLMUTHEN Zoll - HERGERSBERG Dorf
+  bus      2    0     2   Aachen station west (Henricistraße) - Brussels-North train station
+  bus      1    0     1   Aachen station west (Henricistraße) - Liège Guillemins
+  bus     71    0    71   Aachen, Bildchen Grenze (Wasserwerk) - Kelmis, Lohmühle
+  bus     67   89    91   Aachen, Köpfchen Altes Zollamt - Raeren, Köpfchen Grenze
+  bus      2    0     2   Antwerp Rooseveltplaats (B5) - Magdeburg, ZOB
+  bus      2    0     2   Brussels South (Gare du Midi) - Münster Frie-Vendt-Platz
+  bus      4    0     4   Brussels-North train station - Düsseldorf central bus station
+  bus      0    2     2   PETERGENSFELD Zoll - ROETGEN Bahnhof
+  bus     11    0    11   St Vith, An den Linden - Steinebrück, Zoll
+  rail    34    0     0   Aachen Süd(Gr) - Hergenrath
+  rail    31    0    31   Aachen Süd(Gr) - Liège-Guillemins
+  rail     0   34    34   Aachen, Hbf - Hergenrath
+  rail     0    1     1   Aachen, Hbf - Verviers Central
+  rail     1    0     1   Hamburg, Hamburg-Harburg - Liège-Guillemins
+== weekday: doubtful, 308
+  few shared stops, kept apart: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Waldfriedhof 15:36 > Aachen, Diepenbenden 16:48 | belgium 14 (LETEC) AACHEN Bushof 16:23 > AACHEN Ronheider Weg 16:39
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 16:34 > Aachen, Diepenbenden 17:48 | belgium 14 (LETEC) AACHEN Bushof 17:23 > AACHEN Ronheider Weg 17:39
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Merkstein Industrieg. Boscheler Berg 15:00 > Aachen, Diepenbenden 16:18 | belgium 14 (LETEC) AACHEN Bushof 15:53 > AACHEN Ronheider Weg 16:09
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Merkstein Industrieg. Boscheler Berg 16:00 > Aachen, Diepenbenden 17:18 | belgium 14 (LETEC) AACHEN Bushof 16:53 > AACHEN Ronheider Weg 17:09
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 15:30 > Aachen, Bushof 16:00 | belgium 728 (LETEC) KELMIS Gemeinschaftsschule 15:30 > HAUSET Kirche 15:54
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 16:30 > Aachen, Bushof 17:00 | belgium 728 (LETEC) KELMIS Gemeinschaftsschule 16:30 > HAUSET Kirche 16:54
+  other bus number, kept apart: germany 33 (Aachener Straßenbahn) Vaals, Flats 8:24 > Aachen, Fuchserde (Waldfriedhof Nord) 9:22 | belgium 396 (LETEC) Eupen, Bushof 7:46 > VAALS Busstation 8:31
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 7:30 > Kelmis, Bruch 7:55 | belgium 728 (LETEC) HAUSET Kirche 7:30 > KELMIS Gemeinschaftsschule 7:54
+  other bus number, kept apart: germany 2 (Aachener Straßenbahn) Aachen, Eilendorf Schubertstraße 6:09 > Aachen, Preuswald 7:02 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 11 (Aachener Straßenbahn) Alsdorf, Mariadorf Dreieck 5:52 > Aachen, Hauptbahnhof (Bus) 6:46 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 21 (Aachener Straßenbahn) Übach-Palenberg, Boscheln Brünestraße 5:35 > Aachen, Fuchserde (Waldfriedhof Nord) 7:04 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 17:00 > Aachen, Bushof 17:30 | belgium 715 (LETEC) WELKENRAEDT Gare SNCB 16:40 > KELMIS B.B.L. 17:03
+  other bus number, kept apart: germany 5 (Aachener Straßenbahn) Aachen, Brand 6:06 > Aachen, Uniklinik 6:56 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 34 (Aachener Straßenbahn) Aachen, Bushof 6:43 > Aachen, Diepenbenden 7:06 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Kelmis, Bruch 7:03 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:57 > Aachen, Elisenbrunnen 8:11 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 7:01 > Liège, place Coronmeuse 8:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 8:58 > Aachen, Elisenbrunnen 10:12 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 8:59 > Liège, place Coronmeuse 9:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:13 > Aachen, Elisenbrunnen 12:27 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 11:14 > Liège, place Coronmeuse 12:16
+  other bus number, kept apart: germany 33 (Aachener Straßenbahn) Vaals, Flats 7:54 > Aachen, Fuchserde (Waldfriedhof Nord) 8:52 | belgium 396 (LETEC) VAALS Busstation 7:56 > KELMIS B.B.L. (Fischenich) 8:21
+  one shared stop only, not added to a trip put together: germany RE4 (National Express) Aachen, Hbf 6:12 > Düsseldorf Hbf 7:28 | germany RE18 (800318 DB Regio AG NRW) Aachen, Hbf 6:17 > Liège-Guillemins 7:53
+  other bus number, kept apart: germany 11 (Aachener Straßenbahn) Aachen, Walheim Hasbach 6:13 > Alsdorf, Hoengen Business Park West 7:55 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany X35 (Aachener Straßenbahn) Stolberg, Abzw. Venwegen 6:06 > Aachen, Elisenbrunnen 6:43 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany V (Aachener Straßenbahn) Vaals, Heuvel 7:00 > Aachen, Vaalserquartier Vaals Grenze 7:04 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 6:45 > VAALS Busstation 7:04
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Westbahnhof (Bus) 6:34 > Aachen, Uniklinik 7:02 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:42 > Maastricht, Station (Bus) 13:48 | belgium 78 (LETEC) Liège, place Coronmeuse 12:46 > MAASTRICHT Station (Perron D) 13:47
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:57 > Maastricht, Station (Bus) 18:03 | belgium 78 (LETEC) Liège, place Coronmeuse 16:55 > MAASTRICHT Station (Perron D) 17:59
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Aachen, Bushof 6:34 > Aachen, Brand Ringstraße 7:07 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  run apart beyond the shared part, not added to a trip put together: belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:08 > Aachen, Bushof 6:49
+  one shared stop only, not added to a trip put together: belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:32 > Aachen, Bushof 7:30
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:15 > Aachen, Bushof 16:33 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:24 > Aachen, Ronheider Weg 16:40
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:15 > Aachen, Bushof 16:33 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:08 > Eupen, Bushof 16:54
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:45 > Aachen, Bushof 17:03 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:54 > Aachen, Ronheider Weg 17:10
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:45 > Aachen, Bushof 17:03 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:38 > Eupen, Bushof 17:24
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:08 > Aachen, Bushof 6:49
+  run apart beyond the shared part, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 7:32 > Aachen, Bushof 8:18
+  run apart beyond the shared part, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:32 > Aachen, Bushof 7:30
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 12:25 > Frankfurt (Main) Hauptbahnhof 15:27 | belgium IC (NMBS/SNCB) Oostende 9:58 > Brussels Airport-Zaventem 12:47
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 5:47 > Aachen, Elisenbrunnen 6:56 | belgium 396 (LETEC) VAALS Busstation 6:30 > Eupen, Bushof 7:13
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:14 > Aachen, Elisenbrunnen 7:28 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 6:45 > VAALS Busstation 7:04
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 7:43 > Aachen, Elisenbrunnen 8:57 | belgium 396 (LETEC) Eupen, Bushof 7:46 > VAALS Busstation 8:31
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 8:28 > Aachen, Elisenbrunnen 9:42 | belgium 78 (LETEC) Liège, place Coronmeuse 7:10 > MAASTRICHT Station (Perron D) 8:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:43 > Aachen, Elisenbrunnen 13:57 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 12:42 > Liège, place Coronmeuse 13:43
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:43 > Aachen, Elisenbrunnen 14:57 | belgium 78 (LETEC) Liège, place Coronmeuse 12:46 > MAASTRICHT Station (Perron D) 13:47
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 17:56 > Aachen, Elisenbrunnen 19:10 | belgium 78 (LETEC) Liège, place Coronmeuse 16:55 > MAASTRICHT Station (Perron D) 17:59
+  other bus number, kept apart: germany 44 (Aachener Straßenbahn) Heerlen, Station 5:47 > Aachen, Kaiserplatz 6:42 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany Netliner (AVV Handeingabe) Roetgen, Post 16:40 > Roetgen, Post 17:35 | belgium 722 (LETEC) Eupen, Bushof 16:45 > ROETGEN Post 17:11
+  other bus number, kept apart: germany Netliner (AVV Handeingabe) Roetgen, Post 16:40 > Roetgen, Post 17:35 | belgium 722 (LETEC) Eupen, Bushof 16:45 > ROETGEN Post 17:11
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:26 > Aachen, Bushof 6:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 6:30 > Eupen, Bushof 6:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:50 > Aachen, Bushof 7:20 | belgium 717 (LETEC) KELMIS B.B.L. (Fischenich) 6:49 > MONTZEN Eglise 7:00
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:50 > Aachen, Bushof 7:20 | belgium 396 (LETEC) VAALS Busstation 6:30 > Eupen, Bushof 7:13
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 7:14 > Aachen, Bushof 7:44 | belgium 396 (LETEC) Eupen, Bushof 6:55 > VAALS Busstation 7:39
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 7:22 > Aachen, Bushof 7:52 | belgium 717 (LETEC) KELMIS B.B.L. (Fischenich) 7:20 > MONTZEN Eglise 7:31
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 8:00 > Aachen, Bushof 8:30 | belgium 715 (LETEC) KELMIS B.B.L. (Knauf) 8:00 > WELKENRAEDT Gare SNCB 8:20
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 8:30 > Aachen, Bushof 9:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 8:30 > Eupen, Bushof 8:52
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:30 > Aachen, Bushof 10:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 8:57 > KELMIS B.B.L. 9:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:30 > Aachen, Bushof 10:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 9:30 > Eupen, Bushof 9:52
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 9:57 > KELMIS B.B.L. 10:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 10:30 > Eupen, Bushof 10:52
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 10:57 > KELMIS B.B.L. 11:33
+== weekday: 73 joined trips with 2,673 hops take the place of 209 trips of germany and 73 of belgium; 568 hops not covered; places where the joined trip changes station 5; 2,790 bytes
+
+== friday: trips per border section, both directions (germany's feed, belgium's feed, joined)
+  bus      0    4     4   ALLMUTHEN Zoll - HERGERSBERG Dorf
+  bus      2    0     2   Aachen station west (Henricistraße) - Brussels-North train station
+  bus      5    0     5   Aachen station west (Henricistraße) - Liège Guillemins
+  bus     78    0    78   Aachen, Bildchen Grenze (Wasserwerk) - Kelmis, Lohmühle
+  bus     68   90    92   Aachen, Köpfchen Altes Zollamt - Raeren, Köpfchen Grenze
+  bus      2    0     2   Antwerp Rooseveltplaats (B5) - Magdeburg, ZOB
+  bus      2    0     2   Brussels South (Gare du Midi) - Münster Frie-Vendt-Platz
+  bus      6    0     6   Brussels-North train station - Düsseldorf central bus station
+  bus      2    0     2   Brussels-North train station - Hauptgüterbahnhof, Saarbrücken
+  bus      0    2     2   PETERGENSFELD Zoll - ROETGEN Bahnhof
+  bus     11    0    11   St Vith, An den Linden - Steinebrück, Zoll
+  rail    34    0     0   Aachen Süd(Gr) - Hergenrath
+  rail    31    0    31   Aachen Süd(Gr) - Liège-Guillemins
+  rail     0   34    34   Aachen, Hbf - Hergenrath
+  rail     0    1     1   Aachen, Hbf - Verviers Central
+  rail     1    0     1   Hamburg, Hamburg-Harburg - Liège-Guillemins
+== friday: doubtful, 317
+  few shared stops, kept apart: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Waldfriedhof 15:36 > Aachen, Diepenbenden 16:48 | belgium 14 (LETEC) AACHEN Bushof 16:23 > AACHEN Ronheider Weg 16:39
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 16:34 > Aachen, Diepenbenden 17:48 | belgium 14 (LETEC) AACHEN Bushof 17:23 > AACHEN Ronheider Weg 17:39
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Merkstein Industrieg. Boscheler Berg 15:00 > Aachen, Diepenbenden 16:18 | belgium 14 (LETEC) AACHEN Bushof 15:53 > AACHEN Ronheider Weg 16:09
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Herzogenrath, Merkstein Industrieg. Boscheler Berg 16:00 > Aachen, Diepenbenden 17:18 | belgium 14 (LETEC) AACHEN Bushof 16:53 > AACHEN Ronheider Weg 17:09
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 15:30 > Aachen, Bushof 16:00 | belgium 728 (LETEC) KELMIS Gemeinschaftsschule 15:30 > HAUSET Kirche 15:54
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 16:30 > Aachen, Bushof 17:00 | belgium 728 (LETEC) KELMIS Gemeinschaftsschule 16:30 > HAUSET Kirche 16:54
+  other bus number, kept apart: germany 33 (Aachener Straßenbahn) Vaals, Flats 8:24 > Aachen, Fuchserde (Waldfriedhof Nord) 9:22 | belgium 396 (LETEC) Eupen, Bushof 7:46 > VAALS Busstation 8:31
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 7:30 > Kelmis, Bruch 7:55 | belgium 728 (LETEC) HAUSET Kirche 7:30 > KELMIS Gemeinschaftsschule 7:54
+  other bus number, kept apart: germany 2 (Aachener Straßenbahn) Aachen, Eilendorf Schubertstraße 6:09 > Aachen, Preuswald 7:02 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 11 (Aachener Straßenbahn) Alsdorf, Mariadorf Dreieck 5:52 > Aachen, Hauptbahnhof (Bus) 6:46 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 21 (Aachener Straßenbahn) Übach-Palenberg, Boscheln Brünestraße 5:35 > Aachen, Fuchserde (Waldfriedhof Nord) 7:04 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 17:00 > Aachen, Bushof 17:30 | belgium 715 (LETEC) WELKENRAEDT Gare SNCB 16:40 > KELMIS B.B.L. 17:03
+  other bus number, kept apart: germany 5 (Aachener Straßenbahn) Aachen, Brand 6:06 > Aachen, Uniklinik 6:56 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 34 (Aachener Straßenbahn) Aachen, Bushof 6:43 > Aachen, Diepenbenden 7:06 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Kelmis, Bruch 7:03 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:57 > Aachen, Elisenbrunnen 8:11 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 7:01 > Liège, place Coronmeuse 8:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 8:58 > Aachen, Elisenbrunnen 10:12 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 8:59 > Liège, place Coronmeuse 9:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:13 > Aachen, Elisenbrunnen 12:27 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 11:14 > Liège, place Coronmeuse 12:16
+  other bus number, kept apart: germany 33 (Aachener Straßenbahn) Vaals, Flats 7:54 > Aachen, Fuchserde (Waldfriedhof Nord) 8:52 | belgium 396 (LETEC) VAALS Busstation 7:56 > KELMIS B.B.L. (Fischenich) 8:21
+  one shared stop only, not added to a trip put together: germany RE4 (National Express) Aachen, Hbf 6:12 > Düsseldorf Hbf 7:28 | germany RE18 (800318 DB Regio AG NRW) Aachen, Hbf 6:17 > Liège-Guillemins 7:53
+  other bus number, kept apart: germany 11 (Aachener Straßenbahn) Aachen, Walheim Hasbach 6:13 > Alsdorf, Hoengen Business Park West 7:55 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany X35 (Aachener Straßenbahn) Stolberg, Abzw. Venwegen 6:06 > Aachen, Elisenbrunnen 6:43 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany V (Aachener Straßenbahn) Vaals, Heuvel 7:00 > Aachen, Vaalserquartier Vaals Grenze 7:04 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 6:45 > VAALS Busstation 7:04
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Westbahnhof (Bus) 6:34 > Aachen, Uniklinik 7:02 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:42 > Maastricht, Station (Bus) 13:48 | belgium 78 (LETEC) Liège, place Coronmeuse 12:46 > MAASTRICHT Station (Perron D) 13:47
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:57 > Maastricht, Station (Bus) 18:03 | belgium 78 (LETEC) Liège, place Coronmeuse 16:55 > MAASTRICHT Station (Perron D) 17:59
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Aachen, Bushof 6:34 > Aachen, Brand Ringstraße 7:07 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  run apart beyond the shared part, not added to a trip put together: belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:08 > Aachen, Bushof 6:49
+  one shared stop only, not added to a trip put together: belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:32 > Aachen, Bushof 7:30
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:15 > Aachen, Bushof 16:33 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:24 > Aachen, Ronheider Weg 16:40
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:15 > Aachen, Bushof 16:33 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:08 > Eupen, Bushof 16:54
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:45 > Aachen, Bushof 17:03 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:54 > Aachen, Ronheider Weg 17:10
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Ronheider Weg 16:45 > Aachen, Bushof 17:03 | germany 14 (Aachener Straßenbahn) Aachen, Bushof 16:38 > Eupen, Bushof 17:24
+  one shared stop only, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:08 > Aachen, Bushof 6:49
+  run apart beyond the shared part, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 7:32 > Aachen, Bushof 8:18
+  run apart beyond the shared part, not added to a trip put together: germany 14 (Aachener Straßenbahn) Aachen, Bushof 6:38 > Eupen, Bushof 7:34 | germany 14 (Aachener Straßenbahn) Eupen, Bushof 6:32 > Aachen, Bushof 7:30
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 5:47 > Aachen, Elisenbrunnen 6:56 | belgium 396 (LETEC) VAALS Busstation 6:30 > Eupen, Bushof 7:13
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:14 > Aachen, Elisenbrunnen 7:28 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 6:45 > VAALS Busstation 7:04
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 7:43 > Aachen, Elisenbrunnen 8:57 | belgium 396 (LETEC) Eupen, Bushof 7:46 > VAALS Busstation 8:31
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 8:28 > Aachen, Elisenbrunnen 9:42 | belgium 78 (LETEC) Liège, place Coronmeuse 7:10 > MAASTRICHT Station (Perron D) 8:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:43 > Aachen, Elisenbrunnen 13:57 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 12:42 > Liège, place Coronmeuse 13:43
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:43 > Aachen, Elisenbrunnen 14:57 | belgium 78 (LETEC) Liège, place Coronmeuse 12:46 > MAASTRICHT Station (Perron D) 13:47
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 17:56 > Aachen, Elisenbrunnen 19:10 | belgium 78 (LETEC) Liège, place Coronmeuse 16:55 > MAASTRICHT Station (Perron D) 17:59
+  other bus number, kept apart: germany 44 (Aachener Straßenbahn) Heerlen, Station 5:47 > Aachen, Kaiserplatz 6:42 | belgium 14 (LETEC) AACHEN Bushof 6:38 > Eupen, Bushof 7:28
+  other bus number, kept apart: germany Netliner (AVV Handeingabe) Roetgen, Post 16:40 > Roetgen, Post 17:35 | belgium 722 (LETEC) Eupen, Bushof 16:45 > ROETGEN Post 17:11
+  other bus number, kept apart: germany Netliner (AVV Handeingabe) Roetgen, Post 16:40 > Roetgen, Post 17:35 | belgium 722 (LETEC) Eupen, Bushof 16:45 > ROETGEN Post 17:11
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:26 > Aachen, Bushof 6:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 6:30 > Eupen, Bushof 6:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:50 > Aachen, Bushof 7:20 | belgium 717 (LETEC) KELMIS B.B.L. (Fischenich) 6:49 > MONTZEN Eglise 7:00
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:50 > Aachen, Bushof 7:20 | belgium 396 (LETEC) VAALS Busstation 6:30 > Eupen, Bushof 7:13
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 7:14 > Aachen, Bushof 7:44 | belgium 396 (LETEC) Eupen, Bushof 6:55 > VAALS Busstation 7:39
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 7:22 > Aachen, Bushof 7:52 | belgium 717 (LETEC) KELMIS B.B.L. (Fischenich) 7:20 > MONTZEN Eglise 7:31
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 8:00 > Aachen, Bushof 8:30 | belgium 715 (LETEC) KELMIS B.B.L. (Knauf) 8:00 > WELKENRAEDT Gare SNCB 8:20
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 8:30 > Aachen, Bushof 9:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 8:30 > Eupen, Bushof 8:52
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:30 > Aachen, Bushof 10:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 8:57 > KELMIS B.B.L. 9:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:30 > Aachen, Bushof 10:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 9:30 > Eupen, Bushof 9:52
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 9:57 > KELMIS B.B.L. 10:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 10:30 > Eupen, Bushof 10:52
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 10:57 > KELMIS B.B.L. 11:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 11:30 > Eupen, Bushof 11:52
+== friday: 74 joined trips with 2,698 hops take the place of 210 trips of germany and 74 of belgium; 617 hops not covered; places where the joined trip changes station 5; 2,822 bytes
+
+== saturday: trips per border section, both directions (germany's feed, belgium's feed, joined)
+  bus      4    0     4   Aachen station west (Henricistraße) - Brussels-North train station
+  bus      5    0     5   Aachen station west (Henricistraße) - Liège Guillemins
+  bus     62    0    62   Aachen, Bildchen Grenze (Wasserwerk) - Kelmis, Lohmühle
+  bus     56   68    68   Aachen, Köpfchen Altes Zollamt - Raeren, Köpfchen Grenze
+  bus      2    0     2   Antwerp Rooseveltplaats (B5) - Magdeburg, ZOB
+  bus      2    0     2   Brussels South (Gare du Midi) - Münster Frie-Vendt-Platz
+  bus      8    0     8   Brussels-North train station - Düsseldorf central bus station
+  bus      2    0     2   Brussels-North train station - Hauptgüterbahnhof, Saarbrücken
+  bus      8    8     8   Eupen, Ternell Nahtsief - Monschau, Mützenich Zoll
+  bus      0    8     0   Monschau, Kalterherberg Bahnhof - Monschau, Kalterherberg Kirche
+  bus     12    0    12   St Vith, An den Linden - Steinebrück, Zoll
+  rail    34    0     0   Aachen Süd(Gr) - Hergenrath
+  rail    30    0    30   Aachen Süd(Gr) - Liège-Guillemins
+  rail     0   34    34   Aachen, Hbf - Hergenrath
+== saturday: doubtful, 228
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:28 > Aachen, Elisenbrunnen 14:42 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 13:30 > Liège, place Coronmeuse 14:30
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:56 > Aachen, Elisenbrunnen 18:10 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 17:00 > Liège, place Coronmeuse 18:00
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:12 > Maastricht, Station (Bus) 13:18 | belgium 78 (LETEC) Liège, place Coronmeuse 12:16 > MAASTRICHT Station (Perron D) 13:14
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 8:25 > Frankfurt (Main) Hauptbahnhof 11:28 | belgium IC (NMBS/SNCB) Kortrijk 7:10 > Brussels Airport-Zaventem 8:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 10:25 > Frankfurt (Main) Hauptbahnhof 13:27 | belgium IC (NMBS/SNCB) Oostende 7:48 > Brussels Airport-Zaventem 10:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 12:25 > Frankfurt (Main) Hauptbahnhof 15:27 | belgium IC (NMBS/SNCB) Oostende 9:48 > Brussels Airport-Zaventem 12:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 14:25 > Frankfurt (Main) Hauptbahnhof 17:27 | belgium IC (NMBS/SNCB) Oostende 11:48 > Brussels Airport-Zaventem 14:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 16:22 > Frankfurt (Main) Hauptbahnhof 19:27 | belgium S8 (NMBS/SNCB) Bruxelles-Midi / Brussel-Zuid 16:20 > Louvain-la-Neuve 17:28
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 16:22 > Frankfurt (Main) Hauptbahnhof 19:27 | belgium IC (NMBS/SNCB) Oostende 13:48 > Brussels Airport-Zaventem 16:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 18:25 > Frankfurt (Main) Hauptbahnhof 21:27 | belgium IC (NMBS/SNCB) Oostende 15:48 > Brussels Airport-Zaventem 18:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 20:25 > Frankfurt (Main) Hauptbahnhof 23:42 | belgium IC (NMBS/SNCB) Oostende 17:48 > Brussels Airport-Zaventem 20:47
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 19:05 > Gulpen-Wittem, Gulpen Busstation 19:33 | belgium 78 (LETEC) Liège, place Coronmeuse 18:12 > MAASTRICHT Station (Perron D) 19:07
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 19:05 > Gulpen-Wittem, Gulpen Busstation 19:33 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 19:10 > VISE Place des Déportés 19:37
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:58 > Aachen, Elisenbrunnen 12:12 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 10:56 > Liège, place Coronmeuse 11:56
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:13 > Aachen, Elisenbrunnen 14:27 | belgium 78 (LETEC) Liège, place Coronmeuse 12:16 > MAASTRICHT Station (Perron D) 13:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 18:05 > Aachen, Elisenbrunnen 19:19 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 18:30 > VAALS Busstation 18:53
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 6:29 > Aachen, Bushof 6:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 6:30 > Eupen, Bushof 6:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 7:29 > Aachen, Bushof 7:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 7:30 > Eupen, Bushof 7:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 8:28 > Aachen, Bushof 8:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 7:57 > KELMIS B.B.L. 8:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 8:28 > Aachen, Bushof 8:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 8:30 > Eupen, Bushof 8:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:28 > Aachen, Bushof 9:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 8:57 > KELMIS B.B.L. 9:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:28 > Aachen, Bushof 9:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 9:30 > Eupen, Bushof 9:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 9:57 > KELMIS B.B.L. 10:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 10:30 > Eupen, Bushof 10:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 10:57 > KELMIS B.B.L. 11:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 11:30 > Eupen, Bushof 11:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 12:30 > Aachen, Bushof 13:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 11:57 > KELMIS B.B.L. 12:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 12:30 > Aachen, Bushof 13:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 12:30 > Eupen, Bushof 12:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 13:30 > Aachen, Bushof 14:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 12:57 > KELMIS B.B.L. 13:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 13:30 > Aachen, Bushof 14:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 13:30 > Eupen, Bushof 13:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 14:30 > Aachen, Bushof 15:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 13:57 > KELMIS B.B.L. 14:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 14:30 > Aachen, Bushof 15:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 14:30 > Eupen, Bushof 14:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 15:30 > Aachen, Bushof 16:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 14:57 > KELMIS B.B.L. 15:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 15:30 > Aachen, Bushof 16:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 15:30 > Eupen, Bushof 15:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 16:30 > Aachen, Bushof 17:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 15:57 > KELMIS B.B.L. 16:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 16:30 > Aachen, Bushof 17:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 16:30 > Eupen, Bushof 16:51
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 17:30 > Aachen, Bushof 18:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 16:57 > KELMIS B.B.L. 17:33
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 17:30 > Aachen, Bushof 18:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 17:30 > Eupen, Bushof 17:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 18:30 > Aachen, Bushof 19:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 17:57 > KELMIS B.B.L. 18:31
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 18:30 > Aachen, Bushof 19:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 18:30 > Eupen, Bushof 18:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 19:28 > Aachen, Bushof 19:58 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 18:57 > KELMIS B.B.L. 19:31
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 19:28 > Aachen, Bushof 19:58 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 19:30 > Eupen, Bushof 19:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 20:28 > Aachen, Bushof 20:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 20:30 > Eupen, Bushof 20:50
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 7:49 > Maastricht, Station (Bus) 8:44 | belgium 396 (LETEC) VAALS Busstation 8:03 > KELMIS B.B.L. (Fischenich) 8:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 8:49 > Maastricht, Station (Bus) 9:47 | belgium 396 (LETEC) VAALS Busstation 9:03 > KELMIS B.B.L. (Fischenich) 9:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:42 > Maastricht, Station (Bus) 10:48 | belgium 78 (LETEC) Liège, place Coronmeuse 9:53 > MAASTRICHT Station (Perron D) 10:49
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:42 > Maastricht, Station (Bus) 10:48 | belgium 396 (LETEC) VAALS Busstation 10:03 > KELMIS B.B.L. (Fischenich) 10:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:42 > Maastricht, Station (Bus) 11:48 | belgium 396 (LETEC) VAALS Busstation 11:03 > KELMIS B.B.L. (Fischenich) 11:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:42 > Maastricht, Station (Bus) 12:48 | belgium 396 (LETEC) VAALS Busstation 12:03 > KELMIS B.B.L. (Fischenich) 12:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:27 > Maastricht, Station (Bus) 13:33 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 13:30 > Liège, place Coronmeuse 14:30
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:42 > Maastricht, Station (Bus) 13:48 | belgium 396 (LETEC) VAALS Busstation 13:03 > KELMIS B.B.L. (Fischenich) 13:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:42 > Maastricht, Station (Bus) 14:48 | belgium 396 (LETEC) VAALS Busstation 14:03 > KELMIS B.B.L. (Fischenich) 14:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:42 > Maastricht, Station (Bus) 15:48 | belgium 396 (LETEC) VAALS Busstation 15:03 > KELMIS B.B.L. (Fischenich) 15:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:42 > Maastricht, Station (Bus) 16:48 | belgium 396 (LETEC) VAALS Busstation 16:03 > KELMIS B.B.L. (Fischenich) 16:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:57 > Maastricht, Station (Bus) 17:03 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 17:00 > Liège, place Coronmeuse 18:00
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:42 > Maastricht, Station (Bus) 17:48 | belgium 396 (LETEC) VAALS Busstation 17:03 > KELMIS B.B.L. (Fischenich) 17:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:42 > Maastricht, Station (Bus) 18:48 | belgium 396 (LETEC) VAALS Busstation 18:03 > KELMIS B.B.L. (Fischenich) 18:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:10 > Maastricht, Station (Bus) 19:14 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 19:10 > VISE Place des Déportés 19:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 19:49 > Maastricht, Station (Bus) 20:44 | belgium 396 (LETEC) VAALS Busstation 20:03 > KELMIS B.B.L. (Fischenich) 20:24
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 20:49 > Maastricht, Station (Bus) 21:44 | belgium 396 (LETEC) VAALS Busstation 21:03 > KELMIS B.B.L. (Fischenich) 21:24
+== saturday: 67 joined trips with 2,572 hops take the place of 200 trips of germany and 75 of belgium; 446 hops not covered; places where the joined trip changes station 23; 2,711 bytes
+
+== sunday: trips per border section, both directions (germany's feed, belgium's feed, joined)
+  bus      2    0     2   Aachen station west (Henricistraße) - Brussels-North train station
+  bus      4    0     4   Aachen station west (Henricistraße) - Liège Guillemins
+  bus     31    0    31   Aachen, Bildchen Grenze (Wasserwerk) - Kelmis, Lohmühle
+  bus     32   33    33   Aachen, Köpfchen Altes Zollamt - Raeren, Köpfchen Grenze
+  bus      2    0     2   Antwerp Rooseveltplaats (B5) - Magdeburg, ZOB
+  bus      2    0     2   Brussels South (Gare du Midi) - Münster Frie-Vendt-Platz
+  bus      8    0     8   Brussels-North train station - Düsseldorf central bus station
+  bus      2    0     2   Brussels-North train station - Hauptgüterbahnhof, Saarbrücken
+  bus      8    8     8   Eupen, Ternell Nahtsief - Monschau, Mützenich Zoll
+  bus      6    0     6   St Vith, An den Linden - Steinebrück, Zoll
+  rail    34    0     0   Aachen Süd(Gr) - Hergenrath
+  rail    32    0    32   Aachen Süd(Gr) - Liège-Guillemins
+  rail     0   34    34   Aachen, Hbf - Hergenrath
+  rail     0    1     1   Aachen, Hbf - Verviers Central
+  rail     1    0     1   Hamburg, Hamburg-Harburg - Liège-Guillemins
+== sunday: doubtful, 149
+  other bus number, kept apart: germany 11 (Aachener Straßenbahn) Alsdorf, Hoengen Goethestraße 23:20 > Aachen, Schmithof Kirche 24:46 | belgium 14 (LETEC) AACHEN Bushof 24:03 > EYNATTEN Dorf 24:33
+  other bus number, kept apart: germany 3A (Aachener Straßenbahn) Aachen, Uniklinik 23:58 > Aachen, Uniklinik 24:32 | belgium 14 (LETEC) AACHEN Bushof 24:03 > EYNATTEN Dorf 24:33
+  other bus number, kept apart: germany 55 (Aachener Straßenbahn) Aachen, Lichtenbusch 23:14 > Aachen, Vaalserquartier Vaals Grenze 24:18 | belgium 14 (LETEC) AACHEN Bushof 24:03 > EYNATTEN Dorf 24:33
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Hörn Kastanienweg 23:59 > Aachen, Uniklinik 24:24 | belgium 14 (LETEC) AACHEN Bushof 24:03 > EYNATTEN Dorf 24:33
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:58 > Maastricht, Station (Bus) 13:04 | belgium 78 (LETEC) Liège, place Coronmeuse 12:10 > MAASTRICHT Station (Perron D) 13:04
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:42 > Maastricht, Station (Bus) 16:48 | belgium 78 (LETEC) Liège, place Coronmeuse 15:50 > MAASTRICHT Station (Perron D) 16:44
+  other bus number, kept apart: germany 22 (Aachener Straßenbahn) Stolberg, Mühlener Bahnhof (Bus) 23:21 > Aachen, Hörn Kastanienweg 24:16 | belgium 14 (LETEC) AACHEN Bushof 24:03 > EYNATTEN Dorf 24:33
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 8:25 > Frankfurt (Main) Hauptbahnhof 11:28 | belgium IC (NMBS/SNCB) Kortrijk 7:10 > Brussels Airport-Zaventem 8:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 10:25 > Frankfurt (Main) Hauptbahnhof 13:27 | belgium IC (NMBS/SNCB) Oostende 7:48 > Brussels Airport-Zaventem 10:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 12:25 > Frankfurt (Main) Hauptbahnhof 15:27 | belgium IC (NMBS/SNCB) Oostende 9:48 > Brussels Airport-Zaventem 12:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 14:25 > Frankfurt (Main) Hauptbahnhof 17:27 | belgium IC (NMBS/SNCB) Oostende 11:48 > Brussels Airport-Zaventem 14:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 16:22 > Frankfurt (Main) Hauptbahnhof 19:27 | belgium IC (NMBS/SNCB) Oostende 13:48 > Brussels Airport-Zaventem 16:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 18:25 > Frankfurt (Main) Hauptbahnhof 21:27 | belgium IC (NMBS/SNCB) Oostende 15:48 > Brussels Airport-Zaventem 18:47
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Bruxelles Midi 20:25 > Frankfurt (Main) Hauptbahnhof 23:42 | belgium IC (NMBS/SNCB) Oostende 17:48 > Brussels Airport-Zaventem 20:47
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 19:05 > Gulpen-Wittem, Gulpen Busstation 19:33 | belgium 78 (LETEC) Liège, place Coronmeuse 18:12 > MAASTRICHT Station (Perron D) 19:05
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 19:05 > Gulpen-Wittem, Gulpen Busstation 19:33 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 19:10 > VISE Place des Déportés 19:37
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:44 > Aachen, Elisenbrunnen 11:58 | belgium 78 (LETEC) Liège, place Coronmeuse 9:51 > MAASTRICHT Station (Perron D) 10:45
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:58 > Aachen, Elisenbrunnen 12:12 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 11:30 > VAALS Busstation 11:49
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:58 > Aachen, Elisenbrunnen 14:12 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 13:30 > VAALS Busstation 13:49
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:58 > Aachen, Elisenbrunnen 16:12 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 15:30 > VAALS Busstation 15:49
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:43 > Aachen, Elisenbrunnen 17:57 | belgium 78 (LETEC) Liège, place Coronmeuse 15:50 > MAASTRICHT Station (Perron D) 16:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:56 > Aachen, Elisenbrunnen 18:10 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 16:55 > Liège, place Coronmeuse 17:51
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:56 > Aachen, Elisenbrunnen 18:10 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 17:30 > VAALS Busstation 17:49
+  other bus number, kept apart: germany 350 (Arriva NL) Gulpen-Wittem, Gulpen Busstation 9:31 > Aachen, Elisenbrunnen 10:12 | belgium 396 (LETEC) KELMIS B.B.L. (Knauf) 9:30 > VAALS Busstation 9:49
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 9:29 > Aachen, Bushof 9:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 9:30 > Eupen, Bushof 9:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:28 > Aachen, Bushof 10:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 9:50 > KELMIS B.B.L. 10:30
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:28 > Aachen, Bushof 10:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 10:30 > Eupen, Bushof 10:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 12:28 > Aachen, Bushof 12:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 11:50 > KELMIS B.B.L. 12:30
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 12:28 > Aachen, Bushof 12:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 12:30 > Eupen, Bushof 12:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 14:28 > Aachen, Bushof 14:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 14:30 > Eupen, Bushof 14:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 15:28 > Aachen, Bushof 15:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 14:50 > KELMIS B.B.L. 15:30
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 16:28 > Aachen, Bushof 16:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 16:30 > Eupen, Bushof 16:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 18:28 > Aachen, Bushof 18:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 17:50 > KELMIS B.B.L. 18:30
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 18:28 > Aachen, Bushof 18:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 18:30 > Eupen, Bushof 18:50
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 20:28 > Aachen, Bushof 20:56 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 19:50 > KELMIS B.B.L. 20:30
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 20:28 > Aachen, Bushof 20:56 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 20:30 > Eupen, Bushof 20:50
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:42 > Maastricht, Station (Bus) 12:48 | belgium 396 (LETEC) VAALS Busstation 12:03 > KELMIS B.B.L. (Fischenich) 12:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:42 > Maastricht, Station (Bus) 14:48 | belgium 396 (LETEC) VAALS Busstation 14:03 > KELMIS B.B.L. (Fischenich) 14:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:42 > Maastricht, Station (Bus) 16:48 | belgium 396 (LETEC) VAALS Busstation 16:03 > KELMIS B.B.L. (Fischenich) 16:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:42 > Maastricht, Station (Bus) 18:48 | belgium 396 (LETEC) VAALS Busstation 18:03 > KELMIS B.B.L. (Fischenich) 18:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:10 > Maastricht, Station (Bus) 19:14 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 19:10 > VISE Place des Déportés 19:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 19:49 > Maastricht, Station (Bus) 20:44 | belgium 396 (LETEC) VAALS Busstation 20:03 > KELMIS B.B.L. (Fischenich) 20:25
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 20:49 > Maastricht, Station (Bus) 21:44 | belgium 396 (LETEC) VAALS Busstation 21:03 > KELMIS B.B.L. (Fischenich) 21:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 9:00 > Kelmis, Bruch 9:24 | belgium 396 (LETEC) VAALS Busstation 9:03 > KELMIS B.B.L. (Fischenich) 9:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 10:00 > Kelmis, Bruch 10:24 | belgium 396 (LETEC) VAALS Busstation 10:03 > KELMIS B.B.L. (Fischenich) 10:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 12:00 > Kelmis, Bruch 12:24 | belgium 396 (LETEC) VAALS Busstation 12:03 > KELMIS B.B.L. (Fischenich) 12:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 14:00 > Kelmis, Bruch 14:24 | belgium 396 (LETEC) VAALS Busstation 14:03 > KELMIS B.B.L. (Fischenich) 14:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 16:00 > Kelmis, Bruch 16:24 | belgium 396 (LETEC) VAALS Busstation 16:03 > KELMIS B.B.L. (Fischenich) 16:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 18:00 > Kelmis, Bruch 18:24 | belgium 396 (LETEC) VAALS Busstation 18:03 > KELMIS B.B.L. (Fischenich) 18:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 20:00 > Kelmis, Bruch 20:24 | belgium 396 (LETEC) VAALS Busstation 20:03 > KELMIS B.B.L. (Fischenich) 20:25
+  other bus number, kept apart: germany 24 (Aachener Straßenbahn) Aachen, Bushof 21:00 > Kelmis, Bruch 21:24 | belgium 396 (LETEC) VAALS Busstation 21:03 > KELMIS B.B.L. (Fischenich) 21:25
+  other bus number, kept apart: germany 380 (Flixbus) Düsseldorf central bus station 15:20 > Antwerp Rooseveltplaats (B5) 18:45 | belgium 2 (De Lijn) Hoboken Zwaantjes 18:23 > Merksem P+R Merksem perron 3 19:05
+  other bus number, kept apart: germany 380 (Flixbus) Düsseldorf central bus station 15:20 > Antwerp Rooseveltplaats (B5) 18:45 | belgium A3 (De Lijn) Boechout P+R Boechout 18:06 > Merksem P+R Merksem perron 2 19:03
+  other bus number, kept apart: germany 380 (Flixbus) D-Flughafen Term. A/B/C 9:30 > Antwerp Rooseveltplaats (B5) 13:35 | belgium 20a (De Lijn) Lier Veemarkt perron 2 12:28 > Antwerpen Roosevelt perron B6 13:37
+  other bus number, kept apart: germany 380 (Flixbus) D-Flughafen Term. A/B/C 9:30 > Antwerp Rooseveltplaats (B5) 13:35 | belgium 17 (De Lijn) Edegem Universitair Ziekenhuis perron 4 13:01 > Antwerpen Felixarchief 13:45
+  other bus number, kept apart: germany 380 (Flixbus) Münster Frie-Vendt-Platz 8:40 > Lille 17:35 | belgium X19 (De Lijn) Rumst Busstation 14:30 > Antwerpen Roosevelt perron B7 15:28
+  other bus number, kept apart: germany 380 (Flixbus) Münster Frie-Vendt-Platz 8:40 > Lille 17:35 | belgium 2 (De Lijn) Hoboken Zwaantjes 15:07 > Merksem P+R Merksem perron 3 15:50
+  other bus number, kept apart: germany 380 (Flixbus) Münster Frie-Vendt-Platz 8:40 > Lille 17:35 | belgium A3 (De Lijn) Boechout P+R Boechout 14:51 > Merksem P+R Merksem perron 2 15:48
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Frankfurt (Main) Hauptbahnhof 6:34 > Bruxelles Midi 9:35 | belgium IC (NMBS/SNCB) Brussels Airport-Zaventem 9:13 > Oostende 12:12
+  run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Frankfurt (Main) Hauptbahnhof 8:33 > Bruxelles Midi 11:35 | belgium IC (NMBS/SNCB) Brussels Airport-Zaventem 11:13 > Oostende 14:12
+== sunday: 43 joined trips with 1,721 hops take the place of 173 trips of germany and 51 of belgium; 223 hops not covered; places where the joined trip changes station 16; 2,407 bytes

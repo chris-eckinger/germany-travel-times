@@ -237,6 +237,21 @@ for station in np.flatnonzero(FIRST.train):
             close[int(station)].append((metres, -other - 1))
             near_first[station] = near_second[other] = True
             report(f"  {metres:.0f} m apart with the same name, taken for one if trips confirm it: {FIRST.names[station]} | {SECOND.names[other]}")
+# "same_stations": pairs whose names and places differ too much for the rules above; they too only become one station when trips confirm it,
+# unless the entry says "without_trips" (one file has the station twice); such a pair goes before every other of the second country's station
+named_same = {}
+for entry in country_settings(second).get("same_stations", []):
+    if entry["with"] == first:
+        pairs = [(station, other) for station in (number for number, name in enumerate(FIRST.names) if name == entry["first"]) for other in (number for number, name in enumerate(SECOND.names) if name == entry["second"])]
+        if len(pairs) != 1:
+            sys.exit(f"same_stations: {len(pairs)} pairs for {entry['first']} | {entry['second']}, expected one")
+        (station, other), metres = pairs[0], metres_between(pairs[0][0], -pairs[0][1] - 1)
+        if (metres, -other - 1) not in close[station]:
+            close[station].append((metres, -other - 1))
+        near_first[station] = near_second[other] = True
+        if entry.get("without_trips"):
+            named_same[-other - 1] = (station, metres)
+        report(f"  {metres:.0f} m apart, named in countries.json, taken for one{'' if entry.get('without_trips') else ' if trips confirm it'}: {entry['first']} | {entry['second']}")
 close_pairs = {(station, code) for station, pairs in close.items() for _, code in pairs}
 
 candidates = []
@@ -863,7 +878,8 @@ def kept_apart_there():
 
 
 apart = kept_apart_there()
-same, reason = {}, {}
+same = {code: station for code, (station, _) in named_same.items()}
+reason = {code: (metres, "named in countries.json") for code, (_, metres) in named_same.items()}
 # A feed may hold one train station twice (Basel Bad Bf, and a second one 60 m away for FlixTrain alone): the one where the same trains stop
 # counts, not the nearest
 trains_in_common = {pair: count for pair, count in evidence_of_all_days.items() if count >= CONFIRMING_TRIPS and FIRST.train[pair[0]] and SECOND.train[-pair[1] - 1]

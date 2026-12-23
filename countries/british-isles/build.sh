@@ -40,7 +40,11 @@ for step in $steps; do
       # stops in the wrong place or at an impossible time: Ireland's from a list, Great Britain's by a rule
       if [ "$country" = ireland ]; then python3 -I prep/repair_stops.py "$feed" countries/ireland-repairs.json; else python3 -I $here/spread_times.py "$feed"; fi
       python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
-      $here/service_days.sh "$country" "$feed" "$built" ;;
+      $here/service_days.sh "$country" "$feed" "$built"
+      if [ "$country" = great-britain ]; then      # trips on demand that list a whole area
+        python3 -I prep/listed_built.py "$built" "$work/listed"; python3 -I prep/unpack_built.py "$work/listed" "$work/unpacked"
+        cp "$work/unpacked"/* "$built/"; rm -r "$work/listed" "$work/unpacked"
+      fi ;;
     tiles)
       python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg $gb/whole_uk.geojson $ie/whole_roi.geojson
       : > "$work/none.bin"

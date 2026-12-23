@@ -21,7 +21,7 @@
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
 import { settings } from "./settings.js";
-import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
+import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, release, unpackStream, unpackStreamInto } from "./data.js";
 import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedChangeTimes, openJoinedTimetable } from "./countries.js";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
@@ -114,7 +114,7 @@ async function start(message) {
     canonicalStations = await loadCanonicalStations(countries);
     const joined = await loadJoinedFootpaths(countries, message.footpathsFile, canonicalStations);
     stationCount = countries.stationCount;
-    for (const name of ["offsets", "targets", "seconds"]) footpathPointers.push(listIntoEngine(joined[name]));
+    for (const name of ["offsets", "targets", "seconds"]) { footpathPointers.push(listIntoEngine(joined[name])); release(joined[name]); }
   } else {
     const footpaths = readContainerDirectory(await fetchDataFile(message.footpathsFile));
     stationCount = footpaths.streams.footpath_offsets.count - 1;
@@ -169,6 +169,7 @@ function packWalks() {
     first += count;
   }
   if (result !== 0) throw new Error(result === -1 ? "The device has too little memory for the tiles" : "The walks could not be set up (" + result + ")");
+  release(accessOffsets, accessStations, accessSeconds);              // copies of this worker's own
   tiles.accessOffsets = tiles.accessStations = tiles.accessSeconds = null;
 }
 // The tiles for the calculations to come. The first ones make the worker ready; the walks of later ones take the place of those before.

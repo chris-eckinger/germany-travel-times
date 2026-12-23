@@ -1,0 +1,1099 @@
+stations of germany within 500 m of one of france: 499; of france: 772
+
+== weekday: trips touching the common stations: germany 65,622, france 49,439
+  ^D$ (^SWEG): only the operator's own file counts, 145 trips of germany's feed dropped
+  matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 30 = Ligne 30: 30, 8, 0, 60  *
+    one kept, rail 82 = 651A: 2, 4, 1, 180  *
+    one kept, rail 82 = 651B: 2, 4, 0, 0  *
+    one kept, rail 82 = 807B: 1, 2, 0, 0  *
+    one kept, rail 83 = 661A: 8, 3, 1, 600  *
+    one kept, rail 83 = 807A: 4, 2, 0, 0  *
+    one kept, rail 84 = 671A: 2, 9, 0, 0  *
+    one kept, rail ICE 82 = 651A: 4, 4, 1, 300  *
+    one kept, rail ICE 82 = 651B: 6, 4, 0, 60  *
+    one kept, rail ICE 83 = 661A: 4, 3, 1, 180  *
+    one kept, rail RB52 = F38: 36, 2, 0, 60  *
+    one kept, rail RB53 = F37: 32, 2, 0, 120  *
+    one kept, rail RE18 = C52: 34, 2, 0, 300  *
+    one kept, rail RS4 = C25: 48, 7, 0, 180  *
+    one kept, rail TER = C52: 4, 7, 0, 0  *
+    one kept, rail TER = P11: 14, 4, 0, 0  *
+    one kept, rail TER = P34: 4, 10, 0, 0  *
+    one kept, rail TGD = 807A: 2, 5, 0, 0  *
+    one kept, rail THA = DEDTM -> FRPNO: 2, 5, 1, 0  *
+    one kept, rail THA = DEKOH -> FRPNO: 3, 5, 0, 0  *
+    one kept, rail THA = FRPNO -> DEDTM: 2, 9, 0, 0  *
+    one kept, rail THA = FRPNO -> DEKOH: 4, 5, 0, 0  *
+    repeats a part, dropped, rail 82 = 651A: 1, 2, 0, 0  *
+    repeats a part, dropped, rail 82 = 651B: 2, 2, 1, 0  *
+    repeats a part, dropped, rail 83 = 661A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail 84 = 671A: 2, 5, 1, 300  *
+    repeats a part, dropped, rail ICE 82 = 651A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail ICE 82 = 651B: 6, 2, 1, 0  *
+    repeats a part, dropped, rail ICE 83 = 661A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail RE18 = C52: 4, 2, 1, 60  *
+    repeats a part, dropped, rail RE19 = P34: 4, 2, 1, 0  *
+    repeats a part, dropped, rail S15 = 651A: 1, 2, 1, 48  *
+    repeats a part, dropped, rail TGD = 807A: 1, 2, 0, 0  *
+    repeats a part, dropped, rail THA = BEBMI -> FRPNO: 3, 2, 0, 0  *
+    repeats a part, dropped, rail THA = FRPNO -> BEBMI: 2, 2, 0, 0  *
+  seams put together: 0
+  in both feeds, france's kept: 57
+  in both feeds, germany's kept: 175
+  inside the other country and unknown to its own feed, dropped: 1
+  overlapping, put together: 16
+  repeats a part of a trip already matched, france's dropped: 6
+  repeats a part of a trip already matched, germany's dropped: 32
+  dropped, because the country's own feed does not know them: 1
+       1  germany's feed, inside france: bus 231 (Karlsruher Verkehrsverbund)
+  kept, though the other feed does not know them (the trip crosses the border): 379
+     145  france's feed, partly inside germany: bus D (CTS)
+      52  germany's feed, partly inside france: bus 220 (SWEG RVF-Gebiet)
+      43  germany's feed, partly inside france: bus 231 (Karlsruher Verkehrsverbund)
+      30  germany's feed, partly inside france: bus 543 (Verkehrsverbund Rhein-Neckar)
+      14  germany's feed, partly inside france: bus 252 (Verkehrsverbund Rhein-Neckar)
+      12  germany's feed, partly inside france: bus Bus (SNCF)
+      10  france's feed, partly inside germany: bus 57R500 (Fluo Grand Est 57)
+       6  germany's feed, partly inside france: bus MS2 (GmbH)
+       5  france's feed, partly inside germany: bus 57R022 (Fluo Grand Est 57)
+       2  germany's feed, partly inside france: bus N872 (Flixbus)
+       2  germany's feed, partly inside france: bus N235 (Flixbus)
+       2  germany's feed, partly inside france: bus 790 (Flixbus)
+       2  germany's feed, partly inside france: bus 1923 (Flixbus)
+       2  germany's feed, partly inside france: bus N215 (Flixbus)
+       2  germany's feed, partly inside france: bus N179 (Flixbus)
+       2  germany's feed, partly inside france: bus N367 (Flixbus)
+       2  germany's feed, partly inside france: bus N191 (Flixbus)
+       2  germany's feed, partly inside france: bus N300 (Flixbus)
+       2  germany's feed, partly inside france: bus 090 (Flixbus)
+       2  germany's feed, partly inside france: bus 820 (Flixbus)
+       2  germany's feed, partly inside france: bus N90 (Flixbus)
+       2  germany's feed, partly inside france: bus 109 (Flixbus)
+       2  germany's feed, partly inside france: bus N91 (Flixbus)
+       2  germany's feed, partly inside france: bus 180 (Flixbus)
+       2  germany's feed, partly inside france: bus 181 (Flixbus)
+       2  germany's feed, partly inside france: bus N1387 (Flixbus)
+       2  germany's feed, partly inside france: bus N1335 (Flixbus)
+       2  germany's feed, partly inside france: bus 108 (Flixbus)
+       2  germany's feed, partly inside france: bus N136 (Flixbus)
+       2  germany's feed, partly inside france: bus N1306 (Flixbus)
+       2  france's feed, partly inside germany: rail P11 (SNCF VOYAGEURS)
+       1  germany's feed, partly inside france: bus N1720 (Flixbus)
+       1  germany's feed, partly inside france: bus N728 (Flixbus)
+       1  germany's feed, partly inside france: bus N1135 (Flixbus)
+       1  germany's feed, partly inside france: bus N236 (Flixbus)
+       1  germany's feed, partly inside france: rail ES (European Sleeper)
+       1  germany's feed, partly inside france: bus 336 (Flixbus)
+       1  germany's feed, partly inside france: bus N880 (Flixbus)
+       1  germany's feed, partly inside france: bus 091 (Flixbus)
+       1  germany's feed, partly inside france: bus N280 (Flixbus)
+
+== friday: trips touching the common stations: germany 66,725, france 49,674
+  ^D$ (^SWEG): only the operator's own file counts, 145 trips of germany's feed dropped
+  matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 30 = Ligne 30: 30, 8, 0, 60  *
+    one kept, rail 82 = 651A: 2, 4, 1, 180  *
+    one kept, rail 82 = 651B: 2, 4, 0, 0  *
+    one kept, rail 82 = 807B: 1, 2, 0, 0  *
+    one kept, rail 83 = 661A: 8, 3, 1, 600  *
+    one kept, rail 83 = 807A: 5, 2, 0, 0  *
+    one kept, rail 84 = 671A: 2, 9, 0, 0  *
+    one kept, rail ICE 82 = 651A: 4, 4, 1, 300  *
+    one kept, rail ICE 82 = 651B: 6, 4, 0, 60  *
+    one kept, rail ICE 83 = 661A: 4, 3, 1, 180  *
+    one kept, rail RB52 = F38: 36, 2, 0, 60  *
+    one kept, rail RB53 = F37: 32, 2, 0, 120  *
+    one kept, rail RE18 = C52: 34, 2, 0, 300  *
+    one kept, rail RS4 = C25: 48, 7, 0, 180  *
+    one kept, rail TER = C52: 4, 7, 0, 0  *
+    one kept, rail TER = P11: 14, 4, 0, 0  *
+    one kept, rail TER = P34: 4, 10, 0, 0  *
+    one kept, rail TGD = 807A: 2, 5, 0, 0  *
+    one kept, rail THA = DEDTM -> FRPNO: 2, 9, 0, 0  *
+    one kept, rail THA = DEKOH -> FRPNO: 4, 5, 0, 0  *
+    one kept, rail THA = FRPNO -> DEDTM: 2, 8, 1, 0  *
+    one kept, rail THA = FRPNO -> DEKOH: 3, 5, 0, 0  *
+    repeats a part, dropped, rail 82 = 651A: 1, 2, 0, 0  *
+    repeats a part, dropped, rail 82 = 651B: 2, 2, 1, 0  *
+    repeats a part, dropped, rail 83 = 661A: 3, 2, 0, 0  *
+    repeats a part, dropped, rail 84 = 671A: 2, 5, 1, 300  *
+    repeats a part, dropped, rail ICE 82 = 651A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail ICE 82 = 651B: 6, 2, 1, 0  *
+    repeats a part, dropped, rail ICE 83 = 661A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail RE18 = C52: 4, 2, 1, 60  *
+    repeats a part, dropped, rail RE19 = P34: 4, 2, 1, 0  *
+    repeats a part, dropped, rail S15 = 651A: 1, 2, 1, 48  *
+    repeats a part, dropped, rail TGD = 807A: 1, 2, 0, 0  *
+    repeats a part, dropped, rail THA = BEBMI -> FRPNO: 3, 2, 0, 0  *
+    repeats a part, dropped, rail THA = FRPNO -> BEBMI: 1, 2, 0, 0  *
+  seams put together: 0
+  in both feeds, france's kept: 58
+  in both feeds, germany's kept: 175
+  inside the other country and unknown to its own feed, dropped: 1
+  overlapping, put together: 16
+  repeats a part of a trip already matched, france's dropped: 5
+  repeats a part of a trip already matched, germany's dropped: 31
+  dropped, because the country's own feed does not know them: 1
+       1  germany's feed, inside france: bus 231 (Karlsruher Verkehrsverbund)
+  kept, though the other feed does not know them (the trip crosses the border): 408
+     145  france's feed, partly inside germany: bus D (CTS)
+      52  germany's feed, partly inside france: bus 220 (SWEG RVF-Gebiet)
+      43  germany's feed, partly inside france: bus 231 (Karlsruher Verkehrsverbund)
+      31  germany's feed, partly inside france: bus 543 (Verkehrsverbund Rhein-Neckar)
+      14  germany's feed, partly inside france: bus 252 (Verkehrsverbund Rhein-Neckar)
+      12  germany's feed, partly inside france: bus Bus (SNCF)
+      10  france's feed, partly inside germany: bus 57R500 (Fluo Grand Est 57)
+       6  germany's feed, partly inside france: bus MS2 (GmbH)
+       5  france's feed, partly inside germany: bus 57R022 (Fluo Grand Est 57)
+       4  germany's feed, partly inside france: bus 090 (Flixbus)
+       3  germany's feed, partly inside france: bus 820 (Flixbus)
+       2  germany's feed, partly inside france: bus N1720 (Flixbus)
+       2  germany's feed, partly inside france: bus N728 (Flixbus)
+       2  germany's feed, partly inside france: bus N710 (Flixbus)
+       2  germany's feed, partly inside france: bus N872 (Flixbus)
+       2  germany's feed, partly inside france: bus N1135 (Flixbus)
+       2  germany's feed, partly inside france: bus N1315 (Flixbus)
+       2  germany's feed, partly inside france: bus N235 (Flixbus)
+       2  germany's feed, partly inside france: bus 492 (Flixbus)
+       2  germany's feed, partly inside france: bus N1326 (Flixbus)
+       2  germany's feed, partly inside france: bus N1316 (Flixbus)
+       2  germany's feed, partly inside france: bus N1759 (Flixbus)
+       2  germany's feed, partly inside france: bus 790 (Flixbus)
+       2  germany's feed, partly inside france: bus 1923 (Flixbus)
+       2  germany's feed, partly inside france: bus N215 (Flixbus)
+       2  germany's feed, partly inside france: bus N179 (Flixbus)
+       2  germany's feed, partly inside france: bus N79 (Flixbus)
+       2  germany's feed, partly inside france: bus N367 (Flixbus)
+       2  germany's feed, partly inside france: bus N191 (Flixbus)
+       2  germany's feed, partly inside france: bus N300 (Flixbus)
+       2  germany's feed, partly inside france: bus N99 (Flixbus)
+       2  germany's feed, partly inside france: bus N90 (Flixbus)
+       2  germany's feed, partly inside france: bus 336 (Flixbus)
+       2  germany's feed, partly inside france: bus N880 (Flixbus)
+       2  germany's feed, partly inside france: bus 109 (Flixbus)
+       2  germany's feed, partly inside france: bus 091 (Flixbus)
+       2  germany's feed, partly inside france: bus N91 (Flixbus)
+       2  germany's feed, partly inside france: bus 180 (Flixbus)
+       2  germany's feed, partly inside france: bus 181 (Flixbus)
+       2  germany's feed, partly inside france: bus N199 (Flixbus)
+
+== saturday: trips touching the common stations: germany 52,954, france 35,834
+  ^D$ (^SWEG): only the operator's own file counts, 169 trips of germany's feed dropped
+  matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 30 = Ligne 30: 26, 8, 0, 60  *
+    one kept, rail 82 = 651A: 2, 4, 1, 60  *
+    one kept, rail 82 = 651B: 2, 4, 0, 0  *
+    one kept, rail 82 = 807A: 1, 2, 0, 0  *
+    one kept, rail 82 = 807B: 1, 2, 0, 0  *
+    one kept, rail 83 = 661A: 8, 3, 1, 0  *
+    one kept, rail 83 = 807A: 3, 2, 0, 0  *
+    one kept, rail 84 = 071A: 2, 9, 0, 0  *
+    one kept, rail 84 = 671A: 2, 5, 1, 0  *
+    one kept, rail ICE 82 = 651A: 2, 4, 1, 0  *
+    one kept, rail ICE 82 = 651B: 4, 4, 0, 60  *
+    one kept, rail ICE 83 = 661A: 3, 3, 1, 0  *
+    one kept, rail RB52 = F38: 30, 5, 0, 60  *
+    one kept, rail RB53 = F37: 26, 7, 0, 120  *
+    one kept, rail RE18 = C52: 11, 2, 0, 0  *
+    one kept, rail RS4 = C25: 30, 7, 0, 180  *
+    one kept, rail TER = C37+: 3, 5, 0, 0  *
+    one kept, rail TER = C52: 8, 7, 0, 0  *
+    one kept, rail TER = P11: 12, 4, 0, 0  *
+    one kept, rail TER = P34: 5, 10, 0, 0  *
+    one kept, rail TER = P51: 4, 6, 1, 0  *
+    one kept, rail TGD = 807A: 2, 6, 0, 0  *
+    one kept, rail THA = BEBMI -> FRPNO: 1, 2, 0, 0  *
+    one kept, rail THA = DEBEC -> FRPNO: 1, 5, 1, 960  *
+    one kept, rail THA = DEDTM -> FRPNO: 2, 5, 1, 960  *
+    one kept, rail THA = DEKOH -> FRPNO: 1, 5, 0, 0  *
+    one kept, rail THA = FRPNO -> DEBEC: 1, 5, 1, 960  *
+    one kept, rail THA = FRPNO -> DEDTM: 3, 5, 1, 960  *
+    one kept, rail THA = FRPNO -> DEKOH: 1, 5, 0, 0  *
+    repeats a part, dropped, rail 82 = 651B: 2, 3, 1, 0  *
+    repeats a part, dropped, rail 83 = 661A: 5, 2, 0, 0  *
+    repeats a part, dropped, rail ICE 82 = 651A: 2, 2, 0, 0  *
+    repeats a part, dropped, rail ICE 82 = 651B: 4, 2, 1, 0  *
+    repeats a part, dropped, rail ICE 83 = 661A: 3, 2, 0, 0  *
+    repeats a part, dropped, rail RE16 = P51: 4, 3, 1, 180  *
+    repeats a part, dropped, rail RE18 = C52: 8, 2, 1, 240  *
+    repeats a part, dropped, rail RE19 = P34: 5, 2, 1, 0  *
+    repeats a part, dropped, rail THA = FRPNO -> BEBMI: 3, 2, 0, 0  *
+  seams put together: 0
+  in both feeds, france's kept: 69
+  in both feeds, germany's kept: 114
+  inside the other country and unknown to its own feed, dropped: 4
+  overlapping, put together: 14
+  repeats a part of a trip already matched, france's dropped: 3
+  repeats a part of a trip already matched, germany's dropped: 33
+  dropped, because the country's own feed does not know them: 4
+       3  germany's feed, inside france: bus 231 (Karlsruher Verkehrsverbund)
+       1  germany's feed, inside france: rail ICE 82 (SNCF)
+  kept, though the other feed does not know them (the trip crosses the border): 403
+     203  france's feed, partly inside germany: bus D (CTS)
+      40  germany's feed, partly inside france: bus 220 (SWEG RVF-Gebiet)
+      21  germany's feed, partly inside france: bus 231 (Karlsruher Verkehrsverbund)
+      18  germany's feed, partly inside france: bus 543 (Verkehrsverbund Rhein-Neckar)
+       7  france's feed, partly inside germany: bus 57R500 (Fluo Grand Est 57)
+       6  germany's feed, partly inside france: bus Bus (SNCF)
+       6  germany's feed, partly inside france: bus MS2 (GmbH)
+       5  france's feed, partly inside germany: bus 57R022 (Fluo Grand Est 57)
+       4  germany's feed, partly inside france: bus 090 (Flixbus)
+       3  germany's feed, partly inside france: bus 820 (Flixbus)
+       2  germany's feed, partly inside france: bus N1720 (Flixbus)
+       2  germany's feed, partly inside france: bus N728 (Flixbus)
+       2  germany's feed, partly inside france: bus N710 (Flixbus)
+       2  germany's feed, partly inside france: bus N872 (Flixbus)
+       2  germany's feed, partly inside france: bus N1135 (Flixbus)
+       2  germany's feed, partly inside france: bus N1315 (Flixbus)
+       2  germany's feed, partly inside france: bus N235 (Flixbus)
+       2  germany's feed, partly inside france: bus 492 (Flixbus)
+       2  germany's feed, partly inside france: bus N1153 (Flixbus)
+       2  germany's feed, partly inside france: bus N1326 (Flixbus)
+       2  germany's feed, partly inside france: bus N1316 (Flixbus)
+       2  germany's feed, partly inside france: bus N1759 (Flixbus)
+       2  germany's feed, partly inside france: bus 790 (Flixbus)
+       2  germany's feed, partly inside france: bus N1151 (Flixbus)
+       2  germany's feed, partly inside france: bus N215 (Flixbus)
+       2  germany's feed, partly inside france: bus N179 (Flixbus)
+       2  germany's feed, partly inside france: bus N79 (Flixbus)
+       2  germany's feed, partly inside france: bus N367 (Flixbus)
+       2  germany's feed, partly inside france: bus N191 (Flixbus)
+       2  germany's feed, partly inside france: bus N300 (Flixbus)
+       2  germany's feed, partly inside france: bus N99 (Flixbus)
+       2  germany's feed, partly inside france: bus N90 (Flixbus)
+       2  germany's feed, partly inside france: bus 336 (Flixbus)
+       2  germany's feed, partly inside france: bus N880 (Flixbus)
+       2  germany's feed, partly inside france: bus 109 (Flixbus)
+       2  germany's feed, partly inside france: bus 091 (Flixbus)
+       2  germany's feed, partly inside france: bus N91 (Flixbus)
+       2  germany's feed, partly inside france: bus 180 (Flixbus)
+       2  germany's feed, partly inside france: bus 181 (Flixbus)
+       2  germany's feed, partly inside france: bus N199 (Flixbus)
+
+== sunday: trips touching the common stations: germany 41,346, france 18,221
+  ^D$ (^SWEG): only the operator's own file counts, 97 trips of germany's feed dropped
+  matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 82 = 651A: 1, 4, 1, 0  *
+    one kept, rail 82 = 651B: 1, 4, 0, 0  *
+    one kept, rail 83 = 661A: 10, 3, 1, 0  *
+    one kept, rail 83 = 807A: 6, 2, 0, 0  *
+    one kept, rail 84 = 071A: 2, 9, 0, 0  *
+    one kept, rail 84 = 671A: 2, 5, 1, 0  *
+    one kept, rail ICE 82 = 651A: 4, 4, 1, 60  *
+    one kept, rail ICE 82 = 651B: 6, 4, 0, 60  *
+    one kept, rail ICE 83 = 661A: 1, 3, 1, 0  *
+    one kept, rail RB52 = F38: 28, 5, 0, 60  *
+    one kept, rail RB53 = F37: 26, 13, 0, 240  *
+    one kept, rail RE18 = C52: 15, 2, 0, 0  *
+    one kept, rail RS4 = C25: 27, 7, 0, 180  *
+    one kept, rail TER = C37+: 3, 5, 0, 0  *
+    one kept, rail TER = C52: 3, 7, 0, 0  *
+    one kept, rail TER = P11: 12, 4, 0, 0  *
+    one kept, rail TER = P34: 3, 10, 0, 0  *
+    one kept, rail TER = P51: 4, 6, 1, 0  *
+    one kept, rail TGD = 807A: 3, 6, 0, 0  *
+    one kept, rail THA = DEBEC -> FRPNO: 1, 5, 1, 960  *
+    one kept, rail THA = DEDTM -> FRPNO: 2, 9, 0, 960  *
+    one kept, rail THA = DEKOH -> FRPNO: 3, 5, 0, 0  *
+    one kept, rail THA = FRPNO -> DEBEC: 1, 5, 1, 960  *
+    one kept, rail THA = FRPNO -> DEDTM: 3, 5, 1, 960  *
+    one kept, rail THA = FRPNO -> DEKOH: 2, 5, 0, 420  *
+    repeats a part, dropped, rail 82 = 651B: 1, 3, 1, 0  *
+    repeats a part, dropped, rail 82 = 807A: 1, 2, 0, 0  *
+    repeats a part, dropped, rail 83 = 661A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail ICE 82 = 651A: 4, 2, 0, 0  *
+    repeats a part, dropped, rail ICE 82 = 651B: 6, 2, 1, 0  *
+    repeats a part, dropped, rail ICE 83 = 661A: 1, 2, 0, 0  *
+    repeats a part, dropped, rail RE16 = P51: 4, 3, 1, 180  *
+    repeats a part, dropped, rail RE18 = C52: 3, 2, 1, 240  *
+    repeats a part, dropped, rail RE19 = P34: 3, 2, 1, 300  *
+    repeats a part, dropped, rail S15 = 651A: 1, 2, 1, 48  *
+    repeats a part, dropped, rail TGD = 805B: 1, 2, 0, 0  *
+    repeats a part, dropped, rail THA = BEBMI -> FRPNO: 2, 2, 0, 0  *
+    repeats a part, dropped, rail THA = FRPNO -> BEBMI: 2, 2, 0, 0  *
+  seams put together: 0
+  in both feeds, france's kept: 39
+  in both feeds, germany's kept: 116
+  inside the other country and unknown to its own feed, dropped: 3
+  overlapping, put together: 14
+  repeats a part of a trip already matched, france's dropped: 5
+  repeats a part of a trip already matched, germany's dropped: 28
+  dropped, because the country's own feed does not know them: 3
+       3  france's feed, inside germany: rail C25 (SNCF VOYAGEURS)
+  kept, though the other feed does not know them (the trip crosses the border): 260
+      97  france's feed, partly inside germany: bus D (CTS)
+      40  germany's feed, partly inside france: bus 220 (SWEG RVF-Gebiet)
+      22  germany's feed, partly inside france: bus 543 (Verkehrsverbund Rhein-Neckar)
+       9  germany's feed, partly inside france: bus 231 (Karlsruher Verkehrsverbund)
+       4  germany's feed, partly inside france: bus 090 (Flixbus)
+       2  germany's feed, partly inside france: bus N1720 (Flixbus)
+       2  germany's feed, partly inside france: bus N728 (Flixbus)
+       2  germany's feed, partly inside france: bus N710 (Flixbus)
+       2  germany's feed, partly inside france: bus N872 (Flixbus)
+       2  germany's feed, partly inside france: bus N1135 (Flixbus)
+       2  germany's feed, partly inside france: bus N1315 (Flixbus)
+       2  germany's feed, partly inside france: bus N235 (Flixbus)
+       2  germany's feed, partly inside france: bus 492 (Flixbus)
+       2  germany's feed, partly inside france: bus N1326 (Flixbus)
+       2  germany's feed, partly inside france: bus N1316 (Flixbus)
+       2  germany's feed, partly inside france: bus N1759 (Flixbus)
+       2  germany's feed, partly inside france: bus 790 (Flixbus)
+       2  germany's feed, partly inside france: bus N215 (Flixbus)
+       2  germany's feed, partly inside france: bus N179 (Flixbus)
+       2  germany's feed, partly inside france: bus N79 (Flixbus)
+       2  germany's feed, partly inside france: bus N367 (Flixbus)
+       2  germany's feed, partly inside france: bus N191 (Flixbus)
+       2  germany's feed, partly inside france: bus N300 (Flixbus)
+       2  germany's feed, partly inside france: bus 820 (Flixbus)
+       2  germany's feed, partly inside france: bus N99 (Flixbus)
+       2  germany's feed, partly inside france: bus N90 (Flixbus)
+       2  germany's feed, partly inside france: bus 336 (Flixbus)
+       2  germany's feed, partly inside france: bus N880 (Flixbus)
+       2  germany's feed, partly inside france: bus 109 (Flixbus)
+       2  germany's feed, partly inside france: bus 091 (Flixbus)
+       2  germany's feed, partly inside france: bus N91 (Flixbus)
+       2  germany's feed, partly inside france: bus 180 (Flixbus)
+       2  germany's feed, partly inside france: bus 181 (Flixbus)
+       2  germany's feed, partly inside france: bus N199 (Flixbus)
+       2  germany's feed, partly inside france: bus N236 (Flixbus)
+       2  germany's feed, partly inside france: bus N780 (Flixbus)
+       2  germany's feed, partly inside france: bus N1387 (Flixbus)
+       2  germany's feed, partly inside france: bus Bus (SNCF)
+       2  germany's feed, partly inside france: bus N1335 (Flixbus)
+       2  germany's feed, partly inside france: rail RS4 (Südwestdeutsche Verkehrs-AG)
+
+seconds between the two halves at a seam: 
+  154 m apart with other names, kept as two stations: Gutenbergstr., Saarbrücken | Gutenbergstrasse C (43 trips in common)
+  431 m apart with other names, kept as two stations: Bahnhof, Forbach (F) | Rue Couturier (43 trips in common)
+  11 m apart, kept as a station of its own beside Aix-en-Provence TGV: Aix-en-Provence TGV | Estación de tren Aix en Provence
+  19 m apart, kept as a station of its own beside Avignon TGV: Avignon TGV | Estación de tren Avignon
+  35 m apart, kept as a station of its own beside Lyon-Part-Dieu: Lyon Part Dieu | Estación de tren Lyon Part Dieu
+  42 m apart, kept as a station of its own beside Marseille Saint-Charles: Marseille-St-Charles | Estación de tren Marseille St Charles
+  43 m apart, kept as a station of its own beside Paris Est: Paris Est | Gare de l'Est
+  56 m apart, kept as a station of its own beside Paris-Nord: Paris Nord | Gare du Nord
+  60 m apart, kept as a station of its own beside Strasbourg: Strasbourg | Gare de Strasbourg
+  61 m apart, kept as a station of its own beside Belfort - Montbéliard TGV: Belfort-Montbéliard TGV | Méroux
+  62 m apart, kept as a station of its own beside Perl: Perl | Perl Gare Routière
+  62 m apart, kept as a station of its own beside Basse-Ham: Basse-Ham | Basse-Ham Stade
+  70 m apart, kept as a station of its own beside Kehl: Kehl Bahnhof | Gare de Kehl / Kehl Bahnhof
+  84 m apart, kept as a station of its own beside Paris-Nord: Paris Nord | Paris Gare du Nord
+  93 m apart, kept as a station of its own beside Krimmeri Meinau: Krimmeri-Meinau | Krimmeri / Stade de la Meinau
+  107 m apart, kept as a station of its own beside Marseille Saint-Charles: Marseille-St-Charles | Marseille-St-Charles
+  239 m apart, kept as a station of its own beside Lyon-Part-Dieu: Lyon Part Dieu | Lyon-Part-Dieu Gare Routière
+
+the same station in both countries: 178
+   254 m  Essen Hbf  =  Essen Hbf  (14 trips in common)
+   199 m  Sierck-les-Bains  =  Sierck-les-Bains  (8 trips in common)
+   179 m  S+U Gesundbrunnen Bhf (Berlin)  =  Berlin-Gesundbrunnen  (10 trips in common)
+   178 m  Marseille-St-Charles  =  Marseille Saint-Charles  (8 trips in common)
+   172 m  Rotterdam Centraal  =  Rotterdam-Centraal  (name and place)
+   148 m  Saint-Louis Gare  =  Saint-Louis  (name and place)
+   135 m  Saint-Louis Gare  =  Gare de Saint-Louis  (name and place)
+   131 m  Schönecker Weg, Saarbrücken  =  Schönecker Weg, Saarbrücken  (86 trips in common)
+   130 m  Avignon TGV  =  AVIGNON - Gare TGV  (name and place)
+   121 m  Duisburg Hbf  =  Duisburg Hbf  (14 trips in common)
+   117 m  Rue St Henri, Stiring-Wendel (F)  =  Rue Saint Henri  (43 trips in common)
+   117 m  Antwerpen Centraal  =  Antwerpen-Centraal  (name and place)
+   115 m  Ulm Hauptbahnhof  =  Ulm Hbf  (12 trips in common)
+   109 m  Soufflenheim Centre de secours  =  Centre de secours  (name and place)
+   109 m  Douane, Creutzwald (F)  =  Creutzwald Douane  (name and place)
+   108 m  Montpellier (Gare Sud de France)  =  Montpellier Sud de France  (name and place)
+   104 m  Rue de Metz, Stiring-Wendel (F)  =  Rue de Metz  (86 trips in common)
+   103 m  Colmar  =  Gare de Colmar  (name and place)
+   102 m  Wingen-sur-Moder  =  Wingen-sur-Moder  (16 trips in common)
+   101 m  Hauptbahnhof, Saarbrücken  =  Gare de Sarrebruck  (86 trips in common)
+    98 m  Frankfurt (Main) Hauptbahnhof  =  Francfort sur le Main  (58 trips in common)
+    97 m  Düsseldorf Hbf  =  Düsseldorf Hbf  (14 trips in common)
+    97 m  Seltz Le Seltzbach  =  Le Seltzbach  (name and place)
+    96 m  Belfort-Montbéliard TGV  =  Belfort - Montbéliard TGV  (8 trips in common)
+    93 m  Halbergstr., Saarbrücken  =  SAARBRÜCKEN - Halbergstrasße / LFA - DFG  (name and place)
+    88 m  Montpellier (Sabines)  =  MONTPELLIER - SABINES TW2  (name and place)
+    87 m  Koenigsmacker Metrich  =  KOENIGSMACKER - Metrich / Ecole  (name and place)
+    83 m  Marseille Airport (Bus Station)  =  Aéroport Marseille  (name and place)
+    82 m  Mulhouse Ville  =  Mulhouse  (60 trips in common)
+    80 m  Lyon Saint-Exupéry Airport  =  Aéroport Lyon  (name and place)
+    79 m  Dortmund Hbf  =  Dortmund Hbf  (14 trips in common)
+    79 m  Rémilly  =  REMILLY - Gare  (name and place)
+    77 m  Forbach(F)  =  Forbach  (148 trips in common)
+    76 m  S Südkreuz Bhf (Berlin)  =  Berlin Suedkreuz  (7 trips in common)
+    74 m  Appenweier Bahnhof  =  Appenweier  (153 trips in common)
+    74 m  Huningue Triangle  =  HUNINGUE - Triangle  (name and place)
+    73 m  Müllheim (Baden) Bahnhof  =  Muellheim (Baden)  (52 trips in common)
+    72 m  Trier, Hauptbahnhof  =  Trèves  (8 trips in common)
+    70 m  München Hbf  =  Munich  (12 trips in common)
+    70 m  Erfurt, Hauptbahnhof  =  Erfurt Hbf  (7 trips in common)
+    69 m  Besançon Franche-Comté TGV  =  Besançon Franche-Comté TGV  (8 trips in common)
+    69 m  Freiburg Hauptbahnhof  =  Freiburg (Breisgau) Hbf  (11 trips in common)
+    66 m  Teting (Moselle)  =  Teting-sur-Nied  (name and place)
+    66 m  Halle (Saale) Hbf  =  Halle (Saale) Hbf  (7 trips in common)
+    66 m  Lille  =  Lille  (name and place)
+    65 m  Karlsruhe Hauptbahnhof  =  Karlsruhe Hbf  (75 trips in common)
+    63 m  Mommenheim  =  Mommenheim  (16 trips in common)
+    60 m  Hombourg-Haut  =  Hombourg-Haut  (12 trips in common)
+    59 m  Koenigsmacker Metrich  =  KOENIGSMACKER - Metrich / Eglise  (name and place)
+    57 m  Amsterdam Centraal  =  Amsterdam-Centraal  (name and place)
+    57 m  Paris Est  =  Paris Est  (108 trips in common)
+    57 m  Bahnhof, Forbach (F)  =  Gare de Forbach  (43 trips in common)
+    57 m  Kaiserslautern, Hbf  =  Kaiserslautern Hbf  (29 trips in common)
+    56 m  Thionville  =  Gare de Thionville  (name and place)
+    56 m  Seltz Gare  =  Seltz  (name and place)
+    54 m  Nice Airport (Bus Station - Terminal 1)  =  Aéroport Terminal 1  (name and place)
+    54 m  S+U Berlin Hauptbahnhof  =  Berlin Hbf-Lehrter Bahnhof Nord  (10 trips in common)
+    53 m  Sarreguemines (F)  =  Sarreguemines  (32 trips in common)
+    52 m  Riedseltz  =  Riedseltz  (name and place)
+    50 m  Dijon (Bus Station)  =  Dijon  (name and place)
+    49 m  St-Quentin(Aisne)  =  Saint-Quentin  (name and place)
+    47 m  Freyming-Merlebach  =  FREYMING-MERLEBACH - Rue De Metz  (name and place)
+    47 m  Champagne-Ardenne TGV  =  Champagne-Ardenne TGV  (name and place)
+    46 m  Metz Ville  =  Metz  (27 trips in common)
+    46 m  Mannheim, Hauptbahnhof  =  Mannheim Hbf  (58 trips in common)
+    45 m  Haguenau  =  Haguenau  (6 trips in common)
+    45 m  Ingwiller  =  Ingwiller  (16 trips in common)
+    45 m  Lahr(Schwarzw)  =  Lahr (Schwarzw)  (7 trips in common)
+    44 m  Kehl Rathaus  =  Kehl Rathaus  (name and place)
+    44 m  Lyon Part Dieu  =  Lyon-Part-Dieu  (8 trips in common)
+    44 m  Hansahaus/Ludwigskirche, Saarbrücken  =  Hansahaus/Ludwigskirche, Saarbrücken  (name and place)
+    44 m  Kehl Bahnhof  =  Kehl  (76 trips in common)
+    44 m  Aachen, Hbf  =  Aachen Hbf  (43 trips in common)
+    43 m  Gutenbergstr., Saarbrücken  =  Gutenbergstr., Saarbrücken  (name and place)
+    43 m  Reims - Champagne-Ardenne TGV  =  Gare de Champagne-Ardenne TGV  (name and place)
+    41 m  Hauptbahnhof  =  Stuttgart Hbf  (46 trips in common)
+    41 m  Faulquemont  =  Faulquemont  (19 trips in common)
+    38 m  Bischwiller  =  Bischwiller  (6 trips in common)
+    38 m  Kork Bahnhof  =  Kork  (153 trips in common)
+    38 m  Neustadt, Hauptbahnhof  =  Neustadt (Weinstr) Hbf  (111 trips in common)
+    36 m  St Avold  =  Saint-Avold  (19 trips in common)
+    36 m  Rémilly  =  Rémilly  (19 trips in common)
+    36 m  Bruxelles Midi  =  Bruxelles-Midi  (60 trips in common)
+    36 m  Apach Eglise  =  Apach Église  (name and place)
+    35 m  Hagenbach  =  Hagenbach  (126 trips in common)
+    35 m  Bening  =  Béning-lès-Saint-Avold  (19 trips in common)
+    35 m  Aulnoye Aymeries  =  Aulnoye-Aymeries  (name and place)
+    35 m  Gare Routière, Creutzwald (F)  =  Creutzwald Gare Routière  (name and place)
+    35 m  Alte Schule (VHS), Naßweiler Großrosseln  =  Alte Schule (VHS), Naßweiler Großrosseln  (name and place)
+    35 m  Apach(Moselle)  =  Apach  (12 trips in common)
+    34 m  Dijon (Bus Station)  =  DIJON Gare  (name and place)
+    34 m  Wissembourg  =  Wissembourg  (122 trips in common)
+    34 m  Soultz-sous-Forets  =  Soultz-sous-Forêts  (6 trips in common)
+    33 m  Obermodern  =  Obermodern  (16 trips in common)
+    32 m  Augsburg Hbf  =  Augsburg Hbf  (12 trips in common)
+    32 m  Diemeringen  =  Diemeringen  (16 trips in common)
+    31 m  Calypso am Schanzenberg, Saarbrücken  =  Calypso am Schanzenberg, Saarbrücken  (86 trips in common)
+    30 m  Südring, Saarbrücken  =  Südring, Saarbrücken  (name and place)
+    30 m  Malling(F)  =  Malling  (8 trips in common)
+    30 m  Landau, Hauptbahnhof  =  Landau (Pfalz) Hbf  (112 trips in common)
+    29 m  Mulhouse (Bus Station)  =  Gare de Mulhouse  (name and place)
+    29 m  Strasbourg  =  Strasbourg  (337 trips in common)
+    29 m  Ringsheim/Europa-Park  =  Ringsheim  (9 trips in common)
+    29 m  Paris Nord  =  Paris-Nord  (60 trips in common)
+    28 m  Brunnen, Leidingen Wallerfangen  =  Brunnen, Leidingen Wallerfangen  (name and place)
+    28 m  Basse-Ham  =  Basse-Ham  (8 trips in common)
+    27 m  Hoelschloch Surbourg  =  Hoelschloch-Surbourg  (4 trips in common)
+    27 m  Neustadt, Süd  =  Neustadt (Weinstraße) Süd  (109 trips in common)
+    26 m  Walbourg  =  Walbourg  (4 trips in common)
+    26 m  Aix-en-Provence TGV  =  Aix-en-Provence TGV  (8 trips in common)
+    25 m  Colmar  =  Colmar  (name and place)
+    25 m  Winden, Bahnhof  =  Winden (Pfalz)  (116 trips in common)
+    25 m  Roeschwoog  =  Roeschwoog  (name and place)
+    24 m  Edenkoben, Bahnhof  =  Edenkoben  (111 trips in common)
+    24 m  Nice Airport (Bus Station - Terminal 1)  =  Aéroport Nice  (name and place)
+    24 m  Luxembourg  =  Luxembourg  (name and place)
+    23 m  Kalhausen  =  Kalhausen Gare  (16 trips in common)
+    22 m  Köln Hbf  =  Köln Hbf  (42 trips in common)
+    22 m  Schweighofen/Pf, Bahnhof  =  Schweighofen  (114 trips in common)
+    21 m  Berg, Bahnhof  =  Berg (Pfalz)  (126 trips in common)
+    21 m  Maikammer-Kirrweiler, Bahnhof  =  Maikammer-Kirrweiler  (111 trips in common)
+    21 m  Kapsweyer, Bahnhof  =  Kapsweyer  (114 trips in common)
+    20 m  Herny  =  Herny  (6 trips in common)
+    20 m  Saint-Louis Carrefour central  =  Carrefour Central  (name and place)
+    20 m  Schaidt, Bahnhof  =  Schaidt (Pfalz)  (114 trips in common)
+    19 m  Paris Charles de Gaulle Airport (Central Bus Station)  =  Paris Charles de Gaulle  (name and place)
+    17 m  Edesheim, Bahnhof  =  Edesheim (Pfalz)  (111 trips in common)
+    17 m  Bantzenheim  =  Bantzenheim  (52 trips in common)
+    17 m  Hoffen  =  Hoffen  (name and place)
+    17 m  Strasbourg Homme de Fer  =  Homme de Fer  (name and place)
+    17 m  Lauterbourg  =  Lauterbourg  (130 trips in common)
+    15 m  Hôtel de Ville, Creutzwald (F)  =  Creutzwald Hôtel de Ville  (name and place)
+    15 m  Baden-Baden  =  Baden-Baden  (8 trips in common)
+    15 m  Neuburg, Bahnhof  =  Neuburg (Rhein)  (126 trips in common)
+    15 m  Liège-Guillemins  =  Liege-Guillemins  (43 trips in common)
+    15 m  Chalon sur Saône  =  Chalon-sur-Saône  (8 trips in common)
+    14 m  Maximiliansau, Im Rüsten  =  Maximiliansau Im Ruesten  (122 trips in common)
+    13 m  Steinfeld/Pf, Bahnhof  =  Steinfeld (Pfalz)  (114 trips in common)
+    13 m  Thionville  =  Thionville  (name and place)
+    12 m  Mons  =  Mons  (name and place)
+    11 m  Rohrbach/Pf, Bahnhof  =  Rohrbach (Pfalz)  (name and place)
+    11 m  Soufflenheim Hall du Marché  =  Hall du Marché  (name and place)
+    11 m  Nonnenweier Rathaus  =  Nonnenweier Rathaus  (name and place)
+    11 m  Bahnhof, Überherrn  =  Bahnhof, Überherrn  (name and place)
+    11 m  Legelshurst Bahnhof  =  Legelshurst  (153 trips in common)
+    10 m  Rue St Charles, Stiring-Wendel (F)  =  Rue Saint Charles  (43 trips in common)
+    10 m  Konz, Bahnhof Mitte  =  Konz Mitte  (8 trips in common)
+    10 m  Koenigsmacker  =  Koenigsmacker  (8 trips in common)
+     9 m  Strasbourg Etoile Bourse  =  Etoile Bourse  (name and place)
+     9 m  Wörth/Rh, Bahnhof  =  Woerth (Rhein)  (130 trips in common)
+     9 m  Koenigsmacker Centre  =  Koenigsmacker Centre  (name and place)
+     9 m  Deutsche Rentenvers. Saarland, Saarbrücken  =  Deutsche Rentenvers. Saarland, Saarbrücken  (name and place)
+     9 m  Neuenburg (Baden) Bahnhof  =  Neuenburg (Baden)  (52 trips in common)
+     9 m  Oermingen  =  Oermingen  (16 trips in common)
+     8 m  Offenburg Bahnhof  =  Offenburg  (162 trips in common)
+     8 m  Saarbrücken Hbf  =  Sarrebruck  (187 trips in common)
+     8 m  Rue des Écoles, Stiring-Wendel (F)  =  Rue des Ecoles  (86 trips in common)
+     8 m  Bahnhofstr., Saarbrücken  =  Bahnhofstrasse  (43 trips in common)
+     7 m  Avignon TGV  =  Avignon TGV  (8 trips in common)
+     7 m  Cannes (Le Cannet)  =  Cannes  (name and place)
+     7 m  Perl  =  Perl  (4 trips in common)
+     6 m  Kappel Rathaus  =  Kappel Rathaus  (name and place)
+     6 m  Knöringen-Essingen, Bahnhof  =  Knöringen-Essingen  (111 trips in common)
+     6 m  Wittenweier Krone  =  Wittenweier Krone  (name and place)
+     5 m  Schallerweg, Überherrn  =  Schallerweg, Überherrn  (name and place)
+     4 m  Freiburg, Schiff  =  Freiburg, Schiff  (name and place)
+     4 m  Brême d'Or, Stiring-Wendel (F)  =  Breme d'Or  (86 trips in common)
+     4 m  Kehl Hochschule/Läger  =  Hochschule / Läger  (name and place)
+     3 m  Rust Europapark  =  Rust Europapark  (name and place)
+     3 m  HBF SaarLB, Saarbrücken  =  HBF SaarLB, Saarbrücken  (name and place)
+     3 m  Krimmeri-Meinau  =  Krimmeri Meinau  (153 trips in common)
+     2 m  Neues Rathaus, Bisten Überherrn  =  Neues Rathaus, Bisten Überherrn  (name and place)
+     2 m  Zürich HB  =  Zuerich HB  (name and place)
+     2 m  Tieffenbach-Struth  =  Tieffenbach - Struth  (16 trips in common)
+     2 m  Bern  =  Bern  (name and place)
+     1 m  Basel SBB  =  Basel SBB  (name and place)
+     1 m  Insheim, Bahnhof  =  Insheim  (4 trips in common)
+     0 m  Basse-Ham Stade  =  Basse-Ham Stade  (name and place)
+  1.9 km from the stop of that name in france, no walks estimated: Le Mans
+  35.1 km from the stop of that name in france, no walks estimated: Belfort
+  1.9 km from the stop of that name in france, no walks estimated: Strasbourg
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 58
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 17
+    15  germany's feed: bus 30 (Saarbahn GmbH)
+     1  germany's feed: rail 84 (DB Fernverkehr AG)
+     1  germany's feed: rail S15 (S Bahn Berlin GmbH)
+        for example 84: Baden-Baden 14:38 > Karlsruhe Hauptbahnhof 14:51
+        for example 30: Schönecker Weg, Saarbrücken 6:12 > Gutenbergstr., Saarbrücken 6:19
+        for example S15: S+U Berlin Hauptbahnhof 18:57 > S+U Wedding (Berlin) 18:59
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 17
+    15  germany's feed: bus 30 (Saarbahn GmbH)
+     1  germany's feed: rail 84 (DB Fernverkehr AG)
+     1  germany's feed: rail S15 (S Bahn Berlin GmbH)
+        for example 84: Baden-Baden 14:38 > Karlsruhe Hauptbahnhof 14:51
+        for example 30: Schönecker Weg, Saarbrücken 6:12 > Gutenbergstr., Saarbrücken 6:19
+        for example S15: S+U Berlin Hauptbahnhof 18:57 > S+U Wedding (Berlin) 18:59
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 15
+    13  germany's feed: bus 30 (Saarbahn GmbH)
+     2  germany's feed: rail RE16 (8015FR DB Regio AG Mitte Region Südwest)
+        for example 30: Schönecker Weg, Saarbrücken 6:12 > Gutenbergstr., Saarbrücken 6:19
+        for example RE16: Trier, Hauptbahnhof 10:42 > Perl 11:18
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 3
+     2  germany's feed: rail RE16 (8015FR DB Regio AG Mitte Region Südwest)
+     1  germany's feed: rail S15 (S Bahn Berlin GmbH)
+        for example RE16: Trier, Hauptbahnhof 10:42 > Perl 11:18
+        for example S15: S+U Berlin Hauptbahnhof 18:57 > S+U Wedding (Berlin) 18:59
+
+== weekday: trips per border section, both directions (germany's feed, france's feed, joined)
+  bus      0   10    10   Alte Schule (VHS), Naßweiler Großrosseln - COCHEREN - Belle Roche / Rue Nationale
+  bus      0   10    10   Alte Schule (VHS), Naßweiler Großrosseln - Rue Nationale
+  bus     61    0    61   Alter Zoll, Lauterbach Völklingen - Rue de Lorraine, Carling (F)
+  bus     10    0    10   Apach Eglise - Perl
+  bus      2    0     2   Baden-Baden - Strasbourg
+  bus     28    0    28   Beinheim Route du Rhin - Wintersdorf Abzw. Bahnhof
+  bus      2    0     2   Berlin ZOB [Fernbus] - Paris (Pershing - Porte Maillot)
+  bus      2    0     2   Bonn Gronau Un Campus Bf - Paris (Bercy Seine)
+  bus      0    4     4   Brunnen, Leidingen Wallerfangen - HEINING-LES-BOUZONVILLE - Centre
+  bus      0    2     2   Brunnen, Leidingen Wallerfangen - HEINING-LES-BOUZONVILLE - Schreckling / Rond Point
+  bus      0    2     2   Brunnen, Leidingen Wallerfangen - HEINING-LES-BOUZONVILLE - Schreckling / Rue De Leiding
+  bus     30   30    45   Brême d'Or, Stiring-Wendel (F) - Schönecker Weg, Saarbrücken
+  bus      0    4     4   CHALAMPE - Intermarché LFA - Freiburg, Schiff
+  bus      0    5     5   Douane, Creutzwald (F) - Schallerweg, Überherrn
+  bus      6    0     6   Douane, Creutzwald (F) - Waldfriedhof, Überherrn
+  bus      0    3     3   FORBACH - Lycee Pascal - Halbergstr., Saarbrücken
+  bus      0    2     2   FORBACH - Lycee Pascal - Südring, Saarbrücken
+  bus      2    0     2   Forbach (central bus station) - Hauptgüterbahnhof, Saarbrücken
+  bus      3    0     3   Freiburg Hauptbahnhof - Mulhouse (Bus Station)
+  bus      5    0     5   Freiburg Hauptbahnhof - Strasbourg
+  bus      0    1     1   Freiburg, Schiff - ILLZACH - Le Bureau
+  bus      0    1     1   Freiburg, Schiff - Mulhouse (Bus Station)
+  bus      0    4     4   Freiburg, Schiff - VOGELGRUN - Pont du Rhin
+  bus      0   24    24   Gare de Breisach am Rhein - VOGELGRUN - Pont du Rhin
+  bus      0  153   153   Gare de Kehl / Kehl Bahnhof - Port du Rhin
+  bus      0    8     8   Giratoire - Südring, Saarbrücken
+  bus     52    0    52   Haltingen Markgräfler Straße - Village-Neuf Palmrain
+  bus      2    0     2   Hannover Hauptbahnhof/ZOB - Paris (Pershing - Porte Maillot)
+  bus     67    0    67   Hanweiler Bf, Kleinblittersdorf - Sarreguemines (F)
+  bus      7    0     7   Hauptgüterbahnhof, Saarbrücken - Metz (central bus station)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Paris (Bercy Seine)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Reims - Champagne-Ardenne TGV
+  bus      4    0     4   Hauptgüterbahnhof, Saarbrücken - Strasbourg
+  bus     13    0    13   Karlsruhe Hauptbahnhof Süd - Strasbourg
+  bus      9    0     9   Kehl Bahnhof - Strasbourg
+  bus    145    0     0   Kehl Bahnhof - Strasbourg Etoile Bourse
+  bus      0   47    47   Kohlehall - Rosselstrasse
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Bercy Seine)
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Pershing - Porte Maillot)
+  bus      4    0     4   Mannheim, Hauptbahnhof - Paris (Bercy Seine)
+  bus      2    0     2   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  bus      1    0     1   Offenburg (Messeplatz) - Strasbourg
+  bus      0   47    47   Place du Marché Village - Rosselstrasse
+  bus     16    0    16   Roppenheim Village de Marques - Wintersdorf Abzw. Bahnhof
+  bus      0   66    66   Saarbrücken Hbf - Sarreguemines (F)
+  bus     30    0    30   Schweigen, Grenze - Wissembourg, Europe
+  bus     14    0    14   St. Germanshof - Wissembourg, Weiler
+  rail     0   10    10   Apach Eglise - Perl Gare Routière
+  rail     0    2     2   Baden-Baden - Strasbourg
+  rail     0   16     2   Bantzenheim - Neuenburg (Baden) Bahnhof
+  rail     0   34     0   Berg, Bahnhof - Lauterbourg
+  rail    42    0    34   Forbach(F) - Forbach(fr)
+  rail     0   42     8   Forbach(F) - Saarbrücken Hbf
+  rail     4    0     0   Forbach(fr) - Paris Est
+  rail     0    1     1   Gare de Kehl / Kehl Bahnhof - Krimmeri / Stade de la Meinau
+  rail     4    0     0   Hanweiler(Gr) - Saarbrücken Hbf
+  rail     0   18     4   Karlsruhe Hauptbahnhof - Strasbourg
+  rail     0   48     0   Kehl Bahnhof - Krimmeri-Meinau
+  rail    48    0    48   Kehl(Gr) - Krimmeri-Meinau
+  rail    22    0    17   Kehl(Gr) - Strasbourg
+  rail    36    0    36   Lauterbourg - Lauterbourg(fr)
+  rail     0    2     0   Lauterbourg - Wörth/Rh, Bahnhof
+  rail    14    0    14   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  rail     0    2     0   Offenburg Bahnhof - Strasbourg
+  rail     0    4     4   Paris Est - Saarbrücken Hbf
+  rail     0    4     4   Saarbrücken Hbf - Sarreguemines (F)
+  rail     0   31     0   Schweighofen/Pf, Bahnhof - Wissembourg
+  rail     0    1     0   Winden, Bahnhof - Wissembourg
+  rail    32    0    32   Wissembourg - Wissembourg(fr)
+== weekday: doubtful, 767
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 7:20 > Rotweg, Geislautern Völklingen 7:37 | france Renfort A - Marienau (Forbus) Communauté d'Agglomération 7:20 > Lycée Condorcet 7:50
+  other bus number, kept apart: germany 126 (Saarbahn GmbH) Goldene Bremm, Saarbrücken 20:15 > Brebach Bf, Saarbrücken 21:11 | france Ligne 30 (Forbus) Gare de Forbach 20:10 > Gare de Forbach 20:57
+  other bus number, kept apart: germany 107 (Saarbahn GmbH) Saarbasar, Saarbrücken 13:21 > Folsterhöhe Siedlung, Saarbrücken 14:02 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 13:35 > Gare routière 14:49
+  other bus number, kept apart: germany 231 (Karlsruher Verkehrsverbund) Soufflenheim Centre de secours 18:37 > Rastatt 19:27 | france 330 (Fluo Grand Est 67) Gare de Haguenau 18:18 > Le Seltzbach 19:08
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 8:54 > Rotweg, Geislautern Völklingen 9:15 | france Ligne A (Forbus) Breme d'Or 8:35 > Avenue de Stiring Wendel 9:25
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 10:54 > Rotweg, Geislautern Völklingen 11:15 | france Ligne A (Forbus) Breme d'Or 10:35 > Avenue de Stiring Wendel 11:25
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 16:35 > Alter Zoll, Naßweiler Großrosseln 16:55 | france Ligne A (Forbus) Avenue de Stiring Wendel 16:25 > Breme d'Or 17:14
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 12:05 > Alter Zoll, Naßweiler Großrosseln 12:31 | france Ligne A (Forbus) Avenue de Stiring Wendel 11:52 > Breme d'Or 12:41
+  other bus number, kept apart: germany 126 (Saarbahn GmbH) Brebach Bf, Saarbrücken 6:43 > Goldene Bremm, Saarbrücken 7:42 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 13:20 > Leutesheim Badener Straße 13:36 | france D (CTS) Kehl Rathaus 13:19 > Poteries 14:02
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 8:43 > Leutesheim Badener Straße 9:02 | france D (CTS) Kehl Rathaus 8:43 > Poteries 9:26
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 11:43 > Leutesheim Badener Straße 12:02 | france D (CTS) Kehl Rathaus 11:43 > Poteries 12:26
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 9:20 > Freistett Busbahnhof 9:47 | france D (CTS) Kehl Rathaus 9:18 > Poteries 10:01
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 16:20 > Freistett Busbahnhof 16:47 | france D (CTS) Kehl Rathaus 16:18 > Poteries 17:03
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 19:20 > Freistett Busbahnhof 19:47 | france D (CTS) Kehl Rathaus 19:21 > Poteries 20:03
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 7:03 > Kehl Rathaus 7:23 | france D (CTS) Poteries 6:41 > Kehl Rathaus 7:22
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 14:03 > Kehl Rathaus 14:23 | france D (CTS) Poteries 13:39 > Kehl Rathaus 14:23
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 19:03 > Kehl Rathaus 19:23 | france D (CTS) Poteries 18:42 > Kehl Rathaus 19:25
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 20:03 > Kehl Rathaus 20:23 | france D (CTS) Poteries 19:41 > Kehl Rathaus 20:24
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 14:07 > Rotweg, Geislautern Völklingen 14:28 | france Ligne A (Forbus) Avenue de Stiring Wendel 14:00 > Breme d'Or 14:49
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 13:45 > Alter Zoll, Naßweiler Großrosseln 14:08 | france Ligne A (Forbus) Avenue de Stiring Wendel 13:30 > Breme d'Or 14:19
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 15:12 > Alter Zoll, Naßweiler Großrosseln 15:35 | france Ligne A (Forbus) Avenue de Stiring Wendel 15:00 > Breme d'Or 15:49
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 8:25 > Alter Zoll, Naßweiler Großrosseln 8:51 | france Ligne A (Forbus) Breme d'Or 8:05 > Avenue de Stiring Wendel 8:55
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 10:25 > Alter Zoll, Naßweiler Großrosseln 10:51 | france Ligne A (Forbus) Breme d'Or 10:05 > Avenue de Stiring Wendel 10:55
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 12:28 > Alter Zoll, Naßweiler Großrosseln 12:54 | france Ligne A (Forbus) Breme d'Or 12:05 > Avenue de Stiring Wendel 12:55
+  other bus number, kept apart: germany 103 (Saarbahn GmbH) Jägerpfad, Klarenthal Saarbrücken 6:53 > Dudoplatz, Dudweiler Saarbrücken 7:48 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 103 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 7:07 > Skatezentrum, Altenwald Sulzbach 8:13 | france 57R500 (Fluo Grand Est 57) Gare routière 6:31 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:43
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 8:51 > Stadtbad, Friedrichsthal 10:01 | france Ligne 30 (Forbus) Gare de Forbach 9:00 > Gare de Forbach 9:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 9:51 > Stadtbad, Friedrichsthal 11:01 | france Ligne 30 (Forbus) Gare de Forbach 10:00 > Gare de Forbach 10:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 10:51 > Stadtbad, Friedrichsthal 12:01 | france Ligne 30 (Forbus) Gare de Forbach 11:00 > Gare de Forbach 11:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 11:51 > Stadtbad, Friedrichsthal 13:01 | france Ligne 30 (Forbus) Gare de Forbach 12:00 > Gare de Forbach 12:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 12:51 > Stadtbad, Friedrichsthal 14:01 | france Ligne 30 (Forbus) Gare de Forbach 13:00 > Gare de Forbach 13:47
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Talstr., Altenkessel Saarbrücken 13:16 > Dudoplatz, Dudweiler Saarbrücken 14:24 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 13:35 > Gare routière 14:49
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Talstr., Altenkessel Saarbrücken 15:16 > Dudoplatz, Dudweiler Saarbrücken 16:24 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 15:30 > Gare routière 16:51
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 13:16 > Siedlerheim, Saarbrücken Malstatt 13:55 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 13:35 > Gare routière 14:49
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 9:02 > Schulzentrum, Kleinblittersdorf 9:28 | france L129 (CABUS) Gare de Sarreguemines 9:00 > LIXING-LES-ROUHLING - A La Fontaine 9:24
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 9:02 > Schulzentrum, Kleinblittersdorf 9:28 | france 57R129 (Fluo Grand Est 57) Gare de Sarreguemines 9:00 > Gare de Forbach 9:50
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 10:02 > Schulzentrum, Kleinblittersdorf 10:28 | france L129 (CABUS) Gare de Sarreguemines 10:00 > LIXING-LES-ROUHLING - A La Fontaine 10:24
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 10:02 > Schulzentrum, Kleinblittersdorf 10:28 | france 57R129 (Fluo Grand Est 57) Gare de Sarreguemines 10:00 > Gare de Forbach 10:45
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 8:02 > Markt, Bliesransbach Kleinblittersdorf 8:34 | france L129 (CABUS) Gare de Sarreguemines 8:00 > LIXING-LES-ROUHLING - A La Fontaine 8:24
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 8:02 > Markt, Bliesransbach Kleinblittersdorf 8:34 | france 57R129 (Fluo Grand Est 57) Gare de Sarreguemines 8:00 > Gare de Forbach 8:50
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 15:09 > Siedlerheim, Saarbrücken Malstatt 15:40 | france Ligne 30 (Forbus) Gare de Forbach 15:10 > Gare de Forbach 15:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 16:09 > Siedlerheim, Saarbrücken Malstatt 16:40 | france Ligne 30 (Forbus) Gare de Forbach 16:10 > Gare de Forbach 16:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 17:09 > Siedlerheim, Saarbrücken Malstatt 17:40 | france Ligne 30 (Forbus) Gare de Forbach 17:10 > Gare de Forbach 17:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 18:09 > Siedlerheim, Saarbrücken Malstatt 18:40 | france Ligne 30 (Forbus) Gare de Forbach 18:10 > Gare de Forbach 18:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 19:09 > Riegelsberg Süd, Riegelsberg 19:47 | france Ligne 30 (Forbus) Gare de Forbach 19:10 > Gare de Forbach 19:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 20:09 > Lebach 21:20 | france Ligne 30 (Forbus) Gare de Forbach 20:10 > Gare de Forbach 20:57
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Kleinblittersdorf Bf 17:11 > Hauptbahnhof, Homburg 18:43 | france S8-2 SCO (CABUS) CES J. Jaurès 17:00 > Hermeskappel Carrefour 1 17:44
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france S8-2 SCO (CABUS) CES J. Jaurès 16:05 > Alouettes 16:36
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france 57R129 (Fluo Grand Est 57) Gare de Forbach 15:40 > Gare de Sarreguemines 16:37
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france L129 (CABUS) LIXING-LES-ROUHLING - A La Fontaine 16:04 > Gare de Sarreguemines 16:37
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france L8 TAD (CABUS) Lamy-Cora 16:22 > Alouettes 16:36
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Goldene Bremm, Saarbrücken 6:19 > Hauptbahnhof, Saarbrücken 6:44 | france 57R500 (Fluo Grand Est 57) Gare routière 5:50 > Gare de Sarrebruck 6:44
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Goldene Bremm, Saarbrücken 14:52 > Hauptbahnhof, Saarbrücken 15:17 | france 57R500 (Fluo Grand Est 57) Gare routière 14:25 > HBF SaarLB, Saarbrücken 15:19
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Industriegebiet Süd, Saarbrücken 15:10 > Hauptbahnhof, Saarbrücken 15:32 | france Ligne 30 (Forbus) Gare de Forbach 15:10 > Gare de Forbach 15:57
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Industriegebiet Süd, Saarbrücken 16:10 > Hauptbahnhof, Saarbrücken 16:32 | france Ligne 30 (Forbus) Gare de Forbach 16:10 > Gare de Forbach 16:57
+  other bus number, kept apart: germany 106 (Saarbahn GmbH) Folsterhöhe Siedlung, Saarbrücken 9:08 > Rathaus, Saarbrücken 9:23 | france 57R500 (Fluo Grand Est 57) Gare routière 8:30 > Gare de Sarrebruck 9:24
+  other bus number, kept apart: germany 107 (Saarbahn GmbH) Folsterhöhe Siedlung, Saarbrücken 7:23 > Saarbasar, Saarbrücken 8:07 | france 57R500 (Fluo Grand Est 57) Gare routière 6:31 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:43
+  other bus number, kept apart: germany 128 (Saarbahn GmbH) Wackenberg, Saarbrücken St.Arnual 7:13 > Rodenhof Kálmánstr., Saarbrücken 7:50 | france 57R500 (Fluo Grand Est 57) Gare routière 6:31 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:43
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 6:05 > Matzenberg Siedlung, Saarbrücken Burbach 6:47 | france Ligne 30 (Forbus) Gare de Forbach 6:00 > Gare de Forbach 6:47
+== weekday: 16 joined trips with 88 hops take the place of 234 trips of germany and 197 of france; 1,111 hops not covered; places where the joined trip changes station 0; 2,920 bytes
+
+== friday: trips per border section, both directions (germany's feed, france's feed, joined)
+  bus      0   10    10   Alte Schule (VHS), Naßweiler Großrosseln - COCHEREN - Belle Roche / Rue Nationale
+  bus      0   10    10   Alte Schule (VHS), Naßweiler Großrosseln - Rue Nationale
+  bus     61    0    61   Alter Zoll, Lauterbach Völklingen - Rue de Lorraine, Carling (F)
+  bus     10    0    10   Apach Eglise - Perl
+  bus      2    0     2   Baden-Baden - Strasbourg
+  bus     28    0    28   Beinheim Route du Rhin - Wintersdorf Abzw. Bahnhof
+  bus      2    0     2   Bonn Gronau Un Campus Bf - Paris (Bercy Seine)
+  bus      0    4     4   Brunnen, Leidingen Wallerfangen - HEINING-LES-BOUZONVILLE - Centre
+  bus      0    2     2   Brunnen, Leidingen Wallerfangen - HEINING-LES-BOUZONVILLE - Schreckling / Rond Point
+  bus      0    2     2   Brunnen, Leidingen Wallerfangen - HEINING-LES-BOUZONVILLE - Schreckling / Rue De Leiding
+  bus     30   30    45   Brême d'Or, Stiring-Wendel (F) - Schönecker Weg, Saarbrücken
+  bus      0    4     4   CHALAMPE - Intermarché LFA - Freiburg, Schiff
+  bus      2    0     2   Dijon (Bus Station) - Mendig (Rasthof)
+  bus      0    5     5   Douane, Creutzwald (F) - Schallerweg, Überherrn
+  bus      6    0     6   Douane, Creutzwald (F) - Waldfriedhof, Überherrn
+  bus      0    3     3   FORBACH - Lycee Pascal - Halbergstr., Saarbrücken
+  bus      0    2     2   FORBACH - Lycee Pascal - Südring, Saarbrücken
+  bus      2    0     2   Forbach (central bus station) - Hauptgüterbahnhof, Saarbrücken
+  bus      6    0     6   Freiburg Hauptbahnhof - Mulhouse (Bus Station)
+  bus     14    0    14   Freiburg Hauptbahnhof - Strasbourg
+  bus      0    1     1   Freiburg, Schiff - ILLZACH - Le Bureau
+  bus      0    1     1   Freiburg, Schiff - Mulhouse (Bus Station)
+  bus      0    3     3   Freiburg, Schiff - VOGELGRUN - Pont du Rhin
+  bus      0   24    24   Gare de Breisach am Rhein - VOGELGRUN - Pont du Rhin
+  bus      0  155   155   Gare de Kehl / Kehl Bahnhof - Port du Rhin
+  bus      0    8     8   Giratoire - Südring, Saarbrücken
+  bus     52    0    52   Haltingen Markgräfler Straße - Village-Neuf Palmrain
+  bus     67    0    67   Hanweiler Bf, Kleinblittersdorf - Sarreguemines (F)
+  bus     10    0    10   Hauptgüterbahnhof, Saarbrücken - Metz (central bus station)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Paris (Bercy Seine)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Reims - Champagne-Ardenne TGV
+  bus     12    0    12   Hauptgüterbahnhof, Saarbrücken - Strasbourg
+  bus     20    0    20   Karlsruhe Hauptbahnhof Süd - Strasbourg
+  bus     21    0    21   Kehl Bahnhof - Strasbourg
+  bus    145    0     0   Kehl Bahnhof - Strasbourg Etoile Bourse
+  bus      0   47    47   Kohlehall - Rosselstrasse
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Bercy Seine)
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Pershing - Porte Maillot)
+  bus      4    0     4   Mannheim, Hauptbahnhof - Paris (Bercy Seine)
+  bus      2    0     2   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  bus      2    0     2   Offenburg (Messeplatz) - Strasbourg
+  bus      0   47    47   Place du Marché Village - Rosselstrasse
+  bus     16    0    16   Roppenheim Village de Marques - Wintersdorf Abzw. Bahnhof
+  bus      0   66    66   Saarbrücken Hbf - Sarreguemines (F)
+  bus     31    0    31   Schweigen, Grenze - Wissembourg, Europe
+  bus     14    0    14   St. Germanshof - Wissembourg, Weiler
+  rail     0   10    10   Apach Eglise - Perl Gare Routière
+  rail     0    2     2   Baden-Baden - Strasbourg
+  rail     0   16     2   Bantzenheim - Neuenburg (Baden) Bahnhof
+  rail     0   34     0   Berg, Bahnhof - Lauterbourg
+  rail    42    0    34   Forbach(F) - Forbach(fr)
+  rail     0   42     8   Forbach(F) - Saarbrücken Hbf
+  rail     4    0     0   Forbach(fr) - Paris Est
+  rail     0    1     1   Gare de Kehl / Kehl Bahnhof - Krimmeri / Stade de la Meinau
+  rail     4    0     0   Hanweiler(Gr) - Saarbrücken Hbf
+  rail     0   18     4   Karlsruhe Hauptbahnhof - Strasbourg
+  rail     0   48     0   Kehl Bahnhof - Krimmeri-Meinau
+  rail    48    0    48   Kehl(Gr) - Krimmeri-Meinau
+  rail    22    0    17   Kehl(Gr) - Strasbourg
+  rail    36    0    36   Lauterbourg - Lauterbourg(fr)
+  rail     0    2     0   Lauterbourg - Wörth/Rh, Bahnhof
+  rail    14    0    14   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  rail     0    2     0   Offenburg Bahnhof - Strasbourg
+  rail     0    4     4   Paris Est - Saarbrücken Hbf
+  rail     0    4     4   Saarbrücken Hbf - Sarreguemines (F)
+  rail     0   31     0   Schweighofen/Pf, Bahnhof - Wissembourg
+  rail     0    1     0   Winden, Bahnhof - Wissembourg
+  rail    32    0    32   Wissembourg - Wissembourg(fr)
+== friday: doubtful, 769
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 7:20 > Rotweg, Geislautern Völklingen 7:37 | france Renfort A - Marienau (Forbus) Communauté d'Agglomération 7:20 > Lycée Condorcet 7:50
+  other bus number, kept apart: germany 126 (Saarbahn GmbH) Goldene Bremm, Saarbrücken 20:15 > Brebach Bf, Saarbrücken 21:11 | france Ligne 30 (Forbus) Gare de Forbach 20:10 > Gare de Forbach 20:57
+  other bus number, kept apart: germany 107 (Saarbahn GmbH) Saarbasar, Saarbrücken 13:21 > Folsterhöhe Siedlung, Saarbrücken 14:02 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 13:35 > Gare routière 14:49
+  other bus number, kept apart: germany 231 (Karlsruher Verkehrsverbund) Soufflenheim Centre de secours 18:37 > Rastatt 19:27 | france 330 (Fluo Grand Est 67) Gare de Haguenau 18:18 > Le Seltzbach 19:08
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 8:54 > Rotweg, Geislautern Völklingen 9:15 | france Ligne A (Forbus) Breme d'Or 8:35 > Avenue de Stiring Wendel 9:25
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 10:54 > Rotweg, Geislautern Völklingen 11:15 | france Ligne A (Forbus) Breme d'Or 10:35 > Avenue de Stiring Wendel 11:25
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 16:35 > Alter Zoll, Naßweiler Großrosseln 16:55 | france Ligne A (Forbus) Avenue de Stiring Wendel 16:25 > Breme d'Or 17:14
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 12:05 > Alter Zoll, Naßweiler Großrosseln 12:31 | france Ligne A (Forbus) Avenue de Stiring Wendel 11:52 > Breme d'Or 12:41
+  other bus number, kept apart: germany 126 (Saarbahn GmbH) Brebach Bf, Saarbrücken 6:43 > Goldene Bremm, Saarbrücken 7:42 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 13:20 > Leutesheim Badener Straße 13:36 | france D (CTS) Kehl Rathaus 13:19 > Poteries 14:02
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 8:43 > Leutesheim Badener Straße 9:02 | france D (CTS) Kehl Rathaus 8:43 > Poteries 9:26
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 11:43 > Leutesheim Badener Straße 12:02 | france D (CTS) Kehl Rathaus 11:43 > Poteries 12:26
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 9:20 > Freistett Busbahnhof 9:47 | france D (CTS) Kehl Rathaus 9:18 > Poteries 10:01
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 16:20 > Freistett Busbahnhof 16:47 | france D (CTS) Kehl Rathaus 16:18 > Poteries 17:03
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 19:20 > Freistett Busbahnhof 19:47 | france D (CTS) Kehl Rathaus 19:21 > Poteries 20:03
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 7:03 > Kehl Rathaus 7:23 | france D (CTS) Poteries 6:41 > Kehl Rathaus 7:22
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 14:03 > Kehl Rathaus 14:23 | france D (CTS) Poteries 13:39 > Kehl Rathaus 14:23
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 19:03 > Kehl Rathaus 19:23 | france D (CTS) Poteries 18:42 > Kehl Rathaus 19:25
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 20:03 > Kehl Rathaus 20:23 | france D (CTS) Poteries 19:41 > Kehl Rathaus 20:24
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 14:07 > Rotweg, Geislautern Völklingen 14:28 | france Ligne A (Forbus) Avenue de Stiring Wendel 14:00 > Breme d'Or 14:49
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 13:45 > Alter Zoll, Naßweiler Großrosseln 14:08 | france Ligne A (Forbus) Avenue de Stiring Wendel 13:30 > Breme d'Or 14:19
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 15:12 > Alter Zoll, Naßweiler Großrosseln 15:35 | france Ligne A (Forbus) Avenue de Stiring Wendel 15:00 > Breme d'Or 15:49
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 8:25 > Alter Zoll, Naßweiler Großrosseln 8:51 | france Ligne A (Forbus) Breme d'Or 8:05 > Avenue de Stiring Wendel 8:55
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 10:25 > Alter Zoll, Naßweiler Großrosseln 10:51 | france Ligne A (Forbus) Breme d'Or 10:05 > Avenue de Stiring Wendel 10:55
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 12:28 > Alter Zoll, Naßweiler Großrosseln 12:54 | france Ligne A (Forbus) Breme d'Or 12:05 > Avenue de Stiring Wendel 12:55
+  other bus number, kept apart: germany 103 (Saarbahn GmbH) Jägerpfad, Klarenthal Saarbrücken 6:53 > Dudoplatz, Dudweiler Saarbrücken 7:48 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 103 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 7:07 > Skatezentrum, Altenwald Sulzbach 8:13 | france 57R500 (Fluo Grand Est 57) Gare routière 6:31 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:43
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 8:51 > Stadtbad, Friedrichsthal 10:01 | france Ligne 30 (Forbus) Gare de Forbach 9:00 > Gare de Forbach 9:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 9:51 > Stadtbad, Friedrichsthal 11:01 | france Ligne 30 (Forbus) Gare de Forbach 10:00 > Gare de Forbach 10:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 10:51 > Stadtbad, Friedrichsthal 12:01 | france Ligne 30 (Forbus) Gare de Forbach 11:00 > Gare de Forbach 11:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 11:51 > Stadtbad, Friedrichsthal 13:01 | france Ligne 30 (Forbus) Gare de Forbach 12:00 > Gare de Forbach 12:47
+  other bus number, kept apart: germany 104 (Saarbahn GmbH) Birkenweg, Klarenthal Saarbrücken 12:51 > Stadtbad, Friedrichsthal 14:01 | france Ligne 30 (Forbus) Gare de Forbach 13:00 > Gare de Forbach 13:47
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Talstr., Altenkessel Saarbrücken 13:16 > Dudoplatz, Dudweiler Saarbrücken 14:24 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 13:35 > Gare routière 14:49
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Talstr., Altenkessel Saarbrücken 15:16 > Dudoplatz, Dudweiler Saarbrücken 16:24 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 15:30 > Gare routière 16:51
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 13:16 > Siedlerheim, Saarbrücken Malstatt 13:55 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 13:35 > Gare routière 14:49
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 9:02 > Schulzentrum, Kleinblittersdorf 9:28 | france L129 (CABUS) Gare de Sarreguemines 9:00 > LIXING-LES-ROUHLING - A La Fontaine 9:24
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 9:02 > Schulzentrum, Kleinblittersdorf 9:28 | france 57R129 (Fluo Grand Est 57) Gare de Sarreguemines 9:00 > Gare de Forbach 9:50
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 10:02 > Schulzentrum, Kleinblittersdorf 10:28 | france L129 (CABUS) Gare de Sarreguemines 10:00 > LIXING-LES-ROUHLING - A La Fontaine 10:24
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 10:02 > Schulzentrum, Kleinblittersdorf 10:28 | france 57R129 (Fluo Grand Est 57) Gare de Sarreguemines 10:00 > Gare de Forbach 10:45
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 8:02 > Markt, Bliesransbach Kleinblittersdorf 8:34 | france L129 (CABUS) Gare de Sarreguemines 8:00 > LIXING-LES-ROUHLING - A La Fontaine 8:24
+  other bus number, kept apart: germany 147 (Reise Fischer GmbH) Konr.-Adenauer-Str., Rilchingen-Hanweiler Kleinbl. 8:02 > Markt, Bliesransbach Kleinblittersdorf 8:34 | france 57R129 (Fluo Grand Est 57) Gare de Sarreguemines 8:00 > Gare de Forbach 8:50
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 15:09 > Siedlerheim, Saarbrücken Malstatt 15:40 | france Ligne 30 (Forbus) Gare de Forbach 15:10 > Gare de Forbach 15:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 16:09 > Siedlerheim, Saarbrücken Malstatt 16:40 | france Ligne 30 (Forbus) Gare de Forbach 16:10 > Gare de Forbach 16:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 17:09 > Siedlerheim, Saarbrücken Malstatt 17:40 | france Ligne 30 (Forbus) Gare de Forbach 17:10 > Gare de Forbach 17:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 18:09 > Siedlerheim, Saarbrücken Malstatt 18:40 | france Ligne 30 (Forbus) Gare de Forbach 18:10 > Gare de Forbach 18:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 19:09 > Riegelsberg Süd, Riegelsberg 19:47 | france Ligne 30 (Forbus) Gare de Forbach 19:10 > Gare de Forbach 19:57
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Kleinblittersdorf Bf 20:09 > Lebach 21:20 | france Ligne 30 (Forbus) Gare de Forbach 20:10 > Gare de Forbach 20:57
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Kleinblittersdorf Bf 17:11 > Hauptbahnhof, Homburg 18:43 | france S8-2 SCO (CABUS) CES J. Jaurès 17:00 > Hermeskappel Carrefour 1 17:44
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france S8-2 SCO (CABUS) CES J. Jaurès 16:05 > Alouettes 16:36
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france 57R129 (Fluo Grand Est 57) Gare de Forbach 15:40 > Gare de Sarreguemines 16:37
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france L129 (CABUS) LIXING-LES-ROUHLING - A La Fontaine 16:04 > Gare de Sarreguemines 16:37
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Schulzentrum, Kleinblittersdorf 16:02 > Hauptbahnhof, Homburg 17:43 | france L8 TAD (CABUS) Lamy-Cora 16:22 > Alouettes 16:36
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Goldene Bremm, Saarbrücken 6:19 > Hauptbahnhof, Saarbrücken 6:44 | france 57R500 (Fluo Grand Est 57) Gare routière 5:50 > Gare de Sarrebruck 6:44
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Goldene Bremm, Saarbrücken 14:52 > Hauptbahnhof, Saarbrücken 15:17 | france 57R500 (Fluo Grand Est 57) Gare routière 14:25 > HBF SaarLB, Saarbrücken 15:19
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Industriegebiet Süd, Saarbrücken 15:10 > Hauptbahnhof, Saarbrücken 15:32 | france Ligne 30 (Forbus) Gare de Forbach 15:10 > Gare de Forbach 15:57
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Industriegebiet Süd, Saarbrücken 16:10 > Hauptbahnhof, Saarbrücken 16:32 | france Ligne 30 (Forbus) Gare de Forbach 16:10 > Gare de Forbach 16:57
+  other bus number, kept apart: germany 106 (Saarbahn GmbH) Folsterhöhe Siedlung, Saarbrücken 9:08 > Rathaus, Saarbrücken 9:23 | france 57R500 (Fluo Grand Est 57) Gare routière 8:30 > Gare de Sarrebruck 9:24
+  other bus number, kept apart: germany 107 (Saarbahn GmbH) Folsterhöhe Siedlung, Saarbrücken 7:23 > Saarbasar, Saarbrücken 8:07 | france 57R500 (Fluo Grand Est 57) Gare routière 6:31 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:43
+  other bus number, kept apart: germany 128 (Saarbahn GmbH) Wackenberg, Saarbrücken St.Arnual 7:13 > Rodenhof Kálmánstr., Saarbrücken 7:50 | france 57R500 (Fluo Grand Est 57) Gare routière 6:31 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:43
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 6:05 > Matzenberg Siedlung, Saarbrücken Burbach 6:47 | france Ligne 30 (Forbus) Gare de Forbach 6:00 > Gare de Forbach 6:47
+== friday: 16 joined trips with 88 hops take the place of 234 trips of germany and 196 of france; 1,113 hops not covered; places where the joined trip changes station 0; 2,920 bytes
+
+== saturday: trips per border section, both directions (germany's feed, france's feed, joined)
+  bus      0    7     7   Alte Schule (VHS), Naßweiler Großrosseln - COCHEREN - Belle Roche / Rue Nationale
+  bus      0    7     7   Alte Schule (VHS), Naßweiler Großrosseln - Rue Nationale
+  bus     45    0    45   Alter Zoll, Lauterbach Völklingen - Rue de Lorraine, Carling (F)
+  bus      4    0     4   Apach Eglise - Perl
+  bus      2    0     2   Baden-Baden - Strasbourg
+  bus     10    0    10   Beinheim Route du Rhin - Wintersdorf Abzw. Bahnhof
+  bus      2    0     2   Bonn Gronau Un Campus Bf - Paris (Bercy Seine)
+  bus     26   26    39   Brême d'Or, Stiring-Wendel (F) - Schönecker Weg, Saarbrücken
+  bus      2    0     2   Dijon (Bus Station) - Mendig (Rasthof)
+  bus      0    5     5   Douane, Creutzwald (F) - Schallerweg, Überherrn
+  bus      6    0     6   Douane, Creutzwald (F) - Waldfriedhof, Überherrn
+  bus      0    2     2   FORBACH - Lycee Pascal - Halbergstr., Saarbrücken
+  bus      0    3     3   FORBACH - Lycee Pascal - Südring, Saarbrücken
+  bus      2    0     2   Forbach (central bus station) - Hauptgüterbahnhof, Saarbrücken
+  bus      6    0     6   Freiburg Hauptbahnhof - Mulhouse (Bus Station)
+  bus     14    0    14   Freiburg Hauptbahnhof - Strasbourg
+  bus      2    0     2   Freyming-Merlebach - Hauptgüterbahnhof, Saarbrücken
+  bus      0   23    23   Gare de Breisach am Rhein - VOGELGRUN - Pont du Rhin
+  bus      0  213   213   Gare de Kehl / Kehl Bahnhof - Port du Rhin
+  bus      0    4     4   Giratoire - Südring, Saarbrücken
+  bus     40    0    40   Haltingen Markgräfler Straße - Village-Neuf Palmrain
+  bus     60    0    60   Hanweiler Bf, Kleinblittersdorf - Sarreguemines (F)
+  bus     10    0    10   Hauptgüterbahnhof, Saarbrücken - Metz (central bus station)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Paris (Bercy Seine)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Reims - Champagne-Ardenne TGV
+  bus     12    0    12   Hauptgüterbahnhof, Saarbrücken - Strasbourg
+  bus      0    2     2   Hôtel de ville - Rust Europapark
+  bus     19    0    19   Karlsruhe Hauptbahnhof Süd - Strasbourg
+  bus     22    0    22   Kehl Bahnhof - Strasbourg
+  bus    169    0     0   Kehl Bahnhof - Strasbourg Etoile Bourse
+  bus      0   35    35   Kohlehall - Rosselstrasse
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Bercy Seine)
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Pershing - Porte Maillot)
+  bus      4    0     4   Mannheim, Hauptbahnhof - Paris (Bercy Seine)
+  bus      2    0     2   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  bus      0    2     2   Nonnenweier Rathaus - Striegel
+  bus      2    0     2   Offenburg (Messeplatz) - Strasbourg
+  bus      0   35    35   Place du Marché Village - Rosselstrasse
+  bus     12    0    12   Roppenheim Village de Marques - Wintersdorf Abzw. Bahnhof
+  bus      0   60    60   Saarbrücken Hbf - Sarreguemines (F)
+  bus     18    0    18   Schweigen, Grenze - Wissembourg, Europe
+  rail     0    4     4   Apach Eglise - Perl Gare Routière
+  rail     2    0     0   Apach(Moselle) - Apach(fr)
+  rail     0    4     4   Apach(Moselle) - Perl
+  rail     0    2     2   Baden-Baden - Strasbourg
+  rail     0   14     2   Bantzenheim - Neuenburg (Baden) Bahnhof
+  rail     0   30     0   Berg, Bahnhof - Lauterbourg
+  rail    23    0    11   Forbach(F) - Forbach(fr)
+  rail     0   23    12   Forbach(F) - Saarbrücken Hbf
+  rail     2    0     0   Forbach(fr) - Paris Est
+  rail     0    1     1   Gare de Kehl / Kehl Bahnhof - Krimmeri / Stade de la Meinau
+  rail     5    0     0   Hanweiler(Gr) - Saarbrücken Hbf
+  rail     0   16    15   Karlsruhe Hauptbahnhof - Strasbourg
+  rail     0   30     0   Kehl Bahnhof - Krimmeri-Meinau
+  rail    32    0    32   Kehl(Gr) - Krimmeri-Meinau
+  rail    20    0     4   Kehl(Gr) - Strasbourg
+  rail    30    0    30   Lauterbourg - Lauterbourg(fr)
+  rail    12    0    12   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  rail     0    2     0   Offenburg Bahnhof - Strasbourg
+  rail     0    2     2   Paris Est - Saarbrücken Hbf
+  rail     0    5     5   Saarbrücken Hbf - Sarreguemines (F)
+  rail     0   26     0   Schweighofen/Pf, Bahnhof - Wissembourg
+  rail    26    0    26   Wissembourg - Wissembourg(fr)
+== saturday: doubtful, 461
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 19:03 > Alter Zoll, Naßweiler Großrosseln 19:23 | france Ligne A (Forbus) Avenue de Stiring Wendel 18:50 > Breme d'Or 19:39
+  run apart beyond the shared part, kept apart: germany THA (EUROSTAR) Dortmund Hbf 7:13 > Paris Nord 12:05 | france DEDTM -> FRPNO (Eurostar) Dortmund Hbf 6:59 > Paris-Nord 12:05
+  run apart beyond the shared part, kept apart: germany ICE 12 (DB Fernverkehr AG) Basel SBB 12:16 > S+U Berlin Hauptbahnhof 19:20 | france 651A (SNCF VOYAGEURS) Paris Est 11:40 > Berlin-Gesundbrunnen 19:26
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 7:52 > Hauptbahnhof, Saarbrücken 8:26 | france Ligne 30 (Forbus) Gare de Forbach 8:00 > Gare de Forbach 8:47
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 11:43 > Leutesheim Badener Straße 12:02 | france D (CTS) Kehl Rathaus 11:43 > Poteries 12:26
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 14:43 > Leutesheim Badener Straße 15:02 | france D (CTS) Kehl Rathaus 14:43 > Poteries 15:27
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 16:43 > Leutesheim Badener Straße 17:02 | france D (CTS) Kehl Rathaus 16:44 > Poteries 17:28
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 18:43 > Leutesheim Badener Straße 19:02 | france D (CTS) Kehl Rathaus 18:44 > Poteries 19:27
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 19:43 > Leutesheim Badener Straße 20:02 | france D (CTS) Kehl Rathaus 19:41 > Poteries 20:23
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 20:43 > Leutesheim Badener Straße 21:02 | france D (CTS) Kehl Rathaus 20:41 > Poteries 21:22
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 14:20 > Freistett Busbahnhof 14:47 | france D (CTS) Kehl Rathaus 14:19 > Poteries 15:02
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 16:20 > Freistett Busbahnhof 16:47 | france D (CTS) Kehl Rathaus 16:20 > Poteries 17:04
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 11:03 > Kehl Rathaus 11:23 | france D (CTS) Poteries 10:38 > Kehl Rathaus 11:21
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 12:03 > Kehl Rathaus 12:23 | france D (CTS) Poteries 11:40 > Kehl Rathaus 12:23
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 15:03 > Kehl Rathaus 15:23 | france D (CTS) Poteries 14:39 > Kehl Rathaus 15:23
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 17:03 > Kehl Rathaus 17:23 | france D (CTS) Poteries 16:39 > Kehl Rathaus 17:23
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 19:03 > Kehl Rathaus 19:23 | france D (CTS) Poteries 18:42 > Kehl Rathaus 19:25
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 20:03 > Kehl Rathaus 20:23 | france D (CTS) Poteries 19:42 > Kehl Rathaus 20:24
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 12:32 > Rotweg, Geislautern Völklingen 12:53 | france Ligne A (Forbus) Avenue de Stiring Wendel 12:25 > Breme d'Or 13:14
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 14:32 > Rotweg, Geislautern Völklingen 14:53 | france Ligne A (Forbus) Avenue de Stiring Wendel 14:25 > Breme d'Or 15:14
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Alter Zoll, Naßweiler Großrosseln 10:26 > Rotweg, Geislautern Völklingen 10:53 | france Ligne A (Forbus) Avenue de Stiring Wendel 10:25 > Breme d'Or 11:14
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 13:03 > Alter Zoll, Naßweiler Großrosseln 13:23 | france Ligne A (Forbus) Breme d'Or 12:40 > Avenue de Stiring Wendel 13:30
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 15:03 > Alter Zoll, Naßweiler Großrosseln 15:23 | france Ligne A (Forbus) Breme d'Or 14:40 > Avenue de Stiring Wendel 15:30
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 17:03 > Alter Zoll, Naßweiler Großrosseln 17:23 | france Ligne A (Forbus) Breme d'Or 16:40 > Avenue de Stiring Wendel 17:30
+  other bus number, kept apart: germany 167 (Aloys Baron GmbH) Rotweg, Geislautern Völklingen 11:03 > Alter Zoll, Naßweiler Großrosseln 11:29 | france Ligne A (Forbus) Breme d'Or 10:40 > Avenue de Stiring Wendel 11:30
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Bahnhof, Luisenthal Völklingen 11:31 > Klinikum, Saarbrücken St.Arnual 12:19 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 11:45 > Gare routière 12:59
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Talstr., Altenkessel Saarbrücken 15:16 > Dudoplatz, Dudweiler Saarbrücken 16:24 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 15:30 > Gare routière 16:51
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Kleinblittersdorf Bf 16:11 > Hauptbahnhof, Homburg 17:43 | france 57R129 (Fluo Grand Est 57) Gare de Forbach 15:40 > Gare de Sarreguemines 16:37
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Kleinblittersdorf Bf 16:11 > Hauptbahnhof, Homburg 17:43 | france L129 (CABUS) LIXING-LES-ROUHLING - A La Fontaine 16:04 > Gare de Sarreguemines 16:37
+  other bus number, kept apart: germany 501 (Reise Fischer GmbH) Kleinblittersdorf Bf 16:11 > Hauptbahnhof, Homburg 17:43 | france L8 TAD (CABUS) Gare de Sarreguemines 16:15 > Voie Romaine Fromder 17:13
+  other bus number, kept apart: germany 106 (Saarbahn GmbH) Folsterhöhe Siedlung, Saarbrücken 15:38 > Rathaus, Saarbrücken 15:53 | france 57R500 (Fluo Grand Est 57) Gare routière 15:00 > Gare de Sarrebruck 15:54
+  other bus number, kept apart: germany 128 (Saarbahn GmbH) Wackenberg, Saarbrücken St.Arnual 7:13 > Rodenhof Kálmánstr., Saarbrücken 7:50 | france 57R500 (Fluo Grand Est 57) Gare routière 6:35 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:46
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 6:03 > Hauptbahnhof, Saarbrücken 6:22 | france Ligne 30 (Forbus) Gare de Forbach 6:00 > Gare de Forbach 6:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 7:03 > Hauptbahnhof, Saarbrücken 7:22 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 8:05 > Matzenberg Siedlung, Saarbrücken Burbach 8:50 | france Ligne 30 (Forbus) Gare de Forbach 8:00 > Gare de Forbach 8:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 9:05 > Matzenberg Siedlung, Saarbrücken Burbach 9:50 | france Ligne 30 (Forbus) Gare de Forbach 9:00 > Gare de Forbach 9:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 10:05 > Matzenberg Siedlung, Saarbrücken Burbach 10:50 | france Ligne 30 (Forbus) Gare de Forbach 10:00 > Gare de Forbach 10:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 11:05 > Matzenberg Siedlung, Saarbrücken Burbach 11:50 | france Ligne 30 (Forbus) Gare de Forbach 11:00 > Gare de Forbach 11:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 12:05 > Matzenberg Siedlung, Saarbrücken Burbach 12:50 | france Ligne 30 (Forbus) Gare de Forbach 12:00 > Gare de Forbach 12:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 13:05 > Matzenberg Siedlung, Saarbrücken Burbach 13:50 | france Ligne 30 (Forbus) Gare de Forbach 13:00 > Gare de Forbach 13:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 14:05 > Matzenberg Siedlung, Saarbrücken Burbach 14:50 | france Ligne 30 (Forbus) Gare de Forbach 14:00 > Gare de Forbach 14:47
+  other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 15:33 > Bahnhof, Luisenthal Völklingen 16:23 | france 57R500 (Fluo Grand Est 57) Gare routière 15:00 > Gare de Sarrebruck 15:54
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 7:02 > Hauptbahnhof, Saarbrücken 7:36 | france 57R500 (Fluo Grand Est 57) Gare routière 6:35 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:46
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 8:46 > Hauptbahnhof, Saarbrücken 9:24 | france Ligne 30 (Forbus) Gare de Forbach 9:00 > Gare de Forbach 9:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 9:46 > Hauptbahnhof, Saarbrücken 10:24 | france Ligne 30 (Forbus) Gare de Forbach 10:00 > Gare de Forbach 10:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 10:46 > Hauptbahnhof, Saarbrücken 11:24 | france Ligne 30 (Forbus) Gare de Forbach 11:00 > Gare de Forbach 11:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 11:46 > Hauptbahnhof, Saarbrücken 12:24 | france Ligne 30 (Forbus) Gare de Forbach 12:00 > Gare de Forbach 12:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 12:46 > Hauptbahnhof, Saarbrücken 13:24 | france Ligne 30 (Forbus) Gare de Forbach 13:00 > Gare de Forbach 13:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 13:46 > Hauptbahnhof, Saarbrücken 14:24 | france Ligne 30 (Forbus) Gare de Forbach 14:00 > Gare de Forbach 14:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Rathaus, Saarbrücken 15:16 > Hauptbahnhof, Saarbrücken 15:54 | france 57R500 (Fluo Grand Est 57) Gare routière 15:00 > Gare de Sarrebruck 15:54
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Johanneskirche, Saarbrücken 6:17 > Talstr., Altenkessel Saarbrücken 6:48 | france Ligne 30 (Forbus) Gare de Forbach 6:00 > Gare de Forbach 6:47
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Johanneskirche, Saarbrücken 7:17 > Talstr., Altenkessel Saarbrücken 7:48 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 102 (Saarbahn GmbH) Johanneskirche, Saarbrücken 7:29 > Talstr., Altenkessel Saarbrücken 8:09 | france 57R500 (Fluo Grand Est 57) Gare routière 6:35 > SAARBRÜCKEN - Halbergstrasße / LFA - DFG 7:46
+  other bus number, kept apart: germany 123 (Saarbahn GmbH) Hauptbahnhof, Saarbrücken 11:51 > Habsterdick, Saarbrücken 12:19 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 11:45 > Gare routière 12:59
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Hauptbahnhof, Saarbrücken 6:21 > Rathaus, Saarbrücken 6:52 | france Ligne 30 (Forbus) Gare de Forbach 6:00 > Gare de Forbach 6:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Hauptbahnhof, Saarbrücken 7:21 > Rathaus, Saarbrücken 7:52 | france Ligne 30 (Forbus) Gare de Forbach 7:00 > Gare de Forbach 7:47
+  other bus number, kept apart: germany 121 (Saarbahn GmbH) Hauptbahnhof, Saarbrücken 19:01 > Rathaus, Saarbrücken 19:37 | france 57R500 (Fluo Grand Est 57) Gare de Sarrebruck 19:00 > Gare routière 20:06
+  other bus number, kept apart: germany 128 (Saarbahn GmbH) Rodenhof Kálmánstr., Saarbrücken 15:30 > Wackenberg, Saarbrücken St.Arnual 16:08 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 15:30 > Gare routière 16:51
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Brebach Bf, Saarbrücken 11:40 > Siedlerheim, Saarbrücken Malstatt 12:03 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 11:45 > Gare routière 12:59
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Brebach Bf, Saarbrücken 15:17 > Lebach 16:20 | france Ligne 30 (Forbus) Gare de Forbach 15:10 > Gare de Forbach 15:57
+== saturday: 14 joined trips with 101 hops take the place of 274 trips of germany and 131 of france; 706 hops not covered; places where the joined trip changes station 0; 2,696 bytes
+
+== sunday: trips per border section, both directions (germany's feed, france's feed, joined)
+  bus     28    0    28   Alter Zoll, Lauterbach Völklingen - Rue de Lorraine, Carling (F)
+  bus      2    0     2   Baden-Baden - Strasbourg
+  bus      9    0     9   Beinheim Route du Rhin - Wintersdorf Abzw. Bahnhof
+  bus      2    0     2   Bonn Gronau Un Campus Bf - Paris (Bercy Seine)
+  bus      2    0     2   Dijon (Bus Station) - Mendig (Rasthof)
+  bus      2    0     2   Forbach (central bus station) - Hauptgüterbahnhof, Saarbrücken
+  bus      6    0     6   Freiburg Hauptbahnhof - Mulhouse (Bus Station)
+  bus     14    0    14   Freiburg Hauptbahnhof - Strasbourg
+  bus      0   14    14   Gare de Breisach am Rhein - VOGELGRUN - Pont du Rhin
+  bus      0   97    97   Gare de Kehl / Kehl Bahnhof - Port du Rhin
+  bus     40    0    40   Haltingen Markgräfler Straße - Village-Neuf Palmrain
+  bus     48    0    48   Hanweiler Bf, Kleinblittersdorf - Sarreguemines (F)
+  bus     10    0    10   Hauptgüterbahnhof, Saarbrücken - Metz (central bus station)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Paris (Bercy Seine)
+  bus      2    0     2   Hauptgüterbahnhof, Saarbrücken - Reims - Champagne-Ardenne TGV
+  bus     12    0    12   Hauptgüterbahnhof, Saarbrücken - Strasbourg
+  bus     19    0    19   Karlsruhe Hauptbahnhof Süd - Strasbourg
+  bus     22    0    22   Kehl Bahnhof - Strasbourg
+  bus     97    0     0   Kehl Bahnhof - Strasbourg Etoile Bourse
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Bercy Seine)
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Paris (Pershing - Porte Maillot)
+  bus      4    0     4   Mannheim, Hauptbahnhof - Paris (Bercy Seine)
+  bus      2    0     2   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  bus      2    0     2   Offenburg (Messeplatz) - Strasbourg
+  bus      0   48    48   Saarbrücken Hbf - Sarreguemines (F)
+  bus     22    0    22   Schweigen, Grenze - Wissembourg, Europe
+  rail     2    0     0   Apach(Moselle) - Apach(fr)
+  rail     0    4     4   Apach(Moselle) - Perl
+  rail     0    2     2   Baden-Baden - Strasbourg
+  rail     0   14     2   Bantzenheim - Neuenburg (Baden) Bahnhof
+  rail     0   28     0   Berg, Bahnhof - Lauterbourg
+  rail    22    0    15   Forbach(F) - Forbach(fr)
+  rail     0   22     7   Forbach(F) - Saarbrücken Hbf
+  rail     3    0     0   Forbach(fr) - Paris Est
+  rail     0    1     1   Gare de Kehl / Kehl Bahnhof - Krimmeri / Stade de la Meinau
+  rail     3    0     0   Hanweiler(Gr) - Saarbrücken Hbf
+  rail     0   16    14   Karlsruhe Hauptbahnhof - Strasbourg
+  rail     0   27     0   Kehl Bahnhof - Krimmeri-Meinau
+  rail    29    0    29   Kehl(Gr) - Krimmeri-Meinau
+  rail    21    0     5   Kehl(Gr) - Strasbourg
+  rail    28    0    28   Lauterbourg - Lauterbourg(fr)
+  rail    12    0    12   Neuenburg (Baden) Bahnhof - Neuenburg(Baden)(Gr)
+  rail     0    3     0   Offenburg Bahnhof - Strasbourg
+  rail     0    3     3   Paris Est - Saarbrücken Hbf
+  rail     0    3     3   Saarbrücken Hbf - Sarreguemines (F)
+  rail     0   26     0   Schweighofen/Pf, Bahnhof - Wissembourg
+  rail    26    0    26   Wissembourg - Wissembourg(fr)
+== sunday: doubtful, 132
+  run apart beyond the shared part, kept apart: germany TGD (SNCF) Paris Est 12:45 > Freiburg Hauptbahnhof 15:59 | france 807B (SNCF VOYAGEURS) Paris Est 12:45 > Colmar 15:29
+  other bus number, kept apart: germany 403 (SWEG RVF-Gebiet) Kehl Rathaus 17:20 > Freistett Busbahnhof 17:47 | france D (CTS) Kehl Rathaus 17:20 > Poteries 18:02
+  run apart beyond the shared part, not added to a trip put together: germany ICE 10 (DB Fernverkehr AG) Düsseldorf Hbf 15:50 > S Ostbahnhof (Berlin) 21:32 | germany THA (EUROSTAR) Paris-Nord 11:55 > Dortmund Hbf 16:44
+  run apart beyond the shared part, kept apart: germany TGD (SNCF) Freiburg Hauptbahnhof 17:39 > Paris Est 20:49 | france 651A (SNCF VOYAGEURS) Francfort sur le Main 16:55 > Paris Est 20:49
+  other bus number, kept apart: germany N1335 (Flixbus) Troyes (McArthurGlen) 17:05 > Torun, Bus Station 44:45 | france D1 (TCAT) PT. STE MARIE EUREKA 17:00 > GARE 17:29
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Kehl Rathaus 22:43 > Leutesheim Badener Straße 23:02 | france D (CTS) Kehl Rathaus 22:39 > Poteries 23:20
+  other bus number, kept apart: germany 7146 (Regionalbusverkehr Südwest) Kehl Rathaus 11:00 > Offenburg ZOB 11:50 | france D (CTS) Poteries 10:18 > Kehl Rathaus 11:00
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 12:03 > Kehl Rathaus 12:23 | france D (CTS) Poteries 11:45 > Kehl Rathaus 12:27
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 14:03 > Kehl Rathaus 14:23 | france D (CTS) Poteries 13:45 > Kehl Rathaus 14:27
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 16:03 > Kehl Rathaus 16:23 | france D (CTS) Poteries 15:44 > Kehl Rathaus 16:26
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 18:03 > Kehl Rathaus 18:23 | france D (CTS) Poteries 17:44 > Kehl Rathaus 18:26
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 20:03 > Kehl Rathaus 20:23 | france D (CTS) Poteries 19:44 > Kehl Rathaus 20:26
+  other bus number, kept apart: germany K4 (SWEG RVF-Gebiet) Leutesheim Badener Straße 22:03 > Kehl Rathaus 22:23 | france D (CTS) Kehl Rathaus 22:19 > Poteries 23:00
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Riegelsberg Süd, Riegelsberg 7:23 > Sarreguemines (F) 8:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 7:40 > Sarreguemines 8:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Riegelsberg Süd, Riegelsberg 8:23 > Sarreguemines (F) 9:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 8:40 > Sarreguemines 9:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 8:16 > Siedlerheim, Saarbrücken Malstatt 8:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 8:16 > Sarrebruck 8:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 9:16 > Siedlerheim, Saarbrücken Malstatt 9:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 9:16 > Sarrebruck 9:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 10:16 > Siedlerheim, Saarbrücken Malstatt 10:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 10:16 > Sarrebruck 10:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 11:16 > Siedlerheim, Saarbrücken Malstatt 11:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 11:16 > Sarrebruck 11:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 12:16 > Siedlerheim, Saarbrücken Malstatt 12:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 12:16 > Sarrebruck 12:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 12:46 > Siedlerheim, Saarbrücken Malstatt 13:25 | france T34 (SNCF VOYAGEURS) Sarreguemines 12:46 > Sarrebruck 13:15
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 13:16 > Siedlerheim, Saarbrücken Malstatt 13:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 13:16 > Sarrebruck 13:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 13:46 > Siedlerheim, Saarbrücken Malstatt 14:25 | france T34 (SNCF VOYAGEURS) Sarreguemines 13:46 > Sarrebruck 14:15
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 14:16 > Siedlerheim, Saarbrücken Malstatt 14:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 14:16 > Sarrebruck 14:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 14:46 > Siedlerheim, Saarbrücken Malstatt 15:25 | france T34 (SNCF VOYAGEURS) Sarreguemines 14:46 > Sarrebruck 15:15
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 15:16 > Siedlerheim, Saarbrücken Malstatt 15:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 15:16 > Sarrebruck 15:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 15:46 > Siedlerheim, Saarbrücken Malstatt 16:25 | france T34 (SNCF VOYAGEURS) Sarreguemines 15:46 > Sarrebruck 16:15
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 16:16 > Siedlerheim, Saarbrücken Malstatt 16:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 16:16 > Sarrebruck 16:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 16:46 > Siedlerheim, Saarbrücken Malstatt 17:25 | france T34 (SNCF VOYAGEURS) Sarreguemines 16:46 > Sarrebruck 17:15
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 17:16 > Siedlerheim, Saarbrücken Malstatt 17:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 17:16 > Sarrebruck 17:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 17:46 > Siedlerheim, Saarbrücken Malstatt 18:25 | france T34 (SNCF VOYAGEURS) Sarreguemines 17:46 > Sarrebruck 18:15
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 18:16 > Siedlerheim, Saarbrücken Malstatt 18:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 18:16 > Sarrebruck 18:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 19:16 > Siedlerheim, Saarbrücken Malstatt 19:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 19:16 > Sarrebruck 19:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 20:16 > Siedlerheim, Saarbrücken Malstatt 20:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 20:16 > Sarrebruck 20:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 21:16 > Siedlerheim, Saarbrücken Malstatt 21:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 21:16 > Sarrebruck 21:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 22:16 > Siedlerheim, Saarbrücken Malstatt 22:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 22:16 > Sarrebruck 22:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 23:16 > Siedlerheim, Saarbrücken Malstatt 23:55 | france T34 (SNCF VOYAGEURS) Sarreguemines 23:16 > Sarrebruck 23:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Sarreguemines (F) 7:16 > Riegelsberg Süd, Riegelsberg 8:02 | france T34 (SNCF VOYAGEURS) Sarreguemines 7:16 > Sarrebruck 7:45
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 9:30 > Sarreguemines (F) 10:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 9:40 > Sarreguemines 10:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 10:30 > Sarreguemines (F) 11:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 10:40 > Sarreguemines 11:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 11:30 > Sarreguemines (F) 12:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 11:40 > Sarreguemines 12:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 12:00 > Sarreguemines (F) 12:40 | france T34 (SNCF VOYAGEURS) Sarrebruck 12:10 > Sarreguemines 12:40
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 12:30 > Sarreguemines (F) 13:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 12:40 > Sarreguemines 13:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 13:00 > Sarreguemines (F) 13:40 | france T34 (SNCF VOYAGEURS) Sarrebruck 13:10 > Sarreguemines 13:40
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 13:30 > Sarreguemines (F) 14:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 13:40 > Sarreguemines 14:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 14:00 > Sarreguemines (F) 14:40 | france T34 (SNCF VOYAGEURS) Sarrebruck 14:10 > Sarreguemines 14:40
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 14:30 > Sarreguemines (F) 15:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 14:40 > Sarreguemines 15:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 15:00 > Sarreguemines (F) 15:40 | france T34 (SNCF VOYAGEURS) Sarrebruck 15:10 > Sarreguemines 15:40
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 15:30 > Sarreguemines (F) 16:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 15:40 > Sarreguemines 16:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 16:00 > Sarreguemines (F) 16:40 | france T34 (SNCF VOYAGEURS) Sarrebruck 16:10 > Sarreguemines 16:40
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 16:30 > Sarreguemines (F) 17:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 16:40 > Sarreguemines 17:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 17:00 > Sarreguemines (F) 17:40 | france T34 (SNCF VOYAGEURS) Sarrebruck 17:10 > Sarreguemines 17:40
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 17:30 > Sarreguemines (F) 18:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 17:40 > Sarreguemines 18:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 18:30 > Sarreguemines (F) 19:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 18:40 > Sarreguemines 19:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 19:30 > Sarreguemines (F) 20:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 19:40 > Sarreguemines 20:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 20:30 > Sarreguemines (F) 21:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 20:40 > Sarreguemines 21:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 21:30 > Sarreguemines (F) 22:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 21:40 > Sarreguemines 22:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 22:30 > Sarreguemines (F) 23:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 22:40 > Sarreguemines 23:10
+  other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 23:30 > Sarreguemines (F) 24:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 23:40 > Sarreguemines 24:10
+  other bus number, kept apart: germany 492 (Flixbus) ZOB 8:00 > Nice Airport (Bus Station - Terminal 1) 20:35 | france 12+ (Lignes d'Azur) Hôpital Pasteur 20:03 > Centre Commercial Cap 3000 20:42
+== sunday: 14 joined trips with 102 hops take the place of 175 trips of germany and 138 of france; 464 hops not covered; places where the joined trip changes station 0; 2,400 bytes
