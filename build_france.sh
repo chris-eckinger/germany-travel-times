@@ -35,7 +35,8 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I prep/build_stations.py "$own/work/feed.duckdb" "$own/work/tmp" "$own/built"
       python3 -I prep/build_change_times.py "$own/timetable.zip" "$own/work/feed.duckdb" "$own/built/change-times.bin"
       python3 -I prep/set_change_times.py france "$own/work/feed.duckdb" "$own/built" "$own/built/change-times.bin"
-      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$own/work/feed.duckdb" "$own/work/tmp" $kind "$own/built" france "france=$work/land.geojson"; done ;;
+      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$own/work/feed.duckdb" "$own/work/tmp" $kind "$own/built" france "france=$work/land.geojson"; done
+      python3 -I prep/invented_times.py "$own/built" "$own/built" countries/france-repairs.json ;;
     walking)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$own/work/tiles_on_land" "$own/built/stations.raw.bin"
       python3 -I walking/make_station_input.py stations "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
