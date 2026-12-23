@@ -55,6 +55,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 44 | **Are the state capitals in the right place?** | picture, second page of "the middle of Germany" | 11 of 13 are the best place for their residents or level with it; Frankfurt beats Wiesbaden by 38 minutes on average, Rostock beats Schwerin by 29 | a picture, nothing to build; belongs to 42 |
 | 45 | **Parents move: near one child, or in the middle?** | example text with picture; the weights exist | the middle leaves nobody close by: with "Short and fair" a child within 30 minutes for only 2 to 8% of the families; near the right child the average is 7 to 21 minutes above the best; counting one child 3 times finds it for 95 to 98% | works in the trial; a suggestion for an example, and a limit of "Short and fair" |
 | 46 | **Two sides of a wedding:** does every guest count, or every family? | example text; the weights and views exist | sizes 3 to 2: with every guest counted the larger side travels 99 minutes, the smaller 308; both sides counted the same with "Short and fair": 201 and 202 | works in the trial; an example for groups with two camps |
+| 47 | **Is your district's main town in the right place?** | picture and table, local version of 44 | in 142 of 262 rural districts the main town is clearly the one its residents reach best, in 72 it is too close to call, in 48 another town is better, in 22 of them by over 10 minutes | a picture, nothing to build; a story for local readers |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1533,6 +1534,49 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 
 **Where it breaks down.** Weddings end late, most guests stay overnight or come by car; the families' home towns matter more than minutes. Giving two sides the same total by hand is arithmetic (20 and 30 guests: factors 3 and 2). **Kind:** example, with existing means; next to 23, 25, 28 and 32.
 
+## 47. Is your district's main town in the right place?
+
+**Principle.** Section 44 once more, for the place where people go for a permit or a number plate. Everybody outside the big cities has one, so everybody can look for their own.
+
+![Rural districts of Germany: main town best reached, too close to call, or another town better](fair-division/districts.png)
+
+**Test** (`districts_draw.py`, `workplaces.c`, `districts.py`; Mon-Thu average, waiting included, from the residents to the towns). 120 residents drawn per district (31,440 in all), the main town and up to eight of the largest other towns of the same district (2,358 in all), each at its best-connected spot within 1.5 km of the centre. "Clearly" means: the 90% range from drawing the residents again lies on one side.
+
+| | Districts |
+|---|---|
+| main town clearly best | 142 |
+| too close to call | 72 |
+| another town clearly better | 48 |
+| ... by more than 10 minutes | 22 |
+| left out: main town not found inside the district, mostly because it lies in a city of its own | 32 |
+
+| District | Main town | Better | Difference (90% range) |
+|---|---|---|---|
+| Märkisch-Oderland | Seelow 2 h 06 | Petershagen (bei Berlin) 1 h 03 | 64 min (54 to 72) |
+| Havelland | Rathenow 1 h 49 | Falkensee 1 h 03 | 46 (35 to 56) |
+| Steinfurt | Steinfurt 1 h 35 | Rheine 1 h 03 | 31 (26 to 37) |
+| Oder-Spree | Beeskow 1 h 47 | Fürstenwalde 1 h 16 | 31 (24 to 38) |
+| Elbe-Elster | Herzberg 1 h 57 | Doberlug-Kirchhain 1 h 30 | 26 (21 to 32) |
+| Birkenfeld | Birkenfeld 1 h 24 | Idar-Oberstein 0 h 59 | 25 (20 to 31) |
+
+All 262 are in [`districts.csv`](fair-division/districts.csv).
+
+- **Around Berlin the main towns lie far out,** while most people live at the edge of the city: Seelow, Rathenow, Beeskow, Bad Belzig, Lübben, Eberswalde.
+- **On average it takes a resident 72 minutes** to the main town (middle of the districts), waiting for a departure at a random moment included. Whoever can choose the time waits less.
+
+**What it is good for.** A local story: a newspaper or a reader can look for the own district. It shows what the map calculates without explaining it.
+
+**Would a visitor notice it, and miss it?** As a function no. As a picture next to 42 and 44 perhaps the strongest of the three, because it is about one's own place. Not tried on readers.
+
+**Where it breaks down.**
+- It says nothing about where an office should be: buildings, history and branch offices are not in it, and many districts have several offices.
+- 120 people per district are few, and the better town was picked from up to eight, which flatters it a little: some of the 48 may be chance, hardly the 22.
+- The time is to the station or centre, not to the office door.
+- The borders are of 31 December 2025; Hanau has left the Main-Kinzig-Kreis since (own knowledge), so that row is out of date.
+- Main towns come from GeoNames; I corrected two and added five from my own knowledge and read through the list, but did not check it against an official one. That is needed before anything is published.
+
+Sources of the data: borders © BKG (2026), dl-de/by-2-0, VG2500; towns GeoNames, CC BY 4.0. **Kind:** picture.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1644,3 +1688,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 39. Parents and three children (section 45): with the folder of the workplaces `python3 near_one_child.py <folder>` (a few minutes); the picture `python3 near_one_child_picture.py <folder of prepare.py> ../../docs/lists.json near_one_child.png`.
 40. Second home after a separation (section 45): `python3 second_home.py <folder of the workplaces>` (a minute).
 41. Two sides, and the rule for a place that must be close (sections 45 and 46): `python3 two_sides.py <folder of the workplaces>` (a few minutes).
+42. District seats (section 47): `districts_draw.py` (needs pyshp, pyproj, VG2500 of the BKG and DE.txt of GeoNames), `workplaces` with its two lists (a quarter of an hour on 4 processors), `districts.py <folder> districts.csv`, `districts_picture.py`; the usage is in the first lines.

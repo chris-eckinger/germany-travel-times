@@ -1,6 +1,7 @@
 # Is the seat of each rural district the town that its residents reach best?   python3 districts.py <folder of districts_draw.py and workplaces.c> [table.csv]
 import numpy as np, glob, sys, csv
-F = sys.argv[1]; z = np.load(F + '/draw.npz'); names, sn, so, main, po = z['names'], z['seat_name'], z['seat_of'], z['is_seat'].astype(bool), z['person_of']; n = len(glob.glob(F + '/m.*')); T = np.empty((len(so), len(po)), np.float32)
+F = sys.argv[1]; z = np.load(F + '/draw.npz'); NAME = {'Lubin': 'Lübben', 'Haldensleben I': 'Haldensleben', 'Petershagen': 'Petershagen (bei Berlin)', 'Meissen': 'Meißen', 'Hanau am Main': 'Hanau (own city since 2026)'}
+names, sn, so, main, po = z['names'], np.array([NAME.get(q, q) for q in z['seat_name'].tolist()]), z['seat_of'], z['is_seat'].astype(bool), z['person_of']; n = len(glob.glob(F + '/m.*')); T = np.empty((len(so), len(po)), np.float32)
 for p in range(n): T[p::n] = np.fromfile(f'{F}/m.{p}', np.float32).reshape(-1, len(po))
 r = np.random.default_rng(48); rows = []
 for k in np.unique(so):
