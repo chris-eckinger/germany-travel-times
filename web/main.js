@@ -385,7 +385,7 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
 const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
 const OLD_COLOURS_TEXT = " Faded: as before the change.";
 // While a list is being calculated, the heading says of how many places the map already shows the average.
-const placesSoFar = () => { const wanted = wantedJobs().length; return countedJobs.length && countedJobs.length < wanted ? countedJobs.length + " of your " + wanted + " places so far" : ""; };
+const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
 function renderLegend() {
   renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
@@ -434,7 +434,7 @@ function renderLegend() {
 let isPainted = true;
 function renderStatus() {
   const line = element("statusLine"), fill = element("progressFill"), bar = element("progressBar");
-  let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText);
+  let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText), heard = "Calculating";
   if (!loadingText && regionMap) {
     const wanted = wantedJobs().length, { failure, searching, searchSeconds, isDone } = regionMap.state, open = regionMap.searchesLeft();
     if (!isDone) isPainted = false;
@@ -443,13 +443,14 @@ function renderStatus() {
     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
     else if (!state.places.length) text = "Search or tap the map to choose a place";
     else if (open && isReady) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
+    else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { heard = "Loading timetables"; text = heard + " · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
     else if (open) {
       // Two places on one tile share a calculation, so there can be fewer calculations than places.
       batchTotal = Math.max(batchTotal, open);
       const number = batchTotal - open + 1, secondsLeft = searchSeconds.length ? open * searchSeconds.reduce((sum, seconds) => sum + seconds, 0) / searchSeconds.length : 0;
       text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) : "");
       fraction = (number - 0.5) / batchTotal; busy = true;
-    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done; busy = true;
+    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
     else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
   }
@@ -457,13 +458,13 @@ function renderStatus() {
   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
   document.body.dataset.busy = busy ? "yes" : "no";
-  if (!loadingText) announceStatus(text, busy);
+  if (!loadingText) announceStatus(text, busy, heard);
 }
 
 // For screen readers: what has changed, once, not every step of a calculation.
 let announced = "";
 function announce(text) { if (text && text !== announced) element("announcer").textContent = announced = text; }
-function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
+function announceStatus(text, busy, heard) { announce(busy ? heard : text); }
 
 function renderCalculations() {
   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
@@ -695,7 +696,7 @@ function trialsChanged(before, byLink = false) {
   }
   // Before everything is loaded there is nothing to repaint yet: the page starts again with the new choice.
   if (changed.some((entry) => entry.restarts) || (changed.length && !searchIsReady)) { location.reload(); return; }
-  renderTrials();
+  renderTrials(); showNight();
   if (!changed.length) return;
   renderLevel(); renderMarkers(); refreshValues(); renderSwitches(); renderLegend(); renderSelection();
 }
@@ -912,6 +913,19 @@ function comesCloser(latitude, longitude) {
   mapView.map.easeTo({ center: [longitude, latitude], zoom: next, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
   showFinderNote(next >= settings.zoomToChoose ? "Now tap the exact spot." : "Closer. Tap your area again.");
   return true;
+}
+// A fingertip is wider than a coast: a tap by finger just beside the tiles counts for the nearest one, whatever its colour.
+function landUnderFinger(latitude, longitude) {
+  const tapped = [latitude, longitude], { map } = mapView;
+  if (!tiles.isKnownAt(latitude, longitude) || tiles.at(latitude, longitude) >= 0) return tapped;
+  const { x, y } = map.project([longitude, latitude]);
+  for (let radius = 2; radius <= settings.nearMissPixels; radius += 2) {
+    for (let step = 0; step < 16; step++) {
+      const { lat, lng } = map.unproject([x + radius * Math.cos(step * Math.PI / 8), y + radius * Math.sin(step * Math.PI / 8)]);
+      if (tiles.at(lat, lng) >= 0) return [lat, lng];
+    }
+  }
+  return tapped;
 }
 let latestPoint = null;
 // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
@@ -1460,7 +1474,7 @@ async function start() {
   renderStatus();
 
   mapView = createMapView("map", {
-    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(latitude, longitude); },
+    onSelect: (latitude, longitude, byRestingFinger) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },

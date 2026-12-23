@@ -163,14 +163,30 @@ function entriesOf(stations, found, isOnMap) {
   for (const [, station, isMain, begins] of found) {
     const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, label = fullNameOf(stations, station), isTrain = Boolean(stations.trainStation[station]);
     const meaning = meaningOf(names[station]), spot = { latitude, longitude };
-    const same = results.find((result) => result.id === idOf(station) || result.label === label || (result.meaning === meaning && isNear(result, spot)));
+    const same = results.find((result) => result.id === idOf(station) || (result.label === label && isSameTown(result, spot)) || (result.meaning === meaning && isNear(result, spot)));
     // The shortest name of the trains is the one the railway uses: "München Hbf", not "München Hauptbahnhof (U, Tram)".
     if (same) { if (isTrain && same.detail === "train station" && label.length < same.label.length && same.meaning === meaning) same.label = label; continue; }
     if (results.length >= settings.searchResultCount) break;
     if (!isOnMap(latitude, longitude)) continue;
     results.push({ label, detail: isTrain ? "train station" : "stop", latitude, longitude, isMain, begins, id: idOf(station), meaning });
   }
+  // Several of the same name in different places: each says where it is.
+  for (const result of results) if (results.some((other) => other !== result && other.label === result.label)) { const town = largeStationNear(stations, result); if (town) result.detail += " near " + town; }
   return results;
+}
+const isSameTown = (one, other) => Math.abs(one.latitude - other.latitude) < 0.045 && Math.abs(one.longitude - other.longitude) < 0.07;      // about 5 km
+// The name of the nearest main station within some 40 km, otherwise of the nearest train station of another name.
+function largeStationNear(stations, spot) {
+  let main = "", rail = "", nearestMain = 0.36 ** 2, nearestRail = 1; const narrower = Math.cos(spot.latitude * Math.PI / 180);
+  for (let station = 0; station < stations.count; station++) {
+    if (!stations.trainStation[station]) continue;
+    const distance = (stations.latitudeE7[station] / 1e7 - spot.latitude) ** 2 + ((stations.longitudeE7[station] / 1e7 - spot.longitude) * narrower) ** 2;
+    if (distance >= nearestMain && distance >= nearestRail) continue;
+    const name = fullNameOf(stations, station); if (name === spot.label) continue;
+    if (distance < nearestRail) { nearestRail = distance; rail = name; }
+    if (distance < nearestMain && MAIN_STATION.test(simplified(name))) { nearestMain = distance; main = name; }
+  }
+  return main || rail;
 }
 
 // The page's own station comes first where the question means one; the address search then adds towns and addresses. Asked
