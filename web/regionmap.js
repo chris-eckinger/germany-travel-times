@@ -249,7 +249,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // the latest regions. heldBy[worker]: place and region -> 1 for every station it has. Both sides follow the same rule in the same order
   // (joinProfiles in tileworker.js), so nothing has to be asked.
   const heldBy = [];
-  function sendWork(one, region, classes) {
+  function sendWork(one, region, classes, more = { type: "work" }) {
     const worker = workerFor(region), number = chunks.get(region).worker, held = heldBy[number] || (heldBy[number] = new Map()), buffers = [], geometries = classes.map((name) => chunkOf(region, name)).map((chunk) => knowsStops(chunk) && chunk.geometry);
     const profiles = index.regions[region].needs.map((need) => {
       const key = one.identifier + "/" + need, { firstStation, stations } = index.regions[need], had = held.get(key), has = had || new Uint8Array(stations), missing = [], add = (station) => { if (!has[station]) { has[station] = 1; missing.push(station); } };
@@ -260,7 +260,16 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       const profile = profileOf(one, need, missing.sort((first, second) => first - second)); if (profile.counts) buffers.push(profile.counts.buffer, profile.pairs.buffer); else has.fill(1); return profile;
     });
     while (held.size > limits.unpacked) held.delete(held.keys().next().value);
-    worker.postMessage({ type: "work", place: one.identifier, region, classes, profiles }, buffers);
+    worker.postMessage({ place: one.identifier, region, classes, profiles, ...more }, buffers);
+  }
+  // The waiting before setting out at one tile (trial "wait"): 24 numbers of seconds per place, or null while they are not known. Not for long lists.
+  const waitsOfTiles = new Map();                                       // place and tile -> the numbers, or null once asked for
+  function waitsAt(key, tile) {
+    const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
+    const name = one.identifier + "/" + tile; if (waitsOfTiles.has(name)) return waitsOfTiles.get(name);
+    if (!isAtHand(one, place.chunk.region) || !chunks.get(place.chunk.region)) return null;
+    if (waitsOfTiles.size > 500) waitsOfTiles.clear();
+    waitsOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "waits", at: place.at, tile }); return null;
   }
   const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
@@ -690,6 +699,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
         chunk.geometry = message;
       }
       if (isOnMap(message.region)) onChange("tiles"); if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
+    } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; }
     } else if (message.type === "minutes") {
@@ -727,6 +737,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
+    waitsAt,
     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The keys of the places that are in the values of the view, wherever they have arrived first.
     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
