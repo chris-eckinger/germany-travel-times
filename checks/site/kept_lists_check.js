@@ -9,10 +9,11 @@ for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js")) fs.symlinkS
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
 // The trial names the folder of the regions after its mark.
-const regionFolder = fs.readdirSync(trial).find((name) => /^regions(-[0-9a-f]+)?$/.test(name)) + "/";
+const regionFolder = fs.readdirSync(trial).find((name) => /^regions(-[0-9a-f]+)*$/.test(name)) + "/";
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
 let failed = 0, count = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
+const { tickets } = JSON.parse(fs.readFileSync(path.join(trial, "regions.json")));      // the page may offer only all connections
 const places = JSON.parse(fs.readFileSync(path.join(root, "docs/lists.json"))).lists[0].places.map(({ latitude, longitude }) => [latitude, longitude]);
 const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 } }, BERLIN = { zoom: 8.5, box: { south: 52, north: 53, west: 12.6, east: 14.2 } };
 (async () => {
@@ -24,9 +25,9 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
     if (isPhone && engine === "chromium") await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.goto(address + "check.html");
     const answers = await page.evaluate(async ({ places, steps, isPhone, regionFolder }) => {
-      const { createRegionMap } = await import("./regionmap.js"), { loadRegions } = await import("./regions.js"), { downloadJson } = await import("./data.js"), { loadCountryIndex, describeCountries } = await import("./countries.js"), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+      const { createRegionMap } = await import("./regionmap.js"), { openRegions } = await import("./regionsets.js"), { loadManifest } = await import("./data.js"), { loadCountryIndex } = await import("./countries.js"), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
       let view = steps[0].view, started = performance.now(); const mapView = { box: () => view.box, map: { getZoom: () => view.zoom } }, answers = [];
-      const getRegions = async () => { const manifest = await downloadJson("manifest.json"), index = await loadCountryIndex(manifest); const regions = await loadRegions(describeCountries(index, Object.keys(index.countries), manifest, true), manifest); return globalThis.otherMark ? { ...regions, mark: globalThis.otherMark } : regions; };
+      const getRegions = async (mark, folder) => { const manifest = await loadManifest(), index = await loadCountryIndex(manifest, true); if (globalThis.withoutSets) for (const { key } of index.sets) index.setsLeftOut.add(key); const regions = await openRegions(index, manifest, mark, folder); return globalThis.otherMark ? { ...regions, mark: globalThis.otherMark } : regions; };
       const map = globalThis.map = await createRegionMap({ folder: regionFolder, mapView, isPhone, getRegions, onChange() {} }); await map.tiles.bring(places);
       const usageNow = () => Promise.race([map.usageOfKept(), pause(2000).then(() => ({ count: 0, lists: 0, bytes: 0 }))]);
       for (const { view: next, day: [direction, kindOfDay, ticketMode] = ["from", "weekday", "all"], weights = {}, watch, clear, wait, leaveAfter } of steps) {
@@ -52,7 +53,7 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
   const brief = ({ seconds, chunks, usage, searchFiles, timetables, failure, errors }) => ({ seconds, chunks, usage, searchFiles, timetables, ...(failure ? { failure } : {}), ...(errors && errors.length ? { errors } : {}) });
   const isGood = (one) => !one.answers.some((answer) => answer.failure) && !one.errors.length && one.chunks > 0;
   const checkDays = async () => {
-    const days = ["weekday", "friday", "saturday", "sunday"].flatMap((kind) => ["from", "to"].flatMap((direction) => ["all", "deutschlandticket"].map((ticket) => [direction, kind, ticket])));
+    const days = ["weekday", "friday", "saturday", "sunday"].flatMap((kind) => ["from", "to"].flatMap((direction) => tickets.map((ticket) => [direction, kind, ticket])));
     const context = await newContext(), right = [], same = (one, number) => isGood(one) && one.answers.every(({ digest }, at) => digest === right[number][at].digest);
     for (const [number, day] of days.entries()) {
       const anew = await visit(await newContext(), [{ view: GERMANY, day }, { view: BERLIN, day }]); right.push(anew.answers);
@@ -96,6 +97,8 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
     check("a chosen tile still gets the times of every place", isGood(watched) && watched.searchFiles > 0, brief(watched));
     const other = await visit(context, [{ view: GERMANY }], () => { globalThis.otherMark = "other timetables"; });
     check("with other timetables nothing kept is used and the old lists go", isGood(other) && other.searchFiles > 0 && other.usage.lists === 0, brief(other));
+    const withoutSets = await visit(context, [{ view: GERMANY }], () => { globalThis.withoutSets = true; });
+    check("without the additional timetables nothing kept with them is used", isGood(withoutSets) && withoutSets.searchFiles > 0 && withoutSets.digest !== first.digest, brief(withoutSets));
     const cleared = await visit(context, [{ view: GERMANY, wait: true }, { view: BERLIN, clear: true }]);
     check("after clearing nothing is left, and this list is not kept again", cleared.cleared === true && cleared.usage.count === 0, brief(cleared));
     const without = await visit(await newContext(), [{ view: GERMANY }], () => { Object.defineProperty(globalThis, "caches", { value: undefined }); });

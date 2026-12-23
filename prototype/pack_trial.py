@@ -12,20 +12,27 @@ if target.exists() and any(target.iterdir()): sys.exit("The target folder is not
 (target / "data").mkdir(parents=True)
 
 manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
-if countries.get("sets"): sys.exit("The trial is made without the additional sets; take them out of countries.json before the regions are made")
-folder = "regions-" + index["mark"]
-MISSING = ("This is a trial of the new page, with all 19 countries always on. Still missing: " + ("" if otherDays else "Friday to Sunday, ")
-           + "“D-Ticket only”, and the city networks of Paris and Lyon (times in those two cities are too long).")
+# Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
+sets = {one["key"]: (json.loads((regions / f"set-{one['key']}.json").read_text()), json.loads((site / f"regions-set-{one['key']}.json").read_text())) for one in countries.get("sets", []) if (regions / f"set-{one['key']}.json").exists()}
+if len(sets) < len(countries.get("sets", [])): sys.exit("An additional set has no region files: make them, or take the set out of countries.json")
+for ofMap, _ in sets.values():
+    if ofMap["general"] != index["mark"]: sys.exit("The files of an additional set were made for other regions")
+folder = "-".join(["regions", index["mark"], *(ofMap["mark"][:8] for ofMap, _ in sets.values())])
+# "D-Ticket only" is offered if the timetables of the regions have it.
+hasTicket = "deutschlandticket" in cut["tickets"]
+if hasTicket and ticketPage: sys.exit("The timetables have “D-Ticket only”: leave ticket= out")
+missing = [*([] if otherDays else ["Friday to Sunday"]), *([] if hasTicket else ["“D-Ticket only”"]), *([] if sets else ["the city networks of Paris and Lyon (times in those two cities are too long)"])]
+MISSING = f"This is a trial of the new page, with all {len(countries['countries']) + 1} countries always on." + (" Still missing: " + ", ".join(missing) + "." if missing else "")
 
 changes = {
-    "settings.js": [(r'"germany-travel-times-(results-|data-)?v1"', lambda found: '"travel-times-trial-' + (found[1] or "") + 'v1"', 3),
-                    (r', \{ key: "deutschlandticket", label: "D-Ticket only" \}', "", 1)],
+    "settings.js": [(r'"germany-travel-times-(results-|data-)?v1"', lambda found: '"travel-times-trial-' + (found[1] or "") + 'v1"', 3)],
     "keptsearches.js": [(r'"travel-times-kept-searches"', '"travel-times-trial-kept-searches"', 1)],
     "main.js": [(r'"germany-travel-times-v1-trials"', '"travel-times-trial-v1-trials"', 1)],
     "regionmap.js": [(r'folder = "regions/"', f'folder = "{folder}/"', 1)],
     "tileworker.js": [(r'"vendor/', '"../vendor/', 1)],
 }
 if not otherDays: changes["settings.js"].append((r'(export const KINDS_OF_DAY = \[\s*\{[^}]*\})[^\]]*\]', r"\1]", 1))
+if not hasTicket: changes["settings.js"].append((r', \{ key: "deutschlandticket", label: "D-Ticket only" \}', "", 1))
 if ticketPage: changes["settings.js"].append((r'TICKET_PAGE = ""', lambda found: "TICKET_PAGE = " + json.dumps(ticketPage), 1))
 used, open_ = set(), ["main.js", "tileworker.js", "regionsearch.js", "regionhelper.js"]
 while open_:                                      # only the modules that are really used
@@ -49,6 +56,7 @@ change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="tri
 for name in ("style.css", "overview.json", "lists.json"): shutil.copyfile(web / name, target / name)
 shutil.copyfile(here / "tiles.wasm", target / "tiles.wasm")
 for name in ("manifest.json", "countries.json", "regions.json"): shutil.copyfile(site / name, target / name)
+for key in sets: shutil.copyfile(site / f"regions-set-{key}.json", target / f"regions-set-{key}.json")
 shutil.copytree(regions, target / folder)
 
 # The data files the page can ask for: stations, outlines and links (names, search, borders), and the timetables cut into regions.
@@ -56,11 +64,12 @@ wanted = set()
 def collect(value, isWanted=False):
     if isinstance(value, dict):
         if isinstance(value.get("file"), str) and isWanted: wanted.add(value["file"])
-        for key, one in value.items(): collect(one, isWanted or key in ("stations", "outline"))
+        for key, one in value.items(): collect(one, isWanted or key in ("stations", "outline", "between"))
     elif isinstance(value, list):
         for one in value: collect(one, isWanted)
     elif isinstance(value, str) and value.startswith("data/regions-"): wanted.add(value)
 collect(manifest); collect(countries); collect(cut)
+for _, ofSearch in sets.values(): collect(ofSearch)
 for name in sorted(wanted): (target / name).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(site / name, target / name)
 files = [path for path in target.rglob("*") if path.is_file()]
 print(f"{len(files)} files, {sum(path.stat().st_size for path in files) / 1e6:.1f} MB, regions {index['mark']}, {index['tiles']} tiles; modules: {' '.join(sorted(used))}")

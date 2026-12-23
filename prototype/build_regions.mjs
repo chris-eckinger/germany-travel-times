@@ -17,6 +17,7 @@ globalThis.fetch = async (address) => { const text = String(address), file = pat
 const { loadTiles, addCountryTiles } = await import(path.join(web, "tiles.js")), countriesModule = await import(path.join(web, "countries.js")), { fetchDataFile, readContainerDirectory, unpackStream } = await import(path.join(web, "data.js"));
 
 const manifest = JSON.parse(fs.readFileSync(path.join(site, "manifest.json"))), countryIndex = await countriesModule.loadCountryIndex(manifest);
+countryIndex.sets = [];                           // additional sets have files of their own (build_set_regions.mjs); nothing of them may stand here
 const countries = countriesModule.describeCountries(countryIndex, Object.keys(countryIndex.countries), manifest, true), canonical = await countriesModule.loadCanonicalStations(countries);
 const tiles = await addCountryTiles(await loadTiles(manifest, () => {}, "mixed"), countries, canonical, () => {});
 console.log(`${tiles.count} tiles, ${tiles.accessStations.length} entries`);

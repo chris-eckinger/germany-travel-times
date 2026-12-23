@@ -38,7 +38,7 @@ export async function splitPieces(entry) {
 // version: a text that changes with everything a search depends on: timetables, walks, rules, the form of the pieces. What was kept
 // under another version is removed. replaces: names of older storages of this site that are not used any more; they are removed too.
 export function openKeptSearches({ version, megabytes, replaces = [] }) {
-  const base = new URL("kept-searches/", location.href).href, prefix = base + encodeURIComponent(version) + "/", dataOf = (name) => prefix + "search/" + encodeURIComponent(name), noteOf = (name) => prefix + "note/" + encodeURIComponent(name);
+  const base = new URL("kept-searches/", new URL(import.meta.url)).href, prefix = base + encodeURIComponent(version) + "/", dataOf = (name) => prefix + "search/" + encodeURIComponent(name), noteOf = (name) => prefix + "note/" + encodeURIComponent(name);
   let inUse = new Set();
   const softly = async (work, otherwise) => { try { return await work(); } catch (error) { return otherwise; } };
   const inTurn = (work) => (navigator.locks ? navigator.locks.request(STORAGE_NAME, work) : work());
