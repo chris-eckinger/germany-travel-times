@@ -16,7 +16,8 @@
 | 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | two pictures made, one with a limit, one without (what a well-chosen time gains); with a limit "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
 | 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
 | 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing. **Dropped by the owner**, who sees no gain in it |
-| 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 14 stretches carry half of all kilometres; 7 seconds for a place here; not tried with visitors |
+| 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 12 stretches carry half of all kilometres; 7 seconds for each departure minute here; not tried with visitors |
+| 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | method, suggestion | 20 people from 20 places share 53% of the riding time at the quickest meeting place, 5 people 25%; a place a few minutes slower gives 7 to 13 points more; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -434,23 +435,50 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 
 **Principle.** Nobody can see a single nerve fibre in a brain scan. So hundreds of thousands of paths are traced through the picture and laid on top of each other; where many run, a bundle lights up, finer than the scan itself.
 
-**Here (method).** From one place the quickest trip to every resident of Germany is traced, leaving on the hour from 6 to 19, and the residents are added up on every stretch they ride (`bundles.c`, `bundles_picture.py`).
+**Here (method).** From one place the quickest trip to every resident of Germany is traced, leaving every 5 minutes from 6 to 20, and the residents are added up on every stretch they ride (`bundles.c`, `bundles_picture.py`).
 
 ![The quickest trips from Göttingen to everybody in Germany, laid on top of each other](medical-imaging/bundles.png)
 
-- The map of times says *how long*, this one says *by which way*. Travellers see at once that Göttingen hangs on three stems: Kassel-Frankfurt (41% of all residents of Germany go by Kassel), Hanover (28%) and the small line to Erfurt (23%).
-- **Few stretches carry nearly everything:** half of all kilometres run over 14 stretches, 80% over 76, 90% over 363, out of 340,000 in use. So a drawing with a few hundred lines is enough, light on every phone.
-- Seen by itself in the picture: where a regional line does the work of a main line (Göttingen-Erfurt).
+- The map of times says *how long*, this one says *by which way*. Göttingen hangs on two stems: Kassel (49% of all residents of Germany are reached that way, going on by Fulda or by Frankfurt) and Hanover (34%). The small line towards Erfurt has 11%.
+- **Few stretches carry nearly everything:** half of all kilometres run over 12 stretches, 80% over 93, 90% over 424, out of 370,000 in use. So a drawing with a few hundred lines is enough, light on every phone.
+- **Corrected: one departure minute an hour is not enough.** The first version left only on the full hour and gave the Erfurt line 23%. Leaving 20 or 40 minutes later it has 7 to 10%; on the hour its train just happens to be the next one. The picture now lays 12 departure minutes an hour on top of each other (as the engine does), 14 hours a day. A longer time for changing (5 instead of 2 minutes) changes hardly anything.
 
-**Check.** The tracing is a plain scan of its own, not the engine. Mean time over 14 hours and all sampled tiles: 278 minutes, engine 281; correlation of the tiles 0.96. The two do not measure quite the same: here one moment an hour, there the mean of 12.
+**Check** (made with the full hours). The tracing is a plain scan of its own, not the engine. Mean time over 14 hours and all sampled tiles: 278 minutes, engine 281; correlation of the tiles 0.96. The two do not measure quite the same: here one moment an hour, there the mean of 12.
 
 **Where it breaks down**
-- Only one quickest trip counts, even if another is a minute slower. In a brain scan many paths per point are drawn, so near-ties share. The small line to Erfurt may owe part of its light to this (not checked).
+- Only one quickest trip counts, even if another is a minute slower. In a brain scan many paths per point are drawn, so near-ties share. Laying many departure minutes on top of each other does part of that.
 - Stretches are straight lines between stops, a fast train between two far stops cuts across the land.
 - Simplified: every change 2 minutes, no riding on past the end of the timetable day (1.8% of the residents not reached), rules for getting on and off left out.
 - It weighs by residents. A meeting of 20 people needs their 20 places instead; then it shows where they meet on the way.
 
 **Source** (from PubMed, abstract only): [Track-density imaging](https://doi.org/10.1016/j.neuroimage.2010.07.024) (2010).
+
+## 5h. Travelling together
+
+**Principle.** Single nerve fibres join into bundles on their way. So do the trips of a group that travels to one meeting.
+
+**Here (method, a suggestion).** Everybody of a list wants to be at the meeting place by 14 h and leaves as late as possible. For every stretch: how many of the group sit in the same vehicle? (`together.c`, `together_groups.py`; Monday-Thursday, the 47 different places of the ESN list, one person each.)
+
+![A group from 47 places travels to Göttingen](medical-imaging/together.png)
+
+| People (each from another place) | Shared riding time at the quickest meeting place | People who share at least half an hour | Best place up to 15 minutes slower |
+|---|---|---|---|
+| 47 | 69% | 85% | none within 15 minutes |
+| 20 | 53% | 75% | +7 points for 3 minutes |
+| 12 | 41% | 67% | +7 points for 6 minutes |
+| 8 | 33% | 43% | +13 points for 6 minutes |
+| 5 | 25% | 35% | +11 points for 5 minutes |
+| 3 | 2% | 7% | +8 points for 4 minutes |
+
+- For a group of 8 or more the way there is already part of the meeting: a good part of them can sit in the same train. The page counts all travel time as lost.
+- Example Göttingen: 48 travel, 46 of them at least half an hour with somebody of the group, together with 6 others on average.
+- Meeting places far off share more (79% over all 47 places against 69% at the quickest one), so *shared time alone must never choose the place*. It can decide between places that are practically as good.
+
+**Where it breaks down**
+- Everybody takes the last trip that arrives in time. Who leaves earlier or books another train rides alone; so these are upper values for people who do not arrange it, and lower ones for people who do.
+- Random groups out of one list, 1 to 20 for each row; people who live close to each other were not tried.
+- Changes simplified to 2 minutes. One arrival hour only.
+- Whether travelling together is wanted is a question for people, not for the timetable.
 
 ## 6. Tried and dropped
 
