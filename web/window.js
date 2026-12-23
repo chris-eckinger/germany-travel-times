@@ -3,8 +3,8 @@
 // The scale carries real times, not differences: differences were read as travel times.
 export const WINDOW_ENDS = [15, 30, 45, 60, 120], WINDOW_SPAN = 135;                  // minutes above the shortest where each step ends, then one for everything beyond; the length of the bar
 // Light = short, as within each group of the ordinary map; even steps of brightness, so that the order holds in grey and for
-// colour-blind people. Everything beyond is the darkest: no grey, which means "no travel time" on this page.
-export const WINDOW_COLOURS = ["#a8ffe9", "#52d6bf", "#18a695", "#087b70", "#054a45", "#041414"];
+// colour-blind people. Everything beyond is the darkest, and violet, as "very far" is on the ordinary map: a dark grey was taken for missing data.
+export const WINDOW_COLOURS = ["#a8ffe9", "#52d6bf", "#18a695", "#087b70", "#054a45", "#2a1466"];
 export const WINDOW_CHOICES = [{ key: "all", label: "Usual colours" }, { key: "window", label: "Best areas in detail" }];
 // Written under the scale: minutes above the shortest time. The last one is where the last step begins.
 export const WINDOW_LABELS = [0, 30, 60, 120];
