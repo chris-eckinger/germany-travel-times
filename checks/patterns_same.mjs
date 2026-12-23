@@ -15,7 +15,7 @@ const KINDS = ["weekday", "friday", "saturday", "sunday"], kinds = (kindList || 
 globalThis.fetch = async (address) => { const file = fileURLToPath(String(address)); return fs.existsSync(file) ? new Response(fs.readFileSync(file)) : new Response("", { status: 404 }); };
 const countriesModule = await import(pathToFileURL(path.resolve(siteFolder, "countries.js")).href);
 const { fetchDataFile, readContainerDirectory, unpackStream } = await import(pathToFileURL(path.resolve(siteFolder, "data.js")).href);
-const { openAllPatterns } = await import("../web/patterns.js");
+const { openAllPatterns, mapOrder } = await import("../web/patterns.js");
 const manifest = JSON.parse(fs.readFileSync(path.join(siteFolder, "manifest.json"), "utf8")), index = await countriesModule.loadCountryIndex(manifest);
 const countries = which === "alone" ? { keys: [], parts: [], links: [], groups: [], offsets: { germany: 0 }, stationCount: manifest.stations.count }
   : countriesModule.describeCountries(index, which === "all" ? Object.keys(index.countries) : which.split(","), manifest, true);
@@ -28,29 +28,42 @@ for (const { offset, file } of [{ offset: 0, file: manifest.stations.file.file }
   for (let found = 0, wanted = offset ? 1 : 3, tries = 0; found < wanted && tries < 1e6; tries++) { const own = Math.floor(random() * isTrain.length), station = offset + own; if ((isTrain[own] || tries > 1e5) && served[own] === 15 && canonical[station] === station) { places.push(station); found++; } }
 }
 
-async function start() {
+// The pattern engine numbers the stations along the map, country by country, as its files are meant to be used; the list engine keeps the page's numbers.
+const mapNumber = new Int32Array(stationCount);
+for (const { offset, file } of [{ offset: 0, file: manifest.stations.file.file }, ...countries.parts.map((part) => ({ offset: part.offset, file: part.stations.file }))]) {
+  const container = readContainerDirectory(await fetchDataFile(file));
+  mapOrder(await unpackStream(container, "latitude_e7"), await unpackStream(container, "longitude_e7")).forEach((rank, station) => { mapNumber[offset + station] = offset + rank; });
+}
+async function start(numbers) {
   const engine = (await WebAssembly.instantiate(wasm, {})).instance.exports;
   const put = (values) => { const pointer = engine.allocate(Math.max(values.byteLength, 1)); if (!pointer) throw new Error("no memory left"); new values.constructor(engine.memory.buffer, pointer, values.length).set(values); return pointer; };
-  if (engine.set_stations(stationCount, put(footpaths.offsets), put(footpaths.targets), put(footpaths.seconds)) !== 0) throw new Error("set_stations failed");
-  if (engine.set_change_times(put(changes.stationRows), changes.rows.length / 4, put(changes.rows)) !== 0) throw new Error("set_change_times failed");
+  const old = new Int32Array(stationCount); numbers.forEach((number, station) => { old[number] = station; });
+  const offsets = new Int32Array(stationCount + 1), targets = new Int32Array(footpaths.targets.length), walks = new Int32Array(targets.length), rows = new Uint8Array(stationCount);
+  for (let number = 0, at = 0; number < stationCount; number++) {
+    rows[number] = changes.stationRows[old[number]];
+    for (let path = footpaths.offsets[old[number]]; path < footpaths.offsets[old[number] + 1]; path++, at++) { targets[at] = numbers[footpaths.targets[path]]; walks[at] = footpaths.seconds[path]; }
+    offsets[number + 1] = at;
+  }
+  if (engine.set_stations(stationCount, put(offsets), put(targets), put(walks)) !== 0) throw new Error("set_stations failed");
+  if (engine.set_change_times(put(rows), changes.rows.length / 4, put(changes.rows)) !== 0) throw new Error("set_change_times failed");
   const tileOffsets = new Int32Array(stationCount + 1), stations = [], seconds = [];
-  for (let station = 0; station < stationCount; station++) { stations.push(station); seconds.push(60); for (let at = footpaths.offsets[station]; at < footpaths.offsets[station + 1]; at++) { stations.push(footpaths.targets[at]); seconds.push(60 + footpaths.seconds[at]); } tileOffsets[station + 1] = stations.length; }
+  for (let station = 0; station < stationCount; station++) { stations.push(numbers[station]); seconds.push(60); for (let at = footpaths.offsets[station]; at < footpaths.offsets[station + 1]; at++) { stations.push(numbers[footpaths.targets[at]]); seconds.push(60 + footpaths.seconds[at]); } tileOffsets[station + 1] = stations.length; }
   const room = { place: put(new Int32Array(1)), walk: put(new Int32Array(1).fill(60)), offsets: put(tileOffsets), stations: put(Int32Array.from(stations)), seconds: put(Int32Array.from(seconds)), direct: put(new Int32Array(stationCount).fill(NEVER)), minutes: put(new Uint16Array(24 * stationCount)) };
-  return { engine, put, room, values(search) {
+  return { engine, put, room, numbers, values(search) {
     const started = performance.now(), result = search(room.place, room.walk), took = (performance.now() - started) / 1000;
     if (result < 0) throw new Error("the search failed: " + result);
     engine.evaluate_tiles(stationCount, room.offsets, room.stations, room.seconds, room.direct, 0, room.minutes);
     return { minutes: new Uint16Array(engine.memory.buffer, room.minutes, 24 * stationCount).slice(), took };
   } };
 }
-const patternEngine = await start(), began = performance.now();
+const patternEngine = await start(mapNumber), began = performance.now();
 if (process.env.SPOIL) patternEngine.engine = { ...patternEngine.engine, close_trips: () => 0 };
-await openAllPatterns(patternEngine.engine, JSON.parse(fs.readFileSync(path.join(patternFolder, "patterns.json"), "utf8")), countries, canonical, async (name) => new Uint8Array(fs.readFileSync(path.join(patternFolder, name))).buffer);
+await openAllPatterns(patternEngine.engine, JSON.parse(fs.readFileSync(path.join(patternFolder, "patterns.json"), "utf8")), countries, canonical.map((station) => mapNumber[station]), async (name) => new Uint8Array(fs.readFileSync(path.join(patternFolder, name))).buffer);
 console.log(`pattern files open after ${((performance.now() - began) / 1000).toFixed(2)} s, all kinds of day, engine memory ${(patternEngine.engine.memory_bytes() / 1048576).toFixed(0)} MB; ${countries.keys.length + 1} countries, ${places.length} places`);
 
 let different = 0, compared = 0, usable = 0;
 for (const kind of kinds) for (const ticketMode of ticketModes) {
-  const list = await start(), { engine, put } = list;
+  const list = await start(Int32Array.from({ length: stationCount }, (nothing, station) => station)), { engine, put } = list;
   const loadTable = async (name, earliest, limit) => {
     const joined = await countriesModule.openJoinedTimetable(countries, manifest.days[name].file.file, name, canonical, ticketMode), arrays = {}, order = [];
     const table = engine.begin_table(joined.tripCount, joined.hopCount); if (table < 0) throw new Error("begin_table failed: " + table);
@@ -67,7 +80,7 @@ for (const kind of kinds) for (const ticketMode of ticketModes) {
   if (engine.choose_days(...tables) !== 0) throw new Error("choose_days failed");
   let here = 0, listSeconds = 0, patternSeconds = 0;
   for (const place of places) for (const direction of [0, 1]) {
-    const search = (one, call) => one.values((stations, walks) => { new Int32Array(one.engine.memory.buffer, stations, 1)[0] = place; return call(stations, walks); });
+    const search = (one, call) => one.values((stations, walks) => { new Int32Array(one.engine.memory.buffer, stations, 1)[0] = one.numbers[place]; return call(stations, walks); });
     const before = search(list, (stations, walks) => engine.scan(direction, 1, stations, walks, 1));
     const now = search(patternEngine, (stations, walks) => patternEngine.engine.scan_patterns(direction, 1, stations, walks, 1, ...names.map((name) => KINDS.indexOf(name)), ticketMode === "all" ? 0 : 1));
     let differing = 0; for (let at = 0; at < before.minutes.length; at++) { differing += before.minutes[at] !== now.minutes[at]; usable += before.minutes[at] < 1440; }

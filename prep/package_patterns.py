@@ -6,22 +6,20 @@ Usage: python3 prep/package_patterns.py SITE_FOLDER OUTPUT_FOLDER [COUNTRY ...]
 Reads manifest.json, countries.json and the service-day files of the site; changes nothing there. Writes the pattern files and
 patterns.json, which names them. With COUNTRY: only Germany and these, with the links and groups among them.
 
-A country's file is a pattern file as it is. The file of a link or group is a container (prep/README.md) with these streams:
-  patterns                                   the pattern file of the joined trips; its stations are positions in the next two streams
-  station_country, station_number            the stations: position in "countries" (patterns.json), number within that country
+The file of a link or group is a pattern file of the joined trips with these streams more:
+  station_country, station_number            its stations: position in "countries" (patterns.json), number within that country
   closed_source, closed_trip, closed_kinds   trips that the joined ones replace: position in "sources", trip number in that source's
                                              pattern file, kinds of day (one bit each)
   uncovered_trip, uncovered_kinds, uncovered_ride    rides of the first country's own trips, abroad, that the ticket does not cover"""
 import json
 import os
 import sys
-import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from container import content_hash, read_container, write_container
-from patterns import KINDS, pack, patterns_of
+from container import content_hash, read_container
+from patterns import KINDS, map_order, patterns_of, write_patterns
 
 
 def bits_together(columns, kinds):
@@ -40,11 +38,12 @@ def finish(source, name, output):
     return {"file": named, "bytes": os.path.getsize(os.path.join(output, named))}
 
 
-def package_country(site, output, key, station_count, files):
+def package_country(site, output, key, stations_file, files):
     days = [read_container(os.path.join(site, files[kind])) for kind in KINDS]
-    patterns, new_trips = patterns_of([streams for _, streams in days])
+    _, stations = read_container(os.path.join(site, stations_file))
+    patterns, new_trips = patterns_of([streams for _, streams in days], map_order(stations["latitude_e7"], stations["longitude_e7"]))
     path = os.path.join(output, key + ".part")
-    pack(patterns, station_count, [date for header, _ in days for date in (header["service_date"], header["fill_date"])], path)
+    write_patterns(path, patterns, len(stations["latitude_e7"]), [header for header, _ in days])
     return key, finish(path, "patterns-" + key, output), new_trips
 
 
@@ -73,29 +72,25 @@ def package_joined(site, output, name, countries, sources, files, trips_of_sourc
             if stream in streams:
                 streams[stream] = np.searchsorted(stations, streams[stream])
     patterns, new_trips = patterns_of([streams for _, streams in days])
-    with tempfile.TemporaryDirectory(dir=output) as folder:
-        path = os.path.join(folder, "joined")
-        pack(patterns, len(stations), [date for header, _ in days for date in (header["service_date"], header["fill_date"])], path)
-        blob = np.fromfile(path, "<u1")
-        source_of, trip_of, kind_of = [], [], []
-        for source, trips, kind in closed:
-            numbers = np.empty(len(trips), np.int64)
-            for one in np.unique(source):
-                here = source == one
-                numbers[here] = trips_of_source[sources[one]][kind][trips[here]]
-            source_of.append(source); trip_of.append(numbers); kind_of.append(np.full(len(trips), kind))
-        (closed_source, closed_trip), closed_kinds = bits_together([np.concatenate(source_of), np.concatenate(trip_of)], np.concatenate(kind_of))
-        if uncovered:
-            columns = [np.concatenate([trips_of_source[sources[0]][kind][trips] for trips, _, kind in uncovered]), np.concatenate([hops for _, hops, _ in uncovered])]
-            (trip, ride), kinds = bits_together(columns, np.concatenate([np.full(len(trips), kind) for trips, _, kind in uncovered]))
-        else:
-            trip, ride, kinds = np.empty(0, np.int64), np.empty(0, np.int64), np.empty(0, "<u1")
-        write_container(path, "patterns", {
-            "patterns": blob, "station_country": (stations >> 32).astype("<u1"), "station_number": (stations & 0xFFFFFFFF).astype("<i4"),
-            "closed_source": closed_source.astype("<u1"), "closed_trip": closed_trip.astype("<i4"), "closed_kinds": closed_kinds,
-            "uncovered_trip": trip.astype("<i4"), "uncovered_kinds": kinds, "uncovered_ride": ride.astype("<i4")},
-            compressed=True, station_count=len(stations), trip_count=len(patterns["trips"]), hop_count=len(patterns["ride_from"]))
-        return finish(path, "patterns-" + name, output), new_trips
+    source_of, trip_of, kind_of = [], [], []
+    for source, trips, kind in closed:
+        numbers = np.empty(len(trips), np.int64)
+        for one in np.unique(source):
+            here = source == one
+            numbers[here] = trips_of_source[sources[one]][kind][trips[here]]
+        source_of.append(source); trip_of.append(numbers); kind_of.append(np.full(len(trips), kind))
+    (closed_source, closed_trip), closed_kinds = bits_together([np.concatenate(source_of), np.concatenate(trip_of)], np.concatenate(kind_of))
+    if uncovered:
+        columns = [np.concatenate([trips_of_source[sources[0]][kind][trips] for trips, _, kind in uncovered]), np.concatenate([hops for _, hops, _ in uncovered])]
+        (trip, ride), kinds = bits_together(columns, np.concatenate([np.full(len(trips), kind) for trips, _, kind in uncovered]))
+    else:
+        trip, ride, kinds = np.empty(0, np.int64), np.empty(0, np.int64), np.empty(0, "<u1")
+    path = os.path.join(output, name + ".part")
+    write_patterns(path, patterns, len(stations), [header for header, _ in days], {
+        "station_country": (stations >> 32).astype("<u1"), "station_number": (stations & 0xFFFFFFFF).astype("<i4"),
+        "closed_source": closed_source.astype("<u1"), "closed_trip": closed_trip.astype("<i4"), "closed_kinds": closed_kinds,
+        "uncovered_trip": trip.astype("<i4"), "uncovered_kinds": kinds, "uncovered_ride": ride.astype("<i4")})
+    return finish(path, "patterns-" + name, output), new_trips
 
 
 def main():
@@ -103,8 +98,8 @@ def main():
     os.makedirs(output, exist_ok=True)
     manifest, index = (json.load(open(os.path.join(site, name))) for name in ("manifest.json", "countries.json"))
     kept = lambda key: not only or key == "germany" or key in only
-    jobs = [("germany", manifest["stations"]["count"], {kind: manifest["days"][kind]["file"]["file"] for kind in KINDS})]
-    jobs += [(key, country["stations"]["count"], {kind: country["days"][kind]["file"]["file"] for kind in KINDS}) for key, country in index["countries"].items() if kept(key)]
+    jobs = [("germany", manifest["stations"]["file"]["file"], {kind: manifest["days"][kind]["file"]["file"] for kind in KINDS})]
+    jobs += [(key, country["stations"]["file"]["file"], {kind: country["days"][kind]["file"]["file"] for kind in KINDS}) for key, country in index["countries"].items() if kept(key)]
     result, trips = {"countries": {}, "links": [], "groups": []}, {}
     with ProcessPoolExecutor(min(4, os.cpu_count())) as pool:
         for key, file, new_trips in pool.map(package_country, *zip(*[(site, output, *job) for job in jobs])):

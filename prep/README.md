@@ -401,3 +401,7 @@ Files (container format above). Station numbers: 0 and up are the first country'
 - `built-for.json`: the German files the link belongs to. Packaging stops, and the page leaves the country out, when they do not fit: **after every new German timetable all links have to be built again.**
 
 `node checks/countries_join.mjs` with `checks/countries_join.py` compares the timetable the page puts together with one joined independently from the unpacked hops.
+
+## Pattern files
+
+`python3 prep/package_patterns.py <site folder> <output folder> [<country> …]` turns the packaged timetables of a site into pattern files: one per country, link and group, each with all four kinds of day, and `patterns.json`, which names them. It needs `engine/build/pack_patterns` (`sh engine/build.sh`), takes under 20 seconds for all 15 countries, and reads back every file it writes. With countries named on the command line only Germany and these are built, with the links and groups among them. The format: `engine/PATTERN-FILE.md`. The page does not use these files yet.

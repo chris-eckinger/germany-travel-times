@@ -230,6 +230,7 @@ static int32_t hourly_minutes_ready = 0;  // the hourly values per station are w
 // added; the longer counts. At a station with an extra, those who get off a train and those who get off anything else
 // therefore see different walks to the neighbours, and the others have a profile of their own there, the station's twin
 // (behind the last station in station_states). There are about a hundred such stations.
+static int32_t pattern_block_count = 0;   // patterns.h
 static int32_t change_parts[CHANGE_CLASS_LIMIT][4], least_change_part;      // the smallest of all parts in use
 static int32_t most_taken_off;            // the largest part with its extra: no pair has more taken off
 static int32_t *station_twin; static int32_t twin_count = 0;     // station_twin is only read for stations with an extra
@@ -263,9 +264,9 @@ EXPORT(set_stations) int32_t set_stations(int32_t stations, const int32_t *offse
 }
 
 // The change times (TECHNICAL-NOTES 3.3): one row number per station, and four 32-bit numbers per row (see change_parts). To be
-// called after set_stations and before the first begin_table. The arrays are copied. Without this call every change takes 2 minutes.
+// called after set_stations and before the first begin_table or open_patterns. The arrays are copied. Without this call every change takes 2 minutes.
 EXPORT(set_change_times) int32_t set_change_times(const uint8_t *station_rows, int32_t row_count, const int32_t *rows) {
-    if (station_count == 0 || table_count > 0 || row_count < 1 || row_count > CHANGE_CLASS_LIMIT) return -2;
+    if (station_count == 0 || table_count > 0 || pattern_block_count > 0 || row_count < 1 || row_count > CHANGE_CLASS_LIMIT) return -2;
     for (int32_t row = 0; row < row_count; row++) {
         for (int32_t part = 0; part < 4; part++) if (rows[4 * row + part] < (part < 3 ? 1 : 0)) return -4;
         for (int32_t mode = 0; mode < 3; mode++) if (rows[4 * row + mode] + (mode == MODE_TRAIN ? rows[4 * row + 3] : 0) > CHANGE_UNIT_LIMIT * CHANGE_UNIT_SECONDS) return -4;

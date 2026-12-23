@@ -8,6 +8,9 @@
 // Why no sorted list of rides is needed: whoever changes needs the getting-off part and the boarding part of a change, each
 // at least least_change_part. So two rides that leave less than twice that apart cannot follow one another by a change, and
 // within a window of that length the trips may be read in any order, as long as each trip's own rides stay in order.
+// A few stations with a very short change must not make the windows short for all: only the patterns that touch such a station (or
+// a neighbour of one) are read in short windows. Two patterns without one never meet at a station with a shorter change, and a ride
+// of one kind depends on one of the other only through a station that both touch or walk between; then both would be of the first kind.
 // Half an hour of such windows is prepared at once: every trip under way is visited once and its rides are put into the lists of
 // their windows; then the windows are worked through one after the other, with the same rules as in scan_hops.
 
@@ -16,16 +19,18 @@
 typedef struct { int16_t step; uint16_t code; } PatternRide;
 typedef struct { int32_t ride; uint32_t rules; } RideCode;                         // rules as in pattern_file.h
 typedef struct { int32_t step; RideCode code; } WideRide;                          // a ride that does not fit into 4 bytes
-typedef struct { uint32_t first_ride, first_station, last_station, span, first_trip; } PatternHead;     // ride and trip: address / 4; stations: | kind of vehicle << 20 | COVERED; span: from the first departure to the last
+typedef struct { uint32_t first_ride, first_station, last_station, span, first_trip; } PatternHead;     // ride and trip: address / 4; stations: | kind of vehicle << 20 | COVERED | QUICK; span: from the first departure to the last
 typedef struct { PatternHead *heads; uint32_t *trips; int32_t pattern_count, trip_count, in_use; } PatternBlock;
 #define PATTERN_BLOCK_LIMIT 1024
 #define COVERED (1u << 22)                 /* the ticket covers at least one ride of the pattern */
+#define QUICK (1u << 23)                   /* the pattern touches a station of quick_stations */
 #define WIDE_CODES 0xFF00u                 /* codes from here on: the low 8 bits and the step are the number of a wide ride */
 #define WIDE_PAGE_BITS 12
 #define TICKET_KINDS_SHIFT (START_BITS + PATTERN_KINDS)      /* a trip in memory: start, kinds of day it runs on, the same for "only with the ticket" */
-static PatternBlock pattern_blocks[PATTERN_BLOCK_LIMIT]; static int32_t pattern_block_count = 0;
+static PatternBlock pattern_blocks[PATTERN_BLOCK_LIMIT];                          // pattern_block_count: engine.c
 static RideCode *ride_codes; static uint32_t *code_places; static int32_t ride_code_count = 0;
 #define CODE_PLACE_BITS 17
+static uint32_t *quick_stations; static int32_t usual_change_part;                 // see find_quick_stations
 static WideRide *wide_pages[1 << (24 - WIDE_PAGE_BITS)]; static int32_t wide_page_count = 0;
 #ifdef __wasm__
 #define IN_MEMORY(address) ((size_t)(address) << 2)
@@ -35,7 +40,7 @@ static WideRide *wide_pages[1 << (24 - WIDE_PAGE_BITS)]; static int32_t wide_pag
 #define ADDRESS_OF(pointer) ((uint32_t)(((size_t)(pointer) - arena_start) >> 2))
 #endif
 
-static __attribute__((noinline)) int32_t decode_patterns(Coder *coder, Patterns *all, uint8_t *model_room) { return code_patterns(coder, all, model_room, 1); }
+static __attribute__((noinline)) int32_t read_patterns(PatternStreams *streams, Patterns *all, uint32_t *memory) { return code_patterns(streams, all, memory, 1); }
 
 // The number of a code; a new one gets the next number. WIDE_CODES when all numbers are taken.
 static uint32_t number_of_code(int32_t ride, uint32_t rules) {
@@ -57,42 +62,61 @@ static inline __attribute__((always_inline)) void read_ride(const PatternRide *r
     } else { *step = ride->step; *code = &ride_codes[ride->code]; }
 }
 
-// Opens a pattern file that lies in the engine's memory. Station s of the file gets the number station_numbers[s], or
-// first_station + s without such a list. Call after set_stations (and set_change_times). The file is not needed afterwards.
-// The results of the last scan are gone after this.
-// Returns the number of the block, or a negative result: -1 no memory left, -2 wrong call, -3 not a pattern file or a damaged one,
+// The usual change part: the smallest part of the row that most stations have, rounded down to a multiple of the smallest of all.
+// quick_stations: one bit per station, set where the station or a neighbour on foot has a smaller one.
+static int32_t find_quick_stations(void) {
+    int32_t stations_of_row[CHANGE_CLASS_LIMIT] = {0}, smallest[CHANGE_CLASS_LIMIT], most = 0;
+    for (int32_t station = 0; station < station_count; station++) stations_of_row[station_states[station].change_class]++;
+    for (int32_t row = 0; row < CHANGE_CLASS_LIMIT; row++) {
+        smallest[row] = change_parts[row][0]; for (int32_t mode = 1; mode < 3; mode++) if (change_parts[row][mode] < smallest[row]) smallest[row] = change_parts[row][mode];
+        if (stations_of_row[row] > stations_of_row[most]) most = row;
+    }
+    usual_change_part = smallest[most] / least_change_part * least_change_part;
+    const size_t words = ((size_t)station_count + 31) / 32;
+    quick_stations = (uint32_t *)allocate_for_engine(4 * words); if (!quick_stations) return -1;
+    for (size_t word = 0; word < words; word++) quick_stations[word] = 0;
+    for (int32_t station = 0; station < station_count; station++) if (smallest[station_states[station].change_class] < usual_change_part) {
+        quick_stations[station >> 5] |= 1u << (station & 31);
+        for (int32_t path = footpath_offsets[station]; path < footpath_offsets[station + 1]; path++) quick_stations[footpath_targets[path] >> 5] |= 1u << (footpath_targets[path] & 31);
+    }
+    return 0;
+}
+
+// Opens a pattern file. streams, lengths: where its 17 unpacked streams lie in the engine's memory, in the order of pattern_file.h,
+// and how many bytes each has. Station s of the file gets the number station_numbers[s], or first_station + s without such a list.
+// Call after set_stations and set_change_times. The streams are not needed afterwards. The results of the last scan are gone after this.
+// Returns the number of the block, or a negative result: -1 no memory left, -2 wrong call, -3 the streams do not fit together,
 // -4 a station or a time is out of range.
-EXPORT(open_patterns) int32_t open_patterns(const uint8_t *file, uint32_t bytes, const int32_t *station_numbers, int32_t first_station) {
-    const uint32_t *header = (const uint32_t *)file;
-    if (station_count == 0 || pattern_block_count >= PATTERN_BLOCK_LIMIT) return -2;
-    if (bytes < PATTERN_HEADER_BYTES || header[0] != PATTERN_FILE_MAGIC || header[6] != bytes - PATTERN_HEADER_BYTES) return -3;
-    const size_t stations = header[1], patterns = header[2], rides = header[3], trips = header[4];
+EXPORT(open_patterns) int32_t open_patterns(int32_t file_stations, int32_t file_rides, int32_t file_trips, uint8_t *const *streams, const uint32_t *lengths, const int32_t *station_numbers, int32_t first_station) {
+    if (station_count == 0 || pattern_block_count >= PATTERN_BLOCK_LIMIT || file_stations < 0 || file_rides < 0 || file_trips < 0) return -2;
+    const size_t stations = (size_t)file_stations, patterns = lengths[PATTERN_MODE], rides = (size_t)file_rides, trips = (size_t)file_trips;
     if (stations > STATION_LIMIT || patterns > rides || patterns > trips || rides >= 1u << 28 || trips >= 1u << 28) return -3;
+    PatternStreams packed = { .failed = 0 };
+    for (int32_t number = 0; number < PATTERN_STREAMS; number++) { packed.streams[number].at = streams[number]; packed.streams[number].end = streams[number] + lengths[number]; }
     discard_profiles();
     if (!ride_codes) {
         ride_codes = (RideCode *)allocate_for_engine(sizeof(RideCode) * WIDE_CODES); code_places = (uint32_t *)allocate_for_engine(sizeof(uint32_t) << CODE_PLACE_BITS);
         if (!ride_codes || !code_places) { ride_codes = 0; return -1; }
         for (uint32_t place = 0; place < 1u << CODE_PLACE_BITS; place++) code_places[place] = 0;
     }
+    if (!quick_stations && find_quick_stations()) return -1;
     PatternBlock *block = &pattern_blocks[pattern_block_count];
     PatternRide *ride_list = (PatternRide *)allocate_for_engine(sizeof(PatternRide) * rides);
     block->heads = (PatternHead *)allocate_for_engine(sizeof(PatternHead) * (patterns + 1)); block->trips = (uint32_t *)allocate_for_engine(4 * trips);
     if (!ride_list || !block->heads || !block->trips) return -1;
 
-    // Room that is given back at the end: first the model of the decoder (later the wide rides), then the unpacked file.
-    const size_t before = heap_top, model_bytes = pattern_model_bytes((uint32_t)stations);
-    uint8_t *model_room = take_memory(model_bytes); Patterns all = {.station_count = (uint32_t)stations, .pattern_count = (uint32_t)patterns, .ride_count = (uint32_t)rides, .trip_count = (uint32_t)trips};
+    // Room that is given back at the end: first what the reader remembers (later the wide rides), then the unpacked file.
+    const size_t before = heap_top, memory_bytes_here = pattern_memory_bytes((uint32_t)stations);
+    uint32_t *memory = take_memory(memory_bytes_here); Patterns all = {.station_count = (uint32_t)stations, .pattern_count = (uint32_t)patterns, .ride_count = (uint32_t)rides, .trip_count = (uint32_t)trips};
     all.pattern_first_ride = take_memory(4 * (patterns + 1)); all.pattern_first_trip = take_memory(4 * (patterns + 1)); all.pattern_mode = take_memory(patterns + 1);
     all.ride_from = take_memory(4 * rides); all.ride_to = take_memory(4 * rides); all.ride_seconds = take_memory(4 * rides); all.ride_rules = take_memory(4 * rides); all.trips = block->trips;
-    if (!model_room || !all.pattern_first_ride || !all.pattern_first_trip || !all.pattern_mode || !all.ride_from || !all.ride_to || !all.ride_seconds || !all.ride_rules) { heap_top = before; return -1; }
-    Coder coder = {.high = 0xFFFFFFFFu, .in = file + PATTERN_HEADER_BYTES, .in_end = file + bytes, .decoding = 1};
-    for (int32_t byte = 0; byte < 4; byte++) coder.value = coder.value << 8 | (coder.in < coder.in_end ? *coder.in++ : 0);
-    if (decode_patterns(&coder, &all, model_room) || pattern_check_number(&all) != header[5]) { heap_top = before; return -3; }
+    if (!memory || !all.pattern_first_ride || !all.pattern_first_trip || !all.pattern_mode || !all.ride_from || !all.ride_to || !all.ride_seconds || !all.ride_rules) { heap_top = before; return -1; }
+    if (read_patterns(&packed, &all, memory)) { heap_top = before; return -3; }
 
-    WideRide *wide = (WideRide *)model_room; const size_t wide_room = model_bytes / sizeof(WideRide), wide_before = (size_t)wide_page_count << WIDE_PAGE_BITS; size_t wide_count = 0;
+    WideRide *wide = (WideRide *)memory; const size_t wide_room = memory_bytes_here / sizeof(WideRide), wide_before = (size_t)wide_page_count << WIDE_PAGE_BITS; size_t wide_count = 0;
     for (size_t pattern = 0; pattern < patterns; pattern++) {
         PatternHead *head = &block->heads[pattern]; const uint32_t mode = (uint32_t)all.pattern_mode[pattern], first = all.pattern_first_ride[pattern], end = all.pattern_first_ride[pattern + 1];
-        uint32_t covered = 0; long long clock = 0, last_departure = 0; int32_t from = 0;
+        uint32_t marks = 0; long long clock = 0, last_departure = 0; int32_t from = 0;
         if (mode > MODE_TRAIN) { heap_top = before; return -4; }
         for (uint32_t ride = first; ride < end; ride++) {
             const uint32_t from_file = all.ride_from[ride] & ~LAST_RIDE, to_file = all.ride_to[ride], rules = all.ride_rules[ride];
@@ -100,7 +124,8 @@ EXPORT(open_patterns) int32_t open_patterns(const uint8_t *file, uint32_t bytes,
             if (ride == first) { from = station_numbers ? station_numbers[from_file] : first_station + (int32_t)from_file; head->first_station = (uint32_t)from | mode << 20; }
             clock += rules & DWELL_SECONDS; last_departure = clock; clock += all.ride_seconds[ride];
             if (from < 0 || from >= station_count || to < 0 || to >= station_count || clock > NEVER / 2) { heap_top = before; return -4; }
-            if (rules & TICKET && rules & (BOARD | ALIGHT)) covered = COVERED;
+            if (rules & TICKET && rules & (BOARD | ALIGHT)) marks |= COVERED;
+            if ((quick_stations[from >> 5] >> (from & 31) | quick_stations[to >> 5] >> (to & 31)) & 1) marks |= QUICK;
             const int32_t step = to - from; const uint32_t code = number_of_code(seconds, rules);
             if (step == (int16_t)step && code < WIDE_CODES) { ride_list[ride].step = (int16_t)step; ride_list[ride].code = (uint16_t)code; }
             else {
@@ -111,7 +136,7 @@ EXPORT(open_patterns) int32_t open_patterns(const uint8_t *file, uint32_t bytes,
             }
             from = to;
         }
-        head->first_station |= covered; head->last_station = (uint32_t)from | mode << 20 | covered; head->span = (uint32_t)last_departure;
+        head->first_station |= marks; head->last_station = (uint32_t)from | mode << 20 | marks; head->span = (uint32_t)last_departure;
         head->first_ride = ADDRESS_OF(ride_list + first); head->first_trip = ADDRESS_OF(block->trips + all.pattern_first_trip[pattern]);
     }
     block->heads[patterns].first_ride = ADDRESS_OF(ride_list + rides); block->heads[patterns].first_trip = ADDRESS_OF(block->trips + trips);
@@ -125,15 +150,15 @@ EXPORT(open_patterns) int32_t open_patterns(const uint8_t *file, uint32_t bytes,
     return pattern_block_count++;
 }
 
-// Takes a trip out of the timetable on the given kinds of day (one bit each): always, or only in the calculations "only with the
-// ticket". For trips that joined trips across a border replace. Trips are numbered as in the file.
-EXPORT(close_trips) int32_t close_trips(int32_t block_number, int32_t count, const int32_t *trips, const uint8_t *kinds, int32_t only_with_ticket) {
+// Takes a trip out of the timetable on the given kinds of day (one bit each), for trips that joined trips across a border
+// replace. Trips are numbered as in the file.
+EXPORT(close_trips) int32_t close_trips(int32_t block_number, int32_t count, const int32_t *trips, const uint8_t *kinds) {
     if (block_number < 0 || block_number >= pattern_block_count) return -2;
     PatternBlock *block = &pattern_blocks[block_number];
     for (int32_t index = 0; index < count; index++) if (trips[index] < 0 || trips[index] >= block->trip_count) return -4;
     for (int32_t index = 0; index < count; index++) {
         const uint32_t kinds_here = kinds[index] & ((1u << PATTERN_KINDS) - 1);
-        block->trips[trips[index]] &= ~(kinds_here << TICKET_KINDS_SHIFT | (only_with_ticket ? 0 : kinds_here << START_BITS));
+        block->trips[trips[index]] &= ~(kinds_here << TICKET_KINDS_SHIFT | kinds_here << START_BITS);
     }
     return 0;
 }
@@ -199,7 +224,9 @@ EXPORT(use_patterns) int32_t use_patterns(int32_t block_number, int32_t in_use) 
 // The scan
 
 #define PATTERN_SPAN (2 * DAY_SECONDS)     /* today and tomorrow; later departures cannot matter within 24 hours */
+#ifndef STEP_SECONDS
 #define STEP_SECONDS 1800                  /* the windows prepared at once cover about this long */
+#endif
 #define STEP_WINDOW_LIMIT 64
 #define SLOT_LIMIT 1048576                 /* trips under way within one step */
 typedef struct { uint32_t head; int32_t clock; } PatternStart;                     // a trip that begins in a step: address / 4 of its head, and the departure of the ride the scan reads first
@@ -219,8 +246,8 @@ static __attribute__((noinline)) RidePiece *next_piece(RidePiece *last) {
 }
 
 // The rides of one window, with the rules of scan_hops.
-static inline __attribute__((always_inline)) void scan_window(const int32_t reversed, const RidePiece *piece, int32_t *seats) {
-    const int32_t least_part = least_change_part;
+// least_part: no change at a station of these rides has a smaller part.
+static inline __attribute__((always_inline)) void scan_window(const int32_t reversed, const RidePiece *piece, int32_t *seats, const int32_t least_part) {
     for (; piece; piece = piece->next) for (const PlacedRide *ride = piece->rides, *end = ride + piece->count; ride < end; ride++) {
         const uint32_t from = ride->from, to = ride->to, slot = (from >> 24) << 12 | to >> 20;
         const int32_t mode = from >> 22 & 3;
@@ -252,11 +279,11 @@ static inline __attribute__((always_inline)) void scan_window(const int32_t reve
     }
 }
 
-typedef struct { int32_t window, windows_per_step, steps, most_under_way; PatternStart *starts[3]; int32_t *first_start[3]; } PatternPlan;
+typedef struct { int32_t step_seconds, steps, most_under_way; PatternStart *starts[3]; int32_t *first_start[3]; } PatternPlan;
 
 // Lists the trips of the three days by the step in which the scan meets them; within a step in the order of the memory.
 static inline __attribute__((always_inline)) int32_t plan_starts(const int32_t reversed, const int32_t *kinds, int32_t with_ticket, PatternPlan *plan) {
-    const int32_t step_seconds = plan->window * plan->windows_per_step, steps = plan->steps;
+    const int32_t step_seconds = plan->step_seconds, steps = plan->steps;
     int32_t *change = take_memory(4 * ((size_t)steps + 2)); if (!change) return -1;
     for (int32_t step = 0; step < steps + 2; step++) change[step] = 0;
     for (int32_t day = 0; day < 3; day++) {
@@ -292,16 +319,20 @@ static inline __attribute__((always_inline)) int32_t plan_starts(const int32_t r
 }
 
 static inline __attribute__((always_inline)) int32_t scan_patterns_in(const int32_t reversed, const int32_t *kinds, int32_t with_ticket) {
-    PatternPlan plan; plan.window = 2 * least_change_part; free_pieces = 0;
-    plan.windows_per_step = STEP_SECONDS / plan.window; if (plan.windows_per_step > STEP_WINDOW_LIMIT) plan.windows_per_step = STEP_WINDOW_LIMIT; if (plan.windows_per_step < 1) plan.windows_per_step = 1;
-    const int32_t step_seconds = plan.window * plan.windows_per_step, windows = plan.windows_per_step;
+    PatternPlan plan; free_pieces = 0;
+    // Long windows for most patterns; each is divided into "parts" short ones for those that touch a quick station.
+    const int32_t short_window = 2 * least_change_part, long_window = 2 * usual_change_part, parts = long_window / short_window;
+    int32_t windows = STEP_SECONDS / long_window; if (windows > STEP_WINDOW_LIMIT) windows = STEP_WINDOW_LIMIT; if (windows < 1) windows = 1;
+    const int32_t split = parts > 1 && windows * parts <= STEP_WINDOW_LIMIT, seconds[2] = { split || parts == 1 ? long_window : short_window, short_window };
+    if (!split) windows = windows * parts > STEP_WINDOW_LIMIT ? STEP_WINDOW_LIMIT : windows * parts;       // far apart: short ones for all
+    const int32_t step_seconds = plan.step_seconds = windows * seconds[0], lists = windows * (split ? 1 + parts : 1);
     plan.steps = (PATTERN_SPAN + step_seconds - 1) / step_seconds;
     const int32_t planned = plan_starts(reversed, kinds, with_ticket, &plan); if (planned) return planned;
     TripUnderWay *trips = take_memory(sizeof(TripUnderWay) * (size_t)plan.most_under_way), *trips_after = take_memory(sizeof(TripUnderWay) * (size_t)plan.most_under_way);
     int32_t *seats = take_memory(4 * (size_t)plan.most_under_way), *seats_after = take_memory(4 * (size_t)plan.most_under_way);
     if (!trips || !trips_after || !seats || !seats_after) return -1;
     release_floor = heap_top;
-    const uint64_t per_window = ((uint64_t)1 << 32) / (uint32_t)plan.window + 1;     // dividing by the window's length as a multiplication
+    const uint64_t per_window[2] = { ((uint64_t)1 << 32) / (uint32_t)seconds[0] + 1, ((uint64_t)1 << 32) / (uint32_t)seconds[1] + 1 };     // dividing by the window's length as a multiplication
     const uint32_t only_covered = with_ticket ? 1 : 0;
     int32_t under_way = 0;
     for (int32_t step = 0; step < plan.steps; step++) {
@@ -309,8 +340,8 @@ static inline __attribute__((always_inline)) int32_t scan_patterns_in(const int3
         int32_t high = reversed ? (step + 1) * step_seconds : PATTERN_SPAN - step * step_seconds, low = reversed ? step * step_seconds : PATTERN_SPAN - (step + 1) * step_seconds;
         if (high > PATTERN_SPAN) high = PATTERN_SPAN;
         if (low < 0) low = 0;
-        RidePiece *first_piece[STEP_WINDOW_LIMIT], *last_piece[STEP_WINDOW_LIMIT];
-        for (int32_t window = 0; window < windows; window++) if (!(first_piece[window] = last_piece[window] = next_piece(0))) return -1;
+        RidePiece *first_piece[2 * STEP_WINDOW_LIMIT], *last_piece[2 * STEP_WINDOW_LIMIT];     // first the long windows, then the short ones
+        for (int32_t list = 0; list < lists; list++) if (!(first_piece[list] = last_piece[list] = next_piece(0))) return -1;
         const TripUnderWay *known = trips, *known_end = trips + under_way; const int32_t *known_seat = seats; int32_t slots = 0;
         const PatternStart *start[3], *start_end[3];
         for (int32_t day = 0; day < 3; day++) { start[day] = plan.starts[day] + plan.first_start[day][step]; start_end[day] = plan.starts[day] + plan.first_start[day][step + 1]; }
@@ -329,6 +360,7 @@ static inline __attribute__((always_inline)) int32_t scan_patterns_in(const int3
             } else break;
             const PatternRide *ride = (const PatternRide *)IN_MEMORY(trip.ride); int32_t clock = trip.clock, station = (int32_t)(trip.station & TWENTY_BITS), step_to_next, goes_on;
             const uint32_t slot = (uint32_t)slots, high_part = (trip.station >> 20 & 3) << 22 | (slot >> 12) << 24, low_part = slot << 20; const RideCode *code;
+            const int32_t quick = split && trip.station & QUICK; RidePiece **const last_here = last_piece + (quick ? windows : 0); const uint64_t per_window_here = per_window[quick];
             seats_after[slots] = seat;
             read_ride(ride, &step_to_next, &code);
             for (;;) {
@@ -336,8 +368,8 @@ static inline __attribute__((always_inline)) int32_t scan_patterns_in(const int3
                 if (!reversed) { if (clock < low) { goes_on = clock >= 0; break; } } else if (clock >= high) { goes_on = clock < PATTERN_SPAN; break; }
                 const uint32_t rules = code->rules;
                 if ((reversed ? clock >= low : clock < high) && rules & (BOARD | ALIGHT) && (!only_covered || rules & TICKET)) {   // else: before or after the two days, or nobody gets on or off
-                    const int32_t window = (int32_t)(((uint64_t)(uint32_t)(reversed ? clock - low : high - 1 - clock) * per_window) >> 32); RidePiece *piece = last_piece[window];
-                    if (__builtin_expect(piece->count == RIDES_PER_PIECE, 0)) { piece = next_piece(piece); if (!piece) return -1; last_piece[window] = piece; }
+                    const int32_t window = (int32_t)(((uint64_t)(uint32_t)(reversed ? clock - low : high - 1 - clock) * per_window_here) >> 32); RidePiece *piece = last_here[window];
+                    if (__builtin_expect(piece->count == RIDES_PER_PIECE, 0)) { piece = next_piece(piece); if (!piece) return -1; last_here[window] = piece; }
                     PlacedRide *placed = &piece->rides[piece->count++];
                     placed->from = (uint32_t)(reversed ? station : other) | (rules >> 29 & 3) << 20 | high_part; placed->to = (uint32_t)(reversed ? other : station) | low_part;
                     placed->departure = clock; placed->arrival = arrival;
@@ -351,9 +383,10 @@ static inline __attribute__((always_inline)) int32_t scan_patterns_in(const int3
             after->ride = goes_on ? ADDRESS_OF(ride) : 0xFFFFFFFFu; after->clock = clock; after->station = (trip.station & ~TWENTY_BITS) | (uint32_t)station; after->left = trip.left;
         }
         for (int32_t window = 0; window < windows; window++) {
-            scan_window(reversed, first_piece[window], seats_after);
-            last_piece[window]->next = free_pieces; free_pieces = first_piece[window];
+            scan_window(reversed, first_piece[window], seats_after, split ? usual_change_part : least_change_part);
+            if (split) for (int32_t list = windows + window * parts, end = list + parts; list < end; list++) scan_window(reversed, first_piece[list], seats_after, least_change_part);
         }
+        for (int32_t list = 0; list < lists; list++) { last_piece[list]->next = free_pieces; free_pieces = first_piece[list]; }
         under_way = 0;
         for (int32_t index = 0; index < slots; index++) { trips[under_way] = trips_after[index]; seats[under_way] = seats_after[index]; under_way += trips_after[index].ride != 0xFFFFFFFFu; }
         if (out_of_memory) return -1;
