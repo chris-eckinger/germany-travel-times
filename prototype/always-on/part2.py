@@ -29,9 +29,13 @@ far=np.flatnonzero((part<0)&(can==np.arange(n)))
 if len(far): # stand-alone small countries: one region per cluster
     t=cKDTree(xyz[far]); g=t.sparse_distance_matrix(t,60); _,q=cg.connected_components(g,directed=False); part[far]=q+k; k+=q.max()+1
 part[part<0]=part[can[part<0]]
-# foot components of one kind: a small piece in the middle of a foot path follows its neighbour
-for _ in range(3):
-    x=(part[src]!=part[ft])&(act[src]<act[ft]); part[src[x]]=part[ft[x]]
+# No walk may cross a cut: the station with fewer rides follows the other, until none is left.
+rank=np.lexsort((np.arange(n),act)); order=np.empty(n,np.int64); order[rank]=np.arange(n)
+for turn in range(200):
+    x=np.flatnonzero((part[src]!=part[ft])&(order[src]<order[ft]))
+    if not len(x): break
+    x=x[np.argsort(order[ft[x]],kind='stable')]; part[src[x]]=part[ft[x]]      # of several neighbours the one with the most rides counts
+else: raise SystemExit('walks still cross a cut')
 cross=(part[a]!=part[b]); hop=np.bincount(part[a],minlength=k)
 fc=part[src]!=part[ft]
 print(name,'regions',k,'crossing hops',cross.sum(),'crossing trips',len(np.unique(trip[ok][cross])),'foot',fc.sum(),'hops min/med/max',hop.min(),int(np.median(hop)),hop.max(),flush=True)

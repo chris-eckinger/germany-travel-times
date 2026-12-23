@@ -9,7 +9,7 @@ fs.mkdirSync(out,{recursive:true});
 if(kinds.includes("base")){
  save("canonical.i4",canonical);
  const f=await C.loadJoinedFootpaths(countries,manifest.footpaths.file.file,canonical); save("fp_offsets.i4",f.offsets);save("fp_targets.i4",f.targets);save("fp_seconds.i4",f.seconds);
- const c=await C.loadJoinedChangeTimes(countries,manifest.stations.file.file); save("change_row.u1",c.stationRows);save("change_rows.i4",c.rows);
+ const c=await C.loadJoinedChangeTimes(countries,manifest.stations.file.file,canonical); save("change_row.u1",c.stationRows);save("change_rows.i4",c.rows);
  const lat=new Float64Array(countries.stationCount),lon=lat.slice(); let names=[];
  for(const {file,offset} of [{file:manifest.stations.file.file,offset:0},...countries.parts.map(p=>({file:p.stations.file,offset:p.offset}))]){
   const k=D.readContainerDirectory(await D.fetchDataFile(file)); if(!offset) console.log(Object.entries(k.streams).map(([n,s])=>n+":"+s.type.name+":"+s.count+":"+s.storedBytes).join(" "));
