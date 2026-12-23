@@ -42,3 +42,18 @@ Ten fresh language-model helpers played first-time users, half looking for a mee
 - **The wrong button is the big one.** With several places most would next press "Where is it quicker than here?", which is small and pale. Several asked "quicker for whom?"; "Show places with a shorter average" was the wording they offered most.
 - **Where the spot is.** Nobody could point to it. In these pictures the map was zoomed out after the tap, so this says little about a normal visit.
 - **By what means.** The card never says that it is about trains and buses.
+
+## The wait before the next departure (asked by the session on games and film)
+
+A trial line on the card says how much of the average passes before the next departure (section 17 of `ideas/games-film.md` on `claude/ideas-games-film`). Four fresh language-model helpers, **not people**, each saw one wording under "2 h 41 on average by day", then compared all four. Text only, one place.
+
+| Wording | Places given by the four | Main misreading |
+|---|---|---|
+| D: about 2 h 18 if you set out in time for a departure (added by me) | 1, 1, 1, 2 | does not say why the big number is higher; "in time for a departure" is stiff |
+| B: 2 h 18 on the way, plus about 23 min until the next departure | 1, 2, 3, 4 | 23 min on top of the 2 h 41 |
+| C: including about 23 min of waiting for the departure | 2, 2, 3, 3 | 23 min on the platform, or waiting at changes included |
+| A: of it about 23 min until the next departure | 3, 4, 4, 4 | a live display: "the next train goes in 23 min" |
+
+- With every wording they worked out 2 h 41 and 2 h 18, and none thought a journey planner with 2 h 15 proved the page wrong.
+- **With no wording could they tell where the 23 minutes are spent.** All guessed or pictured the platform or the stop.
+- Asked for a line of their own, all four wrote nearly the same: "about 2 h 18 if you check the timetable first". It drops the wait and names what to do. **My recommendation.** It has not been shown to a reader who did not write it, nor with several places.
