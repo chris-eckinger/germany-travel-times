@@ -426,7 +426,13 @@ By plain average it is stronger still for two people: a second area in 83 to 88%
 - **Small:** the card of the next tapped tile also says the difference from the tile tapped before, per person: "Berlin 1 h 53 less, Munich 51 min less, Freiburg 1 h 14 more". No new colour, no shortlist, no new calculation: all times are already there.
 - **Large:** the picture on the right. After a tap, only areas of the same colour or better stay, tinted by who gains most. It needs one colour per person, and the coloured spots are small. A first version with a limit of 10 minutes left the map almost empty; the page's own colour steps work better.
 
-I recommend the small one first. The same line would serve "where to live", with places to reach instead of people.
+I recommend the small one first.
+
+**Where to live** (`measure/equal_home.py`, plain average, 300 random sets of places at most 60 km from the first): is there another home area at least 5 km away and at most 5 minutes slower on average? Of several, the one that differs most is taken.
+- **3 places to reach:** in 49% of cases. There one trip is 39 minutes longer and another 35 shorter; the colour is the same in 84%.
+- **2 places:** in 73%, with 88 minutes longer and 83 shorter. That is partly obvious: one lives near the one place or near the other.
+
+So the same line in the card serves both goals.
 
 **Limits.** No reader has tried either. Calculated for cells coarser than the page's tiles. "Over 50 km" and "10 minutes" are my limits.
 
