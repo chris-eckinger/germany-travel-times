@@ -315,3 +315,11 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | French, German, Japanese, more Chinese | one or two searches each, titles and abstracts | the same families as in English |
 
 **State:** the last two branches brought no new idea to test. For this map the field looks dry; what is left is using the checks from section 1.
+
+## Places cut off because the day is a Wednesday (23 December 2026)
+
+`medical-imaging/no_way_out.py` looks for inhabited places whose stops have no link to the rest of the country on the Monday-to-Thursday day: stops belong together when a vehicle links them or they lie within 1 km; residents come from the census of 2021. It finds the two Halligen in Germany (54.618, 8.548 and 54.682, 8.755), which are linked on Friday, Saturday and Sunday only.
+
+Islands linked by ship on another of our days, but not Monday to Thursday, with 20 residents or more: Germany 2, Sweden 2, Norway 3, Finland 6, Estonia 1. Places marked "never" are linked on none of our four days: closed networks, ferries missing from the file, or ships that sail on Monday, Tuesday or Thursday only. Our files cannot tell these apart; the country's source file can.
+
+Limits: census squares of 1 km², so an islet beside a served shore is counted with the shore; the walk of 1 km between stops ignores water. Great Britain and Iceland are not in this census.
