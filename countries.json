@@ -13,8 +13,8 @@
    "time_zone": "Europe/Luxembourg",
    "search_code": "lu",
    "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
+    "weekday": "20270107+20270102:TICE",
+    "friday": "20270108+20270102:TICE",
     "saturday": "20270102",
     "sunday": "20270103"
    },

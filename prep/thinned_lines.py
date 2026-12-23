@@ -129,8 +129,8 @@ def run_anyway(connection, kind, fill_date, routes):
     return [(route, trip) for (route, trip), (start, middle, end) in ends.items() if carried(start, middle, route) and carried(middle, end, route)]
 
 
-def fill(connection, choices):
-    """Fills service_day_trips. choices is {kind: (service date, fill date or None, train date or None)}. Needs date_trips, stop_station, and
+def fill(connection, choices, operators={}):
+    """Fills service_day_trips. choices is {kind: (service date, fill date or None, train date or None)}, operators {kind: name}: only its lines, and all without a trip. Needs date_trips, stop_station, and
     service_day_trips with the trips of the service dates."""
     split_routes(connection)
     names = {row[0]: f"{row[1]} ({row[2]})" for row in connection.execute(
@@ -144,8 +144,15 @@ def fill(connection, choices):
         service_date, fill_date, train_date = choices[kind]            # with a date of their own the trains are never filled
         if not fill_date:
             continue
-        found = candidates(connection, all_counts[not train_date], service_date, fill_date)
-        served = still_served(connection, kind, service_date, fill_date, found) if found else {}
+        if operators.get(kind):
+            found = {route: (0, trips) for route, trips in connection.execute("""SELECT route_id, count(DISTINCT trip_id) FROM line_trips JOIN agency USING(agency_id)
+                         WHERE agency_name = ? AND date::VARCHAR = ? AND route_id NOT IN (SELECT route_id FROM line_trips WHERE date::VARCHAR = ?) GROUP BY ALL""",
+                         [operators[kind], fill_date, service_date]).fetchall()}
+            assert found, f"{kind}: {operators[kind]} has no line to fill from {fill_date}"
+            served = {}
+        else:
+            found = candidates(connection, all_counts[not train_date], service_date, fill_date)
+            served = still_served(connection, kind, service_date, fill_date, found) if found else {}
         filled[kind] = {route for route in found if served.get(route, 0) <= STILL_SERVED}
         if kind == "friday" and choices["weekday"][1] == fill_date:
             filled[kind] &= filled["weekday"]
