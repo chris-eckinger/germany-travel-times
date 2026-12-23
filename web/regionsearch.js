@@ -20,7 +20,7 @@
 //   With list (a number) the preparation of the list is kept: a later search with the same list needs no places and goes straight to the
 //        regions asked for. selected: only these places, by their positions.
 //   in:  { type: "forgetList", list }
-//   With restWaits all regions but firstRegions wait:
+//   With restWaits all regions but firstRegions wait; after restAfter milliseconds without work the helpers go until something is asked:
 //   in:  { type: "theRest", identifier, regions }    these are wanted now; without regions all
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
@@ -426,7 +426,10 @@ async function searchProfiles(message) {
   // message.restWaits: the regions beyond message.firstRegions wait until the page asks for them (theRest), for some or for all.
   const later = new Set(order); for (const region of message.restWaits ? regionsInOrder({ ...message, onlyRegions: true }, []) : order) later.delete(region);
   const takeAsked = () => { const asked = askedLater.get(identifier), taken = !asked ? [] : asked.isAll ? [...later] : regionsInOrder({ firstRegions: [...asked.regions], onlyRegions: true }, []).filter((region) => later.has(region)); for (const region of taken) later.delete(region); return taken; };
-  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await new Promise((resolve) => goOn.push(resolve)); } };
+  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await idle(); } };
+  // Nothing asked for a while (message.restAfter): the helpers go and give their memory back. What is known of the crossings stays, so later regions need no new start.
+  let isAtRest = () => true;
+  const idle = async () => { const timer = message.restAfter ? setInterval(() => { if (isAtRest()) { for (const helper of helpers) helper.end(); helpers = []; } }, message.restAfter) : 0; await new Promise((resolve) => goOn.push(resolve)); clearInterval(timer); await wakeHelpers(); };
   let ofRegion = joins.size ? null : await afterTable(direction, access, given);
   const doRegion = async (helper, region, isWanted = () => true) => { if (stopped.has(identifier)) return; const answer = await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) }); if (isWanted()) send(region, true, answer); };
   if (joins.size) await aroundSets(); else { await spread(order.filter((region) => !later.has(region)), doRegion); await untilAsked((regions) => spread(regions, doRegion)); }
@@ -455,6 +458,7 @@ async function searchProfiles(message) {
       for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
       waiting.sort((one, other) => order.indexOf(one) - order.indexOf(other)); fill();
     };
+    isAtRest = () => isLast && !owners.size && !working.size;
     // A region asked for while the table is still being asked begins like the others; a joined one after the last answer.
     const doOwn = (regions) => Promise.all(regions.map((region) => doRegion(helperOfUnit(region), region))), own = order.filter((region) => joins.has(region)), firstOwn = own.filter((region) => !later.has(region)), laterOwn = [];
     const rest = untilAsked((regions) => { laterOwn.push(...regions.filter((region) => joins.has(region))); fill(); if (isLast) return doOwn(laterOwn.splice(0)); }).catch(failed);

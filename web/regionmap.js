@@ -222,12 +222,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     searchWorkerFor(next.job).then((worker) => {
       if (!worker || state.searching !== next) return;
       const [nearest] = neededChunks(), middle = nearest && chunkOf(...nearest);
-      worker.postMessage({ type: "search", identifier: next.identifier, direction: next.job.direction, stations: next.access.stations.map((station) => order[station]), seconds: next.access.seconds, firstRegions: next.askedParts = partsNow(), restWaits: next.hasRestWaiting = !state.waitingSearches, foremost: middle ? partsFor(middle).length : 0, lateRegions: [...lateParts] });
-      if (state.isDone) askForTheRest(true);
+      worker.postMessage({ type: "search", identifier: next.identifier, direction: next.job.direction, stations: next.access.stations.map((station) => order[station]), seconds: next.access.seconds, firstRegions: next.askedParts = partsNow(), restWaits: next.hasRestWaiting = !state.waitingSearches, restAfter: limits.idleMilliseconds, foremost: middle ? partsFor(middle).length : 0, lateRegions: [...lateParts] });
+      if (state.isDone && !isMetered()) askForTheRest(true);
     }).catch((error) => fail(error.message || error));
     onChange("search");
   }
   // The regions nobody looks at wait until the view is complete or another place is wanted; a move of the map asks for those it needs.
+  // On mobile data and with data saving (where the browser tells) they are left out until a move needs them.
+  const isMetered = () => { const { connection } = navigator; return Boolean(connection && (connection.saveData || connection.type === "cellular")); };
+  const isResting = () => Boolean(state.searching && state.searching.hasRestWaiting && state.isDone && isMetered());        // nothing is calculated then, although the search is not over
   const partsNow = () => [...new Set([...neededChunks()].flatMap(([region, name]) => partsFor(chunkOf(region, name))))];
   function askForTheRest(isAll) {
     const one = state.searching; if (!one || !one.hasRestWaiting || !search) return;
@@ -579,7 +582,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
   let restTimer = 0;
-  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
+  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
   // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
   // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
@@ -803,7 +806,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
     isSearchReady: () => Boolean(search),
     listProgress: () => lists.progress(), describeList: () => lists.describe(),
-    searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
+    searchesLeft: () => state.waitingSearches + (state.searching && !isResting() ? 1 : 0),
     drawn: () => drawn, limits,
     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
     usageOfKept: async () => { const usage = await (await openKept()).usage(); return usage.count && await keeper.isKept() ? { ...usage, count: usage.count - 1 } : usage; },      // the picture is no search
