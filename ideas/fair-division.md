@@ -32,6 +32,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 21 | **Meet where everybody knows the way** (a known city instead of the best tile) | finding | further apart than about 60 km the best tile usually lies at the main station of a known city anyway; close together it does not | nothing to build |
 | 22 | **Whom does it suit best?** One colour per person, paler where the trips are more equal | method, with a picture | makes idea 5 readable: each colour surrounds its own city, the pale middle is the fair area | suggestion: compare with "Fair to all" on readers; for 2 to 4 places |
 | 23 | **Half the group in one place decides everything** | finding, easy to understand | with more than half of the weight in one city the best average lay in that city in 98 to 100% of the groups; "Short and fair" helps up to about 70% | suggestion: one sentence in the legend when a place has more than half of the weight |
+| 24 | **Two people: the average finds no middle, "Short and fair" does** | check, nothing to build | average: one of the two travels under 10% of the time in 58% of 153 pairs; "Short and fair": 2%, for 15 minutes more together | an argument for keeping "Short and fair" |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -754,6 +755,28 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Where it does not apply.** For a home (one person, several goals) a heavy place is wanted: work five days a week *should* decide. There the sentence would still be true, but "come to us" is no problem. **Kind:** method (a rule with a proof), used for a sentence.
 
+## 24. Two people: the average finds no middle, "Short and fair" does
+
+**Principle.** On the way between two people the sum of both trips hardly changes, so the lowest sum can lie anywhere, mostly at one end. Bargaining theory for two therefore needs a second rule beside the sum: how the burden is shared.
+
+**Test** (`two_people.py`, all 153 pairs of 18 cities, Mon-Thu average, equal weights, best tile of each view):
+
+| View | One of the two travels under 10% of the time | Both between 40 and 60% | Both together | Longer trip |
+|---|---|---|---|---|
+| Average | 58% | 18% | lowest | 4 h 15 |
+| "Short and fair" | 2% | 88% | +15 min | 2 h 56 |
+| Longest trip | 0% | 99% | +20 min | 2 h 55 |
+
+(Last two columns: middle of the pairs.)
+
+- **Different weights are no way to a middle.** With weights from 5:95 to 95:5 the best place was near one of the two (under 10% of the time) in 96% of the cases, and between 30 and 70% in 2%. Who wants to share the way 30 to 70 cannot say so with weights.
+- **A chosen share costs little:** 20, 30, 40 or 50% for the first person costs 35 to 40 minutes more for both together (middle), 77 minutes or more in the worst tenth. It jumps with the railway lines: Berlin and Köln at 30 to 70 is near Erfurt for +12 minutes, at 40 to 60 it is +52.
+- **For two people** "Short and fair" is simply three quarters of the longer trip plus a quarter of the shorter.
+
+**Would a visitor notice it, and miss it?** A slider "who travels how much" would be one more control for a rare wish. Not proposed. The result speaks for keeping "Short and fair" on the page, above all for two people.
+
+**Where it breaks down.** Big cities only; whoever may stay at home does not travel at all, and some pairs take turns instead (section 2). **Kind:** inspiration from bargaining, used as a check.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -826,3 +849,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 13. Known places (section 21): `python3 known_places.py <folder of step 9> <numbers> ../../docs/lists.json` (a few minutes).
 14. Whom does it suit best (section 22): `python3 who_longest.py <numbers> who_longest.jpg Hamburg Koeln Muenchen`.
 15. Half the group in one place (section 23): `python3 majority.py <numbers>` (a few minutes).
+16. Two people (section 24): `python3 two_people.py <numbers>` (a few minutes).
