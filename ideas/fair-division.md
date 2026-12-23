@@ -43,6 +43,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 32 | **Members in two regions: take turns in proportion** | finding and picture, better decisions | 10 minutes more per trip than always meeting in the middle, and nearly everybody has meetings close to home; with three regions it costs 40 minutes and more | a picture or a sentence; no function: the map shows each region's place already |
 | 33 | **Does the meeting move away from somebody who joins?** | check of the views on trial | practically never: 0% with the average, at most 0.6% with "Short and fair" | nothing to do; one doubt less |
 | 34 | **The average only feels the direction** | finding, easy to understand | somebody lives an hour or two further out on the same line: the best average stays where it is in about 9 of 10 cases; "Short and fair" follows more often | a sentence that tells the two views apart; nothing to build |
+| 35 | **Strike out in turn** | method without the map, inspiration | a few cities are up for choice, each friend in turn strikes out the one furthest away: 13 to 17 min above the best average, but with 3 or more people the order changes the result in 67 to 94% | nothing to build; a majority vote does better from 3 people on |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1172,6 +1173,30 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** The cases were chosen so that B lies behind A, which is half of the reason for the result; for other moves it says nothing. With three people the best average is often one of the homes (section 23), and then it stays there anyway. Few cases with five people.
 
+## 35. Strike out in turn
+
+**Principle.** When two sides need an arbitrator, they get a list of names and strike out one each in turn; the last name left is chosen. Nobody has to say what they want, only what they do not want.
+
+**Sources.** [de Clippel, Eliaz and Knight 2014](https://doi.org/10.1257/aer.104.11.3434) (abstract: a related procedure, striking out and ranking at the same time, has weaknesses in theory and experiment; a shortlist by one side and a choice by the other does better); [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (abstract: compromise by shortlist and choice). Striking out in turn itself: general knowledge of the field.
+
+**Test** (`strike_out.py`): 2 to 5 friends from the 49 cities, 5, 9 or 15 other cities up for choice, 1,500 random cases each. Everyone strikes out the city furthest away from them (nobody plans ahead). For comparison a majority vote, city against city, in random order. Ranges over the three list lengths:
+
+| Friends | Strike out: above the best average | Vote | Any city | Another starter changes the result of striking out | Another order changes the vote |
+|---|---|---|---|---|---|
+| 2 | 13-14 min | 16-18 | 105-138 | 23-28% | 72-89% |
+| 3 | 15-16 | 5-7 | 91-120 | 67-69% | 6-18% |
+| 4 | 14 | 8-9 | 85-111 | 67-87% | 54-73% |
+| 5 | 13-17 | 5-8 | 76-101 | 93-94% | 7-20% |
+
+- **It works without any numbers:** far better than any city by chance, and no other city on the list was quicker for everybody.
+- **But the order decides.** Where another starter changes the result, the average differs by 22 to 56 minutes. It is a fair game for two, not for five.
+- **From three people on a simple vote is better on average;** for the longest trip both are about equal (31 to 47 against 31 to 48 minutes above the best).
+- **With an even number the vote depends on the order too,** because of ties.
+
+**What it means here.** The map already shows what both methods look for, without an order and without a list. **Would a visitor miss it?** No. **Kind:** inspiration, nothing to build.
+
+**Where it breaks down.** The cities up for choice were drawn at random; a list that friends make themselves is better from the start, so the differences would be smaller. Real people also strike out for other reasons than time.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1268,3 +1293,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 27. Turns (section 32): `python3 turns.py <numbers>` (a few minutes); `python3 turns_picture.py <numbers> ../../docs/lists.json turns.png` draws the picture.
 28. Regional meetings (section 9) and joining (section 33): `python3 regional.py <numbers> ../../docs/lists.json`, `no_show.py` the same way (a few minutes each).
 29. Further out (section 34): `python3 further_out.py <numbers> ../../docs/lists.json` (about a minute).
+30. Striking out (section 35): `python3 strike_out.py <numbers> ../../docs/lists.json` (a few minutes).
