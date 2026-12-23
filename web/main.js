@@ -1,8 +1,8 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
-import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
-import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
+import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
+import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { timetableMark } from "./regions.js";
@@ -1354,7 +1354,7 @@ async function start() {
       if (what === "waits") { renderSelection(); return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+      if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
       renderStatus();
     },
   });
@@ -1392,6 +1392,12 @@ async function start() {
   document.addEventListener("visibilitychange", lookAgain); setInterval(lookAgain, settings.millisecondsBetweenExpiryLooks);
   mapView.showCredits(allCredits()); renderAbout(); renderCountries(); renderPlaces(); renderSelection();
   searchCanStart();
+}
+// Once a visit, when the first picture is complete: files of an earlier version of the site leave this browser.
+let isTidied = false;
+async function forgetOutdatedFiles() {
+  if (isTidied || !countryIndex) return; isTidied = true;
+  const files = await regionMap.currentFiles(); if (files) await keepOnlyDataFiles([...files, ...dataFilesOf(manifest), ...countryFilesOf(countryIndex)]);
 }
 // The names of the stations: for tiles chosen on the map, and for the search when the address search does not answer.
 let namesLoading = null;

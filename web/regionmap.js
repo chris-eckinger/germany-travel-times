@@ -28,12 +28,14 @@ const classesOfLevel = (level) => CLASSES.slice(0, Math.min(3, level - 6));
 // A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
 export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
 
+// The two files the map needs first, asked for together with index.json, which names all others. pack_trial.py puts their names in.
+const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
 // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
 export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", folder = "regions/" }) {
   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
-  const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
+  const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), shapesLoading = fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory), index = await downloadJson(folder + "index.json");
   const placeRegion = (region) => {
     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
     region.box = [Math.min(...ring.map((one) => one[0])) - 0.1, Math.min(...ring.map((one) => one[1])) - 0.15, Math.max(...ring.map((one) => one[0])) + 0.1, Math.max(...ring.map((one) => one[1])) + 0.15];
@@ -103,7 +105,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (names.has(region)) { const list = names.get(region); names.delete(region); names.set(region, list); return list; }
     names.set(region, null); if (names.size > 30) names.delete(names.keys().next().value);
     const isHere = (list) => { names.set(region, list); onChange("names"); };
-    fetchDataFile(folder + "names-" + index.regions[region].cell.slice(0, 7) + ".bin").then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text()).then((text) => isHere(text.split("\n")), () => isHere(undefined));
+    fetchDataFile(folder + (index.regions[region].names || "names-" + index.regions[region].cell.slice(0, 7) + ".bin")).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text()).then((text) => isHere(text.split("\n")), () => isHere(undefined));
     return null;
   }
   // A cell of resolution 9 can lie just outside the resolution 3 cell of its point's own parent: the regions around are loaded with it.
@@ -803,6 +805,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     listProgress: () => lists.progress(), describeList: () => lists.describe(),
     searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
     drawn: () => drawn, limits,
+    // Every file of the tiles and of the timetables in this version, or null when the timetables' list could not be read: what is kept besides them is outdated.
+    async currentFiles() {
+      const regions = await loadingRegions().catch(() => null); if (!regions) return null;
+      const found = [], collect = (value) => { if (typeof value === "string") { if (value.startsWith("data/")) found.push(...value.split(" ")); } else if (value && typeof value === "object") Object.values(value).forEach(collect); }; collect(regions);
+      for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
+      for (const set of regions.tileSets || []) found.push(folder + set.order);
+      for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
+      return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
+    },
     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
     usageOfKept: async () => { const usage = await (await openKept()).usage(); return usage.count && await keeper.isKept() ? { ...usage, count: usage.count - 1 } : usage; },      // the picture is no search
     clearKept: async () => { clears++; const store = await openKept(); keeper.forget(pictureName()); return store.clear(); },

@@ -24,7 +24,7 @@ const order = Int32Array.from({ length: set.stationCount }, (_, stop) => stop).s
 order.forEach((stop, row) => { rowOf[stop] = row; });
 
 // Which tile of the general files a tile is: region, class and place in the class, read from those files themselves.
-const shapes = readContainerDirectory(new Uint8Array(fs.readFileSync(path.join(general, "shapes.bin"))).buffer), shapeOfRegion = new Map(), numberOfCell = new Map(index.regions.map((region, number) => [region.cell.slice(0, 7), number]));
+const shapes = readContainerDirectory(new Uint8Array(fs.readFileSync(path.join(general, index.shapes || "shapes.bin"))).buffer), shapeOfRegion = new Map(), numberOfCell = new Map(index.regions.map((region, number) => [region.cell.slice(0, 7), number]));
 async function shapeOf(number) {
   if (shapeOfRegion.has(number)) return shapeOfRegion.get(number);
   const bytes = await unpackStream(shapes, String(number)), count = bytes.length / 4, places = new Map(), next = { a: 0, b: 0, c: 0 }; let position = 0, last7 = -1, last8 = -1;
