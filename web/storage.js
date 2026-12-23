@@ -190,8 +190,8 @@ export async function openResultStore(version, onChange) {
     writeSingle: (name, minutes) => new Promise((resolve) => { held.set(name, minutes); singlesWaiting.push({ name, minutes, resolve }); packSingles(); }),
     // true while the visitor's own calculations are under way: single results then wait to be packed.
     setSinglesHeldBack(isHeldBack) { singlesHeldBack = Boolean(isHeldBack); packSingles(); },
-    // Whether these minutes still wait to be packed.
-    holds: (minutes) => singlesWaiting.some((single) => single.minutes === minutes),
+    // Whether these minutes still wait to be packed, or are being packed. A result read back from here lies in the same memory.
+    holds: (minutes) => [...held.values(), ...singlesWaiting.map((single) => single.minutes)].some((other) => other.buffer === minutes.buffer),
     // How many single results are still waiting to be packed or being packed.
     singlesOpen: () => singlesWaiting.length + singlesBeingPacked,
     helperCount: helper.count,

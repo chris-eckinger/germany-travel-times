@@ -559,7 +559,7 @@ const homePreviewShown = () => Boolean(homePreview && homePreview.values) && hom
 // Until the file is there nothing is shown: the first few places of a list would give a picture that the file's values replace at once.
 const homePreviewIsComing = () => Boolean(homePreview && !homePreview.values && !homePreview.hasFailed) && homePreviewFits();
 
-const letGoOfResults = () => calculations.letGo((minutes) => accumulator.holds(minutes) || Boolean(waitingTimes && waitingTimes.minutes === minutes));
+const letGoOfResults = () => calculations.letGo((minutes) => accumulator.holds(minutes) || Boolean(waitingTimes && waitingTimes.minutes.buffer === minutes.buffer));
 
 // Brings the hourly sums in line with the places, their weights and the results at hand, asks for the calculations
 // that are still needed, then shows the values. Only the places that changed are read or calculated.

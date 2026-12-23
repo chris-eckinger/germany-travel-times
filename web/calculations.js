@@ -317,8 +317,8 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     },
     // The page calls this when it reads no result: those given up whose minutes nobody uses any more give their memory back at once.
     letGo(isInUse) {
-      const held = new Set([...results.values()].map((entry) => entry.minutes));
-      givenUp = givenUp.filter((minutes) => { if (held.has(minutes)) return false; if (isInUse(minutes) || (store && store.holds(minutes))) return true; giveBack(minutes); return false; });
+      const held = new Set([...results.values()].map((entry) => entry.minutes.buffer));      // by their memory: two arrays may lie in the same
+      givenUp = givenUp.filter((minutes) => { if (held.has(minutes.buffer)) return false; if (isInUse(minutes) || (store && store.holds(minutes))) return true; giveBack(minutes); return false; });
     },
     isInMemory: (jobOrKey) => results.has(keyFrom(jobOrKey)),
     // Reads kept results into memory ahead of their use (as many as memory holds), a few side by side, while nothing is calculated.
