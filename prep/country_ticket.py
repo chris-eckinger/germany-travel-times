@@ -61,7 +61,8 @@ def switzerland(trip, departure, arrival):
 
 
 RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark, "belgium": nowhere,
-         "czechia": trains_from_germany_as_far_as("hrádek nad nisou", "varnsdorf", "vejprty"), "switzerland": switzerland, "nowhere": nowhere}
+         "czechia": trains_from_germany_as_far_as("hrádek nad nisou", "varnsdorf", "vejprty"), "switzerland": switzerland, "nowhere": nowhere,
+         "poland": trains_from_germany_as_far_as("świnoujście", "zgorzelec", "krzewina zgorzelecka")}
 
 
 def is_long_distance(trip):
