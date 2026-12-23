@@ -18,18 +18,21 @@ if len(sets) < len(countries.get("sets", [])): sys.exit("An additional set has n
 for ofMap, _ in sets.values():
     if ofMap["general"] != index["mark"]: sys.exit("The files of an additional set were made for other regions")
 folder = "-".join(["regions", index["mark"], *(ofMap["mark"][:8] for ofMap, _ in sets.values())])
-MISSING = ("This is a trial of the new page, with all 19 countries always on. Still missing: " + ("" if otherDays else "Friday to Sunday, ")
-           + ("“D-Ticket only”." if sets else "“D-Ticket only”, and the city networks of Paris and Lyon (times in those two cities are too long)."))
+# "D-Ticket only" is offered if the timetables of the regions have it.
+hasTicket = "deutschlandticket" in cut["tickets"]
+if hasTicket and ticketPage: sys.exit("The timetables have “D-Ticket only”: leave ticket= out")
+missing = [*([] if otherDays else ["Friday to Sunday"]), *([] if hasTicket else ["“D-Ticket only”"]), *([] if sets else ["the city networks of Paris and Lyon (times in those two cities are too long)"])]
+MISSING = f"This is a trial of the new page, with all {len(countries['countries']) + 1} countries always on." + (" Still missing: " + ", ".join(missing) + "." if missing else "")
 
 changes = {
-    "settings.js": [(r'"germany-travel-times-(results-|data-)?v1"', lambda found: '"travel-times-trial-' + (found[1] or "") + 'v1"', 3),
-                    (r', \{ key: "deutschlandticket", label: "D-Ticket only" \}', "", 1)],
+    "settings.js": [(r'"germany-travel-times-(results-|data-)?v1"', lambda found: '"travel-times-trial-' + (found[1] or "") + 'v1"', 3)],
     "keptsearches.js": [(r'"travel-times-kept-searches"', '"travel-times-trial-kept-searches"', 1)],
     "main.js": [(r'"germany-travel-times-v1-trials"', '"travel-times-trial-v1-trials"', 1)],
     "regionmap.js": [(r'folder = "regions/"', f'folder = "{folder}/"', 1)],
     "tileworker.js": [(r'"vendor/', '"../vendor/', 1)],
 }
 if not otherDays: changes["settings.js"].append((r'(export const KINDS_OF_DAY = \[\s*\{[^}]*\})[^\]]*\]', r"\1]", 1))
+if not hasTicket: changes["settings.js"].append((r', \{ key: "deutschlandticket", label: "D-Ticket only" \}', "", 1))
 if ticketPage: changes["settings.js"].append((r'TICKET_PAGE = ""', lambda found: "TICKET_PAGE = " + json.dumps(ticketPage), 1))
 used, open_ = set(), ["main.js", "tileworker.js", "regionsearch.js", "regionhelper.js"]
 while open_:                                      # only the modules that are really used
