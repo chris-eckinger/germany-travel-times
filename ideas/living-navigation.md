@@ -28,7 +28,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 20 | **Birds wait for the wind:** nobody leaves the house at a random minute | a sentence beside the minutes; the colours stay | the wait for the first departure is about 30 of the minutes shown, and up to an hour at rarely served stops; trips under 2 hours show 90 minutes on average where the timetable says 70 |
 | 21 | **Who travels far stays long** (foraging): colours that say what a trip is good for | words beside the legend | up to 1½ hours works for an evening, up to 3 hours for a day out; true for one place and for the "longest trip" view, wrong for a group's average |
 | 22 | **A step to the side** (bacteria climb towards food): does a home nearby have shorter trips? | figure in the tile card | 11.8 min within 2 km, but "nearer to the station or the busiest stop" already gives 9.4; dropped |
-| 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; suggestion |
+| 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; patch prepared, off by default |
 
 ## 1. A map in the head
 
@@ -838,5 +838,15 @@ With 12 towns, 0.3 to 0.6% of residents are two or more ranges off. More towns b
 **Reservations.** The simplest sentence already gets two thirds, so the directions add less than one would hope. "Right range" is measured on a calculation, not on people: nobody who uses a screen reader has tried it. The towns must be chosen by size, never by how quickly they are reached, or it becomes the shortlist the owner does not want.
 
 **What to make of it.** A hidden text at the map, renewed with every result, for screen readers. No sighted visitor sees it and nothing on the page changes. The times are there already, so it needs no new data. A suggestion for the owner after the first trial.
+
+**Prepared as a patch, off by default:** `living-navigation/map-in-words.patch`, against 14017b63 (`docs/page/`, `docs/index.html`). With `#trials=1&words=on` a hidden section "The map in words" stands before the legend, and the map refers to it.
+- It describes the part of the map in view. The page only works out the tiles in view, so more is not there to describe.
+- First the share: "Half of the residents in view are within 2 hours 35 minutes, nine in ten within 3 hours 45 minutes."
+- Then how far one gets in the directions, from the place or from the middle of several that lie within 60 km of it. Otherwise, or with the place out of view, the typical time in nine parts of the view. That form carries less: 60 to 61% in the right range, 69% with 12 towns; one number for everything 45 to 47%. But "how far from the middle" is meaningless for places far apart.
+- Then up to 12 towns by size, never by time. Names and sizes: Natural Earth, public domain, 815 towns, 22 KB. It names whole urban areas, so some towns are missing or stand unusually high (Mannheim before Hamburg).
+- It is written when a result is complete. If places, hours or direction change, the old text goes at once. In "Compare with here" the lists say "quicker" and "slower".
+- Legend: a screen reader heard "15 ½–1 h 40 50 1–2 h", without any colour. Now it hears one sentence with the colours. Card, status and direction switch: "from Kassel: 1 hour 5 minutes" instead of an arrow and "1 h 05"; "Add as place" without the plus sign.
+
+Checked in Chromium at laptop size: start, one place at four zooms, three places near and far, evening, other direction, comparison, off again. How far one gets for Osnabrück agrees within 5 km with a separate calculation from the page's tile values. Going through 165,000 tiles took 19 ms. With the switch off, the picture is the same pixel for pixel, no extra file is loaded, and the page differs only in the hidden trial switch (and in which of the two searches had answered, as the address search cannot be reached here). Not done: phone size, the page's own long checks, a real screen reader, and above all somebody who uses one.
 
 Program: `measure/words/words.py`.

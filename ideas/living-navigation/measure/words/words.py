@@ -14,7 +14,7 @@ def reach(d,t,w):          # distance up to which the typical resident is within
     m=np.array(med); 
     for b in B: k=np.flatnonzero(m>b); r.append(e[k[0]]+5 if len(k) else 205)
     return np.maximum.accumulate(r)
-tot={k:[0,0,0] for k in ('distance only','8 directions','8 directions + 12 towns','8 directions + 25 towns')}
+tot={k:[0,0,0] for k in ('one number for all','nine parts','nine parts + 12 towns','distance only','8 directions','8 directions + 12 towns','8 directions + 25 towns')}
 kinds={'one place':[[i] for i in rng.choice(80,30,replace=False)],'group of 3':[]}
 while len(kinds['group of 3'])<30:
     c=rng.integers(80); d=np.hypot((LO[C[:80]]-LO[C[c]])*70,(LA[C[:80]]-LA[C[c]])*111.2); n=np.flatnonzero((d<120)&(d>0))
@@ -34,6 +34,15 @@ for kind,gs in kinds.items():
                 if n==12: tl.append((nm(q),int(np.median(tt[near]))))
                 if len(used)==n: break
             preds['8 directions + %d towns'%n]=p
+        fx=np.clip(((x[m]+200)/400*3).astype(int),0,2); fy=np.clip(((y[m]+200)/400*3).astype(int),0,2); f=3*fy+fx; F=np.array([np.median(tt[f==k]) if (f==k).any() else 0 for k in range(9)]); pf=np.searchsorted(B,F[f],'right')
+        p=pf.copy(); used=[]
+        for q in C:
+            D=np.hypot((lo[idx]-LO[q])*111.32*np.cos(np.radians(51)),(la[idx]-LA[q])*111.2)
+            if D.min()>1.5 or any(np.hypot((LO[q]-LO[u])*70,(LA[q]-LA[u])*111.2)<20 for u in used): continue
+            p[D<6]=np.searchsorted(B,np.median(tt[D<3]) if (D<3).any() else np.median(tt[D<6]),'right'); used.append(q)
+            if len(used)==12: break
+        preds['nine parts']=pf; preds['nine parts + 12 towns']=p
+        one=np.full(len(tt),np.searchsorted(B,np.median(tt),'right')); preds['one number for all']=one
         for k,p in preds.items(): res[k].append((w[p==true].sum()/w.sum(),w[abs(p-true)>1].sum()/w.sum()))
         if gi==0: print(kind,[nm(C[i]) for i in g],'| within 1 h / 2 h, km:',', '.join('%s %d/%d'%(names[k],R[k][0],R[k][1]) for k in range(8)),'|',tl)
     for k,v in res.items(): v=np.array(v); print('  %-26s right colour range for %.0f%% of residents (worst tenth of maps %.0f%%), two or more ranges off %.1f%%'%(k,100*v[:,0].mean(),100*np.percentile(v[:,0],10),100*v[:,1].mean()))
