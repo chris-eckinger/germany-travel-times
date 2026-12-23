@@ -1,0 +1,27 @@
+diff --git a/web/legal-notice.html b/web/legal-notice.html
+index d1911927..ddc6f01b 100644
+--- a/web/legal-notice.html
++++ b/web/legal-notice.html
+@@ -26,7 +26,8 @@
+ <p>The travel times are computed from published timetables and from walking paths in OpenStreetMap. They are estimates for comparing places, not a journey planner; no liability for their accuracy. School holidays, delays and disruptions are not covered.</p>
+ <h2>Sources and licences</h2>
+ <ul>
+-<li>Walking paths and outlines of Germany and of all other countries on the map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence (ODbL)</a>. The walking tables, the walks between stops, the outlines and the lists of tiles in this site's data files, for every country on the map, are derived from OpenStreetMap and may be used under the same licence.</li>
++<li>Walking paths and outlines of Germany and of all other countries on the map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence (ODbL)</a>. The walking tables, the walks between stops, the outlines and the lists of tiles in this site's data files, for every country on the map, are derived from OpenStreetMap and may be used under the same licence.
++For Paris and Lyon these are all files with “walks” or “footpaths” in their names and, in the folders “regions-…”, the files “set-paris-lyon-a…” and “set-paris-lyon-83…”. The timetables of Paris and Lyon lie in other files, under the Mobility Data Licence.</li>
+ <li>Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap.</li>
+ <li>Address search: Photon by komoot, data © OpenStreetMap contributors.</li>
+ <li>Software in the page: MapLibre GL JS (<a href="vendor/maplibre-gl.LICENSE.txt">BSD 3-Clause</a>), h3-js (<a href="vendor/h3-js.LICENSE.txt">Apache 2.0</a>, <a href="vendor/h3-js.NOTICE.txt">notice</a>).</li>
+diff --git a/web/main.js b/web/main.js
+index 5011afa4..438954c4 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1029,7 +1029,7 @@ function allCredits() {
+   return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("");
+ }
+ const aboutSets = (key) => setsOf(key).map((set) => "<b>" + escapeText(set.name) + "</b>: an additional set under a licence of its own. It is kept in files of its own and brought together with the timetable of " + escapeText(countryNames([key])) + " only in this browser. " +
+-  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...notesThatCount(set.notes), "Changes on foot between its stops and the others are estimated from the straight line."].map(escapeText).join(" ") + "<br><br>").join("");
++  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + notesThatCount(set.notes).map(escapeText).join(" ") + "<br><br>").join("");
+ // Every country in use, Germany among them, in alphabetical order: its timetable days and what is special there.
+ function aboutCountries() {
+   const dayText = (key, kind) => {
