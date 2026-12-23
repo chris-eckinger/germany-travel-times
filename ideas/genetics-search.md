@@ -600,3 +600,41 @@ How long one light costs: a study of 18,009 lights in Hamburg (2403.18830, full 
 **Not worth building in:** small, the map shows whole minutes, and the count is an upper bound, because people choose ways around lights and cross on red. Useful only as a sentence: "in big cities allow half a minute more for red lights".
 
 Program: `trials/what-slows-a-walk/`. Paths and lights: © OpenStreetMap contributors (ODbL). Heights: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+## Two harmless failures: is the second way really a second way? (genetics; 23 December, night)
+
+**Principle.** Many genes of yeast can be switched off without harm, because another one steps in. Switch off both and the cell is ill or dies ("synthetic lethal"). So a harmless single loss proves nothing. A study of 23 million pairs compares each double loss with what the two single ones let one expect; most genes with such partners are not vital themselves, and strong pairs mostly do related work. (According to PubMed: "A global interaction network maps a wiring diagram of cellular function", [DOI 10.1126/science.aaf1420](https://doi.org/10.1126/science.aaf1420); read up to "Genetic interactions within and between protein complexes".)
+
+**Here.** `one-line-missing.md` takes out one line at a time and has the same blind spot. This trial takes out whole groups, as in a strike, alone and together: trains of Deutsche Bahn (S-Bahn lines run by it included), other trains, trams and underground, buses.
+
+**Trial.** 700 homes in Germany, each one resident drawn at random. Mean time to the residents around (near ones count more, falling off over 25 km, up to 120 km), departures at 7:10, 11:25, 16:15 and 20:35. Walks as the crow flies × 1.3; journeys end at 5 hours or at the time on foot. Longer by:
+
+| Taken out | Middle home | One in four over | One in ten over |
+|---|---|---|---|
+| Deutsche Bahn | 16% | 27% | 45% |
+| all trains | 49% | 65% | 78% |
+| tram and underground | 1% | 4% | 10% |
+| buses | 38% | 52% | 97% |
+| Deutsche Bahn, tram and underground | 24% | 41% | 59% |
+| Deutsche Bahn and buses | 72% | 97% | 128% |
+
+**The idea itself: hardly any case.** 24% of the homes lose under 10% without Deutsche Bahn and also under 10% without tram and underground. Only 2 of these 168 or so lose over 25% when both are missing. With buses as one of the two there is none, because almost everybody notices missing buses. The strongest pairs are where one expects them: S-Bahn and underground in Berlin and Nuremberg. One home in Berlin: 54 minutes, 65 without Deutsche Bahn, 57 without tram and underground, 90 without both. **Nothing to build from it.**
+
+**What it showed on the way: homes depend on Deutsche Bahn very differently.** Without its trains (homes within 15 km of the centre; few homes per city, so only a first impression):
+
+| City | Homes | Middle | From | To |
+|---|---|---|---|---|
+| Bremen | 7 | 9% | 4% | 15% |
+| Essen | 11 | 11% | 8% | 18% |
+| Cologne | 18 | 14% | 9% | 39% |
+| Berlin | 27 | 17% | 8% | 32% |
+| Hamburg | 15 | 19% | 12% | 36% |
+| Munich | 15 | 21% | 16% | 35% |
+| Stuttgart | 10 | 27% | 19% | 50% |
+| Nuremberg | 13 | 53% | 31% | 103% |
+
+**What could come of it (a suggestion, not built):** a switch "without Deutsche Bahn", like the one for the D-Ticket: on a strike day the map shows what still runs, and before moving house it shows how much a place depends on one company. It needs one more bit per trip; the company is in the trip facts already.
+
+**Limits.** In real strikes some trains run by an emergency timetable, so these are upper bounds. Trains of other companies can stand still too when signal boxes are on strike. The company is known from its name in the timetable (24,512 trips a weekday counted as Deutsche Bahn).
+
+Program: `trials/two-failures/`.
