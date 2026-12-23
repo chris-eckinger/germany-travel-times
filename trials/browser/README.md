@@ -85,6 +85,8 @@ The core has to hold the sums (430 MB for 4.5 million tiles), in place of the pa
 
 `page/lab-graphics.js`. Whole numbers only; on the coarse tiles all values equal `evaluate_tiles` in both directions. It ran on an imitation in software, so its 2.6-3.5 s mean nothing. Not run on the full tile set. The search itself does not suit a graphics processor: each connection depends on earlier ones, and published gains are for one departure time, not for a whole day [4].
 
+*Against it:* a study on five mobile devices and one headset found that WebAssembly with WebGPU takes work off the processor but does not reliably give smoother pictures, because the cost moves elsewhere [11]. In speech recognition on a laptop WebGPU gave small models little or no gain over four processor threads [12]. Of both only the summary was read.
+
 ## The test for a real phone
 
 `page/index.html`: one tap, one line to copy. It measures loading, search, the tile step (today, 1 to 4 helpers, WebGPU, with a check that all values are equal), drawing in both ways for Germany and for Germany three times side by side (4.9 million tiles, about as many as all countries), and how much memory can be filled before the page is closed. If the phone closes the page, the line says at which step; both cases were tried here. It loads 62 MB and asks no outside server.
@@ -123,6 +125,8 @@ Versions from Mozilla's compatibility data [5].
 8. <https://bugs.webkit.org/show_bug.cgi?id=322883>, <https://bugs.webkit.org/show_bug.cgi?id=255103>
 9. <https://bugs.webkit.org/show_bug.cgi?id=277848> (2024), <https://bugs.webkit.org/show_bug.cgi?id=291677> (2025), <https://bugs.webkit.org/show_bug.cgi?id=324370> (2026)
 10. <https://web3dsurvey.com/webgpu>, <https://web3dsurvey.com/webgl2>
+11. ACM VRST, November 2026: <https://doi.org/10.1145/3822517.3848678>
+12. Report on Zenodo, November 2026, not peer reviewed: <https://doi.org/10.5281/zenodo.24587798>
 
 More on single points: discard and late depth tests, see 1; slow uploads into buffers in use on phones, <https://bugzilla.mozilla.org/show_bug.cgi?id=1826134>; private file system faults on iPhones, <https://bugs.webkit.org/show_bug.cgi?id=301520>; WebGPU against WebGL on phones, <https://arxiv.org/html/2602.03207v1>.
 
@@ -139,5 +143,6 @@ General web search, December 2026. Most pages were read through a summarising to
 | WebGL Karte Millionen Punkte Hexagone | German | nothing usable |
 | Copies between workers, number of workers on phones, heat | English | little |
 | Private file system: faults, speed against Cache storage | English | faults yes, phone speeds no |
+| OpenAlex (scholarly works, four searches): WebGL/WebGPU on phones with large data; WebGPU with WebAssembly; hexagon grids on graphics processors; WebAssembly memory and threads on phones | English | two useful, [11] and [12]; nothing on drawing hexagon grids like ours |
 
 Not found: engineering reports with phone figures from the large map companies in China, Mapbox or Google; power use; memory limits of browsers inside apps.
