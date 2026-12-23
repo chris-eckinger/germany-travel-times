@@ -27,6 +27,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 20 | **Out, across and in:** the way to a searched place as an establishing shot | method (film), suggestion | on far ways start and destination are both out of sight for 60 to 80% of the time today, 0 to 9% with the trial; takes 0.5 to 1.8 s instead of 0.6 s; not tried with people |
 | 21 | **"Look here":** a link that shows one spot of the map to others | method (games), suggestion | works on the page: the link holds only the spot, and whoever opens it sees their own time to it; not tried with people |
 | 22 | **Undo** after a place is removed | method (games), suggestion | today a place taken away by its ✕ is gone, without a question; with the trial it comes back with name, weight and number; not tried with people |
+| 23 | **Answer first, then compute:** the tapped button changes before the map is worked out | method (games), suggestion | on a processor slowed four times the button answers after 30 to 92 ms instead of 123 to 290 ms; the map comes about as fast as before |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -635,6 +636,33 @@ The pictures were painted in peace afterwards; in the movement itself the colour
 **Would a visitor notice it, and miss it?** Notice: only after a wrong tap. Miss: then yes, above all the ✕, where nothing helps today. How often it happens is not known.
 
 **Where it breaks down.** One step back only, for 15 seconds; whoever notices later is too late, and a reload ends the offer. Another note of the page can take its place. Cleared or replaced places, wrong weights and changed parts of the day do not come back. The wide version was dropped because without a question somebody who misses the note loses more than today. Run on 29edef6; on the newest state only checked to apply; the line in `TRIALS` must be joined by hand.
+
+## 23. Answer first, then compute (games; a literal method)
+
+**The principle.** A game answers a pressed button at once, with a movement or a sound, even if the real result takes longer. Players call this "game feel": the button feels alive.
+
+**Measured on our page** (`tap-answer.js`; phone size, processor slowed four times as a stand-in for a slow phone; milliseconds from the finger lifting to the first visible change; two runs of five taps):
+
+| tapped | first answer today | with the trial | new picture of the map, today | with the trial |
+|---|---|---|---|---|
+| part of the day | 195 to 290 | 44 to 82 | 328 to 569 | 365 to 557 |
+| direction | 137 to 222 | 36 to 76 | 208 to 330 | 225 to 291 |
+| kind of day | 123 to 170 | 30 to 92 | 196 to 246 | 213 to 316 |
+| remove a place (two taps) | 308, 357 | 175, 206 | 454, 634 | 265, 423 |
+
+**Why.** The button changes at once in the program, but the same piece of work also recolours the map. The browser can show the button only when all of it is done.
+
+**Trial** (`answer-first.patch`, off by default, `#trials=1&answer=first`). The page lets one frame be painted, then works out the map. Several quick taps are then worked out once. `answer-same.js`: after three quick sequences of taps the times of the tiles looked at were the same with both choices.
+
+**How fast is fast enough?** [Kaaresoja and others 2014](https://doi.org/10.1145/2611387) (abstract) tried delays from 0 to 300 ms on touch buttons. For what one sees they recommend 30 to 85 ms; the buttons were rated clearly worse from 100 to 150 ms on. Today's switches lie above that line on a slow device, with the trial mostly below. They count from the touch, we from the lifting of the finger, so ours is the kinder count.
+
+**More effects?** Sparks, shaking and sound are the other half of game feel. [Juul and Begy 2016](http://www.jesperjuul.net/text/juiciness.pdf) (abstract): players rated the version with many effects higher and played worse. Not for us: our map is to be read.
+
+**What was already good, or could not be judged.** The slider "Show tiles" was not measured. Closing the card 25 to 41 ms, opening the panel 49 to 110 ms. A tap on a tile took 221 to 292 ms here, but the page's own part is only about 20 to 70 ms; most of the rest is this computer drawing the map without a graphics chip. That needs a real phone.
+
+**Would a visitor notice it, and miss it?** Nobody would name it. On slow phones the switches should feel quicker; on fast devices the difference is probably too small to see.
+
+**Where it breaks down.** For a moment the button already says "Evening" while the map still shows the old part of the day. Removing a place stays above 150 ms, because the list and the markers are rebuilt first. All numbers come from a slowed computer, not from a phone. Run on 29edef6; on the newest state only checked to apply; the line in `TRIALS` must be joined by hand.
 
 ## Reading: what is read and what is open
 
