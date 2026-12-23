@@ -50,6 +50,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 39 | **Settle up instead of travelling equally long** | finding, explanation | a place where all travel equally long makes everybody travel longer in 66% of groups of three and 91% of groups of four; meeting at the best average and evening it out otherwise costs nobody that time | a sentence for the explaining text; nothing to build |
 | 40 | **Which of your places decide?** | finding, easy to understand | with five places or more, a place can be left out in about half the cases without the best area moving; with weights, the lightest one in 74 to 82% | "three or four places are enough to begin with"; nothing to build |
 | 41 | **The middle person instead of the average** (French "majority judgment") | tried and dropped | 34 min shorter for the middle person of three, but 22 min more on average and 63 min more on the longest trip | dropped |
+| 42 | **Where is the middle of Germany?** | picture for the launch or an explaining text | if everybody in Germany were to meet: Frankfurt main station, 4 h 26 on average; at the geographical middle it is 6 h 23; "Short and fair" gives Fulda, 4 h 31 | a picture, nothing to build; waits for a decision |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1362,6 +1363,34 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, everybody on average loses 16 to 22, and the farthest pays 43 to 63 more. **Dropped:** for a group of friends it is the opposite of what "Short and fair" is for.
 
+## 42. Where is the middle of Germany?
+
+**Principle.** The oldest question of choosing a site: where is the place with the least travel for everybody? For a whole country it is asked as a curiosity, and several villages in the middle of Germany claim the title, each with another method (own knowledge, nothing read). With travel times there is one more answer, and it is one that people can use.
+
+![Germany coloured by the average time between each place and a resident; Frankfurt, Fulda and Niederdorla are marked](fair-division/middle.png)
+
+**Test** (`middle_of_germany.py`, Mon-Thu average, waiting included). 1,200 people and 60,000 possible meeting places, both drawn by residents:
+
+| Middle | Place | Average | Half the people within | Nine in ten within |
+|---|---|---|---|---|
+| lowest average by public transport | Frankfurt main station | **4 h 26** | 4 h 19 | 6 h 56 |
+| "Short and fair" | Fulda station | 4 h 31 | 4 h 18 | **6 h 22** |
+| least distance through the air | about 50 km from Gießen | 6 h 05 | 5 h 55 | 8 h 18 |
+| geographical middle | near Niederdorla | 6 h 23 | 6 h 24 | 8 h 39 |
+
+- **The middle on the map is two hours worse than the middle by train.** More than a third of the 60,000 places are quicker to reach than the geographical middle.
+- **It holds:** with other samples of the 1,200 people Frankfurt wins in 195 of 200 cases, otherwise a place whose nearest city of the list is Gießen.
+- **Of the cities on the list** follow Göttingen (4 h 43), Mannheim (4 h 45), Hannover (4 h 48) and Köln (4 h 57). Cities missing on the list, such as Kassel, are not named here.
+- **"Short and fair" in one sentence:** 5 minutes more on average, and the most distant tenth starts 34 minutes sooner. Fulda explains the view better than any formula.
+
+**What it is good for.** The question needs no explanation, everybody has a guess, and the answer shows what the map does. So: a picture for the launch, or the first example in an explaining text ("And where is the middle of *your* friends?"). It names one best place, which the owner does not want as a function; here it is a story about the country, not a button.
+
+**Related.** The note on perception (section 15) shows the same trap for groups of friends: the middle on the paper map is a bad meeting place. The ranking works with the same kind of average; its exact figures may differ from this sample. If the picture is used, the figures should come from the ranking.
+
+**Would a visitor notice it, and miss it?** As a function no. As a story probably yes; not tried on readers. **Kind:** picture.
+
+**Where it breaks down.** A sample, not all tiles: a place that was not drawn can be a little better. The times run from the place to the people (the way home), not the other way. People abroad do not count, connections through other countries are missing.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1464,3 +1493,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 33. Quickest of many (section 38): `python3 whose_area.py <numbers> ../../docs/lists.json` (a minute), `area_picture.py <numbers> ../../docs/lists.json nearest_of_many.png`.
 34. Settling up (section 39): `python3 settle_up.py <numbers> ../../docs/lists.json` (a minute).
 35. Which places decide, and the middle person (sections 40, 41): `python3 who_decides.py <numbers> ../../docs/lists.json` (10 minutes), with `middle` as third argument only section 41 (seconds).
+36. The middle of Germany (section 42): with the folder of step 9, `python3 middle_of_germany.py <folder> ../../docs/lists.json middle.npz` (a minute), then `middle_picture.py middle.npz middle.png`.
