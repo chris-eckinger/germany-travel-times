@@ -16,9 +16,10 @@
 #   REGIONS         a cut made earlier (as regions-weekday-17-countries.bin), taken instead of step 2; it must have as many stations
 #   REGION_RIDES    rides a day per region aimed at (1500000)
 #   LARGEST_SHARE   most hourly values in percent that may have another colour (0.001); values quicker than today's search always stop the run
+#   COMPARE_LAST    yes: steps 6 and 7 come before the comparison, so that others can go on with the files; they may be published only once it has passed
 #   CHECK_PLACES    a file with lines "name latitude longitude" (check_places.txt)
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,19p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,20p "$0"; exit 2; }
 mkdir -p "$1"; work=$(cd "$1" && pwd); site=$(cd "$2" && pwd); kinds=${3:-weekday}; tickets=${4:-all}; python=${PYTHON:-python3}
 [ -f "$here/../../web/regions.js" ] || { echo "web/regions.js is missing in this checkout"; exit 2; }
 cmp -s "$here/../../docs/manifest.json" "$site/manifest.json" || { echo "$site does not hold the same timetables as docs/ of this checkout"; exit 2; }
@@ -81,5 +82,7 @@ sets_of_site() {
 # Other programs than last time in this folder: what they made is made again (export, cut and marks stay).
 state=$(cat "$here"/{build.cpp,packed.h,places.h,seeds.patch,part.mjs,compare_large.mjs,reference.c,wide_engine.py,tilesplit.py,site_files.mjs,set_dump.mjs,set_site_files.mjs} "$here/../../engine/engine.c" | sha256sum | cut -c1-16)
 [ "$(cat "$work/state" 2>/dev/null)" = "$state" ] || { rm -f "$work"/done-{programs,files,compare,site,sets}; echo "$state" > "$work/state"; }
-step programs programs; step export export_all; step cut cut_regions; step marks find_marks; step files write_files; step compare compare; step site place_files; step sets sets_of_site
+step programs programs; step export export_all; step cut cut_regions; step marks find_marks; step files write_files
+if [ "${COMPARE_LAST:-}" = yes ]; then step site place_files; step sets sets_of_site; say "the files are in $site, not compared yet"; step compare compare
+else step compare compare; step site place_files; step sets sets_of_site; fi
 tail -n 1 "$work/site.log"; cat "$work/sets.log"; grep -h "other colour" "$work/compare.log"

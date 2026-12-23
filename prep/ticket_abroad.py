@@ -10,7 +10,7 @@ A trip that counts, then does not, then counts again (an ICE Amsterdam - Cologne
 first gap becomes a trip of its own at the end of its file, a copy that starts there, and the original keeps only the first stretch for the
 ticket. For "All connections" the copy changes nothing: the same vehicle runs in the original.
 
-The site folder is changed in place: service days, links and groups get new files and names, countries.json and manifest.json name them, the
+The site folder is changed in place: service days, links, groups and additional sets get new files and names, countries.json and manifest.json name them, the
 further walks of tiles abroad (ticket-coarse, ticket-fine) go, as every stop abroad is served now, and countries.json says "ticket_abroad": "all".
 Run it before the files of the regions and of the map are made. The four kinds of day are done side by side (DAYS_AT_ONCE=1 to 4). The kind of vehicle comes from trip-facts-<kind>.tsv.gz and link-relations-<kind>.json
 in <country-data folder>, which must be the one the site was packaged from: the numbers of trips are compared.
@@ -38,22 +38,27 @@ def is_long(line, operator, route_type, detailed_type):
             or detailed_type in LONG_DISTANCE_TYPES)
 
 
-def outline(folder, country, near=None):
-    """The country's land; None without a file, or when it lies outside the box near (west, south, east, north)."""
+def pieces_of(folder, country):
+    """The polygons of the country's land; none without a file."""
     for name in ("land.geojson.gz", "land.geojson", "built/land.geojson"):
         path = f"{folder}/{country}/{name}"
         if os.path.exists(path):
             content = json.load((gzip.open if path.endswith("gz") else open)(path, "rt"))
             shapes = [feature["geometry"] for feature in content["features"]] if content["type"] == "FeatureCollection" else [content.get("geometry", content)]
-            shapes = shapely.make_valid([shapely.geometry.shape(shape) for shape in shapes])
-            if near is not None:
-                shapes = shapes[shapely.intersects(shapely.box(*shapely.bounds(shapes).T), shapely.box(*near))]
-                if not len(shapes):
-                    return None
-            area = shapely.union_all(shapes)
-            shapely.prepare(area)
-            return area
-    return None
+            return shapely.get_parts(np.array([shapely.geometry.shape(shape) for shape in shapes], dtype=object))
+    return np.zeros(0, object)
+
+
+def lies_in(pieces, longitude, latitude):
+    """Whether each point lies in one of the polygons."""
+    result = np.zeros(len(longitude), bool)
+    west, south, east, north = shapely.bounds(pieces).T if len(pieces) else np.zeros((4, 0))
+    for at in range(len(pieces)):
+        here = np.flatnonzero((longitude >= west[at]) & (longitude <= east[at]) & (latitude >= south[at]) & (latitude <= north[at]))
+        if len(here):
+            shapely.prepare(pieces[at])
+            result[here] |= shapely.contains_xy(pieces[at], longitude[here], latitude[here])
+    return result
 
 
 class Day:
@@ -193,22 +198,22 @@ def main(site, folder):
         sys.exit("This site has the marking already")
     if os.path.exists(f"{site}/regions.json"):
         sys.exit("This site has the files of the regions already: they would no longer fit")
-    germany = outline(folder, "germany")
-    lands, inside = {country: outline(folder, country, germany.bounds) for country in index["countries"]}, {}
-    west, south, east, north = germany.bounds
+    germany, inside = pieces_of(folder, "germany"), {}
+    west, south, east, north = shapely.total_bounds(germany)
     for country in ["germany", *index["countries"]]:
         described = manifest["stations"]["file"] if country == "germany" else index["countries"][country]["stations"]["file"]
         streams = read_container(f"{site}/{described['file']}")[1]
         latitude, longitude = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
         near = np.flatnonzero((latitude > south - .1) & (latitude < north + .1) & (longitude > west - .1) & (longitude < east + .1))
         inside[country] = np.zeros(len(latitude), bool)
-        inside[country][near] = shapely.contains_xy(germany, longitude[near], latitude[near])
+        inside[country][near] = lies_in(germany, longitude[near], latitude[near])
         if country == "germany":
             doubtful = near[~inside[country][near]]
-            doubtful = doubtful[shapely.distance(germany, shapely.points(longitude[doubtful], latitude[doubtful])) < NEAR_GERMANY]
-            for land in lands.values():
-                if land is not None and len(doubtful):
-                    doubtful = doubtful[~shapely.contains_xy(land, longitude[doubtful], latitude[doubtful])]
+            points = shapely.points(longitude[doubtful], latitude[doubtful])
+            doubtful = doubtful[np.isin(np.arange(len(points)), shapely.STRtree(points).query(germany, predicate="dwithin", distance=NEAR_GERMANY)[1])]
+            for other in index["countries"]:
+                if len(doubtful):
+                    doubtful = doubtful[~lies_in(pieces_of(folder, other), longitude[doubtful], latitude[doubtful])]
             inside[country][doubtful] = True
 
     def in_link(first, second):
@@ -280,8 +285,17 @@ def main(site, folder):
             said.append(f"{kind}, {name}: {int(day.old.sum()):,} of {len(day.old):,} sections counted, now {int(day.counts.sum()):,}; across the border {int((day.crossing & day.old).sum()):,} of "
                   f"{int(day.crossing.sum()):,}, now {int((day.crossing & day.counts).sum()):,}; {len(day.tails)} copies with {len(day.copied):,} sections")
             assert not (day.old & ~day.counts).any() and not (day.inside & day.counts & ~day.old).any()
+        for one in index.get("sets", []):                                    # lies wholly abroad (asserted below): everything in it counts
+            day = Day(f"{site}/{one['days'][kind]['file']['file']}", lambda numbers, _: np.zeros(len(numbers), bool))
+            day.mark(np.zeros(0, np.int64))
+            new_name, size = day.write()
+            renamed[os.path.basename(day.path)] = (new_name, size, len(day.new["trip_hops"]), len(day.new["hop_ride"]))
+            said.append(f"{kind}, additional set {one['key']}: {int(day.old.sum()):,} of {len(day.old):,} sections counted, now {int(day.counts.sum()):,}")
         return copies, renamed, said
 
+    for one in index.get("sets", []):
+        streams = read_container(f"{site}/{one['stations']['file']['file'] if isinstance(one['stations']['file'], dict) else one['stations']['file']}")[1]
+        assert not lies_in(germany, streams["longitude_e7"] / 1e7, streams["latitude_e7"] / 1e7).any(), f"{one['key']} has stops in Germany"
     global work                                              # the four kinds of day side by side; a started process has the function by its name only
     work = one_day
     with multiprocessing.get_context("fork").Pool(int(os.environ.get("DAYS_AT_ONCE", 4))) as pool:
@@ -316,7 +330,7 @@ def main(site, folder):
             gone += [one["file"] for one in ticket.values()]
     manifest_days = manifest["days"]
     rename(index), rename(manifest_days)
-    for part in [*index["countries"].values(), *index["links"], *index["groups"]]:              # results kept in a browser belong to a version
+    for part in [*index["countries"].values(), *index["links"], *index["groups"], *index.get("sets", [])]:              # results kept in a browser belong to a version
         part["version"] = hashlib.sha256((part["version"] + json.dumps(part["days"], sort_keys=True)).encode()).hexdigest()[:8]
     index["ticket_abroad"] = "all"
     for name in set(gone):
