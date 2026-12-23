@@ -1,0 +1,127 @@
+diff --git a/web/main.js b/web/main.js
+index 147ec05..51d53dc 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -280,8 +280,12 @@ function renderLegend() {
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+   const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
+   renderCompareLegend();
++  // ON TRIAL (legendwords): one place by its name when that is short, several as what they are, an average.
++  const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
++  const placesText = isClearer && count > 1 ? (longestShown() ? "Longest trip " : "Average ") + way + " " + count + " places" : isClearer && onlyName && onlyName.length <= 20 ? (way === "to" ? "To " : "From ") + onlyName
++    : (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " your places";
+   // Before the first place the heading says what the map is about.
+-  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : (longestShown() ? "Longest trip " + (state.direction === "to" ? "to" : "from") : state.direction === "to" ? "To" : "From") + " your places") + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
++  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
+   if (!scale.childElementCount) {
+     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
+@@ -298,7 +302,7 @@ function renderLegend() {
+   const wanted = wantedJobs().length, apart = element("legendApart"), isApart = placesAreApart();
+   // What the grey of tiles that nothing joins to the places means.
+   apart.hidden = !isApart && !(hasValues() && regionMap.hasApart());
+-  if (!apart.hidden) apart.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not connected yet.";
++  if (!apart.hidden) apart.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> " + (isClearer ? "or without colour: no travel times here yet." : "not connected yet.");
+   if (isApart) { note.textContent = ""; return; }
+   if (!hasValues()) {
+     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
+@@ -567,7 +571,7 @@ function trialsChanged(before, byLink = false) {
+   if (changed.some((entry) => entry.restarts) || (changed.length && !searchIsReady)) { location.reload(); return; }
+   renderTrials();
+   if (!changed.length) return;
+-  refreshValues(); renderSwitches(); renderLegend(); renderSelection();
++  renderMarkers(); refreshValues(); renderSwitches(); renderLegend(); renderSelection();
+ }
+ function chooseTrials(choices) { const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
+ function tellTrials() {
+@@ -698,6 +702,7 @@ function renderMarkers() {
+   mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7, label: String(index + 1), title: place.name })), "ring", "outline");
+   mapView.setMarkerColour(settings.markerColour);
+   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
++  mapView.setPlaceDots(trialChoice("dots") === "on" ? state.places.map((place) => tiles.point(place.tile).map((part) => part / 1e7)) : []);
+ }
+ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+ 
+diff --git a/web/mapview.js b/web/mapview.js
+index a64f625..54f421a 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -28,7 +28,7 @@ export function createMapView(container, handlers) {
+   showCredits(CREDITS + " · Germany: " + GERMAN_CREDITS);
+   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+-  let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
++  let selectionData = EMPTY, placeOutlineData = EMPTY, placeDotData = EMPTY, markerColour = settings.markerColour;
+   // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
+   // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
+   const hexagonCanvas = document.createElement("canvas");
+@@ -61,6 +61,19 @@ export function createMapView(container, handlers) {
+     map.addSource("cover", { type: "geojson", data: coveredShapes });
+     map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, labels ? labels.id : undefined);
+   }
++  // ON TRIAL (dots): 14 points wide with its white edge, drawn three times as fine.
++  function dotPicture(colour) {
++    const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
++    for (const [radius, fill] of [[21, "#ffffff"], [15, colour]]) { pen.fillStyle = fill; pen.beginPath(); pen.arc(21, 21, radius, 0, 2 * Math.PI); pen.fill(); }
++    return pen.getImageData(0, 0, 42, 42);
++  }
++  // A name in the middle of its town moves under or over the dot. Without dots everything is as before.
++  function letNamesMakeRoom() {
++    const isOn = placeDotData.features.length > 0;
++    for (const layer of map.getStyle().layers) if (layer.type === "symbol" && layer["source-layer"] === "place") {
++      map.setLayoutProperty(layer.id, "text-variable-anchor", isOn ? ["center", "top", "bottom"] : undefined); map.setLayoutProperty(layer.id, "text-radial-offset", isOn ? 1 : undefined);
++    }
++  }
+   // Our layers have to be put back whenever the style changes.
+   function addOwnLayers() {
+     if (map.getSource("hexagons")) return;
+@@ -80,6 +93,12 @@ export function createMapView(container, handlers) {
+     map.addSource("place-outlines", { type: "geojson", data: placeOutlineData });
+     map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
+       "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
++    map.addSource("place-dots", { type: "geojson", data: placeDotData });
++    // A symbol and not a circle: names of towns then make room for it instead of lying under it.
++    if (!map.hasImage("place-dot")) map.addImage("place-dot", dotPicture(markerColour), { pixelRatio: 3 });
++    map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots", maxzoom: settings.placeDotZoom + 0.5, layout: { "icon-image": "place-dot", "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": 0 },
++      paint: { "icon-opacity": ["interpolate", ["linear"], ["zoom"], settings.placeDotZoom, 1, settings.placeDotZoom + 0.5, 0] } });
++    letNamesMakeRoom();
+     map.addSource("selection", { type: "geojson", data: selectionData });
+     addOverview(below);
+     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
+@@ -345,6 +364,12 @@ export function createMapView(container, handlers) {
+       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
+       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
+     },
++    // ON TRIAL: a dot at each place while the map is zoomed out. Many places get smaller dots.
++    setPlaceDots(points) {
++      const isMany = points.length > 12;
++      placeDotData = { type: "FeatureCollection", features: points.map(([latitude, longitude]) => ({ type: "Feature", properties: { size: isMany ? 0.5 : 1 }, geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
++      const source = map.getSource("place-dots"); if (source) { source.setData(placeDotData); letNamesMakeRoom(); }
++    },
+     // The colour of ring, stem, badge and traced outline.
+     setMarkerColour(colour) {
+       map.getContainer().style.setProperty("--marker", colour);
+diff --git a/web/settings.js b/web/settings.js
+index b017740..40879de 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -49,6 +49,7 @@ export const settings = {
+   // zoom at least this share of the tile's area stays free of it.
+   markerOutlineVisibleShare: 0.6,
+   markerOutlineLargestPixels: 3,
++  placeDotZoom: 10,                                  // ON TRIAL: from this zoom outwards a dot marks each place, its traced tile being too small to see there
+   // A place shows its badge and name when the pointer is this near to its spot: the larger of a number of pixels and
+   // a number of tile radii (1 is the tile itself).
+   markerPointing: { pixels: 36, tileRadii: 4.5 },
+@@ -182,7 +183,10 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
++  { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Does the legend say whose time the colours show, and what land without colour means?" },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
