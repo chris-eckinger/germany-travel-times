@@ -1,0 +1,61 @@
+{
+ "about": "The timetable files of Serbia that are cleared and valid in January 2027; prep/merge_feeds.py explains the fields. Read on 23 December 2026.",
+ "time_zone": "Europe/Belgrade",
+ "clock_shift_seconds": 0,
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "sources": [
+  {
+   "id": "belgrade",
+   "name": "Belgrade city",
+   "file": "belgrade.zip",
+   "url": "https://data.gov.rs/sr/datasets/r/729be9a1-7ed9-453d-9a3d-68fa30f07529",
+   "page": "https://data.gov.rs/sr/datasets/gradski-javni-prevoz-u-beogradu-gtfs/",
+   "cleared": true,
+   "licence": "Licence of the Serbian open data portal",
+   "licence_url": "https://data.gov.rs/sr/terms/",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  },
+  {
+   "id": "belgrade-suburbs",
+   "name": "Belgrade suburbs",
+   "file": "belgrade-suburbs.zip",
+   "url": "https://data.gov.rs/sr/datasets/r/60f82229-16c7-4939-961b-2c24873d3e06",
+   "page": "https://data.gov.rs/sr/datasets/prigradski-javni-prevoz-u-u-beogradu-gtfs/",
+   "cleared": true,
+   "licence": "Licence of the Serbian open data portal",
+   "licence_url": "https://data.gov.rs/sr/terms/",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  },
+  {
+   "id": "kragujevac",
+   "name": "Kragujevac",
+   "file": "kragujevac.zip",
+   "url": "https://data.gov.rs/sr/datasets/r/015f6bd4-1428-4ed8-b41e-c73d0885c79d",
+   "page": "https://data.gov.rs/sr/datasets/gtfs-kragujevats/",
+   "cleared": true,
+   "licence": "Licence of the Serbian open data portal",
+   "licence_url": "https://data.gov.rs/sr/terms/",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  }
+ ]
+}

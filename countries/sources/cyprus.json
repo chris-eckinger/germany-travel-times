@@ -1,0 +1,125 @@
+{
+ "about": "The timetable files of Cyprus; prep/merge_feeds.py explains the fields. Read on 23 December 2026.",
+ "time_zone": "Asia/Nicosia",
+ "clock_shift_seconds": -3600,
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "sources": [
+  {
+   "id": "nicosia",
+   "name": "Nicosia (NPT)",
+   "file": "nicosia.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C9_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  },
+  {
+   "id": "limassol",
+   "name": "Limassol (EMEL)",
+   "file": "limassol.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C6_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "larnaca",
+   "name": "Larnaca (LPT)",
+   "file": "larnaca.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C10_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "famagusta",
+   "name": "Famagusta district (OSEA)",
+   "file": "famagusta.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C4_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "pafos",
+   "name": "Pafos (OSYPA)",
+   "file": "pafos.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C2_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "intercity",
+   "name": "Coaches between the cities (Intercity Buses)",
+   "file": "intercity.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C5_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "pame-express",
+   "name": "Park and ride in Nicosia (Pame Express)",
+   "file": "pame-express.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C11_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  }
+ ]
+}

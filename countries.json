@@ -174,6 +174,59 @@
     "Times are on the German clock, one hour behind Greek time.",
     "Only trains, Athens, Thessaloniki and the ferries of one group of companies are included. Long-distance coaches, the buses of all other cities and most island ferries are missing."
    ]
+  },
+  "cyprus": {
+   "name": "Cyprus",
+   "outline_relation": 307787,
+   "time_zone": "Asia/Nicosia",
+   "search_code": "cy",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "countries/sources/cyprus.json",
+    "publisher": "Public Works Department of Cyprus (national access point)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [],
+   "notes": [
+    "Times are on the German clock, one hour behind the time in Cyprus.",
+    "The buses in the northern part of the island and private airport shuttles are missing. There are no trains in Cyprus."
+   ]
+  },
+  "serbia": {
+   "name": "Serbia",
+   "outline_relation": 1741311,
+   "time_zone": "Europe/Belgrade",
+   "search_code": "rs",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "countries/sources/serbia.json",
+    "publisher": "City of Belgrade and City of Kragujevac, on the Serbian open data portal",
+    "licence": "Licence of the Serbian open data portal",
+    "licence_url": "https://data.gov.rs/sr/terms/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": ["hungary", "romania", "bulgaria", "north-macedonia", "montenegro", "bosnia-herzegovina", "croatia"],
+   "notes": [
+    "Only the city traffic of Belgrade with its suburbs and of Kragujevac is included. Trains, coaches and all other cities are missing."
+   ]
   }
  }
 }
