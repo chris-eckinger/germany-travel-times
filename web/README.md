@@ -88,6 +88,7 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
 - **Switching starts the page again.** Places, view, map position and selection stay. That frees the memory of what is switched off and spares a second way of loading.
 - **Places in a country that is switched off** are kept and do not count; the page says so and offers to switch it on. Lists with such places are kept as they are.
 - **Results** with a country are separate from those without (`resultMark`). Germany's own values can change by a neighbour too, because trips may pass through it.
+- **Additional sets** (`TECHNICAL-NOTES.md` 14.8): timetables of a country under a licence that keeps them in files of their own. They come and go with their country, have stations and trips but no tiles, and are joined only here: `countries.feeds` is everything with stations and trips, `countries.parts` what has tiles.
 - **Ready-made lists** exist for Germany alone. With a country on, their values are shown for Germany at once, the country's tiles stay pale, the legend says what is missing, and the list is calculated in the browser like any other; then those values take over.
 - **Phones** and devices with the coarse tiles get coarse tiles abroad; Germany keeps the tiles it has.
 - **Countries without a link** stand alone: they can be on, their tiles have no connection with a place elsewhere, and the page says which countries that concerns. Places that nothing connects get a note under "Places" (`countriesApart`, `areApart` in `countries.js`).

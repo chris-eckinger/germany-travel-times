@@ -14,6 +14,7 @@ look at: a train may really turn round in a station. The German feed has no trai
 Stations taken for one more than 150 m apart are listed too; they do not count as failures.
 """
 import collections
+import gzip
 import math
 import os
 import re
@@ -64,6 +65,12 @@ def replaced_trips(side, kind, numbers):
             code = row[1] if side == 0 else one_of_first.get(row[1], -row[1] - 1)
             arrivals[code, row[3]].add((side, number))
     wanted, ids = set(numbers.tolist()), {}
+    facts = f"{built[side]}/trip-facts-{kind}.tsv.gz"
+    if os.path.exists(facts):                               # a country delivered finished has no database
+        with gzip.open(facts, "rt", encoding="utf-8") as lines:
+            next(lines)
+            rows = [text.rstrip("\n").split("\t") for text in lines]
+        return arrivals, {(side, number): (rows[number][1], int(rows[number][4])) for number in wanted}
     with open(f"{built[side]}/trip-ids-{kind}.txt", encoding="utf-8") as lines:
         next(lines)
         for number, text in enumerate(lines):
