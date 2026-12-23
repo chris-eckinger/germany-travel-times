@@ -900,6 +900,36 @@ The note on medical imaging (section 5j, branch `claude/ideas-medical-imaging`),
 
 **Limits of this test.** Real workplaces lie more in centres, which makes limits easier to keep. A sample of homes misses some, above all in the country, so "exists" is a little too low. The minutes include the average wait at the first stop: people who say "45 minutes" mostly mean from door to door with the bus they know, so 45 on the page is stricter than what they have in mind. A page would have to say so, or people will find empty maps.
 
+### What readers made of it, and the empty case
+
+**Readers** (tried by the reading session: three language-model helpers playing visitors, not people):
+- The map "How many can manage it?" was read correctly; both who saw it chose Hannover first. But names and minutes stood on that picture. Without them the small dark spots are easy to miss, and the nearly black colour looks like the dots of the places.
+- **No place for everybody was taken for a fault** ("I did something wrong, or it hasn't finished loading"). "No place keeps all three limits." made it an answer, but a dead end. Best was the line with the closest place: "52 min instead of 45 for your partner's work".
+- **"45 minutes"** was meant from door to door *without* the wait for the first bus. The hint belongs right at the field: "Door to door, including the average wait for the first bus or train."
+- All three asked **which** limit is broken. The card has to say it.
+- Better words, by the readers: "Within everyone's limit"; for a home "all 3 limits kept, 2 of 3 kept" (limits belong to places, not people). A place without a limit: say whether it counts.
+
+**How close is the closest place?** (`nearest_miss.py`, the groups and households of above, only where no place keeps all limits; closest = fewest minutes over the limits, all added up):
+
+| Case | No place fits | Minutes too many in all (middle) | Up to 30 min | Over an hour | Only one limit broken |
+|---|---|---|---|---|---|
+| 3 meet, limits 3 to 6 h | 34% | 73 | 35% | 56% | 35% |
+| 4 meet, the same | 50% | 45 | 40% | 44% | 44% |
+| 6 meet, the same | 77% | 104 | 21% | 69% | 26% |
+| 2 jobs up to 15 km apart, 45 min | 50% | 20 | 74% | 8% | 55% |
+| 2 jobs 15 to 30 km apart, 60 min | 62% | 22 | 57% | 20% | 54% |
+| the same, and family at most 4 h | 85% | 60 | 30% | 49% | 24% |
+| 1 job 45 min, family at most 4 h | 70% | 65 | 30% | 54% | 35% |
+
+- **For two jobs the sentence works:** the closest home is mostly within half an hour of fitting.
+- **For meetings and with a family far away it is often not close at all.** There the honest sentence is that the limits are far from fitting. "Nearly" must not be promised in the words.
+- **The rule can be simple.** Measuring the minutes against each limit instead (10 of 45 weighs more than 10 of 240) changes the total by 0 to 7 minutes, except with one job and family (16 to 22). Breaking as few limits as possible costs 2 to 46 minutes more in all; it is the better rule if one person agrees to give way.
+- Usually more than one limit is broken a little at the closest place, so the sentence has to be able to name two.
+
+**Form.** "No place keeps all three limits. Closest to fitting: Hamburg 20 min over, Köln 5 min over." It says how far, not where, so it names no single best place; the map can show the area. One sum over times already in memory. Percentages: 100 groups per row for meetings (about 10 points either way, and fewer cases behind the later columns), 400 for homes.
+
+**Order, as the reading session advises:** first the limit and a line in the card ("over the 3 h of Hamburg"); the map only together with the sentence for the empty case.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -983,3 +1013,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 18. Who comes (section 26): `python3 who_comes.py <numbers>` (several minutes).
 19. Own limits (section 27): `python3 own_limits.py <numbers>` (2 to 3 minutes); picture: `python3 own_limits_picture.py <numbers> own_limits.jpg`.
 20. Homes with limits (section 27): `python3 home_limits.py <folder>` with the folder of point 9 (a few minutes); `python3 home_example.py <numbers> Frankfurt:45 Mainz:45 Hamburg:300`.
+21. The closest place (section 27): `python3 nearest_miss.py <numbers> <folder>` (a few minutes).
