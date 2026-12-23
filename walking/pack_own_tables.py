@@ -27,6 +27,12 @@ parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{plain}/tiles-*.bi
 before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
 offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
 own = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds")}
+# Seconds are stored in 16 bits, so 65535 means "18.2 hours or more". The engine counts up to 24 hours and would take such a walk as exactly
+# 18.2 hours (a quarter of Iceland's tiles), so these entries are left out; their tile may keep an empty list.
+real = own["access_seconds"] < 65535
+print(f"{int((~real).sum()):,} walks of 18.2 hours or more left out")
+offsets = np.concatenate([[0], np.cumsum(real)])[offsets]
+own["access_station"], own["access_seconds"] = own["access_station"][real], own["access_seconds"][real]
 assert len(own["h3"]) == counts["coarse"] + counts["fine"] == len(population)
 summary = {"counts": counts, "least_residents": counts["least_residents"], "groups": {}}
 for name, start, count in (("coarse", 0, counts["coarse"]), ("split", counts["coarse"], counts["fine"])):

@@ -63,7 +63,7 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     shapely.prepare(faces)
     land_votes, sea_votes = np.zeros(len(faces)), np.zeros(len(faces))
     step = 2e-5  # about 2 m to either side of the coastline
-    points = [np.asarray(line.coords) for line in coastline_lines]
+    points = [np.empty((0, 2))] + [np.asarray(line.coords) for line in coastline_lines]      # none is left over where the whole country is islands (Iceland)
     middle = np.concatenate([line[1:] + line[:-1] for line in points]) / 2
     direction = np.concatenate([line[1:] - line[:-1] for line in points])
     length = np.hypot(direction[:, 0], direction[:, 1])

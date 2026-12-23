@@ -1,13 +1,13 @@
 # Iceland
 
-State: 23 December 2026. Timetable built and checked; tiles and walks follow when the map extract is there.
+State: 23 December 2026. Ready, standing alone. Buses only. Files: `country-data/iceland/` (7 MB).
 
 ## Sources
 
 | What | Address | Licence |
 |---|---|---|
 | Timetable (GTFS, 15 MB, 17 Dec 2026, no key) | <https://opendata.straeto.is/data/gtfs/gtfs.zip>, described at <https://www.straeto.is/en/open-data> | ASHB's own open licence, on the same page |
-| Walking paths, 21 Dec 2026 | Europe file of Geofabrik from the mirror `ftp5.gwdg.de`, cut to Iceland (no smaller file could be used) | ODbL, © OpenStreetMap contributors |
+| Walking paths, 21 Dec 2026 | Europe file of Geofabrik from the mirror `ftp5.gwdg.de`, cut to Iceland: `country-data/iceland/osm-walking.osm.pbf` on the branch `claude/country-romania-bulgaria-greece` | ODbL, © OpenStreetMap contributors |
 | Residents, edition 1 Nov 2023 | Kontur population | CC BY 4.0 |
 
 **Licence of the timetable:** modelled on the British Open Government Licence. Free and without time limit; copying, passing on, changing and commercial use are allowed. **Credit:** "Based on data from ASHB", with a link to the licence. Do not suggest that ASHB endorses the site, do not mislead. The rights end by themselves if a condition is broken. Real-time data would need an application and is not used.
@@ -41,7 +41,25 @@ State: 23 December 2026. Timetable built and checked; tiles and walks follow whe
 - No change times and no platforms in the file: the ordinary values for buses apply.
 - Nothing abroad, no negative ride times.
 
+## Tiles and walks
+
+- 157,435 coarse and 8,365 fine tiles, 375,249 residents. 2,715 tiles left out as water. Glaciers and lava fields stay.
+- **Empty land:** 135,258 coarse tiles (86%) have neither residents nor a stop. Resolution 7 where all of them are empty: 48% fewer tiles in all. Not decided.
+- **Walks of 18.2 hours or more are left out.** The files hold at most 65,535 seconds, and the engine took this as exactly 18.2 hours. 38,680 tiles have no stop nearer than that and now have an empty list; the engine accepts this. Without the change about 29,000 tiles would wrongly count as reachable within 24 hours from Reykjavík.
+- 12,600 tiles have a straight line times a factor instead of a path, among them the Westman Islands (about 4,400 people): **the map lets them "walk" 13 km over the sea** in about 2.6 hours, because their ferry is missing.
+
+## What was changed in the shared code
+
+- `walking/make_tiles.py`: a country whose whole coast consists of closed islands no longer stops the program.
+- `walking/src/lib.rs`: the search for the nearest station ends when no station is left. Before, a country without trains took hours. Norway: 8,000 random tiles give byte for byte the same tables.
+- `walking/pack_own_tables.py`: leaves out the capped walks (see above). `walking/check_tables.py`: accepts a country without trains.
+- `prep/prepare_country.py`: `add_hours`; platforms follow a merged station.
+
 ## Checks
 
 - **Every** trip of all four kinds of day against the published file: equal. In 12 (weekday, Friday) and 6 (Saturday, Sunday) trips two neighbouring posts of one station became one stop, as intended.
 - Ten lines against the timetable pages of straeto.is (1, 50, 52, 55, 56, 57, 58, 78, A1, R1), one trip each: every stop and minute equal, one hour added.
+- Built again from the delivered `timetable.zip`: stations and all four service days byte for byte the same.
+- `check_tables.py`: no problems. Plain search: 60 tiles, 416 entries, no mismatch (tiles whose list reaches beyond 3 km are skipped there, so mostly towns were compared).
+- The engine on the finished files: Mjódd to Vík, ready at 14:00 local time, 3 h 00 (bus 14:18 to 17:00, as published).
+- Not checked: a journey planner, stop positions, residents of single tiles.
