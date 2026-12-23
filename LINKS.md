@@ -40,7 +40,7 @@ Only now does the program know that a coach stop beside a station of a third cou
 3. `python3 -I checks/countries_doubles.py weekday <first> <second>`, and the same with `saturday`: trains and buses still there twice.
 4. `python3 -I checks/countries_lost.py <first> <second>` has to end with 0. Known remainder: Germany with the Netherlands and Belgium.
 5. The last lines of the command compare the link with the live one (`checks/link_against_live.py`). "LESS THAN LIVE" needs a reason, written down when you hand over. Known harmless reasons: walks of hours to stations in a third country, which that country's own link brings; stops that are now one station with a stop of the other country and stand in its own list.
-   After it `checks/link_walks_lost.py` goes through every walk of the live link one by one, by the name and place of the station. The sums can rise while walks are lost: Germany–Netherlands had 13,000 walks more and yet Bad Bentheim station, 16 minutes away, was gone. A few hundredths of a percent to a station that lies in the finished country itself are its own new lists; walks lost to a station in the other country need a reason.
+   After it `checks/link_walks_lost.py` goes through every walk of the live link one by one, by the name and place of the station. The sums can rise while walks are lost: Germany–Netherlands had 13,000 walks more and yet Bad Bentheim station, 16 minutes away, was gone. Germany–Netherlands still shows 1,060 of 62,636, mostly to stations in the Netherlands, which follow its own new lists; walks lost to a station in the other country need a reason.
 
 ## Rules
 
