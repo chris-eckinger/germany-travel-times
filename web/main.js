@@ -1418,7 +1418,12 @@ async function start() {
   addEventListener("pagehide", () => { markLongRun(false); markFineBusy(false); try { sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ } });
   // The same for the background work: if the page was closed under it, it does not start by itself again in this tab.
   try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
-  store = await openResultStore(dataVersionOf(manifest), () => renderStoredNote());
+  store = await openResultStore(dataVersionOf(manifest), () => {
+    renderStoredNote();
+    // A result that had left the memory while it waited to be packed is asked for again. When its file is written before an engine
+    // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
+    if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
+  });
   calculations = createCalculations(manifest, tiles, store, () => {
     renderStatus(); renderCalculations(); renderStartNote();
     if (!calculations.state.running && !calculations.openCount()) batchTotal = 0;

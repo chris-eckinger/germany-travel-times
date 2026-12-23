@@ -19,17 +19,19 @@ import sys
 REPOSITORY = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPOSITORY, "prep"))
 
+import numpy as np
 import shapely
 import shapely.geometry
 
-from container import content_hash, read_container
+from container import content_hash, read_container, write_container
 from country_settings import country_settings
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 OUTLINE_TOLERANCE_DEGREES = 0.002           # doubled for an outline of more than MOST_OUTLINE_POINTS
-MOST_OUTLINE_POINTS, MANY_PIECES, SMALLEST_PIECE_SQUARE_KILOMETRES = 20000, 1000, 0.3
+MOST_OUTLINE_POINTS, MANY_PIECES, SMALLEST_PIECE_SQUARE_KILOMETRES = 10000, 1000, 1
 ENGINE_TRIP_LIMIT = 8388608                 # engine/engine.c: TRIP_LIMIT; web/countries.js refuses a choice of countries beyond it
 RESIDENTS_SOURCE = {"publisher": "Kontur Population", "url": "https://data.humdata.org/dataset/kontur-population-dataset", "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"}
+LONGEST_WALK_IN_FILES = 65535
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
 
 
@@ -52,9 +54,20 @@ def folder_of(country):
     return built_here if os.path.exists(f"{built_here}/built/stations.bin") else os.path.join(REPOSITORY, "country-data", country)
 
 
+def without_endless_walks(streams):
+    """The streams of a tile file without the walks of 65,535 s: the file cannot hold a longer one, so that number means
+    "18.2 hours or more", and the engine would take it as exactly that and show remote tiles as reachable."""
+    keep = streams["access_seconds"] < LONGEST_WALK_IN_FILES
+    if keep.all():
+        return streams
+    kept_before = np.concatenate([[0], np.cumsum(keep)])
+    offsets = kept_before[streams["access_offsets"].astype(np.int64)].astype(streams["access_offsets"].dtype)
+    return {**streams, "access_offsets": offsets, "access_stations": streams["access_stations"][keep], "access_seconds": streams["access_seconds"][keep]}
+
+
 def outline_of(folder):
     """The land and its simplified outline for the page. Each piece is simplified by itself: Finland has 86,000 islands, which
-    takes minutes in one go. A country with many leaves out those smaller than half a large tile: a place there still
+    takes minutes in one go. A country with many leaves out those smaller than a square kilometre: a place there still
     works once the country is on, only the page does not offer to switch it on."""
     path = next(path for path in (f"{folder}/work/land.geojson", f"{folder}/built/land.geojson", f"{folder}/land.geojson", f"{folder}/land.geojson.gz") if os.path.exists(path))
     with (gzip.open(path) if path.endswith(".gz") else open(path)) as handle:
@@ -107,8 +120,19 @@ def main():
         tiles = json.load(open(f"{folder}/tiles/tiles.json"))
         files["tiles"]["least_residents"] = tiles["least_residents"]
         for group, described in tiles["groups"].items():
-            files["tiles"][group] = {"tiles": described["tiles"], "access_entries": described["access_entries"], "parts": [
-                {"tiles": part["tiles"], "access_entries": part["access_entries"], "file": publish(f"{folder}/tiles/{part['file']}", f"{country}-{part['file'].removesuffix('.bin')}")} for part in described["parts"]]}
+            parts = []
+            for part in described["parts"]:
+                path, name = f"{folder}/tiles/{part['file']}", f"{country}-{part['file'].removesuffix('.bin')}"
+                header, streams = read_container(path)
+                shorter = without_endless_walks(streams)
+                if shorter is not streams:
+                    path = os.path.join(target, "shorter.tmp")
+                    write_container(path, header["content"], shorter, compressed=True, station_count=header["station_count"])
+                parts.append({"tiles": part["tiles"], "access_entries": len(shorter["access_seconds"]), "file": publish(path, name)})
+                if shorter is not streams:
+                    os.remove(path)
+                    print(f"{country}, {part['file']}: {part['access_entries'] - len(shorter['access_seconds']):,} walks of 18.2 hours or more left out, {int((np.diff(shorter['access_offsets'].astype(np.int64)) == 0).sum()):,} tiles without any walk")
+            files["tiles"][group] = {"tiles": described["tiles"], "access_entries": sum(part["access_entries"] for part in parts), "parts": parts}
         area, outline = outline_of(folder)
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline, "residents": tiles["counts"]["residents"],

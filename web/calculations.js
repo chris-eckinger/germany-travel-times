@@ -72,7 +72,9 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   const fits = (engine, job) => job.kindOfDay === engine.kindOfDay && job.ticketMode === engine.ticketMode;
   const sameView = (first, second) => first.kindOfDay === second.kindOfDay && first.ticketMode === second.ticketMode;
 
-  const tilesForWorker = () => ({ count: tiles.count, homeCount: tiles.homeCount, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds });
+  // Which tiles are small ones (H3 resolution 9), for the walks that must not cross open water.
+  const smallTiles = () => { const isSmall = new Uint8Array(tiles.count); for (let tile = 0; tile < tiles.count; tile++) isSmall[tile] = ((tiles.high[tile] >>> 20) & 15) > 8 ? 1 : 0; return isSmall; };
+  const tilesForWorker = () => ({ isSmall: countries ? smallTiles() : null, count: tiles.count, homeCount: tiles.homeCount, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds });
   const isStored = (key) => Boolean(store && store.has(key));
   const hasResult = (job) => results.has(keyOf(job)) || isStored(keyOf(job));
   // Keeps at most resultsKeptInMemory results in memory: the least recently used go, those not wanted first.
