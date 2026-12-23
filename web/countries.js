@@ -9,6 +9,7 @@
 // known by its lowest number only ("canonical").
 // A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
+import { settings } from "./settings.js";
 import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const HOME = "germany";
@@ -100,6 +101,9 @@ export function countryAt(index, latitude, longitude) {
   }
   return "";
 }
+
+// The page's memory at its peak with these countries, roughly: it grows with the tiles, hardly with the trips.
+export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + settings.megabytesPerMillionTilesAbroad * keys.reduce((sum, key) => sum + index.countries[key].tiles.coarse.tiles, 0) / 1e6;
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
 // WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water).

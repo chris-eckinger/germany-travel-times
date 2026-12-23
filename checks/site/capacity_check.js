@@ -5,9 +5,9 @@
 // The countries are added group by group (groups separated by semicolons). Browser: the resident memory of the page's own process at its peak.
 const fs = require("node:fs"), path = require("node:path"), { execSync } = require("node:child_process"), { chromium } = require("playwright");
 const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
-const [size = "laptop", where = "near", list = ";luxembourg,netherlands,denmark;ireland;estonia,latvia;finland;norway;sweden;cyprus,iceland"] = process.argv.slice(2);
+const [size = "laptop", where = "near", list = ";luxembourg,netherlands,belgium,denmark;sweden;norway;finland;ireland,estonia,latvia;cyprus,iceland"] = process.argv.slice(2);
 const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
-const POINTS = { luxembourg: [49.6, 6.1343], netherlands: [52.0894, 5.1101], denmark: [55.6727, 12.5646], ireland: [53.3466, -6.2930], estonia: [59.44, 24.737], latvia: [56.947, 24.12], cyprus: [35.1725, 33.3617], iceland: [64.144, -21.941], finland: [60.1719, 24.9414], norway: [59.911, 10.753], sweden: [59.3303, 18.0586] };
+const POINTS = { luxembourg: [49.6, 6.1343], netherlands: [52.0894, 5.1101], denmark: [55.6727, 12.5646], belgium: [50.8457, 4.3570], ireland: [53.3466, -6.2930], estonia: [59.44, 24.737], latvia: [56.947, 24.12], cyprus: [35.1725, 33.3617], iceland: [64.144, -21.941], finland: [60.1719, 24.9414], norway: [59.911, 10.753], sweden: [59.3303, 18.0586] };
 const kept = ([latitude, longitude], name) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] });
 const parentOf = (pid) => { try { return Number(fs.readFileSync(`/proc/${pid}/stat`, "utf8").split(") ").pop().split(" ")[1]); } catch (error) { return 0; } };
 const isOurs = (pid) => { for (let at = pid; at > 1; at = parentOf(at)) if (at === process.pid) return true; return false; };
