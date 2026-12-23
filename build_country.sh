@@ -102,12 +102,21 @@ for step in $steps; do
         mkdir -p "$(walk_of "$other")"
         [ "$other" = germany ] || ln -sfn "$(realpath "$work/walk/own")" "$(walk_of "$other")/own"
         python3 -I walking/link_walking.py prepare $(files_of "$other")
-        [ -e "$work/walk/own/station_footpaths.bin" ] || walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/own_stations.bin" "$work/walk/own"
+        if [ ! -e "$work/walk/own/station_footpaths.bin" ]; then
+          walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/own_stations.bin" "$work/walk/own"
+          rm -rf "$work/missing_stops"
+          STATIONS="$(walk_of "$other")/own_stations.bin" walking/missing_stops.sh "$data/built" "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own" "$work/tiles_on_land/population.bin" "$work/missing_stops"
+        fi
         graph=$work/joint_graph; rm -rf "$(walk_of "$other")/joint_graph"
         if [ -n "$lands" ]; then graph=$(walk_of "$other")/joint_graph; python3 -I walking/connect_stops.py "$work/joint_graph" "$(walk_of "$other")/joint_stations.bin" "$lands" "$graph"; fi
         walking/target/release/build_walking_tables "$graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint" $(setting "value.get('walking_options', '')")
         python3 -I walking/link_walking.py finish $(files_of "$other")
         python3 -I walking/add_terminals.py link "$graph" countries/terminals.json "$data/link-$other" "$(built_of "$other")/stations.raw.bin" "$data/built/stations.raw.bin"
+        # the stops that tiles along the border lack; for this the packed tiles of the other country have to be there (link_pair.sh puts them there)
+        if [ -e "data/$other/tiles/footpaths.bin" ]; then
+          rm -rf "$work/missing_stops_link"
+          walking/missing_stops_link.sh "$(built_of "$other")" "data/$other/tiles" "$data/built" "$data/tiles" "$data/link-$other" "$(walk_of "$other")" "$graph" "$work/missing_stops_link" ${lands:+sea}
+        else echo "missing stops along the border with $other: skipped, no data/$other/tiles"; fi
       done
       python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
