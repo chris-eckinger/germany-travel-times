@@ -16,7 +16,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5b. A long list changes** | Reduced basis for gravitational waves | **Works, also with regions.** Up to 8 of 49 places changed: old sum + estimate of the change is 98 to 99.9% right after 0.03 s; exact takes 1 to 6 s |
 | **5c. Which tiles of a quick picture can be trusted?** | Black hole pictures from few telescopes | **Can be told beforehand.** The wrong tiles sit at the colour borders, one step off. The most doubtful tenth holds 74 to 100% of them |
 | **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Helps in wide views, no extra search.** 15 to 29% fewer wrong tiles for 14 countries and Germany; near a city or for Benelux no certain gain |
-| **5e. In which order to search the rest of a long list?** | Sequential Bayesian quadrature | **Works, costs no search.** 16 of 40 places in a good order are about as good as 24 in a random one |
+| **5e. In which order to search the rest of a long list?** | Sequential Bayesian quadrature; the principle was found before by the imaging session | **Works, costs no search.** 16 of 40 places in a good order are about as good as 24 in a random one |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -229,6 +229,9 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 - **An added place** needs its values at the control tiles too. Here they were taken as known. In the page the 8 control searches would have to be kept for the stations around that place, or be repeated for its region.
 - **Limits:** only tiles that every place reaches were compared; the places are cities; the accuracy comes from the native engine and the seconds from the region search; the native engine walks straight across water. In the time test the arithmetic was real but the 8 maps were filled with made-up numbers. Not tried on the page or on a phone.
 
+- **With the better choice of the 8 places from 5d** hardly anything is gained here: 20 fresh draws, 6 kinds of change, 8 views and directions, between 0.1 points worse and 0.5 better. The error is already small, because only the change is estimated.
+- **Six searches aimed at the change** help more, if there is a second or two: with 16 of 49 changed 98.6 to 99.6% are right instead of 97.5 to 99.3%, worst draw 97.5% instead of 94.8%. With 8 changed it is 99.3 to 99.9%. So the picture can get better step by step while the changed places are searched.
+
 **In five lines, for the comparison on the page**
 
 1. **Needs, kept from before the change:** the exact sum of the old list per tile. The page has it already.
@@ -307,7 +310,7 @@ So this is the usable form, with the two kept:
 | from, Benelux | random | 98.0 (95.9) | 98.3 (96.0) | 98.6 (96.1) | 99.1 (97.8) | 99.5 (99.1) |
 | | **best next** | 98.0 (95.9) | 98.7 (98.1) | 99.0 (98.2) | 99.4 (99.2) | 99.7 (99.5) |
 
-- **It helped in all 8 views and directions**, on average and in the worst draw. For 14 countries and Germany a third fewer wrong tiles after 16 places.
+- **It helped in all 8 views and directions**, on average and in the worst draw. For 14 countries and Germany a fifth to a third fewer wrong tiles after 16 places.
 - **The simple rule is nearly as good:** always take the place furthest from all finished ones. It is 0 to 0.6 points behind and needs no weights to choose.
 - **New weights are what counts.** If each open place only takes the times of its nearest finished one, the picture stays at 92 to 95% up to 16 places, whatever is finished.
 - **Tiles that some place cannot reach** are wrongly coloured in at most 0.35% of a view after 8 places. After 12 and 16 the best next order is no better there than chance, in Benelux slightly worse; after 24 it is mostly better. "Furthest" is best here early on.
@@ -373,6 +376,7 @@ So this is the usable form, with the two kept:
 | [Hayakawa and others 2022, positive weights from a similarity rule](https://arxiv.org/abs/2107.09597) | In part | Method for idea 5d |
 | [Bělík and others 2026, pruning a sum to few points](https://arxiv.org/abs/2510.14916) | In part | Method, positive weights: little change |
 | [Karvonen and Santin 2026, choosing measuring points one by one](https://arxiv.org/abs/2612.30488) | In part | Method for idea 5e, with the proof |
+| [Mahsereci and Karvonen 2026, review of Bayesian quadrature](https://arxiv.org/abs/2602.16218) | In part | Warning for 5d and 5e: a rule that takes the quantity for smoother than it is becomes too sure of itself. We use its expected error only to choose, never as a statement about how right the picture is |
 | [Santin and others 2020, the same rule before the proof](https://arxiv.org/abs/2004.00556) | Most of it | Method for idea 5e |
 | [Hernández and others 2026, weights that adapt to the state](https://arxiv.org/abs/2609.03068) | In part | Up to 97% fewer points there. Their weights change with the case, as ours do for each list already; changing them across the map failed here |
 | [Event Horizon Telescope 2019, paper IV](https://arxiv.org/abs/1906.11241) | In part | Inspiration for 5c: blind teams, then many pictures |
@@ -398,12 +402,12 @@ So this is the usable form, with the two kept:
 | Triggers and data reduction | two papers read | ideas 3, 7, 9 |
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
-| Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: nine read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
+| Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: ten read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
 | Planning of sky surveys | one read, about 18 found | order of work: confirmed, known already |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
-| Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; round 2: 15 of 52 references of a 2025 paper on dark matter maps, one read; nearly all are about noise or learned pictures, which we do not have. Open: tests that remove a feature | idea 5c |
+| Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; round 2: 15 of 52 references of a 2025 paper on dark matter maps, one read; round 3: the 12 newest of 75 works citing the test that removes a feature (BUQO, abstracts only). Nearly all are about noise or learned pictures, which we do not have, and the removal test comes down to 5c for us: can the tile be the other colour within the error? **The last round brought nothing new, so this branch is dry** | idea 5c |
 | Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; a third search, on reduced models with greedy choice: 2,106 hits, the first 10 all beside the point; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
 
 ## How to run it
