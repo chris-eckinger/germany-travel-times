@@ -34,6 +34,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **28. "Quickest place"** | Basins of galaxies: where does everything flow? | **Works, trial ready.** Third position of a switch that exists; for airports, offices, clinics |
 | **29. Missing town buses** | Every survey has a map of how deep was looked | **Works, trial ready.** The warning only in the towns concerned; shorter card everywhere else |
 | **30. Quicker for everybody?** | A twin of the Sun is like it in every value, not on average | **Works, trial ready.** Comparing with "here" for several places: grey where the average hides that somebody loses over 10 minutes |
+| **31. As many back as there** | Missing energy: what flies off to one side must be balanced on the other | **Works as a check** of a new timetable, 20 seconds for Germany. 17 countries are nearly clean; one known fault found again, one new question (Lithuania) |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -951,6 +952,41 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 
 **Kind:** inspiration; a suggestion for the owner.
 
+## 31. As many back as there: the missing energy of a timetable
+
+**In particle physics.** Some particles leave a detector unseen. They are noticed because what flies off to one side must be balanced on the other; if it is not, something is missing ("missing energy", general knowledge of the field). And a dead wire is found by following a known track and asking whether the expected signal is there ([Mondal 2026](https://arxiv.org/abs/2605.17381), full text).
+
+**Here.** Buses balance too: what runs there runs back on the same day. The genetics session looks for lines with *no* way back (`trials/one-way-lines`, branch `claude/ideas-genetics-search`) and names the gap: "A line that lost some but not all trips back is not found." This check finds those. For every connection with 8 or more trips over 5 km or more it counts all trips there and back, whatever the line. It names a connection if on one kind of day at most 60% as many run back, although another kind of day is balanced, and if on half the way or more, leg by leg, too few run back.
+
+**The timetables balance very well.** In all 17 countries tried, 94 to 98.5% of the counts lie between 0.8 and 1.2 trips back for one there. That is why the few others stand out.
+
+| | Connections | Named at first | Still short leg by leg |
+|---|---|---|---|
+| Germany | 18,057 | 75 | 11 |
+| Great Britain | 8,636 | 15 | 2 |
+| France | 5,301 | 16 | 4 |
+| Netherlands | 2,762 | 12 | 6 |
+| Belgium | 1,698 | 5 | 2 |
+| Lithuania | 569 | 4 | 2 |
+| Czechia, Slovenia | 3,867 | 10 | 2 |
+| Sweden, Norway, Denmark, Finland, Ireland, Latvia, Estonia, Luxembourg, Slovakia | 7,807 | 13 | 0 |
+
+**What they are.** I looked at the single trips of eleven of the 29:
+- **Known fault found again:** X7 Market Harborough-Northampton, Monday to Friday 17 there, 1 back. It also pulls down the count for line 17 next to it, which is itself complete.
+- **New question, Lithuania:** Šiauliai-Kuršėnai, Monday to Thursday 79 there, 44 back. Line 41 is listed only outbound (34 trips), beside line M2 at the same or nearly the same times, which runs both ways. It looks like a line entered twice, once without its way back. Not compared with the operator's page. The effect on travel times is small: a few minutes less waiting on the way out.
+- **Harmless, seven times:** lines in a ring (738 near Wildau, WE3 Dormagen, 52 Dokkum), a way back that is one train there and two back (Ciney-Arlon), ends at another stop (443 Havířov, 8859 Zarrentin), or the line itself is balanced (X850 Germering).
+- W/540 Brandenburg on Saturdays and Ilirska Bistrica-Postojna are not cleared up; the other 18 were not looked at.
+
+**What it is good for.** One more look at a *new* timetable before it goes live. A list of this length can be read by hand, and a list that suddenly grows says that something was lost. For today's files it is good news: hardly any trips are missing on one side only.
+
+**Where it breaks down.**
+- Trips missing in both directions, or a whole line, stay unseen. For that there are the lists of towns without buses.
+- A connection that is short on all four kinds of day is not named, because some lines really are one-sided.
+- On-demand taxis had to be left out in Germany, by their names: their "trips" end somewhere else each time.
+- Rings give false alarms, about as many as real cases.
+
+**Kind:** method, a check for whoever builds the timetables. Nobody visiting the page sees it.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -1051,6 +1087,7 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 | Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; round 2: 15 of 52 references of a 2025 paper on dark matter maps, one read; round 3: the 12 newest of 75 works citing the test that removes a feature (BUQO, abstracts only). Nearly all are about noise or learned pictures, which we do not have, and the removal test comes down to 5c for us: can the tile be the other colour within the error? **The last round brought nothing new, so this branch is dry** | idea 5c |
 | Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; a third search, on reduced models with greedy choice: 2,106 hits, the first 10 all beside the point; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
 | Judging by comparison | [Whiting 2012](https://arxiv.org/abs/1203.6394) (full text) and [2023](https://arxiv.org/abs/2401.00798) (main parts): how far apart the comparison stars are does not change the spread between observers. [Cao and others 2023](https://arxiv.org/abs/2308.01535) (main parts), on comparisons for large sums of money: familiar ones help more, and in 28% of the cases people wanted none | see "What did not help" |
+| Watching the health of a detector | [Mondal 2026](https://arxiv.org/abs/2605.17381) (full text): follow a known track and ask at every wire whether the expected signal is there; finds failures that a count of all signals hides. 12 more on automatic checks and 10 on measuring efficiency found, summaries only | the leg by leg part of idea 31 |
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
 
 ## How to run it
@@ -1090,6 +1127,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `gaps_near.py` | Idea 29: the trial, `#trials=1&gaps=near`, before `blink.py` |
 | `for_everybody.py`, `for_whom.py` | Idea 30: the trial, `#trials=1&whom=on`, after `gaps_near.py` and before `blink.py`; how often the average hides a loser |
 | `yardstick.py` | Comparison with known towns; reads lists of towns written by the page |
+| `there_and_back.py` | Idea 31: `python3 -I there_and_back.py <folder>` with `stations.bin`, `weekday.bin` and so on (the files `service-day-*.bin` of `country-data/<country>/built`) and the matching `weekday.tsv.gz` (`trip-facts-*`) |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
