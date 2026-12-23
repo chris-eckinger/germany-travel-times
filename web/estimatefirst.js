@@ -4,11 +4,13 @@ import { createEstimate } from "./estimate.js";
 
 const MOST_NEAR = 0.25;                                    // a tile with more of the weight than this nearer than 100 km gets no estimate: there it is often wrong
 export function createEstimateFirst({ isOn, folder = "estimate/" }) {
-  let estimate = null, waiting = [], whenMoreIsHere = null;
+  let estimate = null, waiting = [], whenMoreIsHere = null, regionsOfMap = [];
   const lookAgain = () => { waiting = waiting.filter(({ jobs, resolve }) => { if (!jobs.every(({ key }) => estimate.isHere(key))) return true; resolve(); return false; }); if (whenMoreIsHere) { const go = whenMoreIsHere; whenMoreIsHere = null; go(); } };
-  const begin = () => estimate || (estimate = createEstimate({ folder, onReady: lookAgain }));
+  const begin = () => estimate || (estimate = createEstimate({ folder, onReady: lookAgain, regionsOfMap }));
   return {
     isOn,
+    // The regions of the map as its index lists them.
+    knowRegions(regions) { regionsOfMap = regions; },
     // A long list is likely to come: what does not depend on its places is loaded.
     prepare(direction, regions) { begin().expect(direction, regions); },
     canSay: (jobs) => jobs.every((job) => job.kindOfDay === "weekday" && job.ticketMode === "all"),
@@ -19,7 +21,8 @@ export function createEstimateFirst({ isOn, folder = "estimate/" }) {
       const keys = new Set(jobs.map(({ key }) => key)); estimate.forget((key) => keys.has(key)); waiting = [];
       for (const job of jobs) estimate.ask(job.key, job);                    // first: without them no region gets a colour
       estimate.expect(jobs[0].direction, regions);
-      return new Promise((resolve) => { waiting.push({ jobs, resolve }); lookAgain(); });
+      await new Promise((resolve) => { waiting.push({ jobs, resolve }); lookAgain(); });
+      if (keys.size && !jobs.every(({ key }) => estimate.knows(key))) throw new Error("no estimate for one of the places");
     },
     // The weighted mean in minutes for every tile of a chunk (NaN: no estimate), or null while its file is still on the way (then lookAgainLater is called when it is here). name: its class; coarsest: the region's class "a", which has one tile per size-7 hexagon.
     valuesOf(jobs, region, name, geometry, coarsest, lookAgainLater) {

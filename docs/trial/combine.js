@@ -5,6 +5,7 @@
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
 import { settings } from "./settings.js";
+import { release } from "./data.js";
 import { spreadValues } from "./refine.js";
 
 const HOURS = 24;
@@ -123,6 +124,20 @@ export function createAccumulator(tileCount) {
       onlyWeight = 0; sums = decoded.sums || decoded.sixteenths; unit = decoded.sums ? 1 : decoded.weightSum / 16; weightSum = decoded.weightSum; version++; isFromFile = carriesLoss = true;
       placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
     },
+    // Many places at once, already added up (listmap.js). partials: the sums of their minutes times the change of their weights, in several
+    // arrays that are used up here; changes: [{ key, job, weight (the new one), gapTiles, gapHours }].
+    addList(partials, changes) {
+      version++; isFromFile = false;
+      if (!sums) [sums, ...partials] = partials; else toSums();
+      for (const own of partials) { for (let at = 0; at < sums.length; at++) sums[at] += own[at]; release(own); }
+      for (const { key, job, weight, gapTiles, gapHours } of changes) {
+        const before = places.get(key); weightSum += weight - (before ? before.weight : 0);
+        if (weight > 0) places.set(key, { weight, job, gapTiles, gapHours }); else places.delete(key);
+      }
+      if (!places.size) this.reset();
+    },
+    // When the tiles are given up: the memory of the sums goes back at once. Nothing can be asked afterwards.
+    release() { release(sums); sums = null; places.clear(); },
     // The value of one tile for the given hour shares, as values() below has it without places ahead.
     valueAt(tile, shares) {
       let sum = 0, counted = 0;

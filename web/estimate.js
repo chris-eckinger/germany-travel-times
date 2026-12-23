@@ -11,8 +11,12 @@ function numbersOf(bytes, from, count) { const numbers = new Int16Array(count); 
 // By cell instead of by pattern, so that one cell's numbers lie together.
 function sideOf(bytes, patterns) { const count = bytes.length / patterns / 2, side = new Float32Array(count * patterns); for (let pattern = 0; pattern < patterns; pattern++) { const numbers = numbersOf(bytes, 2 * count * pattern, count); for (let cell = 0; cell < count; cell++) side[cell * patterns + pattern] = numbers[cell]; } return side; }
 
-export function createEstimate({ folder = "estimate/", nearKilometres = 100, onReady }) {
-  const about = downloadJson(folder + "about.json").then((found) => { found.startOf = new Map(found.regions.map((region, at) => [region, at])); found.curve = curveOf(found); return found; });
+export function createEstimate({ folder = "estimate/", nearKilometres = 100, onReady, regionsOfMap }) {
+  const about = downloadJson(folder + "about.json").then((found) => {
+    // The files count the regions as the map did when they were made. A region is found again by its hexagon; one whose tiles have changed since has no estimate.
+    const numberOf = new Map(regionsOfMap.map(({ cell }, number) => [cell, number])); found.fileOf = new Map(); found.startOf = new Map();
+    found.regions = found.regions.map((inFiles, at) => { const number = numberOf.get(found.cellNames[at]); if (number === undefined || regionsOfMap[number].tiles !== found.tileCounts[at]) return -1; found.fileOf.set(number, inFiles); found.startOf.set(number, at); return number; });
+    found.curve = curveOf(found); return found; });
   const running = new Map(), bundlesAsked = new Set(), tileSides = new Map(), placeSides = new Map(), places = new Map(), failed = () => { /* without it the map waits for the exact values */ };
   let known = null; about.then((found) => { known = found; }, failed);
   // One number per half kilometre.
@@ -21,30 +25,30 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
   // Neighbouring regions come in one file, so one that is asked for brings the others.
   function bringTileSide(direction, region) {
     const name = direction + "-" + region;
-    if (!tileSides.has(name)) { tileSides.set(name, null); about.then(async ({ patterns, startOf, bundles, regions }) => {
+    if (!tileSides.has(name)) { tileSides.set(name, null); about.then(async ({ patterns, startOf, bundles, regions, fileOf }) => {
       if (!startOf.has(region)) return;
       const bundle = bundles[startOf.get(region)], file = direction + "-" + bundle; if (bundlesAsked.has(file)) return; bundlesAsked.add(file);
       const container = readContainerDirectory(await fetchDataFile(folder + file + ".bin"));
-      await Promise.all(regions.filter((one, at) => bundles[at] === bundle).map(async (one) => { const has = await unpackStream(container, "has" + one), side = sideOf(await unpackStream(container, "side" + one), patterns), mean = direction === "from" ? numbersOf(await unpackStream(container, "mean" + one), 0, has.length) : null; tileSides.set(direction + "-" + one, { has, side, mean }); }));
+      await Promise.all(regions.filter((one, at) => one >= 0 && bundles[at] === bundle).map(async (one) => { const own = fileOf.get(one), has = await unpackStream(container, "has" + own), side = sideOf(await unpackStream(container, "side" + own), patterns), mean = direction === "from" ? numbersOf(await unpackStream(container, "mean" + own), 0, has.length) : null; tileSides.set(direction + "-" + one, { has, side, mean }); }));
       onReady();
     }).catch(failed); }
     return tileSides.get(name);
   }
   function bringPlaceSide(direction, region, group) {
     const name = direction + "-" + region + "-" + group;
-    if (!placeSides.has(name)) { placeSides.set(name, null); about.then(async ({ patterns, startOf }) => {
+    if (!placeSides.has(name)) { placeSides.set(name, null); about.then(async ({ patterns, startOf, fileOf }) => {
       if (!startOf.has(region)) return;
-      const container = readContainerDirectory(await fetchDataFile(folder + "place-" + name + ".bin")), side = sideOf(await unpackStream(container, "side"), patterns);
-      placeSides.set(name, { side, corrections: await correctionsIn(container), mean: direction === "to" ? numbersOf(await unpackStream(container, "mean"), 0, side.length / patterns) : null }); onReady();
+      const container = readContainerDirectory(await fetchDataFile(folder + "place-" + direction + "-" + fileOf.get(region) + "-" + group + ".bin")), side = sideOf(await unpackStream(container, "side"), patterns);
+      placeSides.set(name, { has: await unpackStream(container, "has"), side, corrections: await correctionsIn(container), mean: direction === "to" ? numbersOf(await unpackStream(container, "mean"), 0, side.length / patterns) : null }); onReady();
     }).catch(failed); }
     return placeSides.get(name);
   }
   // Tiles nearer to a stop, or further from it, than the first tile of their cell: one correction per tile, for both directions.
   const corrections = new Map(), correctionsIn = async (container) => { const found = {}; for (const name of ["a", "b", "c"]) found[name] = new Int8Array((await unpackStream(container, name)).slice().buffer); return found; };
   function bringCorrections(region) {
-    if (!corrections.has(region)) { corrections.set(region, null); about.then(async ({ startOf }) => {
+    if (!corrections.has(region)) { corrections.set(region, null); about.then(async ({ startOf, fileOf }) => {
       if (!startOf.has(region)) return;
-      corrections.set(region, await correctionsIn(readContainerDirectory(await fetchDataFile(folder + "tiles-" + region + ".bin")))); onReady();
+      corrections.set(region, await correctionsIn(readContainerDirectory(await fetchDataFile(folder + "tiles-" + fileOf.get(region) + ".bin")))); onReady();
     }).catch(failed); }
     return corrections.get(region);
   }
@@ -52,6 +56,8 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
     loaded: about,
     // Whether everything for a place is loaded.
     isHere(key) { const place = places.get(key); return Boolean(place && placeSides.get(place.direction + "-" + place.region + "-" + place.group)); },
+    // Whether there is an estimate for where the place lies; only asked once it is loaded.
+    knows(key) { const { direction, region, group, cell } = places.get(key); return Boolean(placeSides.get(direction + "-" + region + "-" + group).has[cell]); },
     // Begins the downloads for regions that will be asked for.
     expect(direction, regions) { for (const region of regions) bringTileSide(direction, region); },
     // The corrections of the tiles of one class (a, b, c) of a region, in their order, as a function of the tile; null until they are there.
