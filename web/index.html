@@ -48,7 +48,7 @@
     </button>
     <div id="progressBar"><div id="progressFill"></div></div>
     <div id="panelBody">
-      <section>
+      <section id="placesSection">
         <h2>Places</h2>
         <div id="listsRow">
           <select id="listSelect" title="Lists of places" aria-label="Load a list of places"><option value="">Load a list…</option></select>
@@ -106,7 +106,7 @@
       </section>
       <section id="trialSection" hidden>
         <h2>Trials</h2>
-        <div class="note">Only shown with “trials” in the address. What is chosen stands in the address, so the same address shows the same on another device.</div>
+        <div class="note">Every switch works at once, and all can be on together. The choice stays in this browser. <button id="trialReset" type="button" class="quiet">Reset trials</button></div>
         <div id="trialSwitches"></div>
       </section>
       <section>

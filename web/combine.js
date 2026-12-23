@@ -201,7 +201,7 @@ export function colourNumbersOf(values) {
   return numbers;
 }
 export function minutesText(value) {
-  if (value !== value) return "no connection";
+  if (value !== value) return "more than " + settings.noConnectionMinutes / 60 + " h";
   const rounded = Math.round(value);
   return rounded < 100 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
 }
