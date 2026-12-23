@@ -7,7 +7,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 
-const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
+const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve, chosenByHand } = require("./serve.js");
 const SIZES = {
   laptop: { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -239,7 +239,7 @@ async function runSize(size, browser) {
   fs.mkdirSync(path.join(__dirname, "screenshots"), { recursive: true });
   const server = await serve(siteFolder);
   await new Promise((resolve) => setTimeout(resolve, 1500));
-  const browser = await chromium.launch();
+  const browser = chosenByHand(await chromium.launch());
   try { for (const size of Object.keys(SIZES)) if (!onlySize || onlySize === size) await runSize(size, browser).catch((error) => check("the run at this size", false, error.message)); }
   finally { await browser.close(); server.kill(); }
   console.log(outcomes.every(Boolean) ? `PASSED, ${outcomes.length} checks` : `FAILED, ${outcomes.filter((passed) => !passed).length} of ${outcomes.length}`);
