@@ -1,5 +1,7 @@
 # The packed tile files
 
+**Set aside on 23 December 2026, not in use.** The page that joins the timetables region by region is to replace today's page soon, so today's tiles are not packed any more. The code on this branch works and was tested in Chromium. Not tested: the call inside `package_countries.py` and `package_site.py` (their libraries and source data are not on this machine), Firefox, Safari, a phone.
+
 The tiles of a country as the page downloads them: ids, middles, residents, and for each tile the stations in walking distance with the seconds. Written by `prep/pack_tiles.mjs`, read by `web/packed_tiles.js` with `engine/unpack_tiles.c`.
 
 ## Which files
