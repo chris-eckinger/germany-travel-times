@@ -1,0 +1,20 @@
+"""Rides of one weekday, walks between stops and from the places, as plain files for all_lines.c and one_line.c."""
+import duckdb,numpy as np
+from scipy.spatial import cKDTree
+import sys;G,W=sys.argv[1:3]  # database, working folder (a / at the end)
+db=duckdb.connect(G,read_only=True);db.execute("set memory_limit='6GB'")
+db.execute("create temp table st as select row_number() over (order by s)-1 i,s,la,lo from (select x s,any_value(stop_lat::double) la,any_value(stop_lon::double) lo from (select departure_station_id x from service_day_hops where kind='weekday' union select arrival_station_id from service_day_hops where kind='weekday') join stops on stop_id=x group by 1)")
+db.execute("create temp table tr as select row_number() over (order by trip_id)-1 i,trip_id,dense_rank() over (order by agency_name,coalesce(nullif(route_short_name,''),route_long_name))-1 l,agency_name ag,coalesce(nullif(route_short_name,''),route_long_name) ln,route_type::int rt from (select distinct trip_id from service_day_hops where kind='weekday') join trips using(trip_id) join routes using(route_id) join agency using(agency_id)")
+h=db.execute("select departure_seconds d,arrival_seconds e,x.i a,y.i b,tr.i t,tr.l l,flags f from service_day_hops h join st x on x.s=departure_station_id join st y on y.s=arrival_station_id join tr using(trip_id) where kind='weekday' and departure_seconds between 5*3600 and 30*3600 order by departure_seconds,arrival_seconds,tr.i,stop_sequence").fetchnumpy()
+np.stack([h[k].astype(np.int32) for k in 'deabtlf'],1).tofile(W+'c.bin')
+s=db.execute("select la,lo from st order by i").fetchnumpy();L=db.execute("select l,any_value(ag),any_value(ln),count(*),any_value(rt) from tr group by 1 order by 1").fetchall()
+import pickle;pickle.dump(L,open(W+'lines.pkl','wb'))
+K=np.cos(np.radians(51))*111320;P=np.c_[s['lo']*K,s['la']*111200];T=cKDTree(P);n=len(P)
+pr=T.query_pairs(500,output_type='ndarray');d=np.linalg.norm(P[pr[:,0]]-P[pr[:,1]],axis=1);w=(d*1.3/1.25+60).astype(np.int32)
+A=np.r_[pr[:,0],pr[:,1]];B=np.r_[pr[:,1],pr[:,0]];w=np.r_[w,w];o=np.argsort(A,kind='stable')
+np.searchsorted(A[o],np.arange(n+1)).astype(np.int32).tofile(W+'fi.bin');np.stack([B[o].astype(np.int32),w[o]],1).tofile(W+'f.bin')
+z=np.load('places.npz');Q=np.c_[z['lo']*K,z['la']*111200];r=T.query_ball_point(Q,1500)
+i=np.cumsum([0]+[len(x) for x in r]).astype(np.int32);i.tofile(W+'pi.bin')
+np.array([(k,int(np.hypot(*(P[k]-Q[p]))*1.3/1.25)) for p,x in enumerate(r) for k in x],np.int32).tofile(W+'p.bin')
+np.c_[Q,z['dens']].astype(np.float64).tofile(W+'q.bin')
+print(len(h['d']),'rides',n,'stations',len(L),'lines',len(A),'walks',(np.diff(i)==0).sum(),'places without a stop')
