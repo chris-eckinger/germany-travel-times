@@ -292,6 +292,8 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 | Doubt shown on maps | [161 people, 2026](https://arxiv.org/abs/2602.00248), abstract: showing doubt lowers trust, but not where doubt is small | bears on idea 3 |
 | Kitchens, workshops, setup times | first look | ideas 2 and 7 |
 | Stage magic | [Kuhn and others 2014](https://doi.org/10.3389/fpsyg.2014.01392), first half of the full text: one of the strongest means is to do the work before the effect begins or after it has ended; attention drops right after a climax | idea 1 is the first; packing and preparing once the picture stands is the second, and the page does it already. The rest is deception and does not fit our rule |
+| Changes too slow to see | [Simons, Franconeri and Reimer 2000](https://doi.org/10.1068/p3104), abstract: a change that comes gradually is often missed, even without any interruption | when the colours change their meaning (other direction, other day), the map must not fade from one to the other. It switches at once already, which is right |
+| How long people think public transport takes | [Van Exel and Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), abstract, drivers around Amsterdam: they put it at 2.3 times the car journey; about half of the difference was misjudged | shows what a map with real times is good for. Nothing to build |
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
 | Time perception | [Wearden and others 2007](https://doi.org/10.1037/0096-1523.33.3.716), abstract: a tone seems longer than an empty gap of the same length; the gap is judged at about 55 to 65% of it | short laboratory intervals with sounds, not a wait at a map. Still a warning: a busy animation does not by itself make a short wait feel shorter. Nothing to build |
 | Working ahead on a forecast | [Delana and others 2020](https://doi.org/10.1287/msom.2019.0811), abstract: serving in advance shortens waits even with occasional wrong guesses. [Xu and Chan 2016](https://doi.org/10.1287/msom.2015.0573), abstract: noisy forecasts still help, but below a certain quality it is better to ignore them | supports idea 1 and its brake: prepare only the likely next step, stop at once when something is asked |
@@ -327,5 +329,22 @@ Refused automated access and left alone: the thesis by Fish (Michigan State), Re
 **The shared timetable early on every line**, not only on slow ones (idea and figures: `ideas/networks.md`), except with data saving on.
 
 **A search that never started.** With a place chosen in the very first moments, before the station files were there, the page could stay at "Working out the tiles…" for good: the search worker was started twice, and the second start cleared away the search waiting for the first. Seen in most tries at 200 Mbit/s, also in the state before these changes; a visitor coming back with a kept place was not affected (6 of 6 tries). After the repair (`searchStarting`) 8 of 8 tries finished.
+
+**On the state for the launch (21 countries, additional timetables for Paris and Lyon).** `perception/patches/first-colours.patch` fits commit 527a2ae1, `web/` only. It holds the rule above, the outlines, the early shared timetable and idea 8. Two things changed against the text above:
+- The outlines are sent first only on a slow line. On a fast one they cost time when a place was chosen at once: first colours 4.3 to 5.0 s instead of 3.5 to 3.9 s, three runs each.
+- Near Paris and Lyon a region waits until the walks to the additional stops are known, and only then decides which timetables it needs.
+
+Phone size, 4 Mbit/s, Frankfurt chosen 8 s after opening, seconds to the first colours / to the whole view, two runs each:
+
+| map | without | with |
+|---|---|---|
+| goes to the place | 43.1, 43.2 / 53.7, 53.3 | 15.3, 15.4 / 40.1, 40.4 |
+| stays on Europe | 31.3, 30.9 / 73.9, 73.5 | 10.2, 7.9 / 71.0, 70.7 |
+
+- Fast line (200 Mbit/s), chosen after 2 s, eight runs each: 4.0 to 5.1 s without, 4.2 to 4.7 s with. No difference.
+- Same values and same nearest stops, compared at about 3,600 points in each of six views around Paris, Lyon and Frankfurt with one to three places; phone to the places, laptop from the places; also on the slow line.
+- List of 49 places, one run each: phone 64.1 s with, 64.9 s without, highest memory of the whole browser 1858 and 1830 MB; laptop 62.3 and 60.6 s, 2383 and 2334 MB. The last code change after that run concerned only a comment.
+- The full comparison with the search over whole timetables was run one state earlier (without Paris and Lyon): 12 of 75 points failed, the same 12 with and without the patch. It was not repeated on the state for the launch.
+- The checks for kept searches and kept pictures pass, but only after a repair: they took the new file `regions-set-paris-lyon.json` for the folder with the regions, and opened the timetables without the sets. The repair is `perception/patches/checks-with-sets.patch`.
 
 **The estimate with 19 countries.** 12 of its 78 regions have other tiles now. `perception/repack-estimate.py` carries the numbers over by hexagon; new or changed hexagons get no estimate (8% of all). ESN list: 93.5% of the estimated tiles in the final colour, the rest one step off, 4% of the tiles in view without an estimate.
