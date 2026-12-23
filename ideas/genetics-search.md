@@ -120,7 +120,7 @@ Google's result page loads the first two results in advance. Here: when the addr
 - **Same results?** Every difference found is at a tile that can be reached at least as quickly on foot by way of a stop near both ends. The engine does not know that walk; it finds a short ride instead, and can lose that ride. With that walk added and equal change times, no value differs. With the engine as it is:
   - Germany, new lists, 10 random places, Monday-Thursday, to and from: 89 of 777 million values, 1 minute each.
   - All countries, 6 places, the same: 2,748 of 1,850 million, up to 27 minutes. All but one belong to one remote place in Spain, where the values are walks of about half a day; the largest is 2.9% of its value.
-  - Germany, Luxembourg, Netherlands and Belgium with the D-Ticket only, 8 places, three kinds of day: below 18 hours 369 of 1,262 million, at most 3 minutes. Longer values could not be judged, because the export for the check cuts walks at 18.2 hours.
+  - Germany, Luxembourg, Netherlands and Belgium with the D-Ticket only, 8 places, three kinds of day: below 18 hours 469 of 1,262 million, at most 3 minutes. Longer values could not be judged, because the export for the check cuts walks at 18.2 hours.
   - No value became quicker.
 - **Changes on foot:** of the 893,092 new ones, 7.7% per direction can go, but only 0.2% in both. The search did not get faster.
 - **Not tried:** the command on a site with the new lists of all countries, the page in a browser, a phone. The export reads the thinned site with the page's own code.
