@@ -203,5 +203,5 @@ export function colourNumbersOf(values) {
 export function minutesText(value) {
   if (value !== value) return "more than " + settings.noConnectionMinutes / 60 + " h";
   const rounded = Math.round(value);
-  return rounded < 100 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
+  return rounded < 60 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
 }
