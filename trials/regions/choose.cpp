@@ -3,7 +3,7 @@
 // Usage: choose <dump> <regions.i4> <kind> <ticket> <marks folder>    reads <regions>.pairs-<kind><ticket>; reads, if there, and writes marks-<kind>[-ticket]: one byte
 // per ride of that kind of day (0 not in the table, 1 chosen, 2 crossing), for all kinds of day the window looks at.
 // Lane k of the sixteen: the earliest arrival with at most k new rides; the last one with any number, so that every pair "needed" found has a way here.
-#include "local.h"
+#include "keep.h"
 int main(int count, char **a) {
     setvbuf(stdout, 0, _IOLBF, 0); double t = now(); const Window w = load_window(a[1], a[2], atoi(a[3]), atoi(a[4])); const string end = string(a[3]) + a[4];
     const auto pairs = read_file<int32_t>(string(a[2]) + ".pairs-" + end); const size_t n = w.crossings.size(); vector<uint32_t> first(n + 1, 0); for (size_t i = 0; i < pairs.size(); i += 2) first[pairs[i] + 1]++; for (size_t c = 0; c < n; c++) first[c + 1] += first[c];
@@ -14,9 +14,13 @@ int main(int count, char **a) {
     size_t crossing = 0; for (const auto &c : w.crossings) { uint8_t &m = chosen[day_of_copy[c.ride.copy]][c.ride.source]; crossing += !m; m = 2; }
     vector<int> order(w.region_count); std::iota(order.begin(), order.end(), 0); vector<size_t> work(w.region_count, 0); for (size_t i = 0; i < pairs.size(); i += 2) work[w.crossings[pairs[i]].to_region]++; std::sort(order.begin(), order.end(), [&](int x, int y) { return work[x] > work[y]; });
     size_t scanned = 0, all_failed = 0, passes = 0, all_legs = 0; t = now();
+    // With KEEP_REGIONS the chosen rides of every region are kept too. Where nothing has changed inside a region they are in the table from the start, and only what is missing is added.
+    // Rides no longer needed stay in then: the table remains exact but can grow a little from update to update, until a full run.
+    const string folder = getenv("KEEP_REGIONS") ? getenv("KEEP_REGIONS") : "", mark = "rides-" + end + "-"; std::set<string> in_use; const auto before = folder.empty() ? vector<int32_t>() : arrivals_before(w); size_t taken = 0;
     for (int i = 0; i < w.region_count; i++) {
         const int number = order[i]; const RegionRides s(w, number); const auto &map = s.map; const auto &region = w.regions[number];
         auto mark_of = [&](const Ride &r) -> uint8_t & { return chosen[day_of_copy[r.copy]][r.source]; };
+        string kept; if (!folder.empty() && work[number]) { kept = mark + fingerprint(s, before); in_use.insert(kept); for (int32_t x : read_file<int32_t>(folder + "/" + kept, true)) if (x >= 0 && x < (int32_t)s.rides.size() && !mark_of(s.rides[x])) { mark_of(s.rides[x]) = 1; taken++; } }
         // The rides that are in the table already, as bits in the order of departure, so that a pair which needs nothing new is recognised quickly.
         vector<uint64_t> present(s.rides.size() / 64 + 1, 0); vector<int32_t> same(s.rides.size()); { vector<int32_t> by(s.rides.size()); std::iota(by.begin(), by.end(), 0); auto key = [&](int32_t x) { return std::make_pair(day_of_copy[s.rides[x].copy], s.rides[x].source); }; std::sort(by.begin(), by.end(), [&](int32_t x, int32_t y) { return key(x) < key(y); });
             for (size_t x = 0; x < by.size();) { size_t y = x; while (y < by.size() && key(by[y]) == key(by[x])) y++; for (size_t z = x; z < y; z++) same[by[z]] = by[z + 1 < y ? z + 1 : x]; x = y; } }
@@ -101,8 +105,13 @@ int main(int count, char **a) {
         if (pass > 1) printf("region %d, pass %d: %zu of %zu pairs with the table alone, %zu failed, %zu rides added\n", number, pass, free_pairs, wanted_here, failed, legs);
         if (pass == 8) { fprintf(stderr, "region %d: pairs are still missing after eight passes\n", number); exit(1); }
         }
+        if (!kept.empty()) {
+            vector<int32_t> list; for (size_t x = 0; x < s.rides.size(); x++) if (s.exit_at[x] < 0 && mark_of(s.rides[x])) list.push_back((int32_t)x);
+            string name = folder + "/unfinished-XXXXXX"; const int file = mkstemp(name.data()); if (file < 0 || write(file, list.data(), 4 * list.size()) != (ssize_t)(4 * list.size()) || close(file) || rename(name.c_str(), (folder + "/" + kept).c_str())) { perror(name.c_str()); exit(1); }
+        }
     }
     printf("%zu pairs, %zu rides added, %zu pairs missed at first, at most %zu passes; %.2f G steps, %.1f s\n", pairs.size() / 2, all_legs, all_failed, passes, scanned / 1e9, now() - t);
+    if (!folder.empty()) { remove_others(folder, mark, in_use); printf("rides taken over: %zu\n", taken); }
     size_t total = 0, all = 0; for (int c = 0; c < 3; c++) if (day_of_copy[c] == c) { for (uint8_t m : chosen[c]) total += m > 0; all += chosen[c].size(); FILE *f = fopen(marks_file(c).c_str(), "wb"); if (!f) { perror(marks_file(c).c_str()); exit(1); } fwrite(chosen[c].data(), 1, chosen[c].size(), f); fclose(f); }
     printf("checked: every pair is there; rides in the table %zu (%zu of them crossing, new) = %.3f%% of %zu\n", total, crossing, 100.0 * total / all, all);
 }

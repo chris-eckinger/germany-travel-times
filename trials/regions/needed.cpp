@@ -2,6 +2,7 @@
 // graph), then forwards from the crossing rides that a journey may start with. Usage: needed <dump> <regions.i4> <kind> <ticket>      writes <regions>.pairs-<kind><ticket>
 // Memory: one region at a time, its arrivals in portions of at most PORTION bytes; rides and arrivals lie in nameless files beside the region file.
 #include "graph.h"
+#include "reach.h"
 #include <memory>
 // Thirty-two targets at once: only the order of the arrivals at a target matters, so each arrival is replaced by its rank among those of that target.
 typedef __m512i Ranks; typedef __mmask32 Mask32; static const int WIDE = 32; static const uint16_t NO_RANK = 0xFFFF; static const size_t PORTION = (size_t)1 << 30;
@@ -70,8 +71,9 @@ int main(int, char **a) {
         }
         close(blocked); reduce_time += now() - began;
     }
-    const Edges next = packed(arrows[0]), other = packed(arrows[1]);
+    Edges next = packed(arrows[0]), other = packed(arrows[1]);
     printf("regions: arrows next %.1f M, other %.1f M; %zu of %d stations as targets; searches %.1f s, arrivals %.1f s, %.1f GB on disk\n", next.to.size() / 1e6, other.to.size() / 1e6, distinct, w.station_count, search_time, reduce_time, ranked_bytes / 1e9);
+    leave_out_detours(next, other, n);
     // Then every batch of targets over the whole graph.
     vector<uint8_t> marked(next.to.size(), 0); double value_time = 0, mark_time = 0, began = now(); size_t pairs_needed = 0, sources = 0, batches_done = 0;
     vector<int32_t> slot_in(n), slot_out(n); for (const auto &region : w.regions) { for (size_t i = 0; i < region.entries.size(); i++) slot_in[region.entries[i]] = (int32_t)i; for (size_t i = 0; i < region.exits.size(); i++) slot_out[region.exits[i]] = (int32_t)(region.entries.size() + i); }

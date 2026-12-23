@@ -90,6 +90,12 @@ weekday and Saturday, with and without D-Ticket, the same five places: 40 compar
 
 The longest step, shared between machines: `share_marks.sh`, one kind of day each; its results go into `MARKS`.
 
+**D-Ticket with any public transport abroad** (the owner's rule of 23 December): `prep/ticket_abroad.py <site> <country-data>` puts the marking into a finished site, before the region files are made (1.5 minutes).
+Marks for all connections made before that are carried over by `carry_marks.py`; the marks for the ticket are made afresh. Checked on the final site (`8d2cfcd`, 20 countries beside Germany) by a second program: every trip as before,
+115 to 149 copies a day each equal to the end of a trip that passes through Germany, nobody stays seated through an uncovered section, inside Germany nothing newly covered. With today's exact search on a weekday, 14 places,
+both directions, every 60th tile (133 million values): inside Germany and abroad no value slower than with the old rule; 11 values "from the place" are one minute faster than with all connections
+(probably the late minute of today's search, `lost_minute.c` of the regions session; not proven for each). Not checked that way: Friday, Saturday, Sunday.
+
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
 
