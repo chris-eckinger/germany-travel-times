@@ -194,7 +194,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     next.isBegun = true; state.searching = next; state.waitingSearches--;
     searchWorkerFor(next.job).then((worker) => {
       if (!worker || state.searching !== next) return;
-      worker.postMessage({ type: "search", identifier: next.identifier, direction: next.job.direction, stations: next.access.stations.map((station) => order[station]), seconds: next.access.seconds, firstRegions: [...new Set(wantedRegions.flatMap((region) => waitsFor[region]))], lateRegions: [...lateParts] });
+      worker.postMessage({ type: "search", identifier: next.identifier, direction: next.job.direction, stations: next.access.stations.map((station) => order[station]), seconds: next.access.seconds, firstRegions: [...new Set(wantedRegions.flatMap((region) => waitsFor[region]))], foremost: wantedRegions.length ? waitsFor[wantedRegions[0]].length : 0, lateRegions: [...lateParts] });
     }).catch((error) => fail(error.message || error));
     onChange("search");
   }

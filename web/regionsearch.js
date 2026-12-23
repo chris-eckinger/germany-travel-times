@@ -425,17 +425,19 @@ async function searchProfiles(message) {
   // the later answers. So the others begin with the first one, and a region that does get better is searched and sent again (the page takes the
   // later one). Those that got clearly better in an earlier search (message.lateRegions) wait for the last answer, so that no value jumps.
   // If the view itself waits for the last answer, nothing outside it is begun before: it would only take the time of those the view needs.
+  // The helpers of the sets stay free for the table's questions, except for what the middle of the view needs (the first message.foremost regions).
   async function aroundSets() {
-    const late = new Set(message.lateRegions || []), inView = new Set(regionsInOrder({ firstRegions: message.firstRegions, onlyRegions: true }, [])), viewWaits = [...inView].some((region) => joins.has(region) || late.has(region)), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
-    let isLast = false, failure = null, free = helpers.filter((helper) => helpers.length === 1 || ![...joins.keys()].some((unit) => helperOfUnit(unit) === helper));
+    const late = new Set(message.lateRegions || []), inOrder = (regions) => new Set(regionsInOrder({ firstRegions: regions, onlyRegions: true }, [])), inView = inOrder(message.firstRegions || []), foremost = inOrder((message.firstRegions || []).slice(0, message.foremost || 0)), viewWaits = [...inView].some((region) => joins.has(region) || late.has(region)), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
+    const owners = new Set(helpers.length > 1 ? [...joins.keys()].map(helperOfUnit) : []); let isLast = false, failure = null;
+    const isNow = (helper, region) => (isLast ? !owners.has(helper) : !late.has(region) && (foremost.has(region) || !owners.has(helper) && (!viewWaits || inView.has(region))));
     const next = (helper) => {
-      const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && (isLast || !late.has(region) && (!viewWaits || inView.has(region)))); if (at < 0) return;
+      const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && isNow(helper, region)); if (at < 0) return;
       const [region] = waiting.splice(at, 1), values = ofRegion.get(region); running.add(region);
       if (!used.has(region)) used.set(region, new Map());
       if (values) keepBetter(used.get(region), values, direction);
       working.set(helper, doRegion(helper, region, () => !waiting.includes(region)).catch((error) => { failure = failure || error; }).then(() => { running.delete(region); working.delete(helper); fill(); }));
     };
-    const fill = () => { for (const helper of free) if (!working.has(helper)) next(helper); };
+    const fill = () => { for (const helper of helpers) if (!working.has(helper)) next(helper); };
     const onTable = (values) => {
       ofRegion = values;
       for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
@@ -444,9 +446,10 @@ async function searchProfiles(message) {
     try {
       const last = await afterTable(direction, access, given, { onTable }); if (!ofRegion) ofRegion = last;             // no station near the place: nothing was asked
       isLast = true;
-      const own = order.filter((region) => joins.has(region)).map((region) => doRegion(helperOfUnit(region), region)); fill(); await Promise.all(own);
+      const own = order.filter((region) => joins.has(region)), ofHelper = (helper) => own.filter((region) => helperOfUnit(region) === helper).map((region) => doRegion(helper, region)); fill();
+      await Promise.all([...new Set(own.map(helperOfUnit))].map(async (helper) => { await Promise.all(ofHelper(helper)); owners.delete(helper); fill(); }));
     } catch (error) { failure = failure || error; }
-    isLast = true; free = helpers; fill();
+    isLast = true; owners.clear(); fill();
     while (working.size) await Promise.all(working.values());
     if (failure) throw failure;
     if (improved.size) report({ type: "improved", identifier, regions: [...improved].filter(([, count]) => count >= 5).map(([region]) => region) });
