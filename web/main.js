@@ -800,6 +800,8 @@ function chooseTileSet() {
 // ---- the other countries ----
 const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
 const areaText = () => (countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
+// The country a tile lies in, by name.
+const countryNameOfTile = (tile) => { const part = countries ? partOfTile(countries, tiles.homeCount, tile) : null; return part ? countryNames([part.key]) : "Germany"; };
 const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
 // The download of a country: with the large tiles, and with the small ones too where the device uses them.
 const downloadText = (key) => { const bytes = countryIndex.countries[key].download_bytes; return (bytes.coarse / 1e6).toFixed(1) + (countriesAreFine() ? "–" + (bytes.fine / 1e6).toFixed(1) : "") + " MB"; };
@@ -1235,16 +1237,18 @@ function setUpSearch() {
       const button = document.createElement("button"); button.type = "button"; button.className = "searchResult";
       const label = document.createElement("span"); label.textContent = result.label;
       const detail = document.createElement("small"); const lacking = isInUse(result.latitude, result.longitude) ? "" : countryToSwitchOn(result.latitude, result.longitude);
-      detail.textContent = [result.detail, lacking && countryNames([lacking]) + ", not switched on"].filter(Boolean).join(" · ");
+      const country = result.country || (lacking ? countryNames([lacking]) : countryNameOfTile(tileAt(tiles, result.latitude, result.longitude)));
+      detail.textContent = [result.detail, country.replace(/^the /, "The ") + (lacking ? ", not switched on" : "")].filter(Boolean).join(" · ");
       button.append(label, detail); button.onclick = () => pick(result);
       box.append(button);
     }
     box.hidden = !answer.results.length;
     showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search is not answering. These are stops from the timetable." : "The address search is not answering, and no stop has this name.")
-      : answer.results.length ? "" : "Nothing found in " + areaText() + ".", true);
+      : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
     if (pickFirst && answer.results.length) pick(answer.results[0]);
     pickFirst = false;
   }
+  input.addEventListener("focus", () => input.select());          // the next search replaces the last one
   input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { clearTimeout(typingTimer); pickFirst = true; run(); }

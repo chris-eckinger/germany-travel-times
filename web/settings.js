@@ -5,13 +5,16 @@ export const settings = {
   mapStyleWaitMilliseconds: 8000,
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
-  searchLanguage: "de",
+  searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
+  // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
+  searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
   searchTypingPauseMilliseconds: 400,
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
-  searchRetryAfterFailureMilliseconds: 60000,
-  searchResultCount: 7,
+  searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
+  searchRetryAfterFailureMilliseconds: 15000,        // after two failures the stops of the timetable answer for so long
+  searchResultCount: 7, searchAskCount: 20,          // shown, and asked for: places in countries that are not on the map fall away
   // Map drawing.
   // Tiles narrower than this many pixels of the picture are stamped into it instead of drawn as hexagons one by one.
   narrowestHexagonPixels: 9,
