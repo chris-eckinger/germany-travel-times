@@ -49,7 +49,7 @@ const [folder, helperCount, placeList, without] = process.argv.slice(2), places 
       for (const [index, place] of places.entries()) {
         const tile = near(place), one = await search({ direction, ...accessOf(tile) }), real = await calculate(tile, direction), results = [];
         for (const found of [one.found, list.found.filter((part) => part.place === index)]) { const mine = await fromProfiles(tile, direction, found); let slower = 0, faster = 0; for (let at = 0; at < real.length; at++) if (mine[at] > real[at]) slower++; else if (mine[at] < real[at]) faster++; results.push(`slower ${slower}, faster ${faster}`); if (faster) allRight = false; }
-        console.log(`${place.name} ${direction}: alone (${one.seconds.toFixed(2)} s, ${one.rounds || 0} rounds) ${results[0]}; in the list of ${places.length} (${list.seconds.toFixed(2)} s, ${list.rounds || 0} rounds) ${results[1]}; of ${real.length} hours`);
+        console.log(`${place.name} ${direction}: alone (first finished region after ${Math.min(...one.found.map((part) => part.seconds)).toFixed(2)} s, region with the place after ${one.found.find((part) => part.region === regionOf[accessOf(tile).stations[0]])?.seconds.toFixed(2)} s, all ${one.seconds.toFixed(2)} s, ${one.rounds || 0} rounds) ${results[0]}; in the list of ${places.length} (${list.seconds.toFixed(2)} s, ${list.rounds || 0} rounds) ${results[1]}; of ${real.length} hours`);
       }
     }
     return allRight;
