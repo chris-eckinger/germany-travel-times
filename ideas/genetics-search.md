@@ -549,3 +549,54 @@ Sweden, Belgium, Denmark and Luxembourg: 0.1 to 0.3%. Most have the same times a
 **2. A test line in France.** Line "TEST1" of "Agence Ruban" (between Vaulx-Milieu, L'Isle d'Abeau and Bourgoin-Jallieu) has 20 trips a weekday, four of them with exactly 30 minutes between all stops. By its name and times it is a trial entry. **Suggestion: leave it out.** A search for "test", "demo", "dummy", "fictif" and similar words in the line and company names of all countries found only this one.
 
 Program: `trials/companies-compared/`.
+
+## What slows a walk: slopes and traffic lights (23 December, late evening)
+
+**Where it comes from.** A study of driving times from open data alone (2602.15069, read up to the discussion) counts turns, lights and crossings on the way: plain length divided by speed is 21 % too short there, with the counts 1 % too long on average. The same question for our walks, which are length / 4.8 km/h.
+
+### Slopes: the rule in use adds nearly twice too much
+
+`walking/add_slopes.py` (used where height tiles are present, for example Switzerland) takes Tobler's rule, mean of up and down. Two studies fitted walking speeds to recorded walks. Time compared with flat ground, mean of up and down:
+
+| Slope | Rule in use | 7,636 walks, 88,000 km, paved roads (2303.16065) | 98 hikes (bioRxiv 10.1101/188417) |
+|---|---|---|---|
+| 5 % | 1.02 | 1.03 | 1.07 |
+| 10 % | 1.21 | 1.10 | 1.15 |
+| 15 % | 1.44 | 1.21 | 1.27 |
+| 20 % | 1.72 | 1.39 | 1.40 |
+| 30 % | 2.44 | 1.97 | 1.66 |
+
+The two do not share their data and agree well up to 20 %. The first also finds 4.85 km/h on flat paved roads, which supports our 4.8, and says that Tobler's rule is too quick on gentle descents. That is what goes wrong here: the rule is set to 1 on the flat, where it is far below its own peak, so every slope looks worse than it is.
+
+**Suggestion for `add_slopes.py`:** with `a` = slope in degrees, factor = exp(0.00218 a² + 0.00389 a) × cosh(0.00726 a). One line; the rest stays.
+
+**What it changes** (ways of up to 15 minutes to a stop; extra seconds, in brackets what one way in ten exceeds):
+
+| Area | Rule in use | Measured |
+|---|---|---|
+| Oberberg | 60 (138) | 34 (78) |
+| Wuppertal | 49 (115) | 28 (64) |
+| Solingen, Remscheid | 32 (83) | 18 (44) |
+| Bergisch Gladbach, Overath | 28 (93) | 16 (48) |
+| Cologne | 3 (8 to 11) | 2 (6 to 7) |
+
+So in Germany's hills the flat walks are about half a minute too short, a minute or more for one in ten; in the plain nothing changes. In steep countries the difference between the two rules is larger.
+
+**Limits.** Both studies recorded people who like to hike, not people on the way to a bus. Heights are those of the surface every 30 m, smoothed over about 90 m; slopes below 4 % count as flat, bridges and tunnels too, as in the existing program. The first study's second slope (that of the hill itself) is set equal to the way's.
+
+### Traffic lights: about one on the way to the stop in a big city, none in the country
+
+| Area | Lights on the way to the nearest stop | To all stops within 15 minutes |
+|---|---|---|
+| Cologne, inner city | 1.04 | 2.32 |
+| Cologne, outer districts | 0.45 | 1.13 |
+| Wuppertal | 0.27 | 0.97 |
+| Solingen, Remscheid | 0.15 | 0.61 |
+| Bergisch Gladbach, Overath | 0.17 | 0.55 |
+| Oberberg | 0.04 | 0.20 |
+
+How long one light costs: a study of 18,009 lights in Hamburg (2403.18830, full text) names 60, 75 and 90 seconds as the usual cycles and 20 to 23 seconds as the middle green time by day, for all kinds of traffic together. Who arrives at random then waits 13 to 27 seconds on average (red² / 2 × cycle; own calculation). That makes roughly 15 to 30 seconds to the nearest stop in inner Cologne and next to nothing elsewhere.
+
+**Not worth building in:** small, the map shows whole minutes, and the count is an upper bound, because people choose ways around lights and cross on red. Useful only as a sentence: "in big cities allow half a minute more for red lights".
+
+Program: `trials/what-slows-a-walk/`. Paths and lights: © OpenStreetMap contributors (ODbL). Heights: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
