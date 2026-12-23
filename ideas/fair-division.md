@@ -40,6 +40,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 29 | **Where would most people come?** | finding, better decisions | the best average is nearly that place already, whatever we assume about how willing people are to travel; "Short and fair" costs guests if a long trip keeps people at home | nothing to build |
 | 30 | **Voting goes round in a circle** | finding and picture, easy to understand | with three people a vote between cities often has no real winner, and the city proposed last wins | a picture or two sentences that explain what the map is for; no function |
 | 31 | **Pulling the place closer by a false entry** | finding, better decisions | from three people on, the average is the hardest to cheat with a false home and the easiest with a double weight | nothing to build while one person enters everything; to remember if groups ever enter their places themselves |
+| 32 | **Members in two regions: take turns in proportion** | finding and picture, better decisions | 10 minutes more per trip than always meeting in the middle, and nearly everybody has meetings close to home; with three regions it costs 40 minutes and more | a picture or a sentence; no function: the map shows each region's place already |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -952,6 +953,10 @@ The note on medical imaging (section 5j, branch `claude/ideas-medical-imaging`),
 
 **Order, as the reading session advises:** first the limit and a line in the card ("over the 3 h of Hamburg"); the map only together with the sentence for the empty case.
 
+### Next door: whose limit to loosen
+
+The session on astronomy and particle physics turned the empty case round (`ideas/astro-physics.md`, section 26, branch `claude/ideas-astro-physics`): loosen one limit at a time. "It works if Munich allows 38 min more." With three places one person alone can solve 97 to 98% of the cases without a fit, with six 54 to 69%. The shortest limit is the right one in only 55 to 64%. It fits the sentence for the empty map better than ours when one person is ready to give way; ours spreads the excess over several. Which reads better has not been tried.
+
 ### Do limits fit what the owner wants?
 
 `SPEC.md` says of the calculation "Nothing is cut off. The only cap is 24 hours." Two source lists of the reading session go further ("the owner has rejected hard limits"). The lead session searched the owner's own words and found no rejection of limits that visitors set themselves; what was refused is a flat zone in the colours and a cut-off of the calculation. The proposal cuts nothing: no limit is preset, all tiles keep their minutes, and the map counts instead of hiding. The decision is with the owner.
@@ -1078,6 +1083,41 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** The one who cheats knows everything and always gets the best tile; real groups talk. With two people the average has many equally good tiles, so its first column says little.
 
+## 32. Members in two regions: take turns in proportion
+
+**Principle.** Over many decisions fairness can mean something else than a compromise each time: a group that makes up 40% should get what it wants in 40% of the decisions.
+
+**Sources.** [Chandak, Goel and Peters 2024](https://doi.org/10.1609/aaai.v38i9.28813) (abstract: exactly this demand, and three voting rules that meet it); [Skowron and Górecki 2022](https://doi.org/10.1609/aaai.v36i5.20454) and [Lackner and Maly 2023](https://doi.org/10.1609/aaai.v37i5.25710) (abstracts: the same for several decisions, with and without memory); [Igarashi and others 2024](https://doi.org/10.1609/aaai.v38i9.28837) (abstract: repeated sharing; a fair series exists when the number of rounds is a multiple of the number of people). None is about places; carrying it over is ours.
+
+**What is new against sections 2, 10 and 11.** They looked at minutes only, with members spread over the country. There turns gain little. Clubs often have two centres, and then the question is also: does anybody ever have a meeting close to home?
+
+**Test** (`turns.py`, ten members, regions at least 200 km apart, members in cities within 80 km of the centre, 300 random cases per row). Turns: each region's own fair place, as often as its share of members.
+
+| Members | Rule | Average trip | Person with the most | Never a meeting within 2 h of home |
+|---|---|---|---|---|
+| 5 and 5 | lowest average | 171 | 291 | 61% of members |
+| | always "Short and fair" | 178 | 227 | 85% |
+| | **turns** | 188 | 235 | **2%** |
+| 6 and 4 | lowest average | 158 | 346 | 44% |
+| | always "Short and fair" | 180 | 236 | 83% |
+| | **turns, 3 and 2** | 190 | 254 | **3%** |
+| 8 and 2 | always "Short and fair" | 100 | 328 | 23% |
+| | **turns, 4 and 1** | 137 | 293 | **2%** |
+| 4, 3 and 3 | always "Short and fair" | 201 | 287 | 85% |
+| | turns | 247 | 308 | 2% |
+
+![Ten members, five meetings, three rules](fair-division/turns.png)
+
+**Example** (`turns_picture.py`): six members in the west, four in the east. The lowest average is Köln every time (3 h 12), the fair middle Hannover every time (3 h 28, and nobody has it near). Three times Köln and twice Berlin: 3 h 32, and nine of ten have meetings within two hours.
+
+- **Two regions of similar size: turns cost about 10 minutes per trip** against the middle, 11 to 15 if the regions are 350 km apart, and the person who travels most is hardly worse off (8 to 26 minutes).
+- **A middle can be far for everybody.** Then all travel long every time; with turns half the trips are short.
+- **Not with a small minority** (8 and 2: 37 to 46 minutes more) **and not with three regions** (39 to 51 more). There the middle, or the large region, is better in minutes.
+
+**Would a visitor notice it, and miss it?** A function no: set the weight of the other region to 0, and the map shows each region's own place. As advice yes: "Two groups far apart? Meet here and there in turn, as often as each has members, instead of always in the middle." With the picture for a text about the map, not tried on readers. **Kind:** finding and picture.
+
+**Where it breaks down.** Who stays at home when it is far away does not travel at all, so turns may split a club instead of joining it. The two hours are my limit for "close". Each city in the 49 counts the same.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1171,3 +1211,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 24. Who stays away (section 29): `python3 who_stays_away.py <numbers>` (a few minutes).
 25. Voting (section 30): `python3 put_to_vote.py <numbers> ../../docs/lists.json`, `vote_example.py` the same way (seconds to a few minutes); `vote_picture.py` draws the picture.
 26. False entries (section 31): `python3 false_home.py <numbers>` (several minutes).
+27. Turns (section 32): `python3 turns.py <numbers>` (a few minutes); `python3 turns_picture.py <numbers> ../../docs/lists.json turns.png` draws the picture.
