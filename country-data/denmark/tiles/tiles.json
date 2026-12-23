@@ -1,0 +1,35 @@
+{
+ "counts": {
+  "coarse": 74571,
+  "fine": 194985,
+  "least_residents": 20,
+  "residents": 5910940
+ },
+ "least_residents": 20,
+ "groups": {
+  "coarse": {
+   "tiles": 74571,
+   "access_entries": 455705,
+   "parts": [
+    {
+     "file": "coarse-000.bin",
+     "tiles": 74571,
+     "access_entries": 455705,
+     "bytes": 1884216
+    }
+   ]
+  },
+  "split": {
+   "tiles": 194985,
+   "access_entries": 1254948,
+   "parts": [
+    {
+     "file": "split-000.bin",
+     "tiles": 194985,
+     "access_entries": 1254948,
+     "bytes": 4692203
+    }
+   ]
+  }
+ }
+}
