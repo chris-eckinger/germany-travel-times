@@ -101,10 +101,28 @@ My reading: it supports what the page already does, the area to look at together
 
 An older test of map tools says that people hardly grasp such interaction from the look of the map alone, but do so after a short demonstration ([Andrienko and others 2002](https://doi.org/10.1559/152304002782008369), English, abstract only). In a study with 122 people the simpler of two map interfaces led to better decisions ([Vincent and others 2018](https://doi.org/10.1177/2399808318764122), English, abstract only). Both speak against adding more controls.
 
+## Does a good place vanish when the map is zoomed out?
+
+**No, no change needed.** Below zoom 6.7 the page colours each cell of about 5 square kilometres by the first of its tiles alone, not by an average. A town with a fast station could therefore look slow. Measured on the page's own values (Mon–Thu, 98,163 cells around the middle of Germany, 2.2 million tiles):
+
+| | Hamburg, Köln, München | Frankfurt alone |
+|---|---|---|
+| Shown time against the residents' average, cells with 1,000 or more residents | 3 min off (middle), 90% below 12 min | the same |
+| Cells of that kind in another colour range than their residents' average | 2.0% | 2.7% |
+| The 20 cells with the quickest tiles | 17 of them are still among the 20 quickest shown | not looked at |
+
+Near a single place it is coarser: of the people within 30 minutes of Frankfurt, 23% live in cells shown as "½–1 h". Whoever looks for a home zooms in, and there every tile has its own colour. Limits: two examples, Germany only, cells smaller than two screen points not looked at as pixels.
+
+Two studies behind the question, both read in their main parts, English:
+
+- [Oesch and others 2025](https://doi.org/10.1080/00087041.2024.2447628): 333 readers of a Swiss newspaper, most on phones, read the values of small countries on world maps. With each continent enlarged 87% were right, with the plain map in two halves 72%. Estimating an average from the colours of a whole map failed for most (15 to 36% right). **For us:** at Europe size nobody should have to judge "how good is this country overall"; the page never asks that. Enlarging parts makes no sense on a map one can zoom.
+- [Gołębiowska and Çöltekin 2020](https://doi.org/10.1109/tvcg.2020.3035823): 534 pupils, seven rainbow colours against seven shades of orange. Without a legend hardly anyone agreed on the order of the rainbow colours (101 different orders). With a legend, looking up single values was as exact or more exact with many hues, and quicker; seeing a general pattern was better with one hue on maps of areas. **For us:** our ranges in different hues are good for looking up a time, but only with the legend in sight. So the legend has to stay visible on the phone. No reason to reopen the colour scale.
+
 ## What was searched
 
 - OpenAlex, by meaning, English: travel-time map user study; uncertainty of travel time; missing data on maps; own position and landmarks off the screen; projection and legend; direction of colour scales.
 - OpenAlex, by meaning, English, second round: do people find out that a map can be tapped; tests of travel-time tools with citizens. Followed the works citing [Poplin 2015](https://doi.org/10.1080/15230406.2014.991427) (63, the 40 most cited looked at).
+- OpenAlex, English, fourth round, by meaning: reading coloured maps when zoomed out on phones (12 looked at, 2 read).
 - OpenAlex, English, third round: how maps show "no data" (by words, 51 hits, the first 12 looked at, nothing that fits); colour of the background map under coloured data (by meaning, 12 looked at).
 - OpenAlex, Chinese: 等时圈, 出行时间, 时间地图 with 可视化, 认知, 眼动. Japanese: 所要時間, 時間距離, 等時間 with 地図. Nothing that fits.
 - Web: Chinese (same terms), German "Erreichbarkeitskarte, Reisezeitkarte, Verständlichkeit, Nutzerstudie, Isochronen", French "carte isochrone, anamorphose, compréhension", Dutch "reistijdkaart, isochronenkaart, begrijpelijkheid, gebruikersonderzoek". No user study in Chinese, French or Dutch.
