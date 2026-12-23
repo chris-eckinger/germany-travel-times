@@ -19,7 +19,9 @@ a minute, and whole regions look too fast. The rules, in this order:
    and drives through its stops at LISTED_DRIVES_KMH, never earlier than written: slightly too long is better than too short, and no place loses its bus.
    Where that takes more than LISTED_LONGEST, the trip is split at the minutes of the timetable: the groups of stops with one minute follow each other
    as long as they fit; the next group starts a trip of its own, at its own minute, and the trip before still drives to its first stop, so that every
-   stop can be reached and left. A group that is too long by itself is left out.
+   stop can be reached and left. A group that is too long by itself (often the town itself) is cut into parts of at most LISTED_PART: for each two parts,
+   in the order of the file, with a lost one among them or between them, a trip of its own drives from the one to the other directly. There
+   people get on only in the first part and off only in the second; rides inside a lost part have a trip too. So each call has one departure.
    A trip with CROWD stops at one second is an ordinary bus with a time at some stops only if no way above JUMP_KM
    between two stated times asks for more than STATED_KMH: it keeps
    them all, and the stops between get their share of the minutes by distance.
@@ -29,9 +31,9 @@ a minute, and whole regions look too fast. The rules, in this order:
    shorter side of the jump is left out.
 
 correct(connection) needs stops, stop_times, stop_station and service_day_trips. It corrects stop_station and creates
-visit_corrections(kind, trip_id, stop_sequence, station_id, arrival_seconds, departure_seconds, new_trip_id): the values that hold instead for every
-visit that changes (two rows where a listed trip is split); station_id NULL for a visit that is left out; new_trip_id for a visit that now belongs to a trip of its own (added to trips
-and service_day_trips, named <trip_id>#<number>).
+visit_corrections(kind, trip_id, stop_sequence, station_id, arrival_seconds, departure_seconds, new_trip_id, can_board, can_alight): the values that hold instead for every
+visit that changes (several rows where a listed trip is split); station_id NULL for a visit that is left out; new_trip_id for a visit that now belongs to a trip of its own (added to trips
+and service_day_trips, named <trip_id>#<number>); can_board and can_alight only where they are narrower than in the file.
 """
 import collections
 import math
@@ -43,13 +45,13 @@ from spread_times import spread_between
 PARENT_LIMIT_KM, NEAR_KM = 5, 0.1
 JUMP_KM, DETOUR_KM, AREA_KM, SAME_NAME_KM, SPARE_SECONDS, LONGEST_SHIFT, RAIL = 3, 6, 20, 10, 60, 20 * 60, 2
 FASTEST_KMH, FASTEST_TRAIN_KMH, LISTED_KMH = 150, 400, 60
-NO_TIME, LISTED_DRIVES_KMH, LISTED_LONGEST = 10, 40, 90 * 60
+NO_TIME, LISTED_DRIVES_KMH, LISTED_LONGEST, LISTED_PART = 10, 40, 90 * 60, 30 * 60
 EVEN_RIDES, EVEN_SHARE = 4, 0.8
 CROWD, CROWD_KM, LARGE_CROWD, LARGE_CROWD_KM = 8, 5, 15, 1
 STATED_KMH = 80                                              # in straight lines, on average between two stated times
 USUAL_KMH, USUAL_TRAIN_KMH = 100, 250
 KM = "111.195 * sqrt(pow({0}.latitude - {1}.latitude, 2) + pow(({0}.longitude - {1}.longitude) * cos(radians({0}.latitude)), 2))"
-SEQUENCE, STATION, ARRIVES, LEAVES, NAME, PIECE = range(6)
+SEQUENCE, STATION, ARRIVES, LEAVES, NAME, PIECE, MAY = range(7)          # MAY, (get on, get off), only for the parts of rule 4
 
 
 def words(name):
@@ -133,9 +135,36 @@ def blamed(jumps, all_visits):
     return doubtful
 
 
-def drive_through(places, visits):
+def parts_of_lost(places, visits, lost, may):
+    """Rule 4: the trips that serve the visits a split list has lost, each as [(visit, may get on, may get off)]."""
+    def way(part):
+        return sum(places.distance(a[STATION], b[STATION]) for a, b in zip(part, part[1:])) / LISTED_DRIVES_KMH * 3600
+
+    parts = []                                                          # [visits, whether they are lost]
+    for number, visit in enumerate(visits):
+        gone, before = visit[SEQUENCE] in lost, visits[number - 1] if number else None
+        new_minute = not before or visit[ARRIVES] // 60 != before[ARRIVES] // 60
+        fits = parts and parts[-1][1] == gone and way(parts[-1][0] + [visit]) <= LISTED_PART
+        if fits and (not gone if new_minute else may[visit[SEQUENCE]] == may[before[SEQUENCE]]):
+            parts[-1][0].append(visit)
+        else:
+            parts.append([[visit], gone])
+    gaps, trips = [number for number, (_, gone) in enumerate(parts) if gone], []
+    for i, (first, first_gone) in enumerate(parts):
+        for j in range(i + 1, len(parts)):
+            second, second_gone = parts[j]
+            if ((first_gone or second_gone or any(i < gap < j for gap in gaps))
+                    and any(may[visit[SEQUENCE]][0] for visit in first) and any(may[visit[SEQUENCE]][1] for visit in second)):
+                trips.append([(visit, may[visit[SEQUENCE]][0], False) for visit in first] + [(visit, False, may[visit[SEQUENCE]][1]) for visit in second])
+    for part, gone in parts:
+        if gone and any(may[a[SEQUENCE]][0] and may[b[SEQUENCE]][1] for number, a in enumerate(part) for b in part[number + 1:]):
+            trips.append([(visit, *may[visit[SEQUENCE]]) for visit in part])
+    return trips
+
+
+def drive_through(places, visits, may=None):
     """A listed trip as one or more trips that can be driven: rule 4. An ordinary bus with a time at some stops only is no list: if it can keep its
-    stated times, it does, and the stops between get their share."""
+    stated times, it does, and the stops between get their share. may is {sequence: (may get on, may get off)}, without it both hold everywhere."""
     if crowded(places, visits):
         arrives, leaves, fastest, after = spread_between([visit[ARRIVES] for visit in visits], [visit[LEAVES] for visit in visits], [places.distance(a[STATION], b[STATION]) for a, b in zip(visits, visits[1:])], JUMP_KM)
         if fastest <= STATED_KMH and after <= NEAR_KM:
@@ -170,11 +199,17 @@ def drive_through(places, visits):
                 pieces[-2][1] = True
     shared = [piece + pieces[number + 1][0][:1] if follows else piece for number, (piece, follows) in enumerate(pieces)]
     result = [visit for number, piece in enumerate(piece for piece in shared if len(piece) > 1) for visit in driven(piece, number)[1]]
-    what = "listed: left out" if not result else "listed: split" if len({visit[SEQUENCE] for visit in result}) == len(visits) else "listed: split, some stops left out"
+    lost = {visit[SEQUENCE] for visit in visits} - {visit[SEQUENCE] for visit in result}
+    number = max((visit[PIECE] for visit in result), default=-1) + 1
+    for part in parts_of_lost(places, visits, lost, may or {visit[SEQUENCE]: (True, True) for visit in visits}) if lost else []:
+        result += [[*visit, (get_on, get_off)] for visit, (_, get_on, get_off) in zip(driven([visit for visit, _, _ in part], number)[1], part)]
+        number += 1
+    back = lost & {visit[SEQUENCE] for visit in result}
+    what = "listed: left out" if not result else "listed: split" if not lost else "listed: split, long groups in parts" if back == lost else "listed: split, some stops left out"
     return result, [(what, visits[0], visits[-1])]
 
 
-def correct_trip(places, visits, train):
+def correct_trip(places, visits, train, may=None):
     """Corrects the visits [sequence, station, arrives, leaves, name of the stop, 0] of one trip. Returns the visits that remain and
     what was done: [("moved", visit, station), ("left out", visit, None), ("time", visit, later visit), ("listed: ...", first visit,
     last visit)]. The last value of a visit is the number of the piece it belongs to, if the trip was split."""
@@ -231,7 +266,7 @@ def correct_trip(places, visits, train):
                     return i, j
 
     if is_list:
-        return drive_through(places, visits) if len(visits) > 1 else ([], [("listed: left out", *visits * 2)])
+        return drive_through(places, visits, may) if len(visits) > 1 else ([], [("listed: left out", *visits * 2)])
 
     # wrong times
     while pair := first_jump():
@@ -280,7 +315,7 @@ def correct(connection):
     corrections, told, trips = [], collections.Counter(), 0
     for kind in ("weekday", "friday", "saturday", "sunday"):            # one after the other, to save memory
         rows = connection.execute(f"""
-            WITH events AS (SELECT d.trip_id, d.route_type, st.stop_sequence, ss.station_id, st.arrival_seconds, st.departure_seconds, p.latitude, p.longitude, own.name
+            WITH events AS (SELECT d.trip_id, d.route_type, st.stop_sequence, ss.station_id, st.arrival_seconds, st.departure_seconds, p.latitude, p.longitude, own.name, st.can_board, st.can_alight
                             FROM stop_times st JOIN service_day_trips d USING(trip_id) JOIN stop_station ss USING(stop_id) JOIN places p ON p.stop_id = ss.station_id JOIN places own ON own.stop_id = st.stop_id
                             WHERE d.kind = '{kind}'),
             pairs AS (SELECT trip_id, route_type, departure_seconds, latitude, longitude, lead(arrival_seconds) OVER o AS arrives, lead(latitude) OVER o AS latitude_2, lead(longitude) OVER o AS longitude_2
@@ -293,9 +328,11 @@ def correct(connection):
                       UNION SELECT DISTINCT trip_id FROM (SELECT trip_id FROM events WHERE route_type <> {RAIL} GROUP BY trip_id, arrival_seconds HAVING count(*) >= {CROWD})),
             jumps AS (SELECT trip_id FROM minutes UNION SELECT trip_id FROM hasty UNION SELECT trip_id FROM (SELECT *, 111.195 * sqrt(pow(latitude - latitude_2, 2) + pow((longitude - longitude_2) * cos(radians(latitude)), 2)) AS km FROM pairs)
                       WHERE km > {JUMP_KM} AND km * 3600 > (arrives - departure_seconds + {SPARE_SECONDS}) * CASE WHEN route_type = {RAIL} THEN {FASTEST_TRAIN_KMH} ELSE {FASTEST_KMH} END)
-            SELECT trip_id, route_type, stop_sequence, station_id, arrival_seconds, departure_seconds, name FROM events JOIN jumps USING(trip_id) ORDER BY trip_id, stop_sequence""").fetchall()
+            SELECT trip_id, route_type, stop_sequence, station_id, arrival_seconds, departure_seconds, name, can_board, can_alight FROM events JOIN jumps USING(trip_id) ORDER BY trip_id, stop_sequence""").fetchall()
+        may = collections.defaultdict(dict)
         found, train, close, jumped = collections.defaultdict(list), {}, set(), collections.defaultdict(lambda: (set(), set()))
-        for trip, route_type, *visit in rows:
+        for trip, route_type, *visit, can_board, can_alight in rows:
+            may[trip][visit[SEQUENCE]] = (bool(can_board), bool(can_alight))
             found[trip].append([*visit, 0])
             train[trip] = route_type == RAIL
         for trip, visits in found.items():
@@ -321,19 +358,19 @@ def correct(connection):
                 SELECT a, b, median(seconds) FROM hops JOIN too_close USING(a, b) WHERE km * 3600 <= (seconds + {SPARE_SECONDS}) * fastest AND seconds > 0 GROUP BY a, b""").fetchall()}
         for trip, visits in found.items():
             before = {visit[SEQUENCE]: tuple(visit) for visit in visits}
-            after, done = correct_trip(places, visits, train[trip])
+            after, done = correct_trip(places, visits, train[trip], may[trip])
             now_at = collections.defaultdict(list)                      # a stop where a listed trip is split has two visits
             for visit in after:
                 now_at[visit[SEQUENCE]].append(tuple(visit))
             for sequence, visit in before.items():
                 for now in now_at[sequence] if now_at[sequence] != [visit] and now_at[sequence] else [None] if not now_at[sequence] else []:
-                    corrections.append((kind, trip, sequence, now[STATION] if now else None, (now or visit)[ARRIVES], (now or visit)[LEAVES], f"{trip}#{now[PIECE] + 1}" if now and now[PIECE] else None))
+                    corrections.append((kind, trip, sequence, now[STATION] if now else None, (now or visit)[ARRIVES], (now or visit)[LEAVES], f"{trip}#{now[PIECE] + 1}" if now and now[PIECE] else None, *(now[MAY] if now and len(now) > MAY else (None, None))))
             trips += [tuple(visit) for visit in after] != list(before.values())
             for what, visit, other in done:
                 told[what, visit[STATION], visit[NAME], other[STATION] if what == "time" or what.startswith("listed") else other, 0 if what != "time" else other[ARRIVES] - visit[LEAVES]] += 1
-    connection.execute("CREATE OR REPLACE TABLE visit_corrections (kind VARCHAR, trip_id VARCHAR, stop_sequence INTEGER, station_id VARCHAR, arrival_seconds INTEGER, departure_seconds INTEGER, new_trip_id VARCHAR)")
+    connection.execute("CREATE OR REPLACE TABLE visit_corrections (kind VARCHAR, trip_id VARCHAR, stop_sequence INTEGER, station_id VARCHAR, arrival_seconds INTEGER, departure_seconds INTEGER, new_trip_id VARCHAR, can_board BOOLEAN, can_alight BOOLEAN)")
     if corrections:
-        connection.execute("INSERT INTO visit_corrections SELECT unnest(?), unnest(?), unnest(?), unnest(?::VARCHAR[]), unnest(?), unnest(?), unnest(?::VARCHAR[])", [list(column) for column in zip(*corrections)])
+        connection.execute("INSERT INTO visit_corrections SELECT unnest(?), unnest(?), unnest(?), unnest(?::VARCHAR[]), unnest(?), unnest(?), unnest(?::VARCHAR[]), unnest(?::BOOLEAN[]), unnest(?::BOOLEAN[])", [list(column) for column in zip(*corrections)])
     connection.execute("DELETE FROM trips WHERE contains(trip_id, '#') AND trip_id NOT IN (SELECT trip_id FROM stop_times)")      # of an earlier run
     connection.execute("INSERT INTO trips SELECT t.* REPLACE (n.new_trip_id AS trip_id) FROM trips t JOIN (SELECT DISTINCT trip_id, new_trip_id FROM visit_corrections WHERE new_trip_id IS NOT NULL) n USING(trip_id)")
     connection.execute("""INSERT INTO service_day_trips SELECT d.* REPLACE (n.new_trip_id AS trip_id) FROM service_day_trips d

@@ -1,0 +1,22 @@
+{
+ "rules": [
+  {
+   "operator": "NS International",
+   "minutes": 30,
+   "across": [
+    "London St. Pancras Int."
+   ],
+   "source": "https://www.eurostar.com/uk-en/travel-info/your-trip/check-in",
+   "note": "Eurostar, under this name in the Dutch file; as in France: gates close 30 minutes before departure for Standard and Plus"
+  }
+ ],
+ "found": {
+  "NS International": {
+   "ships": 34,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0,
+   "trains with a boarding on the way": 17
+  }
+ }
+}

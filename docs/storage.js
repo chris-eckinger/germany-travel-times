@@ -84,7 +84,7 @@ function createHelper() {
 // Opens the store for one data version and removes what belongs to any other version. Resolves to null without storage.
 export async function openResultStore(version, onChange) {
   let cache = null;
-  const prefix = new URL("results/" + version + "/", location.href).href, indexAddress = prefix + "index", pictureAddress = prefix + "picture";
+  const prefix = new URL("results/" + version + "/", import.meta.url).href, indexAddress = prefix + "index", pictureAddress = prefix + "picture";
   const items = new Map();                 // name -> { bytes, usedAt }
   let indexTimer = null;
   const addressOf = (name) => prefix + "file/" + encodeURIComponent(name);

@@ -37,7 +37,7 @@ connection.execute("""UPDATE routes SET route_type = CASE
         WHEN n < 100 THEN route_type_original WHEN n BETWEEN 100 AND 199 THEN '2' WHEN n BETWEEN 200 AND 299 OR n BETWEEN 700 AND 899 THEN '3'
         WHEN n = 405 THEN '12' WHEN n BETWEEN 400 AND 699 THEN '1' WHEN n BETWEEN 900 AND 999 THEN '0' WHEN n BETWEEN 1000 AND 1099 OR n = 1200 THEN '4'
         WHEN n BETWEEN 1300 AND 1399 THEN '6' WHEN n BETWEEN 1400 AND 1499 THEN '7' ELSE '3' END
-    FROM (SELECT route_id AS id, route_type_original::INTEGER AS n FROM routes) WHERE id = route_id""")
+    FROM (SELECT route_id AS id, route_type_original::INTEGER AS n FROM routes) WHERE id = route_id AND route_type = route_type_original""")      # load_sources.py has converted already
 flights = "SELECT trip_id FROM trips JOIN routes USING(route_id) WHERE route_type_original::INTEGER BETWEEN 1100 AND 1199"
 print(f"{country}: {connection.execute(f'SELECT count(*) FROM ({flights})').fetchone()[0]:,} flights taken out")
 connection.execute(f"DELETE FROM stop_times WHERE trip_id IN ({flights})")

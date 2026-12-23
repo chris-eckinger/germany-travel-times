@@ -64,6 +64,59 @@ By hand (a plain search forwards, `trace.c` with the real tables of the middle c
 - Why 20 lines: in an earlier build, which still missed some of these stops, 15 lines lost the place with the largest gain and 10 lost most. Not repeated with the final build; more than 20 not tried.
 - The farther stops come on top of the ordinary choice. Chosen together with it, a nearer stop of "the same" line could push out a train station, and single values rose by hours.
 
+**Time in WebAssembly** (Node, one run per search, two per tile step, Berlin and Köln, both directions, all 1,619,098 tiles), old lists and as built:
+
+| | old lists | as built |
+|---|---|---|
+| Search | 1.5 to 3.3 s | 2.3 to 4.1 s |
+| Tile step, published engine's way | 4.3 to 5.7 s | 5.9 to 9.1 s |
+| Tile step, the new way (`claude/research-walks-tiles`) | 0.7 to 1.1 s | 0.9 to 1.4 s |
+
+Both ways gave the same values for every tile, also where a block of 128 tiles has more than 256 stations (up to 276). Not timed on a phone or in the page.
+
+## What each part costs and brings (23 December, last round)
+
+Browser engine in Node, new tile step, 4 places both ways, best of 4 runs each, mean over the 8. Two rounds on a shared machine, the second quieter. Differences below 0.1 s mean nothing. Sizes in a plain compressed form, not the published packing.
+
+| Lists / changes on foot | Search, 1st / 2nd round | Tile step | Walks | Size of the walks |
+|---|---|---|---|---|
+| today / today | 1.32 / 1.30 s | 0.58 / 0.56 s | 10.8 million | 27.1 MB |
+| by line, no 4 km part / to 1,000 m | 1.88 / - | 0.72 / - | 12.5 million | 31.4 MB |
+| as built / to 1,000 m | 1.81 / 1.56 s | 0.72 / 0.69 s | 15.5 million | 38.7 MB |
+| as built / today | 1.37 / - | 0.79 / - | 15.5 million | 38.7 MB |
+| as built, thinned / to 1,000 m | - / 1.60 s | - / 0.66 s | 13.4 million | 33.7 MB |
+| by line, no 4 km part, thinned / to 1,000 m | - / 1.68 s | - / 0.61 s | 10.7 million | 27.0 MB |
+
+- **The longer search comes from the changes on foot,** not from the lists: 0.26 to 0.5 s. They bring 0.8% of residents x hours in another colour (eight places, both ways, up to 2.4%), and 1.4 MB.
+- **A limit per station does not pay:** the best 4 beyond today's walks lose 5% of that gain, the best 2 lose 13%; the search gets at most 0.1 s shorter, and single journeys take hours longer again.
+- **Thinned** means without walks that can never be of use (`trials/useless-walks`, branch `claude/ideas-genetics-search`): 13% fewer as built, 15% without the 4 km part, 19% on today's lists. 4 s for Germany. Same results: with the engine's two inaccuracies taken away 0 of 700 million values differ, as it is 13 of 700 million, by one minute (6 places, three of them villages with the 4 km part; Monday to Thursday both ways, Saturday one way each). It holds only for the timetable it was made with.
+- **Thinned, the walks without the 4 km part are as large as today's;** with it 24% larger.
+
+**A second way of thinning, by winners** (`trials/games-film/kept-winners.c`, branch `claude/ideas-games-film`): keep only the walks that were best in some hour for one of eight earlier places, to or from. Tested on the lists as built, every hour, the three villages below and four random places, the thinned list also at the place itself:
+
+| | Walks kept | Size | Residents x hours in another colour | Largest single error |
+|---|---|---|---|---|
+| Proof (`trials/useless-walks`) | 87% | 33.7 MB | none | 1 min |
+| Winners of Monday to Thursday, Saturday and Sunday | 61% | 23.3 MB | 0 to 0.03% | 2 h 27 (Monday to Thursday), 4 h (Saturday) |
+| Winners of Monday to Thursday only | 56% | 21.5 MB | 0 to 0.05%; used on a Sunday up to 2.7% | 3 h 30; on a Sunday over 8 h |
+
+- **The proof program has a newer version** (4b58798 there): it counts footpaths as a substitute too, keeps the nearest stop and minds countries switched off and the D-Ticket. On the lists as built 14.5% go instead of 13.3%. Same test, 6 places with the three villages: 0 of 933 million values differ by its rule (Monday to Thursday both ways, Saturday from, Sunday to), with the engine as it is 16 of 466 million, by one minute (Monday to Thursday). The table shows the older version.
+- **The villages keep their gains** with both ways: with winners at most 3 minutes longer in any hour, on the four routes tried per village.
+- **Winners lose rare connections,** nearly always in the evening and at night, and nothing in the result shows it. They also hold only for the choice of trains they were found with: with regional trains only, other walks win (not tried). The proof still holds when whole trips are left out.
+- **Advice:** the proof for the published lists. Winners at most for a first quick picture that the exact one replaces.
+
+**Three villages,** door to door, without and with the 4 km part, mean of the hours 5 to 19 (`SHOW=` with `real_tables.c`; connections by hand with a plain search). They are among the ones that gain most.
+
+| | without | with |
+|---|---|---|
+| Dortmund to Langscheid (Sorpe lake) | 142 min | 133 min |
+| the same, leaving 20:00 to 21:00 | 9 h 40 | 2 h 31 |
+| Köln to Langscheid, leaving 19:00 to 20:00 | 6 h 35 | 3 h 09 |
+| Hespert (Reichshof) to Olpe / back | 164 / 151 min | 112 / 104 min |
+| Rennersdorf (Oberlausitz) to Zittau | 95 min | 88 min |
+
+In Langscheid the evening bus still goes to Hachen, 35 minutes on foot away. From Hespert to Gummersbach, Köln and Bonn almost nothing changes.
+
 ## How the engine treats two walks in a row
 
 Between two rides exactly one footpath counts, never two joined. So the footpaths need not be closed under joining, and longer ones can simply be added to the file. At the start and the end, a walk from the list may go on along one more footpath.

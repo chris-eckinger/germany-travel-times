@@ -20,10 +20,10 @@ Walking paths and outline: OpenStreetMap (ODbL). Residents: Kontur Population (C
 
 | Kind of day | Buses, trams, metro | Trains | Trips |
 |---|---|---|---:|
-| Monday–Thursday | Thursday 7 January 2027 | the same | 159,160 |
-| Friday | 8 January 2027 | the same | 159,350 |
-| Saturday | 9 January 2027 | 2 January 2027 | 73,857 |
-| Sunday | 10 January 2027 | 3 January 2027 | 74,166 |
+| Monday–Thursday | Thursday 7 January 2027 | the same | 160,536 |
+| Friday | 8 January 2027 | the same | 160,726 |
+| Saturday | 9 January 2027 | 2 January 2027 | 74,547 |
+| Sunday | 10 January 2027 | 3 January 2027 | 74,856 |
 
 2 and 3 January are the project's dates for trains. Czech school holidays last until 3 January, so buses, trams and the metro are taken a week later. The replacement buses of the rail file follow the trains.
 
@@ -58,6 +58,8 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 
 ## Gaps and limits
 
+- **Every tile knows its nearest train station**, however far (400,668 of 400,668; the first package stopped at 10 km and left 37,218 tiles without one).
+
 - **The rail file itself ends every train at or near the border station.** Nothing was cut here, but trains to Berlin, Vienna or Bratislava have no stops abroad. They can only be joined at the border station, by train number and time.
 - Many bus trips run only when ordered in advance; they count as normal trips.
 - Some German lines near the border are in the bus file (from DELFI). When Germany is joined they are there twice, and one copy has to go.
@@ -67,3 +69,32 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 - No trip was compared with an official journey planner, only with the published timetable files.
 - Whether tiles at the border overlap with Germany's.
 - How complete the national bus file is for small operators.
+
+## Wrong stops, repaired on 23 December 2026
+
+`countries/czechia-repairs.json` holds four repairs (one coach arrival an hour early at Jihlava; PZ Rudná on lines 44 and 79 in Ostrava; Mikulovice near Znojmo). 61 trips on a workday and 30 at the weekend change; station and trip numbers stay. The files in `country-data/czechia/built` have them, the page gets them with the next common rebuild. `change-times.bin` is smaller because entries of 0 seconds inside one station are no longer kept.
+
+The fourth, added the same day: Česká Lípa, U Hřbitova (town bus 207) had the place of the stop U Lesního hřbitova, 4 km away; OpenStreetMap has it between its neighbours.
+
+## Lines carried on past New Year, 23 December 2026
+
+`lines_that_end.py` (branch of the ideas on lines that end) listed 64 lines without a trip in January. City networks whose timetable the file holds only up to 31 December 2026 take the ordinary days 17 to 20 December (school days before the holidays) instead: 39 lines, 1,376 trips on Thursday and Friday, 690 on Saturday and Sunday. They stand under `carried_on` in `czechia-sources.json`.
+
+| Network | Lines | Why |
+|---|---|---|
+| Žďár nad Sázavou | 1–9 | The town and the operator ZDAR have published timetables for 2027 for all nine. |
+| Nové Město na Moravě | 1–5 | Same operator; nothing about an end found. No timetable for 2027 found either. |
+| Kladno | 601–606, 608–610, 612–614 | The operator's page announces no end; a notice on works that changes five of the lines runs until 2029. |
+| Hranice | 1–8, 12, 13 | The town's draft contract with Transdev names 2027 as its first year; two lines belong to Arriva. |
+| Plzeň | 26 | Ends on 3 January; a report on the changes of January 2027 still names it at its stops. |
+| Milevsko | 850 | The town's only bus line. Nothing about 2027 found: an assumption. |
+
+The times are those of December. Where a 2027 timetable changes something, that is missing until the file has it.
+
+**Left out:** Karlovy Vary 20 (from a car park, two stops), Ligneta 705 and 706 (all lines of this operator end, no sign that they go on), Plzeň N12 (partly replaced), replacement buses, special trains.
+
+Stations keep their numbers; 126 new ones follow at the end. No carried-on trip repeats another one, except two on Saturday beside line 42 in Plzeň.
+
+## Missing stops, 23 December 2026
+
+`walking/missing_stops.sh` added 510,246 walks; then 2,944 walks of the published version were put back. Residents in tiles 10 minutes or more too slow, mean of the day, 12 places: 769,000 → 35,000 for an average place, 3,073,000 → 442,000 for at least one place.

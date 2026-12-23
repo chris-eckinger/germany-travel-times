@@ -1,0 +1,62 @@
+{
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270109/20270102",
+  "sunday": "20270110/20270103"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "dates": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
+   },
+   "trips": {
+    "weekday": 8810,
+    "friday": 8827,
+    "saturday": 6496,
+    "sunday": 6528
+   },
+   "trips_left_out_by_kind_or_operator": 0,
+   "times_filled_in": 0,
+   "trips_by_headway": 0,
+   "through_trips_joined": 1119,
+   "change_times_of_zero_left_out": 104
+  },
+  {
+   "id": "bus",
+   "dates": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
+   },
+   "trips": {
+    "weekday": 151792,
+    "friday": 151965,
+    "saturday": 68064,
+    "sunday": 68349
+   },
+   "trips_left_out_by_kind_or_operator": 0,
+   "times_filled_in": 0,
+   "trips_by_headway": 0,
+   "through_trips_joined": 76,
+   "change_times_of_zero_left_out": 547
+  }
+ ],
+ "double_trips_left_out": {
+  "bus": 85
+ },
+ "copies_between_files": {},
+ "stations_in_the_files": 38336,
+ "stations": 38259,
+ "trips": {
+  "weekday": 160536,
+  "friday": 160726,
+  "saturday": 74547,
+  "sunday": 74856
+ }
+}
