@@ -44,7 +44,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
-      direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+      direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
   followAddress();
 }
@@ -201,7 +201,7 @@ let summitsLoading = null, summitsShown = "";
 function loadSummits() { if (!summitsLoading) summitsLoading = downloadJson(regionMap.folder + "summits.json").then((found) => regionMap.useSummits(found)).catch(() => { summitsLoading = null; }); }
 function renderSummits() {
   const within = filterInForce(), isOn = trialChoice("summits") === "on" && state.places.length && !isComparing();
-  const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value) })) : [];
+  const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: SHOWN_COLOURS[colourNumbersOf([row.value])[0]] })) : [];
   const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text).join() + state.places.map((place) => place.point).join() : ""; if (now === summitsShown) return;
   summitsShown = now; mapView.showSummits(rows);
 }
@@ -1014,6 +1014,32 @@ function renderSwitches() {
   if (!across.hidden) renderSwitch(across, ACROSS_PLACES, acrossPlaces, (key) => { acrossPlaces = key; showValues(); renderSwitches(); });
   renderFilter();
 }
+// Trial "spread": the filter runs by itself from the shortest time to where it was. Nothing is stored while it runs; touching the
+// slider or pressing again ends it, and so does any change of the values shown. The clock runs evenly, up to the time that covers
+// 95% of the regions in view; the slowest places then come at once.
+let playing = null;
+const PLAY_MILLISECONDS = 6000;
+function stopPlaying() { if (!playing) return; const { before } = playing; cancelAnimationFrame(playing.frame); playing = null; state.filterMinutes = before; renderFilter(); showValues(true); drawHexagons(true); }
+function playSpread() {
+  if (playing) { stopPlaying(); return; }
+  const choices = filterChoices(), before = state.filterMinutes, last = filterInForce() ? choices.indexOf(filterInForce()) : choices.length - 1;
+  if (last < 1) return;
+  const until = Math.min(choices[last], Math.max(choices[1], regionMap.timeForShare(0.95))), start = performance.now(), run = playing = { before, frame: 0, shown: -1, pictures: 0 };
+  const next = () => {
+    if (playing !== run) return;
+    const share = (performance.now() - start) / PLAY_MILLISECONDS, found = choices.findIndex((choice) => choice >= share * until), at = share >= 1 || found < 0 ? last : found;
+    if (at >= last || regionMap.range().largest === 0 || !hasValues()) { stopPlaying(); return; }
+    if (at !== run.shown) { run.shown = at; run.pictures++; state.filterMinutes = choices[at]; renderFilter(); showValues(true); drawHexagons(true); }
+    run.frame = requestAnimationFrame(next);
+  };
+  renderFilter(); next();
+}
+function renderPlay() {
+  let button = element("playSpread"); const row = element("filterSlider").closest(".filterRow");
+  if (!button) { button = document.createElement("button"); button.type = "button"; button.id = "playSpread"; button.onclick = (event) => { event.preventDefault(); playSpread(); }; row.insertBefore(button, element("filterValue")); }
+  button.hidden = trial.choices.spread !== "on" || filterChoices().length < 2;
+  button.textContent = playing ? "■" : "▶"; button.setAttribute("aria-label", playing ? "Stop" : "Play: how far you get as time passes"); button.title = button.getAttribute("aria-label");
+}
 // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
 // the colours of the steps that pass at each position.
 function renderFilter() {
@@ -1027,9 +1053,10 @@ function renderFilter() {
   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
   slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")");
   element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : regionMap && regionMap.range().hasGaps ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
-  slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); showValues(true); drawHexagons(true); };
+  renderPlay();
+  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); showValues(true); drawHexagons(true); };
 }
-function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshValues(); }
+function switchesChanged() { stopPlaying(); persist(); renderSwitches(); renderLists(); refreshValues(); }
 
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";

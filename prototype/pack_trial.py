@@ -5,7 +5,7 @@ ticket=<address>: the page that has "D-Ticket only", seen from the one packed he
 <region folder>: the output of build_regions.mjs for the same data. Everything the page can ask for is copied, so that the trial does not depend on
 later updates of the site; only the libraries are those of the site, one folder up. The trial keeps nothing where the public page looks: every name in
 the browser's storage is its own. The regions lie in a folder named after their content, so no browser mixes them with older ones."""
-import json, pathlib, re, shutil, sys
+import hashlib, json, pathlib, re, shutil, sys
 site, regions, target = (pathlib.Path(one).resolve() for one in sys.argv[1:4]); otherDays = "--other-days" in sys.argv; ticketPage = next((one[7:] for one in sys.argv if one.startswith("ticket=")), "")
 here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
 if target.exists() and any(target.iterdir()): sys.exit("The target folder is not empty")
