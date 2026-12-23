@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
-import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js";
+import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, withCountriesBetween, withoutCountry } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -698,11 +698,11 @@ function renderCountries() {
     const row = document.createElement("label"), box = document.createElement("input"), text = document.createElement("span"), size = document.createElement("span");
     row.className = "countryRow"; box.type = "checkbox"; box.checked = Boolean(countries && countries.keys.includes(key)); box.dataset.country = key;
     text.textContent = countryIndex.countries[key].name.replace(/^./, (letter) => letter.toUpperCase()); size.className = "quietText"; size.textContent = downloadText(key);
-    box.onchange = () => switchCountries(offered.filter((other) => (other === key ? box.checked : countries && countries.keys.includes(other))));
+    box.onchange = () => { const inUse = countries ? countries.keys : []; switchCountries(box.checked ? [...inUse, key] : withoutCountry(countryIndex, inUse, key)); };
     row.append(box, text, size); rows.append(row);
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
-    (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (countries && !countries.isFine ? " On this device tiles outside Germany are about 800 m apart everywhere." : "") : "");
+    (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countries.isFine ? " On this device tiles outside Germany are about 800 m apart everywhere." : "") : "");
   renderAwayNote();
 }
 // Places that wait because their country is not switched on.

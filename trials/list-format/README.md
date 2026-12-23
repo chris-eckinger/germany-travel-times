@@ -74,7 +74,7 @@ A file is used only if its check sum is right, the walking tables are the ones i
 
 ## All 96 files
 
-A complete run of `prestore_lists.mjs --tile-set mixed --processes 2` on the data published on 22 December 2026, before the engine with wider trip numbers: 29 minutes on 4 cores, 272.4 MB (546 MB before), largest file 4.39 MB. Worst file: 97.7% of the hours and 99.5% of the values as first shown in the right colour step; no hour more than 15 minutes off.
+A complete run of `prestore_lists.mjs --tile-set mixed --processes 2` on the data and with the engine published on 22 December 2026 (trip numbers of 23 bits included): 29 minutes on 4 cores, 272.4 MB (546 MB before), largest file 4.39 MB. Worst file: 97.7% of the hours and 99.5% of the values as first shown in the right colour step; no hour more than 15 minutes off.
 
 ## In the browser
 

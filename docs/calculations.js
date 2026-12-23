@@ -9,20 +9,23 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=0bab366ea3";
-import { usualSpeed } from "./data.js?v=0bab366ea3";
+import { settings } from "./settings.js?v=359b226f75";
+import { usualSpeed } from "./data.js?v=359b226f75";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
-// How many engines this device may run side by side. Each takes about 0.4 GB while it holds a timetable.
+// How many engines this device may run side by side. Each takes about 0.4 GB while it holds Germany's timetable, and more
+// with other countries: together they stay within settings.enginesMegabytes, but one is always possible.
+// hops: the rides of the largest kind of day of everything in use.
 //   A phone (as recognised below): one.
 //   Otherwise one core stays free for the page, and the reported memory sets a ceiling: 8 GB or more (the most a
 //   browser reports) allows settings.enginesSideBySide, less than that one. A browser that reports no memory at all
 //   (Firefox, Safari) gets settings.enginesSideBySideWithoutMemoryFigure.
-export function engineLimitOf(isPhone, cores, reportedGigabytes) {
+export function engineLimitOf(isPhone, cores, reportedGigabytes, hops = 0) {
   if (isPhone) return 1;
   const byMemory = reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : reportedGigabytes >= 8 ? settings.enginesSideBySide : 1;
-  return Math.max(1, Math.min(settings.enginesSideBySide, (cores || 1) - 1, byMemory));
+  const byTimetable = hops ? Math.floor(settings.enginesMegabytes / (hops * settings.engineBytesPerHop / 1048576)) : settings.enginesSideBySide;
+  return Math.max(1, Math.min(settings.enginesSideBySide, (cores || 1) - 1, byMemory, byTimetable));
 }
 
 // A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
@@ -51,7 +54,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   const isPhone = isPhoneDevice();
   // The numbers in the settings are for the coarse tiles (26 MB a result); a set with more tiles holds fewer, that much larger, results.
   const resultsKeptInMemory = Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
-  state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory);
+  state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory, countries ? countries.mostHops : 0);
   // Results of another tile set than the page's own (mixed) carry its name, so that they never mix.
   // So do results with other countries: a trip may pass through them, so even German tiles can have other values. The mark
   // names the countries with the versions of their data; Germany's own results carry none and stay valid.
@@ -91,7 +94,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=0bab366ea3", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=359b226f75", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
