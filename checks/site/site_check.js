@@ -1034,14 +1034,15 @@ async function runViewFirst(sizeName, browser) {
   await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
   await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(180000));
   await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
-  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }));
+  // Zoomed as by the visitor: the page then leaves the map where it is when the place is added.
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }, { originalEvent: {} }));
   await page.waitForTimeout(800);
   const placeTile = await selectedTile(page), added = Date.now();
   await press(page, "#addPlaceButton", isPhone);
   await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
   const aheadSeconds = (Date.now() - added) / 1000;
   await page.waitForTimeout(700);
-  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
+  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, large: germanyTravelTimes.manifest.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
     running: Boolean(germanyTravelTimes.calculations.state.running), painted: germanyTravelTimes.paintedShare(), value: values ? values[tile] : null, drawn: germanyTravelTimes.drawn().count, legend: document.getElementById("legendNote").textContent, status: document.getElementById("statusLine").textContent,
     largestShare: germanyTravelTimes.settings.viewFirstLargestShareOfTiles }; }, placeTile);
   const partial = await state();
@@ -1084,7 +1085,7 @@ async function runViewFirst(sizeName, browser) {
   const whole = await state();
   const largestDifference = await page.evaluate((known) => { const values = germanyTravelTimes.allValues(); let largest = 0; for (const [tile, value] of Object.entries(known)) { const now = values[tile] === values[tile] ? values[tile] : -1; largest = Math.max(largest, Math.abs(now - value)); } return largest; }, aheadValues);
   const done = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
-  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 2,
+  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 3,      // the tiles in view and two previews of the rest, resolutions 7 and 8
     "largest difference " + largestDifference + " min over " + Object.keys(aheadValues).length + " tiles; the tiles in view were ready " + done.firstSeconds.toFixed(2) + " s into the calculation (search " + done.searchSeconds.toFixed(2) + " s)");
   // Zoomed out to the whole country: a coarse preview of the whole map comes first (one tile in seven, each standing for
   // its hexagon), then every tile's own value. First the same calculation without the preview, for the comparison.
@@ -1105,10 +1106,10 @@ async function runViewFirst(sizeName, browser) {
   await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(0));
   await page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const withPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWith = await valuesDigest(page);
-  check("coarse first: with the whole country in view, the whole map is painted from one tile in seven before the calculation has ended, and most tiles already have their final colour step",
-    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.all / 9 && withPreview.firstTileCount < preview.all / 5 && previewAgainstFinal.sameStep > 0.75,
+  check("coarse first: with the whole country in view, the whole map is painted from one large tile in seven before the calculation has ended, and most tiles already have their final colour step",
+    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.large / 9 && withPreview.firstTileCount < preview.large / 5 && previewAgainstFinal.sameStep > 0.75,
     withPreview.firstTileCount + " of " + preview.all + " tiles ready " + withPreview.firstSeconds.toFixed(2) + " s into the calculation (search " + withPreview.searchSeconds.toFixed(2) + " s, whole tile step " + withPreview.tilesSeconds.toFixed(2) + " s); preview against final: " + (100 * previewAgainstFinal.sameStep).toFixed(1) + "% of the tiles in the same colour step");
-  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 1 && withPreview.direction === "to",
+  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 2 && withPreview.direction === "to",
     digestWith + " and " + digestWithout + "; tile step without the preview " + withoutPreview.tilesSeconds.toFixed(2) + " s");
   check("view first: no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -1382,9 +1383,9 @@ async function runOrder(sizeName, browser) {
   await context.close();
 }
 
-// node site_check.js [quick | thorough | order] [laptop | phone]      order: only the check of the order of calculating a list
+// node site_check.js [quick | thorough | order | links | tiles | view] [laptop | phone]      the last four: only that part (order: the order of calculating a list)
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = await serve(siteFolder);
@@ -1396,6 +1397,7 @@ async function runOrder(sizeName, browser) {
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
       else if (words.includes("links")) await runLinks(sizeName, browser);
+      else if (words.includes("view")) await runViewFirst(sizeName, browser);
       else if (words.includes("tiles")) await runTileSets(sizeName, browser);
       else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); }
       else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); await runOrder(sizeName, browser); }
