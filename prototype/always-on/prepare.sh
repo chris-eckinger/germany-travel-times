@@ -9,13 +9,14 @@
 #                   and has to write marks-<kind> (and marks-<kind>-ticket where the dump has the D-Ticket), one byte per ride in the order of the export.
 #                   All kinds in one call, since a Saturday is also the day after a Friday.
 #                   Without it: trials/regions/shared_table.sh of this repository if it is there and the marks are not in <work folder>/europe already.
+#   MARKS           result folders of share_marks.sh (full paths, separated by spaces): step 3 then only puts these together. Needs the same cut in REGIONS
 #   PYTHON          a Python with numpy, scipy and pymetis (python3)
 #   REGIONS         a cut made earlier (as regions-weekday-17-countries.bin), taken instead of step 2; it must have as many stations
 #   REGION_RIDES    rides a day per region aimed at (1500000)
 #   LARGEST_SHARE   most hourly values in percent that may have another colour (0.001); values quicker than today's search always stop the run
 #   CHECK_PLACES    a file with lines "name latitude longitude" (check_places.txt)
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,18p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,19p "$0"; exit 2; }
 mkdir -p "$1"; work=$(cd "$1" && pwd); site=$(cd "$2" && pwd); kinds=${3:-weekday}; tickets=${4:-all}; python=${PYTHON:-python3}
 dump=$work/europe; lab=$work/lab; new=$work/files; mkdir -p "$dump" "$lab" "$new"
 say() { echo "$(date +%H:%M:%S) $*"; }
@@ -51,6 +52,7 @@ find_marks() {
   local kind ticket name
   local missing="" exact=$here/../../trials/regions/shared_table.sh
   for kind in $needed; do [ -f "$dump/marks-$kind" ] || missing=yes; done
+  if [ -n "${MARKS:-}" ]; then "$python" -I "$here/merge_marks.py" "$dump" $MARKS; missing=""; fi
   if [ -z "${MARKS_COMMAND:-}" ] && [ -n "$missing" ] && [ -f "$exact" ]; then MARKS_COMMAND=$exact; fi
   if [ -n "${MARKS_COMMAND:-}" ]; then $MARKS_COMMAND "$dump" "$dump/part_b.i4" "$dump" $needed; fi
   for ticket in ${tickets//,/ }; do for kind in $needed; do
