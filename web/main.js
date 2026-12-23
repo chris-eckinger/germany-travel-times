@@ -621,7 +621,7 @@ function renderLegend() {
     if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
     return;
   }
-  const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
+  const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   if (homePreviewShown()) parts.push("Germany shows the ready-made result, which leaves out trips through " + countryNames(countries.keys) + "; the values with them are being calculated. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
@@ -1156,12 +1156,15 @@ function selectPoint(latitude, longitude, name, moveMap, outlinesLoaded = false)
 // The lines a tile shows: its value, then the places with their own times, as far as their results are in memory. With
 // many places the selected tile (detailed) names only the three nearest and the three farthest, and a tile under the
 // pointer just says how many places count. A long list keeps only its sums, so there the places are not named at all.
+// Whether hours of the night (23 to 5) are among those that count now.
+const nightCounts = () => Boolean(shares) && [23, 0, 1, 2, 3, 4].some((hour) => shares[hour] > 0);
 function valueLines(tile, detailed) {
   const lines = [];
   if (!tileValues) return lines;
   if (tilesNotYet && tilesNotYet[tile]) return ["calculating…"];
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
-  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? "" : " within 24 hours"));
+  // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
+  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? " on average" + (nightCounts() ? ", nights included" : "") : " within 24 hours"));
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (countedJobs.length > 1) lines.push("weighted mean over " + countedJobs.length + " places"); return lines; }
   const entries = countedJobs.map((job, index) => ({ job, minutes: minutesOfTile(hours[index], 0, shares) }));
