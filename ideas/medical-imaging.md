@@ -10,7 +10,8 @@
 | 2 | **"Longest trip" for long lists** from 2 to 9 places instead of all 49 | method | 99.8 to 100% the same colour |
 | 3 | **A subtraction picture:** "Sunday minus weekday" as a view | inspiration, became a method | picture made; evidence from radiology is good; not tried with visitors |
 | 4 | **How exact is exact enough:** compare with how unsure the walking speed is | yardstick | walking 4.2 instead of 4.8 km/h changes 6% of the colours |
-| 5 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
+| 5 | **Motion correction:** a finished picture moved to a neighbouring place | method | 1 km away 98%, 3 km 96 to 97%, 10 km 90 to 93% the same colour |
+| 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
 
@@ -37,7 +38,16 @@ In all: 58 areas with nothing in the week but something at the weekend (many are
 
 **The good news from the comparison there and back:** 0.9% of the tiles differ by more than 90 minutes, mostly thinly served places in Finland, Estonia, Latvia and Sweden. No city stands out.
 
-**Tested with planted errors.** 40 spots in Germany lost one direction of their buses. There-against-back found 12 of 40 at a limit of 30 minutes (2 of them looked odd before) and flagged 4.5% of ordinary spots; at 60 minutes 6 of 40 and 0.1%. So it misses most such errors: walks and other lines hide them. A quiet result is no proof of clean data. Counting was not tested with planted errors.
+**Tested with planted errors.** 40 spots in Germany lost one direction of their buses. There-against-back found 12 of 40 at a limit of 30 minutes (2 of them looked odd before) and flagged 4.5% of ordinary spots; at 60 minutes 6 of 40 and 0.1%. So it misses most such errors: walks and other lines hide them.
+
+**Counting, tested the same way:** at 198 spots in Germany weekday bus trips were taken out.
+
+| Missing | All of them | 70% | 50% |
+|---|---|---|---|
+| within 8 km | 189 found | 103 | 26 |
+| within 3 km | 85 | 30 | 12 |
+
+One of the 198 was flagged before. So counting reliably finds an area that has lost its buses, half of the cases where a large company is gone, and little below that. A quiet result is no proof of clean data.
 
 **Proposal.** Run `service_by_day.py` before every publish and read the list, as is done with trips joined at a border.
 
@@ -91,7 +101,23 @@ For whoever looks for a home it answers "where am I stuck at the weekend?" The p
 
 So the yardstick of 95% is about as strict as not knowing whether somebody walks 4.8 or 4.2 km/h. An estimate with 98% or more is as good as a small change of that number. **But** a change of speed shifts everything a little, while an estimate can be far off at a single tile. The largest error has to be named beside the share.
 
-## 5. Tried and dropped
+## 5. Motion correction: move the finished picture to the neighbour
+
+**Principle.** A patient breathes between two pictures. The second is not made anew; the first is shifted until the two fit.
+
+**Here.** Somebody moves a place by a few streets, or adds one beside an earlier one. The new picture is nearly the old one plus a constant: how much longer or shorter the way to the next good station is. That constant can be read from the surroundings of the new place, which the search by region has first. 20 random places, each with a neighbour at 1, 3 and 10 km:
+
+| Distance | Old picture unchanged | Moved, surroundings up to 150 min (worst) | Up to 240 min (worst) | 99% within |
+|---|---|---|---|---|
+| 1 km | 94% (83) | 98% (84) | 98% (93) | 43 / 23 min |
+| 3 km | 88% (61) | 96% (67) | 97% (88) | 78 / 38 min |
+| 10 km | 77% (46) | 90% (40) | 93% (77) | 141 / 64 min |
+
+Middle place of 20; tiles in the surroundings are counted as exact (1 to 5% of all). It needs no file, only a result that is there already, in memory or kept in the browser. That beats a map known beforehand (80 to 87%, below) wherever a neighbour exists. Reading the constant from 8 opposite searches works as well (98, 96 and 93%), but costs more than calculating the place.
+
+**Where it breaks down.** The worst cases are bad: a neighbour on another line or with a single bus is not a shifted copy. So up to about 3 km, marked as an estimate, no minutes in the card. The surroundings were cut out of finished results here, not taken from the search by region; speed in the page was not measured. How often visitors add a place within 3 km of another is unknown.
+
+## 6. Tried and dropped
 
 | Idea | Outcome |
 |---|---|
@@ -120,4 +146,4 @@ In a contest for quick MRI reconstruction, the best programs sometimes drew vess
 
 Searched in English, Chinese (few-view CT with an earlier picture as the base: faults of the earlier picture carry over, which fits our failed "weekday as a base for Sunday") and Japanese (subtraction of earlier pictures).
 
-**Not looked into yet:** motion correction, ultrasound, reading-room triage, how doubt is shown to doctors.
+**Not looked into yet:** ultrasound, reading-room triage, how doubt is shown to doctors.
