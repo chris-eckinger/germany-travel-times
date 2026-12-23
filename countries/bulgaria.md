@@ -2,21 +2,21 @@
 
 How the data of Bulgaria was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/bulgaria.json`; the numbers of the finished build: `country-data/bulgaria/contents.json`. Sources read on 22 December 2026.
 
-**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/bulgaria/`, the link in `link-romania/`. The complete version has a timetable but no walks; no more work is done on it until the licences are settled.
+**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/bulgaria/`, the link in `link-romania/`. Figures of the versions with uncleared files are not given in this repository.
 
 What is clear, what waits and for whom: `countries/licence-question.md`.
 
-**Would the map be useful?** With cleared sources: all trains and seven cities from Monday to Friday, but without Sofia's city traffic. Inside Sofia it shows only how far one can walk. On Saturdays and Sundays only trains, Varna, Yambol and Aytos. The missing Sofia is the largest gap: one answer from Sofia's transport authority would more than double the trips.
+**Would the map be useful?** With cleared sources: all trains and seven cities from Monday to Friday, but without Sofia's city traffic. Inside Sofia it shows only how far one can walk. On Saturdays and Sundays only trains, Varna, Yambol and Aytos. The missing Sofia is the largest gap: the answer from Sofia's transport authority matters most.
 
-| | Cleared (in `country-data/bulgaria/`) | Complete (not in this repository) |
-|---|---|---|
-| Trips Monday to Thursday / Friday / Saturday / Sunday | 9,790 / 9,790 / 2,635 / 2,636 | 29,339 / 29,342 / 15,088 / 14,999 |
-| of these trains | 577 / 577 / 558 / 562 | the same |
-| Stations, of these with trains | 2,754, 659 | 5,017, 659 |
-| Residents within 1 km of a stop, straight line | 32% | 52% |
-| Residents within 3 km of a railway station, straight line | 53% | 53% |
+| | Cleared (in `country-data/bulgaria/`) |
+|---|---|
+| Trips Monday to Thursday / Friday / Saturday / Sunday | 9,790 / 9,790 / 2,635 / 2,636 |
+| of these trains | 577 / 577 / 558 / 562 |
+| Stations, of these with trains | 2,754, 659 |
+| Residents within 1 km of a stop, straight line | 32% |
+| Residents within 3 km of a railway station, straight line | 53% |
 
-Cleared are 33% of the trips from Monday to Friday and 17% at the weekend, but all of the trains.
+All trains of the country are cleared.
 
 ## Build
 
@@ -40,7 +40,7 @@ Nothing in the timetable depends on ODbL.
 - **Trains: 7, 8, 2 and 3 January 2027**, as in the other countries. The railway file ends about 20 January. 6 January is a public holiday, 7 and 8 January are not. No date from 21 December to 20 January misses more than 1% of the usual train calls at larger stations.
 - Sofia, both shuttles, Burgas, Samokov, Aytos: the same dates.
 - Plovdiv, Varna, Stara Zagora, Sliven, Dobrich, Kazanlak, Yambol: 22 December for Monday to Thursday and for Friday, 26 and 27 December for the weekend (Varna's Sunday 20 December, Yambol's weekend 2 and 3 January), because the files hold only about a week.
-- Files of the national access point that end with the year: 17 to 20 December; Blagoevgrad's Saturday 19 December, because its Saturdays in January have a sixth of the trips.
+- Files of the national access point that end with the year: 17 to 20 December; Blagoevgrad's Saturday 19 December, because its Saturdays in January are not normal ones.
 
 **Clock:** German clock in all files, one hour behind Bulgarian time; `time_zone` in `countries.json` is Europe/Sofia.
 
@@ -59,5 +59,5 @@ Nothing in the timetable depends on ODbL.
 
 - Walks, border and page: see `countries/romania.md`. Page check from Sofia Central Station passed at laptop and phone size.
 
-- 212 trips of all sources but the small municipalities, on all kinds of day, compared with the raw files by a separate script: first and last stop and time agree in all of them.
+- Trips of all sources but the small municipalities, on all kinds of day, compared with the raw files by a separate script: first and last stop and time agree in all of them.
 - Not checked: times against an official planner; whether the city files are complete.

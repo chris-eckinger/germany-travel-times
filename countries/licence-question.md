@@ -103,16 +103,16 @@ For the owner to send. Whether these files may be worked with before an answer i
 
 Check before sending that "free, non-commercial" is still true. An answer that allows only non-commercial use does not count as cleared.
 
-| Publisher | Address of the file | What it brings (trips Monday to Thursday) |
-|---|---|---|
-| external.gtfs.ro, admin@flash-its.eu: Iași, Constanța, Craiova, Oradea, Arad, Brăila, Bistrița, Satu Mare, Zalău, Tulcea, Mediaș, Dej, Călărași, Sinaia, and Burgas in Bulgaria | https://external.gtfs.ro/ (one question for all) | about 33,000 with Cluj |
-| Sofia (Centre for Urban Mobility), office@sofiatraffic.bg | https://gtfs.sofiatraffic.bg/api/v1/static | 16,280 |
-| gtfs.opendev.ro: Buzău, Suceava, Botoșani, Târgoviște, Reșița, Râmnicu Sărat, Odorheiu Secuiesc | https://gtfs.opendev.ro/ | about 4,300 |
-| Timișoara (SMTT), relatii.publice@smtt.ro | https://smtt.ro/transit/gtfs/maps/smtt-timisoara-ro.zip | 4,353 |
-| Vrancea county, it@cjvrancea.ro | https://cjvrancea.ro/gtfs.zip | 980 |
-| Focșani | https://tpfocsani.ro/images/gtfs/GTFS.zip | 863 |
-| Bulgarian national access point, ekipntd@mtc.government.bg | https://sipbg.gov.bg/bgnap/portal/ | 2,400 |
-| Attica Group (ferries in Greece), https://www.attica-group.com/contact-general | see `countries/sources/greece.json` | not counted |
-| Thessaloniki metro | see `countries/sources/greece.json` | not counted |
+| Publisher | Address of the file |
+|---|---|
+| external.gtfs.ro, admin@flash-its.eu: Iași, Constanța, Craiova, Oradea, Arad, Brăila, Bistrița, Satu Mare, Zalău, Tulcea, Mediaș, Dej, Călărași, Sinaia, and Burgas in Bulgaria | https://external.gtfs.ro/ (one question for all) |
+| Sofia (Centre for Urban Mobility), office@sofiatraffic.bg | https://gtfs.sofiatraffic.bg/api/v1/static |
+| gtfs.opendev.ro: Buzău, Suceava, Botoșani, Târgoviște, Reșița, Râmnicu Sărat, Odorheiu Secuiesc | https://gtfs.opendev.ro/ |
+| Timișoara (SMTT), relatii.publice@smtt.ro | https://smtt.ro/transit/gtfs/maps/smtt-timisoara-ro.zip |
+| Vrancea county, it@cjvrancea.ro | https://cjvrancea.ro/gtfs.zip |
+| Focșani | https://tpfocsani.ro/images/gtfs/GTFS.zip |
+| Bulgarian national access point, ekipntd@mtc.government.bg | https://sipbg.gov.bg/bgnap/portal/ |
+| Attica Group (ferries in Greece), https://www.attica-group.com/contact-general | see `countries/sources/greece.json` |
+| Thessaloniki metro | see `countries/sources/greece.json` |
 
 Brașov's file was drawn by a private person from OpenStreetMap; the question goes to the maintainer of the repository named in `countries/sources/romania.json`.

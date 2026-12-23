@@ -2,21 +2,21 @@
 
 How the data of Romania was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/romania.json`; the numbers of the finished build: `country-data/romania/contents.json`. Sources read on 22 December 2026.
 
-**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/romania/`. Not joined to Hungary yet, so nothing leads to Germany. The complete version has a timetable but no walks; no more work is done on it until the licences are settled.
+**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/romania/`. Not joined to Hungary yet, so nothing leads to Germany. Figures of the versions with uncleared files are not given in this repository.
 
 What is clear, what waits and for whom: `countries/licence-question.md`.
 
 **Would the map be useful?** With cleared sources only it is a railway map: every train in Romania and nothing else. Good for trips from town to town, misleading inside Bucharest and the other cities, where it shows only how far one can walk. With all sources it would add about 30 cities.
 
-| | Cleared (in `country-data/romania/`) | Complete (not in this repository) |
-|---|---|---|
-| Trips Monday to Thursday / Friday / Saturday / Sunday | 1,781 / 1,812 / 1,573 / 1,571 | 83,925 / 83,990 / 53,970 / 53,885 |
-| of these from the railway file, with about 100 buses of the railway | all | the same |
-| Stations, of these with trains | 1,692, 1,631 | 11,773, 1,631 |
-| Residents within 1 km of a stop, straight line | 14% | 44% |
-| Residents within 3 km of a railway station, straight line | 49% | 49% |
+| | Cleared (in `country-data/romania/`) |
+|---|---|
+| Trips Monday to Thursday / Friday / Saturday / Sunday | 1,781 / 1,812 / 1,573 / 1,571 |
+| of these from the railway file, with about 100 buses of the railway | all |
+| Stations, of these with trains | 1,692, 1,631 |
+| Residents within 1 km of a stop, straight line | 14% |
+| Residents within 3 km of a railway station, straight line | 49% |
 
-Cleared are 2.1% of the trips from Monday to Thursday, but all of the trains.
+All trains of the country are cleared; the buses, trams and the metro are not.
 
 ## Build
 
@@ -46,7 +46,7 @@ The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-S
 | **Trains** | **7, 8, 2 and 3 January 2027**, as in the other countries, so trains to Hungary and Bulgaria can be joined |
 | Timișoara, Brașov, Suceava | 14 to 17 January, because their files treat 7 January as a holiday |
 | Bucharest, Iași, Galați, Buzău city, Satu Mare, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | 17 to 20 December 2026, because their files end between 30 December and 7 January |
-| All others | 7, 8, 2 and 3 January; as many trips as in any normal week |
+| All others | 7, 8, 2 and 3 January |
 
 6 and 7 January are public holidays in Romania. Of the usual train calls at larger stations 3.0% are missing on 6 January and none on the four chosen days.
 
@@ -76,7 +76,7 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 - **Train times** compared with the timetable Transferoviar Călători publishes itself: 62 of 64 trains the same at every station, two differ at some stations.
 - **Rides that take up to 24 hours to the next stop** in the files made with the TransitData program (Bistrița, Craiova, Brăila, Oradea and others): one wrong value per line. Rides of an hour or more that would be slower than walking are replaced by the distance at 20 km/h; the start time is kept. In Bistrița and Craiova this touches many trips, so times there are less certain.
 - Departures at two platforms of the same name count from the second one, so a few bus trips are one or two minutes shorter.
-- Trips that repeat another one of the same day are left out once (about 1,900, half of them in Bistrița).
+- Trips that repeat another one of the same day are left out once.
 
 ## Walks and the border to Bulgaria
 
@@ -94,5 +94,5 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 
 ## Not checked
 
-- Bus times against an official planner. 242 trips of all sources and kinds of day were compared with the raw files by a separate script: first and last stop and time agree except for the repairs named above.
+- Bus times against an official planner. Trips of all sources were compared with the raw files by a separate script: first and last stop and time agree except for the repairs named above.
 - The mirrored weeks of 2026/27 against the railway's own planner: it has a robot check, and the official open data could not be reached.
