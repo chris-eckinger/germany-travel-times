@@ -26,6 +26,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **20. Hold to see before** | The blink comparator that found Pluto | **Works, trial ready.** Hold a button in the legend and the map before the last change lies there |
 | **21. Best hour to leave** | Visibility charts of observers | **Works, trial ready.** The card shows the 24 hours as bars and names the good ones: Frankfurt to Görlitz 5 to 19 o'clock, about 7 h 09, otherwise up to 10 h 24 |
 | **22. See the connections** | Links between star catalogues | **Works, trial ready; the owner decides about privacy.** A link in the card opens a journey planner with everything filled in |
+| **23. Quickest round trip** | Planning a telescope's night | **Works, trial ready.** With 3 to 16 places a button finds the order with the least time on the way, exactly, and draws it |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -700,6 +701,34 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 
 **Risk.** Whoever sees another time there may doubt the map. A sentence "single trips, without the waiting" may be needed. The card grows by one or two lines.
 
+## 23. Quickest round trip: visit all places in the best order
+
+![Seven European cities in the quickest order, on a phone](astro-physics/round_trip.jpg)
+
+**In the sky.** A telescope loses time whenever it turns from one star to the next. So the night is planned like a round trip: in the order with the least turning. For 100 stars that took a fifth of the time a random order takes ([Handley, Petigura and Misic 2023](https://arxiv.org/abs/2310.18497), most pages read).
+
+**Here.** Whoever enters several places may want to visit them all: a tour through cities, friends in turn, an Interrail trip. With three to 16 places a button "Quickest round trip" stands under the list. It names the order, the time of every leg and the total, and draws the line on the map. "Back to Frankfurt" can be switched off, then the trip ends anywhere. "Number the places this way" puts the list into this order. Trial: `#trials=1&round=on`.
+
+**Why it costs little.** The page already searches from every place. Only the times at the tiles of the other places are missing, also outside the view; the page can already ask for single tiles. No new data and no server.
+
+| Tried | On the way | In the order of the list | Waiting after the press |
+|---|---|---|---|
+| 6 German cities, laptop | 23 h 24 | 13 h more | 8 s |
+| 7 cities in 6 countries, phone size | 41 h 35 | 21 h more | 14 s |
+| 14 cities in 6 countries, laptop | 53 h 07 on a Sunday | not noted | 29 s |
+
+The orders of the lists were mine and not sensible ones, so the hours saved say little about real visitors.
+
+**Checked.** The order is exact, not a guess: in 400 made-up cases it equalled the best of all orders (`round_trip_check.mjs`). For 16 places it takes about 20 ms. From and to, Mon-Thu and Sunday, with my other trials: no script errors. Not on a real phone.
+
+**Where it breaks down.**
+- Stars set, cities do not; opening hours, nights and the length of stays are not counted.
+- Every leg is the average of the hours that count, with the waiting. Whoever picks good trains needs less. The best order for one certain day can differ.
+- Fares, seat reservations and sights on the way do not enter.
+- Above 16 places the button is missing. Improving a first guess step by step would go further, but found the best order in only 54 of 60 cases, and then "quickest" would be untrue.
+
+**Is it wanted?** `SPEC.md` asks for a map of everything, not for a route. This is an addition for visitors with several places, and for the owner to decide.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -732,6 +761,7 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 | Source | Read | Used as |
 |---|---|---|
 | [Wenger and others 2000, SIMBAD](https://arxiv.org/abs/astro-ph/0002110) | In part | Principle for idea 22: link to who knows more |
+| [Handley and others 2023, travelling telescope](https://arxiv.org/abs/2310.18497) | Most pages | Idea 23: the best order of several goals |
 | [Gafton and Losada 2026, Visplot](https://arxiv.org/abs/2604.14151) | In part | Principle for idea 21: the hours in which a target stands well |
 | [Infante-Sainz and Akhlaghi 2024, Gnuastro colour pictures](https://arxiv.org/abs/2401.03814) | Full text | No use found |
 | [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
@@ -818,6 +848,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `save_picture.py`, `picture.js` | Idea 19: the trial; `#trials=1&picture=on`. Goes in after `summit_minutes.py` and before `spread_play.py` |
 | `hours_chart.py` | Idea 21: the trial, `#trials=1&hours=on`; goes in before `blink.py` |
 | `journeys.py` | Idea 22: the trial, `#trials=1&journeys=transitous` or `google`; before `blink.py` |
+| `round_trip.py` | Idea 23: the trial, `#trials=1&round=on`; before `blink.py`. `node round_trip_check.mjs <changed main.js>` compares the order with every possible one |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
