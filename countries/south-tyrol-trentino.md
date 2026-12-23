@@ -37,8 +37,10 @@ Outline: OpenStreetMap relation 45757, the region of the two provinces.
 ## Checks
 
 - `walking/check_tables.py`: no problems. 40 random tiles calculated again independently: 226 entries, no difference (20 of the tiles skipped because their lists reach beyond 3 km).
-- `checks/site/country_check.js`: passed with Germany at laptop size (20 checks) and phone size (21): Munich to Bolzano 6 h 27, to Trento 7 h 13, waiting included. Every hourly value of every tile for one place in Bolzano on a weekday is that of the native program.
+- `checks/site/country_check.js`: passed with Germany at laptop size (20 checks) and phone size (21): Munich to Bolzano 6 h 26, to Trento 6 h 49, waiting included. Every hourly value of every tile for one place in Bolzano on a weekday is that of the native program.
 - Fastest trains on a weekday: Bolzano–Trento 36 minutes, Bolzano–Merano 40, Trento–Verona 66, Brenner–Innsbruck 38.
 - Not checked: single bus times against the operators' own pages.
 - Joining with Germany: no trip lost or slower on any of the four days (`checks/countries_lost.py`), no walk shorter than the straight line (`checks/countries_walks.py`).
 - Five Railjets each way per day go through as one train. The German file cuts them at Kufstein and Brenner; `through_trains` in `countries.json` puts them together. ÖBB's page names the line Munich–Innsbruck–Bolzano–Verona; that the trains to Venice and Bologna also run through is taken from the times in the file, not confirmed by a page.
+- Walks chosen by line (`walking/README.md`), 23 December 2026: 263,373 walks from tiles before, 339,993 now, none lost and none with another time; 16,182 walks between stops before, 31,852 now. Tiles 1.13 MB before, 1.35 MB now. 20 tiles and 20 stations calculated again independently: no difference.
+- Impossible times (`checks/wrong_stations_live.py`): none.
