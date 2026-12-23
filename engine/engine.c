@@ -14,7 +14,7 @@
 // Limits of the hop table: 1,048,576 stations, 8,388,608 trips per service day, departures before 72:49:04.
 // Rides of 8,191 s (2 h 16 min) or longer are kept in a list next to the table (at most 32,768 per service day; Germany has about 1,200).
 #ifdef __wasm__
-typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef int int32_t; typedef unsigned int uint32_t; typedef __SIZE_TYPE__ size_t;
+typedef unsigned char uint8_t; typedef short int16_t; typedef unsigned short uint16_t; typedef int int32_t; typedef unsigned int uint32_t; typedef unsigned long long uint64_t; typedef __SIZE_TYPE__ size_t;
 #define EXPORT(name) __attribute__((export_name(#name)))
 #else
 #include <stdint.h>
@@ -735,20 +735,16 @@ static inline __attribute__((always_inline)) void scan_hops(const int32_t revers
 static __attribute__((noinline)) void scan_hops_to_place(void) { scan_hops(0); }
 static __attribute__((noinline)) void scan_hops_from_place(void) { scan_hops(1); }
 
-// One calculation. direction: 0 = to the place, 1 = from the place.
-// The place is its access list: stations with walking seconds. With extend_by_footpaths, each footpath neighbour of an access
-// station joins the list with the walking seconds through that station; this makes the two directions mirror images of each other.
-// Returns the number of stations in the place's list, -1 when memory ran out, -2 when the setup is incomplete.
-// Afterwards and until the next scan: hourly(), earliest_arrival(), evaluate_tiles(), profile_length(), profile_data().
-EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t extend_by_footpaths) {
-    if (!days_chosen || station_count == 0 || (direction != DIRECTION_TO_PLACE && direction != DIRECTION_FROM_PLACE)) return -2;
+// What every calculation starts with: empties the results of the last one and notes the walks of the place. Returns the number of
+// stations in the place's list, or a negative result.
+static int32_t begin_scan(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t extend_by_footpaths) {
+    if (station_count == 0 || (direction != DIRECTION_TO_PLACE && direction != DIRECTION_FROM_PLACE)) return -2;
     out_of_memory = 0; scan_direction = direction; hourly_minutes_ready = 0;
     // every scan starts with empty profile memory, so that memory use does not creep up from place to place
     if (!profile_memory_start) profile_memory_start = heap_top;
     discard_profiles();
     for (int32_t station = 0; station < station_count; station++) walk_to_place[station] = NEVER;
     for (int32_t word = 0; word < (station_count + 31) / 32; word++) walk_marks[word] = 0;
-    for (int32_t day = 0; day < 3; day++) for (int32_t trip = 0; trip < day_copies[day].trip_count; trip++) day_copies[day].seats[trip] = NEVER;
     for (int32_t index = 0; index < access_count; index++) {
         int32_t station = access_stations[index], seconds = access_seconds[index];
         if (station < 0 || station >= station_count || seconds < 0) return -2;
@@ -760,14 +756,30 @@ EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t
     }
     int32_t access_total = 0;
     for (int32_t station = 0; station < station_count; station++) if (walk_to_place[station] != NEVER) { walk_marks[station >> 5] |= (uint32_t)1 << (station & 31); access_total++; }
-
-    if (direction == DIRECTION_TO_PLACE) scan_hops_to_place(); else scan_hops_from_place();
-
+    return access_total;
+}
+static int32_t end_scan(int32_t access_total) {
     int32_t total_pairs = 0;
     for (int32_t station = 0; station < station_count; station++) total_pairs += station_states[station].count;
     last_access_stations = access_total; last_profile_pairs = total_pairs;
     return out_of_memory ? -1 : access_total;
 }
+
+// One calculation. direction: 0 = to the place, 1 = from the place.
+// The place is its access list: stations with walking seconds. With extend_by_footpaths, each footpath neighbour of an access
+// station joins the list with the walking seconds through that station; this makes the two directions mirror images of each other.
+// Returns the number of stations in the place's list, -1 when memory ran out, -2 when the setup is incomplete.
+// Afterwards and until the next scan: hourly(), earliest_arrival(), evaluate_tiles(), profile_length(), profile_data().
+EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t extend_by_footpaths) {
+    if (!days_chosen) return -2;
+    const int32_t access_total = begin_scan(direction, access_count, access_stations, access_seconds, extend_by_footpaths);
+    if (access_total < 0) return access_total;
+    for (int32_t day = 0; day < 3; day++) for (int32_t trip = 0; trip < day_copies[day].trip_count; trip++) day_copies[day].seats[trip] = NEVER;
+    if (direction == DIRECTION_TO_PLACE) scan_hops_to_place(); else scan_hops_from_place();
+    return end_scan(access_total);
+}
+
+#include "patterns.h"
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Results of the last scan

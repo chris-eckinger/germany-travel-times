@@ -4,6 +4,7 @@
 # every tile of Germany, as the website calculates them; for the results of the prestored lists). Also the reader of the
 # ready-made lists (engine/list_file.wasm) and the program that packs them (engine/build/pack_list); these two need
 # -ffp-contract=off, since packing and reading must do the same arithmetic to the last bit.
+# engine/build/pack_patterns packs running patterns into a pattern file (called by prep/patterns.py).
 # Needs clang with the WebAssembly target and LLVM's linker (wasm-ld). The native program also compiles with gcc.
 set -e
 cd "$(dirname "$0")"
@@ -14,4 +15,5 @@ ${CC:-clang} -O3 -Wall -Wextra -o build/tile_matrix tile_matrix.c -lm
 ${CC:-clang} -O3 -Wall -Wextra -o build/list_results list_results.c -lm
 clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin-memcpy -msimd128 -mbulk-memory -ffp-contract=off -Wall -Wextra -Wno-unused-function -Wl,--no-entry -Wl,--strip-all -o list_file.wasm list_file.c
 ${CC:-clang} -O3 -ffp-contract=off -Wall -Wextra -o build/pack_list pack_list.c -lm
-ls -l engine.wasm list_file.wasm build/engine_native build/tile_matrix build/list_results build/pack_list
+${CC:-clang} -O3 -Wall -Wextra -o build/pack_patterns pack_patterns.c
+ls -l engine.wasm list_file.wasm build/engine_native build/tile_matrix build/list_results build/pack_list build/pack_patterns
