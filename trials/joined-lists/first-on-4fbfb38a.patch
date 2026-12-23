@@ -1,0 +1,744 @@
+diff --git a/checks/site/kept_lists_check.js b/checks/site/kept_lists_check.js
+new file mode 100644
+index 00000000..2f03d7f5
+--- /dev/null
++++ b/checks/site/kept_lists_check.js
+@@ -0,0 +1,112 @@
++// Long lists on the region map with sums kept from an earlier visit (web/keptlists.js): the same sums and gaps, bit for bit, as when all is worked
++// out anew, also when only a part of the view is kept, a weight has changed, or the timetables are others; clearing and a missing storage.
++//     node checks/site/kept_lists_check.js [chromium|firefox|webkit] [phone] [days]
++// With "days": all kinds of day, both directions, all connections and the D-Ticket, each against a new calculation, while the others are kept too.
++// Uses the published trial's data (docs/trial) with the modules of web/ and the first ready-made list of docs/lists.json. Prints the times as well.
++const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
++const engine = process.argv[2] || "chromium", isPhone = process.argv.includes("phone"), withDays = process.argv.includes("days"), root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-lists-"));
++for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js")) fs.symlinkSync(path.join(trial, name), path.join(folder, name));
++for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
++fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
++// The trial names the folder of the regions after its mark.
++const regionFolder = fs.readdirSync(trial).find((name) => /^regions(-[0-9a-f]+)*$/.test(name)) + "/";
++fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
++let failed = 0, count = 0;
++const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
++const { tickets } = JSON.parse(fs.readFileSync(path.join(trial, "regions.json")));      // the page may offer only all connections
++const places = JSON.parse(fs.readFileSync(path.join(root, "docs/lists.json"))).lists[0].places.map(({ latitude, longitude }) => [latitude, longitude]);
++const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 } }, BERLIN = { zoom: 8.5, box: { south: 52, north: 53, west: 12.6, east: 14.2 } };
++(async () => {
++  const server = await serve(folder), browser = await playwright[engine].launch(), newContext = () => browser.newContext(isPhone ? { viewport: { width: 390, height: 844 } } : {});
++  // steps: [{ view, day: [direction, kind of day, ticket], weights (place number -> weight), watch, clear, wait: until something new is kept }]
++  const visit = async (context, steps, before) => {
++    const page = await context.newPage(), files = [], errors = []; page.on("request", (request) => files.push(request.url().split("/").pop())); page.on("pageerror", (error) => errors.push(error.message));
++    if (before) await page.addInitScript(before);
++    if (isPhone && engine === "chromium") await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
++    await page.goto(address + "check.html");
++    const answers = await page.evaluate(async ({ places, steps, isPhone, regionFolder }) => {
++      const { createRegionMap } = await import("./regionmap.js"), { openRegions } = await import("./regionsets.js"), { loadManifest } = await import("./data.js"), { loadCountryIndex } = await import("./countries.js"), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
++      let view = steps[0].view, started = performance.now(); const mapView = { box: () => view.box, map: { getZoom: () => view.zoom } }, answers = [];
++      const getRegions = async (mark, folder) => { const manifest = await loadManifest(), index = await loadCountryIndex(manifest, true); if (globalThis.withoutSets) for (const { key } of index.sets) index.setsLeftOut.add(key); const regions = await openRegions(index, manifest, mark, folder); return globalThis.otherMark ? { ...regions, mark: globalThis.otherMark } : regions; };
++      const map = globalThis.map = await createRegionMap({ folder: regionFolder, mapView, isPhone, getRegions, onChange() {} }); await map.tiles.bring(places);
++      const usageNow = () => Promise.race([map.usageOfKept(), pause(2000).then(() => ({ count: 0, lists: 0, bytes: 0 }))]);
++      for (const { view: next, day: [direction, kindOfDay, ticketMode] = ["from", "weekday", "all"], weights = {}, watch, clear, wait, leaveAfter, leaveWhenReady } of steps) {
++        if (answers.length) started = performance.now(); view = next; const jobs = new Map();
++        places.forEach((place, number) => { const tile = map.tiles.at(...place), key = [map.tiles.idText(tile), direction, kindOfDay, ticketMode].join("|"), weight = weights[number] === undefined ? 1 : weights[number]; if (weight) jobs.set(key, { key, tile, direction, kindOfDay, ticketMode, weight: weight + (jobs.has(key) ? jobs.get(key).weight : 0), name: "place" }); });
++        const bytesBefore = (await usageNow()).bytes;
++        map.want([...jobs.values()]); if (watch !== undefined) map.watch([map.tiles.at(...places[watch])]);
++        if (leaveWhenReady) { while (!map.state.failure && [...map.chunks.values()].flatMap((held) => ["a", "b", "c"].filter((name) => held[name] && held[name].sums)).length < leaveWhenReady) await pause(20); answers.push({ seconds: Math.round(performance.now() - started) / 1000, chunks: 1, isDone: map.state.isDone, failure: map.state.failure }); continue; }
++        if (leaveAfter) { await pause(leaveAfter); answers.push({ seconds: leaveAfter / 1000, chunks: 1, failure: map.state.failure }); continue; }
++        const end = performance.now() + 100000, isLate = () => performance.now() > end; while (!map.state.failure && !isLate() && !(map.state.isDone && map.isComplete())) await pause(10);
++        const seconds = Math.round(performance.now() - started) / 1000, pieces = [], onlySums = []; let chunks = 0;
++        const hoursKnown = () => { const tile = map.tiles.at(...places[watch]); return [...jobs.keys()].every((key) => map.hoursAt(key, tile)); }; if (watch !== undefined) while (!map.state.failure && !isLate() && !hoursKnown()) await pause(20);
++        const shown = map.chunksInView();
++        for (const [region, name] of shown) { const { sums, places: held } = map.chunks.get(region)[name].sums.content(); chunks++; onlySums.push(sums.slice()); pieces.push(new TextEncoder().encode(region + name), sums); for (const key of [...held.keys()].sort()) { const { weight, gapTiles, gapHours } = held.get(key); const order = [...gapTiles.keys()].sort((one, other) => gapTiles[one] - gapTiles[other]); pieces.push(new TextEncoder().encode(key + weight), gapTiles.map((nothing, at) => gapTiles[order[at]]), gapHours.map((nothing, at) => gapHours[order[at]])); } }      // their order depends on which worker was first
++        const digestOf = async (parts) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(parts).arrayBuffer()))].slice(0, 8).join("-"), digest = await digestOf(pieces), sumsDigest = await digestOf(onlySums);
++        let cleared = null; if (clear) { cleared = await map.clearKept(); await pause(4000); }
++        if (wait) for (const last = performance.now() + 40000; (await usageNow()).bytes === bytesBefore && performance.now() < last;) await pause(100);
++        answers.push({ seconds, chunks, digest, sumsDigest, cleared, isSearching: map.isSearchReady(), failure: map.state.failure || (isLate() ? "too late" : ""), usage: await usageNow() });
++      }
++      return answers;
++    }, { places, steps, isPhone, regionFolder });
++    await page.close(); const last = answers[answers.length - 1]; return { ...last, answers, errors, searchFiles: files.filter((name) => /^regionsearch|^regionhelper/.test(name)).length, timetables: files.filter((name) => /^regions-\d/.test(name)).length };
++  };
++  const brief = ({ seconds, chunks, usage, searchFiles, timetables, failure, errors }) => ({ seconds, chunks, usage, searchFiles, timetables, ...(failure ? { failure } : {}), ...(errors && errors.length ? { errors } : {}) });
++  const isGood = (one) => !one.answers.some((answer) => answer.failure) && !one.errors.length && one.chunks > 0;
++  const checkDays = async () => {
++    const days = ["weekday", "friday", "saturday", "sunday"].flatMap((kind) => ["from", "to"].flatMap((direction) => tickets.map((ticket) => [direction, kind, ticket])));
++    const context = await newContext(), right = [], same = (one, number) => isGood(one) && one.answers.every(({ digest }, at) => digest === right[number][at].digest);
++    for (const [number, day] of days.entries()) {
++      const anew = await visit(await newContext(), [{ view: GERMANY, day }, { view: BERLIN, day }]); right.push(anew.answers);
++      const own = await visit(context, [{ view: GERMANY, day }, { view: BERLIN, day, wait: true }]);
++      check(`${day.join(", ")}: worked out while ${number} others are kept, the same as in an empty browser`, isGood(anew) && same(own, number) && own.searchFiles > 0 && own.usage.lists === number + 1, { ...brief(own), seconds: own.answers.map(({ seconds }) => seconds), anew: anew.answers.map(({ seconds }) => seconds) });
++    }
++    for (const at of [0, 1]) check(`${at ? "Berlin" : "Germany"}: the sums of the ${days.length} are all different`, new Set(right.map((answers) => answers[at].sumsDigest)).size === days.length);
++    for (const [number, day] of days.entries()) { const again = await visit(context, [{ view: GERMANY, day }, { view: BERLIN, day }]); check(`${day.join(", ")}: kept, the same without a search`, same(again, number) && again.searchFiles === 0 && again.timetables === 0, again.answers.map(({ seconds }) => seconds)); }
++    // One page, one switch after the other; the order brings together what differs in one thing only.
++    const order = days.map((day, number) => number).concat([15, 0, 1, 0, 2, 0, 4, 0, 5, 1, 4]), stepsOf = (view) => order.map((number) => ({ view, day: days[number] }));
++    for (const [at, view] of [GERMANY, BERLIN].entries()) { const switched = await visit(context, stepsOf(view)); check(`${order.length} switches in one page with everything kept: always the right sums`, isGood(switched) && switched.answers.every(({ digest }, step) => digest === right[order[step]][at].digest) && switched.searchFiles === 0, { slowest: Math.max(...switched.answers.map(({ seconds }) => seconds)) }); }
++    const some = [0, 1, 0, 2, 4, 0, 13], fresh = await visit(await newContext(), some.map((number) => ({ view: BERLIN, day: days[number] })));
++    check("switches in one page with nothing kept before: always the right sums", isGood(fresh) && fresh.answers.every(({ digest }, step) => digest === right[some[step]][1].digest), fresh.answers.map(({ seconds }) => seconds));
++    // Switched on before the map is complete: what was begun for one day must not count for the next.
++    const hasty = await visit(await newContext(), [{ view: BERLIN, day: days[0], leaveAfter: 2500 }, { view: BERLIN, day: days[4], leaveAfter: 1500 }, { view: BERLIN, day: days[5], leaveAfter: 4000 }, { view: BERLIN, day: days[2], wait: true }, { view: BERLIN, day: days[0] }]);
++    check("switched on before the map is complete: the right sums", !hasty.errors.length && [[3, 2], [4, 0]].every(([step, number]) => !hasty.answers[step].failure && hasty.answers[step].digest === right[number][1].digest), hasty.answers.map(({ seconds }) => seconds));
++  };
++  try {
++    if (withDays) await checkDays(); else await checkOneDay();
++  } finally { await browser.close(); server.kill(); fs.rmSync(folder, { recursive: true, force: true }); }
++  console.log(failed ? `FAILED: ${failed} of ${count}` : `PASSED in ${engine}${isPhone ? ", phone size, slowed four times" : ""}: ${count} checks`); process.exitCode = failed ? 1 : 0;
++  async function checkOneDay() {
++    const context = await newContext(), first = await visit(context, [{ view: GERMANY, wait: true }]);
++    check("a first visit works the list out and keeps it", isGood(first) && first.usage.lists === 1, brief(first));
++    const second = await visit(context, [{ view: GERMANY }]);
++    check("the second visit has the same sums and gaps, bit for bit", isGood(second) && second.digest === first.digest && second.chunks === first.chunks, brief(second));
++    check("it loads no search and no timetables", second.searchFiles === 0 && second.timetables === 0);
++    const fresh = await visit(await newContext(), [{ view: BERLIN }]), further = await visit(context, [{ view: GERMANY }, { view: BERLIN, wait: true }]);
++    check("another view is worked out for the missing tiles only, with the same values", isGood(further) && further.digest === fresh.digest && further.usage.lists === 1 && further.usage.bytes > first.usage.bytes, { fresh: brief(fresh), further: brief(further) });
++    const both = await visit(context, [{ view: BERLIN }, { view: GERMANY }]);
++    check("after that both views are kept", isGood(both) && both.answers[0].digest === fresh.digest && both.digest === first.digest && both.searchFiles === 0, both.answers.map(({ seconds }) => seconds));
++    const changedFresh = await visit(await newContext(), [{ view: GERMANY, weights: { 3: 2.5, 7: 0 } }]), changed = await visit(context, [{ view: GERMANY }, { view: GERMANY, weights: { 3: 2.5, 7: 0 }, wait: true }]), changedKept = await visit(context, [{ view: GERMANY, weights: { 3: 2.5, 7: 0 } }]);
++    check("a changed weight and a removed place: the same as anew, also with a weight that is no whole number", isGood(changed) && changed.digest === changedFresh.digest && changedKept.digest === changedFresh.digest && changedKept.searchFiles === 0 && changedKept.usage.lists === 2, { changed: brief(changed), kept: brief(changedKept) });
++    for (const [name, weights] of [["taking one place out", { 7: 0 }], ["another weight for one place", { 3: 2 }]]) {
++      const step = await visit(context, [{ view: GERMANY }, { view: GERMANY, weights }]), anew = await visit(await newContext(), [{ view: GERMANY, weights }]);
++      check(name + " after a kept visit: the same as anew, in less than half the time", isGood(step) && step.digest === anew.digest && step.seconds < anew.seconds / 2, { seconds: step.seconds, anew: anew.seconds });
++    }
++    const added = await visit(context, [{ view: GERMANY, weights: { 7: 0 }, wait: true }, { view: GERMANY }]);
++    check("putting it in again: the same", isGood(added) && added.digest === first.digest, { seconds: added.answers[1].seconds });
++    const watched = await visit(context, [{ view: GERMANY, watch: 3 }]);
++    check("a chosen tile still gets the times of every place", isGood(watched) && watched.searchFiles > 0, brief(watched));
++    const other = await visit(context, [{ view: GERMANY }], () => { globalThis.otherMark = "other timetables"; });
++    check("with other timetables nothing kept is used and the old lists go", isGood(other) && other.searchFiles > 0 && other.usage.lists === 0, brief(other));
++    const withoutSets = await visit(context, [{ view: GERMANY }], () => { globalThis.withoutSets = true; });
++    check("without the additional timetables nothing kept with them is used", isGood(withoutSets) && withoutSets.searchFiles > 0 && withoutSets.digest !== first.digest, brief(withoutSets));
++    const left = await newContext(), half = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: BERLIN, day: ["to", "weekday", "all"], wait: true }]), back = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: GERMANY }]);
++    check("a list left before it is complete: its finished part is kept and there at once, the rest is worked out, the same sums", half.answers[0].isDone === false && isGood(half) && half.usage.lists > 0 && isGood(back) && back.answers[0].isDone === false && back.answers[0].seconds < 5 && back.digest === first.digest && back.searchFiles > 0, { firstPart: half.answers[0].seconds, again: back.answers[0].seconds, half: brief(half), back: brief(back) });
++    const cleared = await visit(context, [{ view: GERMANY, wait: true }, { view: BERLIN, clear: true }]);
++    check("after clearing nothing is left, and this list is not kept again", cleared.cleared === true && cleared.usage.count === 0, brief(cleared));
++    const without = await visit(await newContext(), [{ view: GERMANY }], () => { Object.defineProperty(globalThis, "caches", { value: undefined }); });
++    check("without storage the map is the same", isGood(without) && without.digest === first.digest && without.usage.count === 0, brief(without));
++    const stuck = await visit(await newContext(), [{ view: GERMANY }], () => { const real = Worker.prototype.postMessage; Worker.prototype.postMessage = function (message, ...rest) { if (!message || message.type !== "findKept") real.call(this, message, ...rest); }; });
++    check("a storage that does not answer delays it by no more than a moment", isGood(stuck) && stuck.digest === first.digest, brief(stuck));
++  }
++})().catch((error) => { console.log("FAILED", error.message); process.exit(1); });
+diff --git a/checks/site/kept_region_map_check.js b/checks/site/kept_region_map_check.js
+index 30dd9761..543e2757 100644
+--- a/checks/site/kept_region_map_check.js
++++ b/checks/site/kept_region_map_check.js
+@@ -4,7 +4,7 @@
+ // Uses the published trial's data and search (docs/trial) with the modules of web/. Prints the times as well.
+ const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+ const engine = process.argv[2] || "chromium", isPhone = process.argv[3] === "phone", root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-region-map-"));
+-for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, /^regions-[0-9a-f]{16}/.test(name) ? "regions" : name));
++for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, /^regions-[^.]*$/.test(name) ? "regions" : name));
+ for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
+ fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
+ fs.symlinkSync(path.join(root, "prototype/tiles.wasm"), path.join(folder, "tiles.wasm"));      // packed under a name by its content
+@@ -20,9 +20,9 @@ const BERLIN = [52.525, 13.369], HAMBURG = [53.553, 10.006];
+     if (isPhone && engine === "chromium") await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+     await page.goto(address + "check.html");
+     const answer = await page.evaluate(async ({ places, direction, isPhone, act }) => {
+-      const { createRegionMap } = await import("./regionmap.js"), { loadRegions } = await import("./regions.js"), { downloadJson } = await import("./data.js"), { loadCountryIndex, describeCountries } = await import("./countries.js"), started = performance.now(), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
++      const { createRegionMap } = await import("./regionmap.js"), { openRegions } = await import("./regionsets.js"), { loadManifest } = await import("./data.js"), { loadCountryIndex } = await import("./countries.js"), started = performance.now(), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+       const box = { south: 51.9, north: 53.9, west: 9.3, east: 14.2 }, mapView = { box: () => box, map: { getZoom: () => 8 } };
+-      const getRegions = async (mark, folder) => { const manifest = await downloadJson("manifest.json"), { openRegions } = await import("./regionsets.js"); return openRegions(await loadCountryIndex(manifest), manifest, mark, folder); };
++      const getRegions = async (mark, folder) => globalThis.regionsOf(async () => { const manifest = await loadManifest(); return openRegions(await loadCountryIndex(manifest, true), manifest, mark, folder); });
+       const until = async (reached, seconds) => { for (const end = performance.now() + 1000 * seconds; !reached() && performance.now() < end;) await pause(10); return reached(); };
+       const map = await createRegionMap({ mapView, isPhone, getRegions, onChange() {} });
+       await map.tiles.bring(places);
+@@ -41,7 +41,7 @@ const BERLIN = [52.525, 13.369], HAMBURG = [53.553, 10.006];
+     await page.close(); return { ...answer, errors, files: files.length, searchFiles: files.filter((name) => /^regionsearch|^regionhelper/.test(name)).length };
+   };
+   const brief = ({ seconds, searched, chunks, usage, files, searchFiles, failure, errors }) => ({ seconds, searched, chunks, usage, files, searchFiles, ...(failure ? { failure } : {}), ...(errors.length ? { errors } : {}) });
+-  const setUp = () => { globalThis.regionsOf = async (manifest, { loadRegions, loadCountryIndex, describeCountries }) => { const index = await loadCountryIndex(manifest); return loadRegions(describeCountries(index, Object.keys(index.countries), manifest, true), manifest); }; };
++  const setUp = () => { globalThis.regionsOf = (open) => open(); };
+   const newContext = async (extra) => { const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 } } : {}); await context.addInitScript(setUp); if (extra) await context.addInitScript(extra); return context; };
+   try {
+     const context = await newContext(), first = await visit(context, { places: [BERLIN], act: "wait until kept" });
+diff --git a/web/README.md b/web/README.md
+index 961e89d3..8120997d 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -40,6 +40,7 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
+ | `listmap.js`, `listwork.js` | Long lists on the region map: above 12 places (6 on phones) only sums per tile are kept. The first is the page's half, the second the tile worker's. Needs the kept lists of the search by regions |
+ | `regionsets.js` | Additional sets (Paris and Lyon) on the region map: opens their files and joins their stops and walks with the general ones in the browser. If a file of a set is missing or made for other files, the map goes on without the set and the page says so |
+ | `keptsearches.js` | The store for finished searches of the region map (`regionmap.js`): each place's packed times at all stations, about 10 MB, exact. At most 600 MB (200 on phones, and never more than half of what the browser still gives), used longest ago goes first, other versions are removed at the start, several tabs at once are fine. |
++| `keptlists.js` | The sums of long lists kept between visits, one entry per list in the store of `keptsearches.js`: per region and class the exact sums and gaps, packed by the tile workers. Read when they come into view, added to 1.5 s after the view is complete, and with what is finished when the list changes or the page is hidden; at most 40 MB per list (15 on phones), what was seen longest ago goes first. |
+ | `keptpicture.js` | The colours of the map as it stood last, one entry of 20 to 50 KB in the store of `keptsearches.js`: at the next visit they stand on the map until the values are there. Shown only for exactly the same places, weights, day, direction and filter. |
+ | `lists.json` | The prestored lists of places: per list a name, per place a name, the station it stands for and that station's coordinates (weight optional, 1 when absent). The page takes the tile that contains the point, so the file holds no station numbers and survives a new timetable. |
+ | `worker.js` | The WebAssembly engine: loads the tables of one kind of day, runs a calculation, returns 24 hourly minutes per tile. The page may run several of these workers side by side. |
+diff --git a/web/keptlists.js b/web/keptlists.js
+new file mode 100644
+index 00000000..f37e095e
+--- /dev/null
++++ b/web/keptlists.js
+@@ -0,0 +1,155 @@
++// The sums of long lists (listmap.js) kept between visits: coming back to a list shows the tiles that were worked out before without
++// searching anything. They lie in the same store as finished searches (keptsearches.js), with the same limit, version and clear().
++//
++// One entry per list: places with their weights, direction, day and ticket together make its name. Its pieces are the sums of one class of
++// one region each, packed by a tile worker (packSums), without any loss. They stay in the storage until they come into view. What is
++// worked out later in the same list is added to the entry once the map has been quiet for a moment.
++const LARGEST_ENTRY = 40e6, LARGEST_ENTRY_ON_PHONES = 15e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 800;
++// Names that begin like this are lists; keptsearches.js counts them apart.
++const LIST_MARK = "list|";
++
++// page: what regionmap.js lends:
++//   workers, isPhone, target(): Map key -> job, searches: Map key -> { access, position, isHome }, neededChunks(), heldChunks(): all it holds, chunkAt(region, name)
++//   find(name): Promise of what the store has, store(): the store or null, clears(): how often it was cleared, onNamed(): a new list has its name, look(), hasSums(chunk), isDone(),
++//   takeAccess(one, { access, position, isHome }), putSums(chunk, sums, [{ key, gapTiles, gapHours }]), onChange(what), checkDone()
++export function createKeptLists(page) {
++  let list = null, quietTimer = 0, nextRequest = 1, nextWorker = 0;
++  const requests = new Map();                          // number -> resolve
++  const idOf = (region, name) => region + name, limit = page.isPhone ? LARGEST_ENTRY_ON_PHONES : LARGEST_ENTRY;
++  const ask = (message, handed) => new Promise((resolve) => { requests.set(nextRequest, resolve); page.workers[nextWorker++ % page.workers.length].postMessage({ ...message, request: nextRequest++ }, handed || []); });
++  const signatureOf = (jobs) => jobs.map((job) => job.key + "*" + job.weight).sort().join("\n");
++
++  // Tells which list counts now (null: none, or a short one). Returns whether it is another one. Whether it is kept is known a moment later; look() is called then.
++  function want(jobs) {
++    const signature = jobs ? signatureOf(jobs) : "";
++    if (jobs ? list && list.signature === signature : !list) return false;
++    clearTimeout(quietTimer); const last = list; list = null; if (!jobs) return true;
++    const own = list = { signature, name: "", keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, before: null, isChanged: false, clears: page.clears() };
++    // The same list but for a place or a weight: the stations of the places that go are needed to subtract them. Not with another day, direction or ticket.
++    if (last && own.keys.some((key) => last.keys.includes(key))) own.before = last.known ? last : last.before;
++    const open = (found) => {
++      if (own.isOpen) return; own.isOpen = true;
++      const about = found && found.about;
++      if (about && about.signature === signature && about.chunks.length === found.pieces.length && found.pieces.every(Boolean)) { own.known = about.places; about.chunks.forEach(([region, name], at) => own.pieces.set(idOf(region, name), { region, name, packed: found.pieces[at] })); }
++      if (list === own) page.look();
++    };
++    setTimeout(() => open(null), PATIENCE_MILLISECONDS);                   // a storage that does not answer must not hold the map up
++    (async () => {
++      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature)));
++      own.name = LIST_MARK + [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join(""); page.onNamed();
++      open(await page.find(own.name));
++    })().catch(() => open(null));
++    return true;
++  }
++
++  // Fetches what is kept of the view. True: something in view has to be worked out, or a chosen tile asks for the times of every place.
++  function look(needsPlaces) {
++    if (!list || !list.isOpen) return false;
++    const own = list; let isLacking = needsPlaces;
++    for (const [region, name] of page.neededChunks()) {
++      const chunk = page.chunkAt(region, name), id = idOf(region, name); if (!chunk || page.hasSums(chunk)) continue;
++      const piece = own.pieces.get(id); if (!piece) { isLacking = true; continue; }
++      if (own.coming.has(id)) continue;
++      own.coming.add(id);
++      ask({ type: "unpackSums", packed: piece.packed }).then(({ sums, gaps }) => {
++        own.coming.delete(id); if (list !== own) return;
++        if (!sums || gaps.length !== own.keys.length) own.pieces.delete(id);                      // cannot be read any more: worked out anew
++        else { const now = page.chunkAt(region, name); if (now && !page.hasSums(now)) { page.putSums(now, sums, own.keys.map((key, at) => ({ key, ...gaps[at] }))); page.onChange("values"); page.checkDone(); return; } }
++        page.look();
++      });
++    }
++    if (isLacking) takeKnown(own);
++    return isLacking;
++  }
++  // The stations around the places, as they were kept: needed to work anything out, also to take a place out of the sums again.
++  function takeKnown(own) { const { known, before } = own; own.known = own.before = null; if (before) takeKnown(before); for (const { key, ...about } of known || []) { const one = page.searches.get(key); if (one && !one.access) page.takeAccess(one, about); } }
++
++  // Called when everything in view is there. Keeps what is new, unless the map moves again.
++  function done() { clearTimeout(quietTimer); if (list && list.isOpen && list.name) quietTimer = setTimeout(() => keep(list), QUIET_MILLISECONDS); }
++  async function keep(own) {
++    const isCurrent = () => list === own && own.clears === page.clears() && page.isDone();
++    if (own.isKeeping) { done(); return; }
++    own.isKeeping = true;
++    try {
++      // Also what was in view a moment ago and is still there: whoever zooms in at once keeps the first picture as well.
++      const seen = [], needed = [...page.neededChunks()], inView = new Set(needed.map(([region, name]) => idOf(region, name)));
++      for (const [region, name] of [...needed, ...page.heldChunks().filter(([region, name]) => !inView.has(idOf(region, name)))]) {
++        const id = idOf(region, name); if (inView.has(id)) seen.push(id); if (own.pieces.has(id)) continue;
++        const chunk = page.chunkAt(region, name); if (!isCurrent()) return; if (!chunk || !page.hasSums(chunk) || !chunk.geometry) continue;
++        const { sums, places } = chunk.sums.content(), copy = sums.slice(), gaps = own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours }));
++        const { packed } = await ask({ type: "packSums", sums: copy, gaps }, [copy.buffer]);
++        if (list !== own || own.clears !== page.clears()) return;
++        own.pieces.set(id, { region, name, packed: new Blob([packed]) }); own.isChanged = true;
++      }
++      if (!own.isChanged || !isCurrent()) return;
++      await store(own, seen);
++    } finally { own.isKeeping = false; }
++  }
++  // Another list, day or direction comes, or the page is hidden, before the map is complete or quiet: what is ready by then is kept all the same.
++  // The copies are taken at once, while the sums still belong to this list.
++  async function keepPart() {
++    const own = list; if (!own || !own.isOpen || !own.name || !page.store() || own.clears !== page.clears()) return;
++    const copies = [];
++    for (const [region, name] of page.heldChunks()) {
++      const chunk = page.chunkAt(region, name); if (own.pieces.has(idOf(region, name)) || !chunk || !chunk.geometry || !page.hasSums(chunk)) continue;
++      const { sums, places } = chunk.sums.content(); copies.push({ region, name, sums: sums.slice(), gaps: own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours })) });
++    }
++    if (!copies.length && !own.isChanged) return;
++    const places = placesOf(own); if (!places) return;
++    for (const { region, name, sums, gaps } of copies) {
++      const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return;
++      own.pieces.set(idOf(region, name), { region, name, packed: new Blob([packed]) }); own.isChanged = true;
++    }
++    await store(own, [], places);
++  }
++  const placesOf = (own) => own.known || (own.keys.some((key) => !(page.searches.get(key) || {}).access) ? null : own.keys.map((key) => { const { access, position, isHome } = page.searches.get(key); return { key, access, position, isHome }; }));
++  async function store(own, seen, places = placesOf(own)) {
++    // What was in view last stays; what was seen longest ago goes when the entry gets too large.
++    for (const id of seen.reverse()) { const piece = own.pieces.get(id); if (piece) { own.pieces.delete(id); own.pieces.set(id, piece); } }
++    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += piece.packed.size; if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
++    if (!places) return;
++    own.isChanged = false;
++    if (chosen.length) await page.store().keep(own.name, chosen.map((piece) => piece.packed), { signature: own.signature, chunks: chosen.map(({ region, name }) => [region, name]), places });
++  }
++  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keepPart().catch(() => {}); });
++  return {
++    want, look, done,
++    // Before the places, the day or the direction change.
++    leave(jobs) { if (list && signatureOf(jobs) !== list.signature) keepPart().catch(() => {}); },
++    isWaiting: () => Boolean(list && !list.isOpen),
++    isComing: (region, name) => Boolean(list && list.coming.has(idOf(region, name))),
++    names: () => (list && list.name ? [list.name] : []),
++    clear() { clearTimeout(quietTimer); if (list) { list.pieces.clear(); list.isChanged = false; } },
++    fromWorker(message) { const resolve = requests.get(message.request); requests.delete(message.request); if (resolve) resolve(message); },
++  };
++}
++
++// The worker's half. A packed piece, deflated: tiles, places and gaps in all, whether the sums are whole numbers; the number of gaps of every place, their
++// tiles, their hours; then the sums in four planes of bytes. Whole numbers are written as the difference to what the hour before
++// and the tile before let expect, which takes about a third of the room of the sums themselves; others as they are.
++const HOURS = 24;
++export async function packSums({ sums, gaps }) {
++  const count = sums.length, tiles = count / HOURS, total = gaps.reduce((sum, gap) => sum + gap.tiles.length, 0), head = new Uint32Array(4 + gaps.length + 2 * total), planes = new Uint8Array(4 * count);
++  let isWhole = 1; for (let at = 0; at < count; at++) if (sums[at] !== Math.floor(sums[at]) || Math.abs(sums[at]) > 2 ** 28 || Object.is(sums[at], -0)) { isWhole = 0; break; }
++  head.set([tiles, gaps.length, total, isWhole]); let to = 4 + gaps.length; gaps.forEach((gap, place) => { head[4 + place] = gap.tiles.length; });
++  for (const gap of gaps) { head.set(gap.tiles, to); to += gap.tiles.length; } for (const gap of gaps) { head.set(gap.hours, to); to += gap.hours.length; }
++  const bits = new Uint32Array(sums.buffer, sums.byteOffset, count);
++  for (let at = 0; at < count; at++) {
++    let value = bits[at];
++    if (isWhole) { const hour = at % HOURS, expected = (hour ? sums[at - 1] : 0) + (at >= HOURS ? sums[at - HOURS] - (hour ? sums[at - HOURS - 1] : 0) : 0), step = sums[at] - expected; value = (step << 1) ^ (step >> 31); }
++    planes[at] = value; planes[count + at] = value >>> 8; planes[2 * count + at] = value >>> 16; planes[3 * count + at] = value >>> 24;
++  }
++  return new Uint8Array(await new Response(new Blob([head, planes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
++}
++export async function unpackSums(packed) {
++  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [tiles, places, total, isWhole] = new Uint32Array(buffer, 0, 4), head = 4 * (4 + places + 2 * total), count = tiles * HOURS;
++  if (buffer.byteLength !== head + 4 * count) throw new Error("not whole");
++  const numbers = new Uint32Array(buffer, 16, places + 2 * total), planes = new Uint8Array(buffer, head), sums = new Float32Array(count), bits = new Uint32Array(sums.buffer), gaps = [];
++  for (let place = 0, at = places; place < places; place++) { const length = numbers[place]; gaps.push({ gapTiles: numbers.slice(at, at + length), gapHours: numbers.slice(at + total, at + total + length) }); at += length; }
++  for (let at = 0; at < count; at++) {
++    const value = planes[at] | (planes[count + at] << 8) | (planes[2 * count + at] << 16) | (planes[3 * count + at] << 24);
++    if (!isWhole) { bits[at] = value; continue; }
++    const hour = at % HOURS; sums[at] = ((value >>> 1) ^ -(value & 1)) + (hour ? sums[at - 1] : 0) + (at >= HOURS ? sums[at - HOURS] - (hour ? sums[at - HOURS - 1] : 0) : 0);
++  }
++  return { sums, gaps };
++}
+diff --git a/web/keptsearches.js b/web/keptsearches.js
+index 0fed9e2b..bd70cfcf 100644
+--- a/web/keptsearches.js
++++ b/web/keptsearches.js
+@@ -7,7 +7,7 @@
+ //     await store.keep(name, pieces, about)   true when it is kept; pieces: Uint8Arrays or Blobs; about: a small object that comes back with them
+ //     store.setInUse(names)                   searches the page shows now: they are never thrown out for another one
+ //     await store.clear()                     true when nothing is left
+-//     await store.usage()                     { count, bytes }
++//     await store.usage()                     { count, bytes, lists: how many of them are lists (keptlists.js) }
+ //     await store.cleaned                     what other versions had left is gone; nothing has to wait for it
+ // Every call answers, also without storage: then nothing is found and nothing kept, and the page calculates as on a first visit.
+ // Several tabs may use the store at once: nothing is remembered here about its content, every call looks at the storage itself, and
+@@ -97,6 +97,6 @@ export function openKeptSearches({ version, megabytes, replaces = [] }) {
+       }
+     }), false); },
+     clear: () => softly(() => inTurn(async () => { await caches.delete(STORAGE_NAME); return !(await caches.has(STORAGE_NAME)); }), !globalThis.caches),
+-    usage: () => softly(async () => { if (!(await caches.has(STORAGE_NAME))) return { count: 0, bytes: 0 }; const held = [...(await list(await open())).values()]; return { count: held.length, bytes: held.reduce((sum, one) => sum + one.bytes, 0) }; }, { count: 0, bytes: 0 }),
++    usage: () => softly(async () => { if (!(await caches.has(STORAGE_NAME))) return { count: 0, lists: 0, bytes: 0 }; const held = [...await list(await open())]; return { count: held.length, lists: held.filter(([name]) => name.startsWith("list|")).length, bytes: held.reduce((sum, [, one]) => sum + one.bytes, 0) }; }, { count: 0, lists: 0, bytes: 0 }),
+   };
+ }
+diff --git a/web/listmap.js b/web/listmap.js
+index 713c8184..03e1acc7 100644
+--- a/web/listmap.js
++++ b/web/listmap.js
+@@ -11,10 +11,11 @@ const HOURS = 24;
+ // page: what regionmap.js lends:
+ //   workers, target(): Map key -> job, searches: Map key -> { identifier, access }, neededChunks(), chunkAt(region, name), workerNumberFor(region)
+ //   rowsOf(region): { partOfRow, numberOfRow }, searchWorkerFor(job): Promise of the search worker, stationsReady(), placeOf(tile) -> { chunk, at }
+-//   isNeeded(region, name), watchedTiles(), checkDone()
++//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone()
+ //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
+ export function createListMap(page) {
+   let running = null, nextPass = 1, nextList = 1, restTimer = 0, worker = null;
++  const preparing = new Set();                                             // the numbers of the lists the search is still preparing
+   const prepared = new Map(), hoursOfTiles = new Map();                    // key -> { list, position } in the search worker; tile -> { mark, of: Map key -> 24 minutes }
+   const markOf = (jobs) => jobs.map((job) => job.key + "*" + job.weight).join("\n"), wantedMark = () => markOf([...page.target().values()]);
+   const isUpToDate = (chunk, jobs) => Boolean(chunk.sums && chunk.sums.placeCount === jobs.length && jobs.every((job) => chunk.sums.weightOf(job.key) === job.weight));
+@@ -40,7 +41,7 @@ export function createListMap(page) {
+     }
+     let changes = null, signature = ""; const chunks = [];
+     for (const [region, name] of page.neededChunks()) {
+-      const chunk = page.chunkAt(region, name); if (!chunk || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
++      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
+       let own = changesOf(chunk, jobs); if (!own) { chunk.sums = null; own = changesOf(chunk, jobs); }
+       const ownSignature = own.map(({ key, change }) => key + "*" + change).join("\n");
+       if (!changes) { changes = own; signature = ownSignature; } else if (signature !== ownSignature) continue;
+@@ -61,7 +62,7 @@ export function createListMap(page) {
+     const first = pass.changes[0].job;
+     Promise.all([page.searchWorkerFor(first), page.stationsReady()]).then(([found]) => {
+       if (running !== pass || !found) return;
+-      if (found !== worker) { worker = found; prepared.clear(); }
++      if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
+       prepare(pass);
+       for (let number = 0; number < used; number++) {
+         workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
+@@ -72,7 +73,7 @@ export function createListMap(page) {
+   // The search prepares the places it does not know yet; this can go on while the tiles are being sorted.
+   function prepare(pass) {
+     const unknown = pass.changes.filter(({ key }) => !prepared.has(key)); if (!unknown.length) return;
+-    const list = nextList++; unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
++    const list = nextList++; preparing.add(list); unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
+     worker.postMessage({ type: "search", identifier: "list " + list, list, direction: unknown[0].job.direction, places: unknown.map(({ key }) => page.accessFor(page.searches.get(key))), selected: [], firstRegions: [], onlyRegions: true });
+   }
+   function searchParts(pass) {
+@@ -89,12 +90,19 @@ export function createListMap(page) {
+     for (let number = 0; number < running.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: running.number });
+     running = null;
+   }
++  // No long list is wanted any more: what the search still prepares for one would keep the next place waiting. What is prepared already stays.
++  function giveUp() {
++    stop();
++    for (const list of preparing) { if (worker) worker.postMessage({ type: "stop", identifier: "list " + list }); for (const [key, own] of prepared) if (own.list === list) prepared.delete(key); }
++    preparing.clear();
++  }
+   function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
+   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
+   function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+ 
+   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
+   function fromSearch(data) {
++    if (data.type === "searched" && data.identifier.startsWith("list ")) preparing.delete(Number(data.identifier.slice(5)));
+     if (data.type !== "profiles") return;
+     const places = running && running.searches.get(data.identifier); if (!places) return;                          // of a pass that was given up
+     const index = places.get(data.place), number = index % running.used;
+@@ -126,9 +134,9 @@ export function createListMap(page) {
+   }
+   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
+   return {
+-    look, stop, fromSearch, fromWorker,
++    look, stop, giveUp, fromSearch, fromWorker,
+     // The search worker has ended: with it goes what it had prepared.
+-    forget() { stop(); worker = null; prepared.clear(); clearTimeout(restTimer); },
++    forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
+     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
+     // For the status line: { places, fraction } while tiles in view are being worked out.
+     // For measuring and for finding faults.
+diff --git a/web/main.js b/web/main.js
+index 52d60be0..81b3ac34 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -447,7 +447,7 @@ function renderLists() {
+ async function renderStoredNote() {
+   const usage = await regionMap.usageOfKept().catch(() => null);
+   element("storedText").textContent = !usage ? "This browser keeps no results between visits (its storage is switched off or not available)."
+-    : usage.count ? "Kept in this browser for your next visit: the search of " + usage.count + (usage.count === 1 ? " place, " : " places, ") + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
++    : usage.count ? "Kept in this browser for your next visit: " + [[usage.count - usage.lists, "place"], [usage.lists, "long list"]].filter(([number]) => number).map(([number, what]) => number + " " + what + (number === 1 ? "" : "s")).join(" and ") + ", " + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
+   element("storedDelete").hidden = !(usage && usage.count);
+ }
+ // ---------------------------------------------------------------------------------------------------------------------
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 6059aaea..c193414b 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -14,6 +14,7 @@ import { joinSets, joinSummits } from "./regionsets.js";
+ import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, unpackStream, usualSpeed } from "./data.js";
+ import { mercatorHeight } from "./tiles.js";
+ import { openKeptSearches } from "./keptsearches.js";
++import { createKeptLists } from "./keptlists.js";
+ import { openKeptPicture, pictureFrom } from "./keptpicture.js";
+ 
+ const h3 = globalThis.h3, CLASSES = ["a", "b", "c", "s"], HOURS = 24, SPAN = 2 ** 19;       // 18 bits for the place in the region, one for the size
+@@ -197,9 +198,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function searchNext() {
+     if (isLong()) {
+       if (state.searching) { const one = state.searching; if (search) search.postMessage({ type: "stop", identifier: one.identifier }); one.raw = []; one.isBegun = false; state.searching = null; }
+-      clearTimeout(idleTimer); state.waitingSearches = 0; lists.look(); return;
++      clearTimeout(idleTimer); state.waitingSearches = 0; lookAtList(); return;
+     }
+-    lists.stop();
++    lists.giveUp();
+     if (state.searching && target.has(state.searching.key)) return;
+     if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
+     const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun); state.waitingSearches = open.length;
+@@ -317,11 +318,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const releaseRaw = (one) => { for (const part of one.raw) if (part) release(part.counts, part.pairs, part.starts); one.raw = []; };
+   const byIdentifier = (identifier) => { for (const one of searches.values()) if (one.identifier === identifier) return one; return null; };
+   // Of a search that is stopped nothing stays that was worked out with it: better times could still have come.
+-  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (!one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
++  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (one.isBegun && !one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
++  function countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) found.add(key); } return found; }
+   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
+   function forgetOldSearches() {
+-    const spare = [...searches.values()].filter((one) => !target.has(one.key)).sort((first, second) => first.usedAt - second.usedAt);
+-    while (spare.length && searches.size > Math.max(limits.searches, target.size)) { dropSearch(spare.shift()); }
++    // A place just taken out of a long list is still in the sums: with its stations known it is subtracted, without them all would be worked out anew.
++    const inSums = isLong() ? countedInView() : new Set(), spare = [...searches.values()].filter((one) => !target.has(one.key) && !inSums.has(one.key)).sort((first, second) => first.usedAt - second.usedAt);
++    while (spare.length && searches.size > Math.max(limits.searches, target.size)) dropSearch(spare.shift());
+   }
+   // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
+   // oldColours: with shown.keepsOld the colours of the direction or day before stay, faded, until those of the new one are there.
+@@ -329,33 +332,33 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function want(jobs) {
+     if (state.failure) {                               // a change of places or view tries again what had failed
+       state.failure = ""; endSearch(); restWorkers();         // what a worker kept when it failed is not known
+-      for (const one of searches.values()) if (!one.isSearched) { one.isBegun = false; if (!one.access && one.isLookedUp) askAccess(one); }
++      for (const one of searches.values()) if (!one.isSearched) { one.isBegun = one.isAccessAsked = false; if (!one.access && one.isLookedUp) askAccess(one); }
+       for (const chunk of everyChunk()) { chunk.asked.clear(); if (!hasWalks(chunk)) chunk.isAsked = chunk.isOutlineAsked = false; }
+     }
+     const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false;
+     const placesNow = jobs.map((job) => job.tile + "*" + job.weight).sort().join(), isSamePlaces = placesNow === placesBefore; placesBefore = placesNow;
+     if (!isSamePlaces) for (const chunk of everyChunk()) chunk.oldColours = null;
+-    target = new Map(jobs.map((job) => [job.key, job]));
++    keptLists.leave(jobs); target = new Map(jobs.map((job) => [job.key, job]));
+     // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
+     if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { if (isSamePlaces && shown.keepsOld) chunk.oldColours = chunk.colours || chunk.oldColours; chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
+     if (!jobs.length) for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; chunk.sums = null; }
+     for (const job of jobs) {
+       let one = searches.get(job.key);
+       if (!one) { searches.set(job.key, one = { key: job.key, identifier: nextIdentifier++, job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: now, isLookedUp: false, clears }); }
+-      if (isLong()) { if (!one.access) askAccess(one); } else if (!one.isLookedUp && !one.isAskedFor) { one.isAskedFor = true; lookUp(one); }
++      if (!isLong() && !one.isLookedUp && !one.isAskedFor) { one.isAskedFor = true; lookUp(one); }
+       one.usedAt = now;
+     }
+-    if (kept) kept.setInUse(target.keys());
++    if (keptLists.want(isLong() ? jobs : null)) lists.stop(); if (kept) kept.setInUse(namesInUse());
+     prepareSearch(); forgetOldSearches(); look(); searchNext();
+   }
+   // The search with its timetables is only started for a place that is not kept.
+-  function prepareSearch() { const next = [...target.values()].find((job) => { const one = searches.get(job.key); return one && (isLong() || one.isLookedUp && !one.isBegun); }); if (next && searchFor !== viewOf(next)) searchWorkerFor(next).catch((error) => fail(error.message || error)); }
++  function prepareSearch() { const next = [...target.values()].find((job) => { const one = searches.get(job.key); return one && one.isLookedUp && !one.isBegun && !isLong(); }); if (next && searchFor !== viewOf(next)) searchWorkerFor(next).catch((error) => fail(error.message || error)); }
+ 
+   // ---- searches kept from earlier visits (keptsearches.js) ---------------------------------------------------------------
+   // Whatever a search depends on is in the two marks: tiles, stations and walks in the one, timetables and change times in the other.
+   let kept = null, keptOpening = null, clears = 0;
+-  let keptVersion = ""; const waitingForKept = new Map();
+-  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length, "r" + settings.resultsNumber].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); keeper = openKeptPicture(kept); return kept; }));
++  let keptVersion = ""; const waitingForKept = new Map(), findInStore = (name) => new Promise((resolve) => { waitingForKept.set(name, resolve); workers[0].postMessage({ type: "findKept", name, version: keptVersion }); });
++  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length, "r" + settings.resultsNumber].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(namesInUse()); keeper = openKeptPicture(kept); return kept; }));
+   // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
+   // view and places it was made of; given up once everything is there.
+   let keeper = null, picture = null, pictureTimer = 0, keptAs = "";
+@@ -373,6 +376,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       if (mark !== keptAs) { keptAs = mark; keeper.keep(name, parts); }
+     }, 1500);
+   }
++  const namesInUse = () => [...target.keys(), ...keptLists.names()];
+   // A new place: what was kept of it, or else a search. The store gets 0.8 s; if it answers later, whichever is there first is taken.
+   // Places asked for together are worked out together, tile by tile: so their first tiles are complete soon.
+   let lookingUp = 0;
+@@ -386,7 +390,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     try {
+       await openKept(); timer = setTimeout(goOn, 800);
+       // A worker reads the storage: on the page's thread every step of it would wait for the map.
+-      const found = await new Promise((resolve) => { waitingForKept.set(one.key, resolve); workers[0].postMessage({ type: "findKept", name: one.key, version: keptVersion }); });
++      const found = await findInStore(one.key);
+       if (found && found.pieces.length === index.regions.length && found.pieces.every(Boolean) && found.about && found.about.access && searches.get(one.key) === one && !one.isSearched) takeKept(one, found); else goOn();
+     } catch (error) { goOn(); }                       // regions that cannot be read are reported by the search
+     clearTimeout(timer);
+@@ -410,7 +414,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     searchNext();
+   }
+ 
++  // A long list: what is kept of it is taken; places and the search are only needed for the rest.
++  const keptLists = createKeptLists({
++    workers, isPhone, searches, target: () => target, neededChunks: () => neededChunks(), heldChunks: () => [...everyChunk()].map(({ region, name }) => [region, name]), look: () => look(), onChange, checkDone: () => checkDone(), isDone: () => state.isDone, clears: () => clears, store: () => kept, onNamed: () => { if (kept) kept.setInUse(namesInUse()); },
++    chunkAt: (region, name) => { const held = chunks.get(region); return held && held[name] || null; }, hasSums: (chunk) => hasSums(chunk), find: async (name) => { await openKept(); return findInStore(name); },
++    takeAccess(one, { access, position, isHome }) { Object.assign(one, { access, position, isHome }); announcePlace(one); },
++    putSums(chunk, sums, places) { const own = new Map(places.map((one) => [one.key, one])); chunk.sums = createAccumulator(sums.length / HOURS); chunk.sums.addList([sums], [...target].map(([key, job]) => ({ ...own.get(key), job, weight: job.weight }))); chunk.placesMark = [...target].map(([key, job]) => key + "*" + job.weight).join("\n"); chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.valuesFor = ""; },
++  });
++  function lookAtList() {
++    if (keptLists.isWaiting()) return;
++    if (!keptLists.look(watchedTiles.length > 0)) { lists.look(); return; }
++    const lacking = [...target.keys()].map((key) => searches.get(key)).filter((one) => !one.access);
++    for (const one of lacking) if (!one.isAccessAsked) { one.isAccessAsked = true; askAccess(one); }
++    const [first] = target.values(); if (searchFor !== viewOf(first)) searchWorkerFor(first).catch((error) => fail(error.message || error));
++    lists.look();
++  }
++
+   const lists = createListMap({
++    isComing: (region, name) => keptLists.isComing(region, name),
+     workers, searches, searchWorkerFor, stationsReady, placeOf, neededChunks: () => neededChunks(), rowsOf: (region) => rowsOf(region), onChange, fail, checkDone: () => checkDone(), target: () => target, watchedTiles: () => watchedTiles, restMilliseconds: isPhone ? 500 : 8000,
+     chunkAt: (region, name) => { const held = chunks.get(region); return held && held[name] || null; }, isNeeded: (region, name) => { for (const [one, other] of neededChunks()) if (one === region && other === name) return true; return false; },
+     workerNumberFor: (region) => { workerFor(region); return chunks.get(region).worker; }, accessFor: ({ access }) => ({ stations: access.stations.map((station) => order[station]), seconds: access.seconds }),
+@@ -441,7 +462,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     const now = performance.now();
+     if (isLong()) {
+       for (const [region, name] of neededChunks()) { const chunk = chunkOf(region, name); chunk.seenAt = now; chunk.wasInView = true; if (needsShapes()) loadShape(region); askOutline(chunk); if (!hasWalks(chunk) && !chunk.isAsked) { chunk.isAsked = true; workerFor(region).postMessage({ type: "load", region, classes: [name] }); } }
+-      lists.look(); forgetFarChunks(now); checkDone(); return;
++      lookAtList(); forgetFarChunks(now); checkDone(); return;
+     }
+     // While the map moves only a few regions are under way at a time, so that the workers always do what is needed now, not what was on the screen a second ago.
+     askFor(neededChunks(), now, lead ? 5 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
+@@ -555,10 +576,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const markOfTarget = () => [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
+   const hasOnlyValues = (chunk) => Boolean(!chunk.sums && chunk.values && chunk.geometry && target.size && chunk.valuesFor === shown.mark + "\n" + markOfTarget());
+   const isWatched = (chunk) => watchedTiles.some((tile) => tile >= 0 && regionOf(tile) === chunk.region && shapeAt(chunk.region) && classOf(tile) === chunk.name);
+-  const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
++  const hasSums = (chunk) => Boolean(chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight));
++  const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
+   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
+   let restTimer = 0;
+-  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
++  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
+   // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
+   // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
+   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
+@@ -724,6 +746,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
+   function receive(message, number) {
+     if (message.type === "failed") fail(message.text);
++    else if (message.type.startsWith("sums")) keptLists.fromWorker(message);
+     else if (message.type.startsWith("list")) lists.fromWorker(message, number);
+     else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
+     else if (message.type === "picture") pictureArrived(message.found);
+@@ -737,7 +760,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+         if (isOutline) Object.assign(message, { isOutline, population: new Uint32Array(0), firstStation: new Int32Array(message.count).fill(-1), reached: new Uint32Array(0) });
+         chunk.geometry = message;
+       }
+-      if (isOnMap(message.region)) onChange("tiles"); if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
++      if (isOnMap(message.region)) onChange("tiles"); if (chunk.sums) onChange("values");       // the sums of a kept list can be there before their tiles
++      if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
+     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
+     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
+       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; }
+@@ -781,11 +805,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     // The keys of the places that are in the values of the view, wherever they have arrived first.
+     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
+     isSearchReady: () => Boolean(search),
++    chunksInView: () => [...neededChunks()],
+     listProgress: () => lists.progress(), describeList: () => lists.describe(),
+     searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
+     drawn: () => drawn, limits,
+     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
+     usageOfKept: async () => { const usage = await (await openKept()).usage(); return usage.count && await keeper.isKept() ? { ...usage, count: usage.count - 1 } : usage; },      // the picture is no search
+-    clearKept: async () => { clears++; const store = await openKept(); keeper.forget(pictureName()); return store.clear(); },
++    clearKept: async () => { clears++; keptLists.clear(); const store = await openKept(); keeper.forget(pictureName()); return store.clear(); },
+   };
+ }
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 0eddc4c4..13218abe 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -96,35 +96,46 @@ function eachValue(values, direction, use) {
+     use(key * 4 + day, index, values.arrivals[index]);
+   }
+ }
+-function keepBetter(best, values, direction, limits = []) {               // limits: further maps that have to be beaten; returns how many were better
++function keepBetter(best, values, direction, limits = [], news = null) {  // limits: further maps that have to be beaten; news: a map that gets the better ones too; returns how many were better
+   let count = 0;
+   eachValue(values, direction, (name, index, arrival) => {
+     const known = best.get(name);
+     if ((known !== undefined && known.arrival <= arrival) || limits.some((limit) => limit.has(name) && limit.get(name).arrival <= arrival)) return;
+-    best.set(name, { key: values.keys[index], moment: values.moments[index], arrival }); count++;
++    const own = { key: values.keys[index], moment: values.moments[index], arrival }; best.set(name, own); if (news) news.set(name, own); count++;
+   });
+   return count;
+ }
++// Two answers of the same place by region, of two values for the same the better.
++function joinAnswers(known, more, direction) {
++  const joined = new Map(known);
++  for (const [region, values] of more) { if (!joined.has(region)) { joined.set(region, values); continue; } const map = new Map(); keepBetter(map, joined.get(region), direction); if (keepBetter(map, values, direction)) joined.set(region, asValues(map)); }
++  return joined;
++}
+ const asValues = (best) => { const list = [...best.values()]; return { keys: Float64Array.from(list, ({ key }) => key), moments: Int32Array.from(list, ({ moment }) => moment), arrivals: Int32Array.from(list, ({ arrival }) => arrival) }; };
+ // The shared table and the joined regions in turn, until nothing that comes out of a joined region is better than what the table knows. For several places at
+ // once, by their positions. given: per place what comes out of its surroundings. askTable(places, values), askRegion(unit, places, values): one answer per place.
+ // Returns per place what goes into each region.
+-async function roundsWithSets(direction, given, askTable, askRegion, afterEachTable = () => {}, isStopped = () => false) {
++async function roundsWithSets(direction, given, askTable, askRegion, afterEachTable = () => {}, isStopped = () => false, onlyNews = false) {
+   const best = given.map((lists) => { const map = new Map(); for (const values of lists) keepBetter(map, values, direction); return map; }), entered = given.map(() => new Map()), answers = given.map(() => ({ ofRegion: new Map() }));
++  let news = best;
+   let open = [...given.keys()].filter((place) => given[place].length);
+   for (let round = 0; open.length && !isStopped(); round++) {
+     if (round === MOST_ROUNDS) throw new Error("The ways through the regions with additional timetables did not come to an end");
+-    (await askTable(open, open.map((place) => asValues(best[place])))).forEach((answer, index) => { answers[open[index]] = answer; });
++    // Every journey goes back to one value put in. So a later round needs only the values that got better, and joins what comes out with what is known.
++    (await askTable(open, open.map((place) => asValues(news[place])))).forEach((answer, index) => {
++      const known = answers[open[index]];
++      answers[open[index]] = round ? { ofRegion: joinAnswers(known.ofRegion, answer.ofRegion, direction), leaving: joinAnswers(known.leaving, answer.leaving, direction) } : answer;
++    });
+     afterEachTable(answers);
+-    const better = new Set();
++    const better = new Set(); news = given.map(() => new Map()); const entering = given.map(() => new Map());
+     await Promise.all([...joins.keys()].map(async (unit) => {
+       // only where more or better values go in than the last time
+-      const places = open.filter((place) => { const values = answers[place].ofRegion.get(unit); if (!values) return false; if (!entered[place].has(unit)) entered[place].set(unit, new Map()); return keepBetter(entered[place].get(unit), values, direction) > 0; });
++      const places = open.filter((place) => { const values = answers[place].ofRegion.get(unit); if (!values) return false; if (!entered[place].has(unit)) entered[place].set(unit, new Map()); entering[place].set(unit, new Map()); return keepBetter(entered[place].get(unit), values, direction, [], entering[place].get(unit)) > 0; });
+       if (!places.length) return;
+-      (await askRegion(unit, places, places.map((place) => answers[place].ofRegion.get(unit)))).forEach((values, index) => {
++      (await askRegion(unit, places, places.map((place) => (onlyNews && round ? asValues(entering[place].get(unit)) : answers[place].ofRegion.get(unit))), round)).forEach((values, index) => {
+         const place = places[index], known = new Map(), leaving = answers[place].leaving.get(unit);
+         if (leaving) keepBetter(known, leaving, direction);
+-        if (keepBetter(best[place], values, direction, [known])) better.add(place);
++        if (keepBetter(best[place], values, direction, [known], news[place])) better.add(place);
+       });
+     }));
+     rounds = round + 1; open = open.filter((place) => better.has(place));
+@@ -370,29 +381,36 @@ function accessByRegion({ stations, seconds }) {
+ const regionsInOrder = (message, homes) => [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...searchedRegions()])].map((region) => (unitOf ? unitOf[region] : region)))];
+ // Work for many places in jobs of a few, one after the other.
+ async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += PLACES_PER_JOB) answers.push(...await work(places.slice(first, first + PLACES_PER_JOB), values.slice(first, first + PLACES_PER_JOB))); return answers; }
++const GIVEN_UP = new Error("given up");
+ const lists = new Map();                                                 // list -> { accesses, ofRegions, homes, isWhole }: what is kept of a list
+ async function prepareList({ places, direction: directionName }, isStopped) {
+   const direction = directionName === "from" ? FROM_PLACE : TO_PLACE, accesses = places.map(accessByRegion), given = accesses.map(() => []), ofRegions = accesses.map(() => new Map()), homes = new Map();
++  // The jobs of a list wait here and not at the helper, so that a list given up leaves none behind: only the job under way still finishes.
++  const lastOf = new Map(); let isGivenUp = false;
++  const ask = (helper, message) => { const turn = (lastOf.get(helper) || Promise.resolve()).then(() => { if (isGivenUp || isStopped()) { isGivenUp = true; throw GIVEN_UP; } return helper.ask(message); }); lastOf.set(helper, turn.catch(() => {})); return turn; };
+   accesses.forEach((access, place) => { for (const region of access.keys()) { if (!homes.has(region)) homes.set(region, []); homes.get(region).push(place); } });
+   await spread([...homes], async (helper, [region, places]) => {
+     if (isStopped()) return;
+-    const { values } = await helper.ask({ job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
++    const { values } = await ask(helper, { job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
+     places.forEach((place, index) => given[place].push(values[index]));
+   });
+-  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await tableHelper().ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
+-    (unit, places, values) => inJobs(places, values, async (some, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[some[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
++  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await ask(tableHelper(), { job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
++    (unit, places, values, round) => inJobs(places, values, async (some, own) => (await ask(helperOfUnit(unit), { job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: (!round && accesses[some[index]].get(unit)) || null, given: [one] })) })).values), undefined, isStopped, true))
+     .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
+   else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
+     if (isStopped()) return;
+-    const answer = await helper.ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
++    const answer = await ask(helper, { job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
+     places.forEach((place, index) => { ofRegions[place] = answer.ofRegions[index]; });
+   });
+   return { accesses, ofRegions, homes, isWhole: !isStopped() };
+ }
+ async function searchList(message) {
+   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, isStopped = () => stopped.has(identifier);
++  if (isStopped()) { stopped.delete(identifier); report({ type: "searched", identifier, seconds: 0, memoryBytes: memoryBytes(), isStopped: true }); return; }       // given up before its turn; its list may never have been prepared
+   untaken = 0; currentList = identifier;
+-  const known = lists.get(message.list) || await prepareList(message, isStopped), { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
++  const known = lists.get(message.list) || await prepareList(message, isStopped).catch((error) => { if (error !== GIVEN_UP) throw error; return null; });
++  if (!known) { stopped.delete(identifier); report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: true }); return; }
++  const { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
+   if (message.list && known.isWhole) lists.set(message.list, known);
+   const order = regionsInOrder(message, homes.keys());
+   await spread(order, async (helper, region) => {
+diff --git a/web/tileworker.js b/web/tileworker.js
+index f7a757ad..d43e2ca0 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -9,6 +9,7 @@
+ //      { type: "forget", place }
+ //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
+ //      { type: "findPicture", version }      answered by { type: "picture", found }: the colours of the last visit (keptpicture.js), or null
++//      { type: "packSums", request, sums, gaps }, { type: "unpackSums", request, packed }      the sums of a kept list (keptlists.js); do not wait for the calculations
+ //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
+ //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
+ // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+@@ -16,6 +17,7 @@ import { createListWork } from "./listwork.js";
+ import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+ import { openKeptSearches } from "./keptsearches.js";
++import { packSums, unpackSums } from "./keptlists.js";
+ import { openKeptPicture } from "./keptpicture.js";
+ import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+ const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
+@@ -303,6 +305,8 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
+   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
+   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
+   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
++  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), (error) => postMessage({ type: "failed", text: String(error) })); return; }
++  if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
+   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
+   if (type === "summits") { joinSummits(index, event.data.found); return; }
+   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
