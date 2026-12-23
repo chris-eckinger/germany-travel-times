@@ -896,6 +896,10 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 - Weights do not count, as with "Longest trip".
 - A third position makes the switch fuller, for everybody with two places or more.
 
+**From the fair-division session**, which came to the same view (`ideas/fair-division.md`, section 38, branch `claude/ideas-fair-division`; its numbers, not repeated here):
+- **A map with pins often misleads.** With 47 cities as places, the nearest one by air is not the quickest for 15% of the residents and costs over 10 minutes for 11%; with 10 random places 20% and 16%.
+- **With two or three friends' homes the view could confuse:** the homes themselves are then the best places, although one is looking for a place to meet. Perhaps it should appear only from some number of places on. Not tried on readers.
+
 **Related:** `ideas/between-cities.md` (branch `claude/ideas-genetics-search`) asks the same for fixed big cities, as a picture; here it is the visitor's own places.
 
 ## 29. Missing town buses: say it where they are missing
