@@ -1,0 +1,78 @@
+{
+ "about": "Timetables of South Tyrol and Trentino, cleared sources only; the same files as in italy-sources.json, in order of precedence.",
+ "dates": {
+  "weekday": [
+   "20270107",
+   "20270114",
+   "20261217"
+  ],
+  "friday": [
+   "20270108",
+   "20270115",
+   "20261218"
+  ],
+  "saturday": [
+   "20270109",
+   "20270116",
+   "20261219"
+  ],
+  "sunday": [
+   "20270110",
+   "20270117",
+   "20261220"
+  ]
+ },
+ "train_dates": {
+  "weekday": [
+   "20270107",
+   "20270114",
+   "20261217"
+  ],
+  "friday": [
+   "20270108",
+   "20270115",
+   "20261218"
+  ],
+  "saturday": [
+   "20270102",
+   "20270109",
+   "20270116",
+   "20261219"
+  ],
+  "sunday": [
+   "20270103",
+   "20270110",
+   "20270117",
+   "20261220"
+  ]
+ },
+ "sources": [
+  {
+   "id": "sta",
+   "file": "sta.zip",
+   "url": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw",
+   "publisher": "STA – Strutture Trasporto Alto Adige",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "cleared": true
+  },
+  {
+   "id": "trentino-regional",
+   "file": "trentino-regional.zip",
+   "url": "https://www.trentinotrasporti.it/opendata/google_transit_extraurbano_tte.zip",
+   "publisher": "Trentino trasporti",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "trentino-city",
+   "file": "trentino-city.zip",
+   "url": "https://www.trentinotrasporti.it/opendata/google_transit_urbano_tte.zip",
+   "publisher": "Trentino trasporti",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  }
+ ]
+}

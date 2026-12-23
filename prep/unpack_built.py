@@ -1,12 +1,11 @@
-"""Prepares the timetable of a country that was delivered finished, so that it can be joined without its original files.
+"""Unpacks the timetable of a country that was delivered finished, for prep/link_countries.py, walking/link_walking.py and the checks.
 
   python3 -I prep/unpack_built.py <country-data/<country>/built> <data/<country>/built>
 
-link_countries.py, link_groups.py and checks/countries_lost.py read files that a delivery leaves out because they only repeat it: stations.raw.bin,
-service-day-<kind>.raw.bin (the same streams, not compressed), hops-<kind>.bin and trip-ids-<kind>.txt. They are written here from the delivery,
-whose own files are copied beside them. For the walks: walking/unpack_country.py.
+Copies the packed files and writes beside them stations.raw.bin, service-day-<kind>.raw.bin and hops-<kind>.bin as build_stations.py and
+build_service_day.py do. Trips and stations keep their numbers. The trip-facts-<kind>.tsv.gz have to be in the delivery.
 """
-import gzip
+import glob
 import os
 import shutil
 import struct
@@ -19,37 +18,35 @@ from container import read_container, write_container
 
 delivered, built = sys.argv[1:3]
 os.makedirs(built, exist_ok=True)
-COUNTS = ("service_date", "fill_date", "train_date", "station_count", "trip_count", "hop_count")
+for path in sorted(glob.glob(f"{delivered}/*")):
+    shutil.copyfile(path, f"{built}/{os.path.basename(path)}")
 
 
-def whole(header, name):
-    return int(header.get(name) or 0)
+def raw(name):
+    header, streams = read_container(f"{delivered}/{name}.bin")
+    kept = {key: value for key, value in header.items() if key not in ("content", "compression")}
+    write_container(f"{built}/{name}.raw.bin", header["content"], streams, False, **kept)
+    return header, streams
 
 
-header, streams = read_container(f"{delivered}/stations.bin")
-write_container(f"{built}/stations.raw.bin", "stations", streams, False, station_count=header["station_count"])
-for name in sorted(os.listdir(delivered)):
-    shutil.copyfile(f"{delivered}/{name}", f"{built}/{name}")
+raw("stations")
 for kind in ("weekday", "friday", "saturday", "sunday"):
-    header, day = read_container(f"{delivered}/service-day-{kind}.bin")
-    write_container(f"{built}/service-day-{kind}.raw.bin", "service-day", day, False, **{name: whole(header, name) for name in COUNTS})
-    lengths = day["trip_hops"].astype(np.int64)
-    count, starts = int(lengths.sum()), np.r_[0, np.cumsum(lengths)[:-1]]
-    trip = np.repeat(np.arange(len(lengths)), lengths)
+    header, day = raw(f"service-day-{kind}")
+    assert os.path.exists(f"{delivered}/trip-facts-{kind}.tsv.gz"), "the delivery has no trip facts"
+    hops_of, count = day["trip_hops"].astype(np.int64), header["hop_count"]
+    starts = np.r_[0, np.cumsum(hops_of)[:-1]]
     ride, dwell = day["hop_ride"].astype(np.int64), day["hop_dwell"].astype(np.int64)
     ride[day["long_ride_hop"]], dwell[day["long_dwell_hop"]] = day["long_ride_seconds"], day["long_dwell_seconds"]
-    passed = np.cumsum(ride + dwell)
-    arrival = passed - np.repeat(passed[starts] - ride[starts] - dwell[starts], lengths) + np.repeat(day["trip_start_time"].astype(np.int64), lengths)
-    origin = np.r_[0, day["hop_arrival_station"][:-1]].astype("<i4")
-    origin[starts] = day["trip_first_station"]
-    origin[day["mismatch_hop"]] = day["mismatch_station"]
-    hops = np.column_stack([origin, day["hop_arrival_station"], arrival - ride, arrival, trip, day["hop_flags"]]).astype("<i4")
-    with open(f"{built}/hops-{kind}.bin", "wb") as out:
-        out.write(struct.pack("<8sIIIIII", b"GTTHOPS1", whole(header, "service_date"), whole(header, "station_count"), len(lengths), count, 24, whole(header, "fill_date")))
-        hops.tofile(out)
-    with gzip.open(f"{delivered}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as facts, open(f"{built}/trip-ids-{kind}.txt", "w", encoding="utf-8") as out:
-        rows = [line.rstrip("\n").split("\t") for line in facts][1:]
-        assert len(rows) == len(lengths), kind
-        out.write("trip_id,route_type,filled,deutschlandticket\n")          # which trips came from a fill date is not delivered: 0
-        out.writelines(f"{row[0]},{row[4]},0,{covered}\n" for row, covered in zip(rows, day["trip_deutschlandticket"].tolist()))
-    print(f"{kind}: {len(lengths):,} trips, {count:,} hops")
+    dwell[starts] = 0
+    moments = np.cumsum(ride + dwell)                       # since the first departure of the file's first trip
+    before = np.repeat((moments - ride - dwell)[starts], hops_of)
+    arrival = moments - before + np.repeat(day["trip_start_time"].astype(np.int64), hops_of)
+    station = np.r_[0, day["hop_arrival_station"][:-1]].astype(np.int64)
+    station[starts] = day["trip_first_station"]
+    station[day["mismatch_hop"]] = day["mismatch_station"]
+    records = np.column_stack([station, day["hop_arrival_station"], arrival - ride, arrival, np.repeat(np.arange(len(starts)), hops_of), day["hop_flags"]]).astype("<i4")
+    assert len(records) == count
+    with open(f"{built}/hops-{kind}.bin", "wb") as handle:
+        handle.write(struct.pack("<8sIIIIII", b"GTTHOPS1", header["service_date"], header["station_count"], header["trip_count"], count, 24, header["fill_date"]))
+        records.tofile(handle)
+    print(f"{kind}: {header['trip_count']:,} trips, {count:,} hops, latest arrival {arrival.max() / 3600:.1f} h")

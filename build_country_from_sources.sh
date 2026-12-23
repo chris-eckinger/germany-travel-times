@@ -54,9 +54,8 @@ for step in $steps; do
       if [ "$coast" ]; then
         graph=$work/connected_graph
         python3 -I walking/connect_stops.py "$tiles/walk_graph" "$work/stations_input.bin" "$tiles/land.geojson" "$graph"
-        python3 -I walking/find_island_paths.py "$graph" "$tiles/land.geojson" "$work/island_pieces.bin"
       fi
-      walking/target/release/build_walking_tables "$graph" "$work/tiles_on_land/tiles.bin" "$work/stations_input.bin" "$work/walk" ${coast:+--small-pieces "$work/island_pieces.bin"}
+      walking/target/release/build_walking_tables "$graph" "$work/tiles_on_land/tiles.bin" "$work/stations_input.bin" "$work/walk" ${coast:+--island-component-nodes 10}
       python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk" "$built/stations.raw.bin" "$output/tiles"
       if [ "$coast" ]; then      # once more without the walks over the sea
         cp "$work/stations_input.bin" "$work/own_stations.bin"
