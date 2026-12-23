@@ -27,7 +27,7 @@ Credit to show for the timetable, after Fintraffic's own example: "Source: Fintr
 
 - **Stops in the wrong place and impossible times** (repaired on 23 December). `checks/wrong_stations_live.py` found 61 pairs of stops with a ride between them that no vehicle can make, 0 now; the days before that already had the lines 140, 122B and 78B mended.
   - The call at Grönvik on the ferry to Djupö is left out: the stop of that name lies elsewhere (`countries/finland-repairs.json`).
-  - One bus trip of line 65A (Härmän Liikenne) has its stops scattered over the whole country. Nobody can get on or off any more.
+  - One bus trip of line 65A (Härmän Liikenne) has its stops scattered over the whole country. From the next update it is left out (`leave_out_trips` in `finland-baltics/sources.json`); until then nobody can get on or off. The right stops cannot be told: the minutes of the trip an hour earlier fit it in both directions.
   - The other trips have one time for several stops, or full minutes that do not fit. The minutes are shared by distance between the stops around them (`even_out.py`): 65 trips on Monday to Thursday, 71 on Friday, 4 on Saturday, 5 on Sunday. All arrive at their last stop when the file says.
 - **Check-in of the ships** (Tallink, Viking Line): put in by the common rebuild, `country-data/finland/built/ship-check-in.json` says how many minutes and why. `build.sh` does not do it.
 

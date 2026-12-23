@@ -74,6 +74,9 @@ Checked on the finished days, against the published ones:
 | Estonia | 73,000 | 1,200 | 891,130 |
 | Latvia | 212,000 | 3,500 | 1,512,576 |
 
+- **One Finnish trip left out**: line 65A of Härmän Liikenne, 08:35, with stops up to 534 km apart in 3 minutes. Every other trip is as before. Three published stops that only it served keep their number, but nothing calls there. `checks/impossible_rides.py` (common branch): none in all three.
+- **Ferry stops in Finland** (`walking/harbour_walks.py`): Kivimo, Saverkeit (Houtskari), Högsar, Vartsala (mainland), Kotka and Puutossalmi/Soisalo get real walks to the nearest stops on land, 1.1 to 2.2 km. Nothing to do in Estonia and Latvia.
+- **The timetable was built with `prep/` of 84793bc**, plus the repair scripts that came later. With the shared tools of the published state 8d2cfcd platforms are joined into stations in another way: 72 published stations would lose their service.
 - **Nothing thinned yet**; that comes at the end for all countries.
 - **Run twice.** The first time the step did not get the option for small islands (`--island-component-nodes 10`) and joined some tiles to the paths elsewhere than the tables do. `build.sh` passes it on now. The residents above are lower than in the first run on both sides, because that run also measured with the wrong joining.
 - **Every walk of the published build is still there**, and none is longer.
