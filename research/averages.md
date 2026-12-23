@@ -36,8 +36,9 @@ One reader said the card does not say what the 3 h 00 assumes. All three would d
 | Source | What it says | How good |
 |---|---|---|
 | [traffiQ 2024](https://traffiq.de/fileadmin/user_upload/pdfs/Fachartikel/2024_traffiQ_Wie_Verkehrsunternehmen_mit_Fahrtausfaellen_umgehen_sollten_DNV_2024-05.pdf), German | With a service every 5 minutes 18% look up cancellations before every trip, every 20 minutes 53% | 500 people in Frankfurt, city transport; the question was about delays and cancellations. Passages on this read |
-| [Lüthi and others 2007](https://research-collection.ethz.ch/handle/20.500.11850/64815), English | Passengers begin to arrive by the timetable at intervals of about 5 minutes already | 28 stops in Zurich. **Only search summaries**: the file could not be opened |
 | Copenhagen, [Ingvardson and others 2018](https://orbit.dtu.dk/en/publications/passenger-arrival-and-waiting-time-distributions-dependent-on-tra/), English | At 5-minute intervals 43% come in time for the timetable | **Only a search summary** |
+
+A Zurich study of 28 stops ([Lüthi and others 2007](https://research-collection.ethz.ch/handle/20.500.11850/64815)) belongs here too, but its file could not be opened.
 
 For trips between towns, I expect nearly everybody to look. That is my conclusion from city transport, not something these studies measured.
 
