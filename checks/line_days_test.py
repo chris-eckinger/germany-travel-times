@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
-from line_days import calls_of, choose
+from line_days import calls_of, choose, twins
 
 trip = lambda name, *calls: [(name, station, time, time) for station, time in calls]
 day = lambda *trips: calls_of([row for one in trips for row in one])
@@ -32,7 +32,7 @@ assert run("d", ours, {"d": longer}) == ({"x"}, {"n"}), "same tour: replaced"
 # the same tour, but ours alone calls at a further station: both stay
 ours_further = day(trip("x", ("port", 100), ("west", 150), ("north", 170)))
 assert run("d", ours_further, {"d": longer}) == (set(), {"n"}), "the last trip of a station stays"
-assert run("d", ours_further, {"d": longer}, {"north": 1, "port": 1, "west": 1}) == ({"x"}, {"n"}), "another line serves it: replaced"
+assert run("d", ours_further, {"d": longer}, {"north": 1, "port": 1, "west": 1}) == (set(), {"n"}), "also if another line serves it: it would run less often there"
 # other times at a shared station: another tour
 assert run("d", ours, {"d": day(trip("n", ("port", 100), ("west", 155), ("east", 190)))}) == (set(), {"n"})
 # the place has other service of its own, so its stops must be named
@@ -44,4 +44,8 @@ assert fails("d", {}, {"d": {}}), "no trip on the date"
 assert run(["d", {"date": "e", "stops": ["east"]}], {}, {"d": ours, "e": theirs}) == (set(), {"x", "y"})
 # the same trip runs on both days
 assert run("d", ours, {"d": {**ours, **theirs}}) == (set(), {"y"})
+# one line under two route_ids: named, if three stations agree
+assert len(twins("test", longer, day(trip("o", ("port", 100), ("west", 150), ("east", 190), ("north", 200))))) == 1
+assert not twins("test", longer, ours), "two stations only"
+assert not twins("test", longer, day(trip("o", ("port", 100), ("west", 150), ("east", 195)))), "another time"
 print("OK")
