@@ -31,7 +31,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 24 | **To all places and back:** one button under + and − | method (games), suggestion | one tap instead of five or six to see all one's places, and a second tap leads back to exactly the view from before; not tried with people |
 | 25 | **Onion skin:** the border from before stays as a line when the day changes | method (animated film), suggestion, trial built | shows at a glance what gets lost on Sunday: 39 to 44% of the area within 1 hour, 26 to 27% within 2 hours (Kassel, Münster); not tried with people |
 | 26 | **First level:** the panel first offers only what already works | method (games), suggestion, trial built | before the first place 6 controls instead of 20 (phone) or 21 (laptop); all others come with the first place; not tried with people |
-| 27 | **Colour script:** the day as four small maps | method (animated film), failed | morning, day and evening look nearly alike (83 to 94% of the picture in the same colour as "Overall"); only the night differs |
+| 27 | **Colour script:** the day as four small maps | method (animated film), not worth it around cities | around most cities morning, day and evening look nearly alike; around small towns off the main lines up to half or more of the map changes colour, above all in the evening |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -785,7 +785,7 @@ The line "On trial" and the section "Trials" would not be there in the real page
 
 **Dropped before it: the match cut** (joining two pictures so that the eye keeps its place). For jumps on the map that is idea 20, with the answer that hardly anybody would miss it.
 
-## 27. Colour script: the day as four small maps (animated film; a literal method): failed
+## 27. Colour script: the day as four small maps (animated film; a literal method): not worth it around cities
 
 **The principle.** Before an animated film is drawn, its colours are painted as one strip of small pictures, so that the whole course can be seen at once (from general knowledge, no source read).
 
@@ -804,11 +804,51 @@ The line "On trial" and the section "Trials" would not be there in the real page
 | Münster | same colour | 94% | 92% | 93% | 2% |
 | | difference, middle | 0 min | -1 min | +1 min | +88 min |
 
-**So:** three of the four pictures are the same to the eye. The strip would take space and show one thing: at night it is different.
+**So:** around these three cities three of the four pictures are the same to the eye. The strip would take space and show one thing: at night it is different.
 
-**What follows from it.** On the map the choice between morning, day and evening changes little around these three cities; the choice "Night" changes nearly everything, and the choice of the day a lot (25). For a single tile or a village it can still matter; that is what the card is for.
+**Then measured more widely, and it is not true everywhere** (`dayparts.js`; 5 cities and 10 small towns in 6 countries, both directions, Mon–Thu and Sunday; 60 maps in all, each about 75 by 160 km around the place, about 3,200 to 4,900 points). Share of the view in the same colour as "Overall", mean over the places:
 
-**Limits.** Three cities, one direction, one kind of day, views about 65 to 100 km wide and 90 to 140 km high. Not tried: small towns as the place, Sundays, far views.
+| | direction | day | Morning | Day | Evening | Night |
+|---|---|---|---|---|---|---|
+| cities | from | Mon–Thu | 88% | 84% | 84% | 17% |
+| | from | Sunday | 76% | 76% | 78% | 10% |
+| | to | Mon–Thu | 84% | 84% | 83% | 6% |
+| | to | Sunday | 75% | 74% | 76% | 11% |
+| small towns | from | Mon–Thu | 73% | 65% | 67% | 13% |
+| | from | Sunday | 72% | 62% | 70% | 15% |
+| | to | Mon–Thu | 61% | 60% | 57% | 19% |
+| | to | Sunday | 61% | 57% | 60% | 25% |
+
+By place, mean of the four views. "Evening" in the last column: share of the view that takes at least 30 minutes longer than "Overall".
+
+| place | Morning | Day | Evening | Night | Evening, 30 min longer |
+|---|---|---|---|---|---|
+| Berlin | 90% | 87% | 88% | 16% | 6% |
+| Utrecht | 87% | 89% | 89% | 13% | 0% |
+| Göteborg | 85% | 83% | 84% | 14% | 8% |
+| Manchester | 74% | 73% | 78% | 4% | 4% |
+| Lyon | 67% | 65% | 62% | 8% | 32% |
+| Winterswijk | 89% | 84% | 87% | 10% | 2% |
+| Bebra | 84% | 83% | 82% | 4% | 12% |
+| Skjern | 80% | 74% | 75% | 8% | 15% |
+| Waren (Müritz) | 71% | 66% | 65% | 7% | 32% |
+| Machynlleth | 63% | 57% | 63% | 17% | 40% |
+| Keswick | 60% | 46% | 56% | 14% | 39% |
+| Mora | 58% | 53% | 57% | 39% | 56% |
+| Prüm | 55% | 50% | 49% | 11% | 52% |
+| Guéret | 56% | 49% | 53% | 40% | 61% |
+| Cahors | 54% | 49% | 49% | 30% | 59% |
+
+![Prüm and Keswick, to the place, Mon–Thu: morning, day, evening, night](../trials/games-film/dayparts.jpg)
+
+**When the part of the day matters**
+
+- **Night: always.**
+- **Evening: around small towns off the main lines.** Violet, more than 6 hours, appears where the morning has none: most likely whoever leaves too late waits until the next morning.
+- **The size of the town is not what counts.** Winterswijk and Bebra change as little as cities; Lyon changes more than they do.
+- **Sundays more than Mon–Thu, "to the places" more than "from"**, as a rule. The strongest single case by day is Keswick, to the place, on Sunday: 19% the same.
+
+**Limits.** Fifteen places, chosen by hand. Times over the sea have no tiles, so near coasts fewer points count. A missing timetable looks like a bad connection.
 
 ## Reading: what is read and what is open
 
