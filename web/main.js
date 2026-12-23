@@ -1336,7 +1336,7 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode,
+    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, kindNow: () => state.kindOfDay,
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (!regionMap) return;
