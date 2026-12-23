@@ -1,10 +1,12 @@
 """Number the stations once for all four kinds of day and write the stations file.
 
-Usage: python3 -I prep/build_stations.py <database_file> <temporary_folder> <output_folder>
+Usage: python3 -I prep/build_stations.py <database_file> <temporary_folder> <output_folder> [<station-ids.txt of the version before>]
 
 A station gets a number if at least one hop of any of the four kinds of day leaves from it or
 arrives at it. Numbers follow a space-filling curve (Morton order of longitude and latitude),
 so that stations close on the map are close in memory; ties go by the feed's stop id.
+With the station-ids.txt of an earlier build from the same feed every station keeps its number, also one that nothing serves
+any more (served_days 0), and new stations follow at the end, so that walks and links can be kept.
 Repairs (repair_stops.py) change no number: a station whose last call a repair took away stays, with
 served_days 0, and a station that a repair moved is numbered by the place it had before.
 
@@ -31,6 +33,7 @@ RAIL_ROUTE_TYPE = 2
 KIND_BITS = {"weekday": 1, "friday": 2, "saturday": 4, "sunday": 8}
 
 database_file, temporary_folder, output_folder = sys.argv[1:4]
+kept_ids = open(sys.argv[4], encoding="utf-8").read().split() if len(sys.argv) > 4 else []
 started = time.time()
 connection = duckdb.connect(database_file)
 connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
@@ -56,6 +59,13 @@ SELECT u.station_id, s.stop_name, s.stop_lat::DOUBLE, s.stop_lon::DOUBLE, u.trai
 FROM used u JOIN stops s ON s.stop_id = u.station_id LEFT JOIN repaired_positions r ON r.stop_id = u.station_id
 """
 ).fetchall()
+if kept_ids:
+    served = {row[0] for row in rows}
+    connection.execute("CREATE OR REPLACE TEMP TABLE kept_stations (stop_id VARCHAR)")
+    connection.execute("INSERT INTO kept_stations SELECT unnest(?)", [[station for station in kept_ids if station not in served]])
+    unserved = connection.execute("SELECT stop_id, stop_name, stop_lat::DOUBLE, stop_lon::DOUBLE, false, 0, stop_lat::DOUBLE, stop_lon::DOUBLE FROM stops JOIN kept_stations USING(stop_id)").fetchall()
+    assert len(served & set(kept_ids)) + len(unserved) == len(kept_ids), "the earlier build used another feed: some of its stations are not in this one"
+    rows += unserved
 station_ids = np.array([row[0] for row in rows])
 names = [(row[1] or "").replace("\n", " ").replace("\r", " ").strip() for row in rows]
 latitude = np.array([row[2] for row in rows], dtype=np.float64)
@@ -80,6 +90,10 @@ def to_grid(values):
 
 curve_position = spread_bits(to_grid(numbered_longitude)) | (spread_bits(to_grid(numbered_latitude)) << np.uint64(1))
 order = np.lexsort((station_ids, curve_position))
+if kept_ids:
+    number = {station: index for index, station in enumerate(kept_ids)}
+    order = np.array(sorted(order.tolist(), key=lambda position: number.get(station_ids[position], len(kept_ids))))   # sorted() keeps the curve order of the new ones
+    print(f"{len(kept_ids):,} stations keep their number ({len(unserved):,} of them no longer served), {len(rows) - len(kept_ids):,} new ones follow")
 station_ids, latitude, longitude = station_ids[order], latitude[order], longitude[order]
 train_station, served_days = train_station[order], served_days[order]
 names = [names[position] for position in order]

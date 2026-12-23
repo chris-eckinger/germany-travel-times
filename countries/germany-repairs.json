@@ -1,0 +1,7 @@
+{"repairs": [
+  {"stop": "Am Wall", "position": [53.08042, 8.80365], "stands_at": [53.0, 8.8041], "why": "Bremen: the file rounds the latitude to 53.0000, nine kilometres south, between Am Brill and the main station; position from OpenStreetMap"},
+  {"stop": "Dettenheim, Rezatstr.", "position": [48.98644, 10.94607], "why": "the file puts it on Heidemannstraße in Ingolstadt; position from OpenStreetMap"},
+  {"stop": "Kenzingen Gymnasium", "position": [48.19523, 7.76998], "why": "the file puts it on Am Schulgarten in Hugsweier; position from OpenStreetMap"},
+  {"stop": "Lautlingen Kirche", "position": [48.21573, 8.96043], "why": "the file puts it on Freibad in Bad Waldsee; position from OpenStreetMap"},
+  {"stop": "Schönwald Sägedobel", "position": [48.10292, 8.20985], "why": "the file puts it on Neue Balinger Straße in Ostdorf; position from OpenStreetMap"}
+]}

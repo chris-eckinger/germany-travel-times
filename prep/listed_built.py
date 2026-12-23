@@ -61,7 +61,7 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
                 pieces[piece].append((station, arrives, leaves, *may[sequence]))
             rows[trip] = sorted(pieces.items())
             counted[done[0][0]] += 1
-            counted["calls left out"] += len(visits) - len(new)
+            counted["calls left out"] += len(visits) - len({visit[0] for visit in new})
     # every trip as (its hops, its facts); the unchanged ones keep their order, the changed ones follow those from the same station
     old = np.setdiff1d(np.arange(len(hops_of)), list(rows))
     fresh = sorted(((calls[0][0], len(calls), [call[0] for call in calls], calls[0][2], trip, piece, calls) for trip, pieces in rows.items() for piece, calls in pieces), key=lambda entry: entry[:6])

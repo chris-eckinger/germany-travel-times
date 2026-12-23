@@ -10,12 +10,13 @@ a minute, and whole regions look too fast. The rules, in this order:
 3. Wrong place: a jump on one side of a visit and more than USUAL_KMH on the other (any speed where most vehicles reach or leave the station by a jump), both gone without it, and most of the way there and back is a
    detour; or a jump above AREA_KM to the first or last visit. Lists (rule 4) are only checked for detours above AREA_KM. The visit moves to the station of the same name on the way (every word of the shorter name occurs in the longer
    one; the stop's own name counts as well as its station's: "Lautlingen Kirche" hangs on "Bad Waldsee, Freibad"), or, if at least half of all visits to
-   its station are reached or left by a jump, or the detour is above AREA_KM, is left out: nobody gets on or off there. Otherwise the place is right and the time wrong.
+   its station are reached or left by a jump and the detour is above DETOUR_KM, or the detour is above AREA_KM, is left out: nobody gets on or off there. Otherwise the place is right and the time wrong.
 4. On demand: a trip lists a whole area and is no journey anybody could make as written, if more than half of its rides (at least three) take no
    time (NO_TIME seconds at most: some lists count on by a second), one minute covers more than JUMP_KM, and the way through all stops would need more than LISTED_KMH. It keeps its first departure
    and drives through its stops at LISTED_DRIVES_KMH, never earlier than written: slightly too long is better than too short, and no place loses its bus.
    Where that takes more than LISTED_LONGEST, the trip is split at the minutes of the timetable: the groups of stops with one minute follow each other
-   as long as they fit; the next group starts a trip of its own, at its own minute. A group that is too long by itself is left out.
+   as long as they fit; the next group starts a trip of its own, at its own minute, and the trip before still drives to its first stop, so that every
+   stop can be reached and left. A group that is too long by itself is left out.
 5. Wrong time: every other jump, also from one stop to a later one than the next, gets the time that other trips of the day take between the two stops
    (their median), or, if none goes there, the time the way takes at USUAL_KMH. What follows is late until the timetable has caught up; before the
    first ride the start is earlier instead. Nothing ever gets faster by this. Where that would shift a trip by more than LONGEST_SHIFT, the
@@ -23,7 +24,7 @@ a minute, and whole regions look too fast. The rules, in this order:
 
 correct(connection) needs stops, stop_times, stop_station and service_day_trips. It corrects stop_station and creates
 visit_corrections(kind, trip_id, stop_sequence, station_id, arrival_seconds, departure_seconds, new_trip_id): the values that hold instead for every
-visit that changes; station_id NULL for a visit that is left out; new_trip_id for a visit that now belongs to a trip of its own (added to trips
+visit that changes (two rows where a listed trip is split); station_id NULL for a visit that is left out; new_trip_id for a visit that now belongs to a trip of its own (added to trips
 and service_day_trips, named <trip_id>#<number>).
 """
 import collections
@@ -31,7 +32,7 @@ import math
 import re
 
 PARENT_LIMIT_KM, NEAR_KM = 5, 0.1
-JUMP_KM, AREA_KM, SAME_NAME_KM, SPARE_SECONDS, LONGEST_SHIFT, RAIL = 3, 20, 10, 60, 20 * 60, 2
+JUMP_KM, DETOUR_KM, AREA_KM, SAME_NAME_KM, SPARE_SECONDS, LONGEST_SHIFT, RAIL = 3, 6, 20, 10, 60, 20 * 60, 2
 FASTEST_KMH, FASTEST_TRAIN_KMH, LISTED_KMH = 150, 400, 60
 NO_TIME, LISTED_DRIVES_KMH, LISTED_LONGEST = 10, 40, 90 * 60
 USUAL_KMH, USUAL_TRAIN_KMH = 100, 250
@@ -119,17 +120,18 @@ def drive_through(places, visits):
             groups[-1].append(visit)
         else:
             groups.append([visit])
-    piece = []
-    for group in groups:
+    for group in groups:                                                # [stops, whether the next piece follows without a gap]
         if driven(group, 0)[0] > LISTED_LONGEST:                        # too long by itself
-            pieces, piece = pieces + [piece], []
-        elif piece and driven(piece + group, 0)[0] > LISTED_LONGEST:
-            pieces, piece = pieces + [piece], group
+            pieces.append([[], False])
+        elif pieces and pieces[-1][0] and driven(pieces[-1][0] + group, 0)[0] <= LISTED_LONGEST:
+            pieces[-1][0] += group
         else:
-            piece = piece + group
-    pieces = [piece for piece in pieces + [piece] if len(piece) > 1]
-    result = [visit for number, piece in enumerate(pieces) for visit in driven(piece, number)[1]]
-    what = "listed: left out" if not result else "listed: split" if len(result) == len(visits) else "listed: split, some stops left out"
+            pieces.append([list(group), False])
+            if len(pieces) > 1 and pieces[-2][0]:
+                pieces[-2][1] = True
+    shared = [piece + pieces[number + 1][0][:1] if follows else piece for number, (piece, follows) in enumerate(pieces)]
+    result = [visit for number, piece in enumerate(piece for piece in shared if len(piece) > 1) for visit in driven(piece, number)[1]]
+    what = "listed: left out" if not result else "listed: split" if len({visit[SEQUENCE] for visit in result}) == len(visits) else "listed: split, some stops left out"
     return result, [(what, visits[0], visits[-1])]
 
 
@@ -175,7 +177,7 @@ def correct_trip(places, visits, train):
         if found:
             done.append(("moved", visits[i], min(found)[1]))
             visits[i] = [visits[i][SEQUENCE], min(found)[1], *visits[i][ARRIVES:]]
-        elif visits[i][STATION] in places.doubtful and not is_list or best[0] > AREA_KM:
+        elif visits[i][STATION] in places.doubtful and not is_list and best[0] > DETOUR_KM or best[0] > AREA_KM:
             done.append(("left out", visits.pop(i), None))
         else:
             right.add(visits[i][SEQUENCE])
@@ -244,7 +246,7 @@ def correct(connection):
                             WHERE d.kind = '{kind}'),
             pairs AS (SELECT trip_id, route_type, departure_seconds, latitude, longitude, lead(arrival_seconds) OVER o AS arrives, lead(latitude) OVER o AS latitude_2, lead(longitude) OVER o AS longitude_2
                       FROM events WINDOW o AS (PARTITION BY trip_id ORDER BY stop_sequence)),
-            minutes AS (SELECT DISTINCT trip_id FROM events GROUP BY trip_id, arrival_seconds // 60
+            minutes AS (SELECT DISTINCT trip_id FROM events, (VALUES (0), (1)) two(later) GROUP BY trip_id, arrival_seconds // 60 + later     -- any two minutes in a row
                         HAVING 111.195 * sqrt(pow(max(latitude) - min(latitude), 2) + pow((max(longitude) - min(longitude)) * cos(radians(min(latitude))), 2)) > {JUMP_KM}),
             jumps AS (SELECT trip_id FROM minutes UNION SELECT trip_id FROM (SELECT *, 111.195 * sqrt(pow(latitude - latitude_2, 2) + pow((longitude - longitude_2) * cos(radians(latitude)), 2)) AS km FROM pairs)
                       WHERE km > {JUMP_KM} AND km * 3600 > (arrives - departure_seconds + {SPARE_SECONDS}) * CASE WHEN route_type = {RAIL} THEN {FASTEST_TRAIN_KMH} ELSE {FASTEST_KMH} END)
@@ -277,12 +279,13 @@ def correct(connection):
         for trip, visits in found.items():
             before = {visit[SEQUENCE]: tuple(visit) for visit in visits}
             after, done = correct_trip(places, visits, train[trip])
-            after = {visit[SEQUENCE]: tuple(visit) for visit in after}
+            now_at = collections.defaultdict(list)                      # a stop where a listed trip is split has two visits
+            for visit in after:
+                now_at[visit[SEQUENCE]].append(tuple(visit))
             for sequence, visit in before.items():
-                now = after.get(sequence)
-                if now != visit:
+                for now in now_at[sequence] if now_at[sequence] != [visit] and now_at[sequence] else [None] if not now_at[sequence] else []:
                     corrections.append((kind, trip, sequence, now[STATION] if now else None, (now or visit)[ARRIVES], (now or visit)[LEAVES], f"{trip}#{now[PIECE] + 1}" if now and now[PIECE] else None))
-            trips += before != after
+            trips += [tuple(visit) for visit in after] != list(before.values())
             for what, visit, other in done:
                 told[what, visit[STATION], visit[NAME], other[STATION] if what == "time" or what.startswith("listed") else other, 0 if what != "time" else other[ARRIVES] - visit[LEAVES]] += 1
     connection.execute("CREATE OR REPLACE TABLE visit_corrections (kind VARCHAR, trip_id VARCHAR, stop_sequence INTEGER, station_id VARCHAR, arrival_seconds INTEGER, departure_seconds INTEGER, new_trip_id VARCHAR)")
