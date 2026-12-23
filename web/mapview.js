@@ -42,6 +42,14 @@ export function createMapView(container, handlers) {
     map.addSource("overview", { type: "geojson", data: overviewData });
     map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
   }
+  // The hexagons as the graphics processor draws them (hexagonlayer.js), or null while the canvas is in use. They stand where the
+  // canvas picture stands: above the background, under the names.
+  let graphicsLayer = null;
+  function addGraphicsLayer() {
+    if (!graphicsLayer || !map.getLayer("hexagon-fill") || map.getLayer(graphicsLayer.id)) return;
+    const order = map.getLayersOrder();
+    map.addLayer(graphicsLayer, order[order.indexOf("hexagon-fill") + 1]);
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -67,8 +75,9 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
-  map.on("style.load", addOwnLayers);
-  map.on("load", addOwnLayers);
+  // After a lost graphics context the map library puts everything back by itself but such a layer.
+  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); });
+  map.on("load", () => { addOwnLayers(); addGraphicsLayer(); });
   map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
@@ -276,6 +285,13 @@ export function createMapView(container, handlers) {
       if (source) { source.setCoordinates(hexagonCorners); source.play(); map.triggerRepaint(); map.once("render", () => source.pause()); }
     },
     hexagonCanvas,
+    // Puts a layer of hexagonlayer.js in the place of the canvas picture, or takes it away again (null).
+    useGraphicsLayer(layer) {
+      if (graphicsLayer && map.getLayer(graphicsLayer.id)) map.removeLayer(graphicsLayer.id);
+      graphicsLayer = layer; addGraphicsLayer();
+      if (layer) { hexagonCanvas.width = hexagonCanvas.height = 2; this.showPicture(this.box(0)); }      // an empty picture
+    },
+    pictureOpacity: () => pictureOpacity,
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
@@ -320,7 +336,7 @@ export function createMapView(container, handlers) {
     },
     // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
     // ON TRIAL: another strength of the tiles than the page's own.
-    setPictureOpacity(opacity) { pictureOpacity = opacity; if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
+    setPictureOpacity(opacity) { pictureOpacity = opacity; if (graphicsLayer) graphicsLayer.setOpacity(opacity); if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
     revealMarkers(x, y, placeNumber, none, reach) {
       if (!badgesOnPointing) return;
       markers.forEach((marker, number) => {
