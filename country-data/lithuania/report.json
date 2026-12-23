@@ -69,9 +69,9 @@
  "bytes": {
   "border-strip.bin": 17030539,
   "built/change-times.bin": 448,
-  "built/service-day-friday.bin": 259873,
+  "built/service-day-friday.bin": 259881,
   "built/service-day-saturday.bin": 152130,
-  "built/service-day-sunday.bin": 138774,
+  "built/service-day-sunday.bin": 138766,
   "built/service-day-weekday.bin": 256836,
   "built/stations.bin": 148874,
   "built/trip-facts-friday.tsv.gz": 155095,
@@ -79,12 +79,12 @@
   "built/trip-facts-sunday.tsv.gz": 85329,
   "built/trip-facts-weekday.tsv.gz": 153129,
   "land.geojson": 350685,
-  "tiles/coarse-000.bin": 3545167,
+  "tiles/coarse-000.bin": 3545239,
   "tiles/footpaths.bin": 73187,
   "tiles/split-000.bin": 4165576,
   "tiles/tiles.json": 678,
   "tiles/water-tiles.json": 7314,
   "timetable.zip": 8027728,
-  "all": 34643645
+  "all": 34643717
  }
 }
