@@ -274,7 +274,7 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 
 Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; `build_country.sh` makes one with every country that stands before it in `countries.json` and is named in its `links`.
 
-**Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that lie beyond our 500 m.
+**Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that our own walks lack. Where our own walk is longer than 500 m (they reach 1,000 m where a line needs it) and the published one is shorter, the published one counts; without that, 118 changes in Sweden became slower.
 
 **Ship terminals.** `add_terminals.py` with `countries/terminals.json`: from some berths the way leads through a building that the paths do not cross. `passages` joins such a berth to the building's street door in the graph (1.25 times the straight line); `link` and `own` add footpaths of up to 1,000 m between the berth and the stops around it, in a link or in a country's own table. Twice gives the same as once.
 

@@ -52,7 +52,7 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       # Norway and Finland are land too; Denmark is only reached over water
       python3 -I countries/sweden/land_around.py "$work/land.geojson" "$work/land_around.geojson" country-data/norway/land.geojson.gz country-data/finland/land.geojson
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/lines/walk" "$data/tiles" "$work/island_graph" "$work/land_around.geojson"
-      python3 -I countries/sweden/add_timetable_walks.py "$work/lines/walk" "$data/tiles" "$data/built"
+      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built"
       mkdir -p country-data/sweden/built country-data/sweden/tiles
       cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/built/trip-facts-*.tsv.gz country-data/sweden/built/
       cp "$data"/tiles/* country-data/sweden/tiles/
