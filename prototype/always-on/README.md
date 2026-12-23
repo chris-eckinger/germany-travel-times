@@ -77,6 +77,14 @@ Largest single program 6.8 GB including file pages (version `786c705`; `a12722a`
 **A better cut** (`part2.py`, from the session on regions, `e563d49`): stations joined by walks count as one point before the cut, and Great Britain and Ireland are cut by themselves. 17 countries: 27,109 crossing rides on a
 weekday instead of 43,851, largest region 2.35 million rides instead of 2.64, still 29 regions. The files above were made with the earlier cut (`regions-weekday-17-countries.bin`); the marks fit only the cut they were made with.
 
+**19 countries with Great Britain and France** (`docs/` of `3d0e065`, 875,623 stations, 56,065,969 rides on a weekday, 10,531,087 tiles): 45 regions, 14.3 MB for the weekday, 297,836 rides in the shared table. Every 40th tile, both directions, 24 hours,
+no value different: Emmerich, Frankfurt, London, Paris, Zittau. London is a region of 5.1 million rides, because 10,739 stations there hang together by walks; one search in it takes 0.5 to 1.0 s instead of 0.1 to 0.2 s.
+From the marks in `marks-19-countries/` (weekday, all connections) the files are made and checked in about four minutes, in a checkout with that `docs/`:
+
+    MARKS=$PWD/marks-19-countries REGIONS=$PWD/regions-19-countries.bin ./prepare.sh <new work folder> <site folder> weekday all
+
+The longest step, shared between machines: `share_marks.sh`, one kind of day each; its results go into `MARKS`.
+
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
 
