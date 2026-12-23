@@ -20,17 +20,19 @@
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
-import { fetchDataFile } from "./data.js";
-import { addTicketLists, loadCanonicalStations } from "./countries.js";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
 import { gapsAround } from "./directwalk.js";
 
-const HOURS = 24, FROM_PLACE = 1, TO_PLACE = 0, KINDS = ["weekday", "friday", "saturday", "sunday"];
+const DAY_SECONDS = 86400, HOURS = 24, FROM_PLACE = 1, TO_PLACE = 0, KINDS = ["weekday", "friday", "saturday", "sunday"];
 let regions = null, countries = null, tiles = null, ticketMode = "all", days = null, regionOfStation = null, numberInRegion = null, groups = null, regionOfTile = null, helpers = [], endPause = null, canonicalStations = null;
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 const ticketNumber = () => (ticketMode === "deutschlandticket" ? 1 : 0);
-const partOf = (region) => ({ file: regions.regions[region].file, days, ticket: ticketNumber(), isShared: false, mostEntries: groups ? groups[region].mostEntries : 0 });
+const partOf = (region) => ({ file: regions.regions[region].file, days, ticket: ticketNumber(), isShared: false, mostEntries: groups ? groups[region].mostEntries : 0, ...(joins.has(region) ? { joined: joins.get(region) } : {}) });
 const sharedPart = () => ({ file: regions.shared[ticketMode], days, ticket: ticketNumber(), isShared: true, mostEntries: 0 });
 const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryBytes, 0);
+
+async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
 
 function startHelper() {
   const worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }), waiting = new Map(), helper = { memoryBytes: 0, isTrickling: false };
@@ -43,6 +45,110 @@ function startHelper() {
   worker.onerror = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
   helper.ask = (message) => new Promise((resolve, reject) => { const id = next++; waiting.set(id, { resolve, reject }); worker.postMessage(Object.assign({ id }, message)); });
   return helper;
+}
+
+// Additional sets (countries.js): timetables under a licence of their own, in region files of their own. regions.json is made as if they did not exist.
+// A set and the regions its walks lead to are searched as one ("joined"): the first of these regions stands for all of them, and only a helper's engine
+// holds their files side by side. The shared table knows nothing of the set, so what comes out of a joined region is given to it again (joinedRounds).
+// joins: region that stands for others -> { members: all of them, files, setKeys (the set a file belongs to, or ""), changeMaps, walks }; members come in the order in which the engine numbers their stations.
+let joins = new Map(), unitOf = null, regionsOfPairs = null, stationCounts = null;
+const MOST_ROUNDS = 12;
+async function joinSets() {
+  const generalCount = regions.regions.length, all = regions.regions.map((region) => ({ ...region, rowsOf: null })), rows = regions.rows.slice(), rowNumbers = new Map(), rowAt = (list, row) => list.slice(4 * row, 4 * row + 4).join();
+  for (let row = 0; row < rows.length / 4; row++) if (!rowNumbers.has(rowAt(rows, row))) rowNumbers.set(rowAt(rows, row), row);
+  const stationTotal = regions.sets.reduce((most, set) => Math.max(most, set.offset + set.stationCount), regionOfStation.length), wide = new Uint8Array(stationTotal), walks = [];
+  wide.set(regionOfStation);
+  for (const set of regions.sets) {
+    const ownRegions = new Uint8Array(await ofFeed({ country: true, key: set.key }, unpacked(set.partOfStation))), first = all.length;
+    if (ownRegions.length !== set.stationCount) throw new Error("The regions do not fit the stations");
+    const changeMap = Uint8Array.from({ length: set.rows.length / 4 }, (nothing, row) => { const values = rowAt(set.rows, row); if (!rowNumbers.has(values)) { rowNumbers.set(values, rows.length / 4); rows.push(...set.rows.slice(4 * row, 4 * row + 4)); } return rowNumbers.get(values); });
+    ownRegions.forEach((region, station) => { wide[set.offset + station] = first + region; });
+    for (const region of set.regions) all.push({ ...region, rowsOf: changeMap, setKey: set.key });
+    const [offsets, targets, seconds] = await ofFeed({ country: true, key: set.key }, fetchDataFile(typeof set.between === "string" ? set.between : set.between.file).then((bytes) => { const container = readContainerDirectory(bytes); return Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))); }));
+    for (let station = 0; station + 1 < offsets.length; station++) for (let at = offsets[station]; at < offsets[station + 1]; at++) walks.push([set.offset + station, set.countryOffset + targets[at], seconds[at]]);
+  }
+  if (all.length > 255) throw new Error("The timetables have more regions than this page can number");
+  const first = Array.from(all, (nothing, region) => region), firstOf = (region) => { while (first[region] !== region) region = first[region]; return region; };
+  for (const [one, other] of walks) { const low = Math.min(firstOf(wide[one]), firstOf(wide[other])), high = Math.max(firstOf(wide[one]), firstOf(wide[other])); first[high] = low; }
+  unitOf = Array.from(first, (nothing, region) => firstOf(region));
+  regions = { ...regions, regions: all, rows }; regionOfStation = wide;
+  // Numbers of the stations in a joined region: those of its first member, then those of the next.
+  const counts = stationCounts = new Uint32Array(all.length), bases = new Uint32Array(all.length); for (const region of regionOfStation) counts[region]++;
+  for (const [region, unit] of unitOf.entries()) if (region !== unit) { if (!joins.has(unit)) joins.set(unit, { members: [unit], files: [], setKeys: [], changeMaps: [all[unit].rowsOf], walks: null }); const join = joins.get(unit), last = join.members.at(-1); bases[region] = bases[last] + counts[last]; join.members.push(region); join.files.push(all[region].file); join.setKeys.push(all[region].setKey || ""); join.changeMaps.push(all[region].rowsOf); }
+  regionsOfPairs = regions.pairs.map((region) => unitOf[region]);
+  numberInRegion = new Uint32Array(stationTotal);
+  const next = bases.slice(); for (let station = 0; station < stationTotal; station++) { const region = regionOfStation[station]; numberInRegion[station] = next[region]++; regionOfStation[station] = unitOf[region]; }
+  for (const [unit, join] of joins) join.walks = Int32Array.from(walks.filter(([one]) => regionOfStation[one] === unit).flatMap(([one, other, seconds]) => [numberInRegion[one], numberInRegion[other], seconds]));
+}
+// The regions to search: each joined one once.
+const searchedRegions = () => regions.regions.map((nothing, region) => region).filter((region) => !unitOf || unitOf[region] === region);
+// Values at crossings, by ride and day. Of two for the same the earlier arrival (in the time of the search) counts. keys: pair, table and time of day (regionhelper.js).
+function eachValue(values, direction, use) {
+  for (let index = 0; index < values.keys.length; index++) {
+    const key = values.keys[index], time = key % 2 ** 20, day = Math.round(((direction === FROM_PLACE ? -1 : 1) * values.moments[index] - time) / DAY_SECONDS) + 1;
+    use(key * 4 + day, index, values.arrivals[index]);
+  }
+}
+function keepBetter(best, values, direction, limits = []) {               // limits: further maps that have to be beaten; returns how many were better
+  let count = 0;
+  eachValue(values, direction, (name, index, arrival) => {
+    const known = best.get(name);
+    if ((known !== undefined && known.arrival <= arrival) || limits.some((limit) => limit.has(name) && limit.get(name).arrival <= arrival)) return;
+    best.set(name, { key: values.keys[index], moment: values.moments[index], arrival }); count++;
+  });
+  return count;
+}
+const asValues = (best) => { const list = [...best.values()]; return { keys: Float64Array.from(list, ({ key }) => key), moments: Int32Array.from(list, ({ moment }) => moment), arrivals: Int32Array.from(list, ({ arrival }) => arrival) }; };
+// The shared table and the joined regions in turn, until nothing that comes out of a joined region is better than what the table knows. For several places at
+// once, by their positions. given: per place what comes out of its surroundings. askTable(places, values), askRegion(unit, places, values): one answer per place.
+// Returns per place what goes into each region.
+async function roundsWithSets(direction, given, askTable, askRegion, afterEachTable = () => {}, isStopped = () => false) {
+  const best = given.map((lists) => { const map = new Map(); for (const values of lists) keepBetter(map, values, direction); return map; }), entered = given.map(() => new Map()), answers = given.map(() => ({ ofRegion: new Map() }));
+  let open = [...given.keys()].filter((place) => given[place].length);
+  for (let round = 0; open.length && !isStopped(); round++) {
+    if (round === MOST_ROUNDS) throw new Error("The ways through the regions with additional timetables did not come to an end");
+    (await askTable(open, open.map((place) => asValues(best[place])))).forEach((answer, index) => { answers[open[index]] = answer; });
+    afterEachTable(answers);
+    const better = new Set();
+    await Promise.all([...joins.keys()].map(async (unit) => {
+      // only where more or better values go in than the last time
+      const places = open.filter((place) => { const values = answers[place].ofRegion.get(unit); if (!values) return false; if (!entered[place].has(unit)) entered[place].set(unit, new Map()); return keepBetter(entered[place].get(unit), values, direction) > 0; });
+      if (!places.length) return;
+      (await askRegion(unit, places, places.map((place) => answers[place].ofRegion.get(unit)))).forEach((values, index) => {
+        const place = places[index], known = new Map(), leaving = answers[place].leaving.get(unit);
+        if (leaving) keepBetter(known, leaving, direction);
+        if (keepBetter(best[place], values, direction, [known])) better.add(place);
+      });
+    }));
+    rounds = round + 1; open = open.filter((place) => better.has(place));
+  }
+  return answers.map(({ ofRegion }) => ofRegion);
+}
+let rounds = 0;                                                         // of the last search, for measuring
+const tableHelper = () => helpers[helpers.length - 1];
+const helperOfUnit = (unit) => helpers[[...joins.keys()].indexOf(unit) % Math.max(1, helpers.length - 1)];      // the table's helper is left alone where there are others
+// What goes into each region for one place, after the shared table.
+let lastToken = 0; const tokens = new Map();                            // per joined region the number of its latest search; its helper may still hold it
+async function afterTable(direction, access, given, { place = null, tilesOf = () => null, onFirst = () => {}, onTable = () => {} } = {}) {
+  tokens.clear(); rounds = 0;
+  if (!given.length) return new Map();
+  const ask = (values, more) => tableHelper().ask({ job: "shared", part: sharedPart(), direction, given: values, regionsOfPairs: regions.pairs, ...more });
+  if (!joins.size) return (await ask(given)).ofRegion;
+  return (await roundsWithSets(direction, [given], async (places, [values]) => [await ask([values], { regionsOfPairs, withLeaving: true })],
+    async (unit, places, [values]) => {
+      const token = ++lastToken, answer = await helperOfUnit(unit).ask({ job: "passing", part: partOf(unit), direction, access: access.get(unit) || null, given: values, token, tiles: tilesOf(unit), place });
+      tokens.set(unit, token); if (answer.minutes) onFirst(unit, answer.minutes);
+      return [answer.values];
+    }, ([{ ofRegion }]) => onTable(ofRegion)))[0];
+}
+// The profiles of a region as the page knows it: a joined region comes as its members, one after another.
+function byMember(region, { counts, pairs }) {
+  if (!joins.has(region)) return [{ region, counts, pairs }];
+  let station = 0, pair = 0;
+  return joins.get(region).members.map((member) => {
+    const own = counts.slice(station, station += stationCounts[member]), length = own.reduce((sum, count) => sum + count + (count & 1), 0);
+    return { region: member, counts: own, pairs: pairs.slice(pair, pair += 2 * length) };
+  });
 }
 
 // Sorts the tiles by the region of their stations. The last group holds those with stations of several regions, and those without any.
@@ -58,7 +164,7 @@ function sortTiles() {
     regionOfTile[tile] = region; tileCounts[region]++; entryCounts[region] += to - from;
   }
   groups = Array.from(tileCounts, (tileCount, region) => ({ count: 0, entries: 0, numbers: new Int32Array(tileCount), latitudeE7: new Int32Array(tileCount), longitudeE7: new Int32Array(tileCount), isAbroad: new Uint8Array(tileCount),
-    offsets: new Uint32Array(tileCount + 1), stations: region === between ? new Int32Array(entryCounts[region]) : new Uint16Array(entryCounts[region]), seconds: new Uint16Array(entryCounts[region]) }));
+    offsets: new Uint32Array(tileCount + 1), stations: region === between || joins.has(region) ? new Int32Array(entryCounts[region]) : new Uint16Array(entryCounts[region]), seconds: new Uint16Array(entryCounts[region]) }));
   for (let tile = 0; tile < count; tile++) {
     const region = regionOfTile[tile], group = groups[region], at = group.count++;
     group.numbers[at] = tile; group.latitudeE7[at] = tiles.latitudeE7[tile]; group.longitudeE7[at] = tiles.longitudeE7[tile]; group.isAbroad[at] = tile >= tiles.homeCount ? 1 : 0;
@@ -97,13 +203,16 @@ async function start(message) {
   days = message.tableKinds.map((kind) => KINDS.indexOf(kind));
   report({ type: "loading", text: "Loading the timetable" });
   helpers = Array.from({ length: message.helperCount }, startHelper);
-  const ready = Promise.all(helpers.map((helper) => helper.ask({ job: "start", engineFile: regions.engine, changeRows: regions.rows, usualSpeed: message.usualSpeed })));
-  const packed = new Blob([await fetchDataFile(regions.partOfStation)]).stream().pipeThrough(new DecompressionStream("deflate"));
-  regionOfStation = new Uint8Array(await new Response(packed).arrayBuffer());
+  const startHelpers = () => Promise.all(helpers.map((helper) => helper.ask({ job: "start", engineFile: regions.engine, changeRows: regions.rows, usualSpeed: message.usualSpeed })));
+  const withSets = Boolean(regions.sets && regions.sets.length), early = withSets ? null : startHelpers();
+  regionOfStation = new Uint8Array(await unpacked(regions.partOfStation));
+  joins = new Map(); unitOf = null;
+  if (withSets) await joinSets();
+  const ready = early || startHelpers();                                 // with sets the change times are known only now
   if (countries && regionOfStation.length !== countries.stationCount) throw new Error("The regions do not fit the stations");
-  numberInRegion = new Uint16Array(regionOfStation.length);
+  if (!withSets) numberInRegion = new Uint16Array(regionOfStation.length);
   const counts = new Uint32Array(regions.regions.length);
-  for (let station = 0; station < regionOfStation.length; station++) numberInRegion[station] = counts[regionOfStation[station]]++;
+  if (!withSets) for (let station = 0; station < regionOfStation.length; station++) numberInRegion[station] = counts[regionOfStation[station]]++;
   if (tiles) {
     if (ticketMode === "deutschlandticket") { canonicalStations = await loadCanonicalStations(countries); await addTicketLists(tiles, countries, canonicalStations); }
     sortTiles();
@@ -159,10 +268,7 @@ async function calculate(message) {
   }));
   if (sentCount && message.pauseBeforeTheRest > 0) await new Promise((resolve) => { endPause = resolve; setTimeout(resolve, message.pauseBeforeTheRest); });
 
-  // 2. The shared table.
-  const { ofRegion } = homes.length ? await helpers[helpers.length - 1].ask({ job: "shared", part: sharedPart(), direction, given, regionsOfPairs: regions.pairs }) : { ofRegion: new Map() };
-
-  // 3. Region by region.
+  // 2. and 3. The shared table, then region by region.
   const onlyPosition = message.onlyTiles ? new Map(Array.from(message.onlyTiles, (other, index) => [other, index])) : null;
   const minutes = new Uint16Array((onlyPosition ? message.onlyTiles.length : tiles.count) * HOURS);
   const keep = (region, values) => {
@@ -180,21 +286,57 @@ async function calculate(message) {
   const order = regions.regions.map((nothing, region) => region).filter((region) => groups[region].count || groups[between].stationsOf[region].length)
     .sort((one, other) => rank(one) - rank(other) || access.has(other) - access.has(one) || distance(regions.regions[one]) - distance(regions.regions[other]));
   const total = order.length + 1, profiles = regions.regions.map(() => null);
-  let done = 0, searchSeconds = 0, tilesSeconds = 0;
-  await Promise.all(helpers.map(async (helper) => {
-    for (let region = order.shift(); region !== undefined; region = order.shift()) {
-      const answer = await helper.ask({ job: "region", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, tiles: tilesToSend(groups[region]), place, handOver: groups[between].stationsOf[region] });
-      profiles[region] = answer.profiles; searchSeconds += answer.searchSeconds; tilesSeconds += answer.tilesSeconds;
-      keep(region, answer.minutes);
-      report({ type: "progress", identifier, step: "tiles", fraction: ++done / total });
-    }
-  }));
+  let ofRegion = null, searchSeconds = 0, tilesSeconds = 0;
+  const done = new Set();
+  const doRegion = async (helper, region) => {
+    const answer = await helper.ask({ job: "region", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, tiles: tilesToSend(groups[region]), place, handOver: groups[between].stationsOf[region], ...(tokens.has(region) ? { token: tokens.get(region) } : {}) });
+    profiles[region] = answer.profiles; searchSeconds += answer.searchSeconds; tilesSeconds += answer.tilesSeconds;
+    keep(region, answer.minutes); done.add(region);
+    report({ type: "progress", identifier, step: "tiles", fraction: done.size / total });
+  };
+  if (!joins.size) {
+    ofRegion = await afterTable(direction, access, given);
+    await spread(order, doRegion);
+  } else await aroundSets();
+
+  // With sets the table is asked more than once. The other regions do not wait for that: they begin with its first answer, and those that get
+  // better values from a later one are done again. A joined region comes when the rounds are over, from the search its helper still holds.
+  async function aroundSets() {
+    const waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map();
+    let failure = null;
+    const next = (helper) => {
+      const at = failure ? -1 : waiting.findIndex((region) => !running.has(region));
+      if (at < 0) return false;
+      const [region] = waiting.splice(at, 1); running.add(region);
+      const values = ofRegion.get(region); if (values) { if (!used.has(region)) used.set(region, new Map()); keepBetter(used.get(region), values, direction); }
+      working.set(helper, doRegion(helper, region).catch((error) => { failure = failure || error; }).then(() => { running.delete(region); working.delete(helper); fill(); }));
+      return true;
+    };
+    let free = helpers.filter((helper) => helpers.length === 1 || ![...joins.keys()].some((unit) => helperOfUnit(unit) === helper));
+    const fill = () => { for (const helper of free) if (!working.has(helper)) next(helper); };
+    const onTable = (values) => {
+      ofRegion = values;
+      for (const [region, list] of values) if (!joins.has(region) && !waiting.includes(region) && order.includes(region) && keepBetter(new Map(used.get(region) || []), list, direction)) waiting.push(region);
+      waiting.sort((one, other) => order.indexOf(one) - order.indexOf(other));
+      fill();
+    };
+    const tilesOf = (unit) => { const chosen = stages.flatMap((stage) => stage.inGroup[unit]); return chosen.length ? someTiles(groups[unit], chosen) : null; };
+    const onFirst = (unit, minutesOfTiles) => { let first = 0; for (const [index, stage] of stages.entries()) { const before = first; sendAhead(index, unit, minutesOfTiles, (at) => (before + at) * HOURS); first += stage.inGroup[unit].length; } };
+    try {
+      const last = await afterTable(direction, access, given, { place, tilesOf, onFirst, onTable });
+      if (!ofRegion) onTable(last);                                      // no station near the place: nothing was asked
+      await Promise.all(order.filter((region) => joins.has(region)).map((unit) => doRegion(helperOfUnit(unit), unit)));
+    } catch (error) { failure = failure || error; }
+    free = helpers; fill();
+    while (working.size) await Promise.all(working.values());
+    if (failure) throw failure;
+  }
 
   // 4. The tiles between regions.
   if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, mostEntries: groups[between].mostEntries })).minutes);
   const all = seconds(), share = searchSeconds / Math.max(searchSeconds + tilesSeconds, 1e-9);     // the helpers work side by side: their times stand for shares
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
-  report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes() }, [minutes.buffer]);
+  report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes(), ...(joins.size ? { rounds } : {}) }, [minutes.buffer]);
 }
 
 const MOST_UNTAKEN_PER_HELPER = 16, PLACES_PER_JOB = 8;
@@ -208,6 +350,10 @@ function accessByRegion({ stations, seconds }) {
   stations.forEach((station, index) => { const region = regionOfStation[station]; if (!access.has(region)) access.set(region, { stations: [], seconds: [] }); access.get(region).stations.push(numberInRegion[station]); access.get(region).seconds.push(seconds[index]); });
   return access;
 }
+// The regions in the order they are to be done: those the page asks for, those of the places, then the others. A joined region comes once.
+const regionsInOrder = (message, homes) => [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...searchedRegions()])].map((region) => (unitOf ? unitOf[region] : region)))];
+// Work for many places in jobs of a few, one after the other.
+async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += PLACES_PER_JOB) answers.push(...await work(places.slice(first, first + PLACES_PER_JOB), values.slice(first, first + PLACES_PER_JOB))); return answers; }
 async function searchList(message) {
   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE;
   const accesses = message.places.map(accessByRegion), given = accesses.map(() => []), ofRegions = accesses.map(() => new Map()), homes = new Map(), isStopped = () => stopped.has(identifier);
@@ -218,38 +364,43 @@ async function searchList(message) {
     const { values } = await helper.ask({ job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
     places.forEach((place, index) => given[place].push(values[index]));
   });
-  await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
+  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await tableHelper().ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
+    (unit, places, values) => inJobs(places, values, async (some, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[some[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
+    .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
+  else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
     if (isStopped()) return;
     const answer = await helper.ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
     places.forEach((place, index) => { ofRegions[place] = answer.ofRegions[index]; });
   });
-  const order = [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes.keys(), ...regions.regions.keys()])])];
+  const order = regionsInOrder(message, homes.keys());
   await spread(order, async (helper, region) => {
     for (const places of groupsOf([...accesses.keys()], PLACES_PER_JOB)) {
       while (untaken >= MOST_UNTAKEN_PER_HELPER * helpers.length && !isStopped()) await new Promise((resolve) => goOn.push(resolve));
       if (isStopped()) return;
-      untaken += places.length;                                         // counted before the work, so that the helpers together keep to the limit
+      untaken += places.length * (joins.has(region) ? joins.get(region).members.length : 1);                                         // counted before the work, so that the helpers together keep to the limit
       const { profiles } = await helper.ask({ job: "profilesOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region) || null, given: ofRegions[place].has(region) ? [ofRegions[place].get(region)] : [] })) });
-      profiles.forEach(({ counts, pairs }, index) => report({ type: "profiles", identifier, region, place: places[index], isFinal: true, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]));
+      profiles.forEach((answer, index) => byMember(region, answer).forEach(({ region: member, counts, pairs }) => report({ type: "profiles", identifier, region: member, place: places[index], isFinal: true, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer])));
     }
   });
-  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier) });
+  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), ...(joins.size ? { rounds } : {}) });
 }
 
 const stopped = new Set();                                              // the searches the page wants no more of
 async function searchProfiles(message) {
   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessByRegion(message);
-  const send = (region, isFinal, { counts, pairs }) => report({ type: "profiles", identifier, region, isFinal, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]);
+  const send = (searched, isFinal, answer) => byMember(searched, answer).forEach(({ region, counts, pairs }) => report({ type: "profiles", identifier, region, isFinal, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]));
   const homes = [...access.keys()], given = await Promise.all(homes.map(async (region, number) => {
     const answer = await helpers[number % helpers.length].ask({ job: "profiles", part: partOf(region), direction, access: access.get(region), given: null, isSurroundings: true });
     send(region, false, answer);
     return answer.values;
   }));
-  const { ofRegion } = homes.length ? await helpers[helpers.length - 1].ask({ job: "shared", part: sharedPart(), direction, given, regionsOfPairs: regions.pairs }) : { ofRegion: new Map() };
-  const order = [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...regions.regions.keys()])])];
-  await Promise.all(helpers.map(async (helper) => { for (let region = order.shift(); region !== undefined && !stopped.has(identifier); region = order.shift()) send(region, true, await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null })); }));
+  const ofRegion = await afterTable(direction, access, given);
+  const order = regionsInOrder(message, homes);
+  const doRegion = async (helper, region) => { if (!stopped.has(identifier)) send(region, true, await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) })); };
+  const joined = order.filter((region) => joins.has(region)), others = order.filter((region) => !joins.has(region));      // a joined region goes to the helper that still holds its search
+  await Promise.all([...joined.map((region) => doRegion(helperOfUnit(region), region)), spread(others, doRegion)]);
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
-  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier) });
+  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), ...(joins.size ? { rounds } : {}) });
 }
 
 let earlier = Promise.resolve();

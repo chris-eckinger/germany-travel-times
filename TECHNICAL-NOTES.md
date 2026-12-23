@@ -562,6 +562,8 @@ Built on 23 December 2026 for Paris and Lyon (Licence Mobilités beside ODbL), f
 - **Trains in both:** harmless, the two copies run at the same second and stand 0 m apart. A train that a link joins across a border stays whole in the country's file.
 - **A set that does not load:** the page goes on without it and says so, with "Try again". The next visit tries again by itself. Names of kept results carry key and version of the set, so nothing is mixed up.
 
+- **Search by regions:** the set has region files of its own and is joined with the regions around it in the browser only: `prototype/always-on/README.md`, last section.
+
 **Checked with a stand-in** (Amsterdam and Utrecht cut out of the Netherlands: 2,371 stops, 28,589 trips on a weekday; `checks/additional_set_standin.py`, never published):
 
 - *Exact:* with the real walks between the stops of the two, the whole country and the country with its set give the same value for every tile and hour: 7 places, both directions; weekday, Saturday and Sunday with the large tiles, weekday with the small tiles: 0 of 1.2 billion values differ. The same with D-Ticket only (weekday, large tiles), but no trip of the stand-in counts for that ticket, so this shows only that a set does not disturb the country. Not run: Friday, and the small tiles on other days.
