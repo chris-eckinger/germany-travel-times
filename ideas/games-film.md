@@ -19,6 +19,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 12 | A line around each colour range | method | the colours already draw the outline; dropped |
 | 13 | **Load the medium tiles unnoticed:** in a worker, four at a time, pausing while the visitor needs the line | method | on a slow line six jumps wait 10.8 s in all instead of 19.0 s (9.9 s without any loading); no frame disturbed while the map stands still |
 | 14 | **Farther, but quicker:** a guessing question from the map's own numbers | method (guessing game) | every one of 49 cities has at least 2 such surprises, the middle one 19; 95% also hold on Sundays; not tested with people |
+| 15 | **Signs at the edge** for chosen places out of view | method (games) | with a few places calm and clear, about 1 ms each time; with 49 places clutter, so only for short lists; not tested with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -400,6 +401,24 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 **Where it breaks down.** A few hard-to-reach cities (Konstanz, Greifswald, Siegen) win most of the best questions, so an unvaried choice would repeat itself. Many people know the fast lines and would not guess by distance. Whether visitors enjoy it is not tested. Somebody who wants to look something up would not miss it; it is for a first visit or for sharing. Never in the way of the map.
 
 **The smaller form** needs no game: one line under a chosen place, "Farther, but quicker: Berlin before Konstanz". Both forms need the times of about 50 cities, which the search has anyway once their tiles are worked out.
+
+## 15. Signs at the edge for places out of view (games; a literal method)
+
+**The principle.** In many games a target outside the picture gets a small sign at the edge that points towards it. The player always knows where it lies without zooming out.
+
+**Sources.** Read for the most part: [a walk with a game-like map 2021](https://doi.org/10.1080/13875868.2021.1985122), 30 people. With signs at the edge they pointed 24° wrong on average, with the same map without them 32°, with a usual street map 38°. Only the difference to the usual map was significant. Abstracts: [Halo 2003](https://doi.org/10.1145/642611.642695), rings that reach in from outside: tasks on maps 16 to 33% faster than with arrows, errors alike in three of four tasks; [distant landmarks at the edge 2014](https://doi.org/10.1080/17489725.2014.978825): helped people with a poor sense of direction, and they zoomed much less.
+
+**Here.** Whoever has chosen places and looks closely at a possible meeting town sees none of them any more. A sign has the number and the look of the page's own marker, plus a point towards the place.
+
+![As now; with signs for three places; with 49 places](../trials/games-film/edge-signs.jpg)
+
+**Trial** (`edge-signs.js`, phone size, put on the trial page by a script). With three places (Berlin, Frankfurt, Hamburg) all three are out of view around Göttingen, around Erfurt and even in a view of central Germany. Three small signs show them and hide almost nothing. Working them out and placing them takes 0.5 to 0.7 ms, so they could follow a moving map (not tried). With 49 places there are 22 or 23 signs, more than half of them standing for several places: clutter. So only for short lists; where to stop was not tried, my guess is about eight.
+
+**Would a visitor notice it, and miss it?** Notice: yes, at once. Miss: perhaps, when looking for a meeting place on a phone. Most people know where Berlin lies from Göttingen; the use is larger for small towns and in foreign countries.
+
+**Where it breaks down.** In a game one walks towards the target; here the direction alone says nothing about the travel time, and a sign could be read as "leave in this direction". A tap on a sign could bring the place into view; not built.
+
+**Film, looked at on the way.** Films show the wider surroundings before a new scene; in [a study of 2019](https://doi.org/10.3389/fnhum.2019.00003) (abstract) such a picture lowered one sign of mental effort (pupil size). For maps: gliding to a new view helped people rebuild the layout from memory, at no cost in time ([1999](https://doi.org/10.1109/infvis.1999.801854), abstract), and was preferred to abrupt steps ([2007](https://doi.org/10.1179/000870407x241845), abstract). The page already glides, so there is nothing to add.
 
 ## Reading: what is read and what is open
 
