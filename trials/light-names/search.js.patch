@@ -1,0 +1,28 @@
+--- a/search.js
++++ b/search.js
+@@ -99,6 +99,16 @@
+   return { count, latitudeE7, longitudeE7, trainStation, nameOf, simplifiedNames: null, packedNames: [[nameOffsets, nameBytes]] };
+ }
+ 
++// The train stations of all countries in one small file: all that is needed beside an answer of the address search, and while it is slow.
++let trainsPromise = null;
++function loadTrains() {
++  const load = (name) => fetch(new URL(name, import.meta.url)).then((response) => { if (!response.ok) throw new Error("status " + response.status); return response.json(); });
++  return (trainsPromise = trainsPromise || Promise.all([load("./trains.json"), load("./trains-paris-lyon.json").catch(() => null)]).then((found) => {      // Paris and Lyon: a file of their own, because of their licence
++    const parts = found.filter(Boolean), list = parts.flatMap((part) => part.names.split("\n")), degrees = (field) => Int32Array.from(parts.flatMap((part) => part[field]), (value) => value * 1e3);
++    return { count: list.length, latitudeE7: degrees("latitudes"), longitudeE7: degrees("longitudes"), trainStation: new Uint8Array(list.length).fill(1), nameOf: (station) => list[station], simplifiedNames: null, canonical: null };
++  }).catch((error) => { trainsPromise = null; throw error; }));
++}
++
+ // All names as the search compares them, worked out in steps, once: name by name in one go the page would stand still for seconds.
+ function prepareNames(stations) {
+   return stations.namesComing || (stations.namesComing = (async () => {
+@@ -208,7 +218,7 @@
+ export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
+   const ticket = (runningRequest = {});
+   let results = null;
+-  const names = loadNames().catch(() => null);
++  const names = loadTrains().catch(() => loadNames()).catch(() => null);      // the large files only without the small one, or further down when stops are needed too
+   let shown = [], isAnswered = false;
+   (async () => {
+     await wait(settings.searchOwnStationsAfterMilliseconds);

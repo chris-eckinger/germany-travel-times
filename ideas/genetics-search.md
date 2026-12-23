@@ -805,3 +805,35 @@ Program: `trials/home-by-hour/`.
 **Limits.** One place at a time; to places with 50 residents or more in the tile. "Quickest tile around" is the best of several, so part of the gain is luck in the estimated walks (see "Too good to be true?"). Differences inside a tile are not in it. Squares are not towns.
 
 **Read for this round, nothing new to try:** "Copy, Predict, Code the Rest: Lossless Graph Compression with Decoder-Side Neighbor Prediction" ([2605.21510](https://arxiv.org/abs/2605.21510), parts): files a good deal smaller, but much slower to unpack, which would hurt on a phone. "Dynamic Superblock Pruning for Fast Learned Sparse Retrieval" ([2504.17045](https://arxiv.org/abs/2504.17045), abstract): skips whole groups of blocks by a bound; bounds for blocks of tiles were tried before.
+
+## The first search waits for the wrong thing (web search; 23 December, night)
+
+**Principle.** Large search engines keep a small index of what is asked for most in quick reach and turn to the full one only when it is needed. "On the Feasibility and Implications of Self-Contained Search Engines in the Browser" ([1410.4500](https://arxiv.org/abs/1410.4500), only the start of the abstract seen) asks how much of a search can run in the browser itself.
+
+**Finding on the live page.** The address search has answered, but the page holds its answer back for up to 4 seconds: it wants to add the town's own station and waits for the station files of all countries (13 MB, one after the other). On most lines they do not arrive in time. So a first visitor waits the full 4 seconds and gets the list *without* the station. Only train stations are used at this point: 22,663 of 940,000 stops.
+
+**Trial.** All train stations in one file of 0.28 MB, loaded with the first search. The large files only come when they are needed: for bus stops, when the address search does not answer. Live page, Chromium, laptop size, fresh visitor, one or two runs each, seconds after the last letter:
+
+| Line | Address search answers after | Today | With the small file |
+|---|---|---|---|
+| 8 Mbit/s | 0.2 s | 4.8 s, without the station | **0.8 s**, with "Karlsruhe Hbf" |
+| 50 Mbit/s | 0.2 s | 4.8 s, without the station | **0.8 s**, with it |
+| 2 Mbit/s | 0.2 s | 5.3 s | **1.8 s** |
+| 8 Mbit/s | 1.5 s | 6.3 s | station after **1.3 s**, all after 1.9 s |
+| 8 Mbit/s | never | 17.5 s | stations after **1.3 s**, bus stops after 18.7 instead of 17.8 s |
+
+0.4 s of each number is the page's own pause after typing. Data for the search: 0.3 instead of 3.8 to 13 MB.
+
+**Checked.** For 412 questions (400 station names drawn at random, 12 large towns) the first four stations are the same places in 407. The others differ in order or in the last one or two. Without the new file the page does what it does today.
+
+**Cost.** One more small program at every update, one changed place in `search.js`.
+
+**Limits.**
+- It helps until the large files are there. The page still loads them after the first place is chosen, for "Near ..."; the names by region ("Networks", 1c) end that. Both together, and hardly anyone needs the 13 MB.
+- The address search is a stand-in here. How quickly the real one answers was not measured.
+- Not tested: a real phone, other browsers.
+- The small file joins the stations of all countries. Whether every licence allows that in one file has to be looked at; Paris and Lyon are kept apart already.
+
+**Even smaller step, without a new file:** wait 0.5 s instead of 4 s for the station (`searchWaitForStationsMilliseconds`). One number; the answer comes about 3.5 s sooner on a first visit, but still without the station. Calculated, not tried.
+
+**Fits together with** "First letters": the same file could carry one number per station, its trains per day, for the better order.
