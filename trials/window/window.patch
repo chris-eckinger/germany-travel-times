@@ -1,0 +1,23 @@
+--- a/engine/engine.c
++++ b/engine/engine.c
+@@ -513,6 +513,20 @@
+     days_chosen = 1;
+     return 0;
+ }
++// The next scans read only rides that leave from "from" until just before "until" (seconds since 0:00 of today; 36 hours is 12:00 of
++// tomorrow). Everything that leaves the start from "from" on and has arrived by "until" comes out as in the whole search. choose_days ends it.
++EXPORT(set_window) int32_t set_window(int32_t from, int32_t until) {
++    if (!days_chosen || from > until) return -2;
++    for (int32_t day = 0; day < 3; day++) {
++        DayCopy *copy = &day_copies[day]; const Table *table = copy->table;
++        const int32_t whole_first = day == YESTERDAY ? 0 : first_hop_before(table, day == TODAY ? 2 * DAY_SECONDS : DAY_SECONDS);
++        const int32_t whole_end = day == YESTERDAY ? first_hop_before(table, DAY_SECONDS) : table->hop_count;
++        const int32_t first = first_hop_before(table, until - copy->shift), end = first_hop_before(table, from - copy->shift);
++        copy->first = first > whole_first ? first : whole_first; copy->end = end < whole_end ? end : whole_end;
++        if (copy->end < copy->first) copy->end = copy->first;
++    }
++    return 0;
++}
+ 
+ // The true ride of a hop whose ride field holds the mark (about one hop in 13,000). finish_table has listed every such hop.
+ static int32_t long_ride_of(const Table *table, int32_t position) {

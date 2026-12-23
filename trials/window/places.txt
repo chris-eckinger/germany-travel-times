@@ -1,0 +1,6 @@
+Berlin-Hbf 52.525 13.369
+Zittau 50.904 14.809
+Heidelberg-village 49.45 8.95
+Vienna 48.185 16.376
+Brussels 50.836 4.336
+Copenhagen 55.673 12.565
