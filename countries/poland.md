@@ -4,8 +4,8 @@ State: 22 December 2026. The full list with addresses, licences, credit lines an
 
 There are three versions:
 
-- **cleared** (32 files): only files whose licence was read at the source. This is the version in `country-data/poland/`.
-- **warsaw** (33 files): the cleared files and Warsaw's city transport. Built and kept ready, not published until ZTM's terms have been read.
+- **cleared** (32 files): only files whose licence was read at the source, still without Warsaw's city transport. This is the version in `country-data/poland/`.
+- **warsaw** (33 files): the cleared files and Warsaw's city transport. Built and kept ready. The terms are read; it is published after the notice to PKP PLK has been sent.
 - **complete** (143 files): also Warsaw's city transport and 110 more files. It is not published. It can be built again with the scripts.
 
 ## Numbers of the cleared version
@@ -87,12 +87,23 @@ Duties beyond the credit line:
 - **Zielona Góra** states its terms on mzk.zgora.pl/dla-deweloperow, **Legnica** its licence on the national portal (dane.gov.pl, dataset 35442).
 - Licence of PKS Rzeszów (mpkrzeszow.pl/otwartedane), the Łódź suburban file (its LICENSE file) and Łódź (questions and answers on the city portal): read by a second reader, not by the one who wrote this.
 
+## Warsaw: cleared, not yet in the published data
+
+Buses, trams and metro (34,312 trips from Monday to Thursday), mkuran.pl/gtfs/warsaw.zip. The owner opened ZTM's [terms page](https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/) on 23 December 2026, because it refuses automated access. What the text says:
+
+- **Section 6:** the data may be used, stored, processed and changed. Results may be published in other services, and processed data may be passed on.
+- **Section 5:** whoever uses the data should keep it up to date and is liable for wrong processing.
+- **Section 4 (good practice):** access should be free of charge.
+- **Section 8:** ZTM likes to be told about services that use the data.
+- It names no licence and no fixed credit line. Credit used here: Data: Zarząd Transportu Miejskiego w Warszawie; GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs); © OpenStreetMap contributors.
+
+To do: renew the timetable regularly, and tell ZTM about the site.
+
 ## Not cleared, not published
 
-- **Warsaw** (buses, trams, metro; 34,312 trips from Monday to Thursday): ZTM's terms page refuses automated access. A person has to read https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/. The national portal lists data of the city as CC BY 4.0 (dataset 49), but means another interface.
 - **zbiorkom.live** and **files.girlc.at**: a third-party list names MIT and CC0; the source itself states no licence.
 - **odt.org.pl, gtfs.cc, czyprzyjedzie.eu, pksonline.pl** and the towns' own files of Białystok, Pabianice, Łomża, Siedlce, Włocławek, Jarosław: the same.
-- In detail: Warsaw, Kórnik (Kombus), Leszno, Białystok, Pabianice, Olsztyn, Świnoujście, Koleje Małopolskie buses, Jastrzębie-Zdrój, Rybnik, Kutno, Mińsk Mazowiecki, Słupsk, Grodzisk Mazowiecki buses (GPA), Przemyśl, Suwałki, Pruszków, Częstochowa, Kołobrzeg, Starachowice, Piotrków Trybunalski, Niepołomice, Chełm, Cieszyn, Kraśnik, Mielec, Ostrołęka, Płock, Tarnów, Bolesławiec, Tczew district, Gryfino, Ostrowiec Świętokrzyski, Stalowa Wola, Zgierz, Zakopane, Cable railways (PKL), Polinka cable car, Wrocław, Radomsko, Krosno, Wschód Express, Turośń Kościelna, Sochaczew, Otwock, Dąbrówka, Oleśnica district, Ząbki, Nowy Dwór Mazowiecki, Polbus PKS (Wrocław), Tczew, Radzymin, Łomianki, Czosnów, Oborniki Śląskie, Goleniów, Aleksandrów Łódzki, Sulejówek, Mińsk county, Halinów, Wieliszew, Nowy Dwór county, Skawina, Stryków, Bielsko-Biała, Opole, Konin, Piła, Oświęcim, Skarżysko-Kamienna, Tomaszów Mazowiecki, Żywiec, Koszalin, Tribus buses (Warmia-Masuria), PKS Nova (Supraśl), Ciechanów, Olecko county, PKS Opoczno, Opoczno, Świecie, Świecie county, Komunikacja Beskidzka, Bielsk Podlaski, Augustów, Plusbus, Jeziorany, Szczytno, Pleszew, Wodzisław county, Zamość, Bardo, Rozprza, Bytów, Miastkowo, Mława, Świętokrzyskie region, Wolsztyn, Jarosław, PKS Jarosław, PKS Nova (Białystok region), Łomża, PKS Poznań, Ornontowice, Zakroczym, RPK Bochnia, Wałbrzych region (SKA), Wałbrzych, Jasło, Chrzanów, Olkusz, Siedlce, Włocławek.
+- In detail: Kórnik (Kombus), Leszno, Białystok, Pabianice, Olsztyn, Świnoujście, Koleje Małopolskie buses, Jastrzębie-Zdrój, Rybnik, Kutno, Mińsk Mazowiecki, Słupsk, Grodzisk Mazowiecki buses (GPA), Przemyśl, Suwałki, Pruszków, Częstochowa, Kołobrzeg, Starachowice, Piotrków Trybunalski, Niepołomice, Chełm, Cieszyn, Kraśnik, Mielec, Ostrołęka, Płock, Tarnów, Bolesławiec, Tczew district, Gryfino, Ostrowiec Świętokrzyski, Stalowa Wola, Zgierz, Zakopane, Cable railways (PKL), Polinka cable car, Wrocław, Radomsko, Krosno, Wschód Express, Turośń Kościelna, Sochaczew, Otwock, Dąbrówka, Oleśnica district, Ząbki, Nowy Dwór Mazowiecki, Polbus PKS (Wrocław), Tczew, Radzymin, Łomianki, Czosnów, Oborniki Śląskie, Goleniów, Aleksandrów Łódzki, Sulejówek, Mińsk county, Halinów, Wieliszew, Nowy Dwór county, Skawina, Stryków, Bielsko-Biała, Opole, Konin, Piła, Oświęcim, Skarżysko-Kamienna, Tomaszów Mazowiecki, Żywiec, Koszalin, Tribus buses (Warmia-Masuria), PKS Nova (Supraśl), Ciechanów, Olecko county, PKS Opoczno, Opoczno, Świecie, Świecie county, Komunikacja Beskidzka, Bielsk Podlaski, Augustów, Plusbus, Jeziorany, Szczytno, Pleszew, Wodzisław county, Zamość, Bardo, Rozprza, Bytów, Miastkowo, Mława, Świętokrzyskie region, Wolsztyn, Jarosław, PKS Jarosław, PKS Nova (Białystok region), Łomża, PKS Poznań, Ornontowice, Zakroczym, RPK Bochnia, Wałbrzych region (SKA), Wałbrzych, Jasło, Chrzanów, Olkusz, Siedlce, Włocławek.
 
 ## Left out
 
@@ -149,7 +160,7 @@ Not checked: single times against the operators' own journey planners, the site 
 
 ## Gaps
 
-- **Warsaw's city transport** (metro, trams, buses) is not in the cleared version. Times in and around Warsaw are far too long without it.
+- **Warsaw's city transport** (metro, trams, buses) is not in the published data yet. Times in and around Warsaw are far too long without it.
 - **Whole towns** whose files are not cleared, for example Białystok, Olsztyn, Opole, Częstochowa, Bielsko-Biała, Koszalin, Płock.
 - **Country buses:** most PKS companies publish nothing. Times there are upper limits.
 - **Missing entirely:** Jelenia Góra (its site refuses automated access) and PKS Grójec (no address of the file found).

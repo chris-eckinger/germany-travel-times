@@ -5,11 +5,11 @@
 # kontur_population.gpkg; in data/poland/work: walk_graph, tiles_coarse.bin, land.geojson and tiles (make_tiles.py and
 # make_country_tiles.py with the whole outline, and an empty file in place of Germany's tiles), and germany_outline.geojson (OpenStreetMap relation 51477).
 # "cleared" uses only files whose licence was read at the source; only that version may be published.
-# "warsaw" adds Warsaw's city transport to it: package and publish it only after the owner has read ZTM's terms and agreed.
+# "warsaw" adds Warsaw's city transport to it: package and publish it only after the notice to PKP PLK has been sent.
 set -eu
 variant=$1; shift
 raw=data/poland/raw; base=data/poland/work
-case $variant in cleared) data=data/poland-cleared; only=--cleared-only ;; warsaw) data=data/poland-warsaw; only='--cleared-only --also=warszawa' ;; complete) data=data/poland; only= ;; *) exit 1 ;; esac
+case $variant in cleared) data=data/poland-cleared; only='--cleared-only --without=warszawa' ;; warsaw) data=data/poland-warsaw; only=--cleared-only ;; complete) data=data/poland; only= ;; *) exit 1 ;; esac
 work=$data/work; outlines=germany=$base/germany_outline.geojson,poland=$base/land.geojson
 mkdir -p "$work/tmp" "$data/raw" "$data/built"
 for step in ${*:-merge timetable water walking package}; do
