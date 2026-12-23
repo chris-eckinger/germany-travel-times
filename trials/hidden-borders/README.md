@@ -9,3 +9,7 @@ What came out: `ideas/hidden-borders.md`. Every program reads the folder in the 
 5. `draw.py` draws `map.png`, `top.py` lists the costliest places.
 
 Counties: Eurostat GISCO, NUTS 2024, level 3, 1:1 million, © EuroGeographics. Needs numpy, scipy, shapely, matplotlib, duckdb.
+
+## National borders
+
+`countries_make.py` (joins the finished weekday files of all countries on one clock, picks the places), `countries.c` (times between places up to 40 km apart, box by box), `countries_look.py` (the figure per border and its range), `countries_draw.py` (the picture). Outlines of the countries: Natural Earth, from the npm package `world-atlas`. These copies have only their paths changed.

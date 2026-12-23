@@ -21,11 +21,23 @@ Each place's own level (good or bad connections in general) and the distance are
 
 The costliest border of all is Glückstadt-Wischhafen on the Elbe. A car ferry crosses there about every half hour, all year, according to its operator. It is not in the German source timetable, so the map sends people round by Hamburg. The same goes for Brake-Sandstedt on the Weser (ninth on the list). Looking for others by name: Bingen-Rüdesheim and Boppard-Filsen on the Rhine have no direct trip either. St. Goar-St. Goarshausen has no ship, but a bus line that names both.
 
-The source has 43 ship lines, so some ferries are there and others are not. What this costs is being measured next.
+The source has 43 ship lines, so some ferries are there and others are not. A comparison with the street map followed, see [missing ferries](missing-ferries.md): for most journeys they change nothing, for a few a great deal.
+
+## National borders
+
+The same calculation with the finished weekday files of 19 countries: 17,000 places, 624,000 pairs 4 to 40 km apart, 35,000 of them across a national border. Six times of day, one place per 10 km square and country. Only countries with a file of their own count.
+
+**A national border makes a journey 26% longer on average**, against 8.5% for a German county line and 15% for a state line.
+
+![National borders](../trials/hidden-borders/national.png)
+
+- **Luxembourg's borders are as easy as a German county line** (7 to 9%). The hardest is Denmark-Sweden (83%): there it is the sea.
+- **Not every border is a true finding.** Slovakia's file holds few buses, Spain's lacks regions, so 50% and 31% may be gaps in our data. Where the figure is high and both files are complete (Belgium-Netherlands 39%, Germany-Netherlands 33%), a missing cross-border line in one of the files is still possible. That was not checked.
+- Latvia-Lithuania is left out of the picture: 89% of its pairs are only possible on foot or not at all.
 
 ## What it could be good for
 
-1. **Finding what is missing (true travel times).** A costly border without a mountain or a river is a question to the timetable. With 21 countries, the national borders are the place to look.
+1. **Finding what is missing (true travel times).** A costly border without a mountain or a river is a question to the timetable. National borders with a high figure are the next place to look.
 2. **A picture (a suggestion only):** the map above, for people who like to discover things.
 
 ## Limits
