@@ -26,6 +26,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 16 | **Not sure about the weights** (where to live) | finding, supports 14 | a rough guess of "how often" is enough while the jobs are close together; a "careful" home for all cases does not pay | nothing to build |
 | 17 | **Stop counting when the rest cannot matter** (speed) | method | search 24 to 39% shorter, 15 to 39% less data to hand over; 95 to 99% of the tiles final, and the search knows which are not | a first pass for the new page, before the night is worked out |
 | 18 | **A home that also suits the next job** (better decisions) | method | two people working: 2 minutes more now, 4 to 5 minutes less after one of them changes jobs, next job within an hour 19 to 33% -> 28 to 47%; one person working: hardly anything | suggestion only: one line in the card, "how many people live within an hour" |
+| 19 | **When is everybody there?** (groups in several countries) | method, with a picture | for a weekend, the place with the best average misses "all there on Friday" in 8 to 41% of the groups although another place makes it | suggestion for the owner; needs real arrival times, not the hourly values |
+| 19b | **"Leave at 6: 8 h 24"** beside the average | finding, easy to understand | on long trips the average is 1 to 2 hours above a well chosen departure | suggestion: one more figure per person in the card; the meeting place stays the same |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -560,6 +562,65 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Where the comparison breaks.** Residents stand in for workplaces, because we have no file of workplaces; the row "mostly in centres" is a rough check of that. Rents are missing, and a home with wide reach often costs more. A real next job is not drawn by chance: people look for jobs near their home. That makes the gain smaller than here. **Kind:** method.
 
+## 19. When is everybody there? Groups in several countries
+
+**Principle.** A day has an edge. Up to a few hours, 20 minutes more or less are just that; on a long trip they decide whether one sleeps at the meeting place or sits on a platform at night. An average cannot show an edge. (General knowledge, and time geography as in section 4; nothing new read.)
+
+![Left the average, right when everybody is there](fair-division/weekend.jpg)
+
+**Example.** Friends in Frankfurt, Amsterdam and Malmö, everyone leaves on Friday at 14:00:
+
+| Meeting in | Average (as the map shows it) | All there | First has to leave, to be home on Sunday by 22:00 |
+|---|---|---|---|
+| Frankfurt (best average) | 5 h 50 | **Saturday 4:50** | Sunday 10:43 |
+| Hamburg | 5 h 58 | **Friday 21:02** | Sunday 15:01 |
+| Cologne | 6 h 04 | Saturday 3:11 | Sunday 10:41 |
+
+Eight minutes on the average, almost eight hours for the last to arrive. Leaving at 16:00 it is Saturday 5:42 against Friday 23:24.
+
+**Test** (`weekend.c`, `weekend_places.py`, `weekend_read.py`). Timetables of 21 countries (without Austria, Switzerland, Italy south of Trento, Poland), real departures of Friday, Saturday and Sunday, 30 cities, 60,000 sampled tiles; up to 300 different groups per row, at least three countries each. "All there" = by Friday midnight:
+
+| Group | Leaves at | Possible somewhere | At the best average | At "Short and fair" | At the shortest longest trip |
+|---|---|---|---|---|---|
+| 3 cities within 700 km | 14:00 | 100% | 92% | 98% | 100% |
+| 3 within 900 km | 14:00 | 97% | 67% | 90% | 94% |
+| 3 within 1,200 km | 14:00 | 78% | 44% | 68% | 70% |
+| 5 within 900 km | 14:00 | 98% | 57% | 71% | 94% |
+| 5 within 1,200 km | 14:00 | 68% | 35% | 47% | 62% |
+| 3 within 900 km | 16:00 | 78% | 51% | 70% | 72% |
+| 5 within 900 km | 16:00 | 71% | 39% | 51% | 60% |
+
+- **The price is moderate:** where the best average misses Friday, the best place that makes it costs 33 to 60 minutes more on average per person (middle).
+- **Time together** (hours between 8:00 and 23:00 from Friday 16:00, all home on Sunday by 22:00): 3 cities within 1,200 km have 21.5 h at the best place, 19.6 h at the best average, 21.4 h at the shortest longest trip. So for the *choice* the longest trip would do, as in section 4. What it does not say is "Friday" or "Saturday".
+- **For groups close together it says nothing:** within 700 km nearly every sensible place is reached on Friday.
+
+**Would a visitor notice it, and miss it?** My judgement, not tested with people: a group planning a weekend across borders yes, because "Friday evening or Saturday" is what such a group talks about first. Everybody else no. So it must not stand in the way: a view that is offered, not the standard.
+
+**How small it could be.**
+1. *Line in the card* of a tapped tile: "Leaving Friday 14:00: all there Friday 21:02 (last: Malmö)". No new colours.
+2. *The picture above* as one more way to colour the map: blue = on Friday, sand = in the night or later. No best tile, no list; nothing is faded, far places keep their own colour.
+
+**What the page would need.** One search per place on the Friday timetable, in the direction from the homes; the search already holds the real arrivals. The 24 hourly values are **not** good enough (`weekend_formula.py`): they miss 26 to 53% of the tiles that are reached on Friday, and with the two simpler readings 12 to 15% of the shown ones are wrong. One arrival per tile instead of 24 averages should be less work than today's step; not measured.
+
+**Limits.** Which hour people leave is a guess; it would need a choice, and that is one more control. "All there" counts arrivals at night as possible (night trains, waiting at stations). Cities only, main stations as homes. Flights are not in the map: beyond about 1,000 km many would fly. **Kind:** method.
+
+### The average on long trips is not the trip people take
+
+Between the 30 cities, average (leaving at any time from 6:00 to 20:00, morning and evening double) against the best hour to leave:
+
+| Best hour takes | Pairs | Best hour (middle) | Average (middle) | Difference |
+|---|---|---|---|---|
+| up to 2 h | 13 | 1.6 h | 1.8 h | 7 min |
+| 2 to 4 h | 81 | 3.1 h | 3.4 h | 17 min |
+| 4 to 6 h | 111 | 5.0 h | 6.0 h | 44 min |
+| 6 to 8 h | 115 | 7.0 h | 8.4 h | 84 min |
+| 8 to 10 h | 100 | 8.9 h | 11.0 h | 109 min |
+
+Berlin to Paris: 10.8 h on average, 8.4 h when leaving between 6:00 and 7:00, 14.9 h between 15:00 and 16:00, because one then waits for the next morning somewhere. Nobody plans a long trip for "any time of day", so a visitor who compares the figure with a booking site will think the map is wrong.
+
+- **The meeting place hardly changes:** with best hours instead of averages, the place chosen by the average loses over 15 minutes in 0 to 8% of the groups, over 30 minutes in none. So the colours may stay.
+- **Suggestion:** from about 4 hours on, one more figure per person in the card: "Berlin 10 h 48, leaving at 6: 8 h 24". It comes from the hourly values the page has. No new calculation.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -620,3 +681,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 8. The shorter search (section 17): `node --max-old-space-size=12000 day-only/bench.mjs <inputs of step 7> ../../docs/data/<engine>.wasm weekday 5 34,36 <tile>,<tile>` (about 10 minutes with four cuts and four places).
 9. The next job (section 18): build `workplaces.c` like `last_way.c`, draw homes and workplaces with `draw_jobs.py`, run it with the output name `m` (7 minutes on 4 processors), then `python3 next_job.py <folder>`.
 10. People within an hour (section 18): `people_homes.py`, then `people.c` (built like `workplaces.c`, 6 minutes on 4 processors), then `people_read.py`; the usage is in the first lines of each.
+11. A weekend together (section 19): `dump.mjs` and `wide_engine.py` from `prototype/always-on` (branch `claude/always-on-timetables`) for the timetables, then `weekend_places.py`, `weekend.c` (5 minutes with 3 processes, about 12 GB), `weekend_read.py`, `weekend_formula.py`, `weekend_picture.py`; the usage is in the first lines of each.
