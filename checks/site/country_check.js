@@ -32,6 +32,8 @@ const COUNTRIES = {
   cyprus: { name: "Cyprus", apart: true, main: [35.1725, 33.3617, "Nicosia Solomou"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [34.6786, 33.0413, "Limassol"], minutes: [70, 260], search: "Nicosia" },
   sweden: { name: "Sweden", apart: true, main: [59.3303, 18.0586, "Stockholm C"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.8580, 17.6460, "Uppsala C"], minutes: [45, 200], search: "Stockholm" },
   norway: { name: "Norway", apart: true, main: [59.9110, 10.7530, "Oslo S"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [40, 180], search: "Oslo" },
+  spain: { name: "Spain", apart: true, main: [40.4066, -3.6892, "Madrid-Puerta de Atocha"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [41.3793, 2.1404, "Barcelona-Sants"], minutes: [150, 330], search: "Madrid" },
+  portugal: { name: "Portugal", apart: true, main: [38.7223, -9.1393, "Lisboa"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [38.7680, -9.0990, "Oriente"], minutes: [15, 70], search: "Lisboa" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];

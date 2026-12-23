@@ -1,19 +1,20 @@
 # Spain
 
-State of 22 December 2026: merged timetable, dates, stations, change times and service days are built. Tiles are cut. **The walking tables are not built**: the owner first decides about the terms below.
+State of 23 December 2026: everything is built, walks included, and joined with France and Portugal. Building again: `countries/iberia/build.sh` (first `prepare.sh`, once per machine).
 
-Two packages come from one list (`countries/spain-feeds.json`): **cleared** (in `country-data/spain/`, may be published) and **complete** (stays on the building machine). The Canary Islands are left out on purpose, the Balearic Islands are in. For Ceuta and Melilla there is no timetable.
+Three versions come from one list (`countries/spain-feeds.json`): **cleared** (in `country-data/spain/`, may be published), **private** (also files whose terms allow calculating with them, but whose publication is not settled) and **complete** (every file; not calculated further until each licence is settled). Private and complete never go into this repository, nor anything calculated from them. The Canary Islands are left out on purpose, the Balearic Islands are in. For Ceuta and Melilla there is no timetable.
 
 ## What a map from cleared sources would show
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
 | Trips, cleared | 64,042 | 65,091 | 40,445 | 33,107 |
+| Trips, private | 225,099 | 229,338 | 147,215 | 116,456 |
 | Trips, complete | 267,706 | 272,423 | 174,565 | 138,736 |
 | Trains, cleared | 7,026 | 7,067 | 5,071 | 5,059 |
 | Trains, complete | 7,129 | 7,173 | 5,163 | 5,156 |
 
-- 24 % of all trips, 99 % of the trains (missing: Ouigo, iryo, the regional light railways that count as trains).
+- 24 % of all trips (84 % once the national access point and the Madrid region say yes), 99 % of the trains (missing: Ouigo, iryo, the regional light railways that count as trains).
 - **Good:** Basque Country (98–99 % of the trips at Bilbao, San Sebastian and Vitoria), trains everywhere, country buses of Catalonia and the Valencia region, city buses of Valencia and Málaga, Mallorca's country buses and trains.
 - **Wrong or misleading:** Madrid (2 % of its trips: suburban trains only), Barcelona (19 %: no metro, no city buses, no trams), Seville, Granada, Zaragoza, Murcia, Palma, Pamplona, Oviedo, A Coruña, Valladolid (trains and little else), Metrovalencia.
 
@@ -89,6 +90,17 @@ Question the owner could send to the access point:
 
 (In short: is a dated, derived map compatible with the duty to stay up to date, how often would it need refreshing, and may the merged timetable be published too?)
 
+**Calculating with them without publishing** (the `private_use` entries in the feed list): the terms of the national access point and of the Madrid region allow copying, changing and combining; the duty to be up to date concerns what is shown. CC BY-SA begins with sharing. So these are in the private version. EMT Madrid (use counts as accepting the terms) and the files without a stated licence are not.
+
+## What remains after a yes
+
+1. Set `cleared` to true for that licence in `countries/spain-feeds.json`.
+2. `countries/iberia/build.sh cleared` (both countries, the joinings included).
+3. `countries/iberia/credits.py` for the page of sources; adapt the note in `countries.json`.
+4. Checks: `checks/countries_lost.py france spain portugal`, the page.
+
+If January 2027 is over by then: new timetables first, with new dates.
+
 ## Madrid's metro
 
 The official file ended on 26 May 2026 and was withdrawn; the address now refuses access, and no newer official file was found on 22 December 2026. It is not used. So even the complete package shows Madrid without its metro: trips inside the city run by bus, suburban train or on foot and come out too slow, most of all across the centre and to the outer districts that only the metro serves.
@@ -115,7 +127,11 @@ Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027. 6 January is a holid
 
 Expired or without a file: city buses of Zaragoza (last trips 5 October 2026), Santander, Segovia, Ourense, Huesca, Badajoz, Ciudad Real, Fuengirola, Dos Hermanas, Terrassa; country buses in most of Castile and León, Castile-La Mancha, Extremadura, Murcia, La Rioja; Baleària's ferries (March 2025), so **no ship to the Balearic Islands, Morocco, Italy or Great Britain**. City buses of Gijón and three files of La Rioja are only behind a login of the national access point. Long-distance coaches are not in the cleared package.
 
+Some publishers list trips without any stop time; they cannot be used: Bilbobus 616, Renfe Cercanías 460, Catalonia 48, Palma 26, Vigo 12.
+
 ## Repairs
+
+What is left of a trip after a ride of over 12 hours starts on its own day again.
 
 Counted in the table `repairs` of the build. In the cleared package: 733 trips cut in two at a ride faster than any bus (720 of them in Catalonia's file, mostly wrong minutes or positions), 32 cut at a ride of over 12 hours, 12 left out as too fast throughout.
 
@@ -123,4 +139,15 @@ Counted in the table `repairs` of the build. In the cleared package: 733 trips c
 
 - Four days: packed files, full tables and database agree (`prep/verify_outputs.py`; its lines on the German ticket and on straight-line footpaths do not apply here).
 - Random trips looked up in the publishers' own files with a separate small script: all 264 trips from 18 files of the cleared package were found, ride by ride, with the same minutes.
-- **Not checked:** an official planner, walking, border crossings, a map on screen.
+- Joining with France and Portugal (cleared and private): no ride inside a country lost or slower; the joined timetable equals one put together independently, ride by ride, on all four days (with Germany and France); no walk in a link is shorter than the straight line. The trains Paris/Lyon/Marseille to Barcelona and Madrid are there once each.
+- One leftover: one or two trains a day between Figueres and Barcelona stand in twice (AVE in France's file, Avant a few minutes apart in Renfe's). It may be one train; hardly any effect on travel times.
+- Page, laptop and phone size: all checks passed; every tile has the values of the native program.
+- **Not checked:** an official planner.
+
+## Walks
+
+- Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable (private version: about 109,000 residents).
+- Spain and Portugal: no trip crosses the border in either version, only walks. The trains Vigo–Porto and Lisbon's connections need a yes for CP's file.
+- The link with France is not in this repository; it is made by `countries/iberia/build.sh`.
+- The walking tables are a derived database of OpenStreetMap, offered under the ODbL 1.0.
+- Building the timetable again can swap the numbers of a few stations at the same spot (Herrera, Puigcerdà). Build the links again afterwards.

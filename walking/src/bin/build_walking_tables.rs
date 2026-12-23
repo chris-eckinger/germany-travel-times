@@ -40,6 +40,7 @@ struct Settings {
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
+    tile_nodes_only: bool,
     search_nodes: usize,
 }
 
@@ -48,7 +49,7 @@ fn read_settings(arguments: &[String]) -> Settings {
     let mut position = 0;
     while position < arguments.len() {
         let name = arguments[position].strip_prefix("--").expect("options start with --").to_string();
-        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" {
+        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" || name == "tile-nodes-only" {
             options.insert(name, "1".to_string());
             position += 1;
         } else {
@@ -72,6 +73,7 @@ fn read_settings(arguments: &[String]) -> Settings {
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
+        tile_nodes_only: number("tile-nodes-only", 0.0) != 0.0,
         search_nodes: number("search-nodes", 2_000.0) as usize,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
@@ -433,6 +435,12 @@ fn main() {
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
 
+    // For pack_own_tables.py: the node each tile was joined to, in the numbers of the graph folder. --tile-nodes-only stops here.
+    std::fs::write(output_folder.join("tile_nodes.bin"), tile_node.iter().flat_map(|node| node.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
+    if settings.tile_nodes_only {
+        return;
+    }
+
     let mut keep = vec![0u64; node_count / 64 + 1];
     for &node in station_node.iter().chain(&tile_node).filter(|&&node| node != UNREACHED) {
         keep[node as usize / 64] |= 1 << (node % 64);
@@ -490,6 +498,7 @@ fn main() {
     }
     let stations_at_node = NodeOccupants::build(node_count, &station_node);
     let day_grids: Vec<PointGrid> = (0..KINDS_OF_DAY).map(|day| PointGrid::build(&station_latitude, &station_longitude, |station| station_served[station] >> day & 1 == 1)).collect();
+    let day_has_trains: Vec<bool> = (0..KINDS_OF_DAY).map(|day| (0..station_count).any(|station| station_is_train[station] && station_served[station] >> day & 1 == 1)).collect();
     let day_train_grids: Vec<PointGrid> = (0..KINDS_OF_DAY).map(|day| PointGrid::build(&station_latitude, &station_longitude, |station| station_is_train[station] && station_served[station] >> day & 1 == 1)).collect();
 
     // Old Frankfurt pipeline: the limits apply to the distance inside the network only; the snap distances are added afterwards.
@@ -568,6 +577,10 @@ fn main() {
             let nearest = day_grids[day].nearest(tile_latitude[tile], tile_longitude[tile], &station_latitude, &station_longitude, within.len() + settings.nearest_beyond_count, 1e9);
             candidates.extend(within.iter().map(detoured));
             candidates.extend(nearest.iter().map(detoured));
+            // A country may have no train station at all: the search for the nearest one would go round the whole earth for each tile.
+            if !day_has_trains[day] {
+                continue;
+            }
             trains.extend(day_train_grids[day].nearest(tile_latitude[tile], tile_longitude[tile], &station_latitude, &station_longitude, 1, train_limit).first().map(detoured));
         }
         let mut added = apply_access_rule(candidates, &station_served, days, &settings);

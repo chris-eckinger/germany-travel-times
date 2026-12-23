@@ -559,10 +559,10 @@
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "timetable": {
-    "url": "https://nap.transportes.gob.es/",
-    "publisher": "the operators and regions of Spain",
-    "licence": "several, see the feed list",
-    "licence_url": ""
+    "url": "https://data.renfe.com/",
+    "publisher": "Renfe, FGC, Generalitat de Catalunya, Open Data Euskadi, Generalitat Valenciana and others (merged and changed)",
+    "licence": "CC BY 4.0, open licence of Catalonia",
+    "licence_url": "licences-spain.txt"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf",
    "ticket_rule": "nowhere",
@@ -574,7 +574,9 @@
     "morocco",
     "italy"
    ],
-   "notes": [],
+   "notes": [
+    "City transport is included in the Basque Country, Valencia and Málaga only. In Madrid, Barcelona, Seville and most other cities the metro, trams and city buses are missing, so many places look much farther away than they are."
+   ],
    "platform_counts": {
     "Madrid-Chamartín-Clara Campoamor": 25,
     "Madrid-Puerta de Atocha-Almudena Grandes": 15,
@@ -589,7 +591,8 @@
     "Sant Vicenç de Calders": 8,
     "BARCELONA-SANTS": 14,
     "SEVILLA-SANTA JUSTA": 12
-   }
+   },
+   "timetable_sources": "countries/spain-feeds.json"
   },
   "portugal": {
    "name": "Portugal",
@@ -606,21 +609,24 @@
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://dados.gov.pt/",
-    "publisher": "the operators and regions of Portugal",
-    "licence": "several, see the feed list",
-    "licence_url": ""
+    "publisher": "Metropolitano de Lisboa, STCP and towns of the Minho (merged and changed)",
+    "licence": "CC BY 4.0, CC0",
+    "licence_url": "licences-portugal.txt"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/portugal-latest.osm.pbf",
    "ticket_rule": "nowhere",
    "links": [
     "spain"
    ],
-   "notes": [],
+   "notes": [
+    "All trains and most buses are missing."
+   ],
    "platform_counts": {
     "Porto Campanha": 16,
     "Lisboa Oriente": 8,
     "Coimbra-B": 9
-   }
+   },
+   "timetable_sources": "countries/portugal-feeds.json"
   }
  }
 }

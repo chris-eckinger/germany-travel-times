@@ -100,6 +100,8 @@ for country in countries:
         known = {row[0]: (row[1], row[2] == 2) for row in feed.execute("SELECT trip_id, coalesce(route_short_name, ''), route_type::INTEGER FROM trips JOIN routes USING(route_id) WHERE trip_id IN (SELECT unnest(?))",
                                                                      [[ids[trip] for trip in np.unique(picked[:, 4]).tolist()]]).fetchall()}
         facts_of = lambda trip: known[ids[trip]]
+    if not len(picked):      # nothing of this country calls near another one
+        continue
     starts = np.r_[np.flatnonzero(np.r_[True, picked[1:, 4] != picked[:-1, 4]]), len(picked)]
     for low, high in zip(starts, starts[1:]):
         rows_here = picked[low:high]

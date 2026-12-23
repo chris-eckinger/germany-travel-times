@@ -1,10 +1,11 @@
 """Merge the many timetable files of one country into one database, for the scripts that expect one feed.
 
-Usage: python3 -I prep/merge_feeds.py <country> <folder of zips> <database_file> <temporary_folder> <transfers.zip> [--cleared-only]
+Usage: python3 -I prep/merge_feeds.py <country> <folder of zips> <database_file> <temporary_folder> <transfers.zip> [--cleared-only | --private]
 
 countries/<country>-feeds.json lists the files, best source first. Every id gets the file's key in front ("key:id"), so every trip shows its source.
 With --cleared-only only the files whose licence is marked as cleared go in: this is the package that may be published. Files with
-"stands_in_for" are cleared copies of a part of a larger file that is not cleared; without --cleared-only the larger file counts.
+"stands_in_for" are cleared copies of a part of a larger file that is not cleared; they count only where the larger file does not go in.
+With --private also those whose terms allow copying and calculating but whose publication is not settled ("private_use" in the list).
 Creates agency, routes, trips, stops, stop_times, active, dates and feed_info as load_feed.py does, with these rules:
   - Dates. For each operator of each file and each kind of day the first candidate date is taken on which it runs at least
     95 % of the trips of its best candidate date in January; where January holds under half of what December holds (files that end
@@ -52,11 +53,14 @@ BASIC_TYPE = """CASE WHEN t BETWEEN 0 AND 7 OR t IN (11, 12) THEN CASE t WHEN 11
   WHEN t BETWEEN 1400 AND 1499 THEN 7 END"""
 
 country, folder, database_file, temporary_folder, transfers_file = sys.argv[1:6]
-cleared_only = sys.argv[6:] == ["--cleared-only"]
-assert cleared_only or len(sys.argv) == 6, sys.argv[6:]
+choice = "".join(sys.argv[6:])
+assert choice in ("", "--cleared-only", "--private"), sys.argv[6:]
 here = os.path.dirname(os.path.abspath(__file__))
 feed_list = json.load(open(f"{here}/../countries/{country}-feeds.json", encoding="utf-8"))
-feeds = [feed for feed in feed_list["feeds"] if (feed_list["licences"][feed["licence"]]["cleared"] if cleared_only else "stands_in_for" not in feed)]
+allowed = lambda licence: not choice or licence["cleared"] or choice == "--private" and licence["private_use"]
+feeds = [feed for feed in feed_list["feeds"] if allowed(feed_list["licences"][feed["licence"]])]
+taken = {feed["key"] for feed in feeds}
+feeds = [feed for feed in feeds if feed.get("stands_in_for") not in taken]
 all_dates = sorted({day for table in (JANUARY, DECEMBER) for days in table.values() for day in days})
 started = time.time()
 if os.path.exists(database_file):
@@ -254,6 +258,9 @@ run("""CREATE TEMP TABLE bad AS SELECT trip_id, part FROM parts JOIN trips USING
 note("trip too fast as a whole left out", "true", "bad")
 run("DELETE FROM parts WHERE (trip_id, part) IN (SELECT trip_id, part FROM bad)")
 run("DELETE FROM stop_times")
+# the rest of a trip cut at a ride of over 12 hours starts on its own day again: the days before it came from the same wrong time
+run("""CREATE OR REPLACE TEMP TABLE parts AS SELECT * EXCLUDE (days) REPLACE (arrival_seconds - days AS arrival_seconds, departure_seconds - days AS departure_seconds) FROM
+       (SELECT *, CASE WHEN part > 0 AND bool_or(too_long) OVER p THEN min(arrival_seconds) OVER p // 86400 * 86400 ELSE 0 END AS days FROM parts WINDOW p AS (PARTITION BY trip_id, part))""")
 run("""INSERT INTO stop_times SELECT CASE WHEN part > 0 THEN trip_id || '~' || part ELSE trip_id END, stop_id, stop_sequence, arrival_seconds, departure_seconds, can_board, can_alight FROM parts""")
 run("INSERT INTO trips SELECT DISTINCT trip_id || '~' || part, route_id, service_id, trip_short_name FROM parts JOIN trips USING (trip_id) WHERE part > 0")
 run("DELETE FROM trips WHERE trip_id NOT IN (SELECT trip_id FROM stop_times)")

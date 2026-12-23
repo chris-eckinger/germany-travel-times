@@ -11,13 +11,11 @@
  "odbl": {
   "url": "https://opendatacommons.org/licenses/odbl/",
   "cleared": false,
-  "why": "share-alike"
- },
+  "why": "share-alike", "private_use": true, "private_use_why": "its duties begin with public use"},
  "none": {
   "url": "",
   "cleared": false,
-  "why": "no licence stated by the operator"
- }
+  "why": "no licence stated by the operator", "private_use": false, "private_use_why": "nothing allows or forbids it: unclear"}
 },
 "feeds": [
 {"key": "cp", "publisher": "CP - Comboios de Portugal", "region": "all regions", "url": "https://publico.cp.pt/gtfs/gtfs.zip", "sha256": "97e8f9c4cbbff982488aec315e67260de8832e6707ae05f883f30a3ef4332fbe", "licence": "none", "fixed_dates": true},

@@ -11,28 +11,23 @@
  "nap": {
   "url": "https://nap.transportes.gob.es/licencia-datos",
   "cleared": false,
-  "why": "national access point: the owner has to agree to the terms first (always up to date, liability)"
- },
+  "why": "national access point: the owner has to agree to the terms first (always up to date, liability)", "private_use": true, "private_use_why": "copying, adapting and combining are allowed; the duty to be up to date concerns information that is shown"},
  "crtm": {
   "url": "https://www.crtm.es/licencia-de-uso",
   "cleared": false,
-  "why": "Madrid region: terms like those of the national access point"
- },
+  "why": "Madrid region: terms like those of the national access point", "private_use": true, "private_use_why": "copying, adapting and combining are allowed; the duty to be up to date concerns information that is shown"},
  "emt": {
   "url": "https://mobilitylabs.emtmadrid.es/sip/terms-of-use",
   "cleared": false,
-  "why": "Madrid city buses: mere use counts as acceptance of the terms"
- },
+  "why": "Madrid city buses: mere use counts as acceptance of the terms", "private_use": false, "private_use_why": "using the data counts as accepting the terms"},
  "cc-by-sa-4.0": {
   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
   "cleared": false,
-  "why": "share-alike"
- },
+  "why": "share-alike", "private_use": true, "private_use_why": "its duties begin with sharing"},
  "none": {
   "url": "",
   "cleared": false,
-  "why": "no licence stated by the operator"
- }
+  "why": "no licence stated by the operator", "private_use": false, "private_use_why": "nothing allows or forbids it: unclear"}
 },
 "feeds": [
 {"key": "renfe-ld", "publisher": "RENFE", "region": "all regions", "url": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip", "sha256": "7430b96ca1b081391bbe704f34c05473ca198834b9f71430679cec70ccbf2e2b", "licence": "cc-by-4.0", "fixed_dates": true, "credit": "Renfe Operadora"},
