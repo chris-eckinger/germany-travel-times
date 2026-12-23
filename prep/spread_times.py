@@ -5,7 +5,7 @@ A trip of such a line is changed if more than half of its rides (at least three)
 the calls after it get their share of the minutes up to the next one, by distance in straight lines. After the last new time the bus goes on
 at its average speed until there, so it arrives later than the file says.
 With "ends_stay": true an entry is for ordinary buses with a time at some stops only: spread_between(), on every trip with FEW_TIMES calls or more
-at one second. wrong_places.py does the same without a name where the stated times can be driven.
+at one second, or as many as its "calls_alike" says (2: wherever a time is repeated). wrong_places.py does the same without a name where the stated times can be driven.
 """
 import math
 
@@ -38,12 +38,12 @@ def spread(arrives, leaves, kilometres):
     return new_arrives, new_leaves
 
 
-def few_times(arrives, leaves):
+def few_times(arrives, leaves, wanted=FEW_TIMES):
     run = longest = 1
     for a, b in zip(leaves, arrives[1:]):
         run = run + 1 if a == b else 1
         longest = max(longest, run)
-    return longest >= FEW_TIMES
+    return longest >= wanted
 
 
 def spread_between(arrives, leaves, kilometres, too_short=0):
@@ -67,7 +67,7 @@ def spread_between(arrives, leaves, kilometres, too_short=0):
 def spread_line(entry, arrives, leaves, kilometres):
     """A trip of a line named under "spread": the new times, or None if it does not concern it."""
     if entry.get("ends_stay"):
-        return spread_between(arrives, leaves, kilometres)[:2] if few_times(arrives, leaves) else None
+        return spread_between(arrives, leaves, kilometres)[:2] if few_times(arrives, leaves, entry.get("calls_alike", FEW_TIMES)) else None
     return spread(arrives, leaves, kilometres) if concerns(arrives, leaves) else None
 
 

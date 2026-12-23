@@ -162,6 +162,13 @@
    "notes": [
     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
    ],
+   "same_stations": [
+    {
+     "with": "germany",
+     "first": "Jakuszyce-Polana",
+     "second": "Polana Jakuszycka"
+    }
+   ],
    "through_trains": [
     {
      "with": "germany",
@@ -451,6 +458,38 @@
     "saturday": "20270102",
     "sunday": "20270103"
    },
+   "line_days": {
+    "weekday": {
+     "16_2496_53895": "20270111",
+     "16_2496_53896": "20270111",
+     "16_2496_53897": "20270111",
+     "16_2496_53898": "20270111",
+     "20_1929_8629377": "20270111",
+     "20_1930_8629381": "20270111",
+     "20_7141": "20270111",
+     "20_7141_8629821": "20270111",
+     "20_7141_8629824": "20270111",
+     "20_7141_8629825": "20270111",
+     "21_17282": "20270111",
+     "21_17284": "20270111",
+     "21_1955_57305": "20270112",
+     "21_1955_57307": "20270112",
+     "24_954_8700711": "20270111",
+     "31_2470_53725": "20270111",
+     "41_23142": "20270113",
+     "47_6186": "20270111",
+     "47_6186_2657508": "20270111",
+     "49_2221": "20270111",
+     "51_21603": "20270112",
+     "51_21614": {"date": "20270112", "stops": ["51_44806", "51_44807", "51_44808"]},
+     "55_1008": {"date": "20270111", "stops": ["55_V10519", "55_V12650", "55_V12664", "55_V13540", "55_V4936", "55_V5711", "55_V5720", "55_V5845"]},
+     "55_1009": {"date": "20270111", "stops": ["55_V10519", "55_V12650", "55_V12664", "55_V13540", "55_V4936", "55_V5711", "55_V5720", "55_V5845"]},
+     "55_1016_7485793": "20270112",
+     "55_1016_7485794": "20270112",
+     "55_1016_7485797": "20270112",
+     "55_1016_7485798": "20270112"
+    }
+   },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "timetable": {
@@ -511,7 +550,7 @@
    "notes": [
     "Ferries from Sweden to other countries are missing in the timetable, except Ystad to Rønne: also Helsingborg to Helsingør, Göteborg to Frederikshavn, and Trelleborg to Rostock.",
     "“D-Ticket only” counts nothing in Sweden.",
-    "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
+    "Some Swedish buses and taxis in the timetable run only when booked beforehand. A few impossible times are corrected.",
     "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
    ]
   },
@@ -551,6 +590,32 @@
     "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
+   "ended_lines": {
+    "NWY:Line:162be4c3-a921-58b8-8b29-0e48acf04d74": {"date": "20261222", "kinds": ["weekday", "friday"]}
+   },
+   "line_days": {
+    "weekday": {
+     "ATB:Line:2_490": "20270111",
+     "FIN:Line:2320": [{"date": "20270113", "stops": ["NSR:Quay:97908", "NSR:Quay:97899", "NSR:Quay:97911"]}, {"date": "20270112", "stops": ["NSR:Quay:97421"]}],
+     "FIN:Line:2360": "20270111",
+     "FIN:Line:2388": "20270112",
+     "FIN:Line:6811": "20270111",
+     "FIN:Line:6816": "20270111",
+     "FIN:Line:6832": "20270111",
+     "NOR:Line:12_8443": "20270111",
+     "NOR:Line:12_8721": "20270112",
+     "NOR:Line:12_8724": "20270112",
+     "NOR:Line:12_8845": {"date": "20270111", "stops": ["NSR:Quay:104378", "NSR:Quay:81274"]},
+     "NOR:Line:12_8866": {"date": "20270111", "stops": ["NSR:Quay:104378", "NSR:Quay:81274", "NSR:Quay:83335", "NSR:Quay:83478"]},
+     "SKY:Line:193": "20270111",
+     "SKY:Line:265": {"date": "20270111", "stops": ["NSR:Quay:59637", "NSR:Quay:59638", "NSR:Quay:59741", "NSR:Quay:59742", "NSR:Quay:59748", "NSR:Quay:59750", "NSR:Quay:59910", "NSR:Quay:59911", "NSR:Quay:60046", "NSR:Quay:60047", "NSR:Quay:60469", "NSR:Quay:60470"]},
+     "SKY:Line:392": "20270112",
+     "SKY:Line:864": {"date": "20270111", "stops": ["NSR:Quay:63291"]},
+     "TRO:Line:1_365": {"date": "20270111", "stops": ["NSR:Quay:89869", "NSR:Quay:89870", "NSR:Quay:90133", "NSR:Quay:90134", "NSR:Quay:90267", "NSR:Quay:90268", "NSR:Quay:90273", "NSR:Quay:90274", "NSR:Quay:90283", "NSR:Quay:90284", "NSR:Quay:91611", "NSR:Quay:91612", "NSR:Quay:91939", "NSR:Quay:91940", "NSR:Quay:93741", "NSR:Quay:93742", "NSR:Quay:93745", "NSR:Quay:93746", "NSR:Quay:94705", "NSR:Quay:94706", "NSR:Quay:95002", "NSR:Quay:95003", "NSR:Quay:95007", "NSR:Quay:95011", "NSR:Quay:95012", "NSR:Quay:95982", "NSR:Quay:95983", "NSR:Quay:95986", "NSR:Quay:95989", "NSR:Quay:95990", "NSR:Quay:95993", "NSR:Quay:95995", "NSR:Quay:96390", "NSR:Quay:96391", "NSR:Quay:96640", "NSR:Quay:96641"]},
+     "TRO:Line:1_465": {"date": "20270111", "stops": ["NSR:Quay:90094", "NSR:Quay:90095", "NSR:Quay:90841", "NSR:Quay:90842", "NSR:Quay:91126", "NSR:Quay:91753", "NSR:Quay:91754", "NSR:Quay:92416", "NSR:Quay:92421", "NSR:Quay:92422", "NSR:Quay:92483", "NSR:Quay:92484", "NSR:Quay:96451", "NSR:Quay:96453"]},
+     "VYX:Line:31": {"date": "20270111", "stops": ["NSR:Quay:20934", "NSR:Quay:20936", "NSR:Quay:60091", "NSR:Quay:98573", "NSR:Quay:98574", "NSR:Quay:98575"]}
+    }
+   },
    "walking_options": "--island-component-nodes 10",
    "ferry_ports_abroad": [
     "59.9101,10.7103",
@@ -588,7 +653,7 @@
    "ticket_rule": "nowhere",
    "links": [],
    "notes": [
-    "The northern part of the island has no timetable here, so its tiles are reached on foot only. Private airport shuttles are missing too, and there are no trains in Cyprus.",
+    "The northern part of the island has no timetable here, so its tiles are reached on foot only. Private airport shuttles are missing too, and there are no trains in Cyprus. A few impossible times are corrected.",
     "“D-Ticket only” counts nothing in Cyprus."
    ]
   },
@@ -676,7 +741,8 @@
      "seconds": 720,
      "source": "https://www.oebb.at/de/reiseplanung-services/im-zug/unsere-zuege/railjet names the Railjet line München - Innsbruck - Bozen - Verona. Not confirmed by a page: that the trains to Venezia and Bologna run through as well; Germany's file has them as the same line, continuing 2 minutes later at Kufstein and 10 to 12 minutes later at Brenner, where the operator changes"
     }
-   ]
+   ],
+   "inside": "italy"
   },
   "great-britain": {
    "name": "Great Britain",
@@ -902,6 +968,35 @@
     "BARCELONA-SANTS": 14,
     "SEVILLA-SANTA JUSTA": 12
    }
+  },
+  "romania": {
+   "name": "Romania",
+   "outline_relation": 90689,
+   "time_zone": "Europe/Bucharest",
+   "search_code": "ro",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://jbb.ghsq.de/gtfs-feeds/",
+    "publisher": "S.C. Informatică Feroviară S.A. through data.gov.ro, converted by Jonah Brüchert; station positions by Vasile Coțovanu (changed). Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0",
+    "licence": "OGL-ROU-1.0, MIT",
+    "licence_url": "licences-romania.txt"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "wide_water": true,
+   "ticket_rule": "nowhere",
+   "platform_counts": {"București Nord Gr.A": 14, "Brașov": 9, "Ploiești Sud": 10, "Ploiești Vest": 4, "Buzău": 5, "Timișoara Nord": 9, "Iași": 9, "Cluj Napoca": 8, "Arad": 7, "Sinaia": 4, "Bușteni Hm.": 4, "Predeal": 4, "Craiova": 7, "Mizil": 3},
+   "links": ["hungary", "serbia", "bulgaria", "ukraine", "moldova"],
+   "notes": [
+    "Times are on the German clock, one hour behind Romanian time.",
+    "Trains only for now: city transport and country buses are missing, so many places look farther away than they are."
+   ]
   }
  }
 }

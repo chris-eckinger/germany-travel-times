@@ -2,6 +2,8 @@
 
   python3 -I walking/pack_own_tables.py <country tiles folder> <plain folder of build_walking_tables> <output folder> [<walk graph folder> <land.geojson> [<whole outline.geojson>]]
 
+Where <country tiles folder> holds wide-water.geojson (leave_out_water.py), rivers and lakes wider than 500 m count as sea.
+
 Writes the same files as `link_walking.py finish` does for a country's own part (coarse-NNN.bin, split-NNN.bin, footpaths.bin, tiles.json),
 so a later joining can replace them or leave them. <country tiles folder> holds tiles.bin, population.bin and counts.json.
 
@@ -49,7 +51,10 @@ print(f"{int((~real).sum()):,} walks of 18.2 hours or more left out")
 if len(sys.argv) > 4:
     import shapely
     graph_folder, land_path = sys.argv[4:6]
-    tree = shapely.STRtree(small_pieces(shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))))
+    land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
+    if os.path.exists(f"{tiles_folder}/wide-water.geojson"):
+        land = shapely.difference(land, shapely.from_geojson(json.dumps(json.load(open(f"{tiles_folder}/wide-water.geojson"))["geometry"])))
+    tree = shapely.STRtree(small_pieces(land))
     waters = shapely.STRtree(small_pieces(shapely.from_geojson(json.dumps(json.load(open(sys.argv[6]))["geometry"])))) if len(sys.argv) > 6 else None
     nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)
     tile_node = np.fromfile(f"{plain}/tile_nodes.bin", dtype="<u4")
@@ -76,6 +81,7 @@ if len(sys.argv) > 4:
         print(f"walks over the sea, {text}: {int(gone.sum()):,} left out, {int(touched.sum()):,} tiles ({int(population[touched & coarse].sum()):,} residents), "
               f"{int(empty.sum()):,} of them now without any walk to a stop ({int(population[empty & coarse].sum()):,} residents)")
     np.save(f"{plain}/walks_over_the_sea.npy", np.unique(tile_of[by_snapping | by_stand_in]))
+    np.save(f"{plain}/tied_over_the_sea.npy", np.flatnonzero(tile_over_sea))
     real = kept
     # An island may have a quay but no path that counts. Its tiles were joined to the next shore; now they get the stops they reach over land.
     from scipy.spatial import cKDTree

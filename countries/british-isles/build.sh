@@ -19,7 +19,7 @@ for step in $steps; do
       python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_$first.bin" "$work/land_$first.geojson" "$work/whole_$first.geojson" ;;
     timetable)
       if [ "$country" = ireland ]; then
-        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days ireland=$raw/all/all.zip northern-ireland=$raw/ni/ni.zip ferries=$raw/ferry/ferry.zip
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days ireland=$raw/all/all.zip northern-ireland=$raw/ni/ni.zip ferries=$raw/ferry/ferry.zip other_weekdays=20270114,20270111,20270112
         python3 -I $here/merge.py "$work/parts.duckdb" "$work/feed.duckdb" 20261222 days=$dates
         feed=$work/feed.duckdb; built=$data/built; publisher="National Transport Authority"; address=https://www.transportforireland.ie/
       else
@@ -38,7 +38,7 @@ for step in $steps; do
       python3 -I prep/prepare_country.py "$country" "$feed"
       python3 -I $here/remove_copies.py "$feed"
       # stops in the wrong place or at an impossible time: Ireland's from a list, Great Britain's by a rule
-      if [ "$country" = ireland ]; then python3 -I prep/repair_stops.py "$feed" countries/ireland-repairs.json; else python3 -I $here/spread_times.py "$feed"; fi
+      python3 -I prep/repair_stops.py "$feed" "countries/$country-repairs.json"; [ "$country" = ireland ] || python3 -I $here/spread_times.py "$feed"
       python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
       $here/service_days.sh "$country" "$feed" "$built"
       if [ "$country" = great-britain ]; then      # trips on demand that list a whole area
@@ -65,6 +65,10 @@ for step in $steps; do
       (cd walking && cargo build --release)       # an older program has other limits
       python3 -I walking/connect_stops.py "$graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
       walking/walks_by_line.sh "$built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
+      # stops a tile lacks although they save it five minutes or more (walking/README.md, "Missing stops")
+      rm -rf "$work/missing"; [ "$country" = great-britain ] && rounds=5 || rounds=10
+      ROUNDS=${ROUNDS:-$rounds} CHECK=1 WALK_OPTIONS="--island-component-nodes 10" walking/missing_stops.sh "$built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$walk" "$work/tiles_on_land/population.bin" "$work/missing"
+      rm -rf "$work/missing"
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
       python3 -I $here/count_tiles.py "$tables"
       # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields; Ayr, a stop of the coach from Belfast
