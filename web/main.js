@@ -1580,7 +1580,9 @@ async function start() {
 
   applyTrials(false); renderCoarseNote();
   // Trial "panel": the switches come first, so that they can be reached while the map stays in view.
-  if (trialChoice("filter") === "map") { document.body.classList.add("filterOnMap"); element("legendScale").after(document.querySelector(".filterRow")); }
+  // On phones the time filter stands on the map, under the colours: the open panel would hide what it changes.
+  const narrow = matchMedia("(max-width: 700px)"), placeFilter = () => { const row = document.querySelector(".filterRow"); if (narrow.matches) element("legendScale").after(row); else element("showSection").append(row); };
+  placeFilter(); narrow.addEventListener("change", placeFilter);
   if (trialChoice("panel") === "low" && matchMedia("(max-width: 700px)").matches) { document.body.classList.add("lowPanel"); element("panelBody").prepend(element("showSection")); }
   if (isEverywhere()) {
     mapView.map.setMinZoom(settings.everywhereLeastZoom);
