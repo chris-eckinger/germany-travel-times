@@ -132,6 +132,20 @@ Two readers went through the papers' relevant sections, not every page. "Abstrac
 - **Means over a time window:** [r5r](https://findingspress.org/article/21262-r5r-rapid-realistic-routing-on-multimodal-transport-networks-with-r-5-in-r) (2021) and [Owen and Murphy](https://jtlu.org/index.php/jtlu/article/view/1379/1460) (2019) sample departure minutes; regular steps of 5 to 15 minutes give systematic errors. The engine's mean over every second is already better than that.
 - Abstract only: the first partition paper for Connection Scan (2014), work on many starting points at once in time-dependent networks (2023).
 
+## The comparison for networks too large for one browser engine
+
+`prototype/always-on/compare_large.mjs` does what `multi.mjs` does there (same arguments and figures), but today's search runs natively (`reference.c`) with a copy of `engine.c` that `wide_engine.py` writes: four words per ride instead of three, room for 268 million stations instead of 1 million. `prepare-large.patch` puts it into `prepare.sh`.
+
+Tested on the 17 countries, 200,281 tiles, 3 places, both directions:
+- The wider copy against `engine.c`, both native: 221 million values, none different; also with all stations numbered from 20 million and all trips from 9.5 million.
+- Weekday with the right rides in the shared table: no difference, as with `multi.mjs`.
+- Shared table from too few samples: the same shares as `multi.mjs`, up to 0.2997% other colours, exit code 1. A single value of today's search made one minute slower: found, exit code 1.
+- Friday, all connections and D-Ticket, with an empty shared table on purpose: the same shares as `multi.mjs`.
+
+Not tested: a network that is really larger, and Friday to Sunday or the D-Ticket with the right rides in the shared table.
+
+**Found on the way, in today's engine:** a pair is dropped when another leaves later and arrives earlier *after the change time has been taken off*. For the first boarding, which needs none, that can lose a real connection: a train at 14:20:00 (3:30 taken off, arrival 18:59:35) went missing because of another vehicle at 14:19:00 (2:00 taken off, arrival 18:45:35), so whoever comes at 14:20 gets 19:59:35. It made one tile's hourly mean one minute too long. How often this happens has not been counted.
+
 ## Running it
 
 ```
