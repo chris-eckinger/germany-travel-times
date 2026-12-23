@@ -63,3 +63,11 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 
 - Bus times against the operators' own timetables. For trains, only the fastest times on eight routes were looked at (Rome to Milan 2 h 59, Naples to Rome 1 h 08).
 - The joins to the neighbouring countries and the map on the website.
+
+## Homes on the shore (23 December 2026, from OpenStreetMap and Kontur only)
+
+The tiles were made again with the rule for tiles whose centre lies in the sea: 3,257 coarse tiles more, about 497,000 residents (Sorrento, Salerno, Trani, Taranto, Naples, Genoa …), none lost; 392,464 coarse and 1,105,769 fine tiles. The walking tables still have to be calculated with them.
+
+## What can be used today
+
+The cleared sources are not enough for a map of the whole country: Trenitalia's trains and most of the north-east and south are missing. South Tyrol (STA, CC0) and Trentino (Trentino trasporti, CC BY 4.0) are the areas where the cleared files hold local buses and trains. Whether they become an entry of their own is open.
