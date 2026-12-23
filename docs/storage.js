@@ -1,10 +1,10 @@
 // Results kept in this browser between visits, so that a reload does not calculate again: compressed files in the
 // browser's Cache storage, under a name that carries the version of the site's data. Nothing here leaves the device.
 // Everything fails softly: without storage, or when the browser has cleared it, the page calculates as before.
-import { settings } from "./settings.js?v=985e7d21a9";
-import { dataFilesOf } from "./data.js?v=985e7d21a9";
-import { isPhoneDevice } from "./calculations.js?v=985e7d21a9";
-import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=985e7d21a9";
+import { settings } from "./settings.js?v=586bed6c5b";
+import { dataFilesOf } from "./data.js?v=586bed6c5b";
+import { isPhoneDevice } from "./calculations.js?v=586bed6c5b";
+import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=586bed6c5b";
 
 // A short text for a long one (cyrb53, public domain); used for names only, never to tell two contents apart.
 export function shortHash(text) {
@@ -35,23 +35,27 @@ function createHelper() {
   const workers = [], waiting = new Map();
   let nextCall = 1;
   const wanted = isPhoneDevice() ? 1 : Math.max(1, Math.min(settings.storageWorkers, (navigator.hardwareConcurrency || 2) - 1));
-  const giveUp = () => { for (const entry of workers) entry.worker.terminate(); workers.length = 0; for (const answer of waiting.values()) answer.resolve({ failed: true, withoutHelper: true }); waiting.clear(); };
+  const giveUp = () => { isAvailable = false; for (const entry of workers) entry.worker.terminate(); workers.length = 0; for (const answer of waiting.values()) answer.resolve({ failed: true, withoutHelper: true }); waiting.clear(); };
   // The worker with the least to do; a further one is started while all are busy and more are allowed.
   function pick() {
     let best = null;
     for (const entry of workers) if (!best || entry.busy < best.busy) best = entry;
     if ((!best || best.busy > 0) && workers.length < wanted) {
-      const entry = { worker: new Worker(new URL("storageworker.js?v=985e7d21a9", import.meta.url), { type: "module" }), busy: 0 };
-      entry.worker.onmessage = (event) => { const answer = waiting.get(event.data.call); waiting.delete(event.data.call); if (answer) { answer.entry.busy--; answer.resolve(event.data); } };
+      const entry = { worker: new Worker(new URL("storageworker.js?v=586bed6c5b", import.meta.url), { type: "module" }), busy: 0 };
+      entry.worker.onmessage = (event) => { const answer = waiting.get(event.data.call); waiting.delete(event.data.call); if (answer) { answer.entry.busy--; answer.resolve(event.data); endIdleSoon(); } };
       entry.worker.onerror = giveUp;
       workers.push(entry); best = entry;
     }
     return best;
   }
+  // A worker with nothing to do is ended after a while, and with it what its packing left behind (some 90 MB for Germany,
+  // more with other countries); the next task starts a new one.
+  let idleTimer = null;
+  const endIdleSoon = () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => { for (const entry of [...workers]) if (!entry.busy) { entry.worker.terminate(); workers.splice(workers.indexOf(entry), 1); } }, settings.storageWorkerIdleMillisecondsBeforeRelease); };
   let isAvailable = true;
-  try { pick(); } catch (error) { isAvailable = false; }
+  try { pick(); endIdleSoon(); } catch (error) { isAvailable = false; }
   return {
-    get isAvailable() { return isAvailable && workers.length > 0; },
+    get isAvailable() { return isAvailable; },
     count: wanted,
     // Resolves to the worker's answer; { failed: true, withoutHelper: true } when there is no worker (any more).
     // What is sent is copied at once, so the caller may go on changing it.

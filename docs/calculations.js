@@ -9,9 +9,9 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=985e7d21a9";
-import { DOWNLOAD_FAILED, usualSpeed } from "./data.js?v=985e7d21a9";
-import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=985e7d21a9";
+import { settings } from "./settings.js?v=586bed6c5b";
+import { DOWNLOAD_FAILED, usualSpeed } from "./data.js?v=586bed6c5b";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=586bed6c5b";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -35,7 +35,33 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
 // store: the result store of storage.js, or null.
 // countries: null, or the countries in use besides Germany (countries.js).
-export function createCalculations(manifest, tiles, store, onChange, countries = null) {
+// The name under which a result is kept: the place's tile, the view, and the tile set and countries it was calculated with.
+export const resultSuffix = (tileSet, countries) => (tileSet === "mixed" ? "" : "|" + tileSet) + (countries ? countries.resultMark : "");
+export const resultKey = (job, suffix) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + suffix;
+
+// Tells why a worker stopped. The browser does not say why one did not start: without a connection its program cannot be fetched either.
+function explainWorkerError(event, tell) {
+  const short = "The device may have too little free memory.";
+  if (event.message) { tell(event.message + ". " + short); return; }
+  const lacksConnection = () => tell(DOWNLOAD_FAILED + " (worker.js: no connection)");
+  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=586bed6c5b", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
+}
+// Starts an engine that loads its timetable. The timetable does not depend on the tiles, so this can happen while the page still
+// loads them; the engine is ready once it has got them too (takeOver). Until then its messages are collected in received.
+export function prepareEngine(manifest, kindOfDay, ticketMode, countries) {
+  const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null, received: [] };
+  engine.worker = new Worker(new URL("worker.js?v=586bed6c5b", import.meta.url), { type: "module" });
+  engine.worker.onmessage = (event) => engine.received.push(event.data);
+  engine.tellFailure = (text) => engine.received.push({ type: "failed", text });
+  engine.worker.onerror = (event) => explainWorkerError(event, (text) => engine.tellFailure(text));       // the explanation may come after takeOver
+  const day = manifest.days[kindOfDay], kinds = [day.tables.yesterday, day.tables.today, day.tables.tomorrow];
+  engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
+    tableFiles: kinds.map((kind) => manifest.days[kind].file.file), tableKinds: kinds, countries });
+  return engine;
+}
+
+// engineAhead: null, or an engine that prepareEngine has started while the page was still loading its tiles.
+export function createCalculations(manifest, tiles, store, onChange, countries = null, engineAhead = null) {
   // key -> { minutes, usedAt }: the results in memory. When a country got its small tiles while the page runs (refine.js), a
   // result of before has the values of the large tiles there: isSpread. ownOfSmall: the minutes of those tiles, once calculated.
   const results = new Map();
@@ -64,9 +90,9 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   // Results of another tile set than the page's own (mixed) carry its name, so that they never mix.
   // So do results with other countries: a trip may pass through them, so even German tiles can have other values. The mark
   // names the countries with the versions of their data; Germany's own results carry none and stay valid.
-  const suffix = () => (tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet) + (countries ? countries.resultMark : "");
+  const suffix = () => resultSuffix(tiles.tileSet, countries);
   let keySuffix = suffix();
-  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
+  const keyOf = (job) => resultKey(job, keySuffix);
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
   const fits = (engine, job) => job.kindOfDay === engine.kindOfDay && job.ticketMode === engine.ticketMode;
@@ -100,23 +126,16 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     engine.worker.terminate(); engine.running = null;
   }
   function releaseAll() { for (const engine of [...engines]) release(engine); describe(); }
-  function startEngine(kindOfDay, ticketMode) {
-    const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
+  function startEngine(kindOfDay, ticketMode) { return takeOver(prepareEngine(manifest, kindOfDay, ticketMode, countries)); }
+  // Gives an engine the tiles and takes its messages from here on, first those it has sent already.
+  function takeOver(engine) {
+    const early = engine.received;
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=985e7d21a9", import.meta.url), { type: "module" });
-    engine.worker.onmessage = (event) => receive(engine, event.data);
-    engine.worker.onerror = (event) => {
-      const short = "The device may have too little free memory.";
-      if (event.message) { fail(engine, event.message + ". " + short); return; }
-      // The browser does not say why the worker did not start: without a connection its program cannot be fetched either.
-      const lacksConnection = () => fail(engine, DOWNLOAD_FAILED + " (worker.js: no connection)");
-      if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=985e7d21a9", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => fail(engine, "the background worker could not run. " + short), lacksConnection);
-    };
-    const day = manifest.days[kindOfDay];
-    engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
-      tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
-      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries, tiles: tilesForWorker() });
     engines.push(engine);
+    engine.worker.postMessage({ type: "tiles", tiles: tilesForWorker(), countries });
+    engine.worker.onmessage = (event) => receive(engine, event.data);
+    engine.tellFailure = (text) => fail(engine, text);
+    queueMicrotask(() => { for (const message of early) receive(engine, message); });       // not at once: the caller does not have these calculations yet
     return engine;
   }
   function fail(engine, text) {
@@ -225,11 +244,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     // An engine without work is released after a pause: the first one late, the extra ones soon.
     for (const [index, engine] of engines.entries()) {
       if (engine.running || !engine.ready || candidates.some((job) => fits(engine, job))) { clearTimeout(engine.idleTimer); engine.idleTimer = null; }
-      else if (!engine.idleTimer) engine.idleTimer = setTimeout(() => { release(engine); describe(); onChange(); }, index === 0 ? settings.engineIdleMillisecondsBeforeRelease : settings.extraEngineIdleMillisecondsBeforeRelease);
+      else if (!engine.idleTimer) engine.idleTimer = setTimeout(() => { release(engine); describe(); onChange(); }, index === 0 ? (isPhone ? settings.engineIdleMillisecondsBeforeReleaseOnPhones : settings.engineIdleMillisecondsBeforeRelease) : settings.extraEngineIdleMillisecondsBeforeRelease);
     }
     describe(); onChange();
   }
 
+  if (engineAhead) takeOver(engineAhead);
   return {
     state,
     // jobs: [{ identifierText, tile, name, direction, kindOfDay, ticketMode }]: every result the page still needs.
