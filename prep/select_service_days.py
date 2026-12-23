@@ -2,7 +2,7 @@
 
 Usage:
   python3 -I prep/select_service_days.py <database_file> <temporary_folder> \
-      weekday=<days> friday=<days> saturday=<days> sunday=<days> [line_days=<country>]      with <days> = <date>[+<fill_date>[:<operator>]][/<train_date>]
+      weekday=<days> friday=<days> saturday=<days> sunday=<days> [line_days=<country>]      with <days> = <date>[+<fill_date>[:<operator>]][+<other_date>:<operator>][/<train_date>]
 
 Dates are written YYYYMMDD. A kind of day takes every trip that starts on <date>.
 With +<fill_date>, a route that has no trip or only a few leftovers on <date> takes the trips of <fill_date> instead,
@@ -21,6 +21,9 @@ Creates in the database:
   service_day_trips(kind, trip_id, route_type, agency_id, filled)
   service_day_hops(kind, trip_id, stop_sequence, departure_station_id, arrival_station_id,
                    departure_seconds, arrival_seconds, flags, route_type)
+
+With a second +<other_date>:<operator> this one operator is filled from a date of its own, in the same way, after the first fill (Sylt's buses are in the
+file of 19 December 2026 only from 21 December to 3 January, so neither its Saturday nor the fill Saturday has any).
 
 With /<train_date>, everything that belongs with the trains is taken from <train_date> instead, and only from there
 (never filled): works and closures hit the railway on other dates than school holidays hit the buses. To the trains
@@ -48,7 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 
 from cut_trips import join
-from line_days import calls_of, choose, entries
+from line_days import calls_of, choose, entries, twins
 from thinned_lines import fill
 from wrong_places import correct
 
@@ -58,7 +61,7 @@ RAIL, BUS = 2, 3
 RAIL_LINE_NAME = "^(S|RE|RB|RS|IRE|MEX|R|RT|IC|ICE|FEX)[0-9]+[A-Z]?$"
 
 database_file, temporary_folder = sys.argv[1:3]
-choices, fill_operators, line_days = {}, {}, {}
+choices, fill_operators, other_fills, line_days = {}, {}, {}, {}
 for argument in sys.argv[3:]:
     kind, dates = argument.split("=")
     if kind == "line_days":
@@ -67,10 +70,14 @@ for argument in sys.argv[3:]:
         assert set(line_days) <= set(KINDS), f"line_days of {dates}: unknown kind of day in {sorted(line_days)}"
         continue
     local_dates, _, train_date = dates.partition("/")
-    service_date, _, fill_date = local_dates.partition("+")
+    service_date, _, fill_dates = local_dates.partition("+")
+    fill_date, _, other_fill = fill_dates.partition("+")
     fill_date, _, fill_operator = fill_date.partition(":")
     choices[kind] = (service_date, fill_date or None, train_date or None)
     fill_operators[kind] = fill_operator
+    if other_fill:
+        other_fills[kind] = other_fill.split(":", 1)           # [date, operator]
+        assert len(other_fills[kind]) == 2, f"{kind}: the second fill date needs an operator"
 assert sorted(choices) == sorted(KINDS), f"give exactly these kinds: {KINDS}"
 
 started = time.time()
@@ -133,7 +140,7 @@ connection.execute(
     "CREATE OR REPLACE TABLE stop_station AS "
     "SELECT stop_id, coalesce(nullif(parent_station,''), stop_id) AS station_id FROM stops"
 )
-fill(connection, choices, fill_operators)                   # lines that the feed loses although nothing replaces them take the fill day's trips
+fill(connection, choices, fill_operators, other_fills)                   # lines that the feed loses although nothing replaces them take the fill day's trips
 for kind, lines in line_days.items():       # single lines with trips of another date; after filling, so that nothing is added to them
     for route, what in sorted(lines.items()):
         name = connection.execute("SELECT coalesce(nullif(route_short_name, ''), route_long_name, '') FROM routes WHERE route_id = ?", [route]).fetchone()
@@ -149,6 +156,12 @@ for kind, lines in line_days.items():       # single lines with trips of another
         connection.execute("DELETE FROM service_day_trips WHERE kind = ? AND list_contains(?::VARCHAR[], trip_id)", [kind, list(away)])
         connection.execute("""INSERT INTO service_day_trips SELECT DISTINCT ?, trip_id, route_type, agency_id, true FROM date_trips WHERE list_contains(?::VARCHAR[], trip_id)""", [kind, list(more)])
         print(f"{kind}: line {name[0]} ({route}): {said}")
+        others = calls("""SELECT trip_id FROM service_day_trips JOIN trips USING(trip_id) WHERE kind = ? AND route_id <> ? AND trip_id NOT IN (SELECT trip_id FROM date_trips WHERE list_contains(?::VARCHAR[], date))
+            AND trip_id IN (SELECT trip_id FROM stop_times JOIN stop_station USING(stop_id) WHERE station_id IN (SELECT station_id FROM stop_times JOIN stop_station USING(stop_id) WHERE list_contains(?::VARCHAR[], trip_id)))""",
+            [kind, route, [date for date, _ in entries(what)], list(more)])
+        route_of = dict(connection.execute("SELECT trip_id, route_id FROM trips WHERE list_contains(?::VARCHAR[], trip_id)", [list(others)]).fetchall())
+        for warning in twins(route, calls("SELECT unnest(?::VARCHAR[])", [list(more)]), others, route_of.get):
+            print(warning)
 if line_days:
     print("AFTER the walks: compare them with the earlier build; stops with their first trips push better ones out of the tiles' lists. walking/keep_earlier_walks.py puts them back")
 join(connection)                            # trips cut in two where nobody gets on or off: table joined_trips
@@ -159,7 +172,7 @@ CREATE OR REPLACE TABLE service_day_hops AS
 WITH events AS (
   SELECT d.kind, coalesce(c.new_trip_id, j.into_trip_id, d.trip_id) AS trip_id, d.route_type, st.stop_sequence + coalesce(j.later, 0) AS stop_sequence, coalesce(c.station_id, ss.station_id) AS station_id,
          coalesce(c.arrival_seconds, st.arrival_seconds) AS arrival_seconds, coalesce(c.departure_seconds, st.departure_seconds) AS departure_seconds,
-         st.can_board, st.can_alight
+         coalesce(c.can_board, st.can_board) AS can_board, coalesce(c.can_alight, st.can_alight) AS can_alight
   FROM stop_times st JOIN service_day_trips d USING(trip_id) JOIN stop_station ss USING(stop_id)
        LEFT JOIN visit_corrections c ON c.kind = d.kind AND c.trip_id = d.trip_id AND c.stop_sequence = st.stop_sequence
        LEFT JOIN joined_trips j ON j.kind = d.kind AND j.trip_id = d.trip_id

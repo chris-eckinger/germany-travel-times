@@ -16,7 +16,57 @@
    "file": "cz-jdf-gtfs.zip",
    "url": "https://motis.obehy.cz/get-feeds/cz-jdf-gtfs.zip",
    "publisher": "Oběhy; PID (ROPID); IDS JMK (KORDIS JMK); DELFI e.V.",
-   "licence": "CC BY 4.0"
+   "licence": "CC BY 4.0",
+   "carried_on": {
+    "why": "City buses entered only up to 31 December 2026 (Plzeň 26: 3 January 2027): Kladno, Hranice, Žďár nad Sázavou, Nové Město na Moravě, Milevsko. countries/czechia.md",
+    "days": {
+     "weekday": "20261217",
+     "friday": "20261218",
+     "saturday": "20261219",
+     "sunday": "20261220"
+    },
+    "routes": [
+     "jdf:route:225601:detour",
+     "jdf:route:225602",
+     "jdf:route:225603:detour",
+     "jdf:route:225604",
+     "jdf:route:225605:detour",
+     "jdf:route:225606",
+     "jdf:route:225608",
+     "jdf:route:225609",
+     "jdf:route:225610:detour",
+     "jdf:route:225612:detour",
+     "jdf:route:225613:detour",
+     "jdf:route:225614:detour",
+     "jdf:route:926001",
+     "jdf:route:926002:detour",
+     "jdf:route:926003:detour",
+     "jdf:route:926004",
+     "jdf:route:926005:detour",
+     "jdf:route:926007:detour",
+     "jdf:route:926008:detour",
+     "jdf:route:926012",
+     "jdf:route:926013",
+     "jdf:route:927007:detour",
+     "jdf:route:926006:detour",
+     "jdf:route:845001",
+     "jdf:route:845002",
+     "jdf:route:845003",
+     "jdf:route:845004",
+     "jdf:route:845005",
+     "jdf:route:845006",
+     "jdf:route:845007",
+     "jdf:route:845008",
+     "jdf:route:845009:detour",
+     "jdf:route:845101",
+     "jdf:route:845102",
+     "jdf:route:845103",
+     "jdf:route:845104:detour",
+     "jdf:route:845105:detour",
+     "jdf:route:366850",
+     "jdf:route:445026"
+    ]
+   }
   }
  ]
 }

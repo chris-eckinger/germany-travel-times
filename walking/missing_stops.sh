@@ -8,8 +8,8 @@
 # <population.bin>  residents per tile (u32), in the order of tiles.bin
 # ROUNDS (5; sparse countries: 10) rounds of PLACES (8) random places each; SEED (1). MINUTES (5): how much too slow a tile has to be. CHECK=1 also measures before and after,
 # on places that choose nothing. ENGINE: folder of the engine (default: engine/ beside walking/), which needs page_engine.c.
-# WALK_OPTIONS: the options of the run that made the tables which decide where a tile or stop joins the paths (--island-component-nodes 10). Without them the tiles
-# of small islands were joined to the mainland here, and got walks that do not exist; so it stops when a tile joins the paths elsewhere than in the tables.
+# WALK_OPTIONS: the options of the run that made the tables which decide where a tile or stop joins the paths (--island-component-nodes 10). Without them the tiles of
+# small islands are joined to the mainland and get walks that do not exist; the step stops when a tile is not joined to the paths as in the tables.
 # Germany: 2 minutes a round. Run it once per build: build anew first when the timetable or the paths change.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,9 +26,7 @@ python3 -I "$here/missing_stops.py" prepare "$built" "$tables" "$population" "$w
 paths() { "$here/target/release/build_walking_tables" "$graph" "$tiles" "$stations" "$work" "$1" ${WALK_OPTIONS:-} 2>&1 | tail -1; }
 measure() { [ -z "${CHECK:-}" ] || "$work/missing_stops" "$work" "$work/tile_ways.bin" 12 $((seed + 1000000)) 5 2>/dev/null; }
 paths --tile-ways
-if [ -e "$tables/tile_nodes.bin" ] && ! cmp -s "$tables/tile_nodes.bin" "$work/tile_nodes.bin"; then
-  echo "STOPPED: tiles join the paths elsewhere than in $tables. Name the options of that run: WALK_OPTIONS=\"--island-component-nodes 10\""; exit 1
-fi
+if [ -e "$tables/tile_nodes.bin" ]; then cmp -s "$tables/tile_nodes.bin" "$work/tile_nodes.bin" || { echo "STOPPED: the tables were made with another way of joining tiles to the paths, see WALK_OPTIONS"; exit 1; }; fi
 measure
 for round in $(seq 1 "${ROUNDS:-5}"); do
   "$work/missing_stops" "$work" "$work/tile_ways.bin" "${PLACES:-8}" $((seed * 1000 + round)) "${MINUTES:-5}" "$work/wanted.bin" 2>/dev/null | tail -1

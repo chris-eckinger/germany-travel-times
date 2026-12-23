@@ -128,6 +128,8 @@ around = np.flatnonzero(on_graph(first["latitude"], first["longitude"], 0))
 only_second = np.flatnonzero((same < 0) & (on_graph(second["latitude"], second["longitude"], 0) | (not strip_only)))
 # the joint numbering: position -> code of the link files
 joint_codes = np.r_[around, -only_second - 1]
+if mode == "prepare":
+    joint_codes.astype("<i8").tofile(f"{work}/joint_codes.bin")          # for missing_stops_link.py
 matched_first = np.zeros(len(first), dtype=bool)
 matched_first[link["same_first"]] = True
 

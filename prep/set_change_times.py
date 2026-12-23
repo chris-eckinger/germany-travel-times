@@ -7,6 +7,7 @@ country gives a change time for a station (the station to itself in change-times
 holds, unless it is below a minute or above an hour. Otherwise the scheme in change_scheme.py does. A country can have at most 200 different rows.
 Prints the stations with an extra, largest first: read them, a wrong size shows there (a closed station, a split one).
 """
+import json
 import os
 import sys
 
@@ -20,7 +21,7 @@ from container import read_container, write_container
 from country_settings import country_settings
 
 NO_NUMBER = 65535
-MOST_OWN_SECONDS = 3600     # a larger value is a slip in the file (Roveredo, Switzerland: 99 minutes at a bus stop)
+MOST_OWN_SECONDS = 3600     # a larger value is a slip in the file (Roveredo, Switzerland: 99 minutes at a bus stop; Sweden: 10 hours), and the engine holds no more
 LEAST_OWN_SECONDS = 60       # a smaller value of a country (mostly 0) says nothing about the walk between two vehicles
 country, database_file, folder = sys.argv[1:4]
 own_file = sys.argv[4] if len(sys.argv) > 4 else None
@@ -37,7 +38,10 @@ sizes = connection.execute(
         WHERE {mode_sql(country)} = {TRAIN} GROUP BY i.station_index""").fetchall()
 station_rows = [row_of(0, 0)] * station_count
 # Some timetables name no platforms, or never say which one a train uses. Then the numbers of platforms stand in countries.json.
-known = country_settings(country).get("platform_counts", {})
+# Counts taken from a timetable that is not cleared stay out of the repository: data/<country>/platform-counts.json.
+known, private = country_settings(country).get("platform_counts", {}), f"data/{country}/platform-counts.json"
+if not known and os.path.exists(private):
+    known = json.load(open(private, encoding="utf-8"))
 sizes = [(index, name, max(platforms, known.get(name, 0)), trains) for index, name, platforms, trains in sizes]
 for index, name, platforms, trains in sizes:
     station_rows[index] = row_of(platforms, trains)

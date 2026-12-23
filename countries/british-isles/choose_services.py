@@ -89,9 +89,12 @@ for route, services in keys.items():
     christmas = {service for service in services if replaces(service, range(7))}
     copies = [services[service] for service in christmas]
     like_christmas = lambda service: any(len(services[service] & other) >= 0.9 * len(services[service]) for other in copies)
+    usual = count({service for service in plan["weekday"] if not replaces(service, range(4))})
     for kind in ("friday", "saturday"):
         rest = {service for service in plan[kind] if not (replaces(service, [dow[kind]]) or kind == "friday" and patterns.get(service, ("",))[0] == "0000100" and like_christmas(service))}
-        if rest != plan[kind] and count(rest) >= 0.5 * count(plan[kind]) and count(plan[kind]) >= count(rest) + 5:
+        # as many trips as the weekday has without its Christmas services, and far fewer afterwards: these are ordinary ones (First Berkshire 7)
+        ordinary = kind == "friday" and count(rest) < 0.8 * usual and count(plan[kind]) <= 1.1 * usual
+        if rest != plan[kind] and count(rest) >= 0.5 * count(plan[kind]) and count(plan[kind]) >= count(rest) + 5 and not ordinary:
             report[f"{kind}: routes without the Christmas timetable"] += 1
             plan[kind] = rest
     monday = {service for service in plan["monday"] if not replaces(service, range(4))}
@@ -165,7 +168,9 @@ expired = [route for route in expired if company_lost[info[route][0]] >= 0.15 * 
            and company_now[info[route][0]] + company_lost[info[route][0]] <= 1.15 * company_before[info[route][0]]]
 again, replaced = collections.defaultdict(list), []
 for route in expired:
-    if runs_elsewhere(route, chosen[route]["before"], "weekday", "before"):
+    trips_of = lambda other, kind: set().union(*(keys[other][service] for service in chosen[other][kind]))
+    twice = any(other != route and len(trips_of(other, "weekday") & trips_of(route, "before")) >= 0.7 * total(route, chosen[route]["before"]) for other in same_name[info[route][1].upper()])
+    if twice or runs_elsewhere(route, chosen[route]["before"], "weekday", "before"):       # twice: a second company names the same trips (Heathrow's hotel buses)
         replaced.append(route)
         continue
     plan = chosen[route]

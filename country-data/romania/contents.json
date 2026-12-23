@@ -1,0 +1,197 @@
+{
+ "country": "romania",
+ "stations": 1692,
+ "train_stations": 1631,
+ "days": {
+  "weekday": {
+   "date": 20270107,
+   "trips": 1761,
+   "hops": 24664
+  },
+  "friday": {
+   "date": 20270108,
+   "trips": 1792,
+   "hops": 25023
+  },
+  "saturday": {
+   "date": 20270102,
+   "trips": 1553,
+   "hops": 21879
+  },
+  "sunday": {
+   "date": 20270103,
+   "trips": 1551,
+   "hops": 21680
+  }
+ },
+ "tiles": {
+  "coarse": 308009,
+  "fine": 516019,
+  "least_residents": 20,
+  "shared_with_first": 0,
+  "centre_in_the_sea": 65,
+  "residents": 19891832,
+  "residents_outside_the_tiles": 69259,
+  "left_out_as_water": 1933
+ },
+ "walking_paths": {
+  "source": "OpenStreetMap, cut out of the Europe extract of Geofabrik (GWDG mirror)",
+  "licence": "ODbL, © OpenStreetMap contributors",
+  "walkable_ways": 2211920,
+  "nodes": 23570090,
+  "undirected_edges": 24538904,
+  "total_kilometres": 871437
+ },
+ "residents": {
+  "source": "Kontur Population, release of 1 November 2023",
+  "licence": "CC BY 4.0"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "name": "Railway companies: CFR Călători, Regio Călători, Transferoviar Călători, InterRegional Călători, Astra Trans Carpatic, Softrans",
+   "companies_not_cleared": {
+    "247232": "Ferotrafic-TFI: its page https://data.gov.ro/dataset/019ecd94-b7ce-46e5-a003-7e4db3180147 names no licence (23 December 2026)"
+   },
+   "file": "rail.zip",
+   "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
+   "cleared": true,
+   "licence": "OGL-ROU-1.0 for the timetable, ODbL for stop positions",
+   "licence_url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "weekdays": {
+    "stored_correctly": [
+     "1111100",
+     "1111110",
+     "1111101",
+     "0000011",
+     "0000001",
+     "0000010",
+     "1000011",
+     "1111000"
+    ]
+   },
+   "train_number_in_line": true,
+   "positions_if_cleared": {
+    "file": "rail-positions.zip",
+    "geojson": "data.gov.ro-gtfs-exporter-master/cfr.webgis.ro/stops.geojson",
+    "id": "station_id",
+    "url": "https://github.com/vasile/data.gov.ro-gtfs-exporter",
+    "licence": "MIT"
+   },
+   "moved_stops": {
+    "09711": [
+     43.8331,
+     25.9558
+    ],
+    "123": [
+     43.9843,
+     22.8752
+    ]
+   },
+   "moved_stops_why": "Ruse and Vidin, the only stations abroad with passengers: the position file has the goods stations, 2 km away. Positions of the Bulgarian railway's file (livetransport.eu, CC BY 4.0).",
+   "in_this_build": {
+    "stops": 1692,
+    "trips": {
+     "weekday": 1761,
+     "friday": 1792,
+     "saturday": 1553,
+     "sunday": 1551
+    },
+    "trips that repeat another": 1,
+    "trips moved to the day before": 10
+   }
+  }
+ ],
+ "files": {
+  "LICENCES.txt": {
+   "bytes": 2128,
+   "sha256": "ec9321add8b30362f0cd2052ed72aef2b5b1f94e0922eb31cf4839f9cb76ccb5"
+  },
+  "border-strip.bin": {
+   "bytes": 32184819,
+   "sha256": "3be20b61b2d8721d9f11eabd57a5df5e56a35df132990ef96635e7280563ba24"
+  },
+  "built/change-times.bin": {
+   "bytes": 448,
+   "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 40606,
+   "sha256": "d10a728865afeff5033d8b7e5e2a162eebd561961888033c655e56309de0454b"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 37132,
+   "sha256": "4033fc3a73d8ececdd69b7fb94a3fbdb7e701b91342828b800a8dabe291e0de1"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 36811,
+   "sha256": "e3822464332df6a0c8451a6fb102b29036194e259e3460bcf304ccbfc14ccd48"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 40327,
+   "sha256": "7176f0a0510880f498878b17aa37de5a67306b3566eda459806679a19da3036b"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 4799,
+   "sha256": "69e8c801342561582c076e04119ea494f6fd4fd4518a347d2275cfa9a38ec8bf"
+  },
+  "built/stations.bin": {
+   "bytes": 24679,
+   "sha256": "3ecf4050e84930db47edae0f3ad9ae774b408f01ba306ec6ef3cb9ecc0dd7902"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 15139,
+   "sha256": "a8acccf8e87dee063f173370985b4ba2093fbbc5c6cc374a77c291fd5be681a4"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 13200,
+   "sha256": "98c2389beb4705efa72adc4fa92f3a3f62d0ecb9ded4f2fe4f7419a2039b57c1"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 13177,
+   "sha256": "e5a19daf8a902c47e35d288d9801a6d7894d0a5ea4e3006b6478d2a4aead356f"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 14884,
+   "sha256": "6d9333c50c41c850b3124e1a0d9326b8f68c12140404ce942153848b7f086076"
+  },
+  "built/trip-sources.bin": {
+   "bytes": 316,
+   "sha256": "4fb8224defcddc73718e0cbc7c05ebc1d242001dbb292fa8f70c1797e37d54c7"
+  },
+  "land.geojson": {
+   "bytes": 662732,
+   "sha256": "3b1c47f51005513a051989295f7ff06946f4fe6e9ca75dc1d88a8a1465c5dac5"
+  },
+  "tiles/coarse-000.bin": {
+   "bytes": 6009935,
+   "sha256": "97f94da0de408cdc0510077900ef5025b10aa8081ccd61c6d0be8ef2cc51a832"
+  },
+  "tiles/footpaths.bin": {
+   "bytes": 352,
+   "sha256": "eb2b52bff4f873e639b239b981df79c961ac0798a516e56bbb241e6e9aa3cdfc"
+  },
+  "tiles/split-000.bin": {
+   "bytes": 7640565,
+   "sha256": "904a41f32a85f943b7fc51054a4c98895bbeae6e37eaf4dbf1e660c344f5bc9d"
+  },
+  "tiles/split-001.bin": {
+   "bytes": 2178823,
+   "sha256": "e214a2435d76977042f295a61cc772233d3d5d8617a161efec3e4921694f06ce"
+  },
+  "tiles/tiles.json": {
+   "bytes": 798,
+   "sha256": "67b23dfdacaf7dfb529bb6e1bdf5c4c7d7fd8b56e9fbc1df73c08dd924b4e393"
+  },
+  "timetable.zip": {
+   "bytes": 309219,
+   "sha256": "b7f3d4959eae27e01e3def3bc856699aaa5a78016587e644e939b2ed58fb0410"
+  }
+ }
+}

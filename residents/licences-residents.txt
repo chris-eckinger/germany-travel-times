@@ -1,0 +1,29 @@
+Residents of the countries other than Germany: sources, licences and notices
+
+How the figures are made
+The census says how many people live in each square kilometre. This site shares them out among its tiles with the
+help of Kontur Population, and scales each country to the total Kontur Population gives for it. The figures of a
+tile are therefore estimates. They were combined and changed for this site; none of the publishers below made them,
+checked them or is responsible for them.
+Iceland and the north of Cyprus are not in these censuses: their figures are those of Kontur Population alone.
+
+1. Eurostat, Census grid 2021, version 3
+   All countries except Great Britain and Iceland; not Northern Ireland and the north of Cyprus.
+   https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution/population-grids
+   Source: Eurostat. Copyright European Union, 2026.
+   Reuse is allowed, also commercially, if the source is named and changes are stated:
+   https://ec.europa.eu/eurostat/web/main/about-us/policies/copyright
+   The data were changed for this site as described above. Eurostat is not responsible for the result.
+
+2. UK gridded population 2021, 1 km
+   Great Britain and Northern Ireland.
+   Contains data supplied by UK Centre for Ecology & Hydrology.
+   Carnell, E.; Tomlinson, S.J.; Reis, S. (2025). UK gridded population at 1 km resolution for 2021 based on Census
+   2021/2022 and Land Cover Map 2021. NERC EDS Environmental Information Data Centre.
+   https://doi.org/10.5285/7beefde9-c520-4ddf-897a-0167e8918595
+   Open Government Licence 3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+3. Kontur Population
+   https://data.humdata.org/dataset/kontur-population-dataset
+   Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+   Changed for this site as described above.

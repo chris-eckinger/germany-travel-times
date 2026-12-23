@@ -11,6 +11,8 @@ Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the zip files>
   trains_descriptions      route_desc values that follow the train date like trains (Switzerland: "EV", replacement buses)
   train_date_only_abroad   {"kinds": ["saturday"], "home_prefix": "ch:"}: on these kinds of day the train date holds only for trains with a stop
                            whose id does not begin like that; for a holiday at home on the date the neighbours use
+  carried_on               {"routes": [...], "days": {"weekday": "20261217", ...}}: lines (route_id) the file enters only up to New Year although they
+                           go on; they take the trips of these ordinary days, and only those (found with lines_that_end.py)
   least_headway_seconds    a headway shorter than this is written out at this interval (cable cars every minute)
 A date may be written <date>/<train date> as in countries.json: trains, and all of a file marked "trains": true, then follow the train date.
 and beside "sources": same_name_metres, same_name_train_metres: stations of one name this close to each other are one station.
@@ -118,6 +120,13 @@ for number, source in enumerate(settings["sources"]):
                   SELECT service_id FROM f_calendar WHERE {weekday} = '1' AND '{date}' BETWEEN start_date AND end_date
                     AND service_id NOT IN (SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '2' AND service_id IS NOT NULL)
                   UNION SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '1')""")
+    carried = source.get("carried_on", {})
+    for kind, date in carried.get("days", {}).items():       # 3: the ordinary days of lines that are carried on
+        weekday = one(f"SELECT lower(dayname(strptime('{date}', '%Y%m%d')))")
+        base.execute(f"""INSERT INTO f_services SELECT service_id, {1 << KINDS.index(kind)}, 3 FROM (
+              SELECT service_id FROM f_calendar WHERE {weekday} = '1' AND '{date}' BETWEEN start_date AND end_date
+                AND service_id NOT IN (SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '2' AND service_id IS NOT NULL)
+              UNION SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '1')""")
     # the kinds of vehicle and the operators
     kept = "true"
     if source.get("leave_out_route_types"):
@@ -133,9 +142,15 @@ for number, source in enumerate(settings["sources"]):
     base.execute(f"CREATE OR REPLACE TEMP TABLE f_with_trains AS SELECT route_id, {str(source.get('trains', False)).lower()} OR basic = 2 OR coalesce(route_desc, '') IN ({quoted(source.get('trains_descriptions', ['-']))}) AS trains FROM f_kept GROUP BY ALL")
     # which date a trip follows: 0 the local one, 1 the train date, 2 trains without a stop abroad
     home = f"trip_id NOT IN (SELECT trip_id FROM f_stop_times WHERE NOT starts_with(stop_id, '{abroad['home_prefix']}'))" if abroad else "false"
-    base.execute(f"""CREATE OR REPLACE TEMP TABLE f_follows AS SELECT trip_id, CASE WHEN NOT coalesce(w.trains, false) THEN 0 WHEN {home} THEN 2 ELSE 1 END AS trains FROM f_trips LEFT JOIN f_with_trains w USING(route_id)""")
+    base.execute(f"""CREATE OR REPLACE TEMP TABLE f_follows AS SELECT trip_id, CASE WHEN route_id IN ({quoted(carried.get('routes', ['-']))}) THEN 3 WHEN NOT coalesce(w.trains, false) THEN 0 WHEN {home} THEN 2 ELSE 1 END AS trains FROM f_trips LEFT JOIN f_with_trains w USING(route_id)""")
     base.execute("""CREATE OR REPLACE TEMP TABLE f_running AS SELECT t.*, s.kinds FROM f_trips t JOIN f_follows w USING(trip_id)
         JOIN f_services s ON s.service_id = t.service_id AND s.trains = w.trains""")
+    for route in carried.get("routes", []):
+        assert one("SELECT count(*) FROM f_running WHERE route_id = ?", [route]), f"{key}: no trip of {route} to carry on"
+        on_the_day = one("SELECT count(*) FROM f_trips JOIN f_services s USING(service_id) WHERE route_id = ? AND s.trains = 0", [route])
+        assert not on_the_day, f"{key}: {route} has {on_the_day} trips on the days themselves, nothing to carry on"
+    if carried:
+        print(f"{key}: {len(carried['routes'])} lines carried on, trips", dict(zip(KINDS, base.execute("SELECT " + ", ".join(f"count(DISTINCT trip_id) FILTER (kinds & {1 << bit} > 0)" for bit in range(4)) + " FROM f_running JOIN f_follows USING(trip_id) WHERE trains = 3").fetchone())))
     before = one("SELECT count(DISTINCT trip_id) FROM f_running")
     base.execute(f"""CREATE OR REPLACE TEMP TABLE f_chosen AS SELECT trip_id, any_value(route_id) AS route_id, bit_or(kinds) AS kinds, any_value(trip_headsign) AS headsign,
         any_value(trip_short_name) AS number FROM f_running JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id) GROUP BY trip_id""")
