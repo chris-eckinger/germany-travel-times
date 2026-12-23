@@ -85,8 +85,27 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     parentText: (tile) => cellOf(tile, 8),
     isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
     residents: (tile) => { const place = placeOf(tile); return place && hasWalks(place.chunk) ? place.chunk.geometry.population[place.at] : null; },
+    // The name of the stop a tile walks to first: a text, "" where there is none, null while it is on its way (onChange("names") tells when it is here), undefined where no
+    // file of names tells it (older regions, the stops of an additional set, a file that did not come): then the page takes the names of all stations.
+    stationName(tile) {
+      if (!index.names) return undefined;
+      const place = placeOf(tile); if (!place || !knowsStops(place.chunk)) return null;
+      const station = place.chunk.geometry.firstStation[place.at]; if (station < 0) return "";
+      let low = 0, high = index.regions.length - 1; while (low < high) { const middle = (low + high + 1) >> 1; if (index.regions[middle].firstStation <= station) low = middle; else high = middle - 1; }
+      if (index.regions[low].isOfSet) return undefined;
+      const list = namesOf(low); return list && list[station - index.regions[low].firstStation];
+    },
     firstStation: (tile) => { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return station < 0 || !stationNames ? -1 : stationNames[station] ?? -1; },
   };
+  // The names of the stations of a region, in their order. The latest few regions are held; the files stay in the browser.
+  const names = new Map();                           // region -> the names, null while they are on their way, undefined when they did not come
+  function namesOf(region) {
+    if (names.has(region)) { const list = names.get(region); names.delete(region); names.set(region, list); return list; }
+    names.set(region, null); if (names.size > 30) names.delete(names.keys().next().value);
+    const isHere = (list) => { names.set(region, list); onChange("names"); };
+    fetchDataFile(folder + "names-" + index.regions[region].cell.slice(0, 7) + ".bin").then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text()).then((text) => isHere(text.split("\n")), () => isHere(undefined));
+    return null;
+  }
   // A cell of resolution 9 can lie just outside the resolution 3 cell of its point's own parent: the regions around are loaded with it.
   const neighbours = (region) => h3.gridDisk(index.regions[region].cell, 1).map((cell) => regionOfCell.get(cell)).filter((number) => number !== undefined && number !== region && index.regions[number].tiles);
 
@@ -740,7 +759,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (isOnMap(message.region)) onChange("tiles"); if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
-      const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; }
+      const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
     } else if (message.type === "minutes") {
       const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
       for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); if (bringUpToDate(chunk) && isOnMap(message.region)) onChange(lead ? "tiles" : "values"); }

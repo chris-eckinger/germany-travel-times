@@ -6,12 +6,15 @@ ticket=<address>: the page that has "D-Ticket only", seen from the one packed he
 later updates of the site; only the libraries are those of the site, one folder up. The trial keeps nothing where the public page looks: every name in
 the browser's storage is its own. The regions lie in a folder named after their content, so no browser mixes them with older ones."""
 import hashlib, json, pathlib, re, shutil, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from trains_per_station import write_trains
 site, regions, target = (pathlib.Path(one).resolve() for one in sys.argv[1:4]); otherDays = "--other-days" in sys.argv; ticketPage = next((one[7:] for one in sys.argv if one.startswith("ticket=")), "")
 here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
 if target.exists() and any(target.iterdir()): sys.exit("The target folder is not empty")
 (target / "data").mkdir(parents=True)
 
 manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
+if not index.get("names"): sys.exit("The names by region are missing: node prototype/names_by_region.mjs <site folder> <region folder> web")
 # Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
 sets = {one["key"]: (json.loads((regions / f"set-{one['key']}.json").read_text()), json.loads((site / f"regions-set-{one['key']}.json").read_text())) for one in countries.get("sets", []) if (regions / f"set-{one['key']}.json").exists()}
 if len(sets) < len(countries.get("sets", [])): sys.exit("An additional set has no region files: make them, or take the set out of countries.json")
@@ -67,6 +70,7 @@ summits = here / "summits"
 if (summits / "mark.txt").read_text().strip() == index["mark"]:
     for name in ("s.bin", "summits.json", *(f"s-set-{key}.bin" for key in sets)): shutil.copyfile(summits / name, target / folder / name)
 else: sys.exit("prototype/summits was made for other tiles: make it anew, or take the trial \"summits\" out of settings.js and this step out of here")
+write_trains(site, target)                       # for the order of the station search
 
 # The data files the page can ask for: stations, outlines and links (names, search, borders), and the timetables cut into regions.
 wanted = set()
