@@ -1,0 +1,317 @@
+diff --git a/web/data.js b/web/data.js
+index c00bfa7c..056f53e2 100644
+--- a/web/data.js
++++ b/web/data.js
+@@ -17,6 +17,10 @@ export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a,
+ export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
+ // listener(true) when everything under way has only trickled for long, listener(false) when that is over.
+ export function onTrickling(listener) { tellTrickling = listener; }
++// listener(bytes) with what has arrived since the last call, a few times a second while something is loading: so the page can say so.
++let tellLoading = null, untold = 0, tellTimer = null;
++export function onLoading(listener) { tellLoading = listener; }
++function countBytes(bytes) { untold += bytes; if (tellLoading && !tellTimer) tellTimer = setTimeout(() => { tellTimer = null; tellLoading(untold); untold = 0; }, 300); }
+ // The speed over the last seconds, or null while the request is younger than that.
+ function recentSpeed(run) {
+   const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
+@@ -51,7 +55,7 @@ function request(address, options) {
+         restartClock();
+         const { done, value } = await reader.read();
+         if (done) break;
+-        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
++        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
+       }
+       if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
+       const bytes = new Uint8Array(length);
+diff --git a/web/main.js b/web/main.js
+index 424d315d..09673e78 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -385,7 +385,7 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
+ const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
+ const OLD_COLOURS_TEXT = " Faded: as before the change.";
+ // While a list is being calculated, the heading says of how many places the map already shows the average.
+-const placesSoFar = () => { const wanted = wantedJobs().length; return countedJobs.length && countedJobs.length < wanted ? countedJobs.length + " of your " + wanted + " places so far" : ""; };
++const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
+ function renderLegend() {
+   renderFilter();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+@@ -434,7 +434,7 @@ function renderLegend() {
+ let isPainted = true;
+ function renderStatus() {
+   const line = element("statusLine"), fill = element("progressFill"), bar = element("progressBar");
+-  let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText);
++  let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText), heard = "Calculating";
+   if (!loadingText && regionMap) {
+     const wanted = wantedJobs().length, { failure, searching, searchSeconds, isDone } = regionMap.state, open = regionMap.searchesLeft();
+     if (!isDone) isPainted = false;
+@@ -443,13 +443,14 @@ function renderStatus() {
+     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
+     else if (!state.places.length) text = "Search or tap the map to choose a place";
+     else if (open && isReady) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
++    else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { heard = "Loading timetables"; text = heard + " · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
+     else if (open) {
+       // Two places on one tile share a calculation, so there can be fewer calculations than places.
+       batchTotal = Math.max(batchTotal, open);
+       const number = batchTotal - open + 1, secondsLeft = searchSeconds.length ? open * searchSeconds.reduce((sum, seconds) => sum + seconds, 0) / searchSeconds.length : 0;
+       text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) : "");
+       fraction = (number - 0.5) / batchTotal; busy = true;
+-    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done; busy = true;
++    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
+     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
+     else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
+   }
+@@ -457,13 +458,13 @@ function renderStatus() {
+   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
+   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
+   document.body.dataset.busy = busy ? "yes" : "no";
+-  if (!loadingText) announceStatus(text, busy);
++  if (!loadingText) announceStatus(text, busy, heard);
+ }
+ 
+ // For screen readers: what has changed, once, not every step of a calculation.
+ let announced = "";
+ function announce(text) { if (text && text !== announced) element("announcer").textContent = announced = text; }
+-function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
++function announceStatus(text, busy, heard) { announce(busy ? heard : text); }
+ 
+ function renderCalculations() {
+   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
+@@ -913,6 +914,19 @@ function comesCloser(latitude, longitude) {
+   showFinderNote(next >= settings.zoomToChoose ? "Now tap the exact spot." : "Closer. Tap your area again.");
+   return true;
+ }
++// A fingertip is wider than a coast: a tap by finger just beside the tiles counts for the nearest one, whatever its colour.
++function landUnderFinger(latitude, longitude) {
++  const tapped = [latitude, longitude], { map } = mapView;
++  if (!tiles.isKnownAt(latitude, longitude) || tiles.at(latitude, longitude) >= 0) return tapped;
++  const { x, y } = map.project([longitude, latitude]);
++  for (let radius = 2; radius <= settings.nearMissPixels; radius += 2) {
++    for (let step = 0; step < 16; step++) {
++      const { lat, lng } = map.unproject([x + radius * Math.cos(step * Math.PI / 8), y + radius * Math.sin(step * Math.PI / 8)]);
++      if (tiles.at(lat, lng) >= 0) return [lat, lng];
++    }
++  }
++  return tapped;
++}
+ let latestPoint = null;
+ // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
+ async function selectTapped(latitude, longitude) {
+@@ -1460,7 +1474,7 @@ async function start() {
+   renderStatus();
+ 
+   mapView = createMapView("map", {
+-    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(latitude, longitude); },
++    onSelect: (latitude, longitude, byRestingFinger) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
+diff --git a/web/mapview.js b/web/mapview.js
+index 01b6076a..d04b1c0d 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -11,7 +11,7 @@ export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target
+ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
+   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
+ 
+-// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
++// handlers: { onSelect(latitude, longitude, byRestingFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
+ export function createMapView(container, handlers) {
+   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+   const probe = document.createElement("canvas");
+@@ -187,7 +187,17 @@ export function createMapView(container, handlers) {
+     const [found] = map.queryRenderedFeatures(point, { layers: ["summit-minutes"] });
+     return found ? found.properties : null;
+   }
+-  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng); });
++  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng, performance.now() - touchedAt < 1000 && !fingerMoved); });
++  // An unsteady tap stays a tap as long as the browser reports no movement (Chromium: up to 15 pixels, the map then stands still). Reported movement
++  // from 3 pixels on moves the map, and two fingers pinch it: neither may choose a tile it did not hit.
++  let fingerMoved = false, fingerFrom = null;
++  const followFinger = (event) => {
++    const [finger] = event.touches;
++    if (event.touches.length > 1) fingerMoved = true;
++    else if (event.type === "touchstart") { fingerMoved = false; fingerFrom = finger; }
++    else if (finger && fingerFrom && Math.hypot(finger.clientX - fingerFrom.clientX, finger.clientY - fingerFrom.clientY) >= 3) fingerMoved = true;
++  };
++  for (const name of ["touchstart", "touchmove"]) map.getContainer().addEventListener(name, followFinger, { capture: true, passive: true });
+   // After a tap the browser also sends a mousemove, which does not say that it comes from a finger: the card of the tile is enough there.
+   let touchedAt = -Infinity;
+   for (const name of ["touchstart", "touchend"]) map.getContainer().addEventListener(name, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+diff --git a/web/regionhelper.js b/web/regionhelper.js
+index 25dc856c..81d9f5af 100644
+--- a/web/regionhelper.js
++++ b/web/regionhelper.js
+@@ -2,7 +2,7 @@
+ // before it takes the next, so its memory stays that of the largest region.
+ // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
+ import { settings } from "./settings.js";
+-import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data.js";
++import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release } from "./data.js";
+ import { ofFeed } from "./countries.js";
+ import { walkFrom } from "./directwalk.js";
+ import { withWalks } from "./regions.js";
+@@ -273,6 +273,7 @@ const jobs = {
+ // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
+ // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
+ let earlier = Promise.resolve();
++onLoading((loaded) => self.postMessage({ loaded }));
+ self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
+ async function work(data) {
+   try {
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 7777226b..6b838779 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -42,6 +42,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   index.regions.forEach(placeRegion);
+   const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number]));
+   const state = { failure: "", searchSeconds: [], searching: null, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
++  // What the workers are loading, so that the page can say it instead of "Calculating": the bytes since the last choice, while bytes come in.
++  let loadedBytes = 0, loadingSince = 0, loadedAt = 0, loadingTimer = null;
++  function noteLoading(bytes) {
++    const now = performance.now(); if (now - loadedAt > 700) loadingSince = now;
++    loadedAt = now; loadedBytes += bytes; clearTimeout(loadingTimer); loadingTimer = setTimeout(() => onChange("loading"), 750); onChange("loading");
++  }
++  const bytesLoading = () => { const now = performance.now(); return now - loadedAt < 700 && now - loadingSince > 1500 ? loadedBytes : 0; };
+   const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
+ 
+   // ---- tiles by number -----------------------------------------------------------------------------------------------
+@@ -219,6 +226,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function fromSearch(data) {
+     if (data.type === "failed") { fail(data.text); return; }
+     if (data.type === "canonical") { canonical = data.canonical; return; }
++    if (data.type === "arrived") { noteLoading(data.bytes); return; }
+     if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
+     if (typeof data.identifier === "string") { lists.fromSearch(data); return; }
+     const one = state.searching; if (!one || data.identifier !== one.identifier) return;
+@@ -343,7 +351,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       for (const one of searches.values()) if (!one.isSearched) { one.isBegun = one.isAccessAsked = false; if (!one.access && one.isLookedUp) askAccess(one); }
+       for (const chunk of everyChunk()) { chunk.asked.clear(); if (!hasWalks(chunk)) chunk.isAsked = chunk.isOutlineAsked = false; }
+     }
+-    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false;
++    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false; loadedBytes = 0;
+     const placesNow = jobs.map((job) => job.tile + "*" + job.weight).sort().join(), isSamePlaces = placesNow === placesBefore; placesBefore = placesNow;
+     if (!isSamePlaces) for (const chunk of everyChunk()) chunk.oldColours = null;
+     keptLists.leave(jobs); target = new Map(jobs.map((job) => [job.key, job]));
+@@ -787,6 +795,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function receive(message, number) {
+     if (message.type === "failed") fail(message.text);
+     else if (message.type.startsWith("sums")) keptLists.fromWorker(message);
++    else if (message.type === "arrived") noteLoading(message.bytes);
+     else if (message.type.startsWith("list")) lists.fromWorker(message, number);
+     else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
+     else if (message.type === "picture") pictureArrived(message.found);
+@@ -831,7 +840,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
+     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
+@@ -844,6 +853,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
+     waitsAt,
+     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
++    // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
++    fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
+     // The keys of the places that are in the values of the view, wherever they have arrived first.
+     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
+     isSearchReady: () => Boolean(search),
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 13218abe..a2e944ee 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -24,7 +24,7 @@
+ //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
+ // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
+ import { settings } from "./settings.js";
+-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
++import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data.js";
+ import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
+ import { gapsAround } from "./directwalk.js";
+ 
+@@ -38,10 +38,12 @@ const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryByt
+ 
+ async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
+ 
++onLoading((bytes) => report({ type: "arrived", bytes }));
+ function startHelper() {
+   const worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }), waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
+   let next = 1;
+   worker.onmessage = ({ data }) => {
++    if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
+     if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
+     const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
+     if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
+diff --git a/web/search.js b/web/search.js
+index 6f30bcfa..b2d338db 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -163,15 +163,31 @@ function entriesOf(stations, found, isOnMap) {
+   for (const [, station, isMain, begins] of found) {
+     const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, label = fullNameOf(stations, station), isTrain = Boolean(stations.trainStation[station]);
+     const meaning = meaningOf(names[station]), spot = { latitude, longitude };
+-    const same = results.find((result) => result.id === idOf(station) || result.label === label || (result.meaning === meaning && isNear(result, spot)));
++    const same = results.find((result) => result.id === idOf(station) || (result.label === label && isSameTown(result, spot)) || (result.meaning === meaning && isNear(result, spot)));
+     // The shortest name of the trains is the one the railway uses: "München Hbf", not "München Hauptbahnhof (U, Tram)".
+     if (same) { if (isTrain && same.detail === "train station" && label.length < same.label.length && same.meaning === meaning) same.label = label; continue; }
+     if (results.length >= settings.searchResultCount) break;
+     if (!isOnMap(latitude, longitude)) continue;
+     results.push({ label, detail: isTrain ? "train station" : "stop", latitude, longitude, isMain, begins, id: idOf(station), meaning });
+   }
++  // Several of the same name in different places: each says where it is.
++  for (const result of results) if (results.some((other) => other !== result && other.label === result.label)) { const town = largeStationNear(stations, result); if (town) result.detail += " near " + town; }
+   return results;
+ }
++const isSameTown = (one, other) => Math.abs(one.latitude - other.latitude) < 0.045 && Math.abs(one.longitude - other.longitude) < 0.07;      // about 5 km
++// The name of the nearest main station within some 40 km, otherwise of the nearest train station of another name.
++function largeStationNear(stations, spot) {
++  let main = "", rail = "", nearestMain = 0.36 ** 2, nearestRail = 1; const narrower = Math.cos(spot.latitude * Math.PI / 180);
++  for (let station = 0; station < stations.count; station++) {
++    if (!stations.trainStation[station]) continue;
++    const distance = (stations.latitudeE7[station] / 1e7 - spot.latitude) ** 2 + ((stations.longitudeE7[station] / 1e7 - spot.longitude) * narrower) ** 2;
++    if (distance >= nearestMain && distance >= nearestRail) continue;
++    const name = fullNameOf(stations, station); if (name === spot.label) continue;
++    if (distance < nearestRail) { nearestRail = distance; rail = name; }
++    if (distance < nearestMain && MAIN_STATION.test(simplified(name))) { nearestMain = distance; main = name; }
++  }
++  return main || rail;
++}
+ 
+ // The page's own station comes first where the question means one; the address search then adds towns and addresses. Asked
+ // for a town alone ("Berlin"), the town stays first and its station follows. Entries of the address search for the same
+diff --git a/web/settings.js b/web/settings.js
+index c70cb09c..956085a6 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -73,6 +73,7 @@ export const settings = {
+   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
+   resultsNumber: 2,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
++  nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
+   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+   // Travel times.
+diff --git a/web/tileworker.js b/web/tileworker.js
+index d43e2ca0..d6a7eeed 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -14,7 +14,7 @@
+ //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
+ // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+ import { createListWork } from "./listwork.js";
+-import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
++import { download, fetchDataFile, onLoading, readContainerDirectory, release, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+ import { openKeptSearches } from "./keptsearches.js";
+ import { packSums, unpackSums } from "./keptlists.js";
+@@ -298,6 +298,7 @@ let kept = null;
+ // The walks around a place are worked out by one of the workers and handed to the others. That does not wait for its turn.
+ const walksKnown = new Map();
+ function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
++onLoading((bytes) => postMessage({ type: "arrived", bytes }));
+ self.onmessage = (event) => { const { type, region, classes } = event.data;
+   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
+   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }

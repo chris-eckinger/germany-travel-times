@@ -1,0 +1,19 @@
+# Five repairs in one patch
+
+`package.patch`, made for e61d6e95 (interface). Apply with `git apply ideas/perception/patches/package.patch`. None of the five is a trial: each corrects a fault, for everybody. The single patches beside it are made for 1757ce92.
+
+| Repair | What to look at | Test |
+|---|---|---|
+| **say-loading** | On a slow line, first place: the line at the top says "Loading timetables · 12 MB so far" while loading, not "Calculating" | by hand, line slowed in the browser |
+| **namesakes** | Search "Walheim" or "Kehl": several places of the same name appear, each with a town nearby ("Kehl, train station near Kehl Bahnhof") | `measure/namesakes.mjs`, `checks/search_order.mjs` |
+| **honest-legend** | Add a second place: until the map is done the legend says "To at least 1 of your 2 places so far", then "To your places" | `measure/mixed.mjs`, `measure/stuck.mjs` |
+| **moving-bar** | A list of 12 or more on a phone: the bar moves while the places are prepared, instead of standing at 0% | `measure/stillbar.mjs 14 phone` |
+| **near-miss** (from the games and film session) | Phone: a tap by finger just beside the coast chooses the nearest tile; dragging and pinching choose nothing | `trials/games-film/near-miss-check.js` on claude/ideas-games-film |
+
+Where it met the interface work: a tap on a named town or on the ring of a place still means exactly that one; near-miss acts only where a finger hits no tile. The move of the map for a covered tile (trial "tapped") should also follow a near-miss tap; read in the code, not tried with that trial switched on.
+
+The tests in `measure/` need the packed page on a local server, address `http://localhost:PORT/trial/`, PORT from the environment.
+
+On this state all tests above passed, in Chromium with every trial off: names 11 searches, search order all ok, legend never early (2 pairs, 16 situations), bar at most 1.3 s still, near-miss 48 of 48 taps, 18 drags and 12 pinches without a choice, no script errors.
+
+Not tested: Safari, Firefox, real devices. `come-back.patch` is not in it.
