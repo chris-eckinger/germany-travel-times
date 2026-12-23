@@ -13,6 +13,7 @@ settings = open(os.path.join(folder, "settings.js"), encoding="utf-8").read()
 results = [
  changed("settings.js", [("export const TRIALS = [];", "export const TRIALS = [\n" + entry + "];") if "export const TRIALS = [];" in settings else ("export const TRIALS = [\n", "export const TRIALS = [\n" + entry)]),
  changed("regionmap.js", [
+  ("{ a: 48, b: 36, c: 24 }[chunk.name]", "{ a: 48, b: 36, c: 24, s: 48 }[chunk.name]"),
   ('CLASSES = ["a", "b", "c"], HOURS', 'CLASSES = ["a", "b", "c", "s"], HOURS'),
   ("const classesOfLevel = (level) => CLASSES.slice(0, level - 6);", "const classesOfLevel = (level) => CLASSES.slice(0, Math.min(3, level - 6));"),
   ("    for (const region of wantedRegions) if (index.regions[region][coarsest]) yield [region, coarsest];\n",
@@ -102,7 +103,7 @@ function loadSummits() { if (!summitsLoading) summitsLoading = downloadJson(regi
 function renderSummits() {
   const within = filterInForce(), isOn = trialChoice("summits") === "on" && state.places.length && !isComparing();
   const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: SHOWN_COLOURS[colourNumbersOf([row.value])[0]] })) : [];
-  const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text).join() + state.places.map((place) => place.point).join() : ""; if (now === summitsShown) return;
+  const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text + row.colour).join() + state.places.map((place) => place.tile).join() : ""; if (now === summitsShown) return;
   summitsShown = now; mapView.showSummits(rows);
 }
 '''),

@@ -538,6 +538,8 @@ To put it in: copy the three files of `astro-physics/summits/` into the folder `
 
 **Limits.** The number is that of one tile, usually the best one at the station, for moved points the city's middle; the rest of the town can take longer. **Long lists show no numbers yet** (seen with 30 places; they are worked out another way). New tiles need a new list, made by four programs in about ten minutes; new timetables alone only make it a little less apt, the minutes stay right. "Short and fair" is not on this page, so not tested. No real phone.
 
+**A fault, found by the session on reading maps and mended.** The page's count of its memory did not know the new class of points. It took the memory for full at every move and threw away all fine tiles out of view. Four jumps between Leipzig and Hanover with three places: 376 pieces thrown away before, none now. The times shown were right all along. Anyone who copied `summit_minutes.py` earlier should take the new one. The dots also change colour now when only the colours change.
+
 ## 17. Press play: the map spreads from your place, like a light echo
 
 The games and film session had the same idea a few minutes earlier ("time lapse", idea 18 in `ideas/games-film.md` on `claude/ideas-games-film`), without a button; this is the trial for both.
