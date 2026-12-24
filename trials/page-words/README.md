@@ -1,6 +1,6 @@
 # Sentences and small rules on the page
 
-A patch for `web/` against commit 1b816bc2 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`.
+A patch for `web/` against commit 58eebc7c of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`.
 
 ## What is in it
 
@@ -16,9 +16,9 @@ A patch for `web/` against commit 1b816bc2 of `claude/equal-countries-ui`: `git 
 
 ## Checks
 
-`checks/site/words_check.js` (laptop and phone), `laptop_card_check.js` and `week_check.js` pass. `example=off` is no longer needed in the older checks, because `serve.js` takes the example out. `laptop_card_check.js` first closes the strip of the trials, which lay where it taps.
+On the commit above `checks/site/words_check.js` and `trial_guide_check.js` (laptop and phone) and `laptop_card_check.js` pass. `example=off` is no longer needed in the older checks, because `serve.js` takes the example out. `laptop_card_check.js` first closes the strip of the trials, which lay where it taps.
 
-On the states of the page before this one these failed in the same way with and without the patch, so they were not touched here: `trial_guide` for `week`, `back` and `ticket` (`weeklist` failed in the same run and passes alone), `short_card`, `changes` (six places on the phone), `link` and `way_back`. They were not run again on the commit above.
+On an earlier state of the page (3127f9a9) `short_card`, `changes` (six places on the phone), `link` and `way_back` failed in the same way with and without the patch, so they were not touched. They were not run again.
 
 ## Limits
 

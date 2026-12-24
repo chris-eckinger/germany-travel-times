@@ -1,5 +1,5 @@
 diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
-index 0a3c0e1b..f28956ac 100644
+index a7847dab..0c8c2433 100644
 --- a/checks/site/trial_guide_check.js
 +++ b/checks/site/trial_guide_check.js
 @@ -43,7 +43,7 @@ const SEEN = {};
@@ -13,7 +13,7 @@ index 0a3c0e1b..f28956ac 100644
    const after = await tab.evaluate(() => germanyTravelTimes.state.places.map((one) => one.name).join() + " " + germanyTravelTimes.state.kindOfDay + " " + germanyTravelTimes.state.direction); check("afterwards the own places and choices are back", after === before, after + " / " + before);
 diff --git a/checks/site/week_list_check.js b/checks/site/week_list_check.js
 new file mode 100644
-index 00000000..07865eca
+index 00000000..81d77a9d
 --- /dev/null
 +++ b/checks/site/week_list_check.js
 @@ -0,0 +1,46 @@
@@ -38,7 +38,7 @@ index 00000000..07865eca
 +    const done = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && !germanyTravelTimes.regionMap.searchesLeft() && !germanyTravelTimes.regionMap.describeList(), null, { timeout: 400000 }); };
 +    await done(); console.log(size + ": " + await tab.evaluate(() => germanyTravelTimes.countedPlaces()) + " places, " + (bytes / 1e6).toFixed(1) + " MB");
 +    const choose = (latitude, longitude) => tab.evaluate(async ([latitude, longitude]) => { const close = document.querySelector("#selectionClose"); if (!document.querySelector("#selectionCard").hidden) close.click(); germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 9 }); }, [latitude, longitude]);
-+    const tap = async ([, latitude, longitude]) => { await choose(latitude, longitude); await tab.waitForTimeout(500); await done(); const at = await tab.evaluate(([latitude, longitude]) => { const { x, y } = germanyTravelTimes.map.project([longitude, latitude]), box = germanyTravelTimes.map.getCanvas().getBoundingClientRect(); return [box.x + x, box.y + y]; }, [latitude, longitude]); const from = Date.now(); if (size === "phone") await tab.touchscreen.tap(...at); else await tab.mouse.click(...at); return from; };
++    const tap = async ([, latitude, longitude]) => { await choose(latitude, longitude); await tab.waitForTimeout(500); await done(); const at = await tab.evaluate(([latitude, longitude]) => { const { x, y } = germanyTravelTimes.map.project([longitude, latitude]), box = germanyTravelTimes.map.getCanvas().getBoundingClientRect(); return [box.x + x, box.y + y]; }, [latitude, longitude]); const from = Date.now(); if (size === "phone") await tab.touchscreen.tap(...at); else await tab.mouse.click(...at); await tab.waitForFunction(() => { const more = document.querySelector("#moreButton"); return more && more.checkVisibility(); }, null, { timeout: 20000 }).catch(() => {}); await tab.evaluate(() => { const more = document.querySelector("#moreButton"); if (more.textContent === "More") more.click(); }); return from; };
 +    const rows = () => tab.evaluate(() => (document.querySelector("#weekBox") && !document.querySelector("#weekBox").hidden ? [...document.querySelectorAll("#weekBox .weekRow")].map((row) => ({ isHere: !row.classList.contains("isComing"), isNow: row.classList.contains("isNow"), time: row.querySelector(".weekTime").lastChild.textContent, titles: [...row.querySelectorAll("[data-hour]")].map((field) => field.title) })) : []));
 +    const cardTime = () => tab.evaluate(() => document.querySelector("#selectionValues").innerText.replace(/\s+/g, " ").slice(0, 60));
 +    const stories = [], waits = [], before = bytes;
@@ -143,10 +143,10 @@ index 00000000..4b2de69a
 +  };
 +}
 diff --git a/web/main.js b/web/main.js
-index 9259e962..b52df648 100644
+index cc636dcd..49d7bf40 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1125,7 +1125,7 @@ async function showGuide(key) {
+@@ -1115,7 +1115,7 @@ async function showGuide(key) {
    if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
    strip.isBusy = true; renderStrip(); showFinderNote("");
    if (trialChoice(key) === entry.default) chooseTrials({ [key]: entry.options.find((option) => option.key !== entry.default).key });
@@ -155,12 +155,12 @@ index 9259e962..b52df648 100644
    const finished = async () => { for (let turn = 0; turn < 300 && !isOver(); turn++) { await pause(200); if (!state.places.length || (countedJobs.length === state.places.length && regionMap.state.isDone && !refreshWaits)) return; } };
    try {
      await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
-@@ -1735,6 +1735,32 @@ function renderSelection() {
- // Trial "week": the four kinds of day of the chosen spot. The day on the map is there at once; the others are searched for this spot alone (aside.js).
+@@ -1704,6 +1704,32 @@ function renderSelection() {
+ // Behind "More": the four kinds of day of the chosen spot. The day on the map is there at once; the others are searched for this spot alone (aside.js).
  let weekAsked = false;                               // on mobile data the other days are only loaded when asked for
- const isWeekOn = () => isOnCard("week") && state.selection && hasValues() && shares && !isComparing() && !oneTripShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
+ const isWeekOn = () => showsMore && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
 +// Trial "weeklist": the same box for more places than that, and for the longest trip. One search from the spot gives the trips of all places (listweek.js).
-+const isWeekListOn = () => trialChoice("weeklist") === "on" && state.selection && hasValues() && shares && !isComparing() && !quickestShown() && !placeAlone() && (wantedJobs().length > settings.placesNamedPerTile || (longestShown() && wantedJobs().length > 1)) && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
++const isWeekListOn = () => trialChoice("weeklist") === "on" && showsMore && state.selection && hasValues() && shares && !isComparing() && !placeAlone() && (wantedJobs().length > settings.placesNamedPerTile || (longestShown() && wantedJobs().length > 1)) && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
 +// One row from the hours of each place, by the rules of the map: the hour of a place without a trip counts as a whole day, and only a place that has none in any hour that counts leaves the average empty.
 +function rowOfList(kind, places, hoursOf) {
 +  const each = places.map(({ key }) => hoursOf(key)); if (each.some((hours) => !hours)) return { kind, minutes: null };
@@ -188,18 +188,18 @@ index 9259e962..b52df648 100644
  const jobsOfView = (view) => wantedJobs({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, changeTime: state.changeTime, ...view }).map((job) => ({ ...job, key: keyOf(job) }));
  // The mean over the places, hour by hour; null until all are there.
  function meanHours(jobs, hoursOf) {
-@@ -1747,7 +1773,8 @@ function renderBesideMap() {
+@@ -1716,7 +1742,8 @@ function renderBesideMap() {
    if (!regionMap) return;
-   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [], ticket = isTicketOn() ? jobsOfView({ ticketMode: otherTicket() }) : [], isTicketHeld = ticket.length > 0 && regionMap.isMetered() && ticketFor !== state.selection.tile;
-   regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
--  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld);
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
+   regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back);
 +  const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
-+  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderTicket(ticket, isTicketHeld);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back);
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 3ffadb04..b6ef0fda 100644
+index 7587267c..d2b3f301 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -17,6 +17,7 @@ import { mercatorHeight } from "./tiles.js";
@@ -283,7 +283,7 @@ index 3ffadb04..b6ef0fda 100644
    // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
    // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
    const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
-@@ -1052,6 +1062,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1059,6 +1069,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length) worker.postMessage(message); if (!byIdentifier(message.place)) worker.postMessage({ type: "forget", place: message.place }); });
      else if (message.type === "picture") pictureArrived(message.found);
      else if (message.type === "kept") { const waiting = waitingForKept.get(message.name); if (waiting) waiting.shift()(message.found); if (waiting && !waiting.length) waitingForKept.delete(message.name); }
@@ -291,7 +291,7 @@ index 3ffadb04..b6ef0fda 100644
      else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
      else if (message.isPart || message.type === "unpackedPart") partArrived(message);
      else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; partPacked(one, message.region); if (!--one.open) { releaseRaw(one); one.keptParts = null; setTimeout(keepSearch, limits.keepsAfter, one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
-@@ -1115,7 +1126,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1122,7 +1133,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
      keepOneTime(parts) { oneTimeFor = parts; },
      waitsAt, endWalksAt, bringExample, longestNearBest,
@@ -301,17 +301,17 @@ index 3ffadb04..b6ef0fda 100644
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
 diff --git a/web/settings.js b/web/settings.js
-index feb495e6..4707014c 100644
+index 5d33ee50..1c765626 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -240,6 +240,7 @@ export const TRIALS = [
+@@ -232,6 +232,7 @@ export const TRIALS = [
+   { key: "limits", label: "“At most … h” for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "Beside every place" }], default: "off", look: "Give each place the longest trip it accepts, then tap a town: the card says who would travel too long." },
+   { key: "townlist", label: "Town names to copy", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "Set “Show tiles” to a time and press the button: the names of all towns within it, to send to your friends." },
    { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
-   { key: "overview", label: "All places and back", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under + and −" }], default: "off", look: "Zoom in until a place is out of view: a button under + and − shows all your places, and then leads back." },
-   { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
-+  { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With a list of seven places or more, or by the longest trip, tap a town: all four kinds of day for the whole list." },
-   { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
-   { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
++  { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With seven places or more, or by the longest trip, tap a town and press “More”: all four kinds of day for the whole list." },
  ];
+ export const CHANGE_TIMES = [{ key: "usual", label: "" }, { key: "longer", label: "15 more minutes for each change" }];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 diff --git a/web/tileworker.js b/web/tileworker.js
 index d890c904..f0d5ce93 100644
 --- a/web/tileworker.js
@@ -344,7 +344,7 @@ index d890c904..f0d5ce93 100644
    else if (message.type === "trips") await trips(message);
    else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
 diff --git a/web/trialguide.js b/web/trialguide.js
-index 413b002a..e246c987 100644
+index 7db45dff..2903a540 100644
 --- a/web/trialguide.js
 +++ b/web/trialguide.js
 @@ -7,7 +7,7 @@ const TOWNS = {
@@ -356,16 +356,16 @@ index 413b002a..e246c987 100644
  // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
  // now: what the strip says once the example stands, where there are no example places;
  // limits: the longest trip of each place in minutes (trial "limits"); press: a button that is pressed at the end; slide: the step of the slider "Leaving";
-@@ -31,6 +31,7 @@ export const GUIDES = {
+@@ -23,6 +23,7 @@ export const GUIDES = {
+   limits: { places: THREE, limits: [180, 90, 180], tap: [[5.6909, 50.8503]], point: "#selectionValues", needs: { least: 1 } },
+   townlist: { places: THREE, set: { filterMinutes: 180 }, press: "#townListButton", point: "#townListText", needs: { least: 1 } },
    day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
-   overview: { places: TWO, centre: [9.4896, 51.3183], zoom: 10.5, point: "#overviewButton", needs: { least: 1 } },
-   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
-+  weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], point: "#weekBox", needs: { least: 7 } },
-   back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
-   ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
++  weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
  };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 
 diff --git a/web/week.js b/web/week.js
-index cd52636a..68ab6374 100644
+index af52fca3..a6809064 100644
 --- a/web/week.js
 +++ b/web/week.js
 @@ -6,7 +6,8 @@ import { settings } from "./settings.js";
@@ -376,5 +376,5 @@ index cd52636a..68ab6374 100644
 +// A long list brings its average with it, as the map has it: a place without a trip in one of the hours does not take the average away there.
 +const average = (row, shares) => (row.average !== undefined ? row.average : connected(minutesOfTile(row.minutes, 0, shares)));
  // The hour in which one sets out. The mean over several places comes in ready.
- const hourText = ({ kind, minutes }, hour) => (kind === "weekday" ? SHORT : LONG)[kind] + ", leaving " + hour + ":00 to " + (hour + 1) + ":00: " + minutesText(connected(minutes[hour]));
- 
+ // The fields go by the clock where one leaves: shift hours ahead of the page's, or null where the places have different clocks; then it is the page's own.
+ const minutesAt = ({ minutes }, hour) => minutes[(hour - (shown.shift || 0) + HOURS) % HOURS];
