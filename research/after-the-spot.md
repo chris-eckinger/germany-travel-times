@@ -157,7 +157,7 @@ What the page says before saving: "with the names of your places, without house 
 
 ### The town instead of the street
 
-**Two patches are ready, for `de938a98` on the branch `claude/equal-countries-ui`; use one of them, not both:**
+**Use one of these, not several.** Fitted to `c5d0fa03` (branch `claude/research-walks-tiles`), with "Same names": [`town_and_name_alert_c5d0fa03.patch`](after-the-spot/town_and_name_alert_c5d0fa03.patch); its check passed there too, all ten. For `de938a98` (branch `claude/equal-countries-ui`):
 
 - [`town_for_address.patch`](after-the-spot/town_for_address.patch): this change alone.
 - [`town_and_name_alert.patch`](after-the-spot/town_and_name_alert.patch): the same together with the trial "Same names" (`ideas/medical-imaging/name_alert.patch`), which touches the same lines.
@@ -179,6 +179,18 @@ On the page itself the street stays. The town is kept beside the place in the br
 - **Places kept from before the change** have no town with them; their street still appears until they are searched again.
 - **"Copy as text"** still uses the street wherever it names a place.
 - Real answers of the search service were not tried: it cannot be reached from here.
+
+**Is the stop's name of a tapped spot a problem? Yes, in cities even more than in the country.** Residents who remain (median, and lowest tenth of the homes):
+
+| Home | The marker's field of 2 km alone | Field and stop name together | Called after a street (rough count by word endings) |
+|---|---|---|---|
+| city | 24,800 (11,100) | 1,300 (440) | 72% |
+| between | 6,900 (1,600) | 590 (220) | 49% |
+| country | 1,100 (310) | 390 (130) | 36% |
+
+- It matters most for **several places**, where the colours give little away. With one place the colours already show it almost to the street; there the name mainly makes it easy to read off.
+- **Proposal, not built:** a spot chosen by tapping is called "near Nidda" in the picture, after the nearest town in the page's own list (`towns.json`, 5,977 cities and towns). For these homes it is typically 4 to 6 km away, at most 21 km. A station or stop found by searching keeps its name, as the visitor chose it.
+- 100 homes per group, Germany only. Scripts: [`stops_of_tiles.mjs`](after-the-spot/stops_of_tiles.mjs), [`stop_names.py`](after-the-spot/stop_names.py).
 
 ## Dropped
 
