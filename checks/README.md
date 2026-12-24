@@ -72,6 +72,8 @@ sh engine/build.sh
 | `site/own_hours_check.js` | Whoever changes the parts of the day sees it said in the legend, on the card, in "Copy as text", at the link and in a saved picture. `<site folder> <page> [folder for pictures]` |
 | `site/share_check.js` | The copied text holds no single person's time and none of the visitor's places, its link opens the spot, and the picture's words are honest. `<site folder> <page>` |
 | `site/tidy_check.js` | Trial "tidy": each thing appears at the step that needs it, and without the trial nothing changes; laptop and phone. `<site folder> <page>` |
+| `site/other_letters_check.js` | Towns typed in Greek or Cyrillic letters are found; the table for it is loaded only then. `<site folder> <page>` |
+| `site/picture_words_check.js` | A saved picture says whose average it shows, its scale is as strong as the tiles, its address stands there once. `<site folder> <page> [folder for pictures]` |
 | `site/town_for_address_check.js` | A saved picture names the town instead of a street, two places of one name say where they are, also in the next visit. `<site folder> <page> [folder for a picture]` |
 | `site/printing_check.js` | The printed page shows the map, and printing changes nothing on the page. `<site folder> <page>` |
 | `site/search_rows_check.js` | Trials `times=results` and `resultmaps=on` together at 320, 390 and 1280 pixels: nothing over another, no row higher than with the time alone. `<site folder> <page> [folder for pictures]` |

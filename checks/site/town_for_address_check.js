@@ -7,6 +7,7 @@ const ANSWERS = { lindenweg: found(8.2290, 50.0790, { osm_key: "highway", osm_va
   gartenstr: found(8.4090, 49.9250, { osm_key: "building", osm_value: "house", type: "house", street: "Gartenstraße", housenumber: "7", city: "Trebur", postcode: "65468" }),
   uferweg: found(8.2330, 50.0390, { osm_key: "building", osm_value: "house", type: "house", street: "Uferweg", housenumber: "12a", city: "Wiesbaden", district: "Biebrich", postcode: "65203" }),
   "lindenweg trebur": found(8.4120, 49.9210, { osm_key: "highway", osm_value: "residential", type: "street", name: "Lindenweg", city: "Trebur", postcode: "65468" }),
+  "lindenweg mainz": found(8.2400, 49.9870, { osm_key: "highway", osm_value: "residential", type: "street", name: "Lindenweg", city: "Mainz", postcode: "55130" }),
   bahnhofx: found(8.6510, 49.8726, { osm_key: "railway", osm_value: "station", type: "house", name: "Darmstadt Hauptbahnhof", street: "Am Hauptbahnhof", city: "Darmstadt" }) };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true });
@@ -34,7 +35,7 @@ const ANSWERS = { lindenweg: found(8.2290, 50.0790, { osm_key: "highway", osm_va
   {
     await tab.evaluate(() => localStorage.clear()); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&picture=on"); await ready(); await add("lindenweg"); await add("lindenweg trebur"); now = await words();
     check("two streets of one name: the list tells them apart", (await seen()) === "Wiesbaden, Lindenweg | Trebur, Lindenweg", await seen()); check("and the picture names only the towns", now.names.join(" | ") === "Wiesbaden | Trebur", now.title);
-    await tab.reload(); await ready(); await add("lindenweg"); check("a third one after the next visit", new Set((await seen()).split(" | ")).size === (await seen()).split(" | ").length, await seen());
+    await tab.reload(); await ready(); await add("lindenweg mainz"); check("a third one after the next visit", (await seen()) === "Wiesbaden, Lindenweg | Trebur, Lindenweg | Mainz, Lindenweg", await seen());
   }
   // Tapped spots: the nearest town of the page's own list, "near" outside it, and the numbers of the markers where two are alike.
   const tapAndAdd = async (lng, lat) => { const before = await tab.evaluate(() => germanyTravelTimes.state.places.length); await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.jumpTo({ center: lngLat, zoom: 12 }); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]); await tab.waitForFunction((before) => { if (germanyTravelTimes.state.places.length > before) return true; const button = document.getElementById("addPlaceButton"); if (germanyTravelTimes.state.selection && button.offsetParent) button.click(); return false; }, before, { timeout: 60000, polling: 400 }); };
