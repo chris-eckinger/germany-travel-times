@@ -21,3 +21,11 @@ for size in (3, 4, 5, 6):
     b = np.array(out.pop('best')); print(f'\n{size} people: best city {hm(b[:, 0].mean())}, the best tile anywhere {b[:, 1].mean():.0f} min less')
     for (w, k), v in out.items():
         v = np.array(v); print(f'   {w:28s} best of {k}: +{v[:, 0].mean():3.0f} min (over 30 min {100 * (v[:, 0] > 30).mean():3.0f}%), longest trip {hm(v[:, 1].mean())}, another city quicker for all {100 * v[:, 2].mean():3.0f}%')
+# Groups within one region: Rhineland and Westphalia, or Rhine, Main and Neckar
+W = [i for i in range(n) if name[keep[i]] in ('Aachen', 'Bielefeld', 'Bochum', 'Bonn', 'Dortmund', 'Düsseldorf', 'Koblenz', 'Köln', 'Siegen')]; X = [i for i in range(n) if name[keep[i]] in ('Darmstadt', 'Frankfurt (Main)', 'Gießen', 'Heidelberg', 'Kaiserslautern', 'Karlsruhe', 'Landau', 'Mainz', 'Mannheim', 'Pforzheim', 'Stuttgart')]
+print('\nwithin one region, suggestions: any city of the list within an hour of home')
+for size in (3, 4, 5):
+    R = []
+    for _ in range(G):
+        area = (W, X)[r.integers(2)]; g = r.choice(area, size, False); avg = D[g].mean(0); s = [r.choice(np.flatnonzero(D[i] <= 60)) for i in g]; R.append([min(avg[s[:k]]) - avg.min() for k in range(1, size + 1)] + [avg.min()])
+    print(size, 'people: best city', hm(np.mean([q[-1] for q in R])), 'then best of 1, 2, ...:', np.round(np.mean([q[:-1] for q in R], 0)).astype(int))

@@ -67,7 +67,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 56 | **What does an hour less for the longest trip cost the others?** | finding, a reason to show the difference per person | possible in 36 to 39% of the groups; the average rises by only 15 to 22 min, but each of the others loses 44 to 91 min | nothing new to build; supports the "difference per person" of the session on living navigation |
 | 57 | **What if the cup final were not in Berlin?** | picture for the launch, a story | for the clubs of the 42 finals since 1985, Berlin is the longest trip of 12 large cities: 4 h 50 on average, Frankfurt 3 h 07; in Kassel both sides would have been quicker in 34 of 42 finals | a picture, nothing to build; belongs to 42 and 44 |
 | 58 | **Are the five ESN regions drawn well?** | finding, a small story | yes: a search from random splits ends at exactly today's regions; only Greifswald is quicker in the other region, and it is already in both | in the note, no function |
-| 59 | **What does the first suggestion cost?** | finding, a sentence for the launch and a tip for the help | a city suggested without thinking of the others costs everybody about an hour each way; one suggestion from everybody, compared on the map, leaves about 20 minutes | suggested as text, nothing to build |
+| 59 | **What does the first suggestion cost?** | finding, a sentence for the launch and a tip for the help | a city suggested without thinking of the others makes the trips about a third longer (an hour across Germany, 20 to 28 minutes within one region); one suggestion from everybody, compared on the map, cuts that to a third or less | suggested as text, nothing to build |
+| 60 | **Whoever travels longest names the hour** | tried, hardly helps | saves the longest traveller 3 to 7 minutes; a fairer place saves about 30 | dropped; settle the place first, the hour later |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1971,15 +1972,35 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 - **The first suggestion costs everybody about an hour, each way. One suggestion from everybody, compared, leaves about 20 minutes.** The second suggestion alone halves the loss.
 - For 21 to 28% of the first suggestions there is another city that is quicker for every single person.
 - With everybody naming their own city the first costs 48 to 66 minutes.
+- **Within one region** (Rhineland and Westphalia, or Rhine, Main and Neckar; suggestions within an hour of home) the first suggestion costs 20, 24 and 28 minutes for 3, 4 and 5 people, one from everybody 8, 7 and 6.
+- So near or far, the first suggestion makes the trips **about a third longer** (31 to 41%).
 - The best city is only 2 to 3 minutes behind the best tile anywhere: naming cities is enough.
 
 **Where the comparison breaks.** Real suggestions are not drawn by lot: people name places they know and like, and sometimes think of the others already. The hour is the price of a suggestion made without thinking of the others, not a measured habit.
 
-**Limits.** People live in large university cities all over Germany. For groups within one region the minutes are smaller; not calculated. Only the average was compared.
+**Limits.** People live in university cities. Only the average was compared.
 
 **Not new here:** the session on perception (its section 15) measured another first idea, the middle on the paper map: three quarters of an hour lost even at the best tile around it.
 
-**Would a visitor notice it, and miss it?** No new function: choosing a tile already shows everybody's trip. It is a sentence that says what the map is for: "Take the first suggestion, and everybody travels about an hour longer than needed." And a tip for the help: "Let everybody suggest one place, then look at each on the map."
+**Would a visitor notice it, and miss it?** No new function: choosing a tile already shows everybody's trip. It is a sentence that says what the map is for: "Take the first suggestion, and the trips can be a third longer than needed." And a tip for the help: "Let everybody suggest one place, then look at each on the map."
+
+## 60. Whoever travels longest names the hour (hardly helps)
+
+**Principle.** Negotiators do better when they trade: I give way where it costs me little, you give way where it costs you little. Offers of that kind brought both sides more together ([Moran and Ritov 2002](https://doi.org/10.1002/bdm.405), abstract). Friends have two things to trade, the place and the hour. So: the place suits most, and whoever travels longest names the hour.
+
+**Test** (`name_the_hour.py`, Saturday, 18 cities, 3,000 groups per size; meeting at the place with the best average; everybody leaves in the latest hour that still arrives in time).
+
+| The longest traveller ... | saves, 3 / 4 / 5 people | the others |
+|---|---|---|
+| names 11:30, 12 or 12:30 | 3 / 3 / 2 min | +1 to 2 min |
+| names any half hour from 11 to 16 | 7 / 7 / 7 min | +1 min |
+| gets the place of "Short and fair" instead | 34 / 36 / 28 min | average of all +7 to 11 min |
+
+**Result.** Trains run in the same rhythm nearly all day, so the hour is a poor thing to trade. It is the place that counts, four to ten times as much. Good news in it: a group can settle the place first and the hour later (with section 52: the day too).
+
+**Limits.** Averages per hour: which train of the hour one catches is not seen. A later start still lets the longest traveller sleep longer; that is worth something but does not shorten the trip. Evenings and nights are another matter (sections 13 to 13c). 6 to 9% of the groups were left out because somebody cannot be there by 11.
+
+**Would a visitor notice it, and miss it?** No. Nothing to build.
 
 ## Looked at and dropped
 
@@ -2104,3 +2125,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 51. The cup final (section 57): `EXTRA=cup_cities.json DAY=saturday DIRECTION=from node collect_times.js ../../docs <folder> <the 25 cities>` (2.5 minutes with three at a time), then `cup_final.py <folder> <name>` and `cup_picture.py <name>.npz cup_final.png`.
 52. Regions (section 58): `regions.py <numbers with list.f32> ../../docs/lists.json 12`, 22 seconds.
 53. First suggestion (section 59): `first_suggestion.py <numbers with list.f32> ../../docs/lists.json`, 18 seconds.
+54. The hour (section 60): `name_the_hour.py <folder>` with the Saturday files of point 51, 45 seconds.
