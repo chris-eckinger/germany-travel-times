@@ -58,7 +58,10 @@ groups = {"much slower": slower, "much faster": faster, "any walk": np.ones(len(
 for name, chosen in groups.items():
     print(f"{name}: {int(chosen.sum()):,} of {len(x):,} walks", flush=True)
 errors = {name: ([], []) for name in groups}
-centres = all_houses[random.integers(0, len(all_houses), areas)] / 1e7          # where many people live, more often
+# where many people live, more often; only near stops of the country itself, because its houses can come from a larger map (South Tyrol: from all of Italy)
+near = cKDTree(np.column_stack([place["latitude"], place["longitude"]])[place["flag"] > 1]).query(all_houses / 1e7, distance_upper_bound=0.02)[0] < 0.02
+own_houses = all_houses[near]
+centres = own_houses[random.integers(0, len(own_houses), areas)] / 1e7
 for north, east in centres:
     wide = HALF / np.cos(np.radians(north))
     inside = lambda values: (values[:, 0] > (north - HALF) * 1e7) & (values[:, 0] < (north + HALF) * 1e7) & (values[:, 1] > (east - wide) * 1e7) & (values[:, 1] < (east + wide) * 1e7)
