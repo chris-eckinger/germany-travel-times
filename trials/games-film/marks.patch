@@ -11,7 +11,7 @@ index 58b9749..580a6ad 100644
      </div>
    </div>
 diff --git a/web/main.js b/web/main.js
-index 6f10163..57f4982 100644
+index 6f10163..f0e6957 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -232,7 +232,7 @@ function showValues(quietly) {
@@ -23,7 +23,7 @@ index 6f10163..57f4982 100644
    regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
    regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
    if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
-@@ -1009,7 +1009,33 @@ function residentsText(tile) {
+@@ -1009,7 +1009,37 @@ function residentsText(tile) {
    const step = 10 ** Math.max(0, Math.floor(Math.log10(residents)) - 1);
    return "about " + (Math.round(residents / step) * step).toLocaleString("en");
  }
@@ -36,6 +36,10 @@ index 6f10163..57f4982 100644
 +  try { marks = JSON.parse(localStorage.getItem(MARKS_KEY) || "[]").filter((mark) => mark && Number.isFinite(mark.latitude) && Number.isFinite(mark.longitude)).map(({ latitude, longitude, name }) => ({ latitude, longitude, name: String(name || "").slice(0, 80) })); } catch (error) { marks = []; }
 +  return marks;
 +}
++// Another tab may have changed the marks: read them again, or this tab would write its old ones over them. Without storage they stay as they are.
++function readMarksAgain() { let kept = null; try { kept = localStorage.getItem(MARKS_KEY); } catch (error) { /* storage is switched off */ } if (kept === null) return; marks = null; if (state.selection) renderSelection(); else renderMarks(); }
++addEventListener("storage", (event) => { if (event.key === MARKS_KEY) readMarksAgain(); });
++document.addEventListener("visibilitychange", () => { if (!document.hidden) readMarksAgain(); });
 +const showsMarks = () => trialChoice("marks") === "on";
 +// Zoomed out the page works out no fine tiles: those of the marks in view are asked for.
 +const marksInView = () => { if (!showsMarks() || !mapView) return []; const bounds = mapView.map.getBounds(); return keptMarks().filter((mark) => bounds.contains([mark.longitude, mark.latitude])).map((mark) => tiles.at(mark.latitude, mark.longitude)).filter((tile) => tile >= 0); };
@@ -57,7 +61,7 @@ index 6f10163..57f4982 100644
    const card = element("selectionCard"), selection = state.selection;
    card.hidden = !selection;
    if (!mapView) return;
-@@ -1026,6 +1052,8 @@ function renderSelection() {
+@@ -1026,6 +1056,8 @@ function renderSelection() {
    const isSpot = Boolean(spot) && tiles.at(spot[0], spot[1]) === selection.tile;
    if (isSpot && !state.places.length) lines.unshift("<b>Somebody shows you this spot.</b> Search where you start, and you see how long it takes you.");
    element("spotButton").hidden = trialChoice("look") !== "on" || placeNumber >= 0;      // an own place is not passed on
@@ -66,7 +70,7 @@ index 6f10163..57f4982 100644
    const whereabouts = whereLineOf(selection.tile);
    if (whereabouts) lines.unshift("<span id=\"selectionWhere\" class=\"quietText\">" + escapeText(whereabouts) + "</span>");
    element("selectionValues").innerHTML = lines.join("<br>");
-@@ -1467,6 +1495,7 @@ async function start() {
+@@ -1467,6 +1499,7 @@ async function start() {
    element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
    element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
    element("spotButton").onclick = shareSpot;

@@ -44,6 +44,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 37 | **One place alone:** see the map through one of the group, and back | method (switching between the characters of a group), suggestion, trial built | today only by setting the weights of all others to 0; with the trial one tap, the new map stands after 0.5 to 1.0 s |
 | 38 | **"Why did I lose?"** One line that explains a surprisingly long time | method (the replay after a defeat), measured, dropped | 3 to 7% of inhabited spots take much longer than usual for their distance; the two reasons the page could name explain only 33 to 46% of these |
 | 39 | **"What do you want to play?"** Doors at the start: a place to meet, a place to live, a day trip | method (choice of scenario in strategy games), looked up, dropped | the page already starts with the settings for meeting; the other doors would change one switch each, and the map only a little |
+| 40 | **Who travels longer? A line on the map** where two of the places travel equally long, with the name on each side | inspiration (frontlines in team games), trial ready | 97 to 98% of the points lie on the right side of the line, the others are usually off by 3 to 9 minutes; worked out in under 0.2 s |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1082,6 +1083,8 @@ These seconds come from a slow test computer without a graphics chip; how long i
 
 **Relief light, the first plan for this number, was dropped unbuilt:** the astronomy session had tried travel time as a shaded landscape (`ideas/astro-physics.md`, idea 37): the colours look smudged, and one sees hills where there are none. Walking the map with the arrow keys is there too (idea 38).
 
+**Repaired on 24 December (found by the session on perception):** with the page open in two tabs, one tab wrote its old marks over those of the other. Three marks set in turns: two were kept, now all three (`marks-tabs.js`).
+
 ## 37. One place alone (games; a literal method)
 
 **The principle.** In games with a group of characters one press switches from one to the next: the same world, seen by somebody else, in the same spot of the screen. (General knowledge, no source read.)
@@ -1141,6 +1144,38 @@ These seconds come from a slow test computer without a graphics chip; how long i
 **What the switches change** was measured by the session on astronomy (`ideas/astro-physics.md`, 14, not repeated here): for lists of 8 cities the map of the wrong direction still has 88% of the tiles in the right colour, that of the wrong day 85 to 89%.
 
 **Dropped.** A question before the first tap costs every visitor a step and spares some of them one switch. The way back exists already: whoever looks "to the places" with two or more places is asked whether they are looking for a place to meet.
+
+## 40. Who travels longer? A line on the map (team games; inspiration)
+
+**The principle.** In team games the map is easier to read when it shows the front: the line between the area of one team and that of the other. [Peché and others 2025](https://arxiv.org/abs/2507.19193) (read in full) work it out from the positions of the tanks. They want a line as simple as possible that single outliers do not bend.
+
+**Here.** The colours say how far a tile is on average. They do not say for whom. With `#trials=1&front=on` a line runs where two of the places travel equally long. On either side stands who travels longer: "longer from Berlin", "longer from Frankfurt". With three places three areas meet in one point.
+
+![A line between Berlin and Frankfurt, the same near Gotha, and three areas for three places](../trials/games-film/front.jpg)
+
+**Why.** The session on reading maps found that almost every one of its (simulated) readers asked: who travels how long? Today only the card answers, for one tile at a time. The chart "Towns between two places" (astronomy) shows the same line, but not on the map.
+
+**How.** Every 9 pixels the time from each place is read and smoothed with its neighbours, and the line is drawn where the longest trip changes from one place to another. Weights play no part. It works for two to six places, in both directions. When the same place has the longest trip everywhere in view, the legend says so.
+
+**Is it true?** (`front-truth.js`, laptop size, all points in view, single times against the smoothed line)
+
+| Places | Zoom | On the wrong side | By more than 15 min | The wrong ones, in the middle |
+|---|---|---|---|---|
+| Berlin, Frankfurt | 6.8 / 9 | 2.5 / 1.7% | 0.5 / 0.1% | 7 / 4 min |
+| Hamburg, Stuttgart | 6.8 / 9 | 2.0 / 1.6% | 0.5 / 0.1% | 9 / 5 min |
+| Göttingen, Kassel | 8 / 10 | 1.8 / 2.0% | 0.1 / 0.0% | 4 / 3 min |
+| Berlin, Frankfurt, Hamburg | 6.8 / 9 | 3.4 / 3.1% | 0.8 / 0.1% | 7 / 3 min |
+
+Close to the line the two trips differ by 3 to 14 minutes in the middle. So the legend says "about equally long".
+
+**Checked** (`front.js`, phone and laptop size, Chromium): one place no line, two and three places, no line in view, the other direction, no script errors. All as it should be. Working out the line takes 0.03 to 0.15 s, after the colours.
+
+**Where it breaks down.**
+- The line is no recommendation. Along it nobody is worse off than the other, but both may travel far. The colours say that.
+- It moves a little with the zoom, because it is smoothed on the screen.
+- With more than three places it may become a net. Four to six were not looked at.
+- No person has tried it. Some may take the line for a border or a railway.
+- The patch fits 56b66084 with the third list of trials joined. The page must keep the times of the single places for it; how much memory that takes on a phone is not measured.
 
 ## Reading: what is read and what is open
 
