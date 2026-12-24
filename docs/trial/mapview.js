@@ -206,6 +206,7 @@ export function createMapView(container, handlers) {
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
   let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
+  map.on("moveend", () => { if (map.getZoom() <= settings.zoomAfterAdding) broughtByPage = false; });      // back out: a place tapped there does not move the map
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
   // A flight, a zoom by button and the run-out of a swipe know their end when they begin: handlers.onHeading gets that view at once.
@@ -495,7 +496,7 @@ export function createMapView(container, handlers) {
       });
     },
     isWhereThePageBroughtIt: () => broughtByPage,
-    showPoint(latitude, longitude) { broughtByPage = true; map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
+    showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); broughtByPage = true; },
     centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },
   };
 }
