@@ -265,3 +265,14 @@ body.loudMainTime .mainTime { font-size: 21px; line-height: 1.25; color: var(--i
 body.loudMainTime .mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
 html.night body.loudMainTime .mainTime::before { filter: brightness(var(--dimmed)); }
 body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+/* On phones the words and numbers at the scales are as large as the rest of the legend. A range is as wide as its words need. */
+@media (max-width: 700px) {
+  #legend { width: min(336px, calc(100vw - 56px)); }
+  .legendRangeLabel, .legendEnds, .compareWords, #windowTimes { font-size: 12px; color: var(--ink); }
+  #legendScale .legendRange { flex: 1 1 auto; } #legendScale .legendRange .legendRangeLabel { overflow: visible; }
+  #legendScale .legendEnds { gap: 5px; }
+  .fairnessNone { flex-basis: 40px; }
+  #windowTimes { height: 16px; }
+}
+@media (max-width: 379px) { #windowTimes { font-size: 11px; } }
+@media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
