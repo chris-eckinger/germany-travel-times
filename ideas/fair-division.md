@@ -73,6 +73,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 62 | **A shared flat, everybody works somewhere else** (where to live) | finding, an example | "Short and fair" costs 1 to 3 minutes per trip and takes 6 to 18 hours a month off the gap between flatmates | nothing to build, already there |
 | 63 | **Would the seven electors of 1356 still meet in Frankfurt?** | picture for the launch, a story | yes: of 864,626 tiles in Germany and Czechia, Frankfurt main station has the lowest average for the seven, 3 h 22; it stays so whoever is left out | a picture, nothing to build |
 | 64 | **The middle of Ireland is at its edge** | picture for the launch, a story | by bus and train Dublin is the easiest place to meet, 3 h 34 on average, even without everybody who lives near it; Uisneach, the middle in legend, 7 h 10 | a picture, nothing to build |
+| 65 | **Ten more minutes, twice the homes** (where to live) | finding, a sentence for the help | in a large city 40 minutes to work instead of 30 brings 2.4 times as many homes, for two workplaces 3.1 times | suggested as text, nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2115,6 +2116,31 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** A picture for the launch with equal rank: Germany has section 42, Ireland this one. No function.
 
+## 65. Ten more minutes, twice the homes
+
+**Principle.** People who search mostly stop at the first option that is good enough, so the limit they set decides what they find ([Caplin, Dean and Martin 2011](https://doi.org/10.1257/aer.101.7.2899), abstract). For homes the way to work is such a limit: beyond it, nothing is looked at (a model built on this for the region of Seattle: [Rashidi and Mohammadian 2012](https://doi.org/10.1177/0160017612461356), abstract). In a negotiation it is the same with the first thing one refuses to give up. What does moving the limit by ten minutes bring?
+
+**Test** (`ten_minutes.py`, 1,200 workplaces and 60,000 homes drawn by residents, Mon-Thu average, waiting included). Homes are counted by the people who live there today. Middle case of all in which there is something within the lower limit; in brackets the middle half.
+
+| Limit moved | One workplace | One workplace in a large city | Two workplaces within 10 km, both within the limit |
+|---|---|---|---|
+| 20 to 30 min | 2.4 times | 3.2 (2.6 to 3.9) | hardly ever a home within 20 |
+| 30 to 40 min | 2.0 times | **2.4 (2.1 to 2.8)** | **3.1 (2.3 to 5.5)** |
+| 40 to 50 min | 1.8 times | 2.0 (1.7 to 2.3) | 2.6 (2.0 to 3.9) |
+| 50 to 60 min | 1.7 times | 1.7 (1.5 to 1.9) | 2.0 (1.6 to 2.4) |
+
+- **In a large city, 40 minutes instead of 30 more than doubles the homes to choose from:** from places where 87,000 people live to places where 223,000 live.
+- **For two workplaces it triples them.** But in 353 of 500 pairs no choice worth the name exists within 30 minutes at all.
+- The gain gets smaller the further one goes: the first ten minutes bring most.
+
+**What it means here.** The coloured map shows this already, but only as area, and area misleads: a large pale forest holds few homes. The number of homes is what counts in a search, and nothing on the page says it.
+
+**Where the comparison breaks.** Where people live is not where flats are free, and further out they are often cheaper; both make the wider limit look better still. Ten minutes each way are also about seven hours a month.
+
+**Limits.** Homes are a sample; cases with fewer than five of them (about 7,000 people) within the lower limit are left out, so the columns do not cover the same cases in every row.
+
+**Would a visitor notice it, and miss it?** As a sentence for explaining and for the help probably yes: "Ten more minutes can double the homes you can choose from." As a number on the page ("people living within your limit") only a thought; it would need the owner's word and belongs with the limits per place (section 27).
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2243,3 +2269,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 56. Shared flat (section 62): `shared_flat.py <folder with homes.npy, jobs.npy and the output of workplaces.c>`, about a minute.
 57. Electors (section 63): `export_inputs.mjs` as in point 43 with `czechia`; `electors.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 1` (26 seconds), `electors.py read` (writes the picture too).
 58. Middle of Ireland (section 64): inputs as in point 43 with `ireland`; `middle_of_ireland.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 4` (4 minutes on 4 processors), `middle_of_ireland.py read` (writes the picture too).
+59. Ten more minutes (section 65): `ten_minutes.py <folder as in point 56>`, about 20 seconds.
