@@ -39,8 +39,9 @@ for y, c in enumerate(sorted(L)):
 a.set_xlim(-7.4, 14.6); a.set_ylim(len(L) - .5, -.6); a.axis('off'); g.subplots_adjust(.03, .2, .99, .8)
 g.text(.034, .93, 'One line per country, 1888 and today', fontsize=20, weight='bold', color=ink); g.text(.034, .888, 'The best express of 1888 and the fastest direct train today, station to station, in hours and minutes.', fontsize=12, color=soft)
 for x, col, w in ((.042, blue, '1888'), (.13, red, 'today')): a.plot(x, .838, 'o', ms=9, color=col, transform=g.transFigure, clip_on=False); g.text(x + .014, .838, w, fontsize=12, color=ink, va='center')
-g.text(.034, .02, '1888: Foxwell and Farrer, Express Trains, English and Foreign, London 1889. Denmark: with a ship across the Great Belt. France: a luxury train, twice a week.\n'
+g.text(.034, .012, '1888: Foxwell and Farrer, Express Trains, English and Foreign, London 1889. Denmark: with a ship across the Great Belt. France: a luxury train, twice a week.\n'
     'Today: a Thursday in January 2027. Timetables: Rejseplan (CC BY 4.0), Oběhy with PID, IDS JMK and DELFI (CC BY 4.0), De Lijn, STIB-MIVB, LETEC, NMBS-SNCB (CC BY 4.0),\n'
     'OVapi (CC0), Samtrafiken/Trafiklab (CC0), National Transport Authority (CC BY 4.0), DELFI e.V. provided by gtfs.de (CC BY 4.0), France: transport.data.gouv.fr (ODbL 1.0).\n'
-    'Contains public sector information licensed under the Open Government Licence v3.0. Data modified.', fontsize=8.4, color=soft, linespacing=1.5, va='bottom')
+    'Contains public sector information licensed under the Open Government Licence v3.0. Data modified.\n'
+    'Denmark: because of works the railway announces about 15 minutes more until 31 January 2027.', fontsize=8.4, color=soft, linespacing=1.5, va='bottom')
 g.savefig(sys.argv[-1], dpi=160, facecolor=paper)

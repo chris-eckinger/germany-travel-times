@@ -49,26 +49,28 @@ J. Riedel, a geographer in Leipzig, wrote in his [dissertation of 1911](https://
 
 ## 2. Three countries, then and today (picture `three_countries.png`)
 
-One look and one scale for France (Paris 1900), Great Britain (London 1888) and Germany (Berlin 1903), after the French map of 1888 (`epidemics.md`, section 6). Shortest trips, the wait before the start not counted.
+One look and one scale for France (Paris 1900), Great Britain (London 1888) and Germany (Berlin 1903), after the French map of 1888 (`epidemics.md`, section 6). Shortest trips from station to station, changes included, the wait before the start not counted.
 
 | From | To | then | today |
 |---|---|---|---|
-| Paris | Nice | 17 h 28 | 6 h 02 |
-| Paris | Strasbourg | 7 h 19 | 1 h 58 |
-| London | Edinburgh | 8 h 30 | 4 h 23 |
-| London | Plymouth | 6 h 13 | 3 h 19 |
-| London | Brighton | 1 h 12 | 1 h 08 |
-| Berlin | Hamburg | 3 h 27 | 1 h 40 |
-| Berlin | Dresden | 2 h 44 | 1 h 36 |
-| Berlin | Görlitz | 3 h 19 | 3 h 16 |
+| Paris | Nice | 17 h 28 | 5 h 46 |
+| Paris | Strasbourg | 7 h 19 | 1 h 45 |
+| London | Edinburgh | 8 h 30 | 4 h 06 |
+| London | Plymouth | 6 h 13 | 3 h 07 |
+| London | Brighton | 1 h 12 | 0 h 57 |
+| Berlin | Hamburg | 3 h 27 | 1 h 49 |
+| Berlin | Dresden | 2 h 44 | 1 h 30 |
+| Berlin | Görlitz | 3 h 19 | 3 h 03 (works, see below) |
 
 - **Germany:** W. Schjerning, [Studien über Isochronenkarten, 1903](https://archive.org/details/bub_gb_teABAAAAYAAJ), page 776, table 5 (public domain; every figure compared with the scan). It has eight years from 1819 to 1903. Stettin, Breslau and Königsberg are left out: no cleared timetables.
 - **Great Britain:** E. Foxwell and T. C. Farrer, [Express Trains, English and Foreign, 1889](https://archive.org/details/expresstrainsen00foxwgoog) (not in copyright; the figures used were read in the scan). They are **averages of the expresses** of August 1888, so the fastest train was a little quicker than drawn. Edinburgh is the time from September 1888.
 - **Coaches before the railway:** London 1750s to 1830s in W. T. Jackman, [The Development of Transportation in Modern England, 1916](https://archive.org/details/developmentoftra02jackuoft), appendix 5 (single trips; read by a helper, not checked again): Edinburgh 10 days in the summer of 1754, 45½ hours in 1836.
 
-**Limits.** Berlin to Hannover takes 2 h 50. The line is being rebuilt from 2 October 2026 to 11 December 2027, closed in sections, and the long-distance trains go by Magdeburg, 60 to 80 minutes longer ([Deutsche Bahn, plan from 13 December 2026](https://lehrte-berlin.deutschebahn.com/verkehrskonzept/fernverkehr.html) and [start page of the project](https://lehrte-berlin.deutschebahn.com/), both without a date of their own, read on 24 December 2026). The press agency dpa wrote of a full closure for 14 months ([2 October 2026](https://www.volksstimme.de/panorama/bahnstrecke-hannover-berlin-seit-dem-morgen-gesperrt-4330412)); the railway's own page is newer and more exact, so the pictures say "building works", not "closed". For Görlitz building works were not looked up, so it should not be told as a story. The countries are not a race: each old table chose its own towns, at different distances.
+**Limits.** Berlin to Hannover takes 2 h 48. The line is being rebuilt from 2 October 2026 to 11 December 2027, closed in sections, and the long-distance trains go by Magdeburg, 60 to 80 minutes longer ([Deutsche Bahn, plan from 13 December 2026](https://lehrte-berlin.deutschebahn.com/verkehrskonzept/fernverkehr.html) and [start page of the project](https://lehrte-berlin.deutschebahn.com/), both without a date of their own, read on 24 December 2026). The press agency dpa wrote of a full closure for 14 months ([2 October 2026](https://www.volksstimme.de/panorama/bahnstrecke-hannover-berlin-seit-dem-morgen-gesperrt-4330412)); the railway's own page is newer and more exact, so the pictures say "building works", not "closed". For Görlitz building works were not looked up, so it should not be told as a story. The countries are not a race: each old table chose its own towns, at different distances.
 
-**Walks.** Today's times here come from the page's calculation and hold the walk to the platform and from it, some 10 minutes in all, sometimes more; the old ones run from station to station. For the short trips (Brighton, Dresden) the gain is therefore larger than drawn. Section 3 avoids this.
+**Görlitz is no story.** 3 h 03 today against 3 h 19 in 1903 looks as if nothing had happened. But the line Lübbenau to Cottbus is closed from 13 December 2026 to 11 December 2027 for a second track, and the trains go by Calau, about 15 minutes longer ([Chamber of Industry and Commerce Cottbus](https://www.ihk.de/cottbus/presse/pressemitteilungen/ersatzverkehr-und-umleiterzuege-zwischen-luebbenau-und-cottbus-7218368), no date; [Deutsche Bahn, 12 October 2026](https://www.deutschebahn.com/de/presse/presse-regional/pr-berlin-de/aktuell/presseinformationen/Deutsche-Bahn-schafft-mit-zweigleisigem-Ausbau-zwischen-Luebbenau-und-Cottbus-die-Voraussetzung-fuer-einen-Halbstundentakt-14049884)). Without the works it would be roughly 2 h 50 (my estimate): still a small gain, but not none.
+
+**Corrected.** The first version took the page's own trips, with the walks at both ends and sometimes a change from tram to train: 10 to 20 minutes too many against the old tables, and Hamburg was taken from Spandau. `stations.c` leaves the walks out. Moments every 5 minutes, so up to 5 minutes too long. "How France shrank" (`epidemics/from_paris.png`) still has the walks in: 5 to 18 minutes too many for today, which makes the gain a little smaller than it is.
 
 ## 3. Nine countries, one line each
 
@@ -90,7 +92,7 @@ Part II of the same British book gives timetables of the best expresses abroad. 
 
 - **What it shows:** a new fast line (France) or a bridge in place of a ship (Denmark) makes trips four times as fast; improving an old line makes them about twice as fast.
 - **Fair comparison:** both sides are one direct train, departure to arrival, without walks and without the wait. My first try used the page's shortest trip and gave 1:08 for Rotterdam to Amsterdam, "no faster than in 1888". That was wrong: 25 minutes of it were walks and a change from tram to train. **Lesson: against an old timetable, set a timetable, not a door-to-door time.**
-- **Limits:** one line does not stand for a country, so no ranking of countries should be told. The French train of 1888 was a luxury train twice a week. Prices then and now are not compared. Building works were not looked up for each line. Sweden's data is partly of 14 January.
+- **Limits:** one line does not stand for a country, so no ranking of countries should be told. The French train of 1888 was a luxury train twice a week. Prices then and now are not compared. **Building works, looked up on 24 December 2026:** Denmark: [DSB](https://www.dsb.dk/trafikinformation/akutte-aendringer/laengere-rejsetid-mellem-landsdelene-og-faerre-tog-mellem-helsingor-kobenhavn-h-og-koge/?trainType=tog) announces about 15 minutes more between København, Fredericia and Aarhus until 31 January 2027; Odense lies on this line, our timetable does not seem to have it yet, so the picture says it. London to Edinburgh: only weekends found. Stockholm to Malmö: nothing in the [railway administration's selection of works](https://www.trafikverket.se/resa-och-trafik/jarnvag/aktuella-arbeten-pa-jarnvagen). Berlin to Hamburg: nothing for January found (single search). Ireland, Belgium, Netherlands, Czechia: nothing found for this day, which is no proof. France: not searched. The pages of LNER and SNCB refuse automated reading and were left alone. Sweden's data is partly of 14 January.
 - **Not drawn, no cleared data:** Austria, Hungary, Italy, Switzerland, Portugal; Spain's line to Madrid and Norway's slow one (page 179) were not tried.
 
 ## 4. Other ideas of the old makers
@@ -117,6 +119,6 @@ Read by a helper in the texts, not checked again unless marked above.
 
 ## Running it
 
-1. `three_countries.png`: inputs with Germany and Great Britain (`export_inputs.mjs`, see `fair-division.md`, "Running it"), GeoNames files DE, GB and FR, then the three steps in the first lines of `then_and_today.py`.
+1. `three_countries.png`: inputs with Germany and Great Britain (`export_inputs.mjs`, see `fair-division.md`, "Running it"), `stations.c` (compiled like `whole_day.c`), then the three steps in the first lines of `then_and_today.py`.
 2. `leipzig.png`: put `inputs.h` beside `whole_day.c`, `cc -O3 -march=native whole_day.c -lm -o whole_day`, then the steps in the first lines of `leipzig.py` (6 seconds).
 3. `nine_lines.png`: inputs with the nine countries (two exports are enough), then the two steps in the first lines of `nine_lines.py` (one minute).
