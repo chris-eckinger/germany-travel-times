@@ -62,6 +62,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 51 | **Same colour, not the same trip** (and: "whoever travels longest chooses") | finding; the rule was tried and dropped | among places at most 15 min above the best average, one person's trip differs by 85 to 114 min (middle values); letting the one with the longest trip choose there does worse than "Short and fair" | supports two suggestions of another session: say what changes between two tapped tiles, and copy the card as text |
 | 52 | **Agree on the place before the date?** | finding, nothing to build | groups from German cities: the place chosen with Mon-Thu is also right for Saturday or Sunday; over 10 min lost in 0 to 4% of the groups | one doubt less about the preset "Mon-Thu" |
 | 53 | **Everybody sets out at once, until all meet** | method, with a film | the reach of every place grows at the same pace; darker where two or three have arrived; it stops where all are together. Hamburg, Berlin, Köln, München: 3 h 49, Fulda | suggestion: what the play button of two other sessions could do with several places |
+| 54 | **Times without names** | tried, dropped | two good areas side by side, times sorted, nobody knows whose is whose: still no clear winner in 94 to 100% of the groups | nothing to build; it does show that the choice is about "less in total or more equal", not only about persons |
+| 55 | **One place more than people, everybody crosses one out** | method without the map, continues 35 | places taken from the map: nobody ever gets their own worst place, for 5 to 9 min more on average; voting for the favourite hits somebody's worst place in 54 to 68% (4 to 6 people) | a tip for a text at most, no function |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1795,6 +1797,55 @@ Sources of the data: timetables transport.data.gouv.fr, joined version under ODb
 - With more than five or six places the shades can no longer be told apart; then only "all but one" and "all".
 - The orange spot is tiny at first. The film therefore runs on for 30 minutes and draws a ring.
 
+## 54. Times without names
+
+**Principle.** Whoever does not know which seat will be theirs judges more fairly ("veil of ignorance"). In 7 experiments with 6,261 people, those who had first thought in this way more often chose what was best for all together ([Huang, Greene and Bazerman 2019](https://doi.org/10.1073/pnas.1910125116), abstract). Groups that chose shares of income leaned towards the poorest *less* often under the veil than without it ([Herne and Suojanen 2004](https://doi.org/10.1177/0022002703262859), abstract).
+
+**Idea.** Compare two good areas with sorted times and no names: "7, 106, 226, 329 min" against "6, 103, 275, 332 min". Choose first, then see who is who. If one area is nowhere worse in the sorted times, everybody should take it, whoever they are.
+
+**Test** (`names_hidden.py`): 400 random groups per size from 18 German cities. The best average and the next best area at least 50 km away and at most 15 minutes slower; places with 1,000 residents or more; differences under 5 minutes count as none.
+
+| People | Groups with a second area | Somebody better off in each of the two | Settled without names |
+|---|---|---|---|
+| 3 | 272 of 400 | 100% | 6% |
+| 4 | 319 | 100% | 1% |
+| 5 | 346 | 100% | 0% |
+| 6 | 356 | 100% | 1% |
+
+**So hiding the names settles next to nothing.** One area nearly always has the shorter long trip, the other the shorter short ones (the longest trips differ by 41 to 54 minutes, middle value). That is the choice between "Fastest on average" and "Short and fair", which the page already offers. **Dropped as a function.**
+
+**What stays.** With two good areas far apart, opinions *must* differ if each looks only at their own trip: it was so in every group. Nobody is being difficult. Together with section 51 this speaks once more for showing every person's time.
+
+**A warning from the same reading.** Thinking about the others makes people *judge* more fairly, but in competitive situations they then *took* more, since they expected the same of the others; less so where people cooperate ([Epley, Caruso and Bazerman 2006](https://doi.org/10.1037/0022-3514.91.5.872), abstract). A text such as "think of the others" is therefore no safe help.
+
+**Limits.** Large cities of one country; averages of the day; no people asked.
+
+## 55. One place more than people, everybody crosses one out
+
+**Principle.** As in section 35 (choosing an arbitrator by striking out names). New: the places are not drawn at random but come from the map, and there is exactly one more than there are people. Everybody crosses out one; one is left. Whoever crosses out their own worst place can never end up with it. This holds in any order.
+
+**Test** (`cross_out.py`): 400 random groups per size from 18 German cities; the places are the best averages at least 50 km apart, with 1,000 residents or more.
+
+| Way of deciding | Extra average time, 3 / 4 / 5 / 6 people | It is somebody's worst place of the list |
+|---|---|---|
+| **everybody crosses one out** | 5 / 6 / 9 / 9 min | **0%** |
+| the best average | 0 | 17 / 24 / 18 / 11% |
+| everybody names the nearest, most votes win | 2 / 5 / 10 / 15 | 23 / 54 / 68 / 67% |
+| shortest longest trip | 12 / 12 / 12 / 13 | 47 / 34 / 27 / 20% |
+| by lot | 15 / 18 / 18 / 22 | 50 / 54 / 48 / 50% |
+
+**What it says.** Asking "which one is not all right for you?" works better than "which one do you like best?". With 5 or 6 people, voting for the favourite costs 10 to 15 minutes on average (drawing lots 18 to 22) and leaves somebody with their worst place in two of three groups. That is how it goes in a chat when everybody names their favourite.
+
+**What it does not say.** The map alone does it better: the best average costs nothing extra, and "Short and fair" (measured by its own value) is lower with the shortest longest trip than after crossing out. Crossing out is worth it only for what the map does not know: too dear, been there, no bed.
+
+**Where it breaks down.**
+- The order still changes the result in 45 to 80% of the groups (12 orders tried for each). Who goes last knows most.
+- In the test people cross out by travel time only and do not plan ahead.
+- The map gives no list of places, and that stays so: the group picks its few places from the colours. A worse list gives worse results (section 35: 13 to 17 minutes).
+- Studies found weaknesses in a related way of choosing arbitrators, where all strike and rank at once; making a short list and letting the other side choose from it did better ([de Clippel and others 2014](https://doi.org/10.1257/aer.104.11.3434), abstract).
+
+**Would a visitor notice it?** Only as a sentence in the help: "Several good areas? Pick one more than you are people, and let everybody cross one out." A suggestion, no function.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1913,3 +1964,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 46. Same colour, not the same trip (section 51): `farthest_chooses.py <numbers with list.f32> ../../docs/lists.json` (7 minutes).
 47. The place before the date (section 52): `wrong_day.py <folder of night.py> ../../docs/lists.json` (5 minutes).
 48. The film (section 53): `all_meet.py <numbers> all_meet.gif all_meet.png`.
+49. Times without names (section 54): `names_hidden.py <numbers>`; crossing out (section 55): `cross_out.py <numbers>` (each under a minute).
