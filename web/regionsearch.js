@@ -25,6 +25,7 @@
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
+import { startSurely } from "./sureworker.js";
 import { settings } from "./settings.js";
 import { fetchDataFile, isLoading, onLoading, readContainerDirectory, unpackStream } from "./data.js";
 import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
@@ -46,11 +47,12 @@ onLoading((bytes) => report({ type: "arrived", bytes }));
 // their memory back at once; an engine merely let go of stays in WebKit for many seconds.
 const FRESH_ABOVE = 100e6;                                               // bytes
 function startHelper() {
-  const waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
+  const waiting = new Map(), helper = { end: () => worker.terminate(), isAsked: () => waiting.size > 0, memoryBytes: 0, isTrickling: false };
   let next = 1, worker = null;
-  const failAll = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
+  let broken = null;                                                      // a helper that never came, or stopped: later questions fail at once, too, and do not wait for good
+  const failAll = (event) => { broken = new Error(event.message || "a helper stopped"); for (const { reject } of waiting.values()) reject(broken); waiting.clear(); };
   const begin = () => {
-    worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }); worker.onerror = failAll;
+    worker = startSurely(new URL("regionhelper.js", import.meta.url)); worker.onerror = failAll;
     worker.onmessage = ({ data }) => {
       if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
       if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
@@ -60,7 +62,7 @@ function startHelper() {
     };
   };
   // After "profiles" the helper holds nothing that is used again.
-  helper.ask = (message) => new Promise((resolve, reject) => { const id = next++; waiting.set(id, { resolve, reject, isDoneWith: message.job === "profiles" }); worker.postMessage(Object.assign({ id }, message)); });
+  helper.ask = (message) => new Promise((resolve, reject) => { if (broken) { reject(broken); return; } const id = next++; waiting.set(id, { resolve, reject, isDoneWith: message.job === "profiles" }); worker.postMessage(Object.assign({ id }, message)); });
   begin(); return helper;
 }
 
@@ -467,7 +469,7 @@ async function searchProfiles(message) {
   const idle = async () => {
     const begun = performance.now(); let isTold = false;
     const timer = message.restAfter ? setInterval(() => {
-      if (!isAtRest()) return;
+      if (!isAtRest() || helpers.some((helper) => helper.isAsked())) return;                                // one that is ended now would never answer
       if (!isTold) { isTold = true; postMessage({ type: "atRest", identifier }); }                        // all that was handed over is final: the page may keep it
       if (performance.now() - begun >= message.restAfter) { for (const helper of helpers) helper.end(); helpers = []; }
     }, Math.min(1000, message.restAfter)) : 0;
@@ -528,8 +530,9 @@ async function searchProfiles(message) {
 }
 
 let earlier = Promise.resolve();
-self.onmessage = (event) => { if (event.data.type === "isBusy") Promise.all(helpers.map((helper) => helper.ask({ job: "isBusy" }))).then((answers) => report({ type: "busy", question: event.data.question, isBusy: isLoading() || answers.some((one) => one.isBusy) }), () => {}); else if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
+self.onmessage = (event) => { if (event.data.type === "isBusy") Promise.all(helpers.map((helper) => helper.ask({ job: "isBusy" }))).then((answers) => report({ type: "busy", question: event.data.question, isBusy: isLoading() || answers.some((one) => one.isBusy) }), () => report({ type: "busy", question: event.data.question, isBusy: false })); else if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "rest") { for (const helper of helpers) helper.end(); helpers = []; } else if (message.type === "forgetList") lists.delete(message.list); else if (message.type === "calculate") { await wakeHelpers(); await calculate(message); } else if (message.type === "search") { await wakeHelpers(); await (message.places || message.list ? searchList(message) : searchProfiles(message)); } }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
 }
+postMessage({ isHere: true });                                          // sureworker.js: the program runs

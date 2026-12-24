@@ -287,3 +287,4 @@ async function work(data) {
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
 }
+postMessage({ isHere: true });                                          // sureworker.js: the program runs
