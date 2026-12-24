@@ -1,0 +1,525 @@
+diff --git a/checks/site/meeting_end_check.js b/checks/site/meeting_end_check.js
+new file mode 100644
+index 00000000..0c828020
+--- /dev/null
++++ b/checks/site/meeting_end_check.js
+@@ -0,0 +1,29 @@
++// Browser check of the trial "end" (web/meetingend.js): node checks/site/meeting_end_check.js <served folder> <page in it> [laptop|phone]
++// The minutes are compared with a slow sum over the same trips, minute by minute, and with the page's hourly minutes for the way home.
++const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path"), [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.length || options.includes(one)), shots = process.env.SHOTS;
++let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
++const clock = (minutes) => Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"), minutesOf = (text) => { const found = /(?:(\d+)\u00a0h)?\u00a0?(?:(\d+)(?:\u00a0min)?)?/.exec(text); return 60 * Number(found[1] || 0) + Number(found[2] || 0); };
++const SETS = [["Göttingen", [51.5367, 9.9266], [[53.5528, 10.0067], [50.943, 6.9589], [51.3453, 12.3822]]], ["Nordstemmen", [52.16, 9.783], [[52.3765, 9.741]]], ["Maastricht", [50.8503, 5.6909], [[52.0893, 5.1097], [51.2172, 4.4214]]]];
++(async () => {
++  const server = await serve(path.resolve(folder)), browser = await chromium.launch();
++  for (const size of sizes) for (const [name, spot, places] of SETS) {
++    const isPhone = size === "phone", context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
++    await tab.goto(address + page + "#trials=1&end=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.drawn() && germanyTravelTimes.drawn().count > 0, null, { timeout: 60000 }); if (await tab.isVisible("#trialStripClose")) await tab.click("#trialStripClose");
++    const done = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && !germanyTravelTimes.regionMap.searchesLeft(), null, { timeout: 150000 }); };
++    const tap = async ([latitude, longitude]) => { await tab.evaluate(([latitude, longitude]) => { if (!document.querySelector("#selectionCard").hidden) document.querySelector("#selectionClose").click(); germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 11 }); }, [latitude, longitude]); await tab.waitForTimeout(800); const at = await tab.evaluate(([latitude, longitude]) => { const spot = germanyTravelTimes.map.project([longitude, latitude]), frame = germanyTravelTimes.map.getContainer().getBoundingClientRect(); return [frame.left + spot.x, frame.top + spot.y]; }, [latitude, longitude]); if (isPhone) await tab.touchscreen.tap(...at); else await tab.mouse.click(...at); };
++    for (const place of places) { await tap(place); await tab.click("#addPlaceButton"); await done(); }
++    await tap(spot); await done(); await tab.waitForTimeout(500); const from = Date.now(); await tab.click("#endButton"); await tab.waitForFunction(() => /\d:\d\d.*\.$/.test(document.querySelector("#endLine").textContent), null, { timeout: 60000 }); const took = (Date.now() - from) / 1000;
++    if (shots) await tab.screenshot({ path: `${shots}/end-${size}-${places.length}.png` });
++    const { lists, apart, hoursSeen } = await tab.evaluate(() => { const { regionMap, map } = germanyTravelTimes, at = map.getCenter(), tile = regionMap.tiles.at(at.lat, at.lng), keys = regionMap.asideKeys(); let apart = 0, hoursSeen = 0; const lists = keys.map((key) => { const { trips } = regionMap.tripsAt(key, tile), pairs = []; for (let at = 0; at < trips.length; at += 2) pairs.push([trips[at], trips[at + 1]]); return pairs; });
++      keys.forEach((key, one) => { const hours = regionMap.hoursAsideAt(key, tile), trips = lists[one]; if (hours) for (let hour = 8; hour < 21; hour++) { let sum = 0, next = 0; for (let second = 3600 * hour; second < 3600 * hour + 3600; second += 5) { while (trips[next][0] < second) next++; sum += trips[next][1] - second; } apart = Math.max(apart, Math.abs(sum / 720 / 60 - hours[hour])); hoursSeen++; } }); return { lists, apart, hoursSeen }; });
++    const again = await tab.evaluate(() => new Promise((resolve) => setTimeout(resolve, 600)));
++    for (let hour = 14; hour <= 18; hour++) {
++      if (hour > 14) await tab.click("#endHour button:last-child"); const line = await tab.evaluate(() => document.querySelector("#endHour span").textContent + " | " + document.querySelector("#endLine").textContent);
++      const mean = (end) => { let sum = 0; for (const trips of lists) { const next = trips.find(([leaves]) => leaves >= 60 * end + 300); if (!next) return Infinity; sum += (next[1] - 60 * end) / 60; } return sum / lists.length; };
++      const asked = 60 * hour, gains = []; for (let end = asked - 30; end <= asked + 30; end += 5) gains.push([mean(asked) - mean(end), end]); const most = Math.max(...gains.map(([gain]) => gain)), said = /End at (\d+:\d+) rather than \d+:\d+: .*? is (.*?) shorter/.exec(line);
++      check(`${size}: ${name}, ${lists.length} home: ${hour}:00`, said ? most >= 4.5 && Math.abs(minutesOf(said[2]) - most) <= 1 && gains.some(([gain, end]) => clock(end) === said[1] && gain > most - 1) : most < 5.5 && /good time to end/.test(line), line.split(" | ")[1]);
++    }
++    check(`${size}: ${name}: no script errors, ${took.toFixed(1)} s after the press`, !errors.length, errors.slice(0, 2).join(" / ") + (hoursSeen ? `trips against hourly minutes: at most ${apart.toFixed(2)} min apart in ${hoursSeen} hours` : "")); await context.close();
++  }
++  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/checks/site/share_page_check.js b/checks/site/share_page_check.js
+new file mode 100644
+index 00000000..6bde9b65
+--- /dev/null
++++ b/checks/site/share_page_check.js
+@@ -0,0 +1,26 @@
++// Browser check of the trial "share" (web/share.js): node checks/site/share_page_check.js <served folder> <page in it> [laptop|phone]
++// A sentence for every hour, there and back, in several countries; the station named lies on the way; nothing breaks. The sum itself: share_rule_check.mjs.
++const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path"), [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.length || options.includes(one)), shots = process.env.SHOTS;
++let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
++const SETS = [["Berlin", [52.525, 13.369], [[50.943, 6.9589], [48.7838, 9.1829], [47.9977, 7.8421]]], ["Stockholm", [59.3303, 18.0586], [[58.4165, 15.625], [55.6092, 13.0007], [59.2787, 15.211]]], ["København", [55.6728, 12.5646], [[55.4015, 10.387], [56.1502, 10.2045]]]];
++const SENTENCE = /^(Nobody shares more than 20 min of the way\.|((Two|Three|Both|All \d) of you( \([^)]*(\([^)]*\)[^)]*)*\))? (can )?share the (last|first) .+?\.)( Or (both|all \d) of you could share .+\.)?|(Both|All \d) of you (can|could) share .+\.|(Both|All \d) of you the .+\.)$/;
++(async () => {
++  const server = await serve(path.resolve(folder)), browser = await chromium.launch();
++  for (const size of sizes) for (const [name, spot, places] of SETS) {
++    const isPhone = size === "phone", context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
++    await tab.goto(address + page + "#trials=1&share=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.drawn() && germanyTravelTimes.drawn().count > 0, null, { timeout: 60000 });
++    if (await tab.isVisible("#trialStripClose")) await tab.click("#trialStripClose");
++    const done = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && !germanyTravelTimes.regionMap.searchesLeft(), null, { timeout: 150000 }); };
++    const tap = async ([latitude, longitude]) => { await tab.evaluate(([latitude, longitude]) => { if (!document.querySelector("#selectionCard").hidden) document.querySelector("#selectionClose").click(); germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 11 }); }, [latitude, longitude]); await tab.waitForTimeout(800); const at = await tab.evaluate(([latitude, longitude]) => { const place = germanyTravelTimes.map.project([longitude, latitude]), frame = germanyTravelTimes.map.getContainer().getBoundingClientRect(); return [frame.left + place.x, frame.top + place.y]; }, [latitude, longitude]); if (isPhone) await tab.touchscreen.tap(...at); else await tab.mouse.click(...at); };
++    for (const place of places) { await tap(place); await tab.click("#addPlaceButton"); await done(); }
++    const line = async () => { await tab.waitForFunction(() => /share/.test(document.querySelector("#shareLine").textContent), null, { timeout: 60000 }); return tab.evaluate(() => document.querySelector("#shareHour span").textContent + " | " + document.querySelector("#shareLine").textContent.replace(/\u00a0/g, " ")); };
++    await tap(spot); await done(); await tab.waitForTimeout(500); const from = Date.now(); await tab.click("#shareButton"); await line(); const took = ((Date.now() - from) / 1000).toFixed(1);
++    if (shots) await tab.screenshot({ path: `${shots}/share-${size}-${places.length}.png` });
++    for (const way of ["There by", "Way back from"]) {
++      if (way !== "There by") { await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((button) => button.textContent.includes("to the places")).click()); await done(); }
++      for (let step = 0; step < 4; step++) { if (step) await tab.click("#shareHour button:last-child"); const [hour, text] = (await line()).split(" | "), word = way === "There by" ? "last" : "first"; check(`${size}: ${name}: ${hour}`, hour.startsWith(way) && SENTENCE.test(text) && (/^Nobody/.test(text) || text.includes("the " + word)), text); }
++    }
++    check(`${size}: ${name}: no script errors, ${took} s after the press`, !errors.length, errors.slice(0, 2).join(" / ")); await context.close();
++  }
++  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/checks/site/share_rule_check.mjs b/checks/site/share_rule_check.mjs
+new file mode 100644
+index 00000000..32d1a208
+--- /dev/null
++++ b/checks/site/share_rule_check.mjs
+@@ -0,0 +1,25 @@
++// The rule of the trial "share" (web/share.js) on made-up trips: node checks/site/share_rule_check.mjs <served folder with share.js>
++import { pathToFileURL } from "node:url"; import path from "node:path"; import { readFileSync } from "node:fs";
++const source = readFileSync(path.resolve(process.argv[2], "share.js"), "utf8").replace(/^import .*data\.js";$/m, "const downloadJson = null;");
++const { commonWay, shareText } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
++let failures = 0; const check = (name, isRight, detail) => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + "  (" + detail + ")"); };
++const clock = (text) => { const [hours, minutes] = text.split(":").map(Number); return hours * 3600 + minutes * 60; }, HALF = 4, hub = { station: 1, name: "Mitte, Hauptbahnhof" };       // four steps of 15 seconds: each half of a change is a minute
++const pack = (at, end) => [at, end * 128 + 123 - HALF];
++// To the hub: [leaves home, at the hub]; from the hub: [leaves the hub, at the spot]; direct: door to door. The way back is the same day seen in a mirror.
++const mirror = (time) => clock("24:00") - time, table = (pairs) => new Map([[1, Int32Array.from(pairs.flat())]]);
++function run(people, onward, limit, isTowards) {
++  const turn = (time) => (isTowards ? time : mirror(time)), toHub = ([leaves, there]) => (isTowards ? pack(-(clock(there) + 60), -clock(leaves)) : pack(mirror(clock(there)) - 60, mirror(clock(leaves)))), onwards = ([leaves, there]) => (isTowards ? pack(clock(leaves) - 60, clock(there)) : pack(-(mirror(clock(leaves)) + 60), -mirror(clock(there))));
++  return commonWay({ people: people.map(({ name, direct }) => ({ name, trips: direct.map((trip) => trip.map((time) => turn(clock(time)))).map((trip) => (isTowards ? trip : trip.reverse())) })), tables: people.map(({ legs }) => table(legs.map(toHub))), spotTable: table(onward.map(onwards)), hubs: [hub], limit: turn(clock(limit)), isTowards });
++}
++const onward = [["11:00", "13:00"], ["12:00", "13:50"]], anna = { name: "Anna", legs: [["9:00", "11:50"]], direct: [["9:00", "13:50"]] }, ben = { name: "Ben", legs: [["10:00", "11:57"]], direct: [["10:00", "13:50"]] };
++const sits = { name: "Cem", legs: [["10:30", "11:59"]], direct: [["10:30", "13:50"]] }, misses = { name: "Dora", legs: [["10:30", "11:59"]], direct: [["9:20", "13:50"]] }, early = { name: "Emil", legs: [["9:40", "11:40"]], direct: [["10:00", "13:55"]] }, never = { name: "Finn", legs: [["7:00", "11:00"]], direct: [["9:55", "13:55"]] };
++for (const isTowards of [true, false]) {
++  const way = isTowards ? "there" : "back", tell = (people) => { const found = run(people, onward, "14:00", isTowards); return [found, shareText(found, isTowards).replace(/\u00a0/g, " ")]; };
++  let [found, text] = tell([anna, ben]); check(way + ": both catch the 12:00", found.shared.count === 2 && found.shared.seconds === 110 * 60 && /^Both of you share the (last|first) 1 h 50, (from|to) Mitte Hbf\.$/.test(text), text);
++  [found, text] = tell([anna, sits]); check(way + ": whoever sits in the train needs no time to change", found.shared && found.shared.count === 2 && found.shared.seconds === 110 * 60, text);
++  [found, text] = tell([anna, misses]); check(way + ": one minute is too short for a change", !found.shared && !found.join && /^Nobody/.test(text), text);
++  [found, text] = tell([anna, ben, early]); check(way + ": the third loses 20 minutes", found.shared.count === 2 && found.join.lost === 20 * 60 && /^Two of you .* Or all 3 of you .*, if Emil (leaves 20 min earlier|is home 20 min later)\.$/.test(text), text);
++  [found, text] = tell([anna, ben, never]); check(way + ": nearly three hours lost is no offer", found.shared.count === 2 && !found.join && /^Two of you \(Anna and Ben\) share/.test(text), text);
++  check(way + ": nobody has a trip by 9:00", run([anna, ben], onward, "9:00", isTowards) === null, "null");
++}
++console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
+diff --git a/prototype/trains_per_station.py b/prototype/trains_per_station.py
+index fea68cd6..a05c71b0 100644
+--- a/prototype/trains_per_station.py
++++ b/prototype/trains_per_station.py
+@@ -6,7 +6,9 @@ Writes trains.json, and trains-set-<key>.json for every additional set: those ha
+ Because the name of a stations file changes with its content, the numbers can never be used for another list. Trains: arrivals of everything but buses and trams.
+ Also writes the train stations themselves for the page's first search, which then does not wait for the stations files of all countries: trainstations.json and
+ trainstations-<key>.json, one for every source whose licence asks that what is made from it stays under the same licence (and for every additional set). Each:
+-{ "names": one per line, "latitudes", "longitudes": degrees * 10,000, "trains": base64 as above }; trainstations.json also names the "others"."""
++{ "names": one per line, "latitudes", "longitudes": degrees * 10,000, "trains": base64 as above }; trainstations.json also names the "others".
++Beside each of these trainstops....json, for the trial "share" (web/share.js), row by row: { "files": the stations files, "of": base64, one byte a row, the file by its place in "files",
++"stations": the number of the station in that file, each as the step from the row before }."""
+ import base64, json, pathlib, re, sys
+ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "prep"))
+ import numpy as np
+@@ -33,16 +35,20 @@ def write_stations(site, target, manifest, countries):
+         else: common.append(one)
+     others = {f"trainstations-{key}.json": [one] for key, one in apart.items()}
+     for name, parts in {"trainstations.json": common, **others}.items():
+-        kept = {}                                 # a station that stands in several lists under one name: once, with the most trains
+-        for part in parts:
++        kept, numbers = {}, {}                                 # a station that stands in several lists under one name: once, with the most trains
++        for place, part in enumerate(parts):
+             stations = read_container(site / part["stations"]["file"]["file"])[1]; at, text = stations["name_offsets"], stations["names_utf8"].tobytes()
+             for station, mark in zip(np.flatnonzero(stations["train_station"]), base64.b64decode(marks_of(site, part)[1])):
+                 key = (text[at[station]:at[station + 1]].decode().replace("\n", " "), round(int(stations["latitude_e7"][station]) / 1e3), round(int(stations["longitude_e7"][station]) / 1e3))
++                if mark > kept.get(key, -1): numbers[key] = (place, int(station))
+                 kept[key] = max(mark, kept.get(key, 0))
+         rows = sorted(kept)                       # alike names side by side pack better
+         found = {"names": "\n".join(row[0] for row in rows), "latitudes": [row[1] for row in rows], "longitudes": [row[2] for row in rows], "trains": base64.b64encode(bytes(kept[row] for row in rows)).decode()}
+         if name == "trainstations.json": found["others"] = list(others)
+         (target / name).write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")) + "\n")
++        steps = np.diff([numbers[row][1] for row in rows], prepend=0).tolist()
++        stops = {"files": [part["stations"]["file"]["file"] for part in parts], "of": base64.b64encode(bytes(numbers[row][0] for row in rows)).decode(), "stations": steps}
++        (target / name.replace("trainstations", "trainstops")).write_text(json.dumps(stops, separators=(",", ":")) + "\n")
+         print(f"{name}: {len(rows)} train stations")
+ 
+ 
+diff --git a/web/aside.js b/web/aside.js
+index 8923afec..2200a61e 100644
+--- a/web/aside.js
++++ b/web/aside.js
+@@ -3,16 +3,18 @@
+ // search. The map goes first: nothing starts before it is finished, and whatever runs here ends as soon as the map needs something new.
+ // What is found stands in the page's own list of searches, so a later change to that day begins with it; what is there already (a day
+ // looked at before, a search kept from an earlier visit) is taken from there.
+-//     want(tile, jobs)      what the card shows now; [] when nothing. jobs as in want of regionmap.js, each with its key
++//     want(tile, jobs)      what the card shows now; [] when nothing. jobs as in want of regionmap.js, each with its key; a job with parts is wanted for these
++//                           regions of the timetables instead of those of the tile
+ //     stateOf(job, tile)    "here", "coming" or "failed"
+ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile, partsFor, isAtHand, mayStart, startMessage, orderOf, lateParts, onChange }) {
+   let tile = -1, jobs = [], worker = null, workerView = "", running = null, current = null, starting = false, restTimer = 0;
+   const failed = new Set(), REST_MILLISECONDS = 20000, times = [];
+-  const isHere = (job) => { const one = searches.get(job.key), chunk = chunkOfTile(tile); return Boolean(one && chunk && isAtHand(one, chunk)); };
++  const nameOf = (job) => job.key + (job.parts ? "/" + job.parts.join() : "");
++  const isHere = (job) => { const one = searches.get(job.key), chunk = chunkOfTile(tile); return Boolean(one && chunk && (job.parts ? one.position && (one.isPacking || job.parts.every((part) => one.raw[part])) : isAtHand(one, chunk))); };
+   function end() { clearTimeout(restTimer); if (worker) worker.terminate(); worker = null; workerView = ""; running = current = null; }
+   function giveUp(view) { failed.add(view); end(); onChange(); step(); }
+   function want(nextTile, nextJobs) {
+-    if (nextTile === tile && nextJobs.map((job) => job.key).join("\n") === jobs.map((job) => job.key).join("\n")) return;
++    if (nextTile === tile && nextJobs.map(nameOf).join("\n") === jobs.map(nameOf).join("\n")) return;
+     tile = nextTile; jobs = nextJobs; failed.clear(); step();
+   }
+   // The jobs still to do, those of the view whose timetables are loaded first.
+@@ -24,7 +26,7 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
+     for (const job of left) if (!searches.has(job.key)) { const one = newSearch(job); one.usedAt = now; findKept(one, step).then(() => { onChange(); step(); }); }
+     const next = left.find((job) => { const one = searches.get(job.key); return one.isLookedUp && one.access; });
+     if (!next) { if (!left.length) rest(); return; }
+-    clearTimeout(restTimer); search(searches.get(next.key), partsFor(chunk));
++    clearTimeout(restTimer); search(searches.get(next.key), next.parts || partsFor(chunk));
+   }
+   function rest() { current = null; clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); }
+   async function search(one, parts) {
+diff --git a/web/main.js b/web/main.js
+index a97c66be..089c4ae5 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -2,6 +2,8 @@
+ import { spotPicture } from "./spotpicture.js";
+ import { renderWeek } from "./week.js";
+ import { withoutNumber } from "./sharednames.js";
++import { endText } from "./meetingend.js";
++import { commonWay, hubsBetween, isNearSpot, loadHubs, shareText } from "./share.js";
+ import { borderOfPicture } from "./beforeline.js";
+ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
+ import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+@@ -1688,8 +1690,10 @@ function meanHours(jobs, hoursOf) {
+ function renderBesideMap() {
+   if (!regionMap) return;
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
+-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back);
++  const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [];
++  const share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
++  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderShare(share); renderEnd(home);
+ }
+ // Which day is being worked out, and how far it is with several places: never a silent wait.
+ function comingText(others) {
+@@ -1721,6 +1725,75 @@ function renderBack(jobs) {
+   const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
+   if (element("backLine").textContent !== text) element("backLine").textContent = text;
+ }
++const pairsOf = (found) => found && found.trips;
++// Trial "share": who shares the ride to the chosen spot. A button, then a sentence for one hour of arrival (or of the start of the way back), and two arrows for the hour.
++let shareFor = -1, shareHubs = null, shareTables = null; const shareHour = { from: 14, to: 18 };       // shareHubs: null, a promise, "failed" or the list
++const pointOfTile = (tile) => { const [latitude, longitude] = tiles.point(tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7 }; };
++const sharePeople = () => { const spot = pointOfTile(state.selection.tile); return wantedJobs().filter((job) => !isNearSpot(pointOfTile(job.tile), spot)); };
++// The towns of the places, and the full name where two are in one town.
++const townsOf = (people) => { const towns = people.map(({ name }) => shortNameOf(name.split(/[,/]/)[0])); return towns.map((town, at) => (town && towns.indexOf(town) === towns.lastIndexOf(town) ? town : people[at].name)); };
++const isShareOn = () => trialChoice("share") === "on" && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 1;
++function askForHubs() {
++  if (shareHubs) return;
++  shareHubs = (async () => {
++    const canonical = canonicalStations || (countries ? await loadCanonicalStations(countries) : null), offsets = new Map([[manifest.stations.file.file, 0], ...(countries ? countries.feeds.map((feed) => [feed.stations.file, feed.offset]) : [])]);
++    return (await loadHubs((file) => offsets.get(file))).map((hub) => (canonical ? { ...hub, station: canonical[hub.station] } : hub));
++  })();
++  shareHubs.then((found) => { shareHubs = found; }, () => { shareHubs = "failed"; }).then(renderBesideMap);
++}
++// What the sentence needs: the stations on the way, and the search from or to the spot at these stations.
++function shareOfSpot() {
++  askForHubs(); if (!Array.isArray(shareHubs)) return { hasFailed: shareHubs === "failed" };
++  const { tile } = state.selection, people = sharePeople().map((job) => ({ ...job, key: keyOf(job) })), direction = otherWay(), name = [state.direction, tile, ...people.map(({ key }) => key)].join("\n");
++  if (!shareTables || shareTables.name !== name) { const hubs = hubsBetween(shareHubs, people.map((job) => pointOfTile(job.tile)), pointOfTile(tile)); shareTables = { name, hubs, people, tables: null, isAsked: false }; }
++  const parts = regionMap.partsOfStations(shareTables.hubs.map((hub) => hub.station)), job = { ...jobOfPlace({ identifierText: tiles.idText(tile), tile, name: "", weight: 1 }, { ...state, direction }), parts }; job.key = keyOf(job);
++  return parts && parts.length ? { job } : {};
++}
++// Two arrows and the hour between them, for the trials "share" and "end".
++function hourButtons(row, hours, keyNow) {
++  row.innerHTML = "<button type=\"button\" class=\"quiet\" aria-label=\"An hour earlier\">‹</button><span></span><button type=\"button\" class=\"quiet\" aria-label=\"An hour later\">›</button>";
++  row.querySelectorAll("button").forEach((button, at) => { button.onclick = () => { hours[keyNow()] = Math.min(23, Math.max(6, hours[keyNow()] + (at ? 1 : -1))); renderBesideMap(); }; });
++}
++function renderShare(share) {
++  let box = document.getElementById("shareBox");
++  if (!box) {
++    box = document.createElement("div"); box.id = "shareBox"; box.innerHTML = "<button type=\"button\" id=\"shareButton\" class=\"quiet\">Who shares the ride?</button><div id=\"shareAnswer\"><div id=\"shareHour\" class=\"hourChoice\"></div><div id=\"shareLine\" class=\"note\" role=\"status\"></div></div>"; element("selectionCard").insertBefore(box, element("addPlaceButton"));
++    element("shareButton").onclick = () => { shareFor = state.selection.tile; renderBesideMap(); };
++    hourButtons(element("shareHour"), shareHour, () => state.direction);
++  }
++  box.hidden = !isShareOn(); if (box.hidden) { if (!state.selection) shareFor = -1; return; }
++  element("shareButton").hidden = Boolean(share); element("shareAnswer").hidden = !share; if (!share) return;
++  const isTowards = state.direction !== "to", hour = shareHour[state.direction], { tile } = state.selection, { job } = share, say = (text) => { if (element("shareLine").textContent !== text) element("shareLine").textContent = text; };
++  element("shareHour").querySelector("span").textContent = (isTowards ? "There by " : "Way back from ") + hour + ":00";
++  if (share.hasFailed || (job && regionMap.asideStateOf(job, tile) === "failed")) { say("Could not be loaded."); return; }
++  if (!job) { say(Array.isArray(shareHubs) ? "No train station lies on the way of two of you." : "Loading the stations …"); return; }
++  const now = shareTables, { people, hubs } = now, trips = people.map(({ key }) => pairsOf(regionMap.tripsAt(key, tile)));
++  if (regionMap.asideStateOf(job, tile) !== "here" || trips.some((one) => !one)) { say(regionMap.asideNow() ? "Looking for common trains …" : "Follows when the map is finished."); return; }
++  if (!now.tables) {
++    say("Looking for common trains …");
++    if (!now.isAsked) { now.isAsked = true; Promise.all([job.key, ...people.map(({ key }) => key)].map((key) => regionMap.timesAtStations(key, hubs.map((hub) => hub.station)))).then(([spotTable, ...tables]) => { now.spotTable = spotTable; now.tables = tables; renderBesideMap(); }); }
++    return;
++  }
++  const names = townsOf(people);
++  const found = now[hour] !== undefined ? now[hour] : (now[hour] = commonWay({ people: people.map((person, at) => ({ name: names[at], trips: trips[at] })), tables: now.tables, spotTable: now.spotTable, hubs, limit: hour * 3600, isTowards }));
++  say(found ? shareText(found, isTowards) : "Not all of you have a trip then.");
++}
++// Trial "end": when the meeting at the chosen spot should end. The way home is that "to the places", so with this direction on the map nothing more is searched.
++let endFor = -1; const endHour = { end: 14 };
++const isEndOn = () => trialChoice("end") === "on" && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 0;
++const jobsHome = () => { const near = new Set(sharePeople().map((job) => job.tile)); return jobsOfView({ direction: "to" }).filter((job) => near.has(job.tile)); };
++function renderEnd(jobs) {
++  let box = document.getElementById("endBox");
++  if (!box) {
++    box = document.createElement("div"); box.id = "endBox"; box.innerHTML = "<button type=\"button\" id=\"endButton\" class=\"quiet\">When should it end?</button><div id=\"endAnswer\"><div id=\"endHour\" class=\"hourChoice\"></div><div id=\"endLine\" class=\"note\" role=\"status\"></div></div>"; element("selectionCard").insertBefore(box, element("addPlaceButton"));
++    element("endButton").onclick = () => { endFor = state.selection.tile; renderBesideMap(); }; hourButtons(element("endHour"), endHour, () => "end");
++  }
++  box.hidden = !isEndOn(); if (box.hidden) { if (!state.selection) endFor = -1; return; }
++  element("endButton").hidden = jobs.length > 0; element("endAnswer").hidden = !jobs.length; if (!jobs.length) return;
++  const { tile } = state.selection, found = jobs.map((job) => regionMap.tripsAt(job.key, tile)), trips = found.map(pairsOf); element("endHour").querySelector("span").textContent = "It ends at " + endHour.end + ":00";
++  const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
++  if (element("endLine").textContent !== text) element("endLine").textContent = text;
++}
+ // On a laptop the card lies on the map. When it, or the strip of a trial, covers the spot that was clicked, the map moves the shorter way out from under it.
+ // The card grows while its times come in, so the map waits until the times are there and the height has stayed the same for a moment: one move, not three.
+ // No move any more after the visitor has moved the map.
+diff --git a/web/meetingend.js b/web/meetingend.js
+new file mode 100644
+index 00000000..3cfb50bd
+--- /dev/null
++++ b/web/meetingend.js
+@@ -0,0 +1,28 @@
++// ON TRIAL (end): "When should the meeting end?" A few minutes earlier or later can save half an hour on the way home, because the trains have a beat. Idea:
++// ideas/medical-imaging.md, 5i. Read from the trips of the way home, which hold every departure of the day; so all minutes cost no more than one.
++const AROUND = 30 * 60, STEP = 5 * 60, GOODBYE = 5 * 60, WORTH = 5 * 60, NEVER = 48 * 3600;                   // seconds; GOODBYE: from the end of the meeting to setting out
++// people: [{ name, weight, trips, walk }], walk: the seconds on foot all the way; trips [leaving, arriving] in seconds, each arriving before every later one. Answers, for a meeting that ends at that second, how long
++// each of them is on the way until home, waiting included; null: somebody has no trip any more.
++export function waysHome(people, end) {
++  const ways = people.map(({ trips, walk = Infinity }) => { let low = 0, high = trips.length; while (low < high) { const middle = (low + high) >> 1; if (trips[middle][0] < end + GOODBYE) low = middle + 1; else high = middle; } const way = Math.min(low < trips.length ? trips[low][1] - end : Infinity, walk + GOODBYE); return way < NEVER ? way : null; });
++  return ways.includes(null) ? null : ways;
++}
++const meanOf = (people, ways) => { const all = people.reduce((sum, { weight }) => sum + weight, 0); return ways.reduce((sum, way, at) => sum + way * people[at].weight, 0) / all; };
++// { end, saved, mean, gains } of the best end within half an hour, the nearest to the one asked for among equals; null: no trip after the one asked for.
++export function bestEnd(people, asked) {
++  const now = waysHome(people, asked); if (!now) return null;
++  const mean = meanOf(people, now); let best = { end: asked, saved: 0, mean, gains: now.map(() => 0) };
++  for (let step = STEP; step <= AROUND; step += STEP) for (const end of [asked - step, asked + step]) {
++    const ways = waysHome(people, end), saved = ways ? mean - meanOf(people, ways) : -Infinity; if (saved > best.saved + 30) best = { end, saved, mean: mean - saved, gains: ways.map((way, at) => now[at] - way) };
++  }
++  return best;
++}
++const clockText = (seconds) => { const minutes = Math.round(seconds / 60) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
++const lengthText = (seconds) => { const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60); return hours ? hours + "\u00a0h" + (minutes % 60 ? "\u00a0" + String(minutes % 60).padStart(2, "0") : "") : minutes + "\u00a0min"; };
++export function endText(people, asked) {
++  const best = bestEnd(people, asked); if (!best) return "Not everybody gets home after " + clockText(asked) + " that day.";
++  const isAlone = people.length === 1, way = isAlone ? "the way home" : "the way home on average";
++  if (best.saved < WORTH) return clockText(asked) + " is a good time to end: " + lengthText(best.mean + best.saved) + " " + (isAlone ? "until home" : "until home on average") + ", and nothing within half an hour is much better.";
++  const most = Math.max(...best.gains), who = people[best.gains.indexOf(most)].name;
++  return "End at " + clockText(best.end) + " rather than " + clockText(asked) + ": " + way + " is " + lengthText(best.saved) + " shorter" + (isAlone ? "" : ", most for " + who + " (" + lengthText(most) + ")") + ".";
++}
+diff --git a/web/regionmap.js b/web/regionmap.js
+index d5bd8da6..eb4dbb06 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -6,6 +6,7 @@
+ // A chunk is one class of one region: its tiles, the minutes of the places there, their sums (combine.js) and the values shown.
+ //
+ // A tile number is made of the region, the place of the tile in it and its size: no list of all tiles is needed to name one.
++import { readTimes } from "./shorttimes.js";
+ import { settings } from "./settings.js";
+ import { createAccumulator } from "./combine.js";
+ import { createListMap } from "./listmap.js";
+@@ -404,6 +405,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting()) && !isLong(),
+     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
+   });
++  // The times of a place at single stations (numbers of the page), for the trial "share": station -> its pairs. From the search itself, or, once it is packed,
++  // from the workers, region by region.
++  let regionOfStation = null; const picksOpen = new Map(); let nextPick = 1;
++  async function timesAtStations(key, stations) {
++    const one = searches.get(key), found = new Map(), packed = new Map(); if (!one || !one.position || !order) return found;
++    for (const station of stations) {
++      const part = one.raw[partOfStation[station]], number = numberInPart[station];
++      if (part) { const count = part.counts[number]; found.set(station, readTimes({ stations: 1, numbers: 2 * (count + (count & 1)), bytes: part.bytes.subarray(part.starts[number], part.starts[number + 1]) }).pairs.subarray(0, 2 * count)); continue; }
++      if (!regionOfStation) { regionOfStation = new Map(); index.regions.forEach(({ firstStation, stations: many }, region) => { for (let at = 0; at < many; at++) regionOfStation.set(order[firstStation + at], [region, at]); }); }
++      const place = regionOfStation.get(station); if (!place || !one.packed[place[0]]) continue;
++      if (!packed.has(place[0])) packed.set(place[0], []); packed.get(place[0]).push([station, place[1]]);
++    }
++    await Promise.all([...packed].map(async ([region, list]) => {
++      const request = nextPick++, answer = new Promise((resolve) => picksOpen.set(request, resolve));
++      workers[region % workers.length].postMessage({ type: "pick", request, packed: one.packed[region], numbers: list.map(([, number]) => number) });
++      (await answer).forEach((pairs, at) => found.set(list[at][0], pairs));
++    }));
++    return found;
++  }
++  const partsOfStations = (stations) => (partOfStation ? [...new Set(stations.map((station) => partOfStation[station]))].sort((one, other) => one - other) : null);
+   const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
+   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
+   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
+@@ -1108,6 +1129,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
+     } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange(message.type === "trips" ? "trips" : "waits");
+     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
++    } else if (message.type === "picked") { picksOpen.get(message.request)(message.found); picksOpen.delete(message.request);
+     } else if (message.type === "hours" || message.type === "trips") { tileAnswers.set(message.type + "/" + message.place + "/" + message.tile, message.found); onChange("waits");
+     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
+       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
+@@ -1157,7 +1179,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
+     keepOneTime(parts) { oneTimeFor = parts; },
+     waitsAt, endWalksAt, bringExample,
+-    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
++    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
+     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
+     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
+diff --git a/web/settings.js b/web/settings.js
+index 28d3ad92..54b90d7d 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -225,6 +225,8 @@ export const TRIALS = [
+   { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
+   // Third list, by theme (trials/interface/third-list.md).
+   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
++  { key: "share", label: "Who shares the ride?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you want to meet and press “Who shares the ride?”: who sits in the same train, and from where." },
++  { key: "end", label: "When should the meeting end?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you meet and press “When should it end?”: a few minutes can save half an hour on the way home." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/share.js b/web/share.js
+new file mode 100644
+index 00000000..ab303559
+--- /dev/null
++++ b/web/share.js
+@@ -0,0 +1,85 @@
++// ON TRIAL (share): "Who shares the ride?" Everybody travels to the chosen spot on their own, but who comes through the same station in time for the same
++// train has met already. Idea: ideas/living-navigation.md, 19, and ideas/fair-division.md, 37.
++// Read from the times that the map has: from every place to a station, and from there to the spot (one more search, aside.js). At a station the last
++// ride that still arrives in time is common to all who can catch it. So a common way ends at the spot and begins at the station where the last of
++// them joins. Way back ("to the places"): the same with the clock turned round, so one sum serves both; the engine keeps the times that way already.
++import { downloadJson } from "./data.js";
++
++const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15;                             // CHANGE_UNIT_... in engine.c
++const MOST_HUBS = 400, LEAST_TRAINS = 8 * Math.log2(21), DETOUR = 1.5, DETOUR_KILOMETRES = 40, NEAR_KILOMETRES = 2, RIDES_TRIED = 6, SAME_SECONDS = 60;
++export const EARLIER_AT_MOST = 30 * 60, WORTH_SECONDS = 20 * 60, JOIN_WORTH_SECONDS = 60 * 60, JOIN_GAIN_SECONDS = 30 * 60, SMALL_LOSS_SECONDS = 5 * 60, NEARLY_SECONDS = 15 * 60;
++
++// ---- the stations where people can meet: train stations with 20 trains a weekday and more
++let loading = null;
++// offsetOf: the name of a stations file -> the number its first station has in the page, or undefined when it is not in use
++export function loadHubs(offsetOf) {
++  return (loading = loading || (async () => {
++    const names = ["trainstations.json", ...(await downloadJson("trainstations.json")).others], hubs = [];
++    // Those of a set or of one country may be missing: then its stations are.
++    const add = async (name) => {
++      const [rows, stops] = await Promise.all([downloadJson(name), downloadJson(name.replace("trainstations", "trainstops"))]), trains = atob(rows.trains), of = atob(stops.of), titles = rows.names.split("\n"), offsets = stops.files.map(offsetOf); let station = 0;
++      for (let row = 0; row < titles.length; row++) { station += stops.stations[row]; const offset = offsets[of.charCodeAt(row)], mark = trains.charCodeAt(row); if (offset !== undefined && mark >= LEAST_TRAINS) hubs.push({ station: offset + station, name: titles[row], latitude: rows.latitudes[row] / 1e4, longitude: rows.longitudes[row] / 1e4, trains: mark }); }
++    };
++    await Promise.all(names.map((name, at) => (at ? add(name).catch(() => {}) : add(name))));
++    return hubs;
++  })().catch((error) => { loading = null; throw error; }));
++}
++const kilometres = (one, other) => Math.hypot((one.latitude - other.latitude) * 111.2, (one.longitude - other.longitude) * 111.2 * Math.cos((one.latitude + other.latitude) * Math.PI / 360));
++export const isNearSpot = (place, spot) => kilometres(place, spot) < NEAR_KILOMETRES;
++// Those that lie roughly on the way of two people at least, the ones with the most trains.
++export function hubsBetween(hubs, places, spot) {
++  const reach = places.map((place) => DETOUR * kilometres(place, spot) + DETOUR_KILOMETRES);
++  return hubs.filter((hub) => { const rest = kilometres(hub, spot); let count = 0; places.forEach((place, at) => { if (kilometres(place, hub) + rest <= reach[at]) count++; }); return count > 1; }).sort((one, other) => other.trains - one.trains).slice(0, MOST_HUBS);
++}
++
++// ---- the sum
++// Pairs as the engine keeps them: at, the time at the station with the time for a change taken off, and end, the time at the place's or the spot's door. For a way
++// towards the station both are counted backwards (negative), so that in either direction a smaller end is better and two ways fit together when at + at >= 0.
++const seatOf = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;                             // that time for a change, which nobody needs who stays in the train
++// The best end for this person who shares the ride (at, seat, end) of the spot from this station on; Infinity: does not catch it. direct: [end at home, end at the spot]
++function endWith(pairs, ride, direct) {
++  let best = Infinity;
++  for (let one = 0; one < pairs.length; one += 2) {
++    const at = pairs[one], packed = pairs[one + 1], end = packed >> CHANGE_BITS; if (end >= best || at + ride.at + seatOf(packed) + ride.seat < 0) continue;
++    // Too short for a change: then only for somebody who sits in this train already, which shows in a trip of their own just as good.
++    if (at + ride.at >= 0 || direct.some(([home, spot]) => home <= end && spot <= ride.end)) best = end;
++  }
++  return best;
++}
++// people: [{ name, trips }] trips as tripsAt gives them. tables: for each of them station -> pairs. spotTable: the same for the spot. limit: seconds of the day,
++// the arrival (isTowards) or the start of the way back. Answers { count, all, seconds, hub, who } of the longest common way without anybody losing time, and join: all of
++// them from one station on, with at most EARLIER_AT_MOST lost by anyone: { seconds, hub, lost, who }. null: somebody has no trip then.
++export function commonWay({ people, tables, spotTable, hubs, limit, isTowards }) {
++  const last = isTowards ? limit : -limit;
++  const direct = people.map(({ trips }) => trips.map(([leaves, arrives]) => (isTowards ? [-leaves, arrives] : [arrives, -leaves])));
++  const own = direct.map((trips) => trips.reduce((best, [home, spot]) => (spot <= last && home < best ? home : best), Infinity)); if (own.some((end) => end === Infinity)) return null;
++  const sharedOnes = [], joinOnes = [];
++  for (const hub of hubs) {
++    const spotPairs = spotTable.get(hub.station), theirs = tables.map((table) => table.get(hub.station)); if (!spotPairs || !spotPairs.length) continue;
++    const rides = []; for (let one = 0; one < spotPairs.length; one += 2) { const end = spotPairs[one + 1] >> CHANGE_BITS; if (end <= last) rides.push({ at: spotPairs[one], seat: seatOf(spotPairs[one + 1]), end }); }
++    rides.sort((one, other) => other.at - one.at);
++    for (const ride of rides.slice(0, RIDES_TRIED)) {
++      const seconds = ride.end - ride.at - ride.seat, lost = theirs.map((pairs, at) => (pairs && pairs.length ? endWith(pairs, ride, direct[at]) - own[at] : Infinity)), who = people.filter((person, at) => lost[at] <= SAME_SECONDS), most = Math.max(...lost);
++      if (who.length > 1) sharedOnes.push({ worth: (who.length - 1) * seconds,  count: who.length, all: people.length, seconds, hub, who: who.map(({ name }) => name) });
++      if (most <= EARLIER_AT_MOST) joinOnes.push({ worth: seconds - most,  seconds, all: people.length, hub, lost: Math.max(0, most), who: people[lost.indexOf(most)].name });
++    }
++  }
++  // The longest common way; where another station gives nearly as much to as many, the one with more trains: people meet at Frankfurt Hbf, not two stops before it.
++  const bestOf = (ones) => ones.reduce((first, one) => (first && first.worth >= one.worth ? first : one), null), shared = bestOf(sharedOnes);
++  const isAsGood = (one) => one.count === shared.count && one.seconds >= shared.seconds - NEARLY_SECONDS;
++  return { shared: shared && sharedOnes.reduce((first, one) => (isAsGood(one) && one.hub.trains > first.hub.trains ? one : first), shared), join: bestOf(joinOnes) };
++}
++const lengthText = (seconds) => { const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60); return hours ? hours + "\u00a0h" + (minutes % 60 ? "\u00a0" + String(minutes % 60).padStart(2, "0") : "") : minutes + "\u00a0min"; };
++const NUMBERS = ["", "", "Two", "Three", "Four", "Five", "Six"], listed = (names) => names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
++const hubName = ({ name }) => name.replace(/^[^\p{L}]+/u, "").replace(/,? (Hauptbahnhof|Hbf)\b.*$/, " Hbf").replace(/\.$/, "");
++const allOf = (all, isStart) => (all === 2 ? "both of you" : "all " + all + " of you").replace(/^./, (letter) => (isStart ? letter.toUpperCase() : letter));
++// One or two sentences: the common way that costs nobody anything, and one for all of them that costs somebody up to half an hour.
++export function shareText({ shared, join }, isTowards) {
++  const isWorth = shared && shared.seconds >= WORTH_SECONDS, isAll = isWorth && shared.count === shared.all;
++  const isJoinWorth = join && join.lost > SAME_SECONDS && join.seconds >= JOIN_WORTH_SECONDS && !(isAll && join.seconds < shared.seconds + JOIN_GAIN_SECONDS);
++  const way = (one) => (isTowards ? "the last " : "the first ") + lengthText(one.seconds) + (isTowards ? ", from " : ", to ") + hubName(one.hub), price = join && join.who + (isTowards ? " leaves " : " is home ") + lengthText(join.lost) + (isTowards ? " earlier" : " later");
++  // A few minutes for one of them, and all have the same: then that is the answer.
++  if (isJoinWorth && join.lost <= SMALL_LOSS_SECONDS && (!isWorth || join.seconds >= 0.8 * shared.seconds)) return allOf(join.all, true) + " can share " + way(join) + ", if " + price + ".";
++  const first = isWorth ? (isAll ? allOf(shared.all, true) : NUMBERS[shared.count] + " of you (" + listed(shared.who) + ")") + " share " + way(shared) + "." : "";
++  return (first + (isJoinWorth ? (first ? " Or " + allOf(join.all) : allOf(join.all, true)) + " could share " + way(join) + ", if " + price + "." : "")) || "Nobody shares more than " + WORTH_SECONDS / 60 + " min of the way.";
++}
+diff --git a/web/style.css b/web/style.css
+index 27694957..47680f41 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -460,3 +460,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
+ #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
+ #backLine { color: var(--ink); }
++/* ON TRIAL (share, end) */
++#selectionCard > :is(#shareBox, #endBox) { width: 100%; margin: 0 0 10px; } :is(#shareBox, #endBox)[hidden], :is(#shareBox, #endBox) [hidden] { display: none; }
++.hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
++#shareLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
+diff --git a/web/tileworker.js b/web/tileworker.js
+index d890c904..244df944 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -223,6 +223,11 @@ async function unpack(packed) {
+   release(packed);                                                   // a copy of the page's, made for this message
+   return read({ stations, numbers, bytes: new Uint8Array(buffer, 8) });
+ }
++// The times at single stations of a packed region (trial "share").
++async function pick({ request, packed, numbers }) {
++  const { counts, pairs } = await unpack(packed), from = new Uint32Array(counts.length + 1); for (let station = 0; station < counts.length; station++) from[station + 1] = from[station] + 2 * (counts[station] + (counts[station] & 1));
++  postMessage({ type: "picked", request, found: numbers.map((station) => pairs.slice(from[station], from[station] + 2 * counts[station])) }); release(counts, pairs);
++}
+ const read = (short) => { const times = readTimes(short); release(short.bytes); return times; };
+ // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
+ // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
+@@ -352,6 +357,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
+   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
+   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
+   if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
++  if (type === "pick") { const { request, numbers } = event.data; pick(event.data).catch(() => postMessage({ type: "picked", request, found: numbers.map(() => new Int32Array(0)) })); return; }
+   if (type === "unpackPart") { const { place } = event.data; unpackPart(event.data).catch(() => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
+   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
+   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index ea85956d..edee9056 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -4,6 +4,8 @@
+ 
+ // Example places in several countries, none of them special: [longitude, latitude] of a main station.
+ const TOWNS = {
++  Freiburg: [7.8421, 47.9977],
++  Stuttgart: [9.1829, 48.7838],
+   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
+   Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
+ };
+@@ -21,6 +23,8 @@ export const GUIDES = {
+   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
+   resultmaps: { places: ["Köln"], point: "#searchInput" },
+   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
++  share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: "#shareButton", point: "#shareBox", needs: { least: 2, most: 6 } },
++  end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: "#endButton", point: "#endBox", needs: { least: 1, most: 6 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 

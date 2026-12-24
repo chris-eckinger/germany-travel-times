@@ -17,7 +17,7 @@
 | 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
 | 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing. **Dropped by the owner**, who sees no gain in it |
 | 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 12 stretches carry half of all kilometres; 7 seconds for each departure minute here; not tried with visitors |
-| 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | method, suggestion | 20 people from 20 places share 53% of the riding time at the quickest meeting place, 5 people 25%; a place a few minutes slower gives 7 to 13 points more; not tried with visitors |
+| 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | **built as a trial** (`company.patch`), off by default | 20 people from 20 places share 61% of the riding time at the quickest meeting place, 5 people 21%; the card says "10 of 12 can travel at least half an hour with others", 7 to 29 seconds after a press; not tried with visitors |
 | 5i | **The way home, minute by minute:** one row per person, across it the minute the meeting ends | method, suggestion | the right minute saves the group of 47 in Göttingen 14 to 21 minutes a head against ending on the full hour, for nothing; in six towns 0 to 41; not tried with visitors |
 | 5j | **"Half an hour less for this one":** a direct wish instead of a weight | method, suggestion | counting one person double changes nothing for them in 44% of groups of 5, 70% of 10, 91% of 20; the wish does what it says and names its price; not tried with visitors |
 | 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
@@ -516,22 +516,57 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 
 | People (each from another place) | Shared riding time at the quickest meeting place | People who share at least half an hour | Best place up to 15 minutes slower |
 |---|---|---|---|
-| 47 | 69% | 85% | none within 15 minutes |
-| 20 | 53% | 75% | +7 points for 3 minutes |
-| 12 | 41% | 67% | +7 points for 6 minutes |
-| 8 | 33% | 43% | +13 points for 6 minutes |
-| 5 | 25% | 35% | +11 points for 5 minutes |
-| 3 | 2% | 7% | +8 points for 4 minutes |
+| 47 | 73% | 87% | +6 points for 14 minutes |
+| 20 | 61% | 82% | +7 points for 8 minutes |
+| 12 | 47% | 71% | +4 points for 4 minutes |
+| 8 | 37% | 51% | +7 points for 5 minutes |
+| 5 | 21% | 33% | +18 points for 7 minutes |
+| 3 | 3% | 7% | +8 points for 6 minutes |
+
+**Corrected.** The programs of 5g, 5h, 5z, 5za, 5ze and 5zh took the time a train stands at a stop from the wrong place in the list: trains left the stops on the way some minutes too early. All were run again. The table above is new (before: 69, 53, 41, 33, 25 and 2% shared). In the others nothing moved by more than 4 points or 8 minutes, and no conclusion changed; their tables still show the first run.
 
 - For a group of 8 or more the way there is already part of the meeting: a good part of them can sit in the same train. The page counts all travel time as lost.
-- Example Göttingen: 48 travel, 46 of them at least half an hour with somebody of the group, together with 6 others on average.
-- Meeting places far off share more (79% over all 47 places against 69% at the quickest one), so *shared time alone must never choose the place*. It can decide between places that are practically as good.
+- Example Göttingen: 48 travel, 47 of them at least half an hour with somebody of the group, together with 6 others on average.
+- Meeting places far off share more (80% over all 47 places against 73% at the quickest one), so *shared time alone must never choose the place*. It can decide between places that are practically as good.
 
 **Where it breaks down**
 - Everybody takes the last trip that arrives in time. Who leaves earlier or books another train rides alone; so these are upper values for people who do not arrange it, and lower ones for people who do.
 - Random groups out of one list, 1 to 20 for each row; people who live close to each other were not tried.
 - Changes simplified to 2 minutes. One arrival hour only.
 - Whether travelling together is wanted is a question for people, not for the timetable.
+
+**Built as a trial** (`company.patch`, key "company", off by default; on claude/equal-countries-ui 62c673a5). It needs the trials "Who shares the ride?" and "When should it end?" of claude/additional-sets (f9222ba0) first; their patch no longer fits the newest page, so a fitted copy lies beside it: `card_trials_62c673a5.patch`, then `company.patch`. From 5 places on the card has a button "How many travel together?". After the press it counts in percent and then says one sentence, for a meeting at 14:00 on the chosen kind of day; in the direction "to the places" for the way back from 18:00.
+
+![The sentence on the card](medical-imaging/company.png)
+
+- **No verdict:** the sentence always ends with "The farther away, the more travel together."
+- **How it is counted:** everybody takes their own best trip and may lose one minute by it. Someone counts if they can sit in the same vehicle as another one of the group for the last (first) half hour or more. The parts come from the trial "Who shares the ride?" (`share.js`).
+- **Time after the press** (Göttingen, a computer with 4 processors):
+
+| Places | Laptop size | Phone size |
+|---|---|---|
+| 5 | 10 s | 7 s |
+| 12 | 19 s | 11 s |
+| 49 | 22 s | 29 s |
+
+- For a long list the page keeps no times at the stations, so the list is searched once more in the background. The map always goes first; then the count begins again.
+
+**Against a recount from the timetable** (`company_recount.c`, `company_recount.py`; every single train, nothing taken from the page), 14:00, Monday to Thursday. Page / recount:
+
+| Meeting at | 5 places | 12 places | 49 places |
+|---|---|---|---|
+| Göttingen | 4 / 4 | 10 / 11 | 48 / 48 |
+| Köln | 3 / 3 | 8 / 8 | 44 / 45 |
+| München | 4 / 4 | 11 / 11 | 46 / 46 |
+| Würzburg | 4 / 4 | 11 / 11 | 49 / 49 |
+| Bremen | 5 / 5 | 10 / 11 | 47 / 48 |
+| Strasbourg | 5 / 5 | 12 / 12 | 48 / 48 |
+| Utrecht | 4 / 5 | 12 / 12 | 47 / 49 |
+
+- The page never counted more than the recount, and the time at which each person sets off is the same in both.
+- The missing ones: whoever has to leave the evening before (Utrecht three times, Bremen twice) is not looked at; the sentence then says "One has no trip on the same day." In Göttingen one ride begins at a coach stop, and only train stations with 20 trains a day and more are looked at. The one in Köln (from Koblenz) was not looked into.
+- 14:00 is the clock at the meeting place. Tried in London (12 places): page 11, recount 12, again the one who leaves the evening before.
+- The way back was not recounted, only checked in the page. Whether there are enough seats nobody knows.
 
 ## 5i. The way home, minute by minute
 

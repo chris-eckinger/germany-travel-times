@@ -1,0 +1,492 @@
+diff --git a/checks/site/company_page_check.js b/checks/site/company_page_check.js
+new file mode 100644
+index 00000000..34962aaf
+--- /dev/null
++++ b/checks/site/company_page_check.js
+@@ -0,0 +1,29 @@
++// Browser check of the trial "company" (web/company.js): node checks/site/company_page_check.js <served folder> <page in it> <laptop|phone> <places, e.g. 5,12,49> [spot=<latitude>,<longitude>] [to] [out=<file.json>] [hubs=<most stations>]
++// The places are the first of the longest list in lists.json. Prints the seconds from the press to the answer, and the sentence; out: what a recount needs (company_recount.py).
++const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, address } = require("./serve.js");
++const [folder, page, size, counts, ...options] = process.argv.slice(2), option = (name) => (options.find((one) => one.startsWith(name + "=")) || "").slice(name.length + 1), spot = (option("spot") || "51.53672,9.92588").split(",").map(Number), root = path.join(folder, page), shots = process.env.SHOTS;
++const storageKey = /storageKey: "([^"]+)"/.exec(fs.readFileSync(path.join(root, "settings.js"), "utf8"))[1], longest = JSON.parse(fs.readFileSync(path.join(root, "lists.json"))).lists.map((one) => one.places).sort((one, two) => two.length - one.length)[0];
++const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } }, SENTENCE = /^(There by 14|Way back from 18):00: (all \d+|none of \d+|\d+ of \d+) can travel at least half an hour with others\.( (One has|\d+ have) no trip (then|on the same day)\.)? The farther away, the more travel together\.$/;
++let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
++(async () => {
++  const server = await serve(path.resolve(folder)), browser = await chromium.launch(), kept = [];
++  try { for (const count of counts.split(",").map(Number)) {
++    const step = Math.max(1, Math.floor(longest.length / count)), chosen = longest.filter((one, at) => at % step === 0).slice(0, count);
++    const context = await browser.newContext(SIZES[size]), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message)); tab.on("crash", () => errors.push("crashed"));
++    await context.route((url) => url.hostname !== "localhost", (route) => route.abort()); if (option("hubs")) await context.route(/\/company\.js/, async (route) => { const found = await route.fetch(); route.fulfill({ response: found, body: (await found.text()).replace(/HUBS = \d+/, "HUBS = " + option("hubs")) }); });
++    await tab.addInitScript(([key, places, direction]) => { if (location.protocol !== "about:" && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ places, direction })); }, [storageKey, chosen.map((one) => ({ identifierText: "", name: one.name, weight: 1, point: [Math.round(one.latitude * 1e7), Math.round(one.longitude * 1e7)] })), options.includes("to") ? "to" : "from"]);
++    await tab.goto(address + page + "#trials=1&company=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.drawn(), null, { timeout: 60000 }); if (await tab.isVisible("#trialStripClose")) await tab.click("#trialStripClose");
++    const done = () => tab.waitForFunction((count) => germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === count, count, { timeout: 400000, polling: 200 });
++    await tab.evaluate(([latitude, longitude]) => germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 9 }), spot); await tab.waitForTimeout(800); await done();
++    const at = await tab.evaluate(([latitude, longitude]) => { const place = germanyTravelTimes.map.project([longitude, latitude]), frame = germanyTravelTimes.map.getContainer().getBoundingClientRect(); return [frame.left + place.x, frame.top + place.y]; }, spot);
++    if (size === "phone") await tab.touchscreen.tap(...at); else await tab.mouse.click(...at);
++    await tab.waitForSelector("#companyButton", { state: "visible", timeout: 60000 }); await tab.waitForTimeout(1500);
++    const began = Date.now(), said = new Set(); await tab.click("#companyButton");
++    for (;;) { const text = await tab.textContent("#companyLine"); said.add(text); if (/half an hour|not be/.test(text)) break; if (Date.now() - began > 400000) { errors.push("no answer: " + text); break; } await tab.waitForTimeout(100); }
++    const took = ((Date.now() - began) / 1000).toFixed(1), text = [...said].pop(), percents = [...said].map((one) => +(/(\d+)%/.exec(one) || [])[1]).filter((one) => one === one);
++    check(`${size}, ${count} places: ${took} s`, SENTENCE.test(text) && !errors.length && percents.every((one, at) => !at || one >= percents[at - 1]), text + " | " + percents.length + " steps of the count" + (errors.length ? " | " + errors.slice(0, 2).join(" / ") : ""));
++    const answer = await tab.evaluate(() => { const now = germanyTravelTimes.company(); return now && now.answer && { limit: now.limit, isTowards: now.isTowards, hubs: now.hubs.length, tile: germanyTravelTimes.state.selection.tile, id: germanyTravelTimes.tiles.idText(germanyTravelTimes.state.selection.tile), people: now.people.map(({ name, identifierText }, at) => ({ name, id: identifierText, seconds: now.answer.longest[at], leaves: -now.answer.own[at] })) }; }); kept.push(answer);
++    if (shots) await tab.screenshot({ path: `${shots}/company-${size}-${count}.png` }); await context.close();
++  } } finally { server.kill(); await browser.close(); }
++  if (option("out")) fs.writeFileSync(option("out"), JSON.stringify(kept)); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
+index 6ed4952e..277e8b3a 100644
+--- a/checks/site/trial_guide_check.js
++++ b/checks/site/trial_guide_check.js
+@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
+ const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
+ // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
+ const WORDS = { 
+-  day: ["#dayRow", /Leaving/] };
++  day: ["#dayRow", /Leaving/], company: ["#companyLine", /Looking who|half an hour/] };
+ // The same for what is no words: run in the page once the example stands.
+ const SEEN = {};
+ (async () => {
+diff --git a/web/aside.js b/web/aside.js
+index 2200a61e..b94270bf 100644
+--- a/web/aside.js
++++ b/web/aside.js
+@@ -38,18 +38,18 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
+       } catch (error) { starting = false; giveUp(view); return; }
+       own.onmessage = ({ data }) => { if (own === worker) receive(data); }; own.onerror = () => { if (own === worker) giveUp(view); };
+     }
+-    running = { one, found: new Map(), began: performance.now() }; current = one.job; onChange();
++    running = { one, parts, found: new Map(), began: performance.now() }; current = one.job; onChange();
+     own.postMessage({ type: "search", identifier: one.identifier, direction: one.job.direction, stations: one.access.stations.map(orderOf), seconds: one.access.seconds, firstRegions: parts.filter((part) => !one.raw[part]), onlyRegions: true, lateRegions: lateParts() });
+   }
+   function receive(data) {
+     if (data.type === "failed") { giveUp(workerView); return; }
+     if (!running || data.identifier !== running.one.identifier) return;
+     // A region can come a second time with better times (aroundSets in regionsearch.js): nothing is used before the end.
+-    if (data.type === "profiles" && data.isFinal) running.found.set(data.region, { counts: data.counts, bytes: data.bytes, starts: data.starts, isKept: true });
++    if (data.type === "profiles" && data.isFinal) running.found.set(data.region, { counts: data.counts, bytes: data.bytes, starts: data.starts, isKept: true }); if (data.type === "profiles" && data.isFinal) onChange();
+     if (data.type !== "searched") return;
+     const { one, found, began } = running; running = null; times.push({ key: one.key, seconds: (performance.now() - began) / 1000 });
+     if (!data.isStopped && searches.get(one.key) === one) for (const [part, piece] of found) if (!one.raw[part]) one.raw[part] = piece;
+     onChange(); step();
+   }
+-  return { want, step, now: () => current, times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
++  return { want, step, now: () => current, share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
+ }
+diff --git a/web/company.js b/web/company.js
+new file mode 100644
+index 00000000..928686fc
+--- /dev/null
++++ b/web/company.js
+@@ -0,0 +1,62 @@
++// ON TRIAL (company): "How many travel together?" For a group of five and more: how many of them can spend half an hour or more of the way with others of the group.
++// Idea: ideas/medical-imaging.md, 5h. The rides and who catches them come from share.js; here they are only counted, per person instead of for the largest common way.
++// Everybody arrives in time (or leaves at the hour) on their own best way and loses at most a minute by it. No verdict on the spot: the farther away, the more is shared.
++import { bestEnds, commonRides, lastRides, seatOf, CHANGE_BITS, SAME_SECONDS } from "./share.js";
++
++export const LEAST_PEOPLE = 5, TOGETHER_SECONDS = 30 * 60, HUBS = 1500, LONGEST_STOP = 15 * 60;                                          // HUBS: the most stations looked at
++// The trips of one person as [end at home, end at the spot], both counted as in share.js, from their times at the stations near the spot. spot: { stations, seconds }, the walks there; onFoot: seconds all the way.
++export function waysOver(table, spot, onFoot, last) {
++  const ways = onFoot < 86400 ? [[onFoot - last, last]] : [];
++  spot.stations.forEach((station, at) => { const pairs = table.get(station) || []; for (let one = 0; one < pairs.length; one += 2) ways.push([pairs[one + 1] >> CHANGE_BITS, spot.seconds[at] - pairs[one] - seatOf(pairs[one + 1])]); });
++  return ways;
++}
++// Of a person's times at a station only what the last rides from there can need: with 49 people and 1500 stations the rest would be hundreds of megabytes.
++// Both numbers fall along the list, so the first one from behind that leaves time for the change is better than all before it.
++export function neededPairs(pairs, spotPairs, last) {
++  let low = pairs.length, high = 0;
++  for (const ride of lastRides(spotPairs, last)) for (let one = pairs.length - 2; one >= 0; one -= 2) {
++    if (pairs[one] + ride.at + seatOf(pairs[one + 1]) + ride.seat < 0) continue;
++    low = Math.min(low, one); high = Math.max(high, one + 2); if (pairs[one] + ride.at >= 0) break;
++  }
++  return low < high ? pairs.slice(low, high) : null;
++}
++// ways: per person as waysOver gives them; onFoot: per person station -> seconds, the walks from home; spot as in waysOver; the rest as in share.js. Answers { all, together, without }: how many there
++// are, travel with others, have no trip then; longest: the longest common way of each, in seconds; own: their best end at home.
++export function companyOf({ ways, tables, spotTable, spot, onFoot, hubs, limit, isTowards }) {
++  const last = isTowards ? limit : -limit, own = bestEnds(ways, last), longest = new Float64Array(ways.length), ridesAt = new Map(), walks = new Map(spot.stations.map((station, at) => [station, spot.seconds[at]]));
++  for (const [station, pairs] of spotTable) if (pairs.length) ridesAt.set(station, lastRides(pairs, last));
++  // When each of them comes through a station on a way without loss: the times turned round, as in the pairs (at + the part for the change).
++  const passes = tables.map((table, at) => { const found = new Map(); for (const [station, pairs] of table) { const times = []; if (pairs) for (let one = 0; one < pairs.length; one += 2) if ((pairs[one + 1] >> CHANGE_BITS) - own[at] <= SAME_SECONDS) times.push(pairs[one] + seatOf(pairs[one + 1])); if (times.length) found.set(station, times); } return found; });
++  // Where one of these arrives who sits in this ride: every later station from where the ride goes on (or the walk begins) to the same end, as { station, time }. Not only the first one: that can
++  // belong to another train to the same end. All of them are asked, because a trip of their own that is there even earlier can hide this ride in somebody's times.
++  const stopsOf = (some, ride) => {
++    const found = [], leaves = ride.at + ride.seat;
++    for (const person of some) for (const [station, times] of passes[person]) for (const time of times) {
++      if (-time <= leaves || found.some((one) => one.station === station && one.time === time)) continue;
++      if (walks.get(station) - time === ride.end || (ridesAt.get(station) || []).some(({ at, seat, end }) => end === ride.end && at + seat + time >= 0 && at + seat + time <= LONGEST_STOP)) found.push({ station, time });
++    }
++    return found;
++  };
++  const isAt = (person, station, time) => (passes[person].get(station) || []).includes(time);
++  for (const { hub, ride, atOnce, seconds, lost } of commonRides({ direct: ways, own, tables, spotTable, hubs, last, onFoot })) {
++    if (seconds < TOGETHER_SECONDS) continue;
++    const people = lost.flatMap((one, at) => (one <= SAME_SECONDS ? [at] : [])); if (people.length < 2 || people.every((at) => longest[at] >= seconds)) continue;
++    // Whoever has no time for the change must sit in this very train: then they are at a later stop of it at the same second as those who board here.
++    const boarding = people.filter((at) => atOnce[at]), seated = people.filter((at) => !atOnce[at]), together = new Set(boarding.length > 1 ? boarding : []);
++    if (boarding.length && seated.length) {
++      const common = stopsOf(boarding, ride), stops = common.length ? common : stopsOf(seated, ride);                       // the latter: whoever boards could all be there earlier
++      for (const at of seated) if (stops.some(({ station, time }) => isAt(at, station, time))) { together.add(at); for (const other of boarding) together.add(other); }
++    }
++    // Two who sit in it already have come here together too.
++    if (seated.length > 1) for (const one of seated) for (const time of passes[one].get(hub.station) || []) {
++      const same = seated.filter((other) => isAt(other, hub.station, time)); if (same.length < 2 || same.every((at) => together.has(at))) continue;
++      for (const next of stopsOf(same, ride)) { const still = same.filter((other) => isAt(other, next.station, next.time)); if (still.length > 1) for (const at of still) together.add(at); }
++    }
++    for (const at of together) if (seconds > longest[at]) longest[at] = seconds;
++  }
++  return { all: ways.length, together: longest.filter((seconds) => seconds >= TOGETHER_SECONDS).length, without: own.filter((end) => end === Infinity).length, longest, own };
++}
++export function companyText({ all, together, without }, hour, isTowards) {
++  const who = together === all ? "all " + all : (together || "none") + " of " + all, lacking = without ? " " + (without === 1 ? "One has" : without + " have") + (isTowards ? " no trip on the same day." : " no trip then.") : "";
++  return (isTowards ? "There by " : "Way back from ") + hour + ":00: " + who + " can travel at least half an hour with others." + lacking + " The farther away, the more travel together.";
++}
+diff --git a/web/listmap.js b/web/listmap.js
+index 03e1acc7..9dc2b7a3 100644
+--- a/web/listmap.js
++++ b/web/listmap.js
+@@ -53,7 +53,7 @@ export function createListMap(page) {
+   }
+ 
+   function begin(pass) {
+-    clearTimeout(restTimer); running = pass;
++    holdGroup(); clearTimeout(restTimer); running = pass;
+     const { workers } = page, regions = new Map(), used = Math.min(pass.changes.length, pass.only ? 1 : workers.length);
+     Object.assign(pass, { number: nextPass++, used, hours: new Map(), partsOfRegion: new Map(), searches: new Map() });
+     for (const { region, name } of pass.chunks) { if (!regions.has(region)) regions.set(region, []); regions.get(region).push(name); }
+@@ -98,11 +98,40 @@ export function createListMap(page) {
+   }
+   function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
+   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
+-  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
++  function rest() { if (group) { beginGroup(); return; } clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
++
++  // Trial "company": the times of all places at some stations, for one spot. It comes after everything the map needs; if the map needs something, it is broken off and begins anew.
++  // asked: { jobs, parts, spot: { direction, stations, seconds }, begin(), takeSpot(part, piece), spotDone(), take(index, part, counts, pairs), progress(share), done() }
++  let group = null, nextGroup = 1;                                         // { asked, name, searches: Map identifier -> Map place in the list -> index, isBegun, steps }
++  const PREPARING = 0.25, SPOT = 0.1;                                      // about these parts of the time go to a list not prepared yet, and to the spot's own search
++  function askGroup(asked) { holdGroup(); group = asked ? { asked, name: "", searches: new Map(), isBegun: false } : null; if (group && !running) beginGroup(); else if (!running) rest(); }
++  function holdGroup() { if (!group || !group.isBegun) return; if (worker) for (const identifier of [group.name, ...group.searches.keys()]) worker.postMessage({ type: "stop", identifier }); Object.assign(group, { name: "", searches: new Map(), isBegun: false }); }
++  function beginGroup() {
++    if (group.isBegun) return;
++    const own = group, { jobs, parts, spot } = own.asked, name = own.name = "group " + nextGroup++; own.isBegun = true; clearTimeout(restTimer); own.asked.begin();
++    page.searchWorkerFor(jobs[0]).then((found) => {
++      if (group !== own || own.name !== name || !found) return;
++      if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
++      own.first = jobs.some(({ key }) => !prepared.has(key)) || preparing.size ? PREPARING : 0; own.count = 0; own.total = jobs.length * parts.length; own.left = 1;
++      prepare({ changes: jobs.map((job) => ({ key: job.key, job })) });
++      worker.postMessage({ type: "search", identifier: name, direction: spot.direction, stations: spot.stations, seconds: spot.seconds, firstRegions: parts, onlyRegions: true, lateRegions: [] });
++      const lists = new Map(); jobs.forEach(({ key }, index) => { const { list, position } = prepared.get(key); if (!lists.has(list)) lists.set(list, []); lists.get(list).push([position, index]); });
++      for (const [list, places] of lists) { const identifier = name + " " + list; own.left++; own.searches.set(identifier, new Map(places)); worker.postMessage({ type: "search", identifier, list, direction: jobs[0].direction, selected: places.map(([position]) => position), firstRegions: parts, onlyRegions: true }); }
++    }).catch((error) => page.fail(error.message || error));
++  }
++  function groupFromSearch(data) {
++    const own = group, places = own && own.searches.get(data.identifier), isSpot = Boolean(own) && data.identifier === own.name;
++    if (data.type === "profiles" && !data.bytes) worker.postMessage({ type: "taken", identifier: data.identifier });
++    if (!places && !isSpot) return;                                         // of one that was given up
++    if (data.type === "profiles") { if (isSpot) { if (data.isFinal) own.asked.takeSpot(data.region, data); } else { own.count++; own.asked.take(places.get(data.place), data.region, data.counts, data.pairs); } }
++    if (data.type === "searched") { if (isSpot) own.asked.spotDone(); if (!--own.left) { group = null; own.asked.done(); rest(); return; } }
++    own.asked.progress(Math.min(0.99, own.first + (isSpot && data.type !== "searched" ? 0 : SPOT) + (1 - own.first - SPOT) * own.count / own.total));
++  }
+ 
+   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
+   function fromSearch(data) {
+     if (data.type === "searched" && data.identifier.startsWith("list ")) preparing.delete(Number(data.identifier.slice(5)));
++    if (data.identifier.startsWith("group ")) { groupFromSearch(data); return; }
+     if (data.type !== "profiles") return;
+     const places = running && running.searches.get(data.identifier); if (!places) return;                          // of a pass that was given up
+     const index = places.get(data.place), number = index % running.used;
+@@ -134,9 +163,9 @@ export function createListMap(page) {
+   }
+   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
+   return {
+-    look, stop, giveUp, fromSearch, fromWorker,
++    look, stop, giveUp, fromSearch, fromWorker, askGroup,
+     // The search worker has ended: with it goes what it had prepared.
+-    forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
++    forget() { stop(); holdGroup(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
+     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
+     // For the status line: { places, fraction } while tiles in view are being worked out.
+     // For measuring and for finding faults.
+diff --git a/web/main.js b/web/main.js
+index 089c4ae5..40ba8f5c 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -3,6 +3,7 @@ import { spotPicture } from "./spotpicture.js";
+ import { renderWeek } from "./week.js";
+ import { withoutNumber } from "./sharednames.js";
+ import { endText } from "./meetingend.js";
++import { companyOf, companyText, neededPairs, waysOver, HUBS as COMPANY_HUBS, LEAST_PEOPLE } from "./company.js";
+ import { commonWay, hubsBetween, isNearSpot, loadHubs, shareText } from "./share.js";
+ import { borderOfPicture } from "./beforeline.js";
+ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
+@@ -1540,7 +1541,7 @@ function changesLineOf(tile) {
+ // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
+ let showsMore = false, moreFor = -1;
+ // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
+-const CARD_TRIALS = [], MOST_ON_CARD = 2;
++const CARD_TRIALS = ["company"], MOST_ON_CARD = 2;
+ function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
+ const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
+ // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
+@@ -1692,8 +1693,9 @@ function renderBesideMap() {
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
+   const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [];
+   const share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
+-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderShare(share); renderEnd(home);
++  const company = isCompanyOn() && companyFor === state.selection.tile ? companyOfSpot() : null;
++  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderShare(share); renderEnd(home); renderCompany(company);
+ }
+ // Which day is being worked out, and how far it is with several places: never a silent wait.
+ function comingText(others) {
+@@ -1725,7 +1727,7 @@ function renderBack(jobs) {
+   const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
+   if (element("backLine").textContent !== text) element("backLine").textContent = text;
+ }
+-const pairsOf = (found) => found && found.trips;
++const pairsOf = (found) => found && Array.from({ length: found.trips.length / 2 }, (nothing, at) => [found.trips[2 * at], found.trips[2 * at + 1]]);
+ // Trial "share": who shares the ride to the chosen spot. A button, then a sentence for one hour of arrival (or of the start of the way back), and two arrows for the hour.
+ let shareFor = -1, shareHubs = null, shareTables = null; const shareHour = { from: 14, to: 18 };       // shareHubs: null, a promise, "failed" or the list
+ const pointOfTile = (tile) => { const [latitude, longitude] = tiles.point(tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7 }; };
+@@ -1778,6 +1780,49 @@ function renderShare(share) {
+   const found = now[hour] !== undefined ? now[hour] : (now[hour] = commonWay({ people: people.map((person, at) => ({ name: names[at], trips: trips[at] })), tables: now.tables, spotTable: now.spotTable, hubs, limit: hour * 3600, isTowards }));
+   say(found ? shareText(found, isTowards) : "Not all of you have a trip then.");
+ }
++// Trial "company": how many of a group of five and more travel together. A button, then a percent count and one sentence. A few places: their times are here, only the spot's own search is
++// missing, as for "share". A long list keeps no times at stations: one more run over the list, for this spot (askGroup of regionmap.js).
++let companyFor = -1, companyNow = null;              // companyNow: { name, hubs, people, hour, limit (that hour by the clock of the meeting place, in seconds of the timetables), spot, job, share, answer }, answer: null, "failed" or what companyOf says
++const isCompanyOn = () => isOnCard("company") && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length >= LEAST_PEOPLE && !regionMap.isApartAt(state.selection.tile) && sharePeople().length >= LEAST_PEOPLE;
++function companyOfSpot() {
++  askForHubs(); if (!Array.isArray(shareHubs)) return { hasFailed: shareHubs === "failed" };
++  const { tile } = state.selection, people = sharePeople().map((job) => ({ ...job, key: keyOf(job) })), isTowards = state.direction !== "to", hour = shareHour[state.direction], limit = (hour - clockShiftAt(tile)) * 3600, last = isTowards ? limit : -limit, isLong = regionMap.isLongList(), name = [state.direction, tile, limit, isLong, ...people.map(({ key }) => key)].join("\n");
++  if (companyNow && companyNow.name === name) return companyNow;
++  const point = pointOfTile(tile), hubs = hubsBetween(shareHubs, people.map((job) => pointOfTile(job.tile)), point, COMPANY_HUBS), now = companyNow = { name, hubs, people, isTowards, hour, limit, share: 0, answer: null, job: null };
++  const isNow = () => companyNow === now, fail = () => { if (isNow()) { now.answer = "failed"; renderBesideMap(); } };
++  const count = (tables, spotTable) => {
++    const [latitude, longitude] = [point.latitude, point.longitude], metres = (other) => Math.hypot((other.latitude - latitude) * 111200, (other.longitude - longitude) * 111200 * Math.cos(latitude * Math.PI / 180));
++    const ways = tables.map((table, at) => waysOver(table, now.spot, metres(pointOfTile(people[at].tile)) * settings.directWalkDetourFactor * 3.6 / settings.walkingKilometresPerHour, last));
++    if (isNow()) { now.answer = companyOf({ ways, tables, spotTable, spot: now.spot, onFoot: people.map(({ key }) => regionMap.walksOfPlaceNow(key)), hubs, limit, isTowards }); renderBesideMap(); }
++  };
++  regionMap.walksOfSpot(tile).then((spot) => {
++    if (!isNow()) return; if (!spot) { fail(); return; }
++    const stations = [...hubs.map((hub) => hub.station), ...spot.stations], near = new Set(spot.stations); now.spot = spot;
++    if (!isLong) {
++      const direction = otherWay(), job = { ...jobOfPlace({ identifierText: tiles.idText(tile), tile, name: "", weight: 1 }, { ...state, direction }), parts: regionMap.partsOfStations(stations) }; job.key = keyOf(job); now.job = job;
++      now.count = () => { now.count = null; Promise.all([job.key, ...people.map(({ key }) => key)].map((key) => regionMap.timesAtStations(key, stations))).then(([spotTable, ...tables]) => count(tables, spotTable)).catch(fail); };
++    } else regionMap.askGroup({ jobs: people, stations, spot, progress: (share) => { if (isNow() && Math.floor(100 * share) !== Math.floor(100 * now.share)) { now.share = share; renderBesideMap(); } }, done: ({ tables, spotTable }) => count(tables, spotTable),
++      // Near the spot all times count, to know when everybody can be there at best.
++      keep: (pairs, station, spotTable) => (near.has(station) ? pairs.slice() : spotTable.has(station) ? neededPairs(pairs, spotTable.get(station), last) : null) });
++    renderBesideMap();
++  }).catch(fail);
++  return now;
++}
++function renderCompany(company) {
++  let box = document.getElementById("companyBox");
++  if (!box) {
++    box = document.createElement("div"); box.id = "companyBox"; box.innerHTML = "<button type=\"button\" id=\"companyButton\" class=\"quiet\">How many travel together?</button><div id=\"companyLine\" class=\"note\" role=\"status\"></div>"; element("selectionCard").insertBefore(box, element("addPlaceButton"));
++    element("companyButton").onclick = () => { companyFor = state.selection.tile; renderBesideMap(); };
++  }
++  if (!company && companyNow) { companyNow = null; regionMap.askGroup(null); }
++  box.hidden = !isCompanyOn(); if (box.hidden) { if (!state.selection) companyFor = -1; return; }
++  element("companyButton").hidden = Boolean(company); element("companyLine").hidden = !company; if (!company) return;
++  const { job, answer } = company, isHere = job && regionMap.asideStateOf(job, state.selection.tile) === "here"; if (isHere && company.count) company.count();
++  const share = !job ? company.share || 0 : isHere ? 0.99 : regionMap.asideNow() && regionMap.asideNow().key === job.key ? 0.99 * regionMap.asideShare() : 0;
++  company.percent = Math.max(company.percent || 0, Math.floor(100 * share));                            // never backwards, also when the map comes first and the count begins again
++  const text = company.hasFailed || answer === "failed" || (job && regionMap.asideStateOf(job, state.selection.tile) === "failed") ? "Could not be loaded." : answer ? companyText(answer, company.hour, company.isTowards) : "Looking who travels together: " + company.percent + "%";
++  if (element("companyLine").textContent !== text) element("companyLine").textContent = text;
++}
+ // Trial "end": when the meeting at the chosen spot should end. The way home is that "to the places", so with this direction on the map nothing more is searched.
+ let endFor = -1; const endHour = { end: 14 };
+ const isEndOn = () => trialChoice("end") === "on" && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 0;
+@@ -2684,7 +2729,7 @@ async function start() {
+   listsLoaded.then(() => renderLists());
+   refreshValues();
+   setUpPrinting({ mapView, wordsToShare, places: () => state.places.map((place) => ({ name: sharedName(place), latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
+-  globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
++  globalThis.germanyTravelTimes = { state, settings, company: () => companyNow, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
+     townRows: () => townList, placeRanges: () => placeRangesInForce().map(({ key, from, to }) => ({ key, from, to })), rangeNow: rangeInForce, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length],
+     isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
+     tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds, apartNumber: NOT_YET_NUMBER,
+diff --git a/web/regionmap.js b/web/regionmap.js
+index eb4dbb06..f5f2502d 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -412,7 +412,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     const one = searches.get(key), found = new Map(), packed = new Map(); if (!one || !one.position || !order) return found;
+     for (const station of stations) {
+       const part = one.raw[partOfStation[station]], number = numberInPart[station];
+-      if (part) { const count = part.counts[number]; found.set(station, readTimes({ stations: 1, numbers: 2 * (count + (count & 1)), bytes: part.bytes.subarray(part.starts[number], part.starts[number + 1]) }).pairs.subarray(0, 2 * count)); continue; }
++      if (part) { found.set(station, pairsIn(part, number)); continue; }
+       if (!regionOfStation) { regionOfStation = new Map(); index.regions.forEach(({ firstStation, stations: many }, region) => { for (let at = 0; at < many; at++) regionOfStation.set(order[firstStation + at], [region, at]); }); }
+       const place = regionOfStation.get(station); if (!place || !one.packed[place[0]]) continue;
+       if (!packed.has(place[0])) packed.set(place[0], []); packed.get(place[0]).push([station, place[1]]);
+@@ -424,6 +424,32 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }));
+     return found;
+   }
++  // Trial "company". The walks of a spot that is no place of the map: { stations, seconds }, stations by the page's numbers.
++  const spotsAsked = new Map();
++  async function walksOfSpot(tile) {
++    const region = regionOf(tile); await loadingRegions(); await stationsReady();
++    const found = await new Promise((resolve) => { const name = "spot " + tile, waiting = spotsAsked.get(name); if (waiting) { waiting.push(resolve); return; } spotsAsked.set(name, [resolve]); workerFor(region).postMessage({ type: "accessOf", place: name, region, candidates: [[positionOf(tile), isSmallTile(tile) ? 9 : 8]] }); });
++    return found && { stations: Array.from(found.stations, (station) => order[station]), seconds: Array.from(found.seconds) };
++  }
++  const walksOfPlaceNow = (key) => { const { access } = searches.get(key) || {}; return new Map(access ? Array.from(access.stations, (station, at) => [order[station], access.seconds[at]]) : []); };
++  // The same as timesAtStations for a long list, whose places keep no times: all of them at once, in one more run over the list. keep(pairs, station, index): what is kept of a place's times.
++  // ask: { jobs, stations, spot: { stations, seconds }, keep, progress(share), done({ tables, spotTable }) }, or null: given up.
++  function askGroup(ask) {
++    if (!ask || !isLong()) { lists.askGroup(null); return; }
++    const { stations, spot, keep } = ask, jobs = [...new Map(ask.jobs.map((job) => [job.key, job])).values()], ofPart = new Map(); for (const station of new Set(stations)) { const part = partOfStation[station]; if (!ofPart.has(part)) ofPart.set(part, []); ofPart.get(part).push(station); }
++    let tables = [], spotTable = new Map();
++    lists.askGroup({
++      jobs, parts: [...ofPart.keys()], spot: { ...spot, direction: jobs[0].direction === "to" ? "from" : "to" }, progress: ask.progress, done: () => ask.done({ tables: ask.jobs.map(({ key }) => tables[jobs.findIndex((job) => job.key === key)]), spotTable }),       // two people can live at the same spot
++      begin() { tables = jobs.map(() => new Map()); spotTable = new Map(); },
++      takeSpot(part, piece) { for (const station of ofPart.get(part) || []) spotTable.set(station, pairsIn(piece, numberInPart[station])); }, spotDone() {},
++      take(index, part, counts, pairs) {
++        const wanted = ofPart.get(part); if (!wanted) return;
++        const from = new Uint32Array(counts.length + 1); for (let number = 0; number < counts.length; number++) from[number + 1] = from[number] + 2 * (counts[number] + (counts[number] & 1));
++        for (const station of wanted) { const number = numberInPart[station], own = counts[number] ? keep(pairs.subarray(from[number], from[number] + 2 * counts[number]), station, spotTable) : null; if (own) tables[index].set(station, own); }
++      },
++    });
++  }
++  const pairsIn = (part, number) => { const count = part.counts[number]; return readTimes({ stations: 1, numbers: 2 * (count + (count & 1)), bytes: part.bytes.subarray(part.starts[number], part.starts[number + 1]) }).pairs.subarray(0, 2 * count); };
+   const partsOfStations = (stations) => (partOfStation ? [...new Set(stations.map((station) => partOfStation[station]))].sort((one, other) => one - other) : null);
+   const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
+   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
+@@ -600,6 +626,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Only once the sets are known: a worker would wait for them, and everything behind it too.
+   function askAccess(one) { const region = regionOf(one.job.tile); loadingRegions().then(() => workerFor(region).postMessage({ type: "accessOf", place: one.identifier, region, candidates: [[positionOf(one.job.tile), isSmallTile(one.job.tile) ? 9 : 8]] })).catch((error) => fail(error.message || error)); }
+   async function accessArrived({ place, found }) {
++    if (spotsAsked.has(place)) { for (const resolve of spotsAsked.get(place)) resolve(found); spotsAsked.delete(place); return; }
+     const one = byIdentifier(place); if (!one || one.isKept) return;
+     if (!found) { fail("There is no tile at " + one.job.name); return; }
+     await stationsReady(); if (one.isKept) return;
+@@ -1179,7 +1206,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
+     keepOneTime(parts) { oneTimeFor = parts; },
+     waitsAt, endWalksAt, bringExample,
+-    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
++    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, walksOfSpot, walksOfPlaceNow, askGroup, isLongList: isLong, asideShare: aside.share, wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
+     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
+     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
+diff --git a/web/settings.js b/web/settings.js
+index 54b90d7d..55b8d993 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -226,6 +226,7 @@ export const TRIALS = [
+   // Third list, by theme (trials/interface/third-list.md).
+   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
+   { key: "share", label: "Who shares the ride?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you want to meet and press “Who shares the ride?”: who sits in the same train, and from where." },
++  { key: "company", label: "How many travel together?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card, from 5 places" }], default: "off", look: "With 5 places or more, tap where you want to meet and press “How many travel together?”." },
+   { key: "end", label: "When should the meeting end?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you meet and press “When should it end?”: a few minutes can save half an hour on the way home." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+diff --git a/web/share.js b/web/share.js
+index ab303559..ebd4a782 100644
+--- a/web/share.js
++++ b/web/share.js
+@@ -5,8 +5,10 @@
+ // them joins. Way back ("to the places"): the same with the clock turned round, so one sum serves both; the engine keeps the times that way already.
+ import { downloadJson } from "./data.js";
+ 
+-const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15;                             // CHANGE_UNIT_... in engine.c
+-const MOST_HUBS = 400, LEAST_TRAINS = 8 * Math.log2(21), DETOUR = 1.5, DETOUR_KILOMETRES = 40, NEAR_KILOMETRES = 2, RIDES_TRIED = 6, SAME_SECONDS = 60;
++export const CHANGE_BITS = 7;
++const CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15;                             // CHANGE_UNIT_... in engine.c
++const MOST_HUBS = 400, LEAST_TRAINS = 8 * Math.log2(21), DETOUR = 1.5, DETOUR_KILOMETRES = 40, NEAR_KILOMETRES = 2, RIDES_TRIED = 6;
++export const SAME_SECONDS = 60;
+ export const EARLIER_AT_MOST = 30 * 60, WORTH_SECONDS = 20 * 60, JOIN_WORTH_SECONDS = 60 * 60, JOIN_GAIN_SECONDS = 30 * 60, SMALL_LOSS_SECONDS = 5 * 60, NEARLY_SECONDS = 15 * 60;
+ 
+ // ---- the stations where people can meet: train stations with 20 trains a weekday and more
+@@ -27,15 +29,15 @@ export function loadHubs(offsetOf) {
+ const kilometres = (one, other) => Math.hypot((one.latitude - other.latitude) * 111.2, (one.longitude - other.longitude) * 111.2 * Math.cos((one.latitude + other.latitude) * Math.PI / 360));
+ export const isNearSpot = (place, spot) => kilometres(place, spot) < NEAR_KILOMETRES;
+ // Those that lie roughly on the way of two people at least, the ones with the most trains.
+-export function hubsBetween(hubs, places, spot) {
++export function hubsBetween(hubs, places, spot, most = MOST_HUBS) {
+   const reach = places.map((place) => DETOUR * kilometres(place, spot) + DETOUR_KILOMETRES);
+-  return hubs.filter((hub) => { const rest = kilometres(hub, spot); let count = 0; places.forEach((place, at) => { if (kilometres(place, hub) + rest <= reach[at]) count++; }); return count > 1; }).sort((one, other) => other.trains - one.trains).slice(0, MOST_HUBS);
++  return hubs.filter((hub) => { const rest = kilometres(hub, spot); let count = 0; places.forEach((place, at) => { if (kilometres(place, hub) + rest <= reach[at]) count++; }); return count > 1; }).sort((one, other) => other.trains - one.trains).slice(0, most);
+ }
+ 
+ // ---- the sum
+ // Pairs as the engine keeps them: at, the time at the station with the time for a change taken off, and end, the time at the place's or the spot's door. For a way
+ // towards the station both are counted backwards (negative), so that in either direction a smaller end is better and two ways fit together when at + at >= 0.
+-const seatOf = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;                             // that time for a change, which nobody needs who stays in the train
++export const seatOf = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;                             // that time for a change, which nobody needs who stays in the train
+ // The best end for this person who shares the ride (at, seat, end) of the spot from this station on; Infinity: does not catch it. direct: [end at home, end at the spot]
+ function endWith(pairs, ride, direct) {
+   let best = Infinity;
+@@ -46,23 +48,35 @@ function endWith(pairs, ride, direct) {
+   }
+   return best;
+ }
++// All rides of the last hours from the stations on the way: { hub, seconds, lost }, lost: what each person loses by it against their own best way. For the trials "share" and "company".
++// atOnce: which of them have time for the change, so do not have to sit in the train already. onFoot (company): per person station -> seconds, the stations near home, where nobody has to arrive by train first.
++// direct: per person their own trips as [end at home, end at the spot]; own: the best end at home; last: the limit, counted like the ends. A person without a trip loses Infinity.
++export const bestEnds = (direct, last) => direct.map((trips) => trips.reduce((best, [home, spot]) => (spot <= last && home < best ? home : best), Infinity));
++export function lastRides(spotPairs, last) {
++  const rides = []; for (let one = 0; one < spotPairs.length; one += 2) { const end = spotPairs[one + 1] >> CHANGE_BITS; if (end <= last) rides.push({ at: spotPairs[one], seat: seatOf(spotPairs[one + 1]), end }); }
++  return rides.sort((one, other) => other.at - one.at).slice(0, RIDES_TRIED);
++}
++export function* commonRides({ direct, own, tables, spotTable, hubs, last, onFoot = null }) {
++  for (const hub of hubs) {
++    const spotPairs = spotTable.get(hub.station), theirs = tables.map((table) => table.get(hub.station)); if (!spotPairs || !spotPairs.length) continue;
++    for (const ride of lastRides(spotPairs, last)) {
++      const atOnce = onFoot && theirs.map((pairs, at) => Math.min(pairs && pairs.length ? endWith(pairs, ride, []) : Infinity, (onFoot[at].get(hub.station) ?? Infinity) - ride.at - ride.seat) - own[at] <= SAME_SECONDS);
++      yield { hub, ride, atOnce, seconds: ride.end - ride.at - ride.seat, lost: theirs.map((pairs, at) => (atOnce && atOnce[at] ? 0 : pairs && pairs.length && own[at] < Infinity ? endWith(pairs, ride, direct[at]) - own[at] : Infinity)) };
++    }
++  }
++}
+ // people: [{ name, trips }] trips as tripsAt gives them. tables: for each of them station -> pairs. spotTable: the same for the spot. limit: seconds of the day,
+ // the arrival (isTowards) or the start of the way back. Answers { count, all, seconds, hub, who } of the longest common way without anybody losing time, and join: all of
+ // them from one station on, with at most EARLIER_AT_MOST lost by anyone: { seconds, hub, lost, who }. null: somebody has no trip then.
+ export function commonWay({ people, tables, spotTable, hubs, limit, isTowards }) {
+   const last = isTowards ? limit : -limit;
+   const direct = people.map(({ trips }) => trips.map(([leaves, arrives]) => (isTowards ? [-leaves, arrives] : [arrives, -leaves])));
+-  const own = direct.map((trips) => trips.reduce((best, [home, spot]) => (spot <= last && home < best ? home : best), Infinity)); if (own.some((end) => end === Infinity)) return null;
++  const own = bestEnds(direct, last); if (own.some((end) => end === Infinity)) return null;
+   const sharedOnes = [], joinOnes = [];
+-  for (const hub of hubs) {
+-    const spotPairs = spotTable.get(hub.station), theirs = tables.map((table) => table.get(hub.station)); if (!spotPairs || !spotPairs.length) continue;
+-    const rides = []; for (let one = 0; one < spotPairs.length; one += 2) { const end = spotPairs[one + 1] >> CHANGE_BITS; if (end <= last) rides.push({ at: spotPairs[one], seat: seatOf(spotPairs[one + 1]), end }); }
+-    rides.sort((one, other) => other.at - one.at);
+-    for (const ride of rides.slice(0, RIDES_TRIED)) {
+-      const seconds = ride.end - ride.at - ride.seat, lost = theirs.map((pairs, at) => (pairs && pairs.length ? endWith(pairs, ride, direct[at]) - own[at] : Infinity)), who = people.filter((person, at) => lost[at] <= SAME_SECONDS), most = Math.max(...lost);
+-      if (who.length > 1) sharedOnes.push({ worth: (who.length - 1) * seconds,  count: who.length, all: people.length, seconds, hub, who: who.map(({ name }) => name) });
+-      if (most <= EARLIER_AT_MOST) joinOnes.push({ worth: seconds - most,  seconds, all: people.length, hub, lost: Math.max(0, most), who: people[lost.indexOf(most)].name });
+-    }
++  for (const { hub, seconds, lost } of commonRides({ direct, own, tables, spotTable, hubs, last })) {
++    const who = people.filter((person, at) => lost[at] <= SAME_SECONDS), most = Math.max(...lost);
++    if (who.length > 1) sharedOnes.push({ worth: (who.length - 1) * seconds,  count: who.length, all: people.length, seconds, hub, who: who.map(({ name }) => name) });
++    if (most <= EARLIER_AT_MOST) joinOnes.push({ worth: seconds - most,  seconds, all: people.length, hub, lost: Math.max(0, most), who: people[lost.indexOf(most)].name });
+   }
+   // The longest common way; where another station gives nearly as much to as many, the one with more trains: people meet at Frankfurt Hbf, not two stops before it.
+   const bestOf = (ones) => ones.reduce((first, one) => (first && first.worth >= one.worth ? first : one), null), shared = bestOf(sharedOnes);
+diff --git a/web/style.css b/web/style.css
+index 47680f41..ecdab429 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -461,6 +461,6 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
+ #backLine { color: var(--ink); }
+ /* ON TRIAL (share, end) */
+-#selectionCard > :is(#shareBox, #endBox) { width: 100%; margin: 0 0 10px; } :is(#shareBox, #endBox)[hidden], :is(#shareBox, #endBox) [hidden] { display: none; }
++#selectionCard > :is(#shareBox, #endBox, #companyBox) { width: 100%; margin: 0 0 10px; } :is(#shareBox, #endBox, #companyBox)[hidden], :is(#shareBox, #endBox, #companyBox) [hidden] { display: none; }
+ .hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
+-#shareLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
++#shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index edee9056..e570098c 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -24,6 +24,7 @@ export const GUIDES = {
+   resultmaps: { places: ["Köln"], point: "#searchInput" },
+   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
+   share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: "#shareButton", point: "#shareBox", needs: { least: 2, most: 6 } },
++  company: { places: ["Utrecht", "Antwerpen", "Köln", "Stuttgart", "Freiburg"], tap: [[9.92588, 51.53672]], press: "#companyButton", point: "#companyBox", needs: { least: 5 } },
+   end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: "#endButton", point: "#endBox", needs: { least: 1, most: 6 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
