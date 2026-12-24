@@ -45,6 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 38 | **"Why did I lose?"** One line that explains a surprisingly long time | method (the replay after a defeat), measured, dropped | 3 to 7% of inhabited spots take much longer than usual for their distance; the two reasons the page could name explain only 33 to 46% of these |
 | 39 | **"What do you want to play?"** Doors at the start: a place to meet, a place to live, a day trip | method (choice of scenario in strategy games), looked up, dropped | the page already starts with the settings for meeting; the other doors would change one switch each, and the map only a little |
 | 40 | **Who travels longer? A line on the map** where two of the places travel equally long, with the name on each side | inspiration (frontlines in team games), trial ready | 97 to 98% of the points lie on the right side of the line, the others are usually off by 3 to 9 minutes; worked out in under 0.2 s |
+| 41 | **The trail:** spots tapped before stay as small dots, a tap on one leads back to exactly that tile | method (games), trial ready | on a phone in the country view a finger never hits the same tile twice: in 6 of 10 cases the "same" spot then says a time more than 15 minutes different |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1187,6 +1188,36 @@ Close to the line the two trips differ by 3 to 14 minutes in the middle. So the 
 | **one time a tile and place is kept, 2 bytes instead of 48** | **about 50 MB more** | **no extra time, nothing is fetched again** |
 
 The last way is built in. For a moment after several quick jumps it can be about 200 MB more, as the page packs only when it is quiet. The highest use, in the country view, is not measurably higher; it varies by 200 MB from run to run.
+
+## 41. The trail: back to where I looked before (games; a literal method)
+
+**The principle.** Maps in games show where the player has been. Nobody has to remember it, and what has not been looked at stands out by itself.
+
+**Sources** (abstracts only). [TrailMap 2013](https://doi.org/10.1145/2470654.2481417): people looking around on a map often go back to earlier spots, repeat searches or mark by hand; bookmarks set by themselves worked in a week of daily use. [Visit wear 2005](https://doi.org/10.1145/1054972.1055079): with visible traces, returning took less time and had fewer errors, in a view distorted like a fisheye. [Footprints 2009](https://doi.org/10.1145/1518701.1518957): the same for long texts; a short list of the latest spots is enough.
+
+**Here.** Whoever compares three towns taps the first one again at the end. Zoomed out, that is another tile. Measured (`tap-again.js`, phone size, up to 4,000 pairs of taps a row, one place; the second tap is scattered by 9 pixels in each direction, about 1.5 mm, or by 4; both assumed):
+
+| View | Same tile hit | Difference in the middle | More than 15 min different |
+|---|---|---|---|
+| country (zoom 5.8), 9 / 4 px | 0 / 1% | 28 / 18 min | 71 / 56% |
+| region (zoom 8) | 4 / 17% | 9 / 5 min | 28 / 12% |
+| city (zoom 10) | 28 / 57% | 3 / 0 min | 5 / 1% |
+
+Leipzig. Frankfurt gives the same for region and city; in its country view only about 40 pairs had both times ready (62 and 51% over 15 min).
+
+**Trial** (key `trail`, off by default; `trail.patch`, for 53ce9620 with the four patches of `fourth-list/`). The last eight tapped spots stay as small dots. A tap on a dot opens exactly that tile again. Nothing is stored, nothing is ranked, and the dots are in no saved picture.
+
+![Four and eight spots looked at before, on a phone](../trials/games-film/trail.jpg)
+
+**Checked** (`trail.js`, Chromium, phone and laptop size): tapping again 6 pixels beside leads back to the same tile, 4 of 4; 30 pixels beside chooses a new one; never more than eight dots; no dot on an own place; "Reset trials" takes them away.
+
+**Would a visitor notice it, and miss it?** Notice: at the second tap. Miss: those who compare several spots, yes; that is what most of the page is for.
+
+**Beside "marks" (36) and `changes`.** Marks are set on purpose, stay, and carry their time. The trail comes by itself and is gone after the visit. `changes` names the spot tapped before; the trail shows where it was. The table is also a warning for `changes`: in the country view, two taps a few pixels apart can differ by half an hour, so its sentence says something about two tiles, not about two towns.
+
+**Limits.** The dots could be taken for places of one's own. Someone who wants a new tile right beside a dot must zoom in. No people, no real phone, not tried together with the other trials.
+
+**Also read for this** ([study with 254 players 2021](https://doi.org/10.1145/3474698), read in large parts): what looks out of place in a landscape drew the most visits; an explicit goal suppressed exploring, and once it was reached those players explored more than the others; finding something and getting nothing for it disappointed. For the page, as my conclusion: offers to look around belong after the first result, not before it, and a conspicuous spot should have something to say when it is tapped.
 
 ## Reading: what is read and what is open
 

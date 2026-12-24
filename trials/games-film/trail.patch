@@ -1,0 +1,96 @@
+diff --git a/web/main.js b/web/main.js
+index bb443de..e579156 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1133,7 +1133,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
+   if (point !== latestPoint) return false;
+   const tile = tiles.at(latitude, longitude);
+   if (tile < 0) { showFinderNote("That point is outside this map."); return false; }
+-  state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude }; noteTapped(state.selection);
++  state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude }; noteTapped(state.selection); noteTrail(tile);
+   if (moveMap) showTile(tile);
+   showValues(true); bringNameOf(tile);
+   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
+@@ -1269,6 +1269,18 @@ function toggleMark() {
+   try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (error) { /* storage is switched off: they last until the page is closed */ }
+   renderSelection();
+ }
++// ON TRIAL (trail): the spots tapped before stay on the map as small dots, and a tap on one goes back to exactly that tile: zoomed out, a finger never hits the
++// same tile twice. For this visit only; nothing is stored, and the oldest goes first.
++const TRAIL_LENGTH = 8; let trail = [];
++function noteTrail(tile) {
++  const [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
++  trail = [...trail.filter((one) => one.tile !== tile), { tile, latitude, longitude }].slice(-TRAIL_LENGTH - 1);     // the chosen one is among them, but has its outline
++}
++function renderTrail() {
++  if (!tiles || !mapView) return;
++  const shown = trialChoice("trail") !== "on" ? [] : trail.filter(({ tile }) => !(state.selection && state.selection.tile === tile) && !state.places.some((place) => place.tile === tile) && !(showsMarks() && markAt(tile) >= 0)).slice(-TRAIL_LENGTH);
++  mapView.setTrail(shown.map((one) => ({ ...one, name: nameOfTile(one.tile) })), (number) => selectTapped(shown[number].latitude, shown[number].longitude));
++}
+ // Under "Short and fair" the card names the average, so the mark does too.
+ function markTime(tile) { const value = regionMap.finalValueAt(tile) ?? NaN; if (value !== value || fairnessShown() !== "fair") return value; const own = fairTimesAt(tile, jobsAt(tile)); return own ? own.average : NaN; }
+ function renderMarks() {
+@@ -1278,7 +1290,7 @@ function renderMarks() {
+     (number) => { const mark = marks[number]; selectTapped(mark.latitude, mark.longitude); });
+ }
+ function renderSelection() {
+-  renderMarks();
++  renderMarks(); renderTrail();
+   const card = element("selectionCard"), selection = state.selection;
+   card.hidden = !selection; renderExample();
+   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
+diff --git a/web/mapview.js b/web/mapview.js
+index 302f801..5fb508c 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -213,7 +213,7 @@ export function createMapView(container, handlers) {
+   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
+   map.on("mouseout", () => handlers.onPointLeft());
+   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
+-  const markSigns = [];
++  const markSigns = [], trailDots = [];
+   let broughtByPage = false, hereMarker = null;
+   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
+   map.on("moveend", () => { if (map.getZoom() <= settings.zoomAfterAdding) broughtByPage = false; });      // back out: a place tapped there does not move the map
+@@ -453,6 +453,15 @@ export function createMapView(container, handlers) {
+       element.append(stem, badge);
+       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
+     },
++    // ON TRIAL (trail): the spots looked at before: [{ latitude, longitude, name }]. No signs of the map itself, so that they are in no saved picture.
++    setTrail(spots, onPick) {
++      while (trailDots.length > spots.length) trailDots.pop().remove();
++      spots.forEach((spot, number) => {
++        if (!trailDots[number]) { const button = document.createElement("button"); button.type = "button"; button.className = "trailDot"; trailDots[number] = new maplibregl.Marker({ element: button, anchor: "center" }).setLngLat([spot.longitude, spot.latitude]).addTo(map); }
++        const button = trailDots[number].setLngLat([spot.longitude, spot.latitude]).getElement(); button.title = "Looked at before: " + spot.name; button.setAttribute("aria-label", button.title);
++        button.onclick = (event) => { event.stopPropagation(); onPick(number); };
++      });
++    },
+     // ON TRIAL (marks): spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
+     setMarks(marks, onPick) {
+       while (markSigns.length > marks.length) markSigns.pop().remove();
+diff --git a/web/settings.js b/web/settings.js
+index 4e164c2..5e71341 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -212,6 +212,7 @@ export const TRIALS = [
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
+   { key: "changes", label: "What changes from the spot before", options: [{ key: "off", label: "Not said" }, { key: "on", label: "Who travels less, who more" }], default: "off", look: "Add two or more places. Tap one town, then another. Do you see whom each of them suits better?" },
+   { key: "copy", label: "Copy as text", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Add two or more places, tap a town, and copy the text into a message. Would your friends understand it?" },
++  { key: "trail", label: "Spots you looked at", options: [{ key: "off", label: "Forgotten, as now" }, { key: "on", label: "Stay as small dots" }], default: "off", look: "Tap several towns, then go back to one of them. Do you find it again? Are the dots in the way?" },
+   { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }, { key: "buzz", label: "The same, with a tick at a new colour" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
+diff --git a/web/style.css b/web/style.css
+index 982ba26..fe9b503 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -298,6 +298,9 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ /* ON TRIAL (changes): what is different from the tile tapped before; in one quiet colour, as less for one is more for another. */
+ .changesLine { display: block; margin: 3px 0 4px; color: var(--ink2); }
+ .changesLine + br { display: none; }
++/* ON TRIAL (trail): the dot is small, the field that takes the finger is larger; below the marks and the names of the places. */
++.trailDot { width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
++.trailDot::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #fff; border: 2px solid #0b0b0b; box-sizing: content-box; }
+ /* ON TRIAL (copy) */
+ #textBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+ #textToCopy { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.35; padding: 6px 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; resize: vertical; }
