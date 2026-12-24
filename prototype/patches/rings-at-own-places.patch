@@ -1,0 +1,89 @@
+diff --git a/web/main.js b/web/main.js
+index f0d3a302..67b68816 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -442,7 +442,16 @@ function loadSummits() {
+   summitsLoading = downloadJson(folder + "summits.json").then(async (found) => { await Promise.all([found.file, ...Object.values(found.sets).map((set) => set.file)].map((file) => fetchDataFile(folder + file))); regionMap.useSummits(found); })
+     .catch(() => { setTimeout(() => { summitsLoading = null; }, 30000); });
+ }
++// A ring with the name in bold at each of the visitor's places while the map is zoomed out: their traced tiles are too small to see there.
++// With the trial "summits" they carry the time of their exact tile too, once there are several: one of them can be a good place to meet.
++const timesOwnPlaces = () => showsSummits() && state.places.length > 1 && state.places.length <= 12 && !isComparing();
++let dotsShown = "";
++function renderPlaceDots() {
++  const isTimed = timesOwnPlaces(), range = rangeInForce(), dots = state.places.map((place) => { const value = isTimed ? regionMap.finalValueAt(place.tile) : null, hasTime = value !== null && value < settings.noConnectionMinutes && passes(value, range); return { point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || ""), time: hasTime ? minutesText(value) : "", colour: hasTime ? colourOfValue(value) : "" }; });
++  const now = JSON.stringify(dots); if (now === dotsShown) return; dotsShown = now; mapView.setPlaceDots(dots);
++}
+ function renderSummits() {
++  renderPlaceDots();
+   const range = rangeInForce(), isOn = showsSummits() && state.places.length && !isComparing();
+   const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom(), null).filter(({ value }) => value < settings.noConnectionMinutes && passes(value, range)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: colourOfValue(row.value) })) : [];
+   const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text + row.colour).join() + state.places.map((place) => place.tile).join() : ""; if (now === summitsShown) return;
+@@ -1309,7 +1318,7 @@ function renderMarkers() {
+   renderStrip();
+   document.body.classList.toggle("cardOnMap", trialChoice("card") === "map"); document.body.classList.toggle("shortCard", isShortCard());
+   document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
+-  renderOverview();
++  renderOverview(); renderPlaceDots();
+ }
+ function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+ 
+@@ -1957,7 +1966,7 @@ function searchCanStart() {
+ // Times the map has already stand there at once. The others are asked for after a pause, for the first results only, and not at all where data
+ // may cost money: with data saving on or on a mobile network. A phone whose browser does not tell the network asks for the first one: choosing it would load the same.
+ let resultTimes = [], askedResults = [], resultTimesTimer = 0;      // [{ tile, element }], the entries on the screen; the tiles asked for
+-const askTimes = () => regionMap.time([...askedResults, ...marksInView()]);
++const askTimes = () => regionMap.time([...(timesOwnPlaces() ? state.places.map((place) => place.tile) : []), ...askedResults, ...marksInView()]);
+ function resultTimesToAsk() {
+   const line = navigator.connection, network = line && line.type && line.type !== "unknown" ? line.type : "";
+   if (Boolean(line && line.saveData) || network === "cellular") return 0;
+diff --git a/web/mapview.js b/web/mapview.js
+index 7ca7af47..543db8f5 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -71,7 +71,7 @@ export function createMapView(container, handlers) {
+     map.addSource("cover", { type: "geojson", data: coveredShapes });
+     map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, aboveColours);
+   }
+-  // ON TRIAL (dots): a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
++  // The mark of a place while the map is zoomed out: a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
+   // middle: the colour of the place's own tile, painted as the land shows it, so that ring and number agree; without one the ring is open.
+   function dotPicture(colour, middle) {
+     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
+@@ -486,7 +486,7 @@ export function createMapView(container, handlers) {
+       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
+       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
+     },
+-    // ON TRIAL: a dot with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
++    // A ring with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
+     setPlaceDots(places) {
+       const isMany = places.length > 12;
+       placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
+diff --git a/web/picture.js b/web/picture.js
+index 21d2ca3b..a4b0a483 100644
+--- a/web/picture.js
++++ b/web/picture.js
+@@ -2,8 +2,8 @@
+ // the colours with their times, sources and address. It shows the places the way the map does, by number and name; nothing is hidden in the file.
+ const FONT = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+ // The map's own canvas, copied at the moment it has been drawn (its content is gone afterwards).
+-// Without the mark of the tile that happens to be chosen.
+-const MARKS = ["selection-halo", "selection-line"];
++// Without the mark of the tile that happens to be chosen, and without the rings: they carry the visitor's own names, an address perhaps. The picture writes the names to share itself.
++const MARKS = ["selection-halo", "selection-line", "place-dots"];
+ async function copyOfMap(map) {
+   const hidden = MARKS.filter((name) => map.getLayer(name) && map.getLayoutProperty(name, "visibility") !== "none");
+   for (const name of hidden) map.setLayoutProperty(name, "visibility", "none");
+diff --git a/web/settings.js b/web/settings.js
+index 38357cf3..15d0fbde 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -58,7 +58,7 @@ export const settings = {
+   tappedPause: 180,                                  // ON TRIAL: milliseconds the card must keep its height before the map moves
+   equalMinutes: 5, shortAverage: 30, equalMinutesWhenShort: 2, // ON TRIAL (changes): two averages this close count as equal; closer still below half an hour
+   tappedPatience: 1500,                              // ON TRIAL: milliseconds after which the map moves although the time is not there yet
+-  placeDotZoom: 10,                                  // ON TRIAL: from this zoom outwards a dot marks each place, its traced tile being too small to see there
++  placeDotZoom: 10,                                  // from this zoom outwards a ring with the name marks each place, its traced tile being too small to see there
+   countriesInViewZoom: 7,                                            // ON TRIAL (legendwords): below this zoom whole countries are in view, and the legend says what no colour means
+   farGroundColour: "#e9e8e4",                        // ON TRIAL (ground): land without tiles below that zoom
+   // A place shows its badge and name when the pointer is this near to its spot: the larger of a number of pixels and

@@ -6,7 +6,11 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 12:04 UTC (f8e2b87c):** thirteen new trials, the grey outside "Show tiles" goes by the colours beside it, repairs from a tester. The map starts without an example. The site is 653 MB; it keeps the files of pages opened on b8ba68db and 2e9ccb0b. After each publication `prototype/compare_with_served.py` compares what the page names with what is served.
+**Live since 24 December 2026, 12:35 UTC (185bbd99):** as below, and the ring with the bold name stands at the visitor's own places again, for everyone. It had gone with the trial `dots` in 17d70550. The change is `prototype/patches/rings-at-own-places.patch`, against 7eed0417; it has to go into `claude/equal-countries-ui` before the next update from there, or the rings are lost again.
+
+**Seen beside it, not changed:** the line "Who travels longer?" writes the visitor's full name for a place, with house number, into a saved picture, where title and plate leave the number out. Its words can lie over a ring.
+
+**Since 12:04 UTC (f8e2b87c):** thirteen new trials, the grey outside "Show tiles" goes by the colours beside it, repairs from a tester. The map starts without an example. The site is 653 MB; it keeps the files of pages opened on b8ba68db and 2e9ccb0b. After each publication `prototype/compare_with_served.py` compares what the page names with what is served.
 
 **Known in it:** on small phones a long card runs under the bottom bar and cannot be scrolled: at 320 x 640 with seven card trials together (315 pixels hidden) and slightly with `week` alone, at 390 x 844 only with all trials on. A greatest height with scrolling, as on the laptop, would help.
 
