@@ -40,6 +40,20 @@ Four fresh language-model helpers, **not people**, two for each picture, same qu
 - Two say that "From 5 places" does not say "to here".
 - Frankfurt shows a name but no time (all four).
 
+## The first minute (24 December 2026)
+
+What do people do first with a map tool they do not know? **Nothing to change on the page.** Both studies speak for what it has: a visible sentence at the start and a legend that is always there, no tour and no help page as the only explanation.
+
+| Finding | Study | How good |
+|---|---|---|
+| People looked first and clicked late: 45 seconds on average until the first click on the map. They learned the tool from labels, legend and headings, less from trying things out. Choosing an area on the map was the first action of 45%. One person of 29 opened the help. A function behind a button was found by 14% | [Gołębiowska and others 2020](https://doi.org/10.1080/00087041.2019.1660513), English, read in full | 29 geography students, large screen, map with chart and table, 3 minutes without a task, talking aloud, which slows people down |
+| A short text beside the map that says what can be seen helped people to read it rightly, most of all those with little practice and with unknown places. But they mostly took away what the text said and explored less by themselves | [Stögerer 2015](https://repositum.tuwien.at/bitstream/20.500.12708/3662/2/Stoegerer%20Manuela%20-%202015%20-%20Einfluss%20von%20Interpretationshilfen%20auf%20die%20Benuetzung...pdf), German, master's thesis at TU Wien | Summary and conclusions read; test with and without the text, two groups by practice |
+
+- The second one speaks **against** a sentence such as "best around Fulda" on the map: it would be believed, and the rest of the map looked at less. That fits the owner's rule of showing everything and no single winner.
+- A visit on a phone is often over after 44 seconds (see [small-screens.md](small-screens.md)). People may then never get to anything that is behind a button. This is my inference from two different studies.
+
+**Searched for this part:** OpenAlex by meaning (first encounter with an unknown map or chart). Web, one search each in English, German, Chinese (初次使用 交互式地图 新手用户 眼动) and Japanese (ウェブ地図 初めて使う 利用者 視線計測). Chinese and Japanese: nothing on first use.
+
 ## Searched
 
 OpenAlex by meaning in English; by words in Chinese, German, French and Japanese together (334 hits, the first 15 all off the subject). Web search in English, Chinese (眼动 专题地图 图例 图名), German (Blickbewegung, thematische Karten, Legende) and French (carte thématique, titre, légende, oculométrie). Outside English I found no study on this question.

@@ -52,7 +52,19 @@ The Vienna study adds a second risk (my inference): someone who does not know th
 - With three places (Fulda) a fifth reader used the line to explain why a friend's one hour is 1 h 27 on the card. The reader wondered whether the wait is also in the three times below. It is.
 - One helper per wording shows what can go wrong, not how often. The last question also hinted at the wait.
 
-**What speaks against it:** the line grows to about 45 characters and may break on narrow phones; not drawn yet. The short card (`trials/interface/short-card.md` of the interface session) keeps only what is unusual about a spot, and the wait is similar in most places. It belongs there all the same: it says what the number *is*, and without it a known trip looks wrong.
+**Does it fit?** Drawn into a private copy of the trial page of 23 December, not built. In the picture "by day" is left out, as in the short card:
+
+![The line on phones 320 and 390 pixels wide, with one and with three places](averages-line.jpg)
+
+| Width of the phone | Without "by day" | With "by day", as today |
+|---|---|---|
+| 390 px | one line | two lines |
+| 360 px | two lines | two lines |
+| 320 px | two lines | two lines |
+
+Two lines are what the trial "wait" takes today as well, so the card never gets taller than with that. With "Longest trip" ("3 h 33 for the longest trip, on average, 32 min of it waiting to depart") it is always two lines. At 320 px only "to depart" wraps. Leaving these words out would save the line but could be read as waiting while changing trains, so I would keep them.
+
+**What speaks against it:** a second line on narrow phones. The short card (`trials/interface/short-card.md` of the interface session) keeps only what is unusual about a spot, and the wait is similar in most places. It belongs there all the same: it says what the number *is*, and without it a known trip looks wrong.
 
 **Searched:** OpenAlex by meaning (what people include in a stated travel time; trust when a time differs from a known trip; everyday understanding of "average"). Web, one search each: German, Dutch, French, Japanese, Chinese, English. On "average" there are studies with school children, none found with travel times.
 
