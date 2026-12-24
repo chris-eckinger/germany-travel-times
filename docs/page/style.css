@@ -36,8 +36,6 @@ a { color: var(--accent); }
 button.primary { height: 40px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
 button.primary:disabled { background: var(--grid); color: var(--ink2); cursor: default; }
 /* Trial "window": from a good spot one goes on by comparing; adding it as a place is the small button there. */
-body.showsWindow #compareButton { align-self: stretch; height: 40px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
-body.showsWindow #addPlaceButton { order: 1; align-self: flex-start; height: auto; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border); background: #fff; color: var(--ink2); font-weight: 400; }
 button.quiet { align-self: flex-start; border: 1px solid var(--border); background: var(--surface); color: var(--ink2); border-radius: 7px; font-size: 12px; padding: 4px 9px; }
 
 #panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -102,7 +100,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 #legendTitle { color: var(--ink); font-weight: 600; margin-bottom: 5px; }
 #legendScale { display: flex; gap: 4px; }
 .legendRange { flex: 1; min-width: 0; }
-.legendRange[data-range="beyond"] { flex: 0 0 34px; }
+.legendRange[data-range="beyond"] { flex: 0 0 auto; min-width: max-content; } .legendRange[data-range="short"] { min-width: max-content; }
 .legendRangeLabel { font-size: 10.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; }
 .legendBar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
 .legendBar span { flex: 1; }
@@ -124,12 +122,7 @@ body.showsFairness #legendScale { display: none; }
 #acrossSentence[hidden], #fairnessScale[hidden] { display: none; }
 .fairnessSteps { flex: 1; min-width: 0; }
 .fairnessNone { flex: 0 0 34px; white-space: nowrap; }
-body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legendScale, body.showsWindow .filterRow { display: none; }
-#windowTimes { position: relative; height: 14px; margin-top: 1px; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#windowTimes span { position: absolute; transform: translateX(-50%); }
-#windowTimes span:first-child { left: 0; transform: none; }
-#areaButtons { display: flex; flex-wrap: wrap; gap: 6px; } #areaButtons button { margin-top: 6px; } #areaButtons button[hidden] { display: none; }
-#windowLegend .legendBar { background: #e8e7e3; }                    /* the land under the tiles: their colours are not drawn at full strength */
+body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }
 #compareSentence { line-height: 1.35; margin-bottom: 5px; }
@@ -181,17 +174,28 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .countryRow .quietText { margin-left: auto; white-space: nowrap; }
 @media (min-width: 700px) { .countryRow { min-height: 28px; } }
 .filterRow { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; font-size: 13px; }
-.filterRow input { flex: 1; min-width: 80px; height: 12px; margin: 6px 0; appearance: none; -webkit-appearance: none; background: var(--track); border: 1px solid var(--border); border-radius: 6px; }
-.filterRow input::-webkit-slider-runnable-track { height: 10px; background: transparent; }
-.filterRow input::-moz-range-track { height: 10px; background: transparent; }
-.filterRow input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
-.filterRow input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
-.filterRow input:disabled { opacity: 0.5; }
-.filterRow input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
-.filterRow input:not([data-set])::-moz-range-thumb { visibility: hidden; }
+/* One track with two handles (prepareFilterTrack in main.js). --from and --to: where they stand, 0 to 1; what lies outside them is greyed like its tiles. */
+#filterTrack { --knob: 18px; --from: 0; --to: 1; --rest: rgba(214, 213, 208, 0.82); --start: 0px; --end: 100%; position: relative; box-sizing: border-box; height: 12px; margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; touch-action: pan-y; cursor: pointer;
+  --outside: linear-gradient(to right, var(--rest) 0 var(--start), transparent var(--start) var(--end), var(--rest) var(--end) 100%); background: var(--outside), var(--track); }
+#filterTrack.hasFrom { --start: calc(var(--knob) / 2 + var(--from) * (100% - 2 * var(--knob))); }
+#filterTrack.hasTo { --end: calc(var(--knob) * 1.5 + var(--to) * (100% - 2 * var(--knob))); }
+#filterTrack::before { content: ""; position: absolute; inset: -9px -4px; }
+#filterTrack input { position: absolute; top: -1px; height: 12px; width: calc(100% - var(--knob)); min-width: 0; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: none; pointer-events: none; }
+#filterFrom { left: 0; }
+#filterSlider { right: 0; }
+#filterTrack input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+#filterTrack input::-moz-range-track { height: 12px; background: transparent; }
+#filterTrack input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((12px - var(--knob)) / 2); border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+#filterTrack input::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+#filterTrack:not(.byPointer) input:focus-visible::-webkit-slider-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
+#filterTrack:not(.byPointer) input:focus-visible::-moz-range-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
+#filterTrack.isOff { opacity: 0.5; cursor: default; }
+#filterTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
+#filterTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
-.filterRow input { order: 3; flex: 1 0 100%; }
+#filterTrack { order: 3; flex: 1 0 100%; }
+@media (max-width: 700px), (pointer: coarse) { #filterTrack { --knob: 26px; margin: 11px 0 10px; } #filterTrack::before { inset: -16px -6px; } }
 
 /* Fingers need more room than a mouse. */
 @media (max-width: 700px) {
@@ -221,9 +225,11 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
 .resultRow:last-child { border-bottom: 0; }
 .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
-/* Trial "times": the travel time beside a search result, in a column of its own. */
+/* The travel time beside a search result, in a column of its own. */
 .searchResult.isTimed { position: relative; padding-right: 80px; }
 .resultTime { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 74px; box-sizing: border-box; border-left: 8px solid var(--here, transparent); padding-left: 6px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+/* The line under the places searched before. */
+.searchedLine { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; color: #555; font-size: 13px; }
 .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
 .addResult:hover { background: var(--page); }
 /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
@@ -241,12 +247,11 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
 #legendApart, #legendBefore { font-size: 12px; margin-top: 4px; }
 #legendBefore span { display: inline-block; width: 18px; height: 2px; vertical-align: middle; background: #0b0b0b; box-shadow: 0 0 0 1px #fff; margin-right: 3px; }
-/* ON TRIAL (legendcolours): the legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
-body.legendAsOnMap .legendBar { background: #e8e7e3; }
-body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
-body.legendAsOnMap .filterRow input { background: linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
+/* The legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
+.legendBar { background: #e8e7e3; }
+.legendBar span { opacity: var(--tileStrength); }
+#filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
-#playSpread { width: 30px; height: 26px; padding: 0; font-size: 12px; line-height: 1; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
 /* ON TRIAL (level): what does nothing before the first place. */
 body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #placesClear, #listSave) { display: none; }
 /* ON TRIAL (tidy): the text about the page behind one line; before the first place neither countries nor calculations, unless there is something to do there. */
@@ -258,18 +263,16 @@ body.tidy.firstLevel #calculationsSection:not(:has(#failureNote:not([hidden]), #
 
 /* Trial "night" */
 html.night { color-scheme: dark; --surface: #1d1f22; --page: #26292d; --ink: #e9e8e4; --ink2: #b9b7b0; --muted: #98968f; --grid: #383b40; --border: rgba(255, 255, 255, 0.18); --accent: #7db1f2; --failure: #ff9d94; --dimmed: 0.72; }
-html.night :is(#searchInput, #locateButton, #searchResults, #selectionCard, #playSpread) { background: #1d1f22; }
+html.night :is(#searchInput, #locateButton, #searchResults, #selectionCard) { background: #1d1f22; }
 html.night :is(#legend, #finderNote) { background: rgba(29, 31, 34, 0.95); }
 html.night :is(button.primary, .segments button.on, .chip.on, #hourGrid button.on) { background: #2f6db8; color: #fff; border-color: #2f6db8; }
 html.night .placeBadge { color: #14161a; }
-html.night body.showsWindow #compareButton { background: #2f6db8; }
-html.night body.showsWindow #addPlaceButton { background: #1d1f22; }
 html.night .searchMore { color: var(--ink2); }
 html.night .frameSwatch { border-color: var(--ink); }
 html.night #map { background: #000; }
 html.night .maplibregl-canvas { opacity: var(--dimmed); }
 html.night :is(.legendBar, .eachBar, .swatch) { filter: brightness(var(--dimmed)); }
-html.night .filterRow input { background: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), var(--track); }
+html.night #filterTrack { background: var(--outside), linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), var(--track); }
 html.night .maplibregl-ctrl-scale { background: rgba(29, 31, 34, 0.8); color: var(--ink2); border-color: var(--ink2); }
 html.night .maplibregl-ctrl-group { background: #1d1f22; }
 html.night .maplibregl-ctrl-group button + button { border-top-color: #383b40; }
@@ -279,28 +282,26 @@ html.night .maplibregl-ctrl-attrib { background: rgba(29, 31, 34, 0.9); color: v
 /* ON TRIAL (now): five buttons in the row. */
 #kindOfDaySwitch:has(button:nth-child(5)) button { padding-left: 2px; padding-right: 2px; }
 /* ON TRIAL (cardtime): one time speaks, with its colour from the map beside it; the times of the parts of the day are quiet. */
-body.loudMainTime .mainTime { font-size: 21px; line-height: 1.25; color: var(--ink); }
-body.loudMainTime .mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
-html.night body.loudMainTime .mainTime::before { filter: brightness(var(--dimmed)); }
-body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+.mainTime { font-size: 21px; line-height: 1.25; color: var(--ink); }
+.mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
+html.night .mainTime::before { filter: brightness(var(--dimmed)); }
+.daypartTime b { font-weight: 400; color: var(--ink); }
 /* On phones the words and numbers at the scales are as large as the rest of the legend. A range is as wide as its words need. */
 @media (max-width: 700px) {
   #legend { width: min(336px, calc(100vw - 56px)); }
-  .legendRangeLabel, .legendEnds, .compareWords, #windowTimes { font-size: 12px; color: var(--ink); }
+  .legendRangeLabel, .legendEnds, .compareWords { font-size: 12px; color: var(--ink); }
   #legendScale .legendRange { flex: 1 1 auto; } #legendScale .legendRange .legendRangeLabel { overflow: visible; }
   #legendScale .legendEnds { gap: 5px; }
   .fairnessNone { flex-basis: 40px; }
-  #windowTimes { height: 16px; }
 }
-@media (max-width: 379px) { #windowTimes { font-size: 11px; } }
-@media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
+@media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } }
 /* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
 @media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
 /* Trial "shortcard": "More" stands beside the second button. */
 #moreButton { border: 0; background: none; color: var(--ink2); font-size: 13px; text-decoration: underline; padding: 4px 6px; min-height: 32px; margin-left: auto; align-self: center; }
-#moreButton[hidden] { display: none; }
-body.shortCard #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } body.shortCard :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; }
-body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsWindow #addPlaceButton { width: auto; } body.shortCard.showsWindow #moreButton { order: 2; }
+#moreButton[hidden] { display: none; } #aroundBox:has(#aroundPart:not([hidden])) { width: 100%; } #moreButton { order: 1; } #textBox, #aroundBox:has(#aroundPart:not([hidden])) { order: 2; }
+#selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; } #selectionCard.showsLess :is(#markButton, #aroundBox) { display: none; }
+@media (max-width: 700px) { #selectionCard.showsLess :is(#textButton, #textBox) { display: none; } }
 @media (max-width: 700px) { #moreButton { min-height: 38px; } }
 /* Trial "cardnow": numbers of the large tile, until the exact ones are there */
 #selectionValues.isAbout, #selectionValues.isAbout b { color: var(--ink2); font-weight: 400; }
@@ -309,12 +310,12 @@ body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsW
 .resultRow .searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
 .spotPicture { width: 34px; height: 40px; grid-row: 1 / span 2; align-self: center; }
 .hasPicture small { align-self: start; } .hasPicture span { align-self: end; }
-/* With trial "times" as well: the name has the whole width, the time stands in the line below it; so no row is higher than with the time alone. */
+/* With the time as well: the name has the whole width, the time stands in the line below it; so no row is higher than with the time alone. */
 .resultRow .searchResult.hasPicture.isTimed { grid-template-columns: 34px minmax(0, 1fr) 64px; column-gap: 7px; padding: 5px 4px 5px 10px; }
 .hasPicture.isTimed > span:not(.resultTime) { grid-column: 2 / span 2; }
 .hasPicture.isTimed .resultTime { position: static; transform: none; width: auto; align-self: start; padding-left: 5px; line-height: 16px; white-space: nowrap; }
 .hasPicture.isTimed .resultTime.isWord { border-left: 0; padding-left: 0; font-size: 12px; }
-/* ON TRIAL (marks): the visitor's own marks, with the time to them; the edge has the colour of the tile. */
+/* The visitor's own marks, with the time to them; the edge has the colour of the tile. */
 .markSign { height: auto; min-height: 0; padding: 1px 7px; border: 2px solid var(--muted); border-radius: 9px; background: #fff; color: #000; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
 /* ON TRIAL (alone): the map of all places or of one of them. */
 #aloneSwitch { display: flex; gap: 4px; margin: 2px 0 5px; }
@@ -339,7 +340,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 @media (max-width: 700px) { #legendScale { flex-wrap: wrap; row-gap: 5px; } #legendScale .legendRange { min-width: max-content; } }
 /* High contrast (Windows): the system takes all backgrounds away. The colours of the map's scale are the information, so they stay, and what is chosen shows in the system's own colours. */
 @media (forced-colors: active) {
-  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #fairnessScale *, #compareLegend *, #windowLegend *, .filterRow input { forced-color-adjust: none; }
+  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #fairnessScale *, #compareLegend *, #filterTrack, #filterTrack input { forced-color-adjust: none; }
   .legendRange, .legendRange * { color: CanvasText; }
   .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   #progressFill { forced-color-adjust: none; background: Highlight; }
@@ -390,3 +391,5 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 .trialStripSay { margin: 3px 0 7px; } .trialStripRow { display: flex; flex-wrap: wrap; gap: 8px; } #trialStrip .trialStripRow button { width: auto; min-height: 34px; padding: 5px 12px; font-size: 13px; margin: 0; }
 .pointedAt { outline: 3px solid #e0007a !important; outline-offset: 3px; border-radius: 6px; }
 @media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
+/* On a phone the card is short: "More" stands beside the second button, and what it opens below them. */
+@media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
