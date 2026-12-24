@@ -1,5 +1,7 @@
 # Changes on the way: does the time alone mislead?
 
+**Decided by the lead on 24 December 2026: nothing is built unless the owner asks for the switch.**
+
 Research note, 24 December 2026. The map counts minutes, door to door. How often one has to change, and how tightly, is not to be seen. Does that lead to a wrong choice? Nothing was built.
 
 **In short:** hardly for the best meeting spot; that is nearly the same either way. But the times themselves depend on tight changes: **with 15 more minutes for each change, a trip of 2 to 4 hours takes typically 40 to 50 minutes longer.** A switch for that would answer the doubt people voice most about such maps ("the trains are never on time", see [real-use.md](real-use.md)).

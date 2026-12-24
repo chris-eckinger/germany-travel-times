@@ -1,5 +1,7 @@
 # Visitors whose first language is not English
 
+**Decided by the lead on 24 December 2026: "Clear" stays; "Remove all" is dropped.**
+
 Research note, 24 December 2026. The page is in English (decided). Who is left out, and does the browser's own translation help them? Nothing was built.
 
 **In short:** about one in three people in Germany cannot hold a conversation in English. For them the browser's translation is the way in, and in a simulated translation **the page keeps working**: numbers go on changing, nothing breaks, nothing runs out of its box. One button should get a clearer word: "Clear".
