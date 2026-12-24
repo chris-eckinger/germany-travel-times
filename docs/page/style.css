@@ -370,7 +370,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
 #legendApart .rangeWords, #legendApart.onlyRange { display: none; }
 @media (max-width: 700px), (max-height: 500px) { #legendApart .rangeWords { display: inline; } #legendApart.onlyRange:not([hidden]) { display: block; } }
 /* A long card on a phone scrolls between the search field and the panel, and its first button stays in reach. */
-@media (max-width: 700px) and (min-height: 501px) { #selectionCard { max-height: calc(100dvh - 128px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; } #selectionCard > * { flex-shrink: 0; } #addPlaceButton { position: sticky; bottom: 0; z-index: 1; } }
+@media (max-width: 700px) and (min-height: 501px) { #selectionCard { max-height: calc(100dvh - 128px); overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; } #selectionCard > * { flex-shrink: 0; } #addPlaceButton { position: sticky; bottom: 0; z-index: 1; } }
 /* On paper (printing.js) */
 #printSheet { display: none; }
 @media print {
