@@ -13,3 +13,20 @@ Collected findings; none is in the data yet.
 - **Walks to train stations too long** (when the walking tables are next built): each station hangs on the one path nearest to its point, often one behind the fence. 838,000 residents in Germany have a walk to their nearest train station more than 2 minutes too long, 163,000 more than 5.
   Remedy, tried for Germany's tables only: `trials/station-points/` on `claude/ideas-genetics-search` (platforms count as paths, train stations move to the point that suits all platforms). Read first: the 30 changes that grow by over 5 minutes, and `walking/keep_earlier_walks.py`,
   which would put the wrong short walks back. Not run yet: links, travel times, other countries.
+
+## The walks of all countries made again (plan, nothing built)
+
+**Into the same rebuild**
+
+1. **Train stations at their platforms:** `trials/station-points/` (above). Its author measures the other countries and hands over one finished step.
+2. **Slopes:** the rule in `walking/add_slopes.py` adds nearly twice too much compared with two studies of recorded walks; one line to change (`ideas/genetics-search.md`, "What slows a walk", on `claude/ideas-genetics-search`).
+   To be decided before the build: slopes in every country alike or in none. Many countries have none today, and the height tiles of all of them would have to be fetched. Not measured: time and size.
+3. **Lost walks:** `keep_earlier_walks.py` and `keep_live_link_walks.py` put back walks the live version has. For train stations that would bring the wrong short ones back, so both need an exception for walks to stations that have moved. Walks known to be wrong: `countries/link-walks-left-out.json`.
+4. **Points of the stations:** only the walking tables get the new points. `stations.bin` stays, otherwise station numbers, links and the page's names change too.
+5. **Finland:** needs the whole outline (`countries/finland-baltics/pack.py`), or tiles get walks to the other bank of the border rivers; and the 16 Friday trains have to go again if the timetable is built anew as well.
+6. After it: the sea and water rules, harbour walks, Paris and Lyon with their walks to France, all 32 links, groups, thinning, region files. A new cut into regions is likely, because changes on foot between stations must not cross a cut.
+
+**Time, roughly.** Known from runs: Germany's paths 3 minutes, tables 9 for the large and 13 for the small tiles; Spain 13; France 9, and about 9 for its water; Germany-Romania's link 100 seconds. Not measured: the other countries and the large links.
+From this I estimate 4 to 6 machine hours for the countries and 1 to 5 for the links, so 2 to 3 hours on four machines, then the 2 hours of an ordinary data version. The first large country and the first large link will show whether that holds.
+
+**Files that grow.** Hardly in number of walks (the tables hold the nearest stops, whatever the path), but nearly every tile file gets new content: about 195 MB of map files on the page a second time while the files of the version before stay, and all tile files in `country-data/` and `docs/data/` once more in the repository. So one rebuild with everything in it, not several.
