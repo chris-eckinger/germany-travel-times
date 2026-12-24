@@ -1082,3 +1082,30 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 **When to look again:** at the first update with new dates, one run of the script (two minutes) gives the figure.
 
 **Limits.** Trips that were removed are not in the sizes. The page's region files hold more than trips and were not compared.
+
+## Only the part that is needed (genetics: genome browsers; 24 December)
+
+**Principle.** Genome files are far too large to send. Genome browsers cut them into small blocks, each packed by itself, put a small index beside them and fetch only the blocks in view; a plain web server is enough. Read in full, through PubMed: "BigWig and BigBed: enabling browsing of large distributed datasets" ([10.1093/bioinformatics/btq351](https://doi.org/10.1093/bioinformatics/btq351)); "JBrowse 2: a modular genome browser with views of synteny and structural variation" ([10.1186/s13059-023-02914-z](https://doi.org/10.1186/s13059-023-02914-z)).
+
+**Here.** The file that says where the tiles lie (`shapes.bin`, 1.9 MB) is built just like that, one packed block per region, but the page always loads it whole. A view of one city needs 57 of its 558 regions, a fifth of the bytes. No tile can be drawn before it is there.
+
+**Trial** (`trials/outlines-in-pieces/`), a visitor who comes back with one place (München), seconds after opening, three runs each, simulated line:
+
+| | First tiles | First colours | Finished | This file |
+|---|---|---|---|---|
+| Phone size, 8 Mbit/s | 3.7 to 3.8 → **2.3 to 2.5** | 9.9 to 10.2 → **9.0 to 9.3** | 21.0 to 21.5 → 20.1 to 20.5 | 1.9 → 0.8 MB |
+| Laptop size, 8 Mbit/s | 3.2 to 3.6 → **1.9 to 2.0** | 9.8 to 10.0 → **9.1 to 9.2** | 21.4 to 21.8 → 20.8 | 1.9 → 0.8 MB |
+| Phone size, 25 Mbit/s | 3.5 to 3.7 → **1.6 to 1.9** | 8.1 to 8.6 → **6.7 to 7.3** | 11.4 to 12.0 → 11.2 to 11.9 | 1.9 → 1.2 to 1.3 MB |
+| Laptop size, 25 Mbit/s | 3.8 to 3.9 → 1.4 to 3.6 | 8.0 to 8.3 → 7.9 to 8.1 | the same | 1.9 → 1.6 to 1.7 MB |
+
+**Two ways that failed:**
+- *Parts of the one file, as the genome browsers do it.* The site's server does answer them (status 206). But every worker asks for itself, up to 38 small requests came one after the other, and the first tiles came after 8 to 9 instead of 3.5 seconds. So the file is cut beforehand, into 24 files by large area.
+- *Pieces also for the whole map.* Without a place all 24 are needed, and each one that arrives paints the map again. The first tiles came sooner, but on phone size the whole map stood after 6.4 instead of 5.2 seconds. So with the whole map in view the page takes the one file as before.
+
+**Checked.** `region_page_check.js`, short form, laptop and phone size, Chromium: 21 checks passed, all travel times as in the full search.
+
+**What follows.** Worth taking: about 1.5 seconds sooner to the first tiles for everyone who comes back with a place or opens a link to a city, for one short step more when the tiles are made. The patch fits the newest state.
+
+**Limits.** Simulated line, one town here (Göttingen gave the same with an earlier form). Safari, Firefox and real phones not tried, nor `pack_all.sh` as a whole: the pieces were cut from the packed page. Zooming out later loads the other pieces one by one.
+
+**Looked at and left:** places of the same name (in the literature the other places in a text tell which one is meant; abstracts only). The address search already favours what lies near the middle of the map, and `namesakes.patch` of the perception session does the rest.
