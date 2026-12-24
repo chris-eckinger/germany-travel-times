@@ -1,9 +1,9 @@
 // Writes web/overview.json: a rough outline of every country of the site, Germany like the others, in one small file.
 // The page draws them in the grey of "not calculated yet" while the tiles are still being loaded.
-// Usage: node trials/overview/build_overview.js   (needs docs/ with the packaged site and the pre-installed Playwright)
+// Usage: node trials/overview/build_overview.js again   (after a country was added: takes all outlines from docs/trial and keeps Germany's rough one)
+//        node trials/overview/build_overview.js         (Germany's too; needs docs/ with the page of one country at a time and the pre-installed Playwright)
 // Germany has no outline file of its own, so its shape is taken from its tiles, by the page itself.
 const fs = require("fs"), path = require("path"), http = require("http");
-const { chromium } = require("playwright");
 const root = path.join(__dirname, "..", ".."), docs = path.join(root, "docs");
 const TOLERANCE = 0.03, SMALLEST_SHARE = 0.0004, SMALLEST_SQUARE_DEGREES = 0.02;
 
@@ -23,7 +23,9 @@ function simplifiedRing(ring) {
 }
 const roughOf = (rings) => { const whole = rings.reduce((sum, ring) => sum + areaOf(ring), 0); return rings.filter((ring) => areaOf(ring) > Math.min(SMALLEST_SQUARE_DEGREES, SMALLEST_SHARE * whole)).map(simplifiedRing).filter((ring) => ring.length > 2); };
 
-(async () => {
+const isAgain = process.argv[2] === "again", kept = path.join(root, "web", "overview.json");
+async function shapeOfGermany() {
+  const { chromium } = require("playwright");
   const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".wasm": "application/wasm" };
   const server = http.createServer((request, response) => { const file = path.join(docs, decodeURIComponent(new URL(request.url, "http://x").pathname)), wanted = file.endsWith(path.sep) ? file + "index.html" : file; if (!wanted.startsWith(docs) || !fs.existsSync(wanted)) { response.writeHead(404).end(); return; } response.writeHead(200, { "content-type": types[path.extname(wanted)] || "application/octet-stream" }); fs.createReadStream(wanted).pipe(response); }).listen(0, "127.0.0.1");
   await new Promise((done) => server.once("listening", done));
@@ -36,9 +38,13 @@ const roughOf = (rings) => { const whole = rings.reduce((sum, ring) => sum + are
     return h3.cellsToMultiPolygon([...cells], true).flatMap((polygon) => polygon.slice(0, 1)).map((ring) => ring.slice(0, -1));
   });
   await browser.close(); server.close();
-  const index = JSON.parse(fs.readFileSync(path.join(docs, "countries.json"), "utf8")), all = { germany };
-  for (const [key, country] of Object.entries(index.countries)) all[key] = JSON.parse(fs.readFileSync(path.join(docs, country.outline.file), "utf8"));
-  const text = JSON.stringify(Object.fromEntries(Object.keys(all).sort().map((key) => [key, roughOf(all[key])])));
-  fs.writeFileSync(path.join(root, "web", "overview.json"), text + "\n");
+  return germany;
+}
+(async () => {
+  const folder = isAgain ? path.join(docs, "trial") : docs, index = JSON.parse(fs.readFileSync(path.join(folder, "countries.json"), "utf8")), rough = {};
+  rough.germany = isAgain ? JSON.parse(fs.readFileSync(kept, "utf8")).germany : roughOf(await shapeOfGermany());
+  for (const [key, country] of Object.entries(index.countries)) rough[key] = roughOf(JSON.parse(fs.readFileSync(path.join(folder, country.outline.file), "utf8")));
+  const text = JSON.stringify(Object.fromEntries(Object.keys(rough).sort().map((key) => [key, rough[key]])));
+  fs.writeFileSync(kept, text + "\n");
   console.log(text.length + " bytes;", Object.entries(JSON.parse(text)).map(([key, rings]) => key + " " + rings.length + "/" + rings.flat().length).join(", "));
 })().catch((error) => { console.error(error); process.exit(1); });

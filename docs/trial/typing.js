@@ -60,9 +60,9 @@ export async function namesInSteps(offsets, bytes, names = [], milliseconds = 8)
   }
   return names;
 }
-// search.js changes a few names before it simplifies them: it adds the town to a "Hauptbahnhof" without one and leaves out "Estación de tren".
+// search.js changes a few names before it simplifies them: it adds the town to a "Hauptbahnhof" or "Connolly" without one and leaves out "Estación de tren".
 // Call this once after the last file. nameInFull(number): simplified(fullNameOf(stations, number)) of search.js.
-export function completeNames(names, nameInFull) { for (let number = 0; number < names.length; number++) if (names[number].startsWith("hauptbahnhof") || names[number].startsWith("estacion de tren")) names[number] = nameInFull(number); return names; }
+export function completeNames(names, nameInFull) { for (let number = 0; number < names.length; number++) if (names[number].startsWith("hauptbahnhof") || names[number].startsWith("connolly") || names[number].startsWith("estacion de tren")) names[number] = nameInFull(number); return names; }
 // Two swapped letters may lie on the cut between two pieces: then both are damaged by one error.
 function swappedAcross(pieces, name) {
   for (let cut = 1; cut < pieces.length; cut++) { const left = pieces[cut - 1], right = pieces[cut]; if (left.length > 1 && right.length > 1 ? name.includes(left.slice(0, -1) + right[0] + left.at(-1) + right.slice(1)) : name.includes(left.slice(0, -1) + right[0] + left.at(-1))) return true; }

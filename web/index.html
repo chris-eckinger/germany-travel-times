@@ -110,12 +110,15 @@
     <div id="searchResults" role="group" aria-label="Search results" hidden></div>
     <div id="finderNote" class="note" hidden></div>
     <div id="selectionCard" hidden>
-      <div class="selectionHead"><div id="selectionName"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
+      <div class="selectionHead"><div id="selectionName" translate="no"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
       <div id="selectionValues" class="note"></div>
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
+      <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
+      <button id="moreButton" type="button" aria-expanded="false" aria-controls="selectionValues" hidden>More</button>
+      <div id="textBox" hidden><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
     </div>
   </div>
 
@@ -172,7 +175,7 @@
         <div id="clockNote" class="note" hidden></div>
         <div id="overallHint" class="note"></div>
       </section>
-      <section>
+      <section id="calculationsSection">
         <h2>Calculations</h2>
         <div id="failureNote" class="failure" hidden></div>
         <div id="calculationNow" class="note"></div>
@@ -185,10 +188,12 @@
         <div class="note">Every switch works at once, and all can be on together. The choice stays in this browser. <button id="trialReset" type="button" class="quiet">Reset trials</button></div>
         <div id="trialSwitches"></div>
       </section>
-      <section>
+      <section id="aboutSection">
         <h2>About</h2>
-        <div class="note" id="aboutText"></div>
-        <div class="note" id="creditsText"></div>
+        <details id="aboutFold" open><summary>About and all sources</summary>
+          <div class="note" id="aboutText"></div>
+          <div class="note" id="creditsText" tabindex="-1"></div>
+        </details>
         <div class="note"><a href="legal-notice.html">Legal notice</a> · <a href="privacy.html">Privacy</a></div>
       </section>
     </div>
@@ -205,7 +210,7 @@
   <div id="windowLegend" hidden></div>
   <div id="legendNote"></div>
   <div id="legendApart" hidden></div>
-  <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
+  <div id="legendCredits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · OpenFreeMap © OpenMapTiles<div id="legendSources"><button id="creditsButton" type="button">timetables and all sources</button></div></div>
 </div>
 <div id="tooltip" hidden></div>
 <div id="startNote">Loading the map…</div>
