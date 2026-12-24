@@ -1352,7 +1352,7 @@ Slow lines and typing were looked at by others (`perception.md`, `medical-imagin
 
 Asked: music and perception, reading maps, fair division, medical imaging, genetics and web search; 17 ideas, plus those from here. Boundaries: skipped at once, never in the way of those who come back or open a list's link, hardly any data, no sound, by thumb, true in every country.
 
-**Three things nearly everybody came to, independently:** let the visitor guess before the map answers (4 of 6); near on the map is not near in time (5 of 6); offer it, never start it by itself.
+**Two things most came to, independently:** let the visitor guess before the map answers (4 of 6); near on the map is not near in time (5 of 6). The map readers add: offer it, never start it by itself.
 
 **Against any introduction** (known before): tutorials helped only in the most complex of three games (2012); a story in front of a graphic gave less exploring, not more (2015); trying first was no better than being told first for 103 students ([2019](https://doi.org/10.1111/medu.13756), abstract). A guess is therefore meant to make curious, not to teach better.
 
