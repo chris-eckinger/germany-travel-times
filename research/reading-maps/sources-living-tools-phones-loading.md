@@ -204,6 +204,11 @@ What rivals do better: named saved places; time to each place; own mode per plac
 | Web | Fahrzeitsuche mehrere Arbeitsorte; ÖV-Güteklassen ÖROK BBSR | de | partly |
 | Web | Funda reistijd zoeken; Bereikbaarheidskaart | nl | partly / weak |
 | Web | où habiter temps de trajet couple isochrone | fr | weak |
+| OpenAlex (meaning), 24 Dec | travel time information in housing search; map for home seekers with several destinations; friends agreeing on a meeting place | en | partly |
+| OpenAlex, 24 Dec | commute + housing search + experiment; group decision + venue + distance + fairness; two-worker homes + compromise | en | no / none / yes |
+| Web, 24 Dec | Wohnstandortwahl Informationstool Wirkung; woonlocatiekeuze reistijd experiment | de, nl | no |
+| Web, 24 Dec | 通勤圈 找房 用户 实验; 双职工 两地通勤 居住地选择 用户研究 | zh | no |
+| Web, 24 Dec | 住まい探し 通勤時間 複数の目的地 利用者評価 | ja | partly (SUUMO) |
 
 ## Dead ends and gaps
 
@@ -213,8 +218,3 @@ What rivals do better: named saved places; time to each place; own mode per plac
 - Harrison, Dey, Hudson 2010 on progressive IMAGE loading: seen only in a reference list. Probably relevant to coarse-to-fine tiles; unread.
 - No live tool was operated; feature claims rest on descriptions, some by the vendor.
 - Chinese, Japanese, Dutch and French coverage is of tools, not of user studies in those languages.
-| OpenAlex (meaning), 24 Dec | travel time information in housing search; map for home seekers with several destinations; friends agreeing on a meeting place | en | partly |
-| OpenAlex, 24 Dec | commute + housing search + experiment; group decision + venue + distance + fairness; two-worker homes + compromise | en | no / none / yes |
-| Web, 24 Dec | Wohnstandortwahl Informationstool Wirkung; woonlocatiekeuze reistijd experiment | de, nl | no |
-| Web, 24 Dec | 通勤圈 找房 用户 实验; 双职工 两地通勤 居住地选择 用户研究 | zh | no |
-| Web, 24 Dec | 住まい探し 通勤時間 複数の目的地 利用者評価 | ja | partly (SUUMO) |
