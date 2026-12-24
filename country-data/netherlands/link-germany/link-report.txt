@@ -2,7 +2,7 @@ stations of germany within 500 m of one of netherlands: 846; of netherlands: 603
   1009 m apart with the same name, taken for one if trips confirm it: Bruchmühlen | Bruchmühlen
   706 m apart with the same name, taken for one if trips confirm it: Herford, Bahnhof/ZOB | Herford
 
-== weekday: trips touching the common stations: germany 97,587, netherlands 57,949
+== weekday: trips touching the common stations: germany 97,658, netherlands 57,949
   matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 350 = 350: 137, 18, 0, 0
     one kept, bus 44 = 44: 64, 27, 0, 60
@@ -76,7 +76,7 @@ stations of germany within 500 m of one of netherlands: 846; of netherlands: 603
        2  germany's feed, partly inside netherlands: bus 833 (Flixbus)
        2  germany's feed, partly inside netherlands: bus N1367 (Flixbus)
 
-== friday: trips touching the common stations: germany 99,228, netherlands 58,102
+== friday: trips touching the common stations: germany 99,331, netherlands 58,102
   matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 350 = 350: 137, 18, 0, 0
     one kept, bus 44 = 44: 64, 27, 0, 60
@@ -151,7 +151,7 @@ stations of germany within 500 m of one of netherlands: 846; of netherlands: 603
        2  germany's feed, partly inside netherlands: bus N81 (Flixbus)
        2  germany's feed, partly inside netherlands: bus N818 (Flixbus)
 
-== saturday: trips touching the common stations: germany 76,426, netherlands 42,386
+== saturday: trips touching the common stations: germany 76,495, netherlands 42,386
   matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 350 = 350: 117, 18, 0, 0
     one kept, bus 44 = 44: 62, 9, 0, 60
@@ -226,7 +226,7 @@ stations of germany within 500 m of one of netherlands: 846; of netherlands: 603
        2  germany's feed, partly inside netherlands: bus 350 (Arriva NL)
        2  germany's feed, partly inside netherlands: bus 841 (Flixbus)
 
-== sunday: trips touching the common stations: germany 56,849, netherlands 35,499
+== sunday: trips touching the common stations: germany 56,930, netherlands 35,499
   matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 350 = 350: 108, 18, 0, 0
     one kept, bus 44 = 44: 32, 9, 0, 60
@@ -762,7 +762,7 @@ stops without a partner, inside the other country or in one without a file, with
   rail     0    1     1   Heerlen - Herzogenrath
   rail     1    0     0   Heerlen - Herzogenrath(Gr)
   rail    38    0    38   Venlo - Venlo(Gr)
-== weekday: doubtful, 3,465
+== weekday: doubtful, 3,469
   run apart beyond the shared part, not added to a trip put together: germany NJ (ÖBB) Passau Hbf 22:53 > Arnhem Centraal 32:43 | germany NJ (ÖBB) Kufstein 21:52 > Amsterdam Centraal 33:59
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 5:57 > Maastricht, Station (Bus) 7:03 | netherlands 43 (Arriva) Vaals, Busstation 6:17 > Heerlen, Station Heerlen 7:11
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:27 > Maastricht, Station (Bus) 7:34 | netherlands 42 (Arriva) Vaals, Busstation 6:47 > Heerlen, Station Heerlen 7:37
@@ -823,7 +823,7 @@ stops without a partner, inside the other country or in one without a file, with
   run apart beyond the shared part, not added to a trip put together: germany RE19 (VIAS Rail GmbH) Bocholt, Bahnhof 8:15 > Düsseldorf Hbf 9:34 | germany RE19 (VIAS Rail GmbH) Arnhem Centraal 7:46 > Düsseldorf Hbf 9:34
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 5:47 > Aachen, Elisenbrunnen 6:56 | netherlands 358 (Arriva) Gulpen, Busstation 6:16 > Heerlen, Station Heerlen 6:44
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:14 > Aachen, Elisenbrunnen 7:28 | netherlands 358 (Arriva) Gulpen, Busstation 6:46 > Heerlen, Station Heerlen 7:14
-== weekday: 161 joined trips with 3,534 hops take the place of 341 trips of germany and 436 of netherlands; 6,287 hops not covered; places where the joined trip changes station 1; 7,156 bytes
+== weekday: 161 joined trips with 3,534 hops take the place of 341 trips of germany and 436 of netherlands; 6,287 hops not covered; places where the joined trip changes station 1; 7,148 bytes
 
 == friday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
   bus     18    0    18   's-Heerenberg Gouden Handen - Emmerich Kaninenfang
@@ -916,7 +916,7 @@ stops without a partner, inside the other country or in one without a file, with
   rail    64    0    32   Eygelshoven Markt - Herzogenrath(Gr)
   rail    74    0    74   Glanerbrug - Gronau(Westf)Gr
   rail    38    0    38   Venlo - Venlo(Gr)
-== friday: doubtful, 3,460
+== friday: doubtful, 3,464
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 5:57 > Maastricht, Station (Bus) 7:03 | netherlands 43 (Arriva) Vaals, Busstation 6:17 > Heerlen, Station Heerlen 7:11
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:27 > Maastricht, Station (Bus) 7:34 | netherlands 42 (Arriva) Vaals, Busstation 6:47 > Heerlen, Station Heerlen 7:37
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:57 > Maastricht, Station (Bus) 8:09 | netherlands 43 (Arriva) Vaals, Busstation 7:15 > Heerlen, Station Heerlen 8:11
@@ -977,7 +977,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 5:47 > Aachen, Elisenbrunnen 6:56 | netherlands 358 (Arriva) Gulpen, Busstation 6:16 > Heerlen, Station Heerlen 6:44
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:14 > Aachen, Elisenbrunnen 7:28 | netherlands 358 (Arriva) Gulpen, Busstation 6:46 > Heerlen, Station Heerlen 7:14
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:43 > Aachen, Elisenbrunnen 7:57 | netherlands 358 (Arriva) Gulpen, Busstation 7:16 > Heerlen, Station Heerlen 7:44
-== friday: 165 joined trips with 3,575 hops take the place of 340 trips of germany and 442 of netherlands; 6,302 hops not covered; places where the joined trip changes station 0; 7,136 bytes
+== friday: 165 joined trips with 3,575 hops take the place of 340 trips of germany and 442 of netherlands; 6,302 hops not covered; places where the joined trip changes station 0; 7,152 bytes
 
 == saturday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
   bus     12    0    12   's-Heerenberg Gouden Handen - Emmerich Kaninenfang
@@ -1125,7 +1125,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 15:37 > Aachen, Uniklinik 16:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 14:47 > Aachen, Kaiserplatz 15:42
   other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 16:07 > Aachen, Uniklinik 16:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 15:17 > Aachen, Kaiserplatz 16:12
   other bus number, kept apart: germany 27 (Aachener Straßenbahn) Aachen, Laurensberg Kirche 12:51 > Aachen, Brand Ringstraße 13:42 | netherlands 44 (Arriva) Heerlen, Station Heerlen 12:17 > Aachen, Kaiserplatz 13:12
-== saturday: 131 joined trips with 2,697 hops take the place of 303 trips of germany and 363 of netherlands; 4,921 hops not covered; places where the joined trip changes station 0; 5,680 bytes
+== saturday: 131 joined trips with 2,697 hops take the place of 303 trips of germany and 363 of netherlands; 4,921 hops not covered; places where the joined trip changes station 0; 5,696 bytes
 
 == sunday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
   bus      2    0     2   Aachen station west (Henricistraße) - Eindhoven Station (John F. Kennedylaan)
@@ -1259,4 +1259,4 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:13 > Aachen, Elisenbrunnen 17:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 15:46 > Maastricht, Langendaal/Varensdaal 16:28
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:28 > Aachen, Elisenbrunnen 17:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 16:00 > Maastricht, Beemdenplein/Maasveld 16:44
   other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:43 > Aachen, Elisenbrunnen 17:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 16:16 > Maastricht, Langendaal/Varensdaal 16:58
-== sunday: 118 joined trips with 2,370 hops take the place of 254 trips of germany and 315 of netherlands; 3,633 hops not covered; places where the joined trip changes station 0; 4,912 bytes
+== sunday: 118 joined trips with 2,370 hops take the place of 254 trips of germany and 315 of netherlands; 3,633 hops not covered; places where the joined trip changes station 0; 4,896 bytes

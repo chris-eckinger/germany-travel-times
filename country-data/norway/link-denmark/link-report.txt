@@ -412,4 +412,4 @@ stops without a partner, inside the other country or in one without a file, with
   run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 11:41 > Køge St. 13:08 | denmark 804 (Skånetrafiken) Østerport St. 12:19 > Göteborg C 16:05
   run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 12:11 > Køge St. 13:38 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Helsingborg C 14:24
   run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 12:41 > Køge St. 14:08 | denmark 804 (Skånetrafiken) Østerport St. 13:19 > Göteborg C 17:05
-== sunday: 45 joined trips with 782 hops take the place of 45 trips of denmark and 10 of norway; 0 hops not covered; places where the joined trip changes station 0; 1,568 bytes
+== sunday: 45 joined trips with 782 hops take the place of 45 trips of denmark and 10 of norway; 0 hops not covered; places where the joined trip changes station 0; 1,560 bytes
