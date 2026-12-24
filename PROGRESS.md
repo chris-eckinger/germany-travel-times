@@ -6,7 +6,13 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 07:34 UTC (e13d9c45):** the page loads again by itself after a lost request, and saved lists open in seconds on phones; the site is 662 MB. Open: with the list of 49 places the legend keeps saying "From at least 47 of your 49 places so far" although everything is worked out (`fewestInView` in `web/regionmap.js`; the version before did the same). In `checks/site/region_page_check.js` (branch `claude/research-browser`) "it needs no new search" fails without a fault of the page: the loader in `index.html` fetches the search program on every visit, but none is started; the check should count started workers instead of files.
+**Live since 24 December 2026, 08:59 UTC (e9584d04):** a new timetable version: through trains joined, village buses with drivable times, Romania's weekend repaired; the site is 711 MB with the files of the two versions before.
+
+**Next updates, in this order:** 714e386e (`claude/research-walks-tiles`; it repairs the page staying at "Calculating" for good after a second place and a quick change of day, the "walks" message in `web/regionmap.js`), then the fourth list of trials 89d8089c, which contains it; each only when its own checks are through. If both are ready together, ask the lead session whether to publish them as one. The packed data in d004e196 lacks that repair: pack it again with 714e386e. In all of them the net for closed pages in the head of the published `index.html` must stay.
+
+**The walks update after those** brings the site to about 905 of 930 MB: prepare it without `KEEP_ALSO`, and publish no other large data update right before it.
+
+**Before that, live from 24 December 2026, 07:34 UTC (e13d9c45):** the page loads again by itself after a lost request, and saved lists open in seconds on phones; the site is 662 MB. Open: with the list of 49 places the legend keeps saying "From at least 47 of your 49 places so far" although everything is worked out (`fewestInView` in `web/regionmap.js`; the version before did the same). In `checks/site/region_page_check.js` (branch `claude/research-browser`) "it needs no new search" fails without a fault of the page: the loader in `index.html` fetches the search program on every visit, but none is started; the check should count started workers instead of files.
 
 **Before that, live from 24 December 2026, 05:46 UTC (34573cc0):** the third list of trials and repairs to the interface.
 
