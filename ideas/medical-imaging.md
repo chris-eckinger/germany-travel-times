@@ -59,6 +59,7 @@
 | 5zu | Zooming out: a wide picture underneath, and rough painting while the map moves | both | **tried, not taken over.** After three seconds of rest nothing is empty when zooming out by three steps (0 of 3 runs), so there is little to repair; rough painting halves the time of a painting (68 to 30 ms), but the page as a whole became no smoother on a computer without a graphics chip. Worth one try on a real phone |
 | 5zv | A drill for the day the system fails: the connection goes in the middle of a visit | method | **a gap found, repair ready.** Today the page stays on "Stopped" when the connection is back, until somebody presses "Try again", and the red note hides the first search result. With `goes_on_by_itself.patch` it goes on by itself, also after a tunnel in which the browser noticed nothing |
 | 5zw | Letter by letter only among what fitted before | literal | **works, small:** when the address search does not answer, each further letter costs 0 instead of about 500 ms (computer slowed four times), 1,388 answers the same. When it answers, typing was already free |
+| 5zx | A wait announced too short annoys: does "about 2 min left" come true? | check | yes, as far as seen: the rule was never more than a second or two short. Nothing to change |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1771,6 +1772,25 @@ Zooming out and the letters of the search have been looked at since (5zu, 5zw).
 
 **Worth it?** Only for the rare hour in which the address search is silent. No reading for this one; the idea is an old one of looking things up.
 
+### 5zx. A wait announced too short
+
+**The principle.** In an emergency room, what people were told to expect weighs more than the minutes themselves. A wait announced too short annoys more than one announced too long, so a forecast should err on the long side.
+
+**Read.** From PubMed, abstracts only: 1,631 patients, content when the wait was shorter than expected, while the real length did not predict it ([1996](https://doi.org/10.1016/s0196-0644(96)70090-2)); a forecast that takes this into account had 42% fewer patients with a wait far longer than announced ([2021](https://doi.org/10.1016/j.ijmedinf.2020.104303)). Against it: a small trial with 190 patients in which showing the expected wait changed nothing ([2025](https://doi.org/10.4103/jfcm.jfcm_173_24)).
+
+**Measured** (`countdown.js`, laptop size, state 0ec65d18, one run each). With 7 or more places calculated one after the other the page says how long is left. Its rule: places left times the mean of the last five.
+
+| Eight places, beginning of number | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| The rule says, seconds left | 31 | 22 | 19 | 14 | 11 | 6 | 3 |
+| Really left | 23 | 20 | 16 | 14 | 10 | 7 | 3 |
+
+On the page it read "under a minute left" all the time, which was true.
+
+**Left as it is.** Seen by the way: eight places one after the other took 27.5 s, twenty places together 26.5 s. That is the finding of 5zj (all at once, already for short lists), already passed on.
+
+**Limits.** A quick computer; a wait of several minutes, for which the forecast was made, was not seen here. The seconds in the table are worked out from the measured times, the page shows only minutes.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1980,6 +2000,12 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Newest reconstruction papers (autumn 2026) | 13 titles; [errors told from the steps on the way to the picture](https://arxiv.org/abs/2610.26558), title and first lines only | open |
 | Viewers for scanned tissue and CT volumes | PubMed: five searches, eleven abstracts; OpenAlex: two searches, one fitting abstract | 5zu: the page already loads the surroundings; painting roughly while moving halves one painting, without a gain that could be shown here |
 | When a hospital's computers fail | PubMed: three searches (one German, nothing), seven abstracts | 5zv: a drill, and with it a gap in our own page |
+| Waiting, second look: forecasts and trials | PubMed: five searches (one German, nothing), three abstracts | 5zx: the page's forecast is fair |
+| Unseen parts in endoscopy | PubMed: three searches, one abstract ([2021](https://doi.org/10.1016/j.media.2021.102100)) | from the camera's view nobody notices what was left out, so a map of the bowel shows the gaps. Our map shows its gaps already: tiles without a time have a colour of their own |
+| Telephone advice: what to do if it gets worse | PubMed: two searches, two abstracts ([2022](https://doi.org/10.1186/s12875-022-01791-y), [2025](https://doi.org/10.3399/BJGP.2024.0057)) | only one in five consultations with such advice said after how long to call again; patients prefer that somebody goes on by themselves. Fits 5zv: the page asks again by itself |
+| Telemedicine from the ambulance | PubMed: three searches, one abstract ([2017](https://doi.org/10.1177/1357633X16644115)) | 93 to 98% of transmissions arrive, the rest fails for lack of network and by wrong use: 5zv, the tunnel |
+| Finding one thing and missing the next, third look | PubMed: two searches, four abstracts ([review 2021](https://doi.org/10.1186/s41235-021-00318-w), [teeth 2021](https://doi.org/10.1016/j.joen.2020.11.001)) | nothing beyond what is noted above |
+| Colour vision of doctors | PubMed: one search, three abstracts | nothing new; other branches have checked our colours for this |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

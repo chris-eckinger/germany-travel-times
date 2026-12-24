@@ -1,0 +1,9 @@
+// Does "about N min left" come true? Writes down every state line with its time while a list of places is calculated.
+const path=require('path'),{chromium}=require('playwright'),[,,site,repo,slow='1',...counts]=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));
+const at=[[51.53,9.93],[50.11,8.68],[52.52,13.37],[54.09,13.38],[48.14,11.56],[50.94,6.96],[53.55,10.0],[48.0,7.84],[51.05,13.73],[51.34,12.38],[52.38,9.74],[49.45,11.08],[50.98,11.03],[53.08,8.81],[49.01,8.4],[51.96,7.63],[52.27,8.05],[50.78,6.08],[49.79,9.93],[50.83,12.92]];
+(async()=>{const s=await serve(site);try{for(const n of counts){const b=await chromium.launch(),c=await b.newContext({viewport:{width:1366,height:800}}),p=await c.newPage();await c.route(u=>u.hostname!=='localhost',r=>r.abort());
+if(+slow>1){const cdp=await c.newCDPSession(p);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:80,downloadThroughput:1.5e6/+slow,uploadThroughput:2e5})}
+await c.addInitScript(pl=>{if(location.protocol!=='about:')localStorage.setItem('travel-times-trial-v1',JSON.stringify({places:pl}))},at.slice(0,+n).map(([a,o],i)=>({identifierText:'',name:'P'+i,weight:1,point:[Math.round(a*1e7),Math.round(o*1e7)]})));
+await p.goto(address+'trial/');await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:120000});
+const t=Date.now();let last='';for(;;){const [line,done]=await p.evaluate(()=>[document.querySelector('#statusLine').innerText.replace(/:.*/,''),germanyTravelTimes.state.places.length>0&&germanyTravelTimes.isComplete()&&!germanyTravelTimes.regionMap.searchesLeft()]);if(line!==last){console.log(n,((Date.now()-t)/1000).toFixed(1)+' s',line);last=line}if(done||Date.now()-t>240000)break;await p.waitForTimeout(100)}
+console.log(n,'all done',((Date.now()-t)/1000).toFixed(1)+' s');await b.close()}}finally{s.kill()}})()

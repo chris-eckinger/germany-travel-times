@@ -170,3 +170,5 @@ node $OLDPWD/ideas/medical-imaging/same_letters.js $PAGE $REPOSITORY
 # A tunnel of 40 s in which the browser still says "connected"; then one file (part of its address) that stays broken
 node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITORY 40 50
 BROKEN=tiles/b-831f node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITORY 330 5
+# Does "about N min left" come true? Every state line with its time, for lists of 8 and 20 places
+node $OLDPWD/ideas/medical-imaging/countdown.js $PAGE $REPOSITORY 1 8 20
