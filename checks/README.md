@@ -206,3 +206,5 @@ Node: the three engines in turn within one process. Chromium: one page per engin
 - `build/`: unpacked data and outputs. Not committed.
 
 **Browser checks and their server:** `checks/site/serve.js` gives every check a port of its own and makes sure that the page that answers comes from the folder in `SITE_FOLDER`, so several checks can run side by side. On a site without ready-made lists the checks of their files are skipped.
+
+- `node checks/site/files_check.js <folder as it will be published>`: every file the page can ask for is there: modules, workers, quoted file names, links and the names in its lists, also those only a trial or a rare button loads. `prototype/update_page.sh` runs it at every update and stops if one is missing.

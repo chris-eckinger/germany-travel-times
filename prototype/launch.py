@@ -152,11 +152,11 @@ if isNewGermany:                                   # Germany's credits come from
     ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/mapview.js").read_text())
     if not ours or MVV not in ours[0]: sys.exit("web/mapview.js does not credit the MVV")
     scripts["mapview.js"] = replaced(scripts["mapview.js"], line, lambda found: ours[0], 1)
-stamp = hashlib.sha256("".join([*scripts.values(), style, front]).encode()).hexdigest()[:10]
+stamp = hashlib.sha256("".join([*scripts.values(), style, front, pathlib.Path(__file__).read_text()]).encode()).hexdigest()[:10]
 own = f"-{stamp}" if update else ""                # main.js keeps its name: an open page looks for it in index.html to see whether the site has changed
 for name, text in scripts.items():
-    text = re.sub(r'(from\s+"\./[A-Za-z-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
-    text = re.sub(r'(new URL\("[a-z]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'((?:from\s+|import\(\s*|import\s+)"\./[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'(new URL\("(?:\./)?[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
     name = name if name == "main.js" else name.replace(".js", own + ".js"); write(f"{PAGE}/{name}", text); files.append(name)
 if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
