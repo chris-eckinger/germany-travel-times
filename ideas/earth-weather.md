@@ -1311,13 +1311,26 @@ Program: `earth-weather/catchment/sure.py`.
 - **It is not only empty land.** Joined by straight distance instead, with thinly settled areas left out step by step, the last large piece to join is Berlin with its surroundings alone (six of seven steps; in the seventh, with all areas, a western piece). The rest of the east belongs to the west before that.
 - **On Sundays the split is another one:** Hamburg joins Berlin at 46 minutes, and this northeast joins the rest at 53. Fewer places take part at all: 14% of the residents live in pieces under 10,000 people at 55 minutes, against 5% on weekdays.
 
+**Do building works make the split? Checked on 24 December 2026: no, but they lie right on it.**
+
+| Stretch | January 2027 | Before or normally | With the normal trains put in |
+|---|---|---|---|
+| Stendal to Rathenow (line Berlin to Hanover) | buses, 40 or 66 minutes. Oebisfelde to Wustermark has no trains [until 15 October 2027](https://lehrte-berlin.deutschebahn.com/verkehrskonzept/regionalverkehr.html) | [one train an hour, small stations every two hours](https://www.vbb.de/fahrinformation/zug-um-zug-mehr-schiene/rb34), until 30 May 2025; planned later: every hour | 50.4 minutes. That is later than the 47.4 at which the pieces join anyway; the same with trains that stop everywhere every hour |
+| Güsen to Wusterwitz (Magdeburg to Berlin) | a train every hour, 48.5 minutes | [every hour](https://www.vbb.de/fahrinformation/zug-um-zug-mehr-schiene/re1/) | nothing to change |
+| Halle to Sangerhausen (towards Göttingen) | closed from Angersdorf to Blankenheim [until 29 January 2027](https://www.deutschebahn.com/de/presse/presse-regional/pr-leipzig-de/aktuell/presseinformationen/DB-passt-Bauablauf-auf-der-Strecke-Halle-Eichenberg-an-14049890) | one train an hour (search result only) | not put in. The next stretch, Sangerhausen to Leinefelde, has its trains and needs 48.9 minutes, so the pieces cannot join there earlier |
+
+- **The last links** at 6 km: Gnetsch to Zörbig 47.4 minutes (bus, once an hour; trains between Köthen and Halle run beside it), Güsen to Wusterwitz 48.5, Leinefelde to Mühlhausen 51.5, Aken to Dessau 52.5, Büchen to Schwanheide 54.1. One search each for works around Köthen and in northern Thuringia found nothing else for January; that is no proof.
+- **So the split at 46 minutes stays, but by a small margin.** Several links wait only 1 to 5 minutes above it. In the grid of 8 km the join could move from 50.5 to 48.9 minutes with normal trains at Halle, and then Hamburg (49.5) would join last, not the east.
+- **What a post may say:** at 46 minutes there are two pieces, west and east. **Not:** the exact minute, nor that the border is the very last seam in every calculation.
+- Long-distance trains were not put in: Berlin to Stendal alone takes over half an hour, and with the wait it is above these minutes.
+
 **Already known here:** trips across the former border take about 9 minutes longer than like ones beside it (living navigation 35), and 20% longer than the distance explains (hidden borders). New is that the border appears by itself, without being asked for.
 
 **Would a visitor notice?** On the map nobody would miss it. As a picture for a post or a newspaper it may be the strongest one of this branch: one sentence, three maps. A suggestion for the owner. The subject is delicate; the picture says how long trips take, not why.
 
 **Limits.** From the busiest stop of one area to that of another, so no way from the front door. Mean of 21 departures from 6 to 20 h and of both directions; a trip of more than 4 hours counts as 4 hours. One quick link is enough to join two pieces. 0.3% of the residents have no stop in their area. Germany only, trains and buses through neighbouring countries included. One timetable, January 2027; ferries missing in it (see missing ferries) leave gaps at the lower Elbe and Weser.
 
-**Files:** `earth-weather/islands/`: `nodes.py`, `near.c` with `run.sh` (35 minutes on four cores), `join.py`, `draw.py`; checks `state.py`, `share.py`, `distance.py`.
+**Files:** `earth-weather/islands/`: `nodes.py`, `near.c` with `run.sh` (35 minutes on four cores), `join.py`, `draw.py`; checks `state.py`, `share.py`, `distance.py`; building works `seam.py` (the last links) and `works.py` (puts trains in; search only the nodes near them).
 
 ## 34. How many vehicles apart are two people in Germany? (works as a story and picture; one hint for the map)
 
