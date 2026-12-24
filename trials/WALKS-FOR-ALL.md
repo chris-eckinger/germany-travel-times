@@ -47,15 +47,16 @@ The line "... earlier changes on foot put back" must appear.
 Plus: the number of lost walks (only those from about 16 hours on may go), the size of the tiles (about 3 % more), and ten much slower walks looked at.
 When ALL countries of the machine are checked: one commit with `country-data/<c>/tiles`, `built/tile-starts.bin` and `built/stations.walk.bin`, pushed once to your own branch; tell machine 1. No attempts, no single countries, no strips.
 
-## Step 2b: main roads, for a country with 1,000 or more walks "left out, no way on the new paths"
+## Step 2b: main roads, for EVERY country
 
-The paths leave out roads of the class "trunk". In Norway, Iceland or Romania that is often the only road of a valley, and earlier walks along it have no way on the paths.
+The paths leave out roads of the class "trunk". Earlier walks along them then have no way on the paths, or only a long way round (Great Britain: 75 seconds became 4,128).
 
-    STEP=main-roads ./rebuild_paths.sh <country>        (after "tables", with data/<country>/full still there; it fetches map and heights again if they are gone)
+    STEP=main-roads ./rebuild_paths.sh <country>        after "tables", with data/<country>/full still there; it fetches map and heights again if they are gone
+    ./rebuild_walks.sh <country> main-roads             once more, when data/<country>/full/main_roads is there already: needs neither map nor heights
 
-It makes a second set of paths with these roads (not those for motor traffic only), times only the walks without a way on it, and packs the lists again. Strips and checksums stay as they are.
-What is left out after that takes over 18 hours or has no way on land. Iceland: 5,494 left out became 3,519; Romania: 13,016 became 7,564. Links of such a country: put
-`SECOND_PATHS=data/<country>/full/main_roads/<the last of island_graph, connected_graph, joint_graph, walk_graph that is there>` before `./link_pair.sh`.
+It makes a second set of paths with these roads (not those for motor traffic only, not where walking is forbidden). On it, it times the earlier walks and changes on foot that have no way on the first
+paths or are over 1.4 times and 5 minutes slower there; the shorter time stands. Then the lists are packed again. Strips and checksums stay as they are. What is still left out takes over 18 hours or
+has no way on land. Iceland: 5,494 left out became 3,519; Romania: 13,016 became 7,564. Links: put `SECOND_PATHS=$(cat data/<country>/full/main_roads/ready)` before `./link_pair.sh`.
 
 ## Step 3: links, after ALL tables are merged
 
