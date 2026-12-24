@@ -188,6 +188,7 @@ let example = null;                                      // the place shown as a
 // The visitor's own places and choices, as they are kept.
 const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
   direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs });
+const placesOnly = () => JSON.stringify(state.places.map(keptPlace));
 let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
 function persist() {
   try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
@@ -734,7 +735,7 @@ let legendTitleText = "";                               // as written: a transla
 function renderLegend() {
   renderFilter(); renderAlone(); renderFront();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
-  const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + nameInSentence(state.dayparts[state.activeDaypart].name);
+  const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + (design && design.partWords(state.dayparts[state.activeDaypart].name) || nameInSentence(state.dayparts[state.activeDaypart].name));
   renderCompareLegend(); renderStartLegend();
   // One place by its name when that is short, several as what they are, an average.
   const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
@@ -1232,7 +1233,7 @@ const isWide = () => !narrowScreen.matches;
 function renderStrip() {
   if (!element("trialStrip")) return;
   const entry = strip && TRIALS.find((one) => one.key === strip.keys[strip.at]);
-  drawStrip(element("trialStrip"), entry ? { entry, number: strip.at + 1, count: strip.keys.length, lacking: lackingFor(entry.key, state.places.filter((place) => place !== example).length, !isWide()), isExample: Boolean(guided), isBusy: strip.isBusy } : null,
+  drawStrip(element("trialStrip"), entry ? { entry, number: strip.at + 1, count: strip.keys.length, lacking: lackingFor(entry.key, state.places.filter((place) => place !== example).length, !isWide()), isExample: Boolean(guided), isBusy: strip.isBusy, isChanged: Boolean(guided && guided.example && guided.example !== placesOnly()) } : null,
     { show: () => showGuide(entry.key), back: () => { endGuide(); renderStrip(); }, close: () => { endGuide(); strip = null; renderStrip(); try { sessionStorage.setItem(STRIP_CLOSED, location.hash); } catch (error) { /* no storage: it comes back */ } }, next: () => { const isShown = Boolean(guided); strip.at = (strip.at + 1) % strip.keys.length; if (isShown) showGuide(strip.keys[strip.at]); else renderStrip(); } });
 }
 // Closed in this tab, it does not come back when the page is only loaded again.
@@ -1268,6 +1269,7 @@ async function showGuide(key, asked = null) {
     if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
     if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
     else state.places = examples.map(({ name, latitude, longitude }, number) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1 }; });
+    if (design) guided.example = placesOnly();
     choose(guide.set); settleWhen(); renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); renderStrip();
     if (guide.centre) mapView.map.jumpTo({ center: guide.centre, zoom: guide.zoom }); else if (!examples.length) showAllCountries(); else if (!guide.isAdded) showPlaces(40, 0);
     await finished(); if (isOver()) return;
@@ -1466,7 +1468,7 @@ function renderMarkers() {
   document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
   renderOverview(); renderPlaceDots();
 }
-function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); if (design && guided) renderStrip(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Selecting a tile

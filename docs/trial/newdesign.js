@@ -114,7 +114,7 @@ export async function createDesign(page) {
 
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
-  const whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? preset().inLine : hoursInLine(whenView.hours, whenView.isArriving));
+  const partWords = (part) => (part.name === "Except night" ? "except nights" : part.name.toLowerCase()), whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? partWords(preset()) : hoursInLine(whenView.hours, whenView.isArriving));
   function whoWords() {
     const all = places(), way = state.direction === "to" ? "To " : "From ", list = page.openList(); if (list) return way + list;
     const names = all.map(({ name }) => page.shortNameOf(String(name)) || String(name)), text = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
@@ -128,7 +128,7 @@ export async function createDesign(page) {
   const brief = { who: () => (one() ? page.shortNameOf(String(places()[0].name)) || places()[0].name : places().length + " places"), when: briefWhen, how: () => (isTicket() ? "D-Ticket only" : page.counted() < 2 ? "all trips" : page.isLongest() ? "longest trip" : "average trip"),
     show: () => { const range = page.range(), all = page.filterWords(); return !all ? "everything" : range && all === page.rangeText(range) ? all : "filtered"; } };
   // The legend's title while the four lines are small: only what the buttons below do not say.
-  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + (preset() === PRESETS[0] ? "except nights" : whenWords()) + (isTicket() ? ", D-Ticket only" : "");
+  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + whenWords() + (isTicket() ? ", D-Ticket only" : "");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
     return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
@@ -175,7 +175,7 @@ export async function createDesign(page) {
       tools.when.querySelector(".nd-head span").replaceWith(picker.words); const note = make("div", "", "Timetables of January 2027, without holidays, delays and closures. Central European Time."); picker.notes.append(note);
       return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
     },
-    draw, placesDrawn, mapTouched, freeUntil,
+    draw, placesDrawn, mapTouched, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
     // The part of the map that panel and legend cover on a phone; before they are drawn, what they usually do. padding: room around places, given as one number, so that they come to stand in the free part.
     covered: usuallyCovered, padding: (all) => (typeof all !== "number" || !isPhone() ? all : { top: all + 50, bottom: usuallyCovered() + 30, left: Math.min(all, 40), right: Math.min(all, 56) }),
     showSources() { show("more"); openPart("about"); element("aboutFold").open = true; element("creditsText").scrollIntoView({ block: "start" }); element("creditsText").focus({ preventScroll: true }); },

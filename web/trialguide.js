@@ -45,10 +45,10 @@ export function drawStrip(strip, shown, acts) {
   strip.hidden = !shown; if (!shown) { strip.replaceChildren(); return; }
   const make = (tag, className, text) => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
   const button = (text, run, className = "quiet") => { const one = make("button", className, text); one.type = "button"; one.onclick = run; return one; };
-  const { entry, number, count, lacking, isExample, isBusy } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
+  const { entry, number, count, lacking, isExample, isBusy, isChanged } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
   close.id = "trialStripClose"; close.title = "Close"; close.setAttribute("aria-label", "Close this note");
   head.append(make("span", "", "Trial: " + entry.label), close);
-  const state = isBusy ? "Calculating the example…" : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
+  const state = isBusy ? "Calculating the example…" : isChanged ? "Your own places are kept; these go when you go back." : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
   if (state) say.append(" ", make("b", "", state));
   const show = button("Show me", acts.show, "primary"); show.id = "trialStripShow"; show.disabled = isBusy; if (!isExample || isBusy) row.append(show);
   if (isExample) { const back = button("Back to my places", acts.back); back.id = "trialStripBack"; row.append(back); }
