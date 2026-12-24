@@ -78,6 +78,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 70 | **The right scouts first** (quorum in ants, bees and fish) | method | a list calculated in another order: halfway through, 56 instead of 34% of the map has the right hour, same values; for two places the best area comes 2 to 3 s sooner | two small patches |
 | 71 | **Forget the edges first** (what brains and jays keep) | finding, method | a phone's store is full after 8 or 9 searches, since each now holds 22 countries: with three places going back to an earlier view takes 11 to 18 s, with twice the room 4 to 6 s; half of each search is out of view | finding for the builders |
 | 72 | **Marks on visited flowers; searching near a find** (bumblebees, slime mould, hunters) | checked | the marks exist already (games and film, 41); zooming in on a find takes 0.2 s, on a slow line 2 s | nothing to build |
+| 73 | **Has the page outgrown its other limits?** (body size) | checked, method | no: 7 views on a phone, nothing thrown away; the next to be reached is the one for the largest tiles, 40 of 50 MB; about a quarter more tiles and views take longer | to know before more countries come |
 
 ## 1. A map in the head
 
@@ -653,6 +654,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Quorum: fish, ants, theory | [Ward 2008](https://doi.org/10.1073/pnas.0710344105), [Sumpter and Pratt 2009](https://doi.org/10.1098/rstb.2008.0204), [Franks 2009](https://doi.org/10.1098/rstb.2008.0224), [Pratt and Sumpter 2006](https://doi.org/10.1073/pnas.0604801103), [Marshall 2019](https://doi.org/10.7554/eLife.40368), abstracts | idea 70 |
 | What to remember, what to forget | [Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z), [Richards and Frankland 2017](https://doi.org/10.1016/j.neuron.2017.04.037), abstracts | idea 71 |
 | Marks on visited places; searching near a find | [Goulson 1998](https://doi.org/10.1006/anbe.1997.0570), [Reid 2012](https://doi.org/10.1073/pnas.1215037109), [Li 2023](https://doi.org/10.3758/s13414-022-02605-0), [Dorfman 2022](https://doi.org/10.1111/brv.12883), abstracts | idea 72 |
+| Body size, how much reserve an organ has | [Canals 2010](https://pubmed.ncbi.nlm.nih.gov/21157634/), [Weibel 1994](https://pubmed.ncbi.nlm.nih.gov/8134807/), abstracts | idea 73 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -2274,6 +2276,27 @@ The six in memory come on top; for three places those are two views, which the s
 
 - **Marks on tiles tapped before:** the session on games and film has exactly that, with a trial (its idea 41, "The trail"). The slime mould and the eyes are one more reason for it, nothing more.
 - **After a tap people zoom in there. Is the page ready?** Four places at zoom 10.3 (`zoom.js`): complete 0.2 to 0.3 s after landing, laptop and phone size; at 8 Mbit/s 1.8 to 2.1 s. Fetching the fine tiles at the tap would save those two seconds, and cost 1.2 to 2.7 MB of mobile data every time somebody taps and does not zoom. **Not worth it.**
+
+## 73. Has the page outgrown its other limits?
+
+**From the field.** An animal that grows cannot keep the lung of a small one. The lungs measured in mice and people have some reserve, in the leaf-eared mouse more than twice the need when grown, close to none while growing ([Canals 2010](https://pubmed.ncbi.nlm.nih.gov/21157634/), [Weibel 1994](https://pubmed.ncbi.nlm.nih.gov/8134807/); PubMed, abstracts only). Section 71 found a limit that the page had outgrown when it went from one country to 22. So: what reserve do the others have?
+
+**Trial** (`measure/next-press/tour.js`, with counters written into a copy of the page; page bf030026, phone size, no limit on the line, one run each). Germany, Spain, Norway, Berlin, Munich, Paris, Madrid, and some of them again.
+
+| Limit on phones | Used | Allowed | What happens beyond it |
+|---|---|---|---|
+| largest tiles in memory | **40 MB** | 50 MB | the farthest go first and are calculated again |
+| finer tiles in memory | 31 MB after four cities | 50 MB | the oldest go first |
+| regions of the timetables | 50 | 255 | the page stops with a message |
+| different rows of change times | 39 | 255 | not checked by the page |
+| kept searches | full after 8 or 9 | 200 MB | section 71 |
+
+- **Nothing was thrown away on the whole tour**, with one and with three places. With much more room three places were no quicker (first visits 0.4 to 3.7 s instead of 0.4 to 3.8). The limits are right today.
+- **Next to be reached: the largest tiles.** They grow with every country; the number of places does not matter. About a quarter more tiles than now and the limit is reached. Played through with one place by lowering it to 32 MB: 116 pieces were thrown away right after the first map, and wide views took longer: Germany 2.4 instead of 0.8 s, Spain 0.8 instead of 0.3, Norway 1.0 instead of 0.4. No errors, no loop, only slower.
+
+**What to do:** nothing now. When the next countries come, run `tour.js` with the counters again, and raise `coarseMegabytes` by what the new tiles need, if a phone's memory allows it.
+
+**Limits.** One run each, Chromium, no real phone. The rows of change times are counted for the sets loaded in this test (Germany's and Paris and Lyon).
 
 # Check of the conversion factor (24 December)
 
