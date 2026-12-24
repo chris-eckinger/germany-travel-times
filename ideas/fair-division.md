@@ -72,6 +72,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 61 | **Five, three, one: a rule for two** | tip for the help | with places named freely the second person is 3 h 31 worse off; with five places in the best colours of the map only 3 minutes | suggested as text, nothing to build |
 | 62 | **A shared flat, everybody works somewhere else** (where to live) | finding, an example | "Short and fair" costs 1 to 3 minutes per trip and takes 6 to 18 hours a month off the gap between flatmates | nothing to build, already there |
 | 63 | **Would the seven electors of 1356 still meet in Frankfurt?** | picture for the launch, a story | yes: of 864,626 tiles in Germany and Czechia, Frankfurt main station has the lowest average for the seven, 3 h 22; it stays so whoever is left out | a picture, nothing to build |
+| 64 | **The middle of Ireland is at its edge** | picture for the launch, a story | by bus and train Dublin is the easiest place to meet, 3 h 34 on average, even without everybody who lives near it; Uisneach, the middle in legend, 7 h 10 | a picture, nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2082,9 +2083,37 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Limits.** Main stations, one tile each. Regional trains and buses in Czechia only as far as its files have them. From the meeting place home, not there.
 
-**Another country.** Wherever a parliament or a royal election had a fixed meeting place the same question can be asked: Vyšehrad, where the kings of Bohemia, Hungary and Poland met in 1335, would need timetables that are not cleared. Not tried: the old assemblies of Norway, Iceland and Ireland, whose timetables are cleared.
+**Another country.** Wherever a parliament or a royal election had a fixed meeting place the same question can be asked: Vyšehrad, where the kings of Bohemia, Hungary and Poland met in 1335, would need timetables that are not cleared. For Ireland see section 64; the old assemblies of Norway and Iceland, whose timetables are cleared, were not tried.
 
 **Would a visitor notice it, and miss it?** A picture for the launch or a talk, no function.
+
+## 64. The middle of Ireland is at its edge
+
+**Principle.** The same question as section 42, for another country. Ireland has a place that claims the middle in legend: the hill of Uisneach, "near the geographical centre of Ireland", "said to have marked the meeting point of the provinces" and a place of assembly ([Hill of Uisneach](https://en.wikipedia.org/wiki/Hill_of_Uisneach), read).
+
+![The middle of Ireland is at its edge](fair-division/middle_of_ireland.png)
+
+**Test** (`middle_of_ireland.py`, `workplaces.c`). The whole island, 400 people drawn from its 7.0 million residents, 21,220 possible meeting places (every fourth inhabited tile and 15 named places), Mon-Thu average, waiting included, from the meeting place home.
+
+| Meeting place | Average | One in ten needs longer than |
+|---|---|---|
+| **Dublin, O'Connell Street: the best of all** | **3 h 34** | 6 h 32 |
+| Portlaoise | 4 h 38 | 7 h 48 |
+| Athlone | 5 h 19 | 8 h 13 |
+| Belfast | 5 h 25 | 9 h 49 |
+| Cork | 6 h 04 | 9 h 49 |
+| Uisneach | 7 h 10 | 10 h 29 |
+
+- **The middle by bus and train lies on the coast.** From the legendary middle the trips take twice as long.
+- **Dublin wins not only because so many live there:** without everybody within 30 km of it, it is still the best place (4 h 31, Athlone 6 h 05).
+- **"Short and fair" chooses the same place.** In Germany it moves the meeting from Frankfurt to Fulda (section 42); in Ireland nearly every line leads to Dublin, and there is no second middle to move to.
+- With the 400 people drawn again 200 times, the best place stays in Dublin every time.
+
+**Where the comparison breaks.** Uisneach is a hill in the fields and was never meant to be reached by bus. The fair comparison is Athlone, the largest town near the middle.
+
+**Limits.** The trains of Northern Ireland are missing in the data, except Belfast to Dublin; times there are too long. Without Northern Ireland the result is the same (Dublin 3 h 06, Athlone 4 h 31). 400 people are a sample; the minutes can move by some, the order of the places in the picture hardly.
+
+**Would a visitor notice it, and miss it?** A picture for the launch with equal rank: Germany has section 42, Ireland this one. No function.
 
 ## Looked at and dropped
 
@@ -2213,3 +2242,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 55. Five, three, one (section 61): `five_three_one.py <numbers with list.f32> ../../docs/lists.json`, a few seconds.
 56. Shared flat (section 62): `shared_flat.py <folder with homes.npy, jobs.npy and the output of workplaces.c>`, about a minute.
 57. Electors (section 63): `export_inputs.mjs` as in point 43 with `czechia`; `electors.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 1` (26 seconds), `electors.py read` (writes the picture too).
+58. Middle of Ireland (section 64): inputs as in point 43 with `ireland`; `middle_of_ireland.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 4` (4 minutes on 4 processors), `middle_of_ireland.py read` (writes the picture too).
