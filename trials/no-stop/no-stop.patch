@@ -1,0 +1,35 @@
+diff --git a/web/main.js b/web/main.js
+index 2eb1cc82..5ba9bf02 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1444,7 +1444,8 @@ function valueLines(tile, detailed, orShown = !detailed) {
+   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
+   if (value !== value && regionMap.isApartAt(tile)) { lines.push("Not connected with " + (countedJobs.length > 1 ? "all your places" : "your place") + " yet."); return lines; }
+   const main = detailed ? "<b class=\"mainTime\" style=\"--here:" + colourOnMap(value) + "\">" : "<b>";
+-  lines.push((orShown && value === value && (orShown === "whole" || regionMap.isStandIn(tile)) ? "about " : "") + main + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : quickestShown() ? " for the quickest place, on average" : " on average") + (nowPart() ? ", " + nowPart().name : hoursAreOwn() ? ", your own hours" : nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
++  if (value !== value && tiles.hasNoStop(tile) && Number.isNaN(regionMap.finalValueAt(tile))) lines.push(main + "No stop within reach on foot.</b>");
++  else lines.push((orShown && value === value && (orShown === "whole" || regionMap.isStandIn(tile)) ? "about " : "") + main + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : quickestShown() ? " for the quickest place, on average" : " on average") + (nowPart() ? ", " + nowPart().name : hoursAreOwn() ? ", your own hours" : nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
+   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
+   if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
+     const fairness = fairnessAt(tile, counted, orShown), parts = partsThatCount(), each = counted.map((job) => ({ job, minutes: regionMap.timeAt(keyOf(job), tile, parts, orShown) }));
+@@ -1567,6 +1568,7 @@ function sortedOut(further) { const kept = further.filter((one) => one.html && o
+ // The tile's time in each part of the day, once every place is in. onlyUnusual: those that stand out; the night never does, it is nearly always longer.
+ function daypartLineOf(tile, onlyUnusual = false, orShown = false) {
+   if (oneTripShown() || state.activeDaypart >= 0 || valueAt(tile, orShown) === null || jobsAt(tile, orShown).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
++  if (tiles.hasNoStop(tile) && Number.isNaN(regionMap.finalValueAt(tile))) return "";      // said once
+   const nightNames = nightsApart().map((daypart) => daypart.name), parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).filter(([name, own]) => !onlyUnusual || (!nightNames.includes(name) && standsOut(regionMap.valueForShares(tile, own, orShown), valueAt(tile, orShown)))).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(regionMap.valueForShares(tile, own, orShown)) + "</b></span>");
+   return parts.length > (onlyUnusual ? 0 : 1) ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
+ }
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 1cab801b..84dc4d21 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -107,6 +107,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     outline: (tile) => h3.cellToBoundary(cellOf(tile), true),
+     parentText: (tile) => cellOf(tile, 8),
+     isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
++    // No stop is within reach on foot: the tile's own list of walks is empty, the stops of additional sets and links included. false while the walks are not here.
++    hasNoStop: (tile) => { const place = placeOf(tile); return Boolean(place && knowsStops(place.chunk) && place.chunk.geometry.firstStation[place.at] < 0); },
+     residents: (tile) => { const place = placeOf(tile); return place && hasWalks(place.chunk) ? place.chunk.geometry.population[place.at] : null; },
+     // The name of the stop a tile walks to first: a text, "" where there is none, null while it is on its way (onChange("names") tells when it is here), undefined where no
+     // file of names tells it (older regions, the stops of an additional set, a file that did not come): then the page takes the names of all stations.

@@ -126,7 +126,7 @@
   .nd-credits { right: 0; bottom: calc(100% + 6px); max-width: calc(100vw - 16px); }
   .newDesign #finderNote { top: 66px; left: 50%; max-width: calc(100vw - 116px); }
   .newDesign #startNote { top: 66px; } .newDesign #trialStrip { bottom: calc(var(--nd-covered) + 8px); }
-  .newDesign #selectionCard { overflow-x: clip; max-height: calc(100dvh - var(--nd-covered) - 76px); }
+  .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 76px); }
   /* While a setting is open the card keeps name and time: the map is what one looks at. */
   .newDesign.nd-open #selectionCard > :not(.selectionHead, #selectionValues) { display: none; } .newDesign.nd-open #selectionValues { max-height: 46px; overflow: hidden; }
   /* While the hours turn only their row stays, and the map is free. */

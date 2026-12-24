@@ -6,7 +6,8 @@ import { settings } from "./settings.js";
 const HOURS = 24, SHORT = { weekday: "Mon–Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" }, LONG = { weekday: "Monday to Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
 let box = null, shown = null, picked = null;           // picked: { kind, hour } of the field that was pressed
 const connected = (minutes) => (minutes >= settings.noConnectionMinutes ? NaN : minutes);
-const average = (row, shares) => connected(minutesOfTile(row.minutes, 0, shares));
+// A long list brings its average with it, as the map has it: a place without a trip in one of the hours does not take the average away there.
+const average = (row, shares) => (row.average !== undefined ? row.average : connected(minutesOfTile(row.minutes, 0, shares)));
 // The hour in which one sets out. The mean over several places comes in ready.
 // The fields go by the clock where one leaves: shift hours ahead of the page's, or null where the places have different clocks; then it is the page's own.
 const minutesAt = ({ minutes }, hour) => minutes[(hour - (shown.shift || 0) + HOURS) % HOURS];

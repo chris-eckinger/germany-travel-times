@@ -45,7 +45,9 @@ export async function createDesign(page) {
   placeList.append(button("+ Add a place", () => { if (isPhone()) show(""); element("searchInput").focus(); }));
   const who = tool("who", element("directionSwitch"), ...["heldBackNote", "awayNote", "weightsHint", "placesList"].map(element), placeList, element("listsRow"), whoFoot.row);
   const removeAll = element("placesClear"); removeAll.textContent = "Remove all";
-  const when = tool("when", element("kindOfDaySwitch"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), howFoot.row);
+  // The box to tick of the present page, as a button.
+  const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
+  const when = tool("when", element("kindOfDaySwitch"), element("holidayNote"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
   areas.append(travel, element("dayRow"), element("residentsSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
 
@@ -123,12 +125,12 @@ export async function createDesign(page) {
   const isTicket = () => state.ticketMode === "deutschlandticket", measureWords = () => { const count = page.counted(); return count < 2 ? "" : page.isLongest() ? count === 2 ? "longer trip of the two" : "longest of the " + count : count === 2 ? "average of both" : "average of all " + count; };
   const words = {
     who: whoWords, when: () => dayNow() + ", " + whenWords(),
-    how: () => [measureWords(), isTicket() ? "D-Ticket only" : "public transport"].filter(Boolean).join(", "), show: () => (page.filterWords() ? "showing only " + page.filterWords() : "whole map shown, no filters") };
+    how: () => [measureWords(), isTicket() ? "D-Ticket only" : "public transport", longer.checked && "longer changes"].filter(Boolean).join(", "), show: () => (page.filterWords() ? "showing only " + page.filterWords() : "whole map shown, no filters") };
   const briefWhen = () => { if (page.hoursAreOwn()) return "own hours"; const one = preset(); if (one) return one.brief || dayNow(); const text = whenView ? hoursInLine(whenView.hours, whenView.isArriving).replace(/^(leave|arrive) /, "") : ""; return text.length > 11 ? whenView.hours.length + " hours" : text; };
   const brief = { who: () => (one() ? page.shortNameOf(String(places()[0].name)) || places()[0].name : places().length + " places"), when: briefWhen, how: () => (isTicket() ? "D-Ticket only" : page.counted() < 2 ? "all trips" : page.isLongest() ? "longest trip" : "average trip"),
     show: () => { const range = page.range(), all = page.filterWords(); return !all ? "everything" : range && all === page.rangeText(range) ? all : "filtered"; } };
   // The legend's title while the four lines are small: only what the buttons below do not say.
-  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + whenWords() + (isTicket() ? ", D-Ticket only" : "");
+  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + whenWords() + (isTicket() ? ", D-Ticket only" : "") + (longer.checked ? ", longer changes" : "");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
     return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
@@ -140,7 +142,9 @@ export async function createDesign(page) {
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
     const plain = isSmallNow && page.isPlain(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
-    write(howFoot.said, isTicket() ? "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid." : "");
+    change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
+    write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
+    const opening = document.getElementById("openUpRow"); if (opening && !areas.contains(opening)) areas.append(opening);      // a trial of its own
     const text = page.hasTimes() && page.isPlain() ? greyWords() : ""; grey.hidden = !text; if (text) { write(greyText, "Grey: " + text + "."); greyField.style.background = page.restColour(); }
     // A calculation that takes no time says nothing: the legend would only jump.
     const isBusy = has && (document.body.dataset.busy === "yes" || page.isHeldBack()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);

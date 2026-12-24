@@ -10,15 +10,21 @@ export function goodHours(times, isUsual) {
   for (let start = 0; start < HOURS; start++) { let run = 0; while (run < HOURS && isGood(start + run)) run++; if (run > length) { from = start; length = run; } }
   return { from, length };
 }
+// Whether that run may be named as the good hours. Not where trips are rare (each hour then says how long one waits for the next one), not where its hours differ a lot from each other, and
+// not where another usual hour is as good: the words would sound as if one should not leave then. trips: how many leave in a day, NaN while that is not known.
+const FEWEST_TRIPS = 12;
+export function hoursAreClear(times, isUsual, { from, length }, trips) {
+  if (!(trips >= FEWEST_TRIPS) || !length || length >= HOURS) return false;
+  const inside = [], outside = []; times.forEach((time, hour) => ((hour - from + HOURS) % HOURS < length ? inside : isUsual[hour] ? outside : []).push(time));
+  const least = Math.min(...inside), most = Math.max(...inside); return most - least <= Math.max(30, 0.3 * least) && outside.length > 0 && outside.every((time) => !(time <= most + 10));
+}
 // times: 24 minutes by the hour of leaving, NaN: no connection within 24 hours; isUsual: the hours of the day's average; isShown: those in the value the map shows, the others are
 // pale. shift: hours that the clock where one leaves is ahead of the page's; null: not one clock for all, then the page's own is named. start: "Köln", "your places", "here".
-export function hoursChart({ times, isUsual, isShown, shift, start, colourOf, noColour, minutesText, escapeText }) {
+export function hoursChart({ times, isUsual, isShown, shift, start, trips, colourOf, noColour, minutesText, escapeText }) {
   const local = (list) => list.map((_, hour) => list[(hour - (shift || 0) + HOURS) % HOURS]), own = local(times), usual = local(isUsual), shown = local(isShown), known = own.filter((time) => time === time);
   if (!known.length) return "";
-  const most = Math.max(...known), { from, length } = goodHours(own, usual), isInside = (hour) => (hour - from + HOURS) % HOURS < length;
-  // Said only where it helps: some usual hour is not good, or another one costs an hour more.
-  const mean = own.reduce((sum, time, hour) => sum + (isInside(hour) ? time : 0), 0) / length, helps = length > 0 && length < HOURS && own.some((time, hour) => !isInside(hour) && (usual[hour] || !(time <= mean + 60)));
-  const named = shift === null ? " (Central European Time)" : "", text = helps ? "Good hours to leave " + escapeText(start) + ": <b>" + clock(from) + " to " + clock(from + length) + "</b>" + named : "";
+  const most = Math.max(...known), { from, length } = goodHours(own, usual);
+  const named = shift === null ? " (Central European Time)" : "", text = hoursAreClear(own, usual, { from, length }, trips) ? "Good hours to leave " + escapeText(start) + ": <b>" + clock(from) + " to " + clock(from + length) + "</b>" + named : "";
   const words = "Travel time by the hour of leaving " + start + named + ". " + own.map((time, hour) => clock(hour) + ": " + minutesText(time)).join(", ") + ".";
   const bars = own.map((time, hour) => "<i title=\"" + clock(hour) + " to " + clock(hour + 1) + ": " + minutesText(time) + "\"" + (shown[hour] ? "" : " class=\"notCounted\"") + " style=\"height:" + (time === time ? Math.max(4, 100 * time / most) : 100).toFixed(0) + "%;background:" + (time === time ? colourOf(time) : noColour) + "\"></i>").join("");
   return "<span class=\"hoursChart\"><span class=\"hoursBars\" role=\"img\" aria-label=\"" + escapeText(words) + "\">" + bars + "</span><span class=\"hoursAxis\" aria-hidden=\"true\"><i data-hour=\"0\"></i><i data-hour=\"6\"></i><i data-hour=\"12\"></i><i data-hour=\"18\"></i><i data-hour=\"24 h\"></i></span>" + text + "</span>";

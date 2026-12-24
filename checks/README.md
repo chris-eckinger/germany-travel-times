@@ -68,6 +68,7 @@ sh engine/build.sh
 | `site/cities_check.js` | The city in front of a stop that does not name it, on the card, in the list and in the search; ten cities outside Germany; stops just beyond a city keep their name; a kept place keeps its old name |
 | `site/slow_storage_check.js` | The browser's storage slow or silent: the map is finished all the same, also with a place taken out and put back meanwhile. `<site folder> [page] [browser]` |
 | `site/laptop_card_check.js` | The card on the map: the controls stay in place, a spot under the card comes out in one move, elsewhere the map stays. `<site folder> <page>` |
+| `site/last_trip_check.js` | The sentence on the last trip, there and back, for 21 pairs of places (short, long, over a border, rare lines) against the page's own single trips. `<site folder> <page> [weekday\|friday]` |
 | `site/long_card_check.js` | What "More" opens: best hours, rhythm, last trip, way back, week, each by the clock of the place where it happens (London, Helsinki, Köln); and the times at the rings against the card. `<site folder> <page> [phone\|laptop] [folder for pictures]` |
 | `site/apart_check.js` | Colour and words agree: every tile of Iceland in view is grey and "not connected", the empty north of joined countries is "over 24 h". `<site folder> <page> [phone\|laptop]` |
 | `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `<folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
