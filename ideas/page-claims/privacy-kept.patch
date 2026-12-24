@@ -1,0 +1,18 @@
+diff --git a/web/privacy.html b/web/privacy.html
+index fe91706..44938e5 100644
+--- a/web/privacy.html
++++ b/web/privacy.html
+@@ -21,11 +21,11 @@
+ <h2>What this site does not do</h2>
+ <p>No account, no cookies, no analytics, no advertising, no tracking. All travel times are calculated on your own device.</p>
+ <h2>What stays on your device</h2>
+-<p>Your places, their names and weights, your own lists and your settings are kept in your browser's local storage, only on this device. The results of the calculations for your places are kept in your browser's storage too, so that the next visit starts faster; the page shows how much that is and has a button to delete them. None of this is ever sent to this site or to anyone else. The data files of the site are kept in your browser's cache so that they are not downloaded again. Clearing the site data in your browser removes all of it.</p>
++<p>Your places, their names and weights, your own lists and your settings are kept in your browser's local storage, only on this device. The results of the calculations for your places are kept in your browser's storage too, so that the next visit starts faster; the page shows how much that is and has a button to delete them. Results of places you have removed stay until you press it or newer ones need the room; results of places still in your list are worked out and kept again. None of this is ever sent to this site or to anyone else. The data files of the site are kept in your browser's cache so that they are not downloaded again. Clearing the site data in your browser removes all of it.</p>
+ <h2>Which services your browser contacts</h2>
+ <p>As with any website, each service below receives your IP address and technical details of the request (such as browser type and time) when your browser contacts it.</p>
+ <ul>
+-<li><b>GitHub Pages</b> (GitHub, Inc., USA) hosts this site and delivers its pages and data files. <span class="toFill">[Link to GitHub's privacy statement; legal basis]</span></li>
++<li><b>GitHub Pages</b> (GitHub, Inc., USA) hosts this site and delivers its pages and data files. It receives which data files your browser asks for, and these show roughly which region you look at (areas about 100 km across), not your places. <span class="toFill">[Link to GitHub's privacy statement; legal basis]</span></li>
+ <li><b>OpenFreeMap</b> (tiles.openfreemap.org) delivers the background map. It receives which parts of the map you look at. <span class="toFill">[Link to its privacy information; legal basis]</span></li>
+ <li><b>Photon by komoot</b> (photon.komoot.io) answers the address search. It receives the text you type into the search box and the rough centre of the map (rounded to about one kilometre), and only when you use the search. Your saved places are not sent. <span class="toFill">[Link to komoot's privacy information; legal basis]</span></li>
+ </ul>

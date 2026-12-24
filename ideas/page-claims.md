@@ -29,3 +29,34 @@ Our own server got no address with these coordinates in it, and nothing was sent
 **Also possible, but a choice:** round the centre to a tenth of a degree (about 10 km) instead of a hundredth. The centre is there so that "Hauptstraße" finds the one nearby. A small look at this did not settle it: the search service answered only 3 of 8 pairs of questions. In two the first answer was the same, in one it was another point of the same street name in the same city; further down the lists differed (3 of 6, 2 of 4 and 3 of 8 in common). So it would cost some closeness.
 
 **Limits.** One run, one browser, one position. The patch was made for `web/` of `claude/equal-countries-ui` (615d28e5) and checked for syntax only. The files in `docs/` are made from it. This is a check of facts, not legal advice.
+
+## 2. What does "delete" delete, and who else learns something?
+
+**In short.** The delete button does what it says. Nothing goes to any service the privacy page does not name. Two things were not said there: results of removed places stay in the browser, and our own host sees roughly which region is looked at. Two sentences for that: `page-claims/privacy-kept.patch` (can be applied with or without the first patch).
+
+**Trial.** Published page of e13d9c45 in Chromium, places Göttingen and Marburg, storage read out after each step.
+
+| Step | List of places | Kept results |
+|---|---|---|
+| Both places added | 2 | 2 and the last picture of the map |
+| "Clear", confirmed | empty | **still 2 and the picture**, each under the tile of its place; the page says "2 places, 42 MB" |
+| Page loaded again | empty | still there |
+| "Delete them" | empty | **0**, also after loading again |
+
+With the places still in the list, "Delete them" empties the storage as well, but the next visit works them out and keeps them again.
+
+- **Is that wrong?** No: a removed place that comes back is there at once, the page shows the number, and the limit is 600 MB with the oldest thrown out first. But on a shared computer somebody may think "Clear" has removed every trace. That is why a sentence is suggested, not a change.
+- **A choice, not proposed:** "Clear" could delete the results too. Coming back to a place would then cost the full wait again.
+
+**Who receives something**
+
+| Who | What |
+|---|---|
+| Map service | which parts of the map are looked at; the page says so. The style of the map names no other host, for fonts neither |
+| Address search | section 1 |
+| Our own host (GitHub Pages) | which data files are asked for. The detailed tiles come in areas about 100 km across, named in the file name. After choosing Göttingen the first ones were those around it. **Not said on the page until now** |
+| Anybody else | nothing seen: no cookies, no other host, nothing sent beyond fetching files |
+
+A shared spot stands behind the "#" of the link; browsers do not send that part to the host (read in the code, not tried).
+
+**Limits.** One browser, two runs, laptop size. The map service itself was blocked in the runs, its style was read separately. Not tried: what a saved picture holds besides the image, long lists, other browsers.
