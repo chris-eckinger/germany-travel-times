@@ -1,0 +1,36 @@
+--- a/engine.c
++++ b/engine.c
+@@ -548,6 +548,7 @@
+ // relative to the grid; this mean has no grid.
+ // One cursor per station of the tile: its present pair, the last starting second that pair serves ("through") and the
+ // arrival it gives. The numbers the loops compare lie in arrays of their own, next to each other.
++static long long split_wait[24], split_walk[24];
+ #define CURSOR_LIMIT 1024                                          // a tile has at most 40 stations in the data of December 2026; more than this are left out
+ static inline __attribute__((always_inline)) void every_second_means(const int32_t to_place, int32_t entry_count, const int32_t *entry_stations, const int32_t *entry_seconds, int32_t direct_walk_seconds, uint16_t *minutes) {
+     const Pair *cursor_pair[CURSOR_LIMIT], *cursor_end[CURSOR_LIMIT]; int32_t cursor_through[CURSOR_LIMIT], cursor_arrival[CURSOR_LIMIT], cursor_walk[CURSOR_LIMIT];
+@@ -565,14 +566,14 @@
+     const long long limit = direct_walk_seconds < CEILING_SECONDS ? direct_walk_seconds : CEILING_SECONDS;    // what a travel time counts as at most
+     int32_t second = 0;
+     for (int32_t hour = 0; hour < 24; hour++) {
+-        const int32_t hour_end = (hour + 1) * 3600; long long sum = 0;
++        const int32_t hour_end = (hour + 1) * 3600; long long sum = 0; split_wait[hour] = split_walk[hour] = 0;
+         while (second < hour_end) {
+             // One stretch: from "second" through "last" the same pair of the same station is the best. It is the pair that
+             // arrives first among the stations' present pairs, for as long as it can be reached: every other station's
+             // present and later pairs arrive no earlier, so where their turns end in between does not matter.
+-            int32_t arrival = NEVER, last = hour_end - 1, through = EXHAUSTED;
++            int32_t arrival = NEVER, last = hour_end - 1, through = EXHAUSTED, walk = 0;
+             for (int32_t index = 0; index < cursor_count; index++)
+-                if (cursor_arrival[index] < arrival || (cursor_arrival[index] == arrival && cursor_through[index] > through)) { arrival = cursor_arrival[index]; through = cursor_through[index]; }
++                if (cursor_arrival[index] < arrival || (cursor_arrival[index] == arrival && cursor_through[index] > through)) { arrival = cursor_arrival[index]; through = cursor_through[index]; walk = cursor_walk[index]; }
+             if (cursor_count && through < last) last = through;
+             // starting seconds before "arrival - limit" count as the limit; from there on as arrival - second
+             const long long seconds_here = (long long)last - second + 1, first_on_the_line = (long long)arrival - limit;
+@@ -580,6 +581,7 @@
+             else {
+                 const long long from = first_on_the_line > second ? first_on_the_line : second, on_the_line = last - from + 1;
+                 sum += (from - second) * limit + on_the_line * arrival - (from + last) * on_the_line / 2;
++                split_wait[hour] += on_the_line * through - (from + last) * on_the_line / 2; split_walk[hour] += on_the_line * walk;
+             }
+             second = last + 1;
+             for (int32_t index = 0; index < cursor_count; index++) {

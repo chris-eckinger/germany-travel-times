@@ -77,6 +77,7 @@ export const settings = {
   nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+  zoomOfOnePlace: 10, zoomOfOnePlaceOnPhones: 9.5,   // ON TRIAL (opening): how close a single place is shown: about 48 km from side to side on a laptop, 27 on a phone
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
@@ -122,6 +123,7 @@ export const settings = {
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
   // has looked at.
+  examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8 },      // trial "example": the main station
   resultStorageName: "travel-times-trial-results-v1",
   resultStorageMegabytes: 600,
   recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
@@ -223,6 +225,17 @@ export const TRIALS = [
   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
   { key: "card", label: "The card on a laptop", options: [{ key: "panel", label: "In the panel, as now" }, { key: "map", label: "On the map" }], default: "panel", look: "On a laptop: tap several tiles, then change the day with a card open. Do the controls stay where you expect them? Is the card in the way?" },
   { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
+  // Third list, by theme (trials/interface/third-list.md).
+  { key: "marks", label: "Marking spots", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "Tap a spot and mark it, then another. Change the day or the direction: do you see how their times change?" },
+  { key: "alone", label: "One place alone", options: [{ key: "off", label: "Off" }, { key: "on", label: "Buttons above the colours" }], default: "off", look: "With two to six places: press one of the names above the colours, then All. Is it clear whose times the map shows?" },
+  { key: "front", label: "Who travels longer?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line where both travel equally long" }], default: "off", look: "Add two places far apart. Can you say who has the longer trip on each side of the line? Then add a third place." },
+  { key: "between", label: "Towns between two places", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+  { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+  { key: "around", label: "The area around a spot", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "button in the card" }] },
+  { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Search for a small town and add it. Does the map say more about it at once, or do you miss the next city?" },
+  { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
+  { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }] },
+  { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

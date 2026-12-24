@@ -1,0 +1,21 @@
+// A kept list is loaded, changed and saved again: does the page still know which list it is?    node list-in-use.js SITE [FOLDER OF THE PAGE] [PICTURE]
+const fs = require("fs"), path = require("path"), http = require("http"), { chromium } = require("playwright"), [, , folder, sub = "", picture] = process.argv;
+const T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
+const server = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); r.end(b); }); });
+(async () => { await new Promise((r) => server.listen(0, r)); const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), p = await c.newPage(); p.on("pageerror", (e) => console.log("ERROR", e.message)); let type = null;
+  p.on("dialog", (d) => { console.log("   asks:", JSON.stringify(d.message().split("\n").pop()), d.type() === "prompt" ? "suggested: " + JSON.stringify(d.defaultValue()) : ""); d.type() === "prompt" ? d.accept(type === null ? d.defaultValue() : type) : d.accept(); });
+  const ready = () => p.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 90000 });
+  await p.goto(`http://127.0.0.1:${server.address().port}/${sub}`); await ready(); await p.waitForTimeout(1500);
+  const add = async (lat, lon) => { await p.evaluate(([a, o]) => germanyTravelTimes.map.jumpTo({ center: [o, a], zoom: 10 }), [lat, lon]); await p.waitForTimeout(1500); const x = await p.locator("#map").boundingBox(), at = await p.evaluate(([a, o]) => germanyTravelTimes.map.project([o, a]), [lat, lon]); await p.mouse.click(x.x + at.x, x.y + at.y); await p.waitForTimeout(600); await p.evaluate(() => document.getElementById("addPlaceButton").click()); await p.waitForTimeout(400); await p.evaluate(() => { const s = document.getElementById("selectionClose"); if (s.offsetParent) s.click(); }); await p.waitForTimeout(400); };
+  const show = async (what) => console.log(what.padEnd(34), "| field:", await p.evaluate(() => { const s = document.getElementById("listSelect"); return s.options[s.selectedIndex].textContent; }), "| own lists:", await p.evaluate(() => [...document.querySelectorAll("#listSelect option[value^=own]")].map((o) => o.textContent).join(", ") || "none"));
+  const press = async (id) => { await p.evaluate((id) => document.getElementById(id).click(), id); await p.waitForTimeout(500); };
+  const load = async (start) => { await p.evaluate((start) => { const s = document.getElementById("listSelect"), o = [...s.options].find((x) => x.value.startsWith(start)); s.value = o.value; s.dispatchEvent(new Event("change")); }, start); await p.waitForTimeout(800); };
+  const removeLast = async () => { await p.evaluate(() => [...document.querySelectorAll("#placesList button, #places button, button[title=Remove]")].filter((x) => x.title === "Remove").at(-1).click()); await p.waitForTimeout(500); };
+  await add(52.525, 13.369); await add(51.318, 9.49); await show("two places"); type = "Friends"; await press("listSave"); await show("saved as Friends"); type = null;
+  await add(50.107, 8.663); await show("a third place added"); if (picture) await p.locator("#listSelect").locator("xpath=ancestor::section[1]").screenshot({ path: picture });
+  await press("listSave"); await show("Save, name taken as suggested");
+  await removeLast(); await show("a place removed"); await add(50.107, 8.663); await show("the same place added again");
+  await press("placesClear"); await show("cleared"); await add(53.553, 10.007); await show("a place of no list");
+  await press("placesClear"); await load("prestored"); await show("a prestored list"); await removeLast(); await show("one place removed"); await press("listSave"); await show("Save, name as suggested");
+  await load("own"); await show("own list loaded"); await press("listDelete"); await show("own list deleted"); await p.reload(); await ready(); await p.waitForTimeout(1500); await show("after a reload");
+  await b.close(); server.close(); })().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,53 @@
+diff --git a/docs/trial/main.js b/docs/trial/main.js
+index 994b689..b2c2516 100644
+--- a/docs/trial/main.js
++++ b/docs/trial/main.js
+@@ -789,6 +789,19 @@ function comesCloser(latitude, longitude) {
+   showFinderNote(next >= settings.zoomToChoose ? "Now tap the exact spot." : "Closer. Tap your area again.");
+   return true;
+ }
++// Trial "nearmiss": a fingertip is wider than a coast. A tap that lands just beside the tiles counts for the nearest one.
++function landUnderFinger(latitude, longitude) {
++  const tapped = [latitude, longitude], { map } = mapView;
++  if (trialChoice("nearmiss") !== "nearest" || !matchMedia("(pointer: coarse)").matches || !tiles.isKnownAt(latitude, longitude) || tiles.at(latitude, longitude) >= 0) return tapped;
++  const { x, y } = map.project([longitude, latitude]);
++  for (let radius = 2; radius <= settings.nearMissPixels; radius += 2) {
++    for (let step = 0; step < 16; step++) {
++      const { lat, lng } = map.unproject([x + radius * Math.cos(step * Math.PI / 8), y + radius * Math.sin(step * Math.PI / 8)]);
++      if (tiles.at(lat, lng) >= 0) return [lat, lng];
++    }
++  }
++  return tapped;
++}
+ let latestPoint = null;
+ // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
+ async function selectPoint(latitude, longitude, name, moveMap) {
+@@ -1298,7 +1311,7 @@ async function start() {
+   renderStatus();
+ 
+   mapView = createMapView("map", {
+-    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
++    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(...landUnderFinger(latitude, longitude), "", false); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); } },
+diff --git a/docs/trial/settings.js b/docs/trial/settings.js
+index 3d20ece..69bc332 100644
+--- a/docs/trial/settings.js
++++ b/docs/trial/settings.js
+@@ -70,6 +70,7 @@ export const settings = {
+   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
+   resultsNumber: 2,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
++  nearMissPixels: 16,                                // trial "nearmiss": about a quarter of a centimetre, how far beside the tiles a tap still counts
+   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+   // Travel times.
+@@ -202,6 +203,7 @@ export const TRIALS = [
+   { key: "legendcolours", label: "Colours of the legend", options: [{ key: "full", label: "Full strength" }, { key: "map", label: "As on the map" }], default: "full", look: "Pick a spot on the map and find its colour in the legend: which step is it? Tap the spot to check." },
+   { key: "undo", label: "After a place is removed", options: [{ key: "off", label: "As today" }, { key: "on", label: "Offer Undo" }], default: "off", look: "Remove a place with its cross. Does Undo bring it back?" },
+   { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
++  { key: "nearmiss", label: "Tap just beside the land", options: [{ key: "none", label: "Chooses nothing, as now" }, { key: "nearest", label: "Chooses the nearest tile" }], default: "none", look: "On a phone, far out: tap towns by the sea, by a lake or at the edge of the map." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

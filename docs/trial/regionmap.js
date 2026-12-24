@@ -144,10 +144,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   // The same, or the tile that stands for it on the map while the exact one is not there.
   function shownPlaceOf(tile) {
-    const exact = placeOf(tile); if (exact && exact.chunk.values) return exact;
+    const exact = placeOf(tile); const isFit = (chunk) => chunk.values && (!wantsTimes || [...target.keys()].every((key) => chunk.minutes.has(key))); if (exact && isFit(exact.chunk)) return exact;
     const held = chunks.get(regionOf(tile)); if (!held) return null;
     for (const [name, rest] of [["b", 7], ["a", 63]]) {
-      const chunk = held[name]; if (!chunk || !chunk.geometry || !chunk.values) continue;
+      const chunk = held[name]; if (!chunk || !chunk.geometry || !isFit(chunk)) continue;
       const { positions } = chunk.geometry, group = positionOf(tile) & ~rest; let low = 0, high = positions.length; while (low < high) { const middle = (low + high) >> 1; if (positions[middle] < group) low = middle + 1; else high = middle; }
       if (low < positions.length && (positions[low] & ~rest) === group) return { chunk, at: low };
     }
@@ -304,7 +304,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function forgetWork(chunk, key) {
     if (chunk.sums && chunk.sums.weightOf(key) > 0) { chunk.sums.release(); chunk.sums = null; chunk.placesMark = chunk.valuesFor = ""; }
     if (chunk.valuesFor.includes(key)) chunk.valuesFor = "";
-    chunk.minutes.delete(key); chunk.times = null;
+    chunk.minutes.delete(key); chunk.times = null; if (chunk.one) chunk.one.of.delete(key);
   }
   const forgetPlace = (one) => { for (const worker of workers) worker.postMessage({ type: "forget", place: one.identifier }); };
   // The search regions a chunk needs: those with a station its tiles walk to. Until its tiles are there: all of its region and the neighbours.
@@ -351,6 +351,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (waitsOfTiles.size > 500) waitsOfTiles.clear();
     waitsOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "waits", at: place.at, tile }); return null;
   }
+  // The walks at the tile's end of the quickest trips (trial "longwalk"): { walks, counts } of one place, or null while they are not known. Not for long lists.
+  const endWalksOfTiles = new Map();
+  function endWalksAt(key, tile) {
+    const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
+    const name = one.identifier + "/" + tile; if (endWalksOfTiles.has(name)) return endWalksOfTiles.get(name);
+    if (!isAtHand(one, place.chunk)) return null;
+    if (endWalksOfTiles.size > 100) endWalksOfTiles.clear();
+    endWalksOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "endWalks", at: place.at, tile }); return null;
+  }
   const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
@@ -375,7 +384,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (const chunk of everyChunk()) { forgetWork(chunk, one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); }
   }
   // Of a search that is stopped nothing stays that was worked out with it: better times could still have come.
-  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (one.isBegun && !one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
+  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (one.isBegun && !one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); if (chunk.one) chunk.one.of.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
   function countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) found.add(key); } return found; }
   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
   function forgetOldSearches() {
@@ -688,7 +697,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   // Out of view a chunk keeps its values and lets go of the hours behind them (makeSmall). They hold for the same places, weights and hours.
   const markOfTarget = () => [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
-  const hasOnlyValues = (chunk) => Boolean(!chunk.sums && chunk.values && chunk.geometry && target.size && chunk.valuesFor === shown.mark + "\n" + markOfTarget());
+  let wantsTimes = false;
+  const hasOnlyValues = (chunk) => Boolean(!wantsTimes && !chunk.sums && chunk.values && chunk.geometry && target.size && chunk.valuesFor === shown.mark + "\n" + markOfTarget());
   const isWatched = (chunk) => watchedTiles.some((tile) => tile >= 0 && regionOf(tile) === chunk.region && shapeAt(chunk.region) && classOf(tile) === chunk.name);
   const hasSums = (chunk) => Boolean(chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight));
   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
@@ -700,10 +710,18 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
   const hoursOf = (chunk) => [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && (chunk.sums.placeCount > 1 || isLong()) ? 96 * chunk.sums.tileCount : 0);
   // About 24 bytes a tile instead of 90 with one place and 250 with three. Returns whether it could be done.
+  // Trial "front": of every place one time a tile stays (in 1/40 minute), for the hours that count then.
+  let oneTimeFor = null, markedParts, partsMark = "";
+  function noteOneTime(chunk) {
+    if (!oneTimeFor || !chunk.minutes.size || target.size < 2 || target.size > 6) return;
+    const times = timesOf(chunk, oneTimeFor); chunk.one = { mark: String(JSON.stringify(oneTimeFor)), of: new Map() };
+    for (const key of target.keys()) if (times.has(key, oneTimeFor)) chunk.one.of.set(key, Uint16Array.from({ length: chunk.geometry.count }, (nothing, at) => { const time = times.at(key, at, oneTimeFor); return time === time && time < 1600 ? Math.round(40 * time) : 65535; }));
+  }
+  function oneTimeAt(chunk, key, at, parts) { const own = chunk.one && chunk.one.of.get(key); if (!own || own[at] === 65535) return NaN; if (parts !== markedParts) { markedParts = parts; partsMark = String(JSON.stringify(parts)); } return chunk.one.mark === partsMark ? own[at] / 40 : NaN; }
   function makeSmall(chunk) {
-    if (isLong() || !isUpToDate(chunk) || !valuesOf(chunk) || chunk.asked.size) return false;
+    if (wantsTimes || isLong() || !isUpToDate(chunk) || !valuesOf(chunk) || chunk.asked.size) return false;
     if (chunk.sums) { if (chunk.sums.release) chunk.sums.release(); chunk.sums = null; }
-    release(...chunk.minutes.values()); chunk.minutes.clear(); chunk.times = null; chunk.geometry.corners = null;
+    noteOneTime(chunk); release(...chunk.minutes.values()); chunk.minutes.clear(); chunk.times = null; chunk.geometry.corners = null;
     workers[chunks.get(chunk.region).worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name, isLong: isLong() });
     return true;
   }
@@ -886,6 +904,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       }
       if (isOnMap(message.region)) onChange("tiles"); if (chunk.sums) onChange("values");       // the sums of a kept list can be there before their tiles
       if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
+    } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange("waits");
     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
@@ -925,14 +944,16 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     // The places counted in the value of a tile now, and what each has there. orShown as in valueAt.
     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
-    timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
-    waitsAt,
+    timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
+    keepOneTime(parts) { oneTimeFor = parts; },
+    waitsAt, endWalksAt,
     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
     // The keys of the places that are in the values of the view, wherever they have arrived first.
     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
     isSearchReady: () => Boolean(search),
+    keepTimes(on) { wantsTimes = on; state.isDone = false; look(); },
     chunksInView: () => [...neededChunks()],
     listProgress: () => lists.progress(), describeList: () => lists.describe(),
     searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),

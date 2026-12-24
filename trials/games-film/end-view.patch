@@ -1,0 +1,32 @@
+--- a/docs/trial/page.js
++++ b/docs/trial/page.js
+@@ -32,6 +32,17 @@
+ 
+ const mapView = createMapView("map", { onSelect() {}, onPoint() {}, onPointLeft() {}, onMoved: () => { look(); paint(false); }, onMoving: () => paint(false, true), onBackground() {} });
+ 
++// A flight, a zoom by button and the run-out of a swipe know their end when they begin: that view is asked for at once, not after landing.
++for (const name of ["easeTo", "flyTo"]) {
++  const { map } = mapView, plain = map[name].bind(map);
++  map[name] = (options, data) => {
++    const zoom = options.zoom === undefined ? map.getZoom() : options.zoom, share = 2 ** (map.getZoom() - zoom), now = mapView.box(settings.paintedMarginShare), [x, y] = options.offset ? Object.values(maplibregl.Point.convert(options.offset)) : [0, 0], aim = map.project(options.center || map.getCenter());
++    const centre = map.unproject([aim.x - x, aim.y - y]), wide = (now.east - now.west) / 2 * share, high = (now.north - now.south) / 2 * share * Math.cos(centre.lat * Math.PI / 180) / Math.cos(map.getCenter().lat * Math.PI / 180);
++    const answer = plain(options, data);
++    look({ zoom, box: { west: centre.lng - wide, east: centre.lng + wide, south: centre.lat - high, north: centre.lat + high } });
++    return answer;
++  };
++}
+ // How fine the tiles have to be: the finest cells that are still about two screen points wide.
+ function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 360, narrowest = settings.narrowestCellPoints || 1.9; return 0.0132 * pointsPerDegree / Math.sqrt(7) >= narrowest ? 9 : 0.0132 * pointsPerDegree >= narrowest ? 8 : 7; }
+ const classesOfLevel = (of) => CLASSES.slice(0, of - 6);
+@@ -43,9 +54,9 @@
+   return found.sort((one, other) => distance(one) - distance(other));
+ }
+ // Asks for what the view lacks: coarse before fine, the middle of the view before its edge.
+-function look() {
++function look(end) {
+   if (!index || !workers.length) return;
+-  movedAt = performance.now(); box = mapView.box(settings.paintedMarginShare); level = levelOfZoom(mapView.map.getZoom()); wantedRegions = regionsIn(box);
++  movedAt = performance.now(); box = end ? end.box : mapView.box(settings.paintedMarginShare); level = levelOfZoom(end ? end.zoom : mapView.map.getZoom()); wantedRegions = regionsIn(box);
+   if (everything) { level = 9; wantedRegions = index.regions.map((region, number) => number).filter((number) => index.regions[number].tiles); }
+   const now = performance.now();
+   for (const name of classesOfLevel(level)) for (const region of wantedRegions) {

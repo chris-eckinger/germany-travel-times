@@ -103,5 +103,8 @@ On this branch web/ is the new page as in 7a74967. Merge that commit, not the br
 | storage, search sessions | Repair 6dc92e8b (no provisional sums when a list grows during a search) and the joined patch for long lists. Rebuilt case for the repair: 0 instead of up to 150 of 157 groups wrong. The patch cures the hang of a long list after To and From are pressed quickly: 36 to 44 s instead of never. |
 | tester | That hang needs one press of To and From only, on the public page too. Their check `list_moves_check.js` finished 3 of 3 times on the new state. |
 | regions | Three patches (2a41800c) joined for the step with the new timetables; on their machine the whole view came after 5.5 s instead of 7.6 s at computer size, no gain on phones. |
+| regions, perception, tiles | "Stopped" after a quick move: found by three sessions on their own, 11 of 12 quick moves on 19bdc606. Cured in 9ecfc044 together with the regions that WebKit left out; the tiles session's WebKit runs then left out none (0 of 6). |
+| lead | Paris later than before: the 32 small files of the links were asked for one after another. All at once: first colours 0.9 to 1.6 s sooner at 25 Mbit/s. |
+| medical imaging | Map stayed at street level after a place was typed and added at once: their line cures it. Taken with one line more, because a place tapped afterwards then moved the map. |
 
 Learned: checks that read files by a fixed name or write under a fixed storage name break silently when the packing renames them. Four of them waited for something that could no longer come; none of it was a fault of the page.

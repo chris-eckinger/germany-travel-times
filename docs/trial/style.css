@@ -181,6 +181,8 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .filterRow input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .filterRow input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
 .filterRow input:disabled { opacity: 0.5; }
+.filterRow input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
+.filterRow input:not([data-set])::-moz-range-thumb { visibility: hidden; }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 .filterRow input { order: 3; flex: 1 0 100%; }
@@ -279,3 +281,17 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
 @media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
 /* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
 @media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
+/* ON TRIAL (marks): the visitor's own marks, with the time to them; the edge has the colour of the tile. */
+.markSign { height: auto; min-height: 0; padding: 1px 7px; border: 2px solid var(--muted); border-radius: 9px; background: #fff; color: #000; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
+/* ON TRIAL (alone): the map of all places or of one of them. */
+#aloneSwitch { display: flex; gap: 4px; margin: 2px 0 5px; }
+#aloneSwitch[hidden] { display: none; }
+#aloneSwitch button { flex: 1 1 auto; min-width: 0; height: 26px; min-height: 0; padding: 0 7px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--ink2); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#aloneSwitch button:first-child { flex: none; }
+#aloneSwitch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+html.night :is(.markSign, #aloneSwitch button) { background: #1d1f22; color: var(--ink); }
+html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; }
+/* ON TRIAL (front) */
+#legendFront { font-size: 12px; margin-top: 4px; }
+#legendFront span { display: inline-block; width: 22px; height: 0; border-top: 3px solid #0b0b0b; box-shadow: 0 0 0 1.5px #fff; vertical-align: middle; margin-right: 4px; }
+#legendFront.noLine span { display: none; }
