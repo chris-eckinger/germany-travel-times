@@ -35,9 +35,10 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
       now = await push(tab, 1, true); check(say("the slider: ± 1 h"), around(now, 13, 1) && now.range === "± 1 h · 12:00–14:59" && /^Setting off from 12:00 to 14:59/.test(now.words), now);
       // Swings to a known hour, on a free and on a busy page.
       let middle = 13; const wrong = [];
-      for (const load of [0, 90]) { await busy(tab, load); for (let at = 0; at < Number(swings) / 2; at++) { const by = (random(2) ? 1 : -1) * (1 + random(14)); await swing(tab, by); middle = (middle + by + 240) % 24; now = await finish(tab); if (!around(now, middle, 1)) wrong.push({ load, by, wanted: middle, got: now.middle, counts: now.counts.join(), off: now.off }); middle = now.middle; } }
-      check(say(swings + " swings, half of them on a busy page: each ends at its hour"), !wrong.length, wrong);
+      for (const load of [0, 90, 1300]) { await busy(tab, load); for (let at = 0; at < Number(swings) / (load > 1000 ? 5 : 2); at++) { const by = (random(2) ? 1 : -1) * (1 + random(14)); await swing(tab, by); middle = (middle + by + 240) % 24; now = await finish(tab); if (!around(now, middle, 1)) wrong.push({ load, by, wanted: middle, got: now.middle, counts: now.counts.join(), off: now.off }); middle = now.middle; } }
+      check(say(swings + " swings, half of them on a busy page, and a few while the page stands still for 1.3 s at a time: each ends at its hour"), !wrong.length, wrong);
       // Another swing before the one before has ended: nobody knows the hour beforehand, but row, sentence and map have to agree.
+      await busy(tab, 90);
       const split = []; for (let at = 0; at < Number(swings) / 3; at++) { for (let part = 0; part < 3; part++) { await swing(tab, random(19) - 9); await tab.waitForTimeout(60 + random(250)); } now = await finish(tab); if (!around(now, now.middle, 1)) split.push(now); }
       check(say("swings one into the other: row, marked hour and map agree"), !split.length, split); await busy(tab, 0);
       now = await icon(tab, "Evening"); check(say("a part of the day brings the row to its middle"), around(now, 20, 2) && now.named === "Evening" && now.slider === 2, now);
