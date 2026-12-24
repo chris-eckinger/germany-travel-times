@@ -61,6 +61,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **55. How many cities in one day?** | The Messier marathon: a hundred sky objects in one night | **Works, a story to share.** 7 state capitals between 6 and 22 o'clock with an hour in each, 6 with the D-Ticket; all 16 in 46 h 29 |
 | **56. Lines that drive too fast** | Removing the stripes from a telescope's scans | **Works, a real fault found.** 47 bus lines in Germany do 60 km/h or more in a straight line, 25 of them around Parchim, Ludwigslust and Hagenow; there 12 to 26% of the residents are shown 10 minutes or more too quick, all such lines together. A list for a repair in all live countries |
 | **57. Under the shadow by train** | total eclipse of 2 August 2027 | **Works as a story, not as a switch on the page.** From Madrid the last Renfe train of the morning leaves at 7:20 and gives 1:53 minutes of darkness in Málaga; from Seville 8:27 for 2:56 in Cádiz; where it stays dark for over 4 minutes, no train in our data arrives in time. January timetable as a stand-in, other operators missing |
+| **58. Europe's trains keep the same beat** | folding: laying all rounds of a pulsar over each other | **Works as a story, nothing for the page.** In 13 of 16 countries the trains of both directions mirror each other just before the full and the half hour, from France to Finland; in Great Britain, Spain and Ireland there is no clear common minute. Values known from the literature come out right |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1880,6 +1881,45 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 
 **Method or inspiration.** A literal use of astronomy, a story for the map. As a switch on the page it would be used once. **Suggestion:** do it again when the timetable for August is out, then perhaps as a post with a link to the map with Málaga and Cádiz as places.
 
+## 58. Europe's trains keep the same beat (works as a story; picture `symmetry.png`)
+
+**Principle.** The single flashes of a pulsar drown in noise. Astronomers cut the recording into rounds and lay all rounds over each other; what repeats piles up. Idea 27 does that with one connection, here it is done with whole countries.
+
+**Meaning here.** In a timetable that repeats every hour, trains of the two directions of a line meet at a fixed minute. If all lines of a country share that minute, changes work equally well in both directions. Planners call it the symmetry minute. The timetables should give it away by themselves.
+
+![Picture](astro-physics/symmetry.png)
+
+**Trial.** `symmetry.py`: for every pair of neighbouring stations, the minutes at which trains leave for the neighbour and at which they arrive from there, 6 to 20 h, only minutes kept in at least five hours. Half their sum is the mirror minute. Weekday, all 21 live countries; five have too few such pairs (under 100).
+
+| Country | Pairs of stations | Mirror minute | Times chance |
+|---|---|---|---|
+| Belgium | 1,480 | 59.7 | 13.0 |
+| Netherlands | 1,127 | 59.7 | 8.2 |
+| Latvia | 144 | 59.9 | 8.4 |
+| Slovakia | 1,402 | 59.6 | 9.2 |
+| France | 2,455 | 59.5 | 10.2 |
+| Sweden | 810 | 59.5 | 8.5 |
+| Luxembourg | 180 | 59.5 | 7.6 |
+| South Tyrol and Trentino | 193 | 59.4 | 10.5 |
+| Finland | 182 | 59.3 | 6.2 |
+| Czechia | 4,138 | 59.0 | 6.9 |
+| Denmark | 869 | 59.0 | 5.2 |
+| Norway | 411 | 59.0 | 5.6 |
+| **Germany** | 12,078 | **58.9** | 8.9 |
+| Ireland, Spain, Great Britain | 166, 1,284, 4,841 | none that stands out | 3.3, 2.6, 1.8 |
+
+- **Control:** with stations paired at random the highest value is at most 2.2 times chance.
+- **Check against what is known:** [Wikipedia](https://de.wikipedia.org/wiki/Symmetrieminute) (read by a helper) names 58½ for most railways of Central Europe, the full hour for the Netherlands since 2007 and for Belgium, and the German minute for Czechia. Found: 58.9, 59.7, 59.7 and 59.0, so within half a minute. It says nothing about France, Sweden, Denmark, Norway or Finland.
+- The minute repeats after half an hour, so 29 and 59 cannot be told apart. The Netherlands and Latvia also peak at the quarter hours, as many trains there run every half hour.
+
+**Where it breaks down.** Public times are rounded to minutes and small stations often show arrival and departure as one, which shifts the result by up to half a minute. The day is one weekday of January 2027. That neighbours share a beat does not say that anybody agreed on it: planners who like departures at the full hour arrive at it by themselves.
+
+**What it explains on our map.** Why "from the places" and "to the places" look so alike in most countries. Not calculated how much weaker that is in Great Britain and Spain.
+
+**Method or inspiration.** A literal method. **Suggestion:** a picture for a post; nothing for the page. Before that, somebody should ask whether railway people know it already; for Central Europe they do.
+
+**Seen on the way, all done before by others or by me** (looked up before building): when a place "sets", meaning the last way home (`fair-division.md`, 13); buses that miss a train by a minute (`planned-changes.md`); travel times to hear (`medical-imaging.md`, 5k, and 38 here) and to touch (`medical-imaging.md`, `touch_map.py`). For the model to touch, a test with five blind and partially sighted people gives two hints: mark north by a small knob, and do not print Braille but stick it on; about 15 cm was a good size for two hands ([Lewis and others 2026](https://arxiv.org/abs/2611.41709), read in full).
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1946,6 +1986,8 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
 | Redelmeier, Staples 2024, fatal crashes around the eclipse of 2017 ([PMC10964155](https://pmc.ncbi.nlm.nih.gov/articles/PMC10964155)) | text in full, figures not | idea 57: leave a margin |
 | Instituto Geográfico Nacional, eclipse of 2 August 2027 ([page](https://astronomia.ign.es/en/web/guest/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | text in full, table of municipalities not | idea 57: check of the shadow |
+| Lewis and others 2026, planets to touch ([2611.41709](https://arxiv.org/abs/2611.41709)) | in full | two hints for the travel times to touch |
+| Christian and others 2024, printed star clusters for blind people ([2504.01161](https://arxiv.org/abs/2504.01161)); accidental coincidences in LUX-ZEPLIN ([2612.11993](https://arxiv.org/abs/2612.11993)); data scouting at CMS ([2403.16134](https://arxiv.org/abs/2403.16134)); Visplot ([2604.14151](https://arxiv.org/abs/2604.14151)) | first page only | open; the ideas they suggested were done already |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -2084,6 +2126,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `too_quick.py`, `drivable/`, `drivable_check.py` | 56: the list for a repair, the files for it, and the check that nothing gets earlier |
 | `destripe.py`, `destripe_effect.py` | 56: names lines that are steadily too quick or too slow (any finished country, about 5 seconds for Germany), and what it does to travel times around five towns |
 | `eclipse.py`, `eclipse_trains.py`, `eclipse_picture.py` | 57: the shadow of an eclipse for any points, the last train into it, and the picture |
+| `symmetry.py`, `symmetry_picture.py` | 58: the mirror minute of every country's trains, and the picture |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
