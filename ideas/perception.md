@@ -39,6 +39,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 32 | **The changed programme:** who comes back after an update is told once that times have changed (section 30) | inspiration | with the next update 24 to 31% of points in Germany change by ten minutes or more, without a word; the note is right in 12 of 12 cases | suggestion for the owner, built as a trial |
 | 33 | **A steady beat:** does the same press always take equally long (section 31) | inspiration, a check | laptop 3.6 to 4.4 s after the first place; coming back is quick, on a phone for up to nine places | nothing to build |
 | 34 | **The note nobody plays:** does the map show times no trip takes (section 32) | inspiration, a check | up to 8 h at most 4% of points have hardly any departure near the time shown; over 8 h 12 to 17% | nothing to build |
+| 35 | **The walk nobody sees:** the card says when a trip ends with hours on foot (section 33) | asked for by the lead | the walks found give the map's times in 1,440 of 1,440 hours; no new data; with 1 h as the limit the line shows at 49% of spots by area | built as a trial |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -841,6 +842,28 @@ After the first place the waits lie close together. The first is about 3 to 4 s 
 **So:** the average is a fair sign for the trips people compare. For the long ones the card already shows the parts of the day one below the other. The weather session's "How sure is this time?" asks a related question. Nothing to build.
 
 **Limits.** 15% and a quarter are my own choice. Germany only, one direction, one kind of day. Up to 2 h there were only 4 to 35 points per place.
+
+## 33. The walk nobody sees: the card says when a trip ends with hours on foot (works; built as a trial, asked for by the lead)
+
+**Why.** In remote places the map now often counts the last train and then a long walk, where before it counted the first bus of the morning. That follows the rules, but the card did not say so.
+
+**No new data needed.** The page already has the walks of each tile and the departures at its stations. For the one tapped tile a helper works out which walk the quickest trip uses in every second of the day, by the engine's own rule (`waits_of_tile`).
+
+**The line** (`patches/long-walk.patch`, made for 56b66084, trial `longwalk=on`, off by default): "Evening: about 10 km on foot at the end (2 h 03)". It appears for a part of the day when at least half of its trips have a walk of an hour or more at the tapped tile; "often" when it is less than nine in ten. Direction "to": "at the start". The length is that of the walk used most, not an average. Parts with different walks are named apart: "Morning, Day: often about 8 km on foot at the end (1 h 44); Evening: about 20 km (4 h 13)".
+
+**Checked** (`measure/longwalk.mjs`): the travel times that follow from the walks found are those of the map, in all 1,440 hours looked at (60 pairs of place and spot, both directions, at most half a minute apart, which is the rounding). `measure/longwalk_card.mjs`: five spots, laptop and phone size, both directions, one part of the day chosen, two places, trial off: no line in the middle of Gießen and none with the trial off. The line came within 0.4 s after the tap, once 0.6 s; the work is done beside the page's own thread, and most of it is unpacking times.
+
+**Is it rare enough?** (`measure/longwalk_count.mjs`, from Frankfurt, 394 spots spread over Germany's area)
+
+| Walk of at least | Line appears, trips to the spot | Trips from the spot |
+|---|---|---|
+| 1 h | 49% of spots | 26% |
+| 1½ h | 31% | 11% |
+| 2 h | 20% | 5% |
+
+By area that is a lot, not "only what is unusual". Few people live at most of these spots: only 2,520 residents in all of them together, too few to say how often visitors would meet the line.
+
+**Where it breaks down.** Only the walk at the tapped tile is named, not a long one at the visitor's own place. Not shown for long lists, for "Longest trip" and while comparing. Trips made entirely on foot get no line. Whether readers understand it was not asked. Chromium only, no real phones.
 
 ## Reading map
 
