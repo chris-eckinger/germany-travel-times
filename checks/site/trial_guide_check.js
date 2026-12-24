@@ -6,7 +6,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
 const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] });
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
-const WORDS = { 
+const WORDS = { when: ["#whenSheet", /from 16:00 to 18:59/], whenplace: ["#whenSheet", /from 16:00 to 18:59/], 
   day: ["#dayRow", /Leaving/] };
 // The same for what is no words: run in the page once the example stands.
 const SEEN = {};

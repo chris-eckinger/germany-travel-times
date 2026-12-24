@@ -151,6 +151,7 @@
         <h2>Show</h2>
         <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
         <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
+        <div id="whenBox" role="group" aria-label="When you set off" hidden></div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
@@ -177,6 +178,11 @@
         </div>
         <div id="clockNote" class="note" hidden></div>
         <div id="overallHint" class="note"></div>
+      </section>
+      <section id="residentsSection" hidden>
+        <h2 id="residentsName">Residents nearby</h2>
+        <div id="residentsRow" role="group" aria-labelledby="residentsName"><span>Show tiles with</span> <span id="residentsValue" class="quietText"></span> <div id="residentsTrack" class="rangeTrack"><input type="range" id="residentsFrom" aria-label="Fewest residents nearby"><input type="range" id="residentsTo" aria-label="Most residents nearby"></div></div>
+        <div class="note">How many people live within 1 km of a tile, as the crow flies: few for quiet surroundings, many for lively ones.</div>
       </section>
       <section id="calculationsSection">
         <h2>Calculations</h2>
