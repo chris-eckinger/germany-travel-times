@@ -66,13 +66,11 @@ const OWN = [{ name: "Shift", hours: [4, 5, 13], weight: 3 }, { name: "Late", ho
       await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); germanyTravelTimes.map.jumpTo({ center: [10.5, 51.5], zoom: 7 }); }); await tab.waitForTimeout(1500); const map = await tab.locator("#map").boundingBox(); await tab.mouse.click(map.x + map.width * 0.6, map.y + map.height * 0.4); await tab.locator("#addPlaceButton").click(); await settled(tab);
       let now = await look(tab); check("a new visitor: any time except night after the first place", now.box && now.line === "Any time except night · Mon–Thu" && counts(now, ...hours(6, 20)), now); now = await openIt(tab); check("and it opens", now.sheet && now.tab === "Any time", now); await context.close();
     }
-    // "Arrive by" as it will be, with the page told that it is ready (the values are still those for leaving): moments, reaching only backwards.
+    // "Arrive by": a range means the same as for leaving, both ways.
     {
-      const tab = await open("phone", { places: [BERLIN], when: { hours: [16, 17, 18] } }, ""); await tab.context().route((url) => address.includes(url.hostname) && /main\.js$/.test(url.pathname), async (route) => { const answer = await route.fetch(), text = await answer.text(); return route.fulfill({ response: answer, body: text.replace(/const arriveWhyNot = \(\) => "[^"]*"/, 'const arriveWhyNot = () => ""') }); });
-      await go(tab, ON); await openIt(tab); let now = await press(tab, "whenTabs", "Arrive by"); check("arriving: the time in large stays, by 17:00", counts(now, 16) && now.middle === 17 && now.band === 2 && now.spread === "1 h early" && /between 16:00 and 17:00/.test(now.words) && /^Arrive by 17:00/.test(now.line) && /arriving 16:00–17:00/.test(now.title), now);
-      now = await press(tab, "whenSpreads", "3 h early"); check("arriving: 3 h early, never later", counts(now, 14, 15, 16) && now.middle === 17 && now.band === 4 && /between 14:00 and 17:00/.test(now.words), now);
-      now = await turn(tab, 8); check("arriving: over midnight", counts(now, 0, 22, 23) && now.middle === 1 && /between 22:00 and 1:00/.test(now.words), now);
-      now = await press(tab, "whenTabs", "Leave at"); check("and back to leaving", now.middle === 1 && now.spread === "± 3 h" && /^Setting off from 22:00 to 4:59/.test(now.words), now); await tab.context().close();
+      const tab = await open("phone", { places: [BERLIN], when: { hours: [16, 17, 18] } }); await openIt(tab); let now = await press(tab, "whenTabs", "Arrive by"); check("arriving: the same hours, both ways", counts(now, 16, 17, 18) && now.middle === 17 && now.band === 3 && now.spread === "± 1 h" && /^Arriving from 16:00 to 18:59/.test(now.words) && /^Arrive 17:00 ± 1 h/.test(now.line) && /arriving/.test(now.title), now);
+      now = await turn(tab, 7); check("arriving: over midnight", counts(now, 0, 1, 23) && now.middle === 0 && /from 23:00 to 1:59/.test(now.words), now);
+      now = await press(tab, "whenTabs", "Leave at"); check("and back to leaving, with the same hours", counts(now, 0, 1, 23) && now.spread === "± 1 h" && /^Setting off from 23:00 to 1:59/.test(now.words), now); await tab.context().close();
     }
     // A finger on the wheel of a phone: while it rests there only the wheel is left of the sheet; then all comes back.
     if (engine === "chromium") {

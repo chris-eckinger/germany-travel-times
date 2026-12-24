@@ -159,14 +159,15 @@ export function createAccumulator(tileCount) {
       let counted = 0;
       for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { hours.push(hour); counted |= 1 << hour; }
       const factors = hours.map((hour) => shares[hour] * unit / weightSum), sumAt = onlyWeight ? (at) => Math.fround(onlyWeight * sums[at]) : (at) => sums[at];       // as toSums would have it
+      const held = sums, only = onlyWeight, count = hours.length;
       if (onlyWeight) for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
         let sum = 0;
-        for (let index = 0; index < hours.length; index++) sum += factors[index] * Math.fround(onlyWeight * sums[base + hours[index]]);
+        for (let index = 0; index < count; index++) sum += factors[index] * Math.fround(only * held[base + hours[index]]);
         values[tile] = sum;
       }
       else for (let tile = 0, base = 0; places.size && tile < tileCount; tile++, base += HOURS) {
         let sum = 0;
-        for (let index = 0; index < hours.length; index++) sum += factors[index] * sums[base + hours[index]];
+        for (let index = 0; index < count; index++) sum += factors[index] * held[base + hours[index]];
         values[tile] = sum;
       }
       if (ahead) {

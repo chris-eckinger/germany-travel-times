@@ -134,7 +134,7 @@ function settleWhen() {
   if (state.timeIs === "arriving" || state.activeDaypart < 0 && !sameHours(hours, START_HOURS)) { state.dayparts.push({ name: nameOfHours(hours, state.timeIs === "arriving"), hours: [...hours], weight: 0 }); state.activeDaypart = state.dayparts.length - 1; }
 }
 let choicesOfTurn = null;                                 // what the slider "Show tiles" offers waits while the wheel turns: finding its ends costs half of each map with 49 places
-function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; persist(); renderDayparts(); refreshValues(regionMap && regionMap.isComplete() && regionMap.timeIs() === state.timeIs); renderLists(); prepareNextHours(); }
+function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; boxesOfTurn.clear(); persist(); renderDayparts(); refreshValues(regionMap && regionMap.isComplete() && regionMap.timeIs() === state.timeIs); renderLists(); prepareNextHours(); }
 // The hours next to those chosen, two each way: worked out ahead while the picker is open and nothing else is to be done.
 let nextHoursTimer = 0, turnsTo = 1;                      // turnsTo: the way the wheel turned last, that hour comes first
 function prepareNextHours() {
@@ -155,7 +155,7 @@ function whenSoon() {
   whenTimer = setTimeout(whenSoon, 30);
 }
 // Where the page has times by hour of arrival, this says "", else why not. Times of leaving are never shown under "Arrive by".
-const arriveWhyNot = () => arrivingNotHere({ kindOfDay: state.kindOfDay, places: new Set(wantedJobs().map(keyOf)).size, most: regionMap && regionMap.limits.isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces });
+const arriveWhyNot = () => arrivingNotHere({ kindOfDay: state.kindOfDay, places: new Set(wantedJobs().map(keyOf)).size, most: regionMap && regionMap.limits.isPhone ? settings.arrivingMostPlacesOnPhones : settings.arrivingMostPlaces });
 const isArriving = () => state.timeIs === "arriving", inTime = (hours) => (isArriving() ? "arriving " + hours.replace(/^(leaving|arriving) /, "") : hours);
 const dayHasArriving = () => !arrivingNotHere({ kindOfDay: state.kindOfDay, places: 0, most: 1 });      // while the places are not read yet; refreshValues looks at them too
 function renderWhen() {
@@ -169,8 +169,8 @@ function renderWhen() {
 function prepareWhen() {
   picker = (design ? design.tripPicker : tripPicker)(element("whenBox"), {
     move: (hours) => { whenWanted = { hours, at: whenWanted ? whenWanted.at : performance.now() }; renderWhen(); whenSoon(); }, rest: () => { if (whenWanted || state.when) setWhen(whenWanted ? { hours: whenWanted.hours } : state.when); },
-    choose: (hours) => { if (sameHours(hours, START_HOURS)) state.timeIs = "leaving"; setWhen({ hours: cleanHours(hours) }); }, own: () => { state.timeIs = "leaving"; setWhen({ own: true }); }, arrive: (isOn, hours) => { state.timeIs = isOn && !arriveWhyNot() ? "arriving" : "leaving"; setWhen({ hours: cleanHours(hours) }); },
-    now: () => { state.timeIs = "leaving"; if (design) { const { hour, kindOfDay } = momentNow(); delete setAside.kindOfDay; whenWanted = null; state.kindOfDay = kindOfDay; setWhen({ hours: [hour] }); renderSwitches(); return; } if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => { renderSwitches(); prepareNextHours(); },
+    choose: (hours) => { if (!design && sameHours(hours, START_HOURS)) state.timeIs = "leaving"; setWhen({ hours: cleanHours(hours) }); }, own: () => { state.timeIs = "leaving"; setWhen({ own: true }); }, arrive: (isOn, hours) => { state.timeIs = isOn && !arriveWhyNot() ? "arriving" : "leaving"; setWhen({ hours: cleanHours(hours) }); },
+    now: () => { if (design) { const { hour, kindOfDay } = momentNow(); delete setAside.kindOfDay; whenWanted = null; state.kindOfDay = kindOfDay; setWhen({ hours: [hour] }); renderSwitches(); return; } state.timeIs = "leaving"; if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => { renderSwitches(); prepareNextHours(); },
     day: (key) => { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; switchesChanged(); } });
 }
 // Whoever comes back to the page later gets the hour that runs then.
@@ -589,9 +589,9 @@ function refreshValues(isOnlyHours) {
   if (!regionMap) return;
   keepLineBefore(); if (isArriving() && arriveWhyNot()) { state.timeIs = "leaving"; settleWhen(); persist(); renderDayparts(); } regionMap.setTime(state.timeIs);
   regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
-  batchTotal = regionMap.searchesLeft(); if (isOnlyHours === true) showOtherHours(); else showValues(); renderStatus(); renderSwitches();
+  batchTotal = regionMap.searchesLeft(); if (isOnlyHours === true) showOtherHours(true); else showValues(); renderStatus(); renderSwitches();
 }
-function showOtherHours() { showValues(true); if (regionMap.repaintHours({ colours: SHOWN_COLOURS, waitingNumber: waitingNumber() })) renderLegend(); else drawHexagons(true); }
+function showOtherHours(atRest) { showValues(true); if (regionMap.repaintHours({ colours: SHOWN_COLOURS, waitingNumber: waitingNumber() }, atRest)) renderLegend(); else drawHexagons(true); }
 // What was tapped is painted first, and the map is worked out after that frame. Several taps until then are worked out once.
 let refreshWaits = false;
 function refreshAfterThisFrame() {
@@ -741,7 +741,7 @@ function openListText() {
 }
 let legendTitleText = "";                               // as written: a translating browser changes what stands on the page
 function renderLegend() {
-  renderFilter(); renderAlone(); renderFront();
+  if (!choicesHeld) renderFilter(); renderAlone(); renderFront();      // while hours turn the sliders wait: asking for their ends takes the values of every tile seen, also far from the view
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + (design && design.partWords(state.dayparts[state.activeDaypart].name) || nameInSentence(state.dayparts[state.activeDaypart].name));
   renderCompareLegend(); renderStartLegend();
@@ -801,11 +801,13 @@ function measureWords() {
 // coloured map at once. An open list stands there by its name; what has no room goes, first the number of places, then the name (the legend has both).
 const isPlainPicture = () => !longestShown() && !placeAlone() && !nowPart() && state.activeDaypart < 0 && wantedJobs().length === state.places.length && state.ticketMode === TICKET_MODES[0].key && state.changeTime === CHANGE_TIMES[0].key && !filterWords();
 // Whether a text has room on one line of an element. Asked often with the same text, so the answer is kept.
-let lineMeasure = null; const oneLineAnswers = new Map();
+let lineMeasure = null; const oneLineAnswers = new Map(), boxesOfTurn = new Map();
 function fitsOnOneLine(box, text) {
   const key = box.id + innerWidth + text; if (oneLineAnswers.has(key)) return oneLineAnswers.get(key);
   if (!lineMeasure) lineMeasure = document.createElement("canvas").getContext("2d");
-  const room = box.clientWidth - 2; lineMeasure.font = getComputedStyle(box).font; const answer = lineMeasure.measureText(text).width <= room;
+  // While hours turn, every hour brings another text, but the box stays: its width and font are asked once, for each asking makes the browser lay the page out.
+  let own = choicesOfTurn && boxesOfTurn.get(box); if (!own) { own = { room: box.clientWidth - 2, font: getComputedStyle(box).font }; if (choicesOfTurn) boxesOfTurn.set(box, own); }
+  const { room } = own; lineMeasure.font = own.font; const answer = lineMeasure.measureText(text).width <= room;
   if (room > 0 && document.fonts.status === "loaded") { if (oneLineAnswers.size > 60) oneLineAnswers.clear(); oneLineAnswers.set(key, answer); }
   return answer;
 }
