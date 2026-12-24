@@ -98,7 +98,7 @@ places.forEach(({ name, home }, place) => { for (const direction of [0, 1]) {
     if (colour(sumToday / 24) !== colour(sumFound / 24)) dayColour++;
   });
   if (limit < Infinity && (faster || 100 * (coloured.inside + coloured.seam) / (24 * sample.length) > limit)) failed.push(name + (direction ? " from" : " to"));
-  console.log(`${name} ${direction ? "from" : "to"} homes ${homes.join("+")}: other value ${share(value.inside, count.inside, 3)}, other colour ${share(coloured.inside, count.inside, 4)}, seam tiles ${share(coloured.seam, count.seam, 4)} (other value ${share(value.seam, count.seam, 3)}), whole day ${share(dayColour, sample.length, 4)}, faster ${faster} | ` +
+  console.log(`${name} ${direction ? "from" : "to"} homes ${homes.join("+")}: other value ${share(value.inside, count.inside, 3)}, other colour ${share(coloured.inside, count.inside, 4)}, seam tiles ${share(coloured.seam, count.seam, 4)} (other value ${share(value.seam, count.seam, 3)}), values that differ ${value.inside + value.seam} of ${count.inside + count.seam}, whole day ${share(dayColour, sample.length, 4)}, faster ${faster} | ` +
     `today ${milliseconds[2 * place + direction]} ms (native); home ${(homeDone - start).toFixed(0)}, shared ${(sharedDone - homeDone).toFixed(0)}, regions ${together.toFixed(0)} (longest ${longest.toFixed(0)}), seam tiles ${seamSpent.toFixed(0)}`);
 } });
 console.log(`compared: ${sample.length} tiles, ${sample.filter((tile) => seamNumber.has(tile)).length} of them between regions, ${places.length} places, both directions, 24 hours`);
