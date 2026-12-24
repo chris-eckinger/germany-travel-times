@@ -1,6 +1,8 @@
 # Trials for the card of a tapped spot
 
-`card-trials.patch` holds all of them, against `claude/equal-countries-ui`, commit eabdeb21. Each is a trial of its own, off by default, with an `example` for "Show me" in the form of `claude/join-norway` (4cf5ff22).
+`card-trials.patch` holds the last two, "Who shares the ride?" and "When should the meeting end?", against `claude/equal-countries-ui`, commit d1a2c8c1. The first three are already in that branch. Each is a trial of its own, off by default, with a sentence in `web/settings.js` and an example for "Show me" in `web/trialguide.js`. The two together: `#trials=1&share=on&end=on`.
+
+**When it is taken in, the page has to be packed anew:** "Who shares the ride?" reads small new files, `trainstops*.json`, which `prototype/trains_per_station.py` writes beside `trainstations*.json`. Without them it says "Could not be loaded." The file of the additional set stays a file of its own, like the others of that set.
 
 What they share: `web/aside.js` searches another day or the other way round for the tapped spot only. It starts when the map is finished and stops when the map needs something.
 
@@ -50,6 +52,38 @@ One line on the card. Idea and figures: `ideas/earth-weather.md`, 14. `web/ticke
 - The minutes are the difference of the two maps (6 spots, both tickets, both sizes). The line stood after at most 3.0 s with one place; several places were not timed.
 - On mobile data, where the browser tells, it waits for a button; 2.1 s after the press in one try.
 
-Not shown, all three: with more than 6 places, while comparing, for "Longest trip" and "Fairness".
+## 4. Who shares the ride?: `#trials=1&share=on`
+
+A button on the card, then a sentence for one hour, and two arrows for another hour. Ideas: `ideas/living-navigation.md`, 19, and `ideas/fair-division.md`, 37. `web/share.js`.
+
+| Friends from | Meet in | The page says |
+|---|---|---|
+| Köln, Stuttgart, Freiburg | Berlin, 14:00 | "All 3 of you can share the last 3 h 59, from Frankfurt (Main) Hbf, if Stuttgart leaves 2 min earlier." |
+| Regensburg, Passau, Hamburg, Rostock | Berlin, 14:00 | "Two of you (Regensburg and Passau) share the last 3 h 24, from Ingolstadt Hbf." |
+| Köln, Nürnberg, Stuttgart | Hamburg, 14:00 | "All 3 of you share the last 1 h 22, from Hannover Hbf." |
+
+- **How:** at each large station it takes the last ride that still arrives in time, and looks who can catch it. Whoever sits in that train already needs no time to change. Only train stations with 20 trains a weekday or more count, at most 400 on the way.
+- "Share" costs nobody more than a minute. A second sentence offers a common way for all, if nobody loses more than 30 minutes.
+- "Way back" is the same with the map set to "to the places".
+- **Compared with the draft's own program:** the first example is the same, to the minute. The third the draft did not find, because it wanted everybody at the station 5 minutes early, also those who sit in the train. The three trips were looked at one by one: Köln arrives in Hannover at 12:28, Nürnberg and Stuttgart at 12:32, the train leaves at 12:36.
+- Where several stations are nearly as good for sharing (up to 15 minutes less together), it names the one with the most trains: Frankfurt Hbf, not a stop of the S-Bahn before it.
+- Checked: the rule on made-up trips (`checks/site/share_rule_check.mjs`); in the browser a sentence for 8 hours each in Germany, Sweden and Denmark, both sizes (`checks/site/share_page_check.js`). The browser check looks at the form of the sentence, not at whether the trips are right. Also tried once each: friends from the Netherlands, Belgium and Germany to Frankfurt, and within France.
+- Answer 3 to 11 s after the press, one more search included; the slowest while another check ran beside it.
+- The minutes run to the door of the meeting place, so the last walk is in them.
+- Not known: seats, tickets tied to one train, and whether two people really sit in the same carriage.
+
+## 5. When should the meeting end?: `#trials=1&end=on`
+
+A button on the card, then for example "End at 13:45 rather than 14:00: the way home is 34 min shorter." Idea: `ideas/medical-imaging.md`, 5i. `web/meetingend.js`, checked by `checks/site/meeting_end_check.js`.
+
+- **Quick now:** the draft needed about 1.5 minutes for one place. The page reads all departures from the trips it has anyway: 2.7 to 8.6 s after the press with one to three places (up to 16 s while another check ran beside it), and nothing noticeable for another hour.
+- It tries every 5 minutes within half an hour before and after. 5 minutes for saying goodbye are counted in.
+- Waiting for the train counts as time on the way home, as in the draft. If people like to stay, ending on the hour costs nothing.
+- Checked for 15 end times at both sizes against a slow sum over the same trips (Göttingen, Nordstemmen, Maastricht).
+- The best minute is also the one with the least reserve before a late train.
+
+For 4: whoever lives within 2 km of the spot is left out. For 5: walking home all the way counts, if it is quicker.
+
+Not shown, all five: with more than 6 places, while comparing, for "Longest trip" and "Fairness".
 
 Not tested: a real phone, Firefox, Safari, a slow line.
