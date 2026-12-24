@@ -7,6 +7,7 @@
 # KNOWN_RIDES=<number>: with new timetables, exactly this many impossibly fast rides (checks/impossible_rides.py) were looked at and accepted.
 # RIDES_DATA=<absolute folder>: the country-data the page was packed from, if it is not the one here.
 # WITH_LEGAL_NOTICE=1: legal-notice.html is taken from web/ of the packed commit; what changes is printed.
+# KEEP_ALSO=<commit>: the files of this earlier version of the published branch stay too, for pages open since then (when updates follow each other quickly).
 # WITHOUT_OLD_TRIAL=1: the files of the trial before the launch go; trial/index.html stays and leads to the root.
 # In the work folder: packed/ and new/ and back/ (the way back to the state before); all are made afresh.
 set -euo pipefail
@@ -40,7 +41,8 @@ if [ ! -d "$checkout/docs/page/$regions" ]; then   # new timetables: no ride may
   case "$found" in "No impossible ride"|"${KNOWN_RIDES:-none} impossible rides in all") echo "$found";;
     *) grep "^    " "$work/rides.txt" || true; echo "Stopped: ${found:-the check of the rides failed}"; exit 1;; esac
 fi
-python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"}
+[ -z "${KEEP_ALSO:-}" ] || git -C "$checkout" show "$KEEP_ALSO:docs/page/files.json" > "$work/keep-also.json"
+python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${KEEP_ALSO:+--keep-also="$work/keep-also.json"} ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"}
 [ -z "${WITH_LEGAL_NOTICE:-}" ] || diff "$checkout/docs/legal-notice.html" "$work/new/legal-notice.html" || true
 python3 -I "$here/prototype/launch.py" --return "$work/new" "$checkout/docs" "$work/back"
 cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff "$checkout/docs/classic/index.html" "$work/new/classic/index.html" || true

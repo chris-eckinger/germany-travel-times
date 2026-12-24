@@ -132,6 +132,8 @@ if not update:
 kept = published / PAGE / "files.json"             # the files of the version before; what is older goes
 if update and kept.exists():
     before = set(json.loads(kept.read_text()))
+    for one in sys.argv:                           # --keep-also=<files.json of an earlier version>: two updates soon after each other
+        if one.startswith("--keep-also="): before |= set(json.loads(pathlib.Path(one.split("=", 1)[1]).read_text())) - {"files.json"}
     for path in list((target / PAGE).rglob("*")):
         if path.is_file() and str(path.relative_to(target / PAGE)) not in before: path.unlink()
 files = []
