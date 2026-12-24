@@ -2,11 +2,11 @@
 For every pair of neighbouring stops u, v: minutes at which trains leave u for v and arrive at u from v, laid over each other hour by hour (6 to 20 h). In a mirrored timetable arrival + departure is twice the mirror minute. Every pair of minutes counts by the hours in which both are kept; chance is spread evenly."""
 import sys, json, collections, numpy as np
 sys.path.insert(0, sys.argv[1] + "/prep"); from container import read_container
-def folded(c, kind="weekday", modes=(2,)):
+def folded(c, kind="weekday", modes=(2,), trips=False):
     d = read_container(f"{sys.argv[1]}/country-data/{c}/built/service-day-{kind}.bin")[1]; n = d["trip_hops"].astype(np.int64); at = np.r_[0, np.cumsum(n)][:-1]; own = np.repeat(np.arange(len(n)), n)
     r, w = d["hop_ride"].astype(np.int64), d["hop_dwell"].astype(np.int64); r[d["long_ride_hop"]] = d["long_ride_seconds"]; w[d["long_dwell_hop"]] = d["long_dwell_seconds"]; first = np.zeros(len(own), bool); first[at[n > 0]] = True; w = np.where(first, 0, w)
     e = np.cumsum(r + w); e -= np.repeat((e - r - w)[at], n); arr = e + np.repeat(d["trip_start_time"].astype(np.int64), n); dep = arr - r; to = d["hop_arrival_station"].astype(np.int64); fr = np.r_[0, to[:-1]]; fr[first] = d["trip_first_station"][own[first]]
-    ok = np.isin(d["trip_mode"], modes)[own]; return fr[ok], to[ok], dep[ok], arr[ok]
+    ok = np.isin(d["trip_mode"], modes)[own]; return (fr[ok], to[ok], dep[ok], arr[ok]) + ((own[ok],) if trips else ())
 def mirror(c, chance=None, **k):
     u, v, dep, arr = folded(c, **k); A, B = {}, {}
     for a, b, x, y in zip(u.tolist(), v.tolist(), dep.tolist(), arr.tolist()):

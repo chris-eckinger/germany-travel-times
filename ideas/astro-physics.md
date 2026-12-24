@@ -62,6 +62,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **56. Lines that drive too fast** | Removing the stripes from a telescope's scans | **Works, a real fault found.** 47 bus lines in Germany do 60 km/h or more in a straight line, 25 of them around Parchim, Ludwigslust and Hagenow; there 12 to 26% of the residents are shown 10 minutes or more too quick, all such lines together. A list for a repair in all live countries |
 | **57. Under the shadow by train** | total eclipse of 2 August 2027 | **Works as a story, not as a switch on the page.** From Madrid the last Renfe train of the morning leaves at 7:20 and gives 1:53 minutes of darkness in Málaga; from Seville 8:27 for 2:56 in Cádiz; where it stays dark for over 4 minutes, no train in our data arrives in time. January timetable as a stand-in, other operators missing |
 | **58. Europe's trains keep the same beat** | folding: laying all rounds of a pulsar over each other | **Works as a story, nothing for the page.** In 13 of 16 countries the trains of both directions mirror each other just before the full and the half hour, from France to Finland; in Great Britain, Spain and Ireland there is no clear common minute. Values known from the literature come out right |
+| **59. Where the trains wait for each other** | conjunction: several planets close together at one time | **Works as a picture and a story; a suggestion for a post.** In Husum a change takes 9 minutes on average, in any direction, where chance would give 34; in Herzberg am Harz 8. At the typical German station changing is only 7% better than chance |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1920,6 +1921,36 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 
 **Seen on the way, all done before by others or by me** (looked up before building): when a place "sets", meaning the last way home (`fair-division.md`, 13); buses that miss a train by a minute (`planned-changes.md`); travel times to hear (`medical-imaging.md`, 5k, and 38 here) and to touch (`medical-imaging.md`, `touch_map.py`). For the model to touch, a test with five blind and partially sighted people gives two hints: mark north by a small knob, and do not print Braille but stick it on; about 15 cm was a good size for two hands ([Lewis and others 2026](https://arxiv.org/abs/2611.41709), read in full).
 
+## 59. Where the trains wait for each other (works as a picture; `conjunction.jpg`)
+
+**Principle.** Planets move at their own speeds and are mostly spread over the sky. In a conjunction several stand close together for a short time.
+
+**Meaning here.** The best station for changing is one where the trains of all directions stand at the same time. Idea 58 found the common beat of whole countries; this asks where it reaches the passengers.
+
+![Map](astro-physics/conjunction.jpg)
+
+**Trial.** `conjunction.py`: for every arrival and every other direction, the wait until the next train that can be caught, 6 to 20 h, change time included (5 minutes, 7 or 8 at large stations). Compared with the wait if one arrived at any minute of the day. Only real changes count: fewer than a third of the trains go on by themselves, and the way does not lead back. Germany: 704 stations.
+
+| Station | Average wait | By chance | Changes within 15 minutes |
+|---|---|---|---|
+| Herzberg am Harz | 8 min | 34 | 98% |
+| **Husum** | **9 min** | **34** | **95%** |
+| Güstrow | 11 min | 35 | 90% |
+| Fröttstädt | 12 min | 34 | 89% |
+| Bergen (Rügen) | 13 min | 37 | 96% |
+| Hanover main station | 46 min | 47 | 18% |
+| Cologne main station | 37 min | 37 | 22% |
+
+**Looked at by hand, Husum, every hour:** trains come in from Jübek at :25, Witzwort :24, Friedrichstadt :28 and Bredstedt :29, and go out to Bredstedt at :30, Friedrichstadt :31, Jübek :35 and Witzwort :36.
+
+- **At the typical station changes are only 7% shorter than by chance;** at 29% of the stations they are no shorter at all.
+- **Big stations are no better than chance:** too many lines to stand there together. They help by the number of trains, not by agreement.
+- **Great Britain, without a common beat (idea 58), is no worse:** the middle station has 0.93 of the wait by chance, Germany 0.94 with border stations, Czechia, the Netherlands and Slovakia 0.94, Belgium, Denmark and France 0.92. So a shared minute alone brings little; it takes stations where all lines arrive just before it.
+
+**Where it breaks down.** Every pair of directions counts the same, also those hardly anybody uses; that makes large stations look worse than they are for most travellers. A direction is the next stop, so two lines to different stops may lead to the same city. No delays: a change of 5 minutes in Husum is also easily missed. "Large" was set by the number of trains, not by the map's own list. One weekday.
+
+**For the map.** Nothing to build: its travel times contain all this already. **Suggestion:** a picture for a post, perhaps together with 58. A search found no list of such stations in Germany to compare with.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2127,6 +2158,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `destripe.py`, `destripe_effect.py` | 56: names lines that are steadily too quick or too slow (any finished country, about 5 seconds for Germany), and what it does to travel times around five towns |
 | `eclipse.py`, `eclipse_trains.py`, `eclipse_picture.py` | 57: the shadow of an eclipse for any points, the last train into it, and the picture |
 | `symmetry.py`, `symmetry_picture.py` | 58: the mirror minute of every country's trains, and the picture |
+| `conjunction.py`, `conjunction_picture.py` | 59: average waits when changing, against chance, and the map; run from their own folder |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
