@@ -37,7 +37,7 @@ The checks found two faults of this change, both cured. When the station list ca
 - **48c2852f**: its merge with c5d0fa03 and 714e386e (page of the walks and tiles work, with places kept in part on mobile data). The two kinds of "in part" stay apart: entries of mobile data are marked `isPart` and count by search region; they are never cut and never read as the ones here.
 
 Checked on a0802cfa: stopped searches 12 + 12, early moves 24 + 24, two tabs 7 + 7, shortest times 14 + 14, second list 25 + 26, Paris and Lyon failing 15, failing files 10, kept lists 20 + 20, kept searches 17, region map 10 + 10, picture 19 (laptop + phone size). All but the kept lists at phone size, kept searches, region map and picture ran before the last cure ("Delete them").
-Checked on the merge: kept searches 17, region map 10 + 10 and with little room 5 + 5, picture 19, slow storage 4, late walks 2 + 2, two tabs 7 + 7, stopped searches 12 + 12, early moves 24 + 24, mobile data (`kept_part.js` in 8745f710) at both sizes, `webkit_room_check.py`. Long lists were not checked again on the merge.
+Checked on the merge: kept searches 17, region map 10 + 10 and with little room 5 + 5, picture 19, slow storage 4, late walks 2 + 2, two tabs 7 + 7, stopped searches 12 + 12, early moves 24 + 24, mobile data (`kept_part.js` in 8745f710) at both sizes, `webkit_room_check.py`. Kept long lists 20 + 20.
 
 ## Not known
 
