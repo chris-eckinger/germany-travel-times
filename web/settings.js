@@ -2,7 +2,6 @@
 export const settings = {
   // Background map. A MapLibre style address; the spare sources of TECHNICAL-NOTES 6.1 would go here.
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
-  mapStyleWaitMilliseconds: 8000,
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
@@ -15,7 +14,7 @@ export const settings = {
   // Main stations whose name in the timetable leaves out the town.
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
-  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
+  searchWaitForStationsMilliseconds: 1000,           // the site's own station names are waited for so long when the address search has answered
   searchOwnStationsAfterMilliseconds: 500, searchOwnStationsFirst: 4,   // address search slower than this: so many of the site's own train stations are shown meanwhile
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,

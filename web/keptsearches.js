@@ -6,7 +6,10 @@
 //                                             it without the page's thread, which is busy with the map just then
 //     await store.find(name, true)            the same, but everything is read in one go and the pieces are Uint8Arrays: for small entries. WebKit takes
 //                                             0.2 s and more for every single Blob it reads, also for the head
-//     await store.keep(name, pieces, about)   true when it is kept; pieces: Uint8Arrays or Blobs; about: a small object that comes back with them
+//     await store.keep(name, pieces, about, near)   true when it is kept; pieces: Uint8Arrays or Blobs; about: a small object that comes back with them
+//                                             near (numbers of pieces, optional): those the view needs. When room is short, searches shown longest ago first lose
+//                                             all their other pieces, and only then go as a whole; find() gives null for a piece that went
+//     store.noteNear(name, near)              the same for a search already kept: the view it was last used with
 //     store.setInUse(names)                   searches the page shows now: they are never thrown out for another one
 //     await store.clear()                     true when nothing is left
 //     await store.usage()                     { count, bytes, lists: how many of them are lists (keptlists.js) }
@@ -59,13 +62,21 @@ export function openKeptSearches({ version, megabytes, replaces = [], isPassing 
   const softly = async (work, otherwise) => { try { return await work(); } catch (error) { return otherwise; } };
   const inTurn = (work) => (navigator.locks ? navigator.locks.request(STORAGE_NAME, work) : work());
   const open = () => caches.open(STORAGE_NAME);
-  const writeNote = (cache, name, bytes) => cache.put(noteOf(name), new Response(JSON.stringify({ bytes, usedAt: Date.now() })));
+  const readNote = async (cache, name) => { const kept = await cache.match(noteOf(name)); return kept ? softly(() => kept.json(), null) : null; };
+  // near: the pieces to stay when room is short; isShed: the others are gone already.
+  const writeNote = (cache, name, note) => cache.put(noteOf(name), new Response(JSON.stringify(note)));
+  // Takes the pieces out of an entry that its last view did not need. Resolves to the bytes that are left, or 0 when it cannot be done.
+  const shed = (cache, name, note) => softly(async () => {
+    const data = await cache.match(dataOf(name)), found = data && await splitPieces(await data.blob()), near = new Set(note.near); if (!found || (found.about && found.about.isPart) || !found.pieces.some((piece, number) => piece && !near.has(number))) return 0;
+    const entry = joinPieces(found.pieces.map((piece, number) => (near.has(number) ? piece : null)), found.about);
+    await cache.put(dataOf(name), new Response(entry, { headers: { "content-type": "application/octet-stream" } })); await writeNote(cache, name, { ...note, bytes: entry.size, isShed: true }); return entry.size;
+  }, 0);
   // name -> { bytes, usedAt }; a search whose note is missing is measured and counts as the oldest.
   async function list(cache) {
     const addresses = (await cache.keys()).map((request) => request.url), found = new Map();
     for (const address of addresses) {
       if (!address.startsWith(prefix + "search/")) continue;
-      const name = decodeURIComponent(address.slice(prefix.length + 7)), kept = await cache.match(noteOf(name)), note = kept && await softly(() => kept.json(), null);
+      const name = decodeURIComponent(address.slice(prefix.length + 7)), note = await readNote(cache, name);
       if (note && note.bytes > 0) found.set(name, note);
       else { const data = await cache.match(address); if (data) found.set(name, { bytes: (await data.blob()).size, usedAt: 0 }); }
     }
@@ -96,10 +107,11 @@ export function openKeptSearches({ version, megabytes, replaces = [], isPassing 
       const entry = atOnce ? await patiently(async () => { const from = first || await cache.match(dataOf(name)); first = null; return from.arrayBuffer(); }) : await kept.blob(), found = await splitPieces(entry), bytes = atOnce ? entry.byteLength : entry.size;
       if (!found) { await softly(() => inTurn(() => remove(cache, name))); return null; }
       // Noted without waiting; not when it was cleared or thrown out meanwhile.
-      softly(() => inTurn(async () => { const now = await open(); if (await now.match(dataOf(name))) await writeNote(now, name, bytes); }));
+      softly(() => inTurn(async () => { const now = await open(); if (await now.match(dataOf(name))) await writeNote(now, name, { ...await readNote(now, name), bytes, usedAt: Date.now() }); }));
       return found;
     }, null),
-    keep: (name, pieces, about) => { if (isPassing) return Promise.resolve(false); const entry = joinPieces(pieces, about); return softly(() => inTurn(async () => {
+    noteNear: (name, near) => (isPassing ? Promise.resolve() : softly(() => inTurn(async () => { if (!(await caches.has(STORAGE_NAME))) return; const cache = await open(), note = await readNote(cache, name); if (note && !note.isShed) await writeNote(cache, name, { ...note, near }); }))),
+    keep: (name, pieces, about, near) => { if (isPassing) return Promise.resolve(false); const entry = joinPieces(pieces, about); return softly(() => inTurn(async () => {
       const cache = await open(), held = await list(cache);
       held.delete(name);
       let bytes = [...held.values()].reduce((sum, one) => sum + one.bytes, 0);
@@ -107,9 +119,10 @@ export function openKeptSearches({ version, megabytes, replaces = [], isPassing 
       // Nothing is thrown out for a search that would not fit even then.
       if (bytes - oldest.reduce((sum, [, one]) => sum + one.bytes, 0) + entry.size > ceiling) return false;
       const removeOldest = async () => { const [other, one] = oldest.shift(); await remove(cache, other); bytes -= one.bytes; };
+      for (const [other, one] of oldest) if (bytes + entry.size > ceiling && one.near && !one.isShed) { const left = await shed(cache, other, one); if (left) { bytes -= one.bytes - left; one.bytes = left; } }
       while (bytes + entry.size > ceiling) await removeOldest();
       for (;;) {
-        try { await cache.put(dataOf(name), new Response(entry, { headers: { "content-type": "application/octet-stream" } })); await writeNote(cache, name, entry.size); return true; }
+        try { await cache.put(dataOf(name), new Response(entry, { headers: { "content-type": "application/octet-stream" } })); await writeNote(cache, name, { bytes: entry.size, usedAt: Date.now(), ...(near ? { near } : {}) }); return true; }
         catch (error) { if (!oldest.length) { await softly(() => remove(cache, name)); return false; } await removeOldest(); }       // the browser has less room than it said
       }
     }), false); },

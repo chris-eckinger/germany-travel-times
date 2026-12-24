@@ -33,7 +33,7 @@ A cell drawn for a small zoom has exactly the value of one real tile in it (the 
 All in the container layout of the other data files, each stream compressed.
 
 - `index.json`: per region its cell, number of tiles, first station and number of stations, its files, and `needs`: the regions whose stations its tiles use.
-- `shapes.bin`: per region which tiles there are: a byte per tile (bit 0: resolution 9, bit 1: German) and the steps from one tile to the next (3 byte planes). Coordinates are not stored: they are exactly the middle of the H3 cell.
+- `shapes.bin`: per region which tiles there are: a byte per tile (bit 0: resolution 9, bit 1: German) and the steps from one tile to the next (3 byte planes). Coordinates are not stored: they are exactly the middle of the H3 cell. The page loads it in pieces: `split_shapes.mjs` cuts it into one file per H3 cell of resolution 1 (`shapes-*.bin`), named in `index.json` as `shape` of each region.
 - `a-*.bin`: class a, a stream per region, a file per H3 cell of resolution 1. `b-*.bin` and `c-*.bin`: one file per region.
 - A stream holds: three numbers (tiles, entries, newly named stations; as byte planes), residents (3 planes), entries per tile (1), stations (1: the position in a list in which the station used last stands first; 255: a new one, whose number follows as a step in 3 planes), walking seconds (3 planes, as steps within the tile's list).
 
@@ -90,7 +90,7 @@ One command does everything between a site with new timetables and the packed pa
 
 - **First, on a copy of the freshly packaged site:** `trials/useless-walks/thin_site.sh <site folder> <empty work folder>` takes out the walks from tiles to stops that can never win (3 min 18 s with 22 countries). It changes only tile files and their entries in `manifest.json` and `countries.json`; `regions.json`, its files and those of the sets stay as they are. `pack_all.sh` stops if this step is missing.
 - **Site folder:** `docs/` of the state with the new timetables. It must hold `regions.json`, and `regions-set-<key>.json` for every additional set.
-- **Steps:** tiles of all regions (`build_regions.mjs`), walks to the stops of each set (`build_set_regions.mjs`), names of the stops by region (`names_by_region.mjs`), towns of the trial "minutes on the map" (`fit_summits.mjs`, from the points in `summits/points.json`), then `pack_trial.py`, which also writes `trains.json` for the order of the station search.
+- **Steps:** tiles of all regions (`build_regions.mjs`), walks to the stops of each set (`build_set_regions.mjs`), names of the stops by region and, in files of their own, the cities to put before them (`names_by_region.mjs`, with `web/cities.json`; only for new cities `city_outlines.py` with `cities_by_hand.json`), towns of the trial "minutes on the map" (`fit_summits.mjs`, from the points in `summits/points.json`), then `pack_trial.py`, which also writes `trains.json` for the order of the station search.
 - **Afterwards:** the packed page goes to `docs/trial` of a commit, and `update_page.sh` takes it from there.
 
 **What visitors load after an update.** The tile files are named by their content and lie in `tiles/`, which all versions share: a file that has not changed is not loaded again. The lists that name them lie in a folder of their own for every version, `regions-<mark>-<mark of the sets>/`, so a page that was open during the update goes on with its own list. Files that no list names any more leave the browser once a visit, five seconds after the first complete picture.

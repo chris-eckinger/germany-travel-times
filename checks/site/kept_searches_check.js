@@ -25,6 +25,15 @@ const check = (name, passed, detail) => { count++; if (!passed) failed++; consol
     check("when it is full the search used longest ago goes", full.held.join() === "a,c,d" && full.count === 3 && full.bytes <= 35e6, full);
     const shown = await page.evaluate(async () => { const store = openKeptSearches({ version: "one", megabytes: 35 }); store.setInUse(["a", "c", "d", "e"]); const kept = await store.keep("e", made(5, 10)), tooLarge = await store.keep("f", made(5, 40)); return { kept, tooLarge, ...await store.usage() }; });
     check("a list longer than the limit does not push out its own places, and nothing goes for a search that cannot fit", !shown.kept && !shown.tooLarge && shown.count === 3, shown);
+    // near: the pieces the last view of a search needed.
+    const shed = await (await tab(await browser.newContext())).evaluate(async () => {
+      const store = openKeptSearches({ version: "one", megabytes: 25 }), near = [0, 1, 2, 3, 4], left = (of) => of.map((piece, number) => (near.includes(number) ? piece : null));
+      await store.keep("a", made(3, 10), { isHome: true }, [9]); await store.noteNear("a", near); await pause(5); await store.keep("b", made(4, 10), {}, near); await pause(5); await store.keep("c", made(5, 10), {}, near);
+      const a = await store.find("a"), b = await store.find("b"), usage = await store.usage(), answer = { a: await same(a.pieces, left(made(3, 10))) && a.about.isHome, b: await same(b.pieces, made(4, 10)), c: await same((await store.find("c")).pieces, made(5, 10)), ...usage };
+      await pause(200); await store.clear(); await store.noteNear("a", near); return { ...answer, isBack: await caches.has("travel-times-kept-searches") };
+    });
+    check("when it is full the search used longest ago first loses what its last view did not need, and only that one", shed.a && shed.b && shed.c && shed.count === 3 && shed.bytes <= 25e6, shed);
+    check("noting a view after clearing does not bring the storage back", shed.isBack === false);
     const again = await page.evaluate(async () => { const store = openKeptSearches({ version: "one", megabytes: 35 }); await store.keep("a", made(6, 10)); return { ...await store.usage(), isNew: await same((await store.find("a")).pieces, made(6, 10)) }; });
     check("a search kept again replaces the old one and counts once", again.count === 3 && again.isNew, again);
     const damaged = await page.evaluate(async () => { const store = openKeptSearches({ version: "one", megabytes: 35 }), cache = await caches.open("travel-times-kept-searches"), request = (await cache.keys()).find((one) => one.url.endsWith("/search/c")); const bytes = await (await cache.match(request)).arrayBuffer(); await cache.put(request, new Response(bytes.slice(0, bytes.byteLength - 5))); return { found: await store.find("c"), ...await store.usage() }; });
