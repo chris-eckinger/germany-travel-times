@@ -1,0 +1,39 @@
+From 4add941447202b337b65ebe0946a77c7bb3ee1ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:43:09 +0000
+Subject: [PATCH 1/2] Sliders for places: no house numbers in the words of the
+ legend, which is printed too
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ checks/site/ranges_and_towns_check.js | 3 +++
+ web/main.js                           | 2 +-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/checks/site/ranges_and_towns_check.js b/checks/site/ranges_and_towns_check.js
+index 75bbc5b1..34da0ec6 100644
+--- a/checks/site/ranges_and_towns_check.js
++++ b/checks/site/ranges_and_towns_check.js
+@@ -55,6 +55,9 @@ const PLACES = [[10.0067, 53.5528], [13.3695, 52.525], [9.742, 52.3765]], MIDDLE
+     check(size + ": the colours follow every place's own time", some.grey > 0 && some.wrong <= some.seen / 200, JSON.stringify(some)); check(size + ": the words beside the sliders", (await sliders()).join() === (await tab.evaluate(() => germanyTravelTimes.state.places.map(({ range }) => range))).map((range) => { const say = (minutes) => (minutes % 60 ? (minutes > 59 ? Math.floor(minutes / 60) + " h " : "") + (minutes % 60) + (minutes < 60 ? " min" : "") : minutes / 60 + " h"); return !range ? "any time" : range.from ? say(range.from) + " to " + say(range.to) : "within " + say(range.to); }).join(), (await sliders()).join(" | "));
+     await setRange(2, 1, 210); await tab.waitForTimeout(100); const quick = await painted(); await tab.waitForTimeout(4000); await tab.evaluate(() => germanyTravelTimes.map.panBy([1, 0], { duration: 0 })); await tab.waitForTimeout(900); await settled(3); const slow = await painted(); check(size + ": the same while a handle moves and afterwards", quick.wrong <= quick.seen / 200 && slow.wrong <= slow.seen / 200, JSON.stringify([quick, slow]));
+     if (pictures) await tab.screenshot({ path: pictures + "/ranges-" + size + ".png" });
++    // With two ranges the legend names the places; it is printed too, so without house numbers.
++    const said = await tab.evaluate(async () => { const { places } = germanyTravelTimes.state, kept = places[2].range, old = places[0].name; delete places[2].range; places[0].name = "Musterstraße 12, Hamburg"; const input = document.querySelector(".placeRange input"); input.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 600)); const words = document.getElementById("legendNote").textContent; places[2].range = kept; places[0].name = old; input.dispatchEvent(new Event("input", { bubbles: true })); return words; });
++    check(size + ": no house number in the words of the legend", /Musterstraße/.test(said) && !/12/.test(said), said.slice(0, 90));
+     const closed = await tab.evaluate(async () => { const button = document.getElementById("placeRangesButton"); const { top } = button.getBoundingClientRect(); button.click(); await new Promise((resolve) => setTimeout(resolve, 100)); return button.textContent + (Math.abs(button.getBoundingClientRect().top - top) < 1 ? "" : " moved"); }), closedColours = await painted(); check(size + ": closed it says how many are set, and they still work", closed === "One slider for each place · 3 set" && !(await sliders()).length && closedColours.grey > 0 && closedColours.wrong <= closedColours.seen / 200, closed + " " + JSON.stringify(closedColours)); await openSliders();
+     const state = await wished(); check(size + ": no address carries them", !/range|limit/.test(await tab.evaluate(() => location.hash)));
+     await tab.evaluate(() => document.getElementById("listSave").click()); await tab.waitForTimeout(300); await tab.reload(); await settled(3); check(size + ": kept over a reload", (await wished()) === state, state);
+diff --git a/web/main.js b/web/main.js
+index a97c66be..094798aa 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -2190,7 +2190,7 @@ function renderPlaceRanges() {
+   }
+ }
+ // All filters in words, or "": "within 2 h, Köln within 1 h 30".
+-const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => one.place.name + " " + rangeText(one)).join(", "); };
++const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
+ const filterWords = () => [rangeInForce() && rangeText(rangeInForce()), placeRangeWords()].filter(Boolean).join(", ");
+ function renderFilter() {
+   renderTownListRow();
