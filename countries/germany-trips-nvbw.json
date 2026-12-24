@@ -1,0 +1,15 @@
+{
+ "provider": "MobiData BW (NVBW - Nahverkehrsgesellschaft Baden-Württemberg mbH)",
+ "credit": "MobiData BW (NVBW), timetable data for Baden-Württemberg, Rhineland-Palatinate and Saarland",
+ "licence": "dl-de/by-2-0",
+ "licence_name": "Data licence Germany – attribution – Version 2.0",
+ "licence_url": "https://www.govdata.de/dl-de/by-2-0",
+ "source_page": "https://www.mobidata-bw.de/dataset/gebundelte-soll-fahrplandaten-fur-baden-wurttemberg-rheinland-pfalz-und-saarland-ohne-linienverlauf",
+ "download": "https://www.nvbw.de/fileadmin/user_upload/service/open_data/fahrplandaten_ohne_liniennetz/bw_rp_sl.zip",
+ "changed": "only trips that the Germany file lacks; stops joined with ours",
+ "feed_version": "20261219",
+ "downloaded": "2026-12-24",
+ "prefix": "nvbw",
+ "foreign_operators": ["Regime General des Transports Routiers"],
+ "dates": {"weekday": "20270113", "friday": "20270115", "saturday": "20270116", "sunday": "20270117"}
+}

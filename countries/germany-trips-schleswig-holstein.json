@@ -1,0 +1,12 @@
+{
+ "provider": "NAH.SH",
+ "credit": "NAH.SH, timetable data (GTFS) of Schleswig-Holstein",
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "source_page": "https://opendata.schleswig-holstein.de/dataset/fahrplandaten",
+ "changed": "only trips that the Germany file lacks; stops joined with ours",
+ "feed_version": "20261224",
+ "downloaded": "2026-12-24",
+ "prefix": "nahsh",
+ "dates": {"weekday": "20270113", "friday": "20270115", "saturday": "20270116", "sunday": "20270117"}
+}

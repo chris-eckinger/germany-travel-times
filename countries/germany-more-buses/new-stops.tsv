@@ -1,0 +1,2148 @@
+number	id	name	latitude	longitude
+247319	vrr:de:05316:21455	Leverkusen Hitdorf Rheinfähre Hitdorf	51.057217	6.918106
+247320	vrr:de:05774:7087	Paderborn, Nordbahnhof	51.728857	8.757011
+247321	vrr:de:05774:8205	B.W-Haaren, Münster	51.557850	8.693118
+247322	vrr:de:05774:8209	B.W-Haaren, Voßmann	51.560849	8.710222
+247323	vrr:de:05774:8331	Büren, Abzweig JVA	51.560665	8.638703
+247324	vrr:de:05774:8372	B.W-Helmern, Dalheimer Str	51.572776	8.770724
+247325	vrr:de:05774:9812	B.W-Haaren, Klus	51.555320	8.670436
+247326	vrr:de:05962:3006	Balve, Eisenstollen	51.332684	7.871964
+247327	vrr:de:05962:3047	Balve, Gerberweg	51.329395	7.859199
+247328	vrr:de:05962:3048	Balve, Garb. Kirchweg	51.326453	7.858785
+247329	vrr:de:05962:3049	Balve, Am Kreuzkamp	51.327745	7.862594
+247330	vrr:de:05962:3052	Balve, Taunusstraße	51.320076	7.835133
+247331	vrr:de:05962:3053	Balve, Tiefental Abzw. Eberg	51.317701	7.820383
+247332	vrr:de:05962:3055	Balve, Am Darloh	51.327009	7.856648
+247333	vrr:de:05962:3056	Balve, Friedhofskapelle	51.325056	7.866933
+247334	vrr:de:05962:3062	Balve, Kolpingstraße	51.319234	7.827461
+247335	vrr:de:05962:3065	Balve, Königstraße	51.317146	7.835825
+247336	vrr:de:05962:3066	Balve, Auf dem Stoppelkamp	51.330506	7.855426
+247337	vrr:de:05962:3067	Balve, Natfeld	51.319773	7.830587
+247338	vrr:de:05962:3068	Balve, Rathaus	51.329490	7.862082
+247339	vrr:de:05962:3069	Balve, Hofstraße	51.327554	7.860582
+247340	vrr:de:05962:3070	Balve, Im Dörntken	51.327054	7.858453
+247341	vrr:de:05962:3071	Balve, In der Schieferkuhle Bstg 1	51.328098	7.865514
+247342	vrr:de:05962:3072	Balve, Geringer Schlade	51.324466	7.863816
+247343	vrr:de:05962:3073	Balve, Drosselweg	51.322777	7.864598
+247344	vrr:de:05962:3079	Balve, Am Hohlen Stein	51.334463	7.872305
+247345	vrr:de:05962:3081	Balve, Am Brunnen	51.332134	7.861337
+247346	vrr:de:05962:3082	Balve, Zum Hassenborn	51.332297	7.856692
+247347	vrr:de:05962:3083	Balve, Apflh. St. Johannes	51.328435	7.869026
+247348	vrr:de:05978:32803	Strickherdicke, Haus Lohre	51.497013	7.725430
+247349	vrr:de:05978:32852	Frömern, Friedhof/H.-J.-Jansen-Haus	51.502812	7.738771
+247350	vrr:de:05978:32854	Frömern, Mutterkamp	51.501230	7.739822
+247351	vrr:de:05978:45340	Ardey, Talstraße	51.477295	7.724119
+247352	vrr:de:05978:45386	Dellwig, Hintere Straße	51.475790	7.690333
+247353	vrr:de:05978:45387	Dellwig, Friedhof	51.479903	7.694358
+247354	vrr:de:05978:45388	Dellwig, Firma Bongard	51.475578	7.695364
+247355	vrr:de:05978:45389	Dellwig, Bethelstraße	51.478084	7.691304
+247356	vrr:de:05978:45390	Dellwig, Auf der Lehmkuhle	51.485396	7.691699
+247357	vrr:de:07132:090458	Kirchen (Sieg) Katzenbach Kreuz	50.813352	7.911265
+247358	vrr:de:07132:090459	Kirchen (Sieg) Katzenbach Zum Weißen Stein	50.810854	7.911121
+247359	vrr:de:07132:090460	Kirchen (Sieg) Katzenbach Haubergstraße	50.810150	7.904330
+247360	vrr:de:07132:090462	Kirchen (Sieg) Herkersdorf Druidenhalle	50.800874	7.907402
+247361	vrr:de:07132:090463	Kirchen (Sieg) Herkersdorf Am Ottoturm	50.802532	7.896281
+247362	vrr:de:07132:090465	Kirchen (Sieg) Im Wirtsgarten	50.809776	7.885618
+247363	vrr:de:07132:090466	Kirchen (Sieg) Eichelchen	50.811484	7.895176
+247364	vrr:de:07132:090467	Kirchen (Sieg) Feldstraße	50.809327	7.892823
+247365	vrr:de:07132:090469	Kirchen (Sieg) Hardtkopfstraße	50.810951	7.893101
+247366	vrr:de:07132:090472	Kirchen (Sieg) Im Höfergarten	50.806302	7.890343
+247367	vrr:de:07132:090474	Kirchen (Sieg) Rathaus	50.808101	7.880956
+247368	vrr:de:07132:090477	Kirchen (Sieg) Kirmesfeld	50.805433	7.887370
+247369	vrr:de:07132:090480	Kirchen (Sieg) Offhausen Dorfplatz	50.799568	7.916314
+247370	vrr:de:07132:090483	Kirchen (Sieg) Wehbach Buchenhof	50.826308	7.854770
+247371	vrr:de:07132:090635	Kirchen (Sieg) Vogelsang	50.809872	7.887541
+247372	vrr:de:07132:38426	Kirchen (Sieg) Wehbach Junkernthal	50.834445	7.853378
+247373	ferry:Bad Honnef - Rolandseck:0	Bad Honnef, Autofähre	50.631890	7.213880
+247374	ferry:Bad Honnef - Rolandseck:1	Remagen Rolandseck, Autofähre	50.632170	7.208890
+247375	ferry:Bingen - Rüdesheim:0	Bingen, Autofähre	49.970540	7.913120
+247376	ferry:Bingen - Rüdesheim:1	Rüdesheim (Rhein), Autofähre	49.976200	7.911720
+247377	ferry:Brunsbüttel Kanalfähre:0	Brunsbüttel, Kanalfähre Nordseite	53.897550	9.148340
+247378	ferry:Brunsbüttel Kanalfähre:1	Brunsbüttel, Kanalfähre Südseite	53.896900	9.156220
+247379	ferry:Glückstadt - Wischhafen:0	Glückstadt, Fähranleger	53.794770	9.403010
+247380	ferry:Glückstadt - Wischhafen:1	Wischhafen, Fähranleger	53.787880	9.345100
+247381	ferry:Oestrich-Winkel - Ingelheim:0	Oestrich-Winkel, Fähranleger	50.000310	8.018370
+247382	ferry:Oestrich-Winkel - Ingelheim:1	Ingelheim, Fähranleger	49.993860	8.019940
+247383	ferry:Walsum - Orsoy:0	Duisburg Walsum, Rheinfähre	51.526320	6.699970
+247384	ferry:Walsum - Orsoy:1	Rheinberg Orsoy, Rheinfähre	51.523430	6.697070
+247385	nahsh:de:01001:27335	Flensburg Jens-Jessen-Skolen	54.807621	9.458119
+247386	nahsh:de:01001:27339	Flensburg Marie-Jørgensby-Skolen	54.783138	9.448328
+247387	nahsh:de:01001:90079	Tastrup Abzw. Kleintastrup	54.759867	9.458378
+247388	nahsh:de:01051:100117	Windbergen Siedlung	54.040784	9.130318
+247389	nahsh:de:01051:101387	Wollersum	54.332774	8.997242
+247390	nahsh:de:01051:102157	Wöhrden Hochwöhrden	54.158197	9.032448
+247391	nahsh:de:01051:102690	Zennhusen Dorf	54.278737	8.979696
+247392	nahsh:de:01051:102880	Zippelkoog	53.963630	9.016886
+247393	nahsh:de:01051:105867	Vitt Flüchtweg	53.977402	9.040316
+247394	nahsh:de:01051:14693	Brickeln	54.008846	9.221050
+247395	nahsh:de:01051:15396	Brunsbüttel Belmermoor II	53.913068	9.127912
+247396	nahsh:de:01051:15397	Brunsbüttel Belmermoor III	53.912352	9.117730
+247397	nahsh:de:01051:15400	Brunsbüttel Boy-Lornsen-Grundschule	53.894123	9.132703
+247398	nahsh:de:01051:15404	Brunsbüttel Deichstraßen/Groden	53.894259	9.075800
+247399	nahsh:de:01051:15405	Brunsbüttel Deichstraßen/Wallsweg	53.897886	9.059247
+247400	nahsh:de:01051:15406	Brunsbüttel Diekshörn	53.942572	9.107768
+247401	nahsh:de:01051:15418	Brunsbüttel Grundschule West	53.899052	9.137316
+247402	nahsh:de:01051:15424	Brunsbüttel Schulcampus	53.901390	9.124849
+247403	nahsh:de:01051:15612	Buchholz(Dithm) Buchholzermoor I	53.960054	9.217626
+247404	nahsh:de:01051:15613	Buchholz(Dithm) Buchholzermoor II	53.963943	9.234676
+247405	nahsh:de:01051:15615	Buchholz(Dithm) Schule	53.986221	9.226139
+247406	nahsh:de:01051:15835	Bunsoh Schule	54.170192	9.325918
+247407	nahsh:de:01051:15948	Burg(Dithmarschen) Schule am Hamberg	54.002156	9.253079
+247408	nahsh:de:01051:16152	Busenwurth Busenwurtherdeich	54.047817	9.014899
+247409	nahsh:de:01051:16154	Busenwurth Deichstraße II	54.041175	9.036769
+247410	nahsh:de:01051:16156	Busenwurth Siedlung	54.036322	9.054705
+247411	nahsh:de:01051:16158	Busenwurth Wolfenbüttel	54.036106	9.078401
+247412	nahsh:de:01051:16159	Busenwurth Wolfenbüttler Straße	54.037421	9.047893
+247413	nahsh:de:01051:17286	Büsumer Deichhausen	54.136173	8.890432
+247414	nahsh:de:01051:20517	Dingen Dingerdonn	53.965337	9.146250
+247415	nahsh:de:01051:22071	Dörpling Hohenlieth I	54.271113	9.338401
+247416	nahsh:de:01051:22072	Dörpling Hohenlieth II	54.265045	9.322562
+247417	nahsh:de:01051:22796	Eddelak Behmhusen	53.940007	9.127673
+247418	nahsh:de:01051:22797	Eddelak Feuerwehr Behmhusen	53.941190	9.119368
+247419	nahsh:de:01051:22798	Eddelak Grundschule	53.959637	9.150863
+247420	nahsh:de:01051:22996	Eggstedt Eggstedterholz/Aussiedlung	54.072379	9.258986
+247421	nahsh:de:01051:24067	Elpersbüttel Eescherdeich	54.059196	9.021641
+247422	nahsh:de:01051:24073	Elpersbüttel-Eesch Ortsmitte	54.057012	9.029767
+247423	nahsh:de:01051:24074	Elpersbüttelerdeich	54.075843	9.022637
+247424	nahsh:de:01051:25078	Epenwöhrdenermoor	54.128222	9.115048
+247425	nahsh:de:01051:28398	Frestedt Burger Weg	54.025201	9.181829
+247426	nahsh:de:01051:28399	Frestedt Feuerwehr	54.024696	9.176137
+247427	nahsh:de:01051:28400	Frestedt Weddel	54.026180	9.180908
+247428	nahsh:de:01051:28590	Friedrichsgabekoog Abzw.	54.172371	8.931681
+247429	nahsh:de:01051:28628	Friedrichskoog Schulstraße West	54.026573	8.874033
+247430	nahsh:de:01051:28630	Friedrichskoog Schwienskop	54.017133	8.867524
+247431	nahsh:de:01051:31079	Glüsing(Dithm) Glüsingerbergen	54.266554	9.235828
+247432	nahsh:de:01051:32332	Groven Mahde	54.316285	9.001730
+247433	nahsh:de:01051:32333	Groven Nesserdeich	54.308503	8.986107
+247434	nahsh:de:01051:32921	Großenrade Mühlenstraße	54.018646	9.219839
+247435	nahsh:de:01051:39636	Hehm	54.341102	9.124770
+247436	nahsh:de:01051:40435	Heinkenstruck Ecke Hauptweg	54.186485	9.376494
+247437	nahsh:de:01051:40436	Heinkenstruck Haus-Nr.3	54.179303	9.380888
+247438	nahsh:de:01051:40437	Heinkenstruck Haus-Nr.5	54.182118	9.377170
+247439	nahsh:de:01051:40684	Hellschen Dorfstraße	54.197128	8.882001
+247440	nahsh:de:01051:40822	Helse Darenwurth	53.970681	9.023124
+247441	nahsh:de:01051:40831	Helse Vitt	53.975565	9.030301
+247442	nahsh:de:01051:40993	Hennstedt Pferdekrug/Kreuzung	54.300546	9.183769
+247443	nahsh:de:01051:40998	Hennstedt(Dithm) Horst/Sportboothafen	54.319736	9.187854
+247444	nahsh:de:01051:41004	Hennstedt(Dithm) Westermoor	54.317095	9.156305
+247445	nahsh:de:01051:41425	Heringsand Am Seedeich	54.209121	8.848853
+247446	nahsh:de:01051:41426	Heringsand Mitteldeichweg	54.210099	8.869812
+247447	nahsh:de:01051:42433	Hillgroven Dorfstraße	54.226412	8.878326
+247448	nahsh:de:01051:46211	Immenstedt(b Albersdorf) Haus-Nr.1	54.169164	9.300407
+247449	nahsh:de:01051:46212	Immenstedt(b Albersdorf) Haus-Nr.11	54.175614	9.299608
+247450	nahsh:de:01051:46213	Immenstedt(b Albersdorf) Immenstädter Weg	54.182361	9.309344
+247451	nahsh:de:01051:46214	Immenstedt(b Albersdorf) Jützbüttler Straße	54.185570	9.299961
+247452	nahsh:de:01051:48072	Kannemoor Brücke	53.981279	9.056320
+247453	nahsh:de:01051:48073	Kannemoor Klitzhusen	53.985029	9.053705
+247454	nahsh:de:01051:48074	Kannemoorfelde	53.993760	9.051975
+247455	nahsh:de:01051:48359	Karolinenkoog Meier	54.274683	8.957883
+247456	nahsh:de:01051:48361	Karolinenkoog Zur Fähre	54.311712	8.961487
+247457	nahsh:de:01051:51597	Kronprinzenkoog Kirchenstraße	53.985408	8.965586
+247458	nahsh:de:01051:51725	Krumstedt Krumstedterfeld	54.084555	9.205874
+247459	nahsh:de:01051:51726	Krumstedt Sandberg	54.073310	9.186854
+247460	nahsh:de:01051:51840	Kuden Alte Schule	53.968283	9.195978
+247461	nahsh:de:01051:52065	Kämpenberg Abzw. Dingerdonn	53.964817	9.129760
+247462	nahsh:de:01051:54375	Lehe(Dithm) Dahrenwurth	54.356245	9.016709
+247463	nahsh:de:01051:54376	Lehe(Dithm) Haase	54.342444	9.025039
+247464	nahsh:de:01051:54378	Lehe(Dithm) Schule	54.346943	9.023549
+247465	nahsh:de:01051:54379	Lehe(Dithm) Thiede	54.350784	9.020224
+247466	nahsh:de:01051:55814	Linden(Holst) Lindenerkoog	54.264927	9.170938
+247467	nahsh:de:01051:59440	Marne Koogstraße	53.958755	9.014428
+247468	nahsh:de:01051:59442	Marne Schwimmbad	53.949253	9.001736
+247469	nahsh:de:01051:60327	Meldorf Hesel	54.107608	9.100746
+247470	nahsh:de:01051:65500	Neuenkirchen(Dithm) Böddinghusen II	54.249518	8.997390
+247471	nahsh:de:01051:65502	Neuenkirchen(Dithm) Dellweg II	54.234888	9.048051
+247472	nahsh:de:01051:65507	Neuenkirchen(Dithm)Dellweg Abzw. Buerweg	54.221305	9.050090
+247473	nahsh:de:01051:67797	Nindorf-Farnewinkel Ort	54.079958	9.142876
+247474	nahsh:de:01051:67917	Norddeich(Dithm) An der Wurth	54.216871	8.898060
+247475	nahsh:de:01051:67919	Hillgroven Siddeldeich	54.218212	8.875869
+247476	nahsh:de:01051:67920	Norddeich(Dithm) Schmiede	54.217701	8.900986
+247477	nahsh:de:01051:68272	Norderwöhrden Sachsenbande	54.185415	8.977139
+247478	nahsh:de:01051:68275	Nordfeld	54.337043	9.130836
+247479	nahsh:de:01051:6961	Bargenstedt Feld	54.089938	9.181295
+247480	nahsh:de:01051:70357	Oesterwurth Haferwisch	54.212959	8.984409
+247481	nahsh:de:01051:70359	Oesterwurth Kreuzung	54.209003	8.957603
+247482	nahsh:de:01051:70360	Oesterwurth Ort	54.216457	8.960683
+247483	nahsh:de:01051:70361	Oesterwurth Poppenwurth	54.212318	8.990073
+247484	nahsh:de:01051:70362	Oesterwurth Wehren I	54.201971	8.967054
+247485	nahsh:de:01051:70364	Oesterwurth Wehren/Wehrener Weg	54.198024	8.964334
+247486	nahsh:de:01051:7052	Barkenholm Berg	54.228910	9.182915
+247487	nahsh:de:01051:70535	Offenbüttel Dammsknöll	54.168616	9.383129
+247488	nahsh:de:01051:70536	Offenbüttel Dammsknöll/Haus-Nr.4	54.168429	9.386484
+247489	nahsh:de:01051:70537	Offenbüttel Dammsknöll/Haus-Nr.8a	54.168558	9.388701
+247490	nahsh:de:01051:70538	Offenbüttel Eckhorst I	54.173488	9.401468
+247491	nahsh:de:01051:70539	Offenbüttel Eckhorst II	54.177651	9.399638
+247492	nahsh:de:01051:7082	Barlt Am Meetenstrom	54.025949	9.011402
+247493	nahsh:de:01051:7086	Barlt Barlterneuendeich	54.022437	9.004849
+247494	nahsh:de:01051:7090	Barlt Meierei	54.017196	9.057119
+247495	nahsh:de:01051:7091	Barlt Norderhafenweg I	54.030013	9.020313
+247496	nahsh:de:01051:7092	Barlt Norderhafenweg II	54.025440	9.036169
+247497	nahsh:de:01051:7094	Barlt Süderhafenweg I	54.019443	9.015712
+247498	nahsh:de:01051:7095	Barlt Süderhafenweg II	54.016032	9.031021
+247499	nahsh:de:01051:72224	Osterrade Albersdorfer Straße	54.190119	9.352330
+247500	nahsh:de:01051:72226	Osterrade Ecke Westerbrookweg	54.186693	9.341282
+247501	nahsh:de:01051:72229	Osterrade-Christianshütte Redder	54.191197	9.378423
+247502	nahsh:de:01051:72230	Osterrade-Christianshütte Zur Eider	54.192502	9.393015
+247503	nahsh:de:01051:72231	Osterrade-Jützbüttel	54.183087	9.330172
+247504	nahsh:de:01051:72232	Osterrade-Jützbüttel Hauptstraße 7	54.181184	9.325684
+247505	nahsh:de:01051:72233	Osterrade-Schormoor Querdamm	54.199974	9.422344
+247506	nahsh:de:01051:72931	Pahlen Schule	54.263591	9.298830
+247507	nahsh:de:01051:75113	Quickborn(Dithm) Kreuzung	54.012177	9.216818
+247508	nahsh:de:01051:75622	Ramhusen	53.941716	9.090331
+247509	nahsh:de:01051:75623	Ramhusen Abzw. Auenbüttel	53.944211	9.087481
+247510	nahsh:de:01051:75624	Ramhusen Abzw. Brunsbüttel	53.939222	9.098882
+247511	nahsh:de:01051:75625	Ramhusen Bunker	53.938363	9.072234
+247512	nahsh:de:01051:76507	Reinsbüttel Alte Schule	54.178660	8.912553
+247513	nahsh:de:01051:76508	Reinsbüttel Dorfstraße	54.179816	8.908834
+247514	nahsh:de:01051:80905	Schalkholz Vierth	54.241829	9.236761
+247515	nahsh:de:01051:82077	Schmedeswurth Auenbüttel	53.930498	9.052696
+247516	nahsh:de:01051:83644	Schülperneuensiel(Gem Schülp)	54.264929	8.934407
+247517	nahsh:de:01051:83645	Schülperweide	54.250744	8.919201
+247518	nahsh:de:01051:8512	Bergewöhrden	54.318616	9.210549
+247519	nahsh:de:01051:86199	St. Annen Aaskuhlenweg	54.350998	9.071669
+247520	nahsh:de:01051:86205	St. Annen Klatt	54.347426	9.054050
+247521	nahsh:de:01051:86460	St.Annen Jöns	54.335179	9.094117
+247522	nahsh:de:01051:89640	Süderhastedt Grundschule	54.047803	9.211563
+247523	nahsh:de:01051:89643	Süderhastedt Neuhof/Kreuzung	54.073709	9.231718
+247524	nahsh:de:01051:89644	Süderhastedt Neuhofer Straße	54.058789	9.211202
+247525	nahsh:de:01051:89685	Süderrade Soldatenfriedhof	54.194785	9.385652
+247526	nahsh:de:01051:89697	Süderwisch Abzw.	53.964199	9.075972
+247527	nahsh:de:01051:89698	Süderwisch Huesmann	53.949646	9.083365
+247528	nahsh:de:01051:89701	Süderwisch/Volsemenhusen	53.954870	9.080239
+247529	nahsh:de:01051:9026512	Westerborstel Welmbüttler Weg	54.220347	9.260286
+247530	nahsh:de:01051:90392	Tellingstedt-Rederstall I	54.225926	9.221887
+247531	nahsh:de:01051:90393	Tellingstedt-Rederstall II	54.230342	9.207068
+247532	nahsh:de:01051:906248	Oesterwurth Hödienwisch	54.220948	8.958697
+247533	nahsh:de:01051:90819	Tiebensee Buerweg	54.215902	9.025719
+247534	nahsh:de:01051:90858	Tielenhemme Alte Schule	54.273523	9.351728
+247535	nahsh:de:01051:90859	Tielenhemme Eiderdeich/Reese	54.276967	9.400137
+247536	nahsh:de:01051:90860	Tielenhemme Eiderdeich/Wendeplatz	54.271582	9.399044
+247537	nahsh:de:01051:90861	Tielenhemme Frahm	54.279811	9.375402
+247538	nahsh:de:01051:90862	Tielenhemme Hohnerfähre	54.286587	9.395298
+247539	nahsh:de:01051:90863	Tielenhemme Schüttingdeich	54.272309	9.342316
+247540	nahsh:de:01051:90864	Tielenhemme-Tileburg	54.279983	9.340548
+247541	nahsh:de:01051:94196	Vitt Nordlandsteig	53.978581	9.046550
+247542	nahsh:de:01051:94555	Volsemenhusen Rösthusen	53.968253	9.089942
+247543	nahsh:de:01051:94978	Wackenhusen Wöhrdenerhafen	54.155467	9.001585
+247544	nahsh:de:01051:96392	Warwerort Kretjenkoog	54.145689	8.916559
+247545	nahsh:de:01051:96393	Warwerort Neuenort	54.140551	8.923528
+247546	nahsh:de:01051:96394	Warwerort Nicolaihörn	54.138692	8.917270
+247547	nahsh:de:01051:97408	Wellinghusen Schulstraße	54.178656	8.969885
+247548	nahsh:de:01051:97682	Wennbüttel Nordweg	54.138951	9.323943
+247549	nahsh:de:01051:98222	Wesselburener Deichhausen I	54.174818	8.935812
+247550	nahsh:de:01051:98223	Wesselburener Deichhausen II	54.180347	8.941583
+247551	nahsh:de:01051:98224	Wesselburenerkoog Abzw. Dammstraße	54.245040	8.860967
+247552	nahsh:de:01051:98225	Wesselburenerkoog Burgweg	54.246176	8.852016
+247553	nahsh:de:01051:98226	Wesselburenerkoog Dammstraße	54.235519	8.886963
+247554	nahsh:de:01051:98227	Wesselburenerkoog I	54.247943	8.893721
+247555	nahsh:de:01051:98229	Wesselburenerkoog Schülpersielstraße	54.239484	8.876613
+247556	nahsh:de:01051:98330	Westerbelmhusen I	53.912241	9.096734
+247557	nahsh:de:01051:98331	Westerbelmhusen II	53.919780	9.092330
+247558	nahsh:de:01051:98332	Westerbelmhusen III	53.924835	9.092904
+247559	nahsh:de:01051:98333	Westerbelmhusen IV	53.928928	9.088832
+247560	nahsh:de:01051:98334	Westerbelmhusen Rastplatz/B5	53.907018	9.076008
+247561	nahsh:de:01051:98336	Westerborstel Tellingstedter Straße 42	54.223470	9.237389
+247562	nahsh:de:01054:100104	Wimmersbüll Stichemede	54.879677	8.852015
+247563	nahsh:de:01054:100287	Winnert Alte Schule	54.433044	9.197156
+247564	nahsh:de:01054:100288	Winnert Brehmhöft	54.436989	9.244438
+247565	nahsh:de:01054:100289	Winnert Bäcker	54.433272	9.200302
+247566	nahsh:de:01054:100291	Winnert Moorchaussee	54.430902	9.206997
+247567	nahsh:de:01054:100292	Winnert Moorsiekweg	54.438161	9.211373
+247568	nahsh:de:01054:100293	Winnert Siedlung	54.433714	9.209855
+247569	nahsh:de:01054:100295	Winnert Wildes Moor	54.429109	9.236668
+247570	nahsh:de:01054:100296	Winnertfeld	54.430490	9.241540
+247571	nahsh:de:01054:100587	Wisch(Nordfriesl)	54.407678	9.153380
+247572	nahsh:de:01054:100588	Wisch(Nordfriesl) Ost	54.406474	9.160289
+247573	nahsh:de:01054:100926	Witzwort Kreuzung Flöhdorf	54.394699	9.005975
+247574	nahsh:de:01054:100930	Witzwort Ingwershörn Honnenshof	54.412584	9.042617
+247575	nahsh:de:01054:100931	Witzwort Jordan	54.390254	9.007323
+247576	nahsh:de:01054:100934	Witzwort Matzen/B 5	54.401296	9.030770
+247577	nahsh:de:01054:100938	Witzwort Norddeich	54.420491	9.052416
+247578	nahsh:de:01054:100944	Witzwort Schmiede	54.397620	8.993354
+247579	nahsh:de:01054:100945	Witzwort Schule	54.399331	8.985513
+247580	nahsh:de:01054:100950	Wobbenbüll Borgerweg	54.530761	8.995634
+247581	nahsh:de:01054:100952	Wobbenbüll Deckersweg	54.526779	8.993201
+247582	nahsh:de:01054:100954	Wobbenbüll Hahnekamp	54.531066	9.003786
+247583	nahsh:de:01054:100955	Wobbenbüll Krug	54.532531	8.992165
+247584	nahsh:de:01054:100956	Wobbenbüll Mühlenweg	54.526537	8.997481
+247585	nahsh:de:01054:10509	Oldersbek-Kohlschau	54.420467	9.177939
+247586	nahsh:de:01054:10874	Wittbek Osterwittbekfeld Wasserverband	54.472919	9.287344
+247587	nahsh:de:01054:11389	Osewoldterkoog Jensen	54.723008	8.737753
+247588	nahsh:de:01054:11431	Bondelum Schrägweg	54.563543	9.266104
+247589	nahsh:de:01054:11432	Bondelum Unterdorf	54.557287	9.271475
+247590	nahsh:de:01054:11518	Arlewatt Marschblick	54.546446	9.086560
+247591	nahsh:de:01054:11597	Nordstrand Jacobsen	54.512024	8.896611
+247592	nahsh:de:01054:11605	Olderup Dörpsstraat	54.539443	9.110471
+247593	nahsh:de:01054:11606	Horstedt Weinberg	54.521938	9.097223
+247594	nahsh:de:01054:11607	Koldenbüttel Norddeich Nr.11	54.411455	9.076312
+247595	nahsh:de:01054:11608	Koldenbüttel Cafe tutgut	54.400770	9.073541
+247596	nahsh:de:01054:11609	Koldenbüttel Achter de Hörn	54.386713	9.077543
+247597	nahsh:de:01054:12113	Niebüll-Gotteskoog Aventofter Straße	54.826830	8.814326
+247598	nahsh:de:01054:12387	Bosbüll Bosbüllfeld	54.820853	8.846856
+247599	nahsh:de:01054:12389	Bosbüll Westerstraße I	54.824477	8.856374
+247600	nahsh:de:01054:12390	Bosbüll Westerstraße II	54.824287	8.860798
+247601	nahsh:de:01054:12637	Braderup Am Wald	54.835633	8.904106
+247602	nahsh:de:01054:12638	Braderup B 5	54.836847	8.890934
+247603	nahsh:de:01054:12639	Braderup Braderupfeld	54.833791	8.918717
+247604	nahsh:de:01054:12886	Bramstedtfeld Grenzstraße	54.865123	9.103144
+247605	nahsh:de:01054:12887	Bramstedtlund Alter Weg	54.840226	9.081905
+247606	nahsh:de:01054:12888	Bramstedtlund Bramstedtfeld	54.856669	9.098408
+247607	nahsh:de:01054:12890	Bramstedtlund Heerweg	54.839659	9.070040
+247608	nahsh:de:01054:12891	Bramstedtlund Osterstraße	54.842289	9.088059
+247609	nahsh:de:01054:1508	Ahrenviöl Ost	54.532026	9.215107
+247610	nahsh:de:01054:1511	Ahrenviölfeld Bahnhof	54.533329	9.276991
+247611	nahsh:de:01054:1512	Ahrenviölfeld Hauptstraße	54.534599	9.261619
+247612	nahsh:de:01054:1513	Ahrenviölfeld Siekweg	54.534422	9.249386
+247613	nahsh:de:01054:1514	Ahrenviölfeld Ziegelei	54.527991	9.291715
+247614	nahsh:de:01054:17021	Leck Propst-Nissen-Weg (Schulzentrum)	54.771998	8.980765
+247615	nahsh:de:01054:17022	Klixbüll Grundschule	54.802102	8.893934
+247616	nahsh:de:01054:18712	Dagebüll Bollhaus	54.691719	8.848812
+247617	nahsh:de:01054:18713	Dagebüll Bottschlott	54.704486	8.811182
+247618	nahsh:de:01054:18715	Dagebüll Damm	54.751469	8.747439
+247619	nahsh:de:01054:18718	Dagebüll Lüthus	54.746240	8.734814
+247620	nahsh:de:01054:18720	Dagebüll Moordeich/Abzw. Bottschlotterkoog	54.723949	8.789491
+247621	nahsh:de:01054:18721	Dagebüll Norderwaygaard	54.711096	8.835023
+247622	nahsh:de:01054:18722	Dagebüll Nordseesiedlung	54.730103	8.704002
+247623	nahsh:de:01054:18723	Dagebüll Peterswarft	54.731589	8.721006
+247624	nahsh:de:01054:18724	Dagebüll Sparmarkt	54.729997	8.695176
+247625	nahsh:de:01054:18725	Dagebüll-Fahretoft Ingwersen	54.712422	8.782306
+247626	nahsh:de:01054:18727	Dagebüll-Fahretoft Richardsen	54.706535	8.803927
+247627	nahsh:de:01054:18728	Dagebüll-Fahretoft Schmiede	54.708899	8.793368
+247628	nahsh:de:01054:18729	Dagebüll-Fahretoft Schule	54.705131	8.793115
+247629	nahsh:de:01054:19451	Risum-Lindholm Türkeiswäi	54.740159	8.837403
+247630	nahsh:de:01054:19838	Tetenbüll-Sieversfleth Rehmstackerdeich	54.379072	8.826052
+247631	nahsh:de:01054:20710	Hattstedtermarsch Herrweg	54.537348	8.993215
+247632	nahsh:de:01054:22786	Eckstock	54.572058	9.144194
+247633	nahsh:de:01054:23609	Elisabeth-Sophien-Koog Carstensen	54.510971	8.881781
+247634	nahsh:de:01054:23720	Ellhöft	54.887235	8.955825
+247635	nahsh:de:01054:23722	Ellhöft-Böglum Grenze	54.903165	8.910614
+247636	nahsh:de:01054:23723	Ellhöft Dorf	54.889212	8.955970
+247637	nahsh:de:01054:23724	Ellhöft Schulstraße	54.892901	8.940631
+247638	nahsh:de:01054:24446	Emmelsbüll-Horsbüll Alter Bahnhof	54.841509	8.718197
+247639	nahsh:de:01054:24448	Emmelsbüll-Horsbüll Benninghusum	54.836736	8.649800
+247640	nahsh:de:01054:24450	Emmelsbüll-Horsbüll Ebbüllfeld	54.810737	8.680692
+247641	nahsh:de:01054:24461	Emmelsbüll-Horsbüll Südfeddersbüll	54.811107	8.652854
+247642	nahsh:de:01054:24462	Emmelsbüll-Horsbüll Toftum I	54.807043	8.667554
+247643	nahsh:de:01054:24463	Emmelsbüll-Horsbüll Toftum II	54.806148	8.674535
+247644	nahsh:de:01054:24464	Emmelsbüll-Horsbüll Wasserslebener Weg	54.830641	8.741570
+247645	nahsh:de:01054:24774	Enge-Sande Knorburg	54.710303	9.069396
+247646	nahsh:de:01054:26002	Garding Hülkenbüll	54.317700	8.779975
+247647	nahsh:de:01054:26043	Welt Stockenstieg	54.302712	8.793527
+247648	nahsh:de:01054:26091	Tönning-Kating Eichenweg	54.312321	8.870950
+247649	nahsh:de:01054:26101	Viöl Sollwitter Chaussee/Sportplatz	54.576002	9.192250
+247650	nahsh:de:01054:26109	Sollwitt Hengststation	54.585556	9.218304
+247651	nahsh:de:01054:26129	Nordstrand Hörnstraße (Fähranleger)	54.498103	8.809075
+247652	nahsh:de:01054:26136	Ramstedtholz Kohlschau	54.421385	9.178065
+247653	nahsh:de:01054:26138	Friedrichstadt Gewerbepark	54.379732	9.074117
+247654	nahsh:de:01054:28396	Fresendelf Fährweg	54.389395	9.248448
+247655	nahsh:de:01054:28397	Fresendelf Spritzenhaus	54.393272	9.248726
+247656	nahsh:de:01054:28653	Friedrichstadt Kindergarten	54.373370	9.095521
+247657	nahsh:de:01054:28657	Friedrichstadt Stapelholmer Platz	54.377680	9.091963
+247658	nahsh:de:01054:29354	Galmsbüll Marienkoogdeich	54.768274	8.716201
+247659	nahsh:de:01054:29355	Galmsbüll-Moordeich Schöpfwerk	54.734576	8.796161
+247660	nahsh:de:01054:29507	Garding Abzw. Osterende	54.330050	8.790145
+247661	nahsh:de:01054:29508	Garding Alt Garding	54.322844	8.760181
+247662	nahsh:de:01054:29510	Garding Borsthusen	54.306584	8.759341
+247663	nahsh:de:01054:29512	Garding Graureiherplatz	54.332070	8.780059
+247664	nahsh:de:01054:29513	Kirchspiel Garding Dau	54.317814	8.745958
+247665	nahsh:de:01054:29514	Kirchspiel Garding Hartwig	54.319833	8.752646
+247666	nahsh:de:01054:29515	Garding Milchplatz	54.327588	8.758481
+247667	nahsh:de:01054:29519	Garding Sandwehle	54.327950	8.759306
+247668	nahsh:de:01054:29520	Garding Theodor-Mommsen-Schule	54.330704	8.781666
+247669	nahsh:de:01054:29783	Joldelund Lück	54.642445	9.128166
+247670	nahsh:de:01054:32327	Grothusenkoog Westerdeich	54.303423	8.762891
+247671	nahsh:de:01054:36020	St. Peter Ording Schüttkaufweg	54.330574	8.641882
+247672	nahsh:de:01054:38951	Haselund Kollund	54.602900	9.190136
+247673	nahsh:de:01054:38952	Haselund-Kollund Wendeplatz	54.599803	9.189978
+247674	nahsh:de:01054:39168	Hattstedt Alte Husumer Straße I	54.511309	9.030088
+247675	nahsh:de:01054:39169	Hattstedt Alte Husumer Straße II	54.516797	9.026184
+247676	nahsh:de:01054:39170	Hattstedt Drift	54.531211	9.043129
+247677	nahsh:de:01054:39171	Hattstedt Höchte	54.531143	9.029762
+247678	nahsh:de:01054:39172	Hattstedt Kirche	54.525519	9.019375
+247679	nahsh:de:01054:39173	Hattstedt Kornmaas	54.527006	9.041579
+247680	nahsh:de:01054:39179	Hattstedt Siede	54.529690	9.019165
+247681	nahsh:de:01054:39181	Hattstedtermarsch Altendeich-P.	54.552780	8.955502
+247682	nahsh:de:01054:39182	Hattstedtermarsch Altendeich-T.	54.553982	8.962196
+247683	nahsh:de:01054:39183	Hattstedtermarsch Arlauschleuse	54.546883	8.940831
+247684	nahsh:de:01054:39184	Hattstedtermarsch Bohnenland	54.553920	8.996335
+247685	nahsh:de:01054:39185	Hattstedtermarsch Elemening	54.544973	9.034904
+247686	nahsh:de:01054:39186	Hattstedtermarsch Ellerbüll	54.553926	8.973436
+247687	nahsh:de:01054:39187	Hattstedtermarsch Feddersburg	54.555839	8.968410
+247688	nahsh:de:01054:39188	Hattstedtermarsch Gottburgsen	54.554638	8.985125
+247689	nahsh:de:01054:39189	Hattstedtermarsch Herstum-Fedd.	54.544141	8.979858
+247690	nahsh:de:01054:39190	Hattstedtermarsch Herstum-Sauer	54.543351	8.987123
+247691	nahsh:de:01054:39192	Hattstedtermarsch Lagedeich	54.559239	9.019035
+247692	nahsh:de:01054:39193	Hattstedtermarsch Levsen	54.553363	9.004973
+247693	nahsh:de:01054:39194	Hattstedtermarsch Lorenzen	54.553300	9.004885
+247694	nahsh:de:01054:39195	Hattstedtermarsch Lundenberg	54.541401	8.991050
+247695	nahsh:de:01054:39196	Hattstedtermarsch Paulsen	54.549312	9.040752
+247696	nahsh:de:01054:39197	Hattstedtermarsch Scherendeich	54.541845	8.962640
+247697	nahsh:de:01054:39198	Hattstedtermarsch Schimmelreiter	54.539249	8.966877
+247698	nahsh:de:01054:39199	Hattstedtermarsch Speckiweg	54.540123	8.973253
+247699	nahsh:de:01054:3920	Aventoft Neufeld	54.895700	8.793866
+247700	nahsh:de:01054:39200	Hattstedtermarsch Walter Petersen	54.542405	8.973058
+247701	nahsh:de:01054:39229	Hauke-Haien-Koog Erismann	54.702245	8.760723
+247702	nahsh:de:01054:39230	Hauke-Haien-Koog Richardsen	54.691850	8.783042
+247703	nahsh:de:01054:3924	Aventoft West	54.899023	8.799142
+247704	nahsh:de:01054:43329	Holm(b Süderlügum) Dorfstraße	54.830981	8.861260
+247705	nahsh:de:01054:44281	Horsbüll Alte Schule	54.833875	8.661196
+247706	nahsh:de:01054:44282	Horsbüll Bäcker	54.830991	8.657861
+247707	nahsh:de:01054:44283	Horsbüll Feuerwehr	54.827534	8.654538
+247708	nahsh:de:01054:44285	Horsbüll Uthlandeweg	54.823440	8.654630
+247709	nahsh:de:01054:44286	Horsbüll Zur Stöpe	54.836144	8.655547
+247710	nahsh:de:01054:44332	Horstedt(b Husum) Horstedtfeld	54.515895	9.091746
+247711	nahsh:de:01054:44525	Hude(b Husum) Ort	54.387536	9.214732
+247712	nahsh:de:01054:44532	Hude Abzw. Huderfähre	54.384018	9.224368
+247713	nahsh:de:01054:44564	Humptrup Krakebüll/Neuenkirchener Straße	54.854693	8.841726
+247714	nahsh:de:01054:44566	Humptrup Schulweg	54.863736	8.862085
+247715	nahsh:de:01054:44685	Husum(Nordsee) Dänische Schule	54.482454	9.066748
+247716	nahsh:de:01054:44703	Husum(Nordsee) Heidland	54.471991	9.088943
+247717	nahsh:de:01054:44709	Husum(Nordsee) Iven-Agßen-Schule	54.468324	9.071206
+247718	nahsh:de:01054:44717	Husum(Nordsee) Schauendahler Weg/Brücke	54.510501	9.088274
+247719	nahsh:de:01054:44730	Husum(Nordsee) Adolf-Menge-Straße	54.476892	9.064395
+247720	nahsh:de:01054:47154	Joldelund Abzw.	54.663038	9.142503
+247721	nahsh:de:01054:47158	Joldelund Schule	54.653573	9.135449
+247722	nahsh:de:01054:47159	Joldelund Stopp	54.639352	9.125234
+247723	nahsh:de:01054:47160	Joldelund Süderland I	54.660519	9.165446
+247724	nahsh:de:01054:47161	Joldelund Süderland II	54.663389	9.149241
+247725	nahsh:de:01054:48350	Karlum Dorfstraße	54.828536	8.975897
+247726	nahsh:de:01054:48351	Karlum Gläserkrug	54.818006	8.958519
+247727	nahsh:de:01054:48516	Katharinenheerd Abzw. Bahnhof	54.335654	8.830306
+247728	nahsh:de:01054:48518	Katharinenheerd Gernns	54.332448	8.802900
+247729	nahsh:de:01054:48519	Katharinenheerd Hemminghörn	54.337874	8.854983
+247730	nahsh:de:01054:49998	Klanxbüll Kirche	54.866894	8.664786
+247731	nahsh:de:01054:49999	Klanxbüll Neubaugebiet	54.866923	8.672076
+247732	nahsh:de:01054:50000	Klanxbüll Wieding-Neuer-Koog	54.867480	8.651918
+247733	nahsh:de:01054:50569	Klixbüll Kathal	54.813364	8.900281
+247734	nahsh:de:01054:50572	Klixbüll Rückenstadt	54.809526	8.892257
+247735	nahsh:de:01054:50939	Koldenbüttel Herrnhallig	54.387941	9.085619
+247736	nahsh:de:01054:50941	Koldenbüttel Gemeindezentrum	54.385903	9.072942
+247737	nahsh:de:01054:50942	Koldenbüttel Hakenhof	54.415521	9.064446
+247738	nahsh:de:01054:50943	Koldenbüttel Rantrumdeich	54.401429	9.114551
+247739	nahsh:de:01054:50944	Koldenbüttel Honnens	54.396172	9.131623
+247740	nahsh:de:01054:50945	Koldenbüttel Geschwister-Lorenzen-Ring	54.388383	9.067926
+247741	nahsh:de:01054:50946	Koldenbüttel Mühlenfenne	54.385036	9.068568
+247742	nahsh:de:01054:50947	Koldenbüttel Dammkoogdeich	54.407437	9.081731
+247743	nahsh:de:01054:50948	Koldenbüttel Pastorat	54.384442	9.066340
+247744	nahsh:de:01054:50951	Koldenbüttel Maaßenhof	54.396135	9.104250
+247745	nahsh:de:01054:50952	Koldenbüttel Treenedeich	54.384174	9.075538
+247746	nahsh:de:01054:50953	Koldenbüttel Dingsbülldeich	54.397222	9.069874
+247747	nahsh:de:01054:51236	Kotzenbüll B 202	54.333741	8.908030
+247748	nahsh:de:01054:51238	Kotzenbüll Gröhn	54.338424	8.881138
+247749	nahsh:de:01054:51239	Kotzenbüll Hochbohm	54.337754	8.872389
+247750	nahsh:de:01054:51240	Kotzenbüll Ivens	54.340004	8.888678
+247751	nahsh:de:01054:52637	Ladelund Alte Post	54.840191	9.027927
+247752	nahsh:de:01054:52638	Ladelund Am Teich	54.840756	9.013223
+247753	nahsh:de:01054:52639	Ladelund Beckhuuser Weg	54.873302	9.028945
+247754	nahsh:de:01054:52641	Ladelund-Boverstedt Ort	54.817919	9.055008
+247755	nahsh:de:01054:52642	Ladelund-Boverstedt Wendeplatz	54.819426	9.059341
+247756	nahsh:de:01054:52644	Ladelund Meierei	54.840848	9.020495
+247757	nahsh:de:01054:52645	Ladelund Dorotheenhof	54.859538	9.044234
+247758	nahsh:de:01054:52648	Ladelund Mietwerkstatt	54.840870	9.022284
+247759	nahsh:de:01054:52649	Ladelund Grundschule	54.841838	9.031160
+247760	nahsh:de:01054:52650	Ladelund Königsacker	54.837692	9.057966
+247761	nahsh:de:01054:52651	Ladelund Mühle	54.839146	8.985024
+247762	nahsh:de:01054:52653	Ladelund Neupepersmark	54.866149	9.075314
+247763	nahsh:de:01054:52654	Ladelund Nordmark	54.867506	9.052858
+247764	nahsh:de:01054:52656	Ladelund Stato	54.852995	9.037186
+247765	nahsh:de:01054:54148	Leck Achtern Diek	54.771030	8.990413
+247766	nahsh:de:01054:54155	Leck Leckeng	54.770914	8.921098
+247767	nahsh:de:01054:54159	Leck Osterstraße	54.771430	8.983140
+247768	nahsh:de:01054:54162	Leck Schulzentrum	54.768590	8.979024
+247769	nahsh:de:01054:54164	Leck Wikingerstraße	54.773688	8.992183
+247770	nahsh:de:01054:55457	Lexgaard Ochsenweg I	54.840102	8.938249
+247771	nahsh:de:01054:55458	Lexgaard Ochsenweg II	54.847488	8.936264
+247772	nahsh:de:01054:55459	Lexgaard Ravensweg	54.837365	8.939237
+247773	nahsh:de:01054:55460	Lexgaard Remper Weg	54.833086	8.944159
+247774	nahsh:de:01054:57567	Löwenstedt Löwenstedtfeld	54.634315	9.174216
+247775	nahsh:de:01054:57570	Löwenstedt Ostenauer Straße	54.621797	9.176478
+247776	nahsh:de:01054:57571	Löwenstedt Süderland Wald	54.654470	9.190166
+247777	nahsh:de:01054:58114	Lübkekoog Horsbüller Weg	54.838174	8.621960
+247778	nahsh:de:01054:58115	Lübkekoog Krumhörn	54.856351	8.624024
+247779	nahsh:de:01054:58119	Lübkekoog Schleusenweg	54.843630	8.622060
+247780	nahsh:de:01054:58120	Lübkekoog Südhörn	54.837776	8.629882
+247781	nahsh:de:01054:58122	Lübkekoog Wippenbüller Weg	54.849881	8.623031
+247782	nahsh:de:01054:61832	Mildstedt-Rosendahl Stampmöhlenkamp	54.480581	9.098878
+247783	nahsh:de:01054:65902	Neukirchen(b Niebüll) Abzw. Hattersbüllhallig	54.862495	8.810487
+247784	nahsh:de:01054:65907	Neukirchen(b Niebüll) Beverweg	54.853103	8.735002
+247785	nahsh:de:01054:65908	Neukirchen(b Niebüll) Bundesgaarder Weg	54.863005	8.771163
+247786	nahsh:de:01054:65909	Neukirchen(b Niebüll) Christinenfeld	54.847532	8.733013
+247787	nahsh:de:01054:65916	Neukirchen(b Niebüll) Koop	54.854559	8.766761
+247788	nahsh:de:01054:65917	Neukirchen(b Niebüll) Moorhofweg	54.864496	8.792360
+247789	nahsh:de:01054:66927	Niebüll-Gotteskoog Alte Schule	54.818417	8.777785
+247790	nahsh:de:01054:66932	Niebüll-Gotteskoog Baiersweg	54.824230	8.760540
+247791	nahsh:de:01054:66933	Niebüll-Gotteskoog Behrendsweg	54.820810	8.771116
+247792	nahsh:de:01054:66943	Niebüll-Gotteskoog Hermannshof	54.834176	8.816846
+247793	nahsh:de:01054:66945	Niebüll-Gotteskoog Johannsen	54.812297	8.794756
+247794	nahsh:de:01054:66948	Niebüll-Gotteskoog Klappstein Aventofter Straße II	54.863932	8.817436
+247795	nahsh:de:01054:66949	Niebüll-Gotteskoog Klindt	54.811343	8.797345
+247796	nahsh:de:01054:66951	Niebüll Langstoft	54.805650	8.815583
+247797	nahsh:de:01054:66958	Niebüll Nordergotteskoogweg	54.824299	8.814137
+247798	nahsh:de:01054:66959	Niebüll Payracksweg	54.815293	8.813898
+247799	nahsh:de:01054:66961	Niebüll-Gotteskoog Rollwagenzug	54.815188	8.786753
+247800	nahsh:de:01054:66967	Niebüll-Gotteskoog Walz	54.853592	8.815604
+247801	nahsh:de:01054:68157	Norderstedt Spinkebüll	54.578879	9.112985
+247802	nahsh:de:01054:68624	Nordstrand-Osterdeich Abzw. Kreuzweg	54.501810	8.846024
+247803	nahsh:de:01054:68626	Nordstrand Bols	54.497078	8.904723
+247804	nahsh:de:01054:68627	Nordstrand-England	54.489722	8.875775
+247805	nahsh:de:01054:68628	Nordstrand Fulehörn	54.486208	8.820916
+247806	nahsh:de:01054:68630	Nordstrand Hamburger Deich	54.507429	8.872112
+247807	nahsh:de:01054:68633	Nordstrand Herrendeich Turnhalle	54.480043	8.870660
+247808	nahsh:de:01054:68635	Nordstrand Hüttenweg	54.509383	8.910305
+247809	nahsh:de:01054:68637	Nordstrand-Osterdeich Kreuzweg	54.498772	8.842336
+247810	nahsh:de:01054:68639	Nordstrand Längsweg	54.507136	8.923089
+247811	nahsh:de:01054:68644	Nordstrand Norderhafen	54.506103	8.827805
+247812	nahsh:de:01054:68647	Nordstrand-Osterdeich Bäcker	54.499326	8.850632
+247813	nahsh:de:01054:68655	Nordstrand Westerdeich	54.483078	8.833782
+247814	nahsh:de:01054:71133	Oldenswort Altendeich	54.340918	8.965514
+247815	nahsh:de:01054:71140	Oldenswort Hemmerdeich	54.353800	8.978705
+247816	nahsh:de:01054:71149	Oldenswort Rothenspieker	54.354932	8.975527
+247817	nahsh:de:01054:71155	Oldenswort Süderdeich	54.344111	8.977549
+247818	nahsh:de:01054:71160	Oldersbek Mitte	54.446242	9.167172
+247819	nahsh:de:01054:71161	Oldersbek Nord	54.447294	9.173167
+247820	nahsh:de:01054:71162	Oldersbek Steinberg	54.461245	9.180106
+247821	nahsh:de:01054:71484	Osewoldterkoog Carstensen	54.717561	8.748534
+247822	nahsh:de:01054:71930	Ostenfeld(Husum) Feld	54.451210	9.285695
+247823	nahsh:de:01054:71938	Ostenfeld(Husum) Rott	54.440319	9.277276
+247824	nahsh:de:01054:71960	Oster-Ohrstedt Bahnhofstraße	54.507638	9.227690
+247825	nahsh:de:01054:72044	Osterhever Kardel	54.401740	8.783661
+247826	nahsh:de:01054:72045	Osterhever Ketels	54.400916	8.775586
+247827	nahsh:de:01054:72047	Osterhever Meierweg	54.402590	8.791991
+247828	nahsh:de:01054:72048	Osterhever Möhlendiek	54.381951	8.759161
+247829	nahsh:de:01054:72049	Osterhever Pilkenkrütz	54.403370	8.801299
+247830	nahsh:de:01054:72050	Osterhever Resch	54.398896	8.769567
+247831	nahsh:de:01054:72051	Osterhever Schäferweg	54.396389	8.760185
+247832	nahsh:de:01054:72052	Osterhever Stöpe	54.390982	8.757706
+247833	nahsh:de:01054:72054	Osterhever-Augustenkoog Kömdiek	54.386259	8.758501
+247834	nahsh:de:01054:72262	Osterschnatebüll Ehrenmal	54.751211	8.947332
+247835	nahsh:de:01054:72320	Osterwinnert	54.444023	9.243757
+247836	nahsh:de:01054:72321	Osterwittbekfeld I	54.476320	9.257581
+247837	nahsh:de:01054:72322	Osterwittbekfeld II	54.471547	9.270621
+247838	nahsh:de:01054:733	Achtrup Alter Bahnhof	54.777013	9.025873
+247839	nahsh:de:01054:75681	Ramstedt Krug	54.402160	9.170328
+247840	nahsh:de:01054:75682	Ramstedt Löschteich	54.399656	9.166748
+247841	nahsh:de:01054:75683	Ramstedt Schlagbaum	54.400190	9.151602
+247842	nahsh:de:01054:75731	Rantrum Schule	54.434794	9.133189
+247843	nahsh:de:01054:78039	Risum-Moordeich Fiete Moor	54.743449	8.802629
+247844	nahsh:de:01054:78043	Risum-Lindholm Große Hallig	54.730143	8.829849
+247845	nahsh:de:01054:78048	Risum-Lindholm Schäferhallig	54.722955	8.832720
+247846	nahsh:de:01054:7950	Behrendorf(b Husum) Behrendorfer-Kiel	54.580753	9.204893
+247847	nahsh:de:01054:80988	Schardebüll Ost	54.716234	9.010416
+247848	nahsh:de:01054:80989	Schardebüll West	54.724565	8.992388
+247849	nahsh:de:01054:82570	Schwabstedt Gemeinde	54.403082	9.238406
+247850	nahsh:de:01054:82571	Schwabstedt Hollingsbusch	54.392402	9.203206
+247851	nahsh:de:01054:82572	Schwabstedt Kattrepel	54.393693	9.191631
+247852	nahsh:de:01054:82573	Schwabstedt Kurhaus	54.393801	9.185879
+247853	nahsh:de:01054:82574	Schwabstedt Lehmsiek	54.409238	9.203421
+247854	nahsh:de:01054:82575	Schwabstedt-Lehmsiek Ziegelei	54.406325	9.195399
+247855	nahsh:de:01054:84881	Simonsberg Bäcker	54.436361	8.972357
+247856	nahsh:de:01054:84882	Simonsberg Deich	54.436591	8.949168
+247857	nahsh:de:01054:84883	Simonsberg Dreisprung	54.435555	9.008348
+247858	nahsh:de:01054:84891	Simonsberg Meierweg	54.437963	8.963197
+247859	nahsh:de:01054:84892	Simonsberg Schwerdt	54.437667	8.957370
+247860	nahsh:de:01054:85381	Soholm Dorfstraße	54.699692	9.032210
+247861	nahsh:de:01054:85382	Soholm Hollmarksweg	54.705676	9.053149
+247862	nahsh:de:01054:85412	Sollwitt Gastwirtschaft	54.592230	9.231256
+247863	nahsh:de:01054:85416	Sollwitt Schmiede	54.594890	9.228826
+247864	nahsh:de:01054:85417	Sollwitt Sollwittfeld	54.590997	9.239671
+247865	nahsh:de:01054:85933	Tetenbüll Marschchaussee	54.354968	8.802746
+247866	nahsh:de:01054:85958	Sprakebüll Gut Gaarde	54.770812	9.052095
+247867	nahsh:de:01054:85977	Lübkekoog Rentoftstraße	54.860278	8.624594
+247868	nahsh:de:01054:86502	St.Peter-Ording Brüllweg	54.318701	8.637696
+247869	nahsh:de:01054:86519	St.Peter-Ording Neuweg	54.326003	8.639108
+247870	nahsh:de:01054:89660	Süderhöft Dorfstraße	54.381475	9.239335
+247871	nahsh:de:01054:89665	Süderlügum Grenzstraße I	54.887334	8.920624
+247872	nahsh:de:01054:89666	Süderlügum Grenzstraße II	54.888344	8.935078
+247873	nahsh:de:01054:89676	Südermarsch Mildeburg	54.439196	9.027645
+247874	nahsh:de:01054:89677	Südermarsch Platenhörn	54.431365	9.052590
+247875	nahsh:de:01054:89678	Südermarsch Voßkuhle	54.438828	9.043615
+247876	nahsh:de:01054:90091	Tating Dorf	54.325737	8.709807
+247877	nahsh:de:01054:90092	Tating Dorfplatz	54.324638	8.705474
+247878	nahsh:de:01054:90093	Tating Ehst	54.300571	8.700674
+247879	nahsh:de:01054:90094	Tating Ehstensiel	54.302035	8.711329
+247880	nahsh:de:01054:90095	Tating Esing	54.323812	8.679188
+247881	nahsh:de:01054:90096	Tating Gravert	54.325304	8.724229
+247882	nahsh:de:01054:90097	Tating Großmedehop	54.344588	8.732013
+247883	nahsh:de:01054:90098	Tating Haferacker	54.325038	8.657737
+247884	nahsh:de:01054:90100	Tating-Heisternest Bahnhof	54.324961	8.730349
+247885	nahsh:de:01054:90101	Tating-Heisternest Parkplatz	54.327171	8.733741
+247886	nahsh:de:01054:90102	Tating Kleinmedehop	54.334940	8.739873
+247887	nahsh:de:01054:90103	Tating Martendorf	54.323473	8.690845
+247888	nahsh:de:01054:9012115	Braderup Overschau	54.853033	8.907014
+247889	nahsh:de:01054:9017029	Winnert Süder Thun	54.430575	9.211260
+247890	nahsh:de:01054:90530	Tetenbüll Brandt	54.403664	8.811288
+247891	nahsh:de:01054:90532	Tetenbüll Ehrenmal	54.352350	8.828739
+247892	nahsh:de:01054:90533	Tetenbüll Friddenbüll	54.353102	8.793673
+247893	nahsh:de:01054:90535	Tetenbüll Jürgen Dau	54.362785	8.823217
+247894	nahsh:de:01054:90537	Tetenbüll Kantorsweg	54.355064	8.844555
+247895	nahsh:de:01054:90538	Tetenbüll Marschkoog	54.358727	8.813909
+247896	nahsh:de:01054:90539	Tetenbüll Meierei	54.355402	8.861316
+247897	nahsh:de:01054:90540	Tetenbüll Möhlendiek	54.354176	8.837070
+247898	nahsh:de:01054:90541	Tetenbüll Osterkoogweg	54.356310	8.877470
+247899	nahsh:de:01054:90543	Tetenbüll Rothörn	54.370061	8.818253
+247900	nahsh:de:01054:90544	Tetenbüll Schule	54.354513	8.832622
+247901	nahsh:de:01054:90548	Tetenbüll-Wasserkoog	54.393025	8.827846
+247902	nahsh:de:01054:90549	Tetenbüll-Wasserkoog Alte Schule	54.390601	8.825958
+247903	nahsh:de:01054:90550	Tetenbüll-Wasserkoog Spieker	54.398340	8.829800
+247904	nahsh:de:01054:9085915	Wester-Ohrstedt Bahnhof	54.502156	9.225109
+247905	nahsh:de:01054:9085917	Simonsberg Deichkieker	54.436216	8.951383
+247906	nahsh:de:01054:9085918	Simonsberg Dorfstraße 65	54.437578	8.967187
+247907	nahsh:de:01054:9085919	Tönning Badallee	54.310300	8.934623
+247908	nahsh:de:01054:90938	Tinningstedt Alte Schule	54.814784	8.952821
+247909	nahsh:de:01054:90939	Tinningstedt Hauptstraße	54.811474	8.930942
+247910	nahsh:de:01054:9095921	Poppenbüll Iversbüller Weg	54.349334	8.783587
+247911	nahsh:de:01054:91623	Trollebüll Jensen	54.725014	8.885071
+247912	nahsh:de:01054:91624	Trollebüll Süd	54.722220	8.877116
+247913	nahsh:de:01054:91625	Trollebüll Wangisweg	54.730110	8.888691
+247914	nahsh:de:01054:91941	Tönning ADS-Kindergarten	54.323068	8.941452
+247915	nahsh:de:01054:91943	Tönning Diekhusen	54.334323	8.957807
+247916	nahsh:de:01054:91945	Tönning Dänische Schule	54.320493	8.940145
+247917	nahsh:de:01054:91949	Tönning Großolversum	54.300763	8.908023
+247918	nahsh:de:01054:91951	Tönning-Kating Davidshof	54.315268	8.856725
+247919	nahsh:de:01054:91952	Tönning-Kating Kreuzung	54.316261	8.870927
+247920	nahsh:de:01054:91953	Tönning-Kating Marienhof	54.304777	8.898255
+247921	nahsh:de:01054:91954	Tönning-Kating Ort	54.308185	8.871382
+247922	nahsh:de:01054:91955	Tönning-Kating Rabeler	54.315036	8.850523
+247923	nahsh:de:01054:91956	Tönning-Kating Riephof	54.315776	8.880742
+247924	nahsh:de:01054:91957	Tönning-Kating Rungholter Weg	54.308873	8.834884
+247925	nahsh:de:01054:91958	Tönning-Kating Rüxbüll	54.315922	8.840120
+247926	nahsh:de:01054:91959	Tönning Katingsiel	54.302004	8.830009
+247927	nahsh:de:01054:91961	Tönning Mühlenweg	54.303652	8.925759
+247928	nahsh:de:01054:91964	Tönning Reihersteg	54.306388	8.930142
+247929	nahsh:de:01054:91966	Tönning Schule am Ostertor	54.319446	8.944784
+247930	nahsh:de:01054:91967	Tönning Schwarze Lehne	54.301464	8.919546
+247931	nahsh:de:01054:94200	Viöl Abzw. Hoxtrup	54.562581	9.134049
+247932	nahsh:de:01054:94201	Viöl Boxlund	54.565517	9.151644
+247933	nahsh:de:01054:94203	Viöl Hoxtrupfeld	54.556172	9.109381
+247934	nahsh:de:01054:94204	Viöl Kragelund	54.567418	9.132998
+247935	nahsh:de:01054:94205	Viöl Ole Bahndamm	54.567837	9.165233
+247936	nahsh:de:01054:94532	Vollerwiek Badestrand	54.282475	8.780401
+247937	nahsh:de:01054:94533	Vollerwiek Deichüberfahrt	54.282544	8.774187
+247938	nahsh:de:01054:94534	Vollerwiek Dänische Schule	54.291150	8.791961
+247939	nahsh:de:01054:94535	Vollerwiek Kirche	54.290704	8.793761
+247940	nahsh:de:01054:94536	Vollerwiek P.Nordlicht	54.289163	8.771294
+247941	nahsh:de:01054:94538	Vollerwiek Töpferei	54.285889	8.781880
+247942	nahsh:de:01054:94539	Vollerwiek Vahl	54.294819	8.798119
+247943	nahsh:de:01054:94540	Vollerwiek Windsbraut	54.290625	8.784489
+247944	nahsh:de:01054:95961	Enge Dorfstraße	54.726382	8.981587
+247945	nahsh:de:01054:96539	Waygaard Brücke	54.702185	8.823716
+247946	nahsh:de:01054:96541	Waygaard Dorf	54.702098	8.831309
+247947	nahsh:de:01054:97474	Welt Annenhof	54.296752	8.768797
+247948	nahsh:de:01054:97475	Welt Deichweg	54.299755	8.805056
+247949	nahsh:de:01054:97476	Welt Kirche	54.301681	8.795757
+247950	nahsh:de:01054:97477	Welt Markenkoog	54.302339	8.819151
+247951	nahsh:de:01054:97478	Welt Tüll	54.295248	8.769692
+247952	nahsh:de:01054:98300	Wester-Ohrstedt Bahnhof Nord	54.502385	9.222954
+247953	nahsh:de:01054:98301	Wester-Ohrstedt Binge	54.493730	9.230039
+247954	nahsh:de:01054:98302	Wester-Ohrstedt Alte Schule	54.496304	9.280381
+247955	nahsh:de:01054:98303	Wester-Ohrstedt Buschröh	54.503231	9.209547
+247956	nahsh:de:01054:98305	Wester-Ohrstedt Großbremsburg	54.485423	9.294858
+247957	nahsh:de:01054:98307	Wester-Ohrstedt Kleinbremsburg	54.489406	9.285683
+247958	nahsh:de:01054:98310	Wester-Ohrstedt Wittbeker Weg	54.505320	9.199851
+247959	nahsh:de:01054:98409	Westerhever Kirche	54.382300	8.675377
+247960	nahsh:de:01054:98773	Westre Batzlaff	54.860611	8.989350
+247961	nahsh:de:01054:98774	Westre Christiansglück	54.874925	9.023477
+247962	nahsh:de:01054:98776	Westre Engewang	54.848370	8.984907
+247963	nahsh:de:01054:98777	Westre Engholm	54.876818	9.017161
+247964	nahsh:de:01054:98778	Westre Gemeindehaus	54.855510	8.987250
+247965	nahsh:de:01054:98780	Westre Süderfeld	54.857401	8.976641
+247966	nahsh:de:01054:98782	Westre Westrefeld	54.848272	9.001418
+247967	nahsh:de:01054:98783	Westre Zollhaus	54.854758	8.987601
+247968	nahsh:de:01054:98784	Westre Zollhäuser Betonstraße	54.882778	8.993770
+247969	nahsh:de:01054:98922	Tinningstedt Hauptstraße I	54.813955	8.924384
+247970	nahsh:de:01054:99667	Tating Wilhelminenkoog	54.305365	8.722079
+247971	nahsh:de:01055:103472	Ahrensbök Kannenbusch	53.994950	10.598221
+247972	nahsh:de:01055:1427	Ahrensbök Abzw. Heuerstubben	54.002003	10.539389
+247973	nahsh:de:01055:1431	Ahrensbök Birkenhof	53.996951	10.605679
+247974	nahsh:de:01055:1438	Ahrensbök Grebenhagener Gründen	53.955325	10.563420
+247975	nahsh:de:01055:1440	Ahrensbök Heuerstubben	54.013756	10.501255
+247976	nahsh:de:01055:1456	Ahrensbök-Böbs	53.979906	10.629605
+247977	nahsh:de:01055:1459	Ahrensbök-Dakendorf	53.955139	10.592355
+247978	nahsh:de:01055:1471	Ahrensbök-Grebenhagen Süd	53.968484	10.568567
+247979	nahsh:de:01055:1480	Ahrensbök-Schwochel	53.995317	10.625524
+247980	nahsh:de:01055:55098	Scharbeutz Siedenkamp	54.044252	10.734506
+247981	nahsh:de:01055:6116	Bad Schwartau Pariner Berg	53.943160	10.679553
+247982	nahsh:de:01055:75852	Rastorf(Holst) Wildkoppel	54.014620	10.515022
+247983	nahsh:de:01055:80959	Scharbeutz Grund-/Hauptschule	54.020487	10.752228
+247984	nahsh:de:01055:80962	Scharbeutz Katzbachstraße	54.019773	10.739325
+247985	nahsh:de:01055:80963	Scharbeutz Jugendherberge	54.036222	10.751079
+247986	nahsh:de:01055:80971	Scharbeutz-Gleschendorf Brink	54.028777	10.660830
+247987	nahsh:de:01055:80973	Scharbeutz-Haffkrug Aalweg	54.052955	10.742432
+247988	nahsh:de:01055:80975	Scharbeutz-Haffkrug Feuerwache Waldweg	54.047802	10.743720
+247989	nahsh:de:01055:80981	Scharbeutz-Pönitz B 207	54.043010	10.680000
+247990	nahsh:de:01055:80985	Scharbeutz-Schulendorf Bahnübergang	54.010355	10.678389
+247991	nahsh:de:01055:80986	Scharbeutz-Wulfsdorf	54.014865	10.647805
+247992	nahsh:de:01055:83119	Schwinkenrade	53.967502	10.616713
+247993	nahsh:de:01055:83120	Schwinkenrade II	53.972831	10.618793
+247994	nahsh:de:01055:83558	Schönwalde am Bungsberg Hollergraben	54.186467	10.817169
+247995	nahsh:de:01055:84560	Sierksdorf Hof Altona	54.072025	10.741136
+247996	nahsh:de:01055:84565	Sierksdorf-Oevelgönne Hof	54.087667	10.745879
+247997	nahsh:de:01055:84566	Sierksdorf-Oevelgönne Siedlung	54.078919	10.743554
+247998	nahsh:de:01055:86905	Stawedder Steinredder	54.056207	10.722321
+247999	nahsh:de:01055:88057	Stockelsdorf Horsdorfer Felde	53.952621	10.671831
+248000	nahsh:de:01055:88079	Stockelsdorf-Horsdorf	53.958558	10.671462
+248001	nahsh:de:01055:88080	Stockelsdorf-Klein Parin	53.940473	10.656809
+248002	nahsh:de:01055:88084	Stockelsdorf-Malkendorf Am Dorfplatz	53.967595	10.656399
+248003	nahsh:de:01055:89812	Süsel An der Bäderstraße	54.081087	10.702146
+248004	nahsh:de:01055:90903	Timmendorfer Strand Realschule	53.994668	10.786183
+248005	nahsh:de:01055:9155150	Stockelsdorf-Dissau Am Dorfteich	53.936745	10.596916
+248006	nahsh:de:01058:100120	Windeby Frohsein	54.468369	9.782604
+248007	nahsh:de:01058:100124	Windeby-Kochendorf An der Eiche	54.477707	9.764906
+248008	nahsh:de:01058:100125	Windeby-Kochendorf Siedlung	54.474715	9.774890
+248009	nahsh:de:01058:100261	Winnemark Ost	54.618511	9.927955
+248010	nahsh:de:01058:100262	Winnemark Im Schleiwinkel	54.614954	9.921352
+248011	nahsh:de:01058:100263	Winnemark Sundsacker	54.624537	9.945185
+248012	nahsh:de:01058:102857	Rieseby Zimmert	54.560627	9.863390
+248013	nahsh:de:01058:15085	Brodersby(b Kappeln) Dingelby	54.627430	10.012103
+248014	nahsh:de:01058:15087	Brodersby(b Kappeln) Höxmark	54.625920	10.001774
+248015	nahsh:de:01058:15089	Brodersby(b Kappeln) Olpenitzer Straße	54.635195	9.979968
+248016	nahsh:de:01058:15090	Schönhagen(Brodersby) Schloss	54.631365	10.024913
+248017	nahsh:de:01058:15091	Schönhagen(Brodersby) Torhaus	54.628549	10.020922
+248018	nahsh:de:01058:22725	Eckernförde Landratsamt	54.476185	9.833831
+248019	nahsh:de:01058:22765	Eckernförde Sprottenschule	54.457373	9.829646
+248020	nahsh:de:01058:27232	Fleckeby Schule	54.483697	9.704001
+248021	nahsh:de:01058:31591	Schacht-Audorf Langknüll	54.299454	9.721310
+248022	nahsh:de:01058:31800	Grauel	54.071550	9.673351
+248023	nahsh:de:01058:3315	Arpsdorf	54.040130	9.859541
+248024	nahsh:de:01058:34119	Güby Dorf	54.484161	9.665402
+248025	nahsh:de:01058:34120	Güby Esprehm	54.471157	9.632695
+248026	nahsh:de:01058:43556	Holzdorf Bösby	54.574732	9.861593
+248027	nahsh:de:01058:48137	Karby Karlsburg	54.624339	9.953926
+248028	nahsh:de:01058:48138	Karby Krähenberg	54.625631	9.965027
+248029	nahsh:de:01058:48172	Karlshof	54.472600	9.653624
+248030	nahsh:de:01058:51200	Kosel Dorfstraße	54.533305	9.769871
+248031	nahsh:de:01058:51201	Kosel Bohnert Ortsmitte	54.533261	9.764384
+248032	nahsh:de:01058:51204	Kosel Feuerwehr	54.504352	9.754001
+248033	nahsh:de:01058:51209	Kosel Ornumholz	54.522259	9.765525
+248034	nahsh:de:01058:51531	Rieseby Krieseby	54.571404	9.842154
+248035	nahsh:de:01058:60098	Meezen	54.052780	9.706685
+248036	nahsh:de:01058:67675	Nienjahn Ort	54.055316	9.631960
+248037	nahsh:de:01058:67821	Noer Brandhorst	54.451956	10.002385
+248038	nahsh:de:01058:71463	Osdorf Krusendorfer Straße	54.443055	10.018551
+248039	nahsh:de:01058:71465	Osdorf Ellerbrookskamp	54.442271	10.015449
+248040	nahsh:de:01058:71466	Osdorf Heisch	54.437970	10.023347
+248041	nahsh:de:01058:71467	Osdorf West	54.441671	10.011213
+248042	nahsh:de:01058:71470	Osdorf(b Kiel) Aukamp	54.439748	10.003067
+248043	nahsh:de:01058:71481	Osdorf(b Kiel) Schule	54.432049	10.016913
+248044	nahsh:de:01058:76755	Rendsburg Röhlingsweg	54.304545	9.676509
+248045	nahsh:de:01058:77718	Rieseby Steckswiese	54.563540	9.837636
+248046	nahsh:de:01058:77720	Rieseby Basdorf	54.532168	9.822621
+248047	nahsh:de:01058:77721	Rieseby Boholm	54.563819	9.873775
+248048	nahsh:de:01058:77722	Rieseby Buchholz	54.552264	9.846471
+248049	nahsh:de:01058:77723	Rieseby Gut Büchenau	54.556051	9.856950
+248050	nahsh:de:01058:77727	Rieseby Kriesebyau	54.575000	9.848915
+248051	nahsh:de:01058:77728	Rieseby Moorholz	54.525939	9.834480
+248052	nahsh:de:01058:77729	Rieseby Hummelweeth	54.524410	9.839566
+248053	nahsh:de:01058:77731	Rieseby Patermeß	54.555705	9.831348
+248054	nahsh:de:01058:77733	Rieseby Schule	54.542540	9.814234
+248055	nahsh:de:01058:80827	Schacht-Audorf Dünenkamp	54.304985	9.719864
+248056	nahsh:de:01058:83620	Schülldorf Buhrhorst	54.287177	9.752814
+248057	nahsh:de:01058:83621	Schülldorf Abzw. Ohe	54.298193	9.749715
+248058	nahsh:de:01058:83624	Schülldorf Verbindungsweg	54.300503	9.735694
+248059	nahsh:de:01058:83625	Schülldorf Eggershof	54.285133	9.774255
+248060	nahsh:de:01058:83626	Schülldorf Ohe	54.284123	9.765043
+248061	nahsh:de:01058:84234	Thumby Sensby	54.598461	9.913391
+248062	nahsh:de:01058:9031484	Wasbek Ehndorfer Straße	54.072149	9.895607
+248063	nahsh:de:01058:9031560	Ehndorf Friedenseichenplatz	54.052026	9.895030
+248064	nahsh:de:01058:9031575	Ehndorf Störstraße	54.053518	9.916878
+248065	nahsh:de:01058:90748	Thumby Mitte	54.585591	9.910348
+248066	nahsh:de:01058:90749	Thumby Gut Grünholz	54.574815	9.951412
+248067	nahsh:de:01058:90750	Thumby Börentwedt	54.582699	9.930264
+248068	nahsh:de:01058:90752	Thumby Hümark	54.584237	9.921416
+248069	nahsh:de:01058:96399	Wasbek Bahnhof	54.075222	9.897113
+248070	nahsh:de:01058:96400	Wasbek Bullenbek	54.069475	9.927546
+248071	nahsh:de:01058:96401	Wasbek Fasanenweg	54.077288	9.898382
+248072	nahsh:de:01058:96403	Wasbek Schule	54.075541	9.900254
+248073	nahsh:de:01058:96405	Wasbek Industriestraße	54.070745	9.908934
+248074	nahsh:de:01058:96406	Wasbek Kampstraße	54.079217	9.901283
+248075	nahsh:de:01058:96407	Wasbek Kindergarten	54.073880	9.898519
+248076	nahsh:de:01058:96408	Wasbek Kirche	54.071185	9.904827
+248077	nahsh:de:01058:96409	Wasbek Meierei	54.072235	9.896931
+248078	nahsh:de:01058:96411	Wasbek Rothenhörn	54.069521	9.894883
+248079	nahsh:de:01059:05021	Rabel Kleefeld	54.689615	9.943070
+248080	nahsh:de:01059:100967	Wohlde Abzw. Am Bahndamm	54.407045	9.300870
+248081	nahsh:de:01059:100973	Wohlde Wulf	54.402829	9.294261
+248082	nahsh:de:01059:103364	Ülsby Dorfstraße	54.631478	9.597539
+248083	nahsh:de:01059:103367	Ülsbyholz Kompanie	54.630750	9.577266
+248084	nahsh:de:01059:103368	Ülsbyholz West	54.635380	9.573662
+248085	nahsh:de:01059:103524	Ausacker Ausackerholz	54.717375	9.591446
+248086	nahsh:de:01059:104006	Erfde Ekel	54.326127	9.355804
+248087	nahsh:de:01059:104007	Erfde Erfderfeld	54.325260	9.332721
+248088	nahsh:de:01059:105814	Twedt Alttolkschuby	54.607675	9.652308
+248089	nahsh:de:01059:106654	Tarup Norderfeld	54.773258	9.479245
+248090	nahsh:de:01059:11384	Bollingstedt Beekholt	54.592267	9.432988
+248091	nahsh:de:01059:11385	Bollingstedt Buschgreenweg	54.583256	9.458941
+248092	nahsh:de:01059:11778	Boren Affegünt	54.603054	9.782905
+248093	nahsh:de:01059:11779	Boren Akeby/Abzw.	54.611350	9.835254
+248094	nahsh:de:01059:11780	Boren Fahrtoft	54.605786	9.788646
+248095	nahsh:de:01059:11781	Boren Petersfeld	54.605476	9.781136
+248096	nahsh:de:01059:11782	Boren Güderott	54.618982	9.796814
+248097	nahsh:de:01059:11783	Boren Güderottfeld	54.623480	9.814754
+248098	nahsh:de:01059:11784	Boren Ketelsby	54.607424	9.839046
+248099	nahsh:de:01059:11785	Boren Ketelsby Schleistraße	54.603295	9.835840
+248100	nahsh:de:01059:11786	Boren Lindau	54.593552	9.798990
+248101	nahsh:de:01059:11788	Lindaunis Am Noor	54.593632	9.826464
+248102	nahsh:de:01059:11789	Boren Kirchenweg	54.613605	9.818494
+248103	nahsh:de:01059:11790	Boren Uhlekuhl	54.627681	9.810488
+248104	nahsh:de:01059:11942	Borgwedel Süderstraße	54.492432	9.646169
+248105	nahsh:de:01059:11943	Borgwedel Dorf	54.499390	9.664248
+248106	nahsh:de:01059:11944	Borgwedel Jugendherberge	54.495076	9.666598
+248107	nahsh:de:01059:11945	Borgwedel Osterlieth	54.492911	9.659780
+248108	nahsh:de:01059:11946	Borgwedel Poststraße	54.500004	9.659302
+248109	nahsh:de:01059:11947	Borgwedel Winterrade	54.493642	9.658390
+248110	nahsh:de:01059:13019	Kronsgaard Langfeld	54.735073	9.961970
+248111	nahsh:de:01059:1305	Ahneby Osterstraße	54.704208	9.744838
+248112	nahsh:de:01059:1306	Ahneby Dorfstraße	54.701602	9.731053
+248113	nahsh:de:01059:1307	Ahneby Nord	54.707770	9.728486
+248114	nahsh:de:01059:13641	Brekling	54.569829	9.593945
+248115	nahsh:de:01059:15093	Brodersby(b Schleswig) Abzw. Royum	54.541210	9.704780
+248116	nahsh:de:01059:15094	Brodersby(b Schleswig) Alte Landstraße	54.538359	9.704969
+248117	nahsh:de:01059:15095	Brodersby(b Schleswig) Geelbyholz	54.552996	9.700010
+248118	nahsh:de:01059:15096	Brodersby(b Schleswig) Groß Brodersby	54.538262	9.714329
+248119	nahsh:de:01059:15337	Idstedt Alte Landstraße	54.573450	9.494468
+248120	nahsh:de:01059:15379	Saustrup Flarup	54.659999	9.743109
+248121	nahsh:de:01059:16149	Sieverstedt-Stenderup Angelboweg	54.637124	9.445313
+248122	nahsh:de:01059:16392	Kappeln(Schlei) Neukappeln	54.668769	9.931928
+248123	nahsh:de:01059:16393	Kappeln(Schlei) Gartenstraße	54.664062	9.931611
+248124	nahsh:de:01059:16394	Kappeln(Schlei) Rathaus	54.662812	9.929023
+248125	nahsh:de:01059:16395	Kappeln(Schlei) Flensburger Straße	54.663265	9.924560
+248126	nahsh:de:01059:16435	Böel	54.648488	9.721021
+248127	nahsh:de:01059:16437	Böelschuby	54.646375	9.688934
+248128	nahsh:de:01059:16438	Böel Böelschubymühle	54.639585	9.688081
+248129	nahsh:de:01059:16439	Böelkamp	54.657857	9.718125
+248130	nahsh:de:01059:16469	Böklund Gewerbestraße	54.600994	9.587551
+248131	nahsh:de:01059:16470	Böklund Kattbek	54.603754	9.605370
+248132	nahsh:de:01059:16534	Börm(b Schleswig) Amselweg	54.399138	9.389413
+248133	nahsh:de:01059:16535	Börm(b Schleswig) Knüll	54.399183	9.380390
+248134	nahsh:de:01059:16536	Börm(b Schleswig) Dreizehn Ost	54.416826	9.435117
+248135	nahsh:de:01059:16537	Börm(b Schleswig) Mitte	54.403667	9.377891
+248136	nahsh:de:01059:16544	Börm(b Schleswig) Dreizehn 9	54.414873	9.416038
+248137	nahsh:de:01059:16546	Börm(b Schleswig) Dreizehn Mitte	54.414207	9.411720
+248138	nahsh:de:01059:16547	Börm(b Schleswig) Dreizehn West	54.414599	9.405414
+248139	nahsh:de:01059:17026	Sterup Dingholz 16	54.733676	9.711683
+248140	nahsh:de:01059:19005	Dannewerk Grünhof	54.483296	9.517137
+248141	nahsh:de:01059:19008	Dannewerk Kurburg	54.475217	9.484870
+248142	nahsh:de:01059:19009	Dannewerk Kurburg/Abzw. Schulstraße	54.468021	9.479928
+248143	nahsh:de:01059:19015	Dannewerk Rosenstraße	54.486156	9.513958
+248144	nahsh:de:01059:20851	Dollerup Bachstraße	54.777981	9.680107
+248145	nahsh:de:01059:20852	Dollerup Am Dorfplatz	54.774071	9.680395
+248146	nahsh:de:01059:20855	Dollerup Streichmühle II	54.784899	9.671271
+248147	nahsh:de:01059:20858	Dollerup Süderende	54.772447	9.674200
+248148	nahsh:de:01059:20859	Dollerup-Nordballig	54.786826	9.696201
+248149	nahsh:de:01059:20860	Nordballig West	54.784456	9.686869
+248150	nahsh:de:01059:20861	Dollerup-Terkelstoft	54.790462	9.658400
+248151	nahsh:de:01059:23534	Ekenis	54.625998	9.850300
+248152	nahsh:de:01059:23535	Ekenis Bicken	54.632805	9.858091
+248153	nahsh:de:01059:23536	Ekenis Wattlück	54.639886	9.841764
+248154	nahsh:de:01059:23735	Ellingstedt Bockhöft	54.482924	9.383855
+248155	nahsh:de:01059:25169	Erfde Bargen/Bauer	54.304099	9.289051
+248156	nahsh:de:01059:25176	Erfde-Bargen Eiderstraße	54.299270	9.277271
+248157	nahsh:de:01059:25750	Esgrus Atzbüll	54.728365	9.795826
+248158	nahsh:de:01059:25751	Esgrus Birzhaft	54.723020	9.813429
+248159	nahsh:de:01059:25752	Esgrus Bojum	54.717070	9.828264
+248160	nahsh:de:01059:25753	Esgrus Brunsholm	54.701135	9.794978
+248161	nahsh:de:01059:25754	Esgrus Grünholz	54.705155	9.774273
+248162	nahsh:de:01059:25755	Esgrus Kirche	54.723497	9.781547
+248163	nahsh:de:01059:25756	Esgrusschauby	54.718583	9.792218
+248164	nahsh:de:01059:25757	Esgrus Rottberg	54.724223	9.833376
+248165	nahsh:de:01059:25758	Esgrus Schorrehy	54.701258	9.812551
+248166	nahsh:de:01059:25759	Esgrus Wippendorf/Knochenmühle	54.703593	9.821273
+248167	nahsh:de:01059:25760	Esgrus Wippendorf/Ortsmitte	54.709626	9.827254
+248168	nahsh:de:01059:25860	Esmarkwesterfeld	54.679413	9.588764
+248169	nahsh:de:01059:26537	Fahrdorf Abzw. Jükelund	54.490794	9.607975
+248170	nahsh:de:01059:26541	Fahrdorf Bullenberg	54.490433	9.624672
+248171	nahsh:de:01059:26543	Fahrdorf Wiesenweg	54.502901	9.587503
+248172	nahsh:de:01059:26544	Fahrdorf Loopstedt	54.494160	9.587108
+248173	nahsh:de:01059:26547	Fahrdorf Sümrade	54.499512	9.613824
+248174	nahsh:de:01059:26549	Fahrdorffeld Dreehü	54.490349	9.597123
+248175	nahsh:de:01059:28292	Kleinwolstrup An der Eiche	54.735759	9.490410
+248176	nahsh:de:01059:28298	Freienwill Lange Fahrt	54.735804	9.484503
+248177	nahsh:de:01059:30070	Gelting Bosiek	54.733736	9.896618
+248178	nahsh:de:01059:30071	Gelting Goldhöft	54.763772	9.912067
+248179	nahsh:de:01059:30072	Gelting Goldhöft Bassrott	54.767952	9.921902
+248180	nahsh:de:01059:30073	Gelting Goldhöft-Süd	54.761171	9.904523
+248181	nahsh:de:01059:30075	Gelting Mühlenfeld	54.737195	9.897094
+248182	nahsh:de:01059:30077	Gelting Norderholm	54.746955	9.897549
+248183	nahsh:de:01059:30078	Gelting Schule	54.750700	9.899341
+248184	nahsh:de:01059:30079	Gelting Stenderup Süd	54.734283	9.933919
+248185	nahsh:de:01059:30080	Gelting Stenderup Nord	54.735772	9.927606
+248186	nahsh:de:01059:30081	Gelting Stenderup/An de Diek	54.736634	9.925309
+248187	nahsh:de:01059:30083	Gelting Süderholm	54.745973	9.897068
+248188	nahsh:de:01059:30084	Geltorf Dorfstraße	54.462923	9.611122
+248189	nahsh:de:01059:31052	Glücksburg-Holnis Dreifeld	54.867874	9.595269
+248190	nahsh:de:01059:3207	Arnis	54.631335	9.930543
+248191	nahsh:de:01059:33095	Großsolt-Estrup Schneiderstraße	54.717906	9.542116
+248192	nahsh:de:01059:33102	Großsolt Mühlenbrück	54.708828	9.521829
+248193	nahsh:de:01059:33105	Großsoltholz Abzw.	54.686230	9.493566
+248194	nahsh:de:01059:33107	Großsoltholz Gräsungsweg	54.679645	9.489573
+248195	nahsh:de:01059:33108	Großsoltholz Mittelstraße	54.686490	9.499772
+248196	nahsh:de:01059:33152	Grundhof(b Flensburg) Mariengaard	54.770401	9.632883
+248197	nahsh:de:01059:33154	Grundhof-Bönstrup Alte Dorfstraße	54.781660	9.630009
+248198	nahsh:de:01059:33155	Grundhof-Bönstrup Dorfmuseum	54.783185	9.632302
+248199	nahsh:de:01059:33156	Grundhof-Bönstrup Gastwirtschaft	54.785049	9.620703
+248200	nahsh:de:01059:33206	Grödersby Abzw. Karschau	54.631399	9.894305
+248201	nahsh:de:01059:33207	Grödersby Alter Bahnhof	54.648796	9.915575
+248202	nahsh:de:01059:33208	Grödersby Habertwedt/Schule	54.631749	9.901132
+248203	nahsh:de:01059:33210	Grödersby Mühle	54.634627	9.907329
+248204	nahsh:de:01059:33211	Grödersby Mühlenstraße	54.637501	9.919511
+248205	nahsh:de:01059:37672	Handewitt-Gottrupel Ost	54.775692	9.358869
+248206	nahsh:de:01059:38485	Hardesby Knopp	54.746683	9.642462
+248207	nahsh:de:01059:38663	Harrislee Schule Süderstraße	54.800671	9.394298
+248208	nahsh:de:01059:3880	Ausackerholz Hüholzer Weg	54.729008	9.591539
+248209	nahsh:de:01059:3881	Ausackerholz Seender Weg	54.725962	9.583592
+248210	nahsh:de:01059:3882	Ausacker Dammende	54.725804	9.571048
+248211	nahsh:de:01059:3883	Ausacker Holnisser Landstraße	54.736927	9.574543
+248212	nahsh:de:01059:3884	Ausacker West	54.739739	9.572972
+248213	nahsh:de:01059:3885	Ausacker Winderattheck	54.733327	9.595362
+248214	nahsh:de:01059:39046	Hasselberg Bobeck/Mühlenstraße	54.735387	9.940016
+248215	nahsh:de:01059:39048	Hasselberg Eckeberg Abzw.	54.720890	9.965586
+248216	nahsh:de:01059:39049	Hasselberg Hafferholz	54.723441	9.956390
+248217	nahsh:de:01059:39050	Gundelsby Kirche	54.719962	9.950223
+248218	nahsh:de:01059:39054	Hasselberg Drecht	54.715020	9.977281
+248219	nahsh:de:01059:39055	Kieholm Schule	54.711006	9.947113
+248220	nahsh:de:01059:39056	Hasselberg Wormshöft	54.702137	9.982338
+248221	nahsh:de:01059:39057	Hasselberg Wulfsholz	54.702667	9.969588
+248222	nahsh:de:01059:39335	Havetoft Abzw. Holming	54.671078	9.480122
+248223	nahsh:de:01059:39339	Havetoft Havetoftfeld	54.643920	9.510215
+248224	nahsh:de:01059:39345	Havetoft Kroxbüll	54.648199	9.502093
+248225	nahsh:de:01059:39348	Havetoftloit Bunsbüllstraße	54.653630	9.547665
+248226	nahsh:de:01059:39349	Havetoftloit Dammholm/Abzw. Ülsby	54.646233	9.574282
+248227	nahsh:de:01059:39350	Havetoftloit Brumoorstraße West	54.649865	9.574196
+248228	nahsh:de:01059:39351	Havetoftloit Brumoorstraße Ost	54.649219	9.581690
+248229	nahsh:de:01059:39352	Havetoftloit Heidelücker Weg	54.641706	9.561651
+248230	nahsh:de:01059:39353	Havetoftloit Hahnstraße	54.660274	9.546564
+248231	nahsh:de:01059:39354	Havetoftloit Havetofter Straße	54.660938	9.554678
+248232	nahsh:de:01059:43290	Hollingstedt(b Schleswig) Ansgarweg	54.460428	9.336574
+248233	nahsh:de:01059:43291	Hollingstedt(b Schleswig) Friedrichsfeld	54.486535	9.358362
+248234	nahsh:de:01059:43292	Rümland Nord	54.489734	9.343832
+248235	nahsh:de:01059:43293	Hollingstedt(b Schleswig) Höfnersweg	54.469374	9.337582
+248236	nahsh:de:01059:43296	Hollingstedt(b Schleswig) Rümland	54.485679	9.344152
+248237	nahsh:de:01059:43298	Hollingstedt(b Schleswig) Stalloh	54.477085	9.342031
+248238	nahsh:de:01059:44632	Husby Gremmerup	54.780808	9.577887
+248239	nahsh:de:01059:44634	Husby Hodderup	54.783098	9.594034
+248240	nahsh:de:01059:44636	Husby Husbymühle	54.774013	9.595086
+248241	nahsh:de:01059:44638	Husby Kindergarten	54.768680	9.578094
+248242	nahsh:de:01059:44639	Husby Langroi	54.782088	9.571032
+248243	nahsh:de:01059:44640	Husby Lars-Hansen-Weg	54.766906	9.576369
+248244	nahsh:de:01059:44641	Husby Nedderby	54.776427	9.577155
+248245	nahsh:de:01059:44643	Husby Schule	54.766625	9.581037
+248246	nahsh:de:01059:44644	Husby Seegaard	54.750013	9.618250
+248247	nahsh:de:01059:44646	Husby Voldewraa	54.784501	9.611567
+248248	nahsh:de:01059:45659	Hürup Weseby/Mitte	54.760305	9.529294
+248249	nahsh:de:01059:45660	Hürup Weseby/Nord	54.763672	9.528381
+248250	nahsh:de:01059:45661	Hüsby Abzw. Brook	54.498122	9.457242
+248251	nahsh:de:01059:45665	Hüsby Honigberg	54.495269	9.424652
+248252	nahsh:de:01059:45666	Hüsby Hüsbybrücke	54.507766	9.505922
+248253	nahsh:de:01059:45906	Idstedt Aubrücke	54.585802	9.511093
+248254	nahsh:de:01059:45907	Idstedt Am Sportplatz	54.583308	9.510932
+248255	nahsh:de:01059:45913	Idstedt Schulberg	54.581972	9.509404
+248256	nahsh:de:01059:46788	Jagel(b Schleswig) Abzw.Hingsmoor	54.459324	9.543818
+248257	nahsh:de:01059:46972	Jerrishoe Jerrishoefeld	54.673734	9.373414
+248258	nahsh:de:01059:47303	Jübek Stadionstraße	54.548848	9.391805
+248259	nahsh:de:01059:47307	Jübek Seeweg	54.556781	9.445678
+248260	nahsh:de:01059:48107	Kappeln(Schlei)-Ellenberg Schule	54.663188	9.944816
+248261	nahsh:de:01059:48112	Kappeln(Schlei) Neuheim	54.682579	9.916968
+248262	nahsh:de:01059:48116	Kappeln(Schlei) Sandbek	54.672961	9.911892
+248263	nahsh:de:01059:48117	Kappeln(Schlei) Schulzentrum Hüholz	54.654529	9.919206
+248264	nahsh:de:01059:48118	Kappeln(Schlei) Stutebüll	54.687383	9.925840
+248265	nahsh:de:01059:49370	Kiesby Bremswatt	54.622646	9.844150
+248266	nahsh:de:01059:49371	Kiesby Kaltoft	54.621690	9.834859
+248267	nahsh:de:01059:50003	Klappholz Bürgerhaus	54.620945	9.534267
+248268	nahsh:de:01059:50005	Klappholz Zur Schulkoppel	54.620501	9.529604
+248269	nahsh:de:01059:50055	Klein Bennebek Abzw. Raiffeisenstraße	54.401840	9.452103
+248270	nahsh:de:01059:50057	Klein Bennebek Friedrichsanbau	54.418305	9.447148
+248271	nahsh:de:01059:50058	Klein Bennebek Sandkuhle	54.401776	9.440783
+248272	nahsh:de:01059:51605	Kronsgaard Boysenfeld	54.754978	9.952122
+248273	nahsh:de:01059:51606	Kronsgaard Dorfstraße	54.732643	9.963065
+248274	nahsh:de:01059:51607	Kronsgaard Düttebüll	54.747838	9.964353
+248275	nahsh:de:01059:51608	Kronsgaard Feuerwehr	54.732322	9.969560
+248276	nahsh:de:01059:51609	Kronsgaard Regenholz	54.736842	9.966685
+248277	nahsh:de:01059:51640	Kropp Diakonie	54.409459	9.515554
+248278	nahsh:de:01059:51642	Kropp Heidbunge	54.377528	9.543055
+248279	nahsh:de:01059:51645	Kropp Kropperbusch	54.405945	9.532621
+248280	nahsh:de:01059:51648	Kropp Gertrud-Koch-Straße	54.405980	9.524529
+248281	nahsh:de:01059:51654	Kropp Wiesik	54.419296	9.491517
+248282	nahsh:de:01059:53128	Langballig Schule	54.804783	9.638513
+248283	nahsh:de:01059:54372	Lehbek Abzw.	54.743050	9.875000
+248284	nahsh:de:01059:56409	Lobacker Lange Straße	54.582635	9.620692
+248285	nahsh:de:01059:56678	Loit Loitfeld	54.593949	9.688905
+248286	nahsh:de:01059:56837	Lottorf	54.451889	9.573262
+248287	nahsh:de:01059:57552	Löstrup	54.726460	9.685388
+248288	nahsh:de:01059:58585	Lürschau Arenholz	54.549344	9.479087
+248289	nahsh:de:01059:58586	Lürschau Arenholzfeld	54.554151	9.463168
+248290	nahsh:de:01059:58587	Lürschau Am See	54.542060	9.496025
+248291	nahsh:de:01059:58588	Lürschau Hermannsorter Weg	54.536061	9.493170
+248292	nahsh:de:01059:58592	Lürschau Wilhelmslust/Am Ochsenweg	54.549494	9.495032
+248293	nahsh:de:01059:58700	Maasbüll Dorf	54.775217	9.524253
+248294	nahsh:de:01059:58702	Maasbüll Neukruger Straße	54.771506	9.524495
+248295	nahsh:de:01059:58703	Maasbüll Ruhnmark	54.783521	9.550606
+248296	nahsh:de:01059:58704	Maasbüll Rüllschau/Kirche	54.782619	9.532751
+248297	nahsh:de:01059:58710	Maasholm Exhöft	54.695507	9.993200
+248298	nahsh:de:01059:58711	Maasholm Oehe Abzw.	54.699438	9.993018
+248299	nahsh:de:01059:58712	Maasholm Schleimünder Straße	54.701128	9.996902
+248300	nahsh:de:01059:58713	Maasholm Schmiedestraße	54.686637	9.991910
+248301	nahsh:de:01059:59342	Markerup Hauptstraße	54.751389	9.589895
+248302	nahsh:de:01059:60099	Meggerdorf Feuerwehr	54.349098	9.398158
+248303	nahsh:de:01059:60101	Meggerdorf Schule	54.343701	9.385677
+248304	nahsh:de:01059:60102	Meggerdorf Westersee	54.350638	9.388452
+248305	nahsh:de:01059:60120	Mehlby An der Kirsebek	54.664384	9.917966
+248306	nahsh:de:01059:60121	Mehlby Bauernteich	54.665217	9.912505
+248307	nahsh:de:01059:62236	Torsballig Bahnhofstraße	54.670745	9.567197
+248308	nahsh:de:01059:62237	Torsballig Mingab	54.676695	9.553457
+248309	nahsh:de:01059:62238	Torsballig	54.673180	9.555126
+248310	nahsh:de:01059:62239	Torsballig Kirchenholzer Weg	54.672084	9.572143
+248311	nahsh:de:01059:62240	Havetoftloit Sportplatz	54.655525	9.568790
+248312	nahsh:de:01059:62241	Havetoftloit Ülsbyer Straße	54.661613	9.560522
+248313	nahsh:de:01059:62324	Mohrkirch Abzw. Flarup	54.666806	9.719403
+248314	nahsh:de:01059:62326	Mohrkirch Appelberger Straße	54.665356	9.687236
+248315	nahsh:de:01059:62327	Mohrkirch Hauptstraße	54.675715	9.715437
+248316	nahsh:de:01059:62328	Mohrkirch Borrieshaag	54.666078	9.697791
+248317	nahsh:de:01059:62329	Mohrkirch Dreisprung	54.671619	9.706055
+248318	nahsh:de:01059:62331	Mohrkirch Fraulund	54.684782	9.738876
+248319	nahsh:de:01059:62332	Mohrkirch Compagnie	54.675688	9.696444
+248320	nahsh:de:01059:62333	Mohrkirch Norwegen	54.680551	9.686692
+248321	nahsh:de:01059:62334	Pattburg	54.693318	9.732047
+248322	nahsh:de:01059:62335	Mohrkirch Brombeerstraße	54.681313	9.726578
+248323	nahsh:de:01059:62336	Mohrkirch Spenting	54.683689	9.733657
+248324	nahsh:de:01059:62337	Mohrkirch Möllmark	54.688784	9.732103
+248325	nahsh:de:01059:62338	Mohrkirch Westerholz	54.676550	9.694463
+248326	nahsh:de:01059:62902	Munkbrarup Bockholmwik	54.827078	9.605712
+248327	nahsh:de:01059:62904	Munkbrarup Kirche	54.802936	9.561536
+248328	nahsh:de:01059:62905	Munkbrarup Kragholm	54.809843	9.580986
+248329	nahsh:de:01059:62907	Munkbrarup Schule	54.806739	9.556196
+248330	nahsh:de:01059:62908	Munkbrarup Siegum	54.822677	9.620888
+248331	nahsh:de:01059:62910	Munkbrarup-Rüde Dorfstraße	54.822089	9.576960
+248332	nahsh:de:01059:62911	Munkbrarup-Rüde Ost	54.822978	9.595630
+248333	nahsh:de:01059:62912	Munkbrarup-Rüde West	54.823262	9.586822
+248334	nahsh:de:01059:65201	Neuberend Mühle	54.546590	9.542162
+248335	nahsh:de:01059:66925	Nieby Elsthol	54.771614	9.937274
+248336	nahsh:de:01059:67722	Niesgrau	54.742202	9.812229
+248337	nahsh:de:01059:67723	Niesgrau Abzw. Stobdrup	54.734222	9.801275
+248338	nahsh:de:01059:67726	Niesgrau Koppelheck/Schmiede	54.751332	9.848139
+248339	nahsh:de:01059:68062	Norderbrarup Rurup	54.643875	9.734328
+248340	nahsh:de:01059:68064	Norderbrarup Ziegeleistraße	54.655002	9.769044
+248341	nahsh:de:01059:69041	Nübel Abzw. Berendholz	54.553773	9.565110
+248342	nahsh:de:01059:69042	Nübel Berend/Lundberg	54.553122	9.556812
+248343	nahsh:de:01059:69043	Nübel Berendholz	54.557325	9.572864
+248344	nahsh:de:01059:69046	Nübel Kirche	54.562644	9.583139
+248345	nahsh:de:01059:69050	Nübelfeld Süd	54.768688	9.726348
+248346	nahsh:de:01059:70313	Oersberg Landesstraße	54.674673	9.841330
+248347	nahsh:de:01059:70314	Oersberg Arrild	54.678869	9.831299
+248348	nahsh:de:01059:70315	Oersberg Schweltholm	54.674534	9.859391
+248349	nahsh:de:01059:70316	Oersberg Toestorf	54.663117	9.840595
+248350	nahsh:de:01059:72722	Oxbüll Nord	54.807906	9.536907
+248351	nahsh:de:01059:72723	Oxbüll Süd	54.800205	9.536035
+248352	nahsh:de:01059:74301	Pommerby Börsby	54.738017	9.944339
+248353	nahsh:de:01059:74302	Pommerby Falshöft	54.768294	9.955838
+248354	nahsh:de:01059:74303	Pommerby Geltinger Straße	54.757056	9.940563
+248355	nahsh:de:01059:74305	Pommerby Niebyer Straße	54.760317	9.944223
+248356	nahsh:de:01059:75183	Rabel Am Lehmberg	54.690222	9.948755
+248357	nahsh:de:01059:75185	Rabel Bürgermeister-Lass-Weg	54.694630	9.945889
+248358	nahsh:de:01059:75186	Rabel Dorfstraße	54.689736	9.946673
+248359	nahsh:de:01059:75187	Rabel Feuerwehr	54.692764	9.946887
+248360	nahsh:de:01059:75191	Rabel Scheideheck	54.701526	9.941326
+248361	nahsh:de:01059:75197	Rabenholz	54.722688	9.901411
+248362	nahsh:de:01059:75198	Rabenholz Abzw. Stutebüll	54.690747	9.911284
+248363	nahsh:de:01059:75199	Rabenholz Abzw. Vogelsang	54.705347	9.904017
+248364	nahsh:de:01059:75200	Rabenholz Alte Schule	54.721355	9.903091
+248365	nahsh:de:01059:75202	Rabenholz Knefferbek	54.714085	9.905606
+248366	nahsh:de:01059:75203	Rabenkirchen Dorfstraße	54.647679	9.843277
+248367	nahsh:de:01059:75207	Rabenkirchen-Faulück Ekenisser Straße	54.635609	9.871343
+248368	nahsh:de:01059:75211	Rabenkirchen-Faulück Toestorfer Straße	54.654109	9.844833
+248369	nahsh:de:01059:77843	Ringsberg Dorf	54.806876	9.598879
+248370	nahsh:de:01059:77845	Ringsberg Ranmark I	54.796801	9.594516
+248371	nahsh:de:01059:77846	Ringsberg Ranmark II	54.793149	9.591216
+248372	nahsh:de:01059:77847	Ringsberg Süderholz	54.791008	9.570193
+248373	nahsh:de:01059:78372	Roikier	54.783343	9.746576
+248374	nahsh:de:01059:78373	Steinbergkirche Neukirchen Süd	54.793481	9.731882
+248375	nahsh:de:01059:78375	Roikier Nord	54.789289	9.745556
+248376	nahsh:de:01059:78376	Roikier Süd	54.780463	9.746216
+248377	nahsh:de:01059:78613	Rosgaard	54.797419	9.535982
+248378	nahsh:de:01059:78614	Rosgaard Süd	54.793452	9.536773
+248379	nahsh:de:01059:79612	Rüde Am Wald	54.685859	9.660697
+248380	nahsh:de:01059:79613	Rüde Dorfstraße	54.682774	9.636778
+248381	nahsh:de:01059:79614	Rüde Marxen	54.682754	9.671210
+248382	nahsh:de:01059:79615	Mittelangeln-Rüde West	54.685030	9.628123
+248383	nahsh:de:01059:79667	Rüdesüderholz Ost	54.677509	9.667916
+248384	nahsh:de:01059:79668	Rüdesüderholz West	54.675243	9.657142
+248385	nahsh:de:01059:79671	Rügge	54.689423	9.761412
+248386	nahsh:de:01059:79672	Rügge Hye	54.682925	9.789291
+248387	nahsh:de:01059:80727	Satrup Ausackerbrück	54.706910	9.598843
+248388	nahsh:de:01059:80728	Satrup Dänische Schule	54.694818	9.590175
+248389	nahsh:de:01059:80730	Satrup Esmarkholm	54.674223	9.589841
+248390	nahsh:de:01059:80732	Satrup Glücksburger Straße	54.698957	9.605796
+248391	nahsh:de:01059:80734	Satrup Kirchenholz	54.681551	9.578981
+248392	nahsh:de:01059:80735	Satrup Mauenholz	54.687052	9.616999
+248393	nahsh:de:01059:80736	Satrup Nackholz	54.687914	9.571128
+248394	nahsh:de:01059:80739	Satrup Regenbogenschule	54.689416	9.603597
+248395	nahsh:de:01059:80740	Satrup Rehberg	54.675418	9.625482
+248396	nahsh:de:01059:80742	Satrup Schulzentrum	54.694024	9.598438
+248397	nahsh:de:01059:80743	Satrup Stiesholz	54.671054	9.632090
+248398	nahsh:de:01059:80794	Saustrup Dorf	54.671967	9.771325
+248399	nahsh:de:01059:80795	Saustrup Fischerotter Straße	54.675395	9.770615
+248400	nahsh:de:01059:80806	Schaalby Abzw. Kahleby	54.548627	9.640044
+248401	nahsh:de:01059:80812	Schaalby Schaalbyfeld	54.555268	9.659305
+248402	nahsh:de:01059:80813	Schaalby Schule	54.547775	9.627033
+248403	nahsh:de:01059:80814	Schaalby Siedlung	54.545839	9.633764
+248404	nahsh:de:01059:81134	Scheggerott Brarupholz	54.681906	9.801248
+248405	nahsh:de:01059:81136	Scheggerott Ortsmitte	54.672128	9.820551
+248406	nahsh:de:01059:81137	Scheggerott Unterdorf	54.666197	9.809196
+248407	nahsh:de:01059:81246	Scheppern Dorf	54.292842	9.289774
+248408	nahsh:de:01059:81700	Schleswig Dannewerkschule	54.496463	9.525997
+248409	nahsh:de:01059:81737	Schleswig Neukrug	54.527458	9.508515
+248410	nahsh:de:01059:82127	Thumby Nietoft	54.646144	9.641822
+248411	nahsh:de:01059:82128	Schnarup-Thumby Klaholz	54.665240	9.647232
+248412	nahsh:de:01059:82129	Schnarup-Thumby Köhnholz	54.664715	9.649156
+248413	nahsh:de:01059:82130	Schnarup-Thumby Köhnholz-Ost	54.664484	9.667529
+248414	nahsh:de:01059:82131	Schnarup-Thumby Neuer Weg	54.645090	9.655733
+248415	nahsh:de:01059:82132	Schnarup Schmiedeweg	54.640724	9.666657
+248416	nahsh:de:01059:82218	Scholderup Schaalbyer Straße	54.563768	9.676915
+248417	nahsh:de:01059:82219	Scholderup Petersen	54.566658	9.672717
+248418	nahsh:de:01059:82220	Scholderup Scholderupfeld	54.560663	9.671785
+248419	nahsh:de:01059:82476	Schuby Abzw. Moritz	54.506579	9.421222
+248420	nahsh:de:01059:82481	Schuby Friedrichsfeld Nord	54.514888	9.424787
+248421	nahsh:de:01059:82483	Schuby Katenberg	54.500851	9.421571
+248422	nahsh:de:01059:82486	Schuby Schule	54.517078	9.478546
+248423	nahsh:de:01059:82578	Schwackendorf	54.711721	9.935267
+248424	nahsh:de:01059:82579	Schwackendorf Meiereiweg	54.706345	9.937438
+248425	nahsh:de:01059:82927	Schwensby Meierei	54.746669	9.665831
+248426	nahsh:de:01059:82928	Schwensby Mühlenstraße	54.748845	9.659843
+248427	nahsh:de:01059:82929	Schwensbyfeld	54.738837	9.645519
+248428	nahsh:de:01059:82930	Schwenshöh Abzw.	54.591548	9.535856
+248429	nahsh:de:01059:84117	Selk Altmühl	54.460716	9.594453
+248430	nahsh:de:01059:84118	Selk Am Königshügel	54.477374	9.566434
+248431	nahsh:de:01059:84119	Selk Brekendorfer Landstraße	54.470030	9.569187
+248432	nahsh:de:01059:84120	Selk Ehrenmal	54.472040	9.577479
+248433	nahsh:de:01059:84121	Selk Hahnenkrug	54.456497	9.586953
+248434	nahsh:de:01059:84122	Selk Husbarg	54.471819	9.586166
+248435	nahsh:de:01059:84123	Selk Matzenberg	54.472587	9.567142
+248436	nahsh:de:01059:84124	Selk Wedelspang	54.483919	9.564188
+248437	nahsh:de:01059:84624	Sieverstedt Abzw. Jalm	54.637994	9.435394
+248438	nahsh:de:01059:84627	Sieverstedt Großsolter Straße	54.664517	9.455030
+248439	nahsh:de:01059:84637	Sieverstedt Stenderupau/Raiffeisenbank	54.639904	9.463866
+248440	nahsh:de:01059:84678	Silberstedt Abzw. Kockholm	54.575832	9.369320
+248441	nahsh:de:01059:84680	Silberstedt Birkenweg	54.540900	9.399986
+248442	nahsh:de:01059:84681	Silberstedt Eichenkratt	54.517629	9.364241
+248443	nahsh:de:01059:84682	Esperstoft Stapelholmer Weg	54.562796	9.338618
+248444	nahsh:de:01059:84683	Esperstoft Stapelholmer Weg Süd	54.557333	9.338020
+248445	nahsh:de:01059:84684	Esperstoft Auwiesen	54.564876	9.348068
+248446	nahsh:de:01059:84685	Esperstoft Mitte	54.547951	9.336581
+248447	nahsh:de:01059:84686	Silberstedt Esperstoft/Kreuzung	54.556059	9.342248
+248448	nahsh:de:01059:84687	Esperstoft Nord	54.553597	9.340668
+248449	nahsh:de:01059:84688	Silberstedt Esperstoftfeld	54.571331	9.360531
+248450	nahsh:de:01059:84689	Silberstedt Esperstoftfeld/Kamper Weg	54.555860	9.364535
+248451	nahsh:de:01059:84691	Silberstedt Görrisau	54.582506	9.390531
+248452	nahsh:de:01059:84692	Silberstedt Hochmoor	54.537191	9.402052
+248453	nahsh:de:01059:84693	Silberstedt Holm/Abzw. Hochholz	54.503211	9.328015
+248454	nahsh:de:01059:84695	Silberstedt Holmer Weg	54.509962	9.363475
+248455	nahsh:de:01059:84696	Silberstedt Krauheide	54.506356	9.361774
+248456	nahsh:de:01059:84697	Silberstedt Moorweg	54.499835	9.357928
+248457	nahsh:de:01059:84700	Silberstedt Schule	54.514777	9.372961
+248458	nahsh:de:01059:8507	Bergenhusen West	54.378187	9.300214
+248459	nahsh:de:01059:8510	Bergenhusen Schule	54.375988	9.313944
+248460	nahsh:de:01059:85400	Sollerup Hünning	54.569415	9.328110
+248461	nahsh:de:01059:85978	Kupfermühle Kobbermølle Danske Skole	54.830513	9.416215
+248462	nahsh:de:01059:86808	Stangheck Dorfstraße	54.713230	9.859608
+248463	nahsh:de:01059:86809	Stangheck Großkoppel	54.717392	9.859415
+248464	nahsh:de:01059:86810	Stangheck Mariannenhof	54.724666	9.864190
+248465	nahsh:de:01059:86811	Stangheck Rundhof	54.728079	9.844052
+248466	nahsh:de:01059:86812	Stangheck Tranbüll	54.734093	9.866196
+248467	nahsh:de:01059:87107	Norgaardholz Abzw. Habernis	54.778669	9.782831
+248468	nahsh:de:01059:87109	Steinberg(b Flensburg) Dorf	54.755620	9.785084
+248469	nahsh:de:01059:87110	Norgaardholz Gemeinde	54.780510	9.800866
+248470	nahsh:de:01059:87112	Norgaardholz Kösterstraße	54.773600	9.803158
+248471	nahsh:de:01059:87113	Steinberg(b Flensburg) Norderstraße	54.758389	9.786338
+248472	nahsh:de:01059:87116	Steinberghaff	54.768333	9.806966
+248473	nahsh:de:01059:87117	Steinberg(b Flensburg) Östergaard Abzw.	54.758530	9.799405
+248474	nahsh:de:01059:87125	Steinbergkirche Gintoft Nord	54.769559	9.767334
+248475	nahsh:de:01059:87126	Steinbergkirche Gintoft Süd	54.763869	9.764555
+248476	nahsh:de:01059:87127	Steinbergkirche Meiereistraße	54.755411	9.760147
+248477	nahsh:de:01059:87129	Steinbergkirche Schule	54.753322	9.753164
+248478	nahsh:de:01059:87829	Stenderup Schmiedeweg	54.638349	9.490798
+248479	nahsh:de:01059:87877	Sterup Boltoft	54.728134	9.759910
+248480	nahsh:de:01059:87879	Sterup Brunsbüll	54.705236	9.752169
+248481	nahsh:de:01059:87880	Sterup Brunsbüllund Abzw.	54.718508	9.753125
+248482	nahsh:de:01059:87884	Sterup Gemeinschaftsschule	54.729666	9.745549
+248483	nahsh:de:01059:87885	Sterup Grundschule	54.729363	9.741443
+248484	nahsh:de:01059:87886	Sterup Jordan	54.711902	9.765725
+248485	nahsh:de:01059:87888	Sterup Lassholz	54.704470	9.763975
+248486	nahsh:de:01059:87890	Sterup Osterholm	54.735544	9.762142
+248487	nahsh:de:01059:87892	Sterup Kappelner Straße	54.728104	9.737566
+248488	nahsh:de:01059:87893	Sterup Westerstraße	54.725161	9.736515
+248489	nahsh:de:01059:87895	Sterupgaard	54.716465	9.732540
+248490	nahsh:de:01059:87932	Stexwig Süd	54.502873	9.635304
+248491	nahsh:de:01059:87933	Stexwig Dorf	54.507895	9.640952
+248492	nahsh:de:01059:87934	Stexwigfeld	54.489766	9.635612
+248493	nahsh:de:01059:88240	Stolk Ost	54.599815	9.558845
+248494	nahsh:de:01059:88241	Stolk Niederstolk	54.598560	9.547993
+248495	nahsh:de:01059:88242	Stolk Oberstolk	54.598449	9.541753
+248496	nahsh:de:01059:88243	Stolkerfeld Grüner Weg	54.600350	9.506312
+248497	nahsh:de:01059:88244	Stolkerfeld Birkenweg	54.601872	9.498101
+248498	nahsh:de:01059:88245	Stolkerfeld Schmöhl	54.600256	9.525439
+248499	nahsh:de:01059:88247	Stolkerfeld West	54.603338	9.483255
+248500	nahsh:de:01059:88285	Stoltebüll Abzw.	54.703703	9.877198
+248501	nahsh:de:01059:88286	Stoltebüll Dorfstraße	54.700709	9.878694
+248502	nahsh:de:01059:88287	Stoltebüll Groß Vogelsang	54.700318	9.899523
+248503	nahsh:de:01059:88288	Stoltebüll Gulde	54.692970	9.840785
+248504	nahsh:de:01059:88289	Stoltebüll Drült	54.686866	9.867680
+248505	nahsh:de:01059:88290	Stoltebüll Levshöh	54.692967	9.856367
+248506	nahsh:de:01059:88291	Stoltebüll Schrepperie	54.689788	9.827634
+248507	nahsh:de:01059:88292	Stoltebüll Schörderup	54.695104	9.848135
+248508	nahsh:de:01059:88293	Stoltebüll Stenneshöh	54.678417	9.871819
+248509	nahsh:de:01059:88294	Stoltebüll Sünnerschau	54.694222	9.875791
+248510	nahsh:de:01059:88295	Stoltebüll Töstrupholz	54.673352	9.890071
+248511	nahsh:de:01059:88296	Stoltebüll Wittkiel	54.673843	9.880105
+248512	nahsh:de:01059:88566	Struxdorf Dorfstraße	54.630884	9.635063
+248513	nahsh:de:01059:88567	Struxdorf Abzw.	54.635365	9.627253
+248514	nahsh:de:01059:88568	Struxdorf Abzw. Arup	54.622205	9.625683
+248515	nahsh:de:01059:88569	Struxdorf Bellig	54.616160	9.613290
+248516	nahsh:de:01059:88571	Struxdorf Ekebergkrug	54.636097	9.616840
+248517	nahsh:de:01059:88572	Struxdorf Hollmühle	54.625702	9.623644
+248518	nahsh:de:01059:89502	Sörup Abzw. Mooswatt	54.698876	9.653463
+248519	nahsh:de:01059:89503	Sörup Abzw. See-Ende	54.703289	9.637883
+248520	nahsh:de:01059:89504	Sörup Abzw. Südensee	54.698672	9.662888
+248521	nahsh:de:01059:89505	Sörup Buschkoppel	54.756566	9.668855
+248522	nahsh:de:01059:89506	Sörup Dänische Schule	54.718636	9.671434
+248523	nahsh:de:01059:89508	Sörup Hoheluft	54.727552	9.665050
+248524	nahsh:de:01059:89509	Sörup Kiga Arche Noah	54.715753	9.670078
+248525	nahsh:de:01059:89510	Sörup Kiga Villa Kunterbunt	54.715726	9.667436
+248526	nahsh:de:01059:89511	Sörup Lipsdamm	54.707808	9.701186
+248527	nahsh:de:01059:89512	Sörup Mühlenholzer Weg	54.697463	9.669174
+248528	nahsh:de:01059:89514	Sörup See-Ende Dorf	54.705101	9.635757
+248529	nahsh:de:01059:89517	Sörup Südenseeschule	54.716313	9.668927
+248530	nahsh:de:01059:89518	Sörup Vierck	54.703678	9.709038
+248531	nahsh:de:01059:89521	Dingholz Süd	54.734803	9.703016
+248532	nahsh:de:01059:89523	Sörup-Flatzby	54.724987	9.629579
+248533	nahsh:de:01059:89524	Sörup-Flatzby Abzw.	54.723884	9.636653
+248534	nahsh:de:01059:89525	Sörup-Flatzbyholz	54.723845	9.614569
+248535	nahsh:de:01059:89526	Sörup-Gammelby	54.715652	9.632757
+248536	nahsh:de:01059:89527	Sörup-Gammelby Abzw.	54.718557	9.637841
+248537	nahsh:de:01059:89528	Gammelbyholz Nord	54.721226	9.600616
+248538	nahsh:de:01059:89529	Gammelbyholz	54.717360	9.605798
+248539	nahsh:de:01059:89530	Gammelbyholz Ost	54.717411	9.612116
+248540	nahsh:de:01059:89531	Sörup-Gammelbymoor	54.715824	9.650518
+248541	nahsh:de:01059:89534	Sörup-Hollehit	54.757625	9.661499
+248542	nahsh:de:01059:89535	Sörup-Iverslund	54.725927	9.676031
+248543	nahsh:de:01059:89536	Sörup-Mühlenholz	54.692503	9.676026
+248544	nahsh:de:01059:89537	Sörup-Schauby	54.708559	9.687052
+248545	nahsh:de:01059:89538	Sörupholz Grüner Winkel	54.698120	9.694709
+248546	nahsh:de:01059:89539	Sörupholz West	54.698971	9.701670
+248547	nahsh:de:01059:89540	Sörupholz Ost	54.699465	9.707661
+248548	nahsh:de:01059:89542	Winderatt Windgasse	54.736594	9.638703
+248549	nahsh:de:01059:89543	Sörup-Winderatt Kreuzung	54.736445	9.632470
+248550	nahsh:de:01059:89544	Sörup Schmiedebrück	54.726723	9.656310
+248551	nahsh:de:01059:89545	Sörupmühle Nord	54.734218	9.647921
+248552	nahsh:de:01059:89589	Südenseeholz	54.696521	9.687983
+248553	nahsh:de:01059:89598	Süderbrarup Abzw. Güderott	54.630406	9.799819
+248554	nahsh:de:01059:89600	Süderbrarup Fasanenweg	54.633038	9.787657
+248555	nahsh:de:01059:89606	Süderbrarup Schulzentrum	54.638496	9.786623
+248556	nahsh:de:01059:89892	Taarstedt Mitte	54.572414	9.692086
+248557	nahsh:de:01059:89893	Taarstedt Nord	54.577559	9.689776
+248558	nahsh:de:01059:89894	Taarstedt Bachstraße	54.568432	9.689895
+248559	nahsh:de:01059:89895	Taarstedt Kirche	54.575154	9.690633
+248560	nahsh:de:01059:89896	Ulsnis Kiusballig	54.581017	9.716724
+248561	nahsh:de:01059:9000037	Dörpstedt Grundschule	54.439863	9.357566
+248562	nahsh:de:01059:90052	Tarp Kastanienallee	54.655712	9.408662
+248563	nahsh:de:01059:90054	Tarp Keelbek/Pappelweg	54.639051	9.423543
+248564	nahsh:de:01059:90080	Tastrup An der Nybro	54.765486	9.474955
+248565	nahsh:de:01059:90081	Tastrup Ortsmitte	54.765182	9.477762
+248566	nahsh:de:01059:90083	Tastrup Süderfeld	54.761170	9.475439
+248567	nahsh:de:01059:9017034	Steinbergkirche Osterholm Kreuzung	54.742600	9.763348
+248568	nahsh:de:01059:9019839	Iskiersand	54.828505	9.582661
+248569	nahsh:de:01059:90721	Thiesholz	54.660041	9.691220
+248570	nahsh:de:01059:90755	Thumby Feldstraße	54.650731	9.641237
+248571	nahsh:de:01059:90854	Tielen Untere Reihe	54.285413	9.333055
+248572	nahsh:de:01059:90855	Tielen Damm	54.286380	9.337190
+248573	nahsh:de:01059:90857	Tielen Tielenfeld	54.291525	9.327039
+248574	nahsh:de:01059:9085913	Kiesby Bäckerstraat	54.616613	9.823889
+248575	nahsh:de:01059:9085914	Kiesby Möhlenstraat	54.616627	9.825030
+248576	nahsh:de:01059:9098036	Hüsby Norderende	54.498275	9.477778
+248577	nahsh:de:01059:91128	Tolkschuby Hofstraße	54.596973	9.645191
+248578	nahsh:de:01059:91129	Tolkschuby Gräberg	54.589621	9.637974
+248579	nahsh:de:01059:91347	Treia Abzw. Ipland	54.527213	9.320641
+248580	nahsh:de:01059:91348	Treia Dänische Schule	54.517243	9.313281
+248581	nahsh:de:01059:91349	Treia Geilwang	54.525902	9.302655
+248582	nahsh:de:01059:91350	Treia Goosholz	54.493101	9.321217
+248583	nahsh:de:01059:91352	Treia Grüft	54.530134	9.327554
+248584	nahsh:de:01059:91357	Treia Jörtle I	54.505166	9.308754
+248585	nahsh:de:01059:91358	Treia Jörtle II	54.496569	9.316314
+248586	nahsh:de:01059:91362	Nedderwatt	54.535511	9.337477
+248587	nahsh:de:01059:91844	Twedt Boholzau	54.622391	9.665001
+248588	nahsh:de:01059:91845	Twedt Buschau	54.614837	9.678889
+248589	nahsh:de:01059:91846	Twedt Dorfstraße	54.596775	9.676610
+248590	nahsh:de:01059:91849	Twedt Lammershagen	54.601022	9.676448
+248591	nahsh:de:01059:91850	Twedt Neu-Tolkschuby	54.610782	9.660092
+248592	nahsh:de:01059:92463	Unewatt Dorf	54.796448	9.655903
+248593	nahsh:de:01059:95096	Wagersrott Holländerhof	54.663605	9.794860
+248594	nahsh:de:01059:95097	Wagersrott Ost	54.665109	9.804685
+248595	nahsh:de:01059:95098	Wagersrott Gangerschild	54.661340	9.785636
+248596	nahsh:de:01059:96694	Wees Dorf	54.807227	9.521999
+248597	nahsh:de:01059:96695	Wees Gewerbegebiet	54.806656	9.515331
+248598	nahsh:de:01059:96696	Wees Grönholm	54.804171	9.504678
+248599	nahsh:de:01059:96697	Wees Heideweg	54.802554	9.508481
+248600	nahsh:de:01059:96698	Wees Kolk	54.808171	9.526745
+248601	nahsh:de:01059:96721	Weesries	54.795200	9.522941
+248602	nahsh:de:01059:97341	Weißes Roß Schmiedestraße	54.650265	9.588615
+248603	nahsh:de:01059:98113	Wesebykjer	54.757113	9.527986
+248604	nahsh:de:01059:98313	Westerakeby Abzw. Twedt	54.585494	9.689746
+248605	nahsh:de:01059:98314	Westerakeby	54.581116	9.688605
+248606	nahsh:de:01059:98437	Westerholz Abzw. Osterholz	54.808719	9.679600
+248607	nahsh:de:01059:98439	Westerholz Fördestraße	54.810583	9.669888
+248608	nahsh:de:01059:98440	Westerholz Hörreberg	54.796305	9.698602
+248609	nahsh:de:01059:98441	Westerholz Schulstraße	54.804668	9.687242
+248610	nahsh:de:01059:98446	Westerholz(b Langballig) Meiereistraße	54.804260	9.696604
+248611	nahsh:de:01059:98448	Westerholz-Dollerupholz Hafflücke	54.804555	9.708077
+248612	nahsh:de:01059:98449	Westerholz-Dollerupholz Seeklüft	54.804066	9.718508
+248613	nahsh:de:01059:98450	Westerholz-Dollerupholz Kreuzweg	54.798201	9.702199
+248614	nahsh:de:01059:98817	Westscheide Süd	54.627450	9.514759
+248615	nahsh:de:01059:98818	Westscheide Ost	54.632001	9.525803
+248616	nahsh:de:01059:98819	Westscheide Nord	54.632958	9.512457
+248617	nahsh:de:01060:75154	Kaltenkirchen Grundschule am Lakweg	53.839311	9.976440
+248618	nahsh:de:01060:75511	Borstel(b Neumünster) Am Teich	53.969292	9.797557
+248619	nahsh:de:01060:75776	Kaltenkirchen GS Alter Landweg	53.831326	9.970308
+248620	nahsh:de:01061:100336	Winseldorf Oberstraße	53.944407	9.606817
+248621	nahsh:de:01061:100714	Wittenbergen(b Kellinghusen) Mühlenstraße 34	53.928623	9.670145
+248622	nahsh:de:01061:100715	Wittenbergen(b Kellinghusen) Mühlenstraße 3	53.933425	9.687260
+248623	nahsh:de:01061:100716	Wittenbergen(b Kellinghusen) Alte Schule	53.933465	9.680054
+248624	nahsh:de:01061:101829	Wrist Schule	53.931874	9.753091
+248625	nahsh:de:01061:101873	Wulfsmoor Hauptstraße	53.910566	9.725131
+248626	nahsh:de:01061:13586	Breitenberg(b Itzehoe) Sportplatz	53.918313	9.643475
+248627	nahsh:de:01061:13587	Breitenberg(b Itzehoe) Moordiek	53.924005	9.655124
+248628	nahsh:de:01061:15150	Brokstedt Kirche	53.991071	9.815081
+248629	nahsh:de:01061:27178	Fitzbek Bäckerweg	54.002691	9.768285
+248630	nahsh:de:01061:3895	Auufer Dorfstraße	53.921554	9.703935
+248631	nahsh:de:01061:41006	Hennstedt(b Itzehoe) Schulstraße	54.030678	9.717349
+248632	nahsh:de:01061:41008	Hennstedt(b Itzehoe) Seelust	54.025578	9.717566
+248633	nahsh:de:01061:42544	Hingstheide Kreuzphal	53.909671	9.744148
+248634	nahsh:de:01061:43001	Hohenlockstedt Birkenallee	53.965671	9.621511
+248635	nahsh:de:01061:43011	Hohenlockstedt Alter Bahnhof	53.960361	9.621546
+248636	nahsh:de:01061:43012	Hohenlockstedt Fehrsstraße	53.970223	9.631309
+248637	nahsh:de:01061:43013	Hohenlockstedt Hebbelstraße	53.968628	9.625657
+248638	nahsh:de:01061:48723	Kellinghusen Clausthal	53.951504	9.728489
+248639	nahsh:de:01061:48724	Kellinghusen Breslauer Straße	53.956350	9.719172
+248640	nahsh:de:01061:48725	Kellinghusen Marienstraße	53.945580	9.728660
+248641	nahsh:de:01061:48727	Kellinghusen Neumühlener Weg (Mitte)	53.954348	9.707710
+248642	nahsh:de:01061:48728	Kellinghusen Grönhude	53.936643	9.696889
+248643	nahsh:de:01061:48729	Kellinghusen Kolberger Straße	53.955307	9.713177
+248644	nahsh:de:01061:48730	Kellinghusen Krützkamp	53.964603	9.723437
+248645	nahsh:de:01061:48732	Kellinghusen Preußerstraße	53.954468	9.720406
+248646	nahsh:de:01061:48735	Kellinghusen Mühlenbeker Straße	53.942269	9.733102
+248647	nahsh:de:01061:51629	Westermoor(Holst) An Eck	53.911469	9.610533
+248648	nahsh:de:01061:51630	Kronsmoor Alte Landstraße 28	53.908009	9.598396
+248649	nahsh:de:01061:51631	Kronsmoor Moordorfer Weg	53.908236	9.606879
+248650	nahsh:de:01061:51632	Kronsmoor Alte Landstraße 10	53.907202	9.589962
+248651	nahsh:de:01061:56483	Lohbarbek Dorfstraße	53.946064	9.635863
+248652	nahsh:de:01061:63474	Mühlenbarbek Feuerwehr	53.957535	9.666029
+248653	nahsh:de:01061:63475	Mühlenbarbek Wischendamm	53.955883	9.672206
+248654	nahsh:de:01061:70322	Rosdorf Hauptstraße (Nord)	53.987641	9.727919
+248655	nahsh:de:01061:70323	Oeschebüttel Grüner Weg	53.991712	9.722021
+248656	nahsh:de:01061:73257	Peissen Tipohl	54.033337	9.604105
+248657	nahsh:de:01061:74582	Poyenberg Meezener Straße	54.040891	9.692373
+248658	nahsh:de:01061:74583	Poyenberg Am Sportplatz	54.038579	9.695863
+248659	nahsh:de:01061:75236	Rade(b Kellinghusen) Dorfstraße	54.000421	9.741743
+248660	nahsh:de:01061:78502	Rosdorf(Holstein) Hauptstraße (Süd)	53.976168	9.727285
+248661	nahsh:de:01061:78503	Rosdorf(Holstein) Kastanienallee	53.974748	9.722692
+248662	nahsh:de:01061:80567	Sarlhusen Reuthenberg 6	54.022359	9.794206
+248663	nahsh:de:01061:86139	Hohenlockstedt Springhoe 19	53.980926	9.640274
+248664	nahsh:de:01061:86140	Hohenlockstedt Springhoe 35	53.986624	9.650810
+248665	nahsh:de:01061:9000501	Hohenlockstedt Hohenfiert 22	54.007400	9.636630
+248666	nahsh:de:01061:9000502	Hohenlockstedt Hohenfiert 32	54.012530	9.636640
+248667	nahsh:de:01061:9000503	Hohenlockstedt Ridders 15	53.999510	9.605780
+248668	nahsh:de:01061:9000504	Hohenlockstedt Ridders 58	54.002560	9.600690
+248669	nahsh:de:01061:9000505	Hohenlockstedt Ridders/Feuerwehr	54.002260	9.604500
+248670	nahsh:de:01061:9000508	Schlotfeld Mühlenweg	53.944600	9.595500
+248671	nahsh:de:01061:9000509	Sarlhusen Kirschenallee	54.022395	9.791380
+248672	nahsh:de:01061:9000511	Sarlhusen Reuthenberg 16	54.018265	9.799785
+248673	nahsh:de:01061:9000512	Fitzbek Schulstraße	54.002873	9.766600
+248674	nahsh:de:01061:9005295	Hohenlockstedt Schulzentrum	53.968410	9.619392
+248675	nahsh:de:01061:9005316	Hohenlockstedt Hohenfiert 6	53.997810	9.638580
+248676	nahsh:de:01061:9005344	Oesau Dorfstraße	53.950333	9.584384
+248677	nahsh:de:01061:9043019	Hohenlockstedt Lohmühlenweg	53.967317	9.567488
+248678	nahsh:de:01061:9046702	Schlotfeld Möhlenholt	53.954370	9.582990
+248679	nahsh:de:01061:90467031	Schlotfeld Dorfstraße 42 a	53.958610	9.583520
+248680	nahsh:de:01061:9048741	Kellinghusen Mühlenweg	53.939420	9.733950
+248681	nahsh:de:01061:9048742	Kellinghusen Kleiner Kamp	53.939430	9.725920
+248682	nahsh:de:01061:9085866	Hohenlockstedt Ridders 20	53.989221	9.610794
+248683	nahsh:de:01061:98560	Westermoor(Holst) Rechstieg	53.913855	9.625975
+248684	nahsh:de:01061:98561	Westermoor(Holst) An de Wettern	53.913121	9.617345
+248685	nahsh:de:01061:99915	Willenscharen Aukrugstraße	54.014517	9.803601
+248686	nahsh:de:01061:99916	Willenscharen Arpsdorfer Straße	54.009608	9.809216
+248687	nvbw:de:07133:30026	Bad Kreuznach, Diakonie	49.837175	7.862778
+248688	nvbw:de:07133:30027	Bad Kreuznach, Berufsschule	49.835492	7.859504
+248689	nvbw:de:07133:30028	Bad Kreuznach, St.-Fra.-Stift	49.833354	7.859509
+248690	nvbw:de:07133:30029	Bad Kreuznach, Im Schönefeld	49.831094	7.860151
+248691	nvbw:de:07133:30030	Bad Kreuznach, Stettiner Str.	49.830506	7.864894
+248692	nvbw:de:07133:30031	Bad Kreuznach, St.-Wo.-Kirche	49.831074	7.868424
+248693	nvbw:de:07133:30032	Bad Kreuznach, Königsb. Straße	49.831117	7.870998
+248694	nvbw:de:07133:30034	Bad Kreuznach, Dr.-Velten-Str.	49.827947	7.869395
+248695	nvbw:de:07133:30035	Bad Kreuznach, A.-Bechter-Str.	49.826067	7.867719
+248696	nvbw:de:07133:30036	Bad Kreuznach, H.-Klauer-Weg	49.824948	7.866515
+248697	nvbw:de:07133:30037	Bad Kreuznach, Jugendherberge	49.824821	7.863259
+248698	nvbw:de:07133:30038	Bad Kreuznach, Kuhberg	49.822213	7.864018
+248699	nvbw:de:07133:30039	Bad Kreuznach, Tierheim	49.819289	7.865370
+248700	nvbw:de:07133:30040	Bad Kreuznach, G. R.grafenhof	49.814977	7.865190
+248701	nvbw:de:07133:30041	Bad Kreuznach, Ausf. Spreitel	49.812325	7.866035
+248702	nvbw:de:07133:30772	KH, Museum Römerhalle	49.845170	7.845670
+248703	nvbw:de:07133:30838	Bad Kreuznach, DEULA	49.840631	7.841565
+248704	nvbw:de:07133:30840	Bad Kreuznach, Oceanusstraße	49.843061	7.844457
+248705	nvbw:de:08115:7018	Mötzingen Goethe-/Hölderlinstr.	48.531158	8.778903
+248706	nvbw:de:08115:7019	Mötzingen Goethestraße	48.529683	8.774807
+248707	nvbw:de:08115:7020	Mötzingen Brühlstraße	48.532479	8.775579
+248708	nvbw:de:08115:7051	Mötzingen Iselshauser Straße	48.533514	8.770355
+248709	nvbw:de:08121:108	Klingenberg Landgraben	49.121214	9.165713
+248710	nvbw:de:08121:128	Heilbronn Einsteinstraße	49.139210	9.246822
+248711	nvbw:de:08121:130	Klingenberg Felsenstraße	49.119642	9.151811
+248712	nvbw:de:08121:177	Heilbronn Schillerstraße	49.143885	9.231766
+248713	nvbw:de:08121:183	Klingenberg Siebenmorgenweg	49.121241	9.149799
+248714	nvbw:de:08121:191	Heilbronn Wilhelm-Blos-Straße	49.143515	9.248313
+248715	nvbw:de:08121:206	Sontheim Bahnhof Süd	49.122267	9.196009
+248716	nvbw:de:08121:215	Horkheim Wagenburgstraße	49.112671	9.173407
+248717	nvbw:de:08121:35	Heilbronn Karlstor	49.145927	9.234362
+248718	nvbw:de:08121:54	Heilbronn Rampachertal	49.145307	9.249386
+248719	nvbw:de:08121:67	Heilbronn Trappensee/Literaturhaus	49.137394	9.255023
+248720	nvbw:de:08121:7939	Böckingen Jäkleinstraße West	49.128780	9.188553
+248721	nvbw:de:08121:7943	Böckingen Seestraße West	49.131560	9.189343
+248722	nvbw:de:08121:8003	Klingenberg Schlüsseläcker	49.123824	9.150343
+248723	nvbw:de:08121:8192	Heilbronn Pfühlbrunnen	49.143459	9.240605
+248724	nvbw:de:08121:99	Heilbronn Karmeliterstraße	49.142739	9.228712
+248725	nvbw:de:08125:1017	Willsbach B 39	49.134267	9.358420
+248726	nvbw:de:08125:1025	Hößlinsülz Wiesenweg	49.113024	9.366927
+248727	nvbw:de:08125:1026	Hößlinsülz Käppelesfeld	49.117569	9.366653
+248728	nvbw:de:08125:1030	Reisach Frankenhof	49.106009	9.391509
+248729	nvbw:de:08125:1031	Löwenstein Post	49.095063	9.381008
+248730	nvbw:de:08125:1032	Affaltrach Grundschule	49.136421	9.387368
+248731	nvbw:de:08125:1963	Löwenstein Seemühle	49.108493	9.376211
+248732	nvbw:de:08125:2018	Willsbach Breitäcker	49.129941	9.361016
+248733	nvbw:de:08125:2019	Willsbach Neuhaus	49.125033	9.363922
+248734	nvbw:de:08125:2030	Löwenstein Neue Gärten	49.100121	9.379224
+248735	nvbw:de:08125:2031	Affaltrach Rathausgasse	49.134035	9.379579
+248736	nvbw:de:08125:2040	Langgasse (Konventhaus)	49.229137	9.162043
+248737	nvbw:de:08125:2050	Langgasse (Feuersee)	49.230052	9.159780
+248738	nvbw:de:08125:2060	Magnus-/Neue Biberacher Str.	49.223986	9.160561
+248739	nvbw:de:08125:2070	Ferdinandstrasse	49.222877	9.157929
+248740	nvbw:de:08125:2080	Ferdinandstr./K. Czernuska Weg	49.222408	9.155036
+248741	nvbw:de:08125:2090	Fleckensteinstr./Seniorenanl.	49.223851	9.152099
+248742	nvbw:de:08125:2100	Servianstraße	49.226703	9.153563
+248743	nvbw:de:08125:2120	Zeppelinstr. (Edeka)	49.229337	9.156204
+248744	nvbw:de:08125:2130	Hauptstr. (Feuersee)	49.230134	9.159528
+248745	nvbw:de:08125:2140	Marktplatz (Rathaus)	49.230445	9.162106
+248746	nvbw:de:08125:2150	Uhlandstraße	49.231419	9.156456
+248747	nvbw:de:08125:2160	Lerchenstraße	49.230692	9.152809
+248748	nvbw:de:08125:2170	Landgraben (Kindergarten)	49.230533	9.149126
+248749	nvbw:de:08125:2180	Langgasse Hotel Sonne	49.229037	9.162142
+248750	nvbw:de:08125:2200	Bruehlstr. 2 (Rewe)	49.229202	9.188687
+248751	nvbw:de:08125:2220	Lindenplatz (Tal)	49.231361	9.177926
+248752	nvbw:de:08125:2230	Hohenstadt Bushaltestelle	49.243484	9.135929
+248753	nvbw:de:08125:4015	Obersulm Breitenauer See	49.126458	9.389587
+248754	nvbw:de:08125:4016	Obersulm Breitenauer See / B39	49.121202	9.367398
+248755	nvbw:de:08125:4018	Obersulm Breitenauer See P1	49.122596	9.378780
+248756	nvbw:de:08125:4019	Eschenau Friedhof	49.137012	9.400267
+248757	nvbw:de:08125:4210	Weiler Siedlung	49.122161	9.394500
+248758	nvbw:de:08125:44037	Affaltrach Sporthalle	49.135122	9.374751
+248759	nvbw:de:08125:44132	Eichelberg Backhaus	49.113771	9.408307
+248760	nvbw:de:08125:44137	Eichelberg Kelter	49.115958	9.406843
+248761	nvbw:de:08125:4595	Bad Wimpfen, Im Tal	49.231425	9.182291
+248762	nvbw:de:08125:46003	Amorbach (Neckarsulm), Isarstraße	49.211470	9.256124
+248763	nvbw:de:08125:46009	Amorbach (Neckarsulm), Wolgastraße	49.212503	9.253150
+248764	nvbw:de:08125:4601	Bad Wimpfen Friedhof	49.229337	9.152737
+248765	nvbw:de:08125:46051	Neckarsulm, Öhringer Weg	49.203562	9.236532
+248766	nvbw:de:08125:46052	Neckarsulm Stettiner Straße	49.200927	9.236051
+248767	nvbw:de:08125:46053	Neckarsulm, Steppachweg	49.196803	9.234973
+248768	nvbw:de:08125:46071	Amorbach (Neckarsulm), Kelternberg	49.209956	9.258819
+248769	nvbw:de:08125:46072	Amorbach Lahnweg	49.211418	9.260274
+248770	nvbw:de:08125:4878	Siegelbach	49.328108	9.328106
+248771	nvbw:de:08125:5450	Eppingen Edeka	49.133477	8.905197
+248772	nvbw:de:08125:5451	Eppingen Scheuerlesstr. 1(Karlsplatz)	49.139806	8.911889
+248773	nvbw:de:08125:5452	Eppingen Palmbräu	49.138137	8.909150
+248774	nvbw:de:08125:5453	Eppingen Adelshofer Straße	49.139295	8.906446
+248775	nvbw:de:08125:5454	Eppingen Kaiserstraße	49.139865	8.903580
+248776	nvbw:de:08125:5455	Eppingen Evang. Kirche	49.137385	8.906410
+248777	nvbw:de:08125:5456	Eppingen Gesundheitszentrum (GHC)	49.135827	8.903248
+248778	nvbw:de:08125:5457	Eppingen Pfaffenberg	49.137456	8.902736
+248779	nvbw:de:08125:5458	Eppingen Dr.-Emil-Beysel-Straße	49.138754	8.900005
+248780	nvbw:de:08125:5459	Eppingen Richard-Wagner-Straße	49.140335	8.897588
+248781	nvbw:de:08125:5460	Eppingen Kolpingstraße	49.140042	8.899214
+248782	nvbw:de:08125:5461	Eppingen Brettener Straße	49.135822	8.907137
+248783	nvbw:de:08125:5462	Eppingen ASB-Seniorenhaus am Pfaffenberg	49.140582	8.900661
+248784	nvbw:de:08125:5463	Eppingen Emil-Thoma-Straße	49.142210	8.902727
+248785	nvbw:de:08125:5464	Eppingen Geranienstraße	49.143714	8.904927
+248786	nvbw:de:08125:5465	Eppingen Orchideenstraße	49.142521	8.907398
+248787	nvbw:de:08125:5466	Eppingen Talstraße	49.140282	8.909060
+248788	nvbw:de:08125:5467	Eppingen Panoramastraße	49.142245	8.912168
+248789	nvbw:de:08125:5468	Eppingen Am Albertsberg	49.142380	8.910569
+248790	nvbw:de:08125:5469	Eppingen Linsenviertel	49.138531	8.912105
+248791	nvbw:de:08125:5470	Eppingen Rössle	49.137038	8.909778
+248792	nvbw:de:08125:5473	Eppingen Scheuerlesstr. (Schreberg.)	49.140271	8.917701
+248793	nvbw:de:08125:5474	Eppingen Brandströmstraße	49.141387	8.917010
+248794	nvbw:de:08125:5475	Eppingen Bodelschwinghstraße	49.142968	8.917360
+248795	nvbw:de:08125:5476	Eppingen Kneippstraße	49.140929	8.915366
+248796	nvbw:de:08125:5477	Eppingen Bürgerhaus	49.135898	8.910865
+248797	nvbw:de:08125:5478	Eppingen Grüner Hof	49.134746	8.911961
+248798	nvbw:de:08125:5479	Eppingen Bismarckstraße	49.133053	8.908242
+248799	nvbw:de:08125:5480	Eppingen Wilhelm-Frank-Straße	49.130438	8.905628
+248800	nvbw:de:08125:5481	Eppingen Hellbergstraße	49.130067	8.909069
+248801	nvbw:de:08125:5483	Eppingen Berliner Ring	49.131819	8.915366
+248802	nvbw:de:08125:5485	Eppingen Vogelsberg	49.129815	8.915851
+248803	nvbw:de:08125:5486	Eppingen Ostrauer Straße	49.127557	8.913623
+248804	nvbw:de:08125:5487	Eppingen Bienhälderstraße	49.126793	8.917145
+248805	nvbw:de:08125:5488	Eppingen Vogelsgrund	49.129897	8.920334
+248806	nvbw:de:08125:5489	Eppingen Südring	49.131131	8.922481
+248807	nvbw:de:08125:5490	Eppingen Seniorenstift Waldblick	49.132377	8.919148
+248808	nvbw:de:08125:5491	Eppingen Hotschenbergstraße	49.134023	8.919669
+248809	nvbw:de:08125:5492	Eppingen Otto-Hahn-Straße	49.135734	8.920962
+248810	nvbw:de:08125:5493	Eppingen Karlsplatz	49.139178	8.911916
+248811	nvbw:de:08125:5494	Eppingen Aldi	49.133941	8.902565
+248812	nvbw:de:08125:55555	Löwenstein Reisacher Straße	49.101277	9.381412
+248813	nvbw:de:08125:621	Neckarsulm, Häußlerschule Nord	49.189741	9.226381
+248814	nvbw:de:08125:6211	Neckarsulm, Häußlerschule Süd	49.188555	9.226354
+248815	nvbw:de:08125:7912	Roigheim Mühlbacher Höfe	49.369301	9.314793
+248816	nvbw:de:08125:79441	Neckarsulm, Amselweg	49.202655	9.231869
+248817	nvbw:de:08125:79443	Amorbach (Neckarsulm), Rheinstraße	49.212650	9.259484
+248818	nvbw:de:08125:79444	Amorbach (Neckarsulm), Grüne Mitte	49.212826	9.261945
+248819	nvbw:de:08125:79478	Amorbach (Neckarsulm), Weichselstraße	49.214014	9.257615
+248820	nvbw:de:08125:820	Eschenau Gabeläcker	49.137259	9.393566
+248821	nvbw:de:08125:8938	Neckarsulm, Bechtlepl./Südtang.	49.178652	9.230989
+248822	nvbw:de:08125:9105	Neckarsulm, Crailsheimer Weg	49.204202	9.240053
+248823	nvbw:de:08125:913	Roigheim Abzw. Bahnhof	49.361755	9.343512
+248824	nvbw:de:08125:9195	Eppingen Marktplatz	49.136568	8.909006
+248825	nvbw:de:08125:9239	Neckarsulm, Gewerbegebiet Süd	49.179307	9.225415
+248826	nvbw:de:08125:9245	NSU, Viktorshöhe/Kochend. Str.	49.200484	9.232952
+248827	nvbw:de:08125:9431	Neckarsulm Schönbuchstraße	49.201919	9.245178
+248828	nvbw:de:08125:954	Willsbach, Ost	49.137585	9.369451
+248829	nvbw:de:08125:956	Affaltrach Siedlung	49.136265	9.388006
+248830	nvbw:de:08125:960	Weiler Ortsmitte	49.119156	9.397721
+248831	nvbw:de:08125:961	Weiler Schule	49.118721	9.401049
+248832	nvbw:de:08125:963	Löwenstein Ev. Tagungsstätte	49.108278	9.405496
+248833	nvbw:de:08125:964	Löwenstein Abzw Lichtenstern	49.100880	9.408712
+248834	nvbw:de:08125:965	Reisach	49.107499	9.399387
+248835	nvbw:de:08125:966	Lichtenstern	49.097439	9.412080
+248836	nvbw:de:08125:967	Hößlinsülz	49.114973	9.364708
+248837	nvbw:de:08125:969	Löwenstein Teusserbad	49.096466	9.376983
+248838	nvbw:de:08125:970	Löwenstein Rathaus	49.094983	9.380285
+248839	nvbw:de:08125:971	Löwenstein Klinik B 39	49.091786	9.407768
+248840	nvbw:de:08125:972	Hirrweiler	49.092610	9.412395
+248841	nvbw:de:08125:976	Löwenst. Klinik Neulauten. Str	49.088421	9.400151
+248842	nvbw:de:08125:977	Altlautern	49.076383	9.418054
+248843	nvbw:de:08125:nvbw_bb_108	Bei der alten Saline (SRH)	49.233613	9.152854
+248844	nvbw:de:08125:nvbw_bb_408	Praxisklinik Leintal	49.145242	9.122508
+248845	nvbw:de:08125:nvbw_bb_45	Einkaufszentrum (Rewe)	49.148304	9.119274
+248846	nvbw:de:08125:nvbw_bb_46	Einkaufszentrum (Lidl)	49.146629	9.120478
+248847	nvbw:de:08125:nvbw_bb_47	Augelbaumstr. 6	49.149009	9.115187
+248848	nvbw:de:08125:nvbw_bb_49	Mozartstr. - Ecke Schubertstr.	49.149291	9.110076
+248849	nvbw:de:08125:nvbw_bb_50	Eppinger Str. 118	49.148921	9.108108
+248850	nvbw:de:08125:nvbw_bb_52	Eichendorffstr. 8 - Ecke Hölderlinstr.	49.147934	9.098577
+248851	nvbw:de:08125:nvbw_bb_54	Badener Str. 35	49.146359	9.105198
+248852	nvbw:de:08125:nvbw_bb_57	Kirchenplatz	49.142815	9.123568
+248853	nvbw:de:08125:nvbw_bb_58	Hoppenstr.	49.143556	9.126515
+248854	nvbw:de:08125:nvbw_bb_59	Kalte Gasse - Ärztezentrum	49.143861	9.120595
+248855	nvbw:de:08125:nvbw_bb_60	Karlsruher Str. 9/1	49.144531	9.116580
+248856	nvbw:de:08125:nvbw_bb_61	Kulturzentrum, Freibad, Schule	49.143755	9.111666
+248857	nvbw:de:08125:nvbw_bb_62	Karlsruher Str. - Alte Post	49.144866	9.110130
+248858	nvbw:de:08125:nvbw_bb_63	Parkstr. - ASB Pflegeheim	49.142539	9.108342
+248859	nvbw:de:08125:nvbw_bb_64	Röthestr. - Ecke Parkstr.	49.141029	9.105908
+248860	nvbw:de:08125:nvbw_bb_65	Röthestr. Kirschenweg	49.143262	9.105764
+248861	nvbw:de:08125:nvbw_bb_66	Karlsruher Str. Ecke Röthestr.	49.144531	9.106348
+248862	nvbw:de:08125:nvbw_bb_67	Kantstr. 75	49.141158	9.111324
+248863	nvbw:de:08125:nvbw_bb_68	Kantstr. 9	49.139871	9.112546
+248864	nvbw:de:08125:nvbw_bb_69	Einsteinstr. Kiga Lützelfeld	49.141517	9.114873
+248865	nvbw:de:08125:nvbw_bb_70	Schillerstr. 5	49.141440	9.117711
+248866	nvbw:de:08125:nvbw_bb_71	Heilbronner Str. 106	49.143556	9.129812
+248867	nvbw:de:08125:nvbw_bb_72	Eldoradostr. Ecke Hafnerstr.	49.141857	9.133845
+248868	nvbw:de:08125:nvbw_bb_73	Sudetenstr. Ecke Klingenberger Str.	49.140888	9.131123
+248869	nvbw:de:08125:nvbw_bb_74	Südstr. 2	49.140065	9.127341
+248870	nvbw:de:08125:nvbw_bb_75	Festhalle - Friedhof	49.140858	9.122392
+248871	nvbw:de:08125:nvbw_bb_76	Salinenklinik	49.238499	9.113274
+248872	nvbw:de:08125:nvbw_bb_77	Wohnmobilstellplatz/Salineo Ärtzehaus	49.235009	9.114882
+248873	nvbw:de:08125:nvbw_bb_78	Curate Pflegeheim Waldstr. 5	49.236745	9.111459
+248874	nvbw:de:08125:nvbw_bb_79	Versalius Klinik (Ecke Rosentrittstr./Bergstr.)	49.236892	9.107489
+248875	nvbw:de:08125:nvbw_bb_80	Kraichgau-Klinik; Ecke Oststr./Schillerstr.	49.240898	9.111603
+248876	nvbw:de:08125:nvbw_bb_81	Ecke Robert-Koch- / Kantstrasse	49.244751	9.112816
+248877	nvbw:de:08125:nvbw_bb_82	Ecke Lessingstr. / Heinsheimer Str.	49.247425	9.113894
+248878	nvbw:de:08125:nvbw_bb_84	Ecke Johann-Strauß-Str./ Carl-Orff-Weg	49.246973	9.104156
+248879	nvbw:de:08125:nvbw_bb_85	Friedhof (Eingang Dr. Gerhard-Pusch-Str.)	49.242997	9.098191
+248880	nvbw:de:08125:nvbw_bb_86	Post / Aldi, Riemenstr. (Wasserschloß)	49.238065	9.093942
+248881	nvbw:de:08125:nvbw_bb_87	Kraichgau-Raiffeisen-Markt / vor Netto	49.234915	9.093160
+248882	nvbw:de:08125:nvbw_bb_89	Ecke Wartberg / Schwaigerner Str.	49.235255	9.104488
+248883	nvbw:de:08126:10715	Künzelsau Stadthalle	49.280751	9.684917
+248884	nvbw:de:08126:10717	Künzelsau Nagelsberg	49.292834	9.676419
+248885	nvbw:de:08126:10770	Künzelsau Ev. Gemeindehaus	49.280054	9.687693
+248886	nvbw:de:08126:10780	Künzelsau Würzburger Str./HEM	49.285638	9.678889
+248887	nvbw:de:08126:11772	Taläcker Bergbahn Bergstation	49.276303	9.671765
+248888	nvbw:de:08126:18851	Künzelsau Bergbahn Talstation	49.277112	9.684162
+248889	nvbw:de:08126:19702	Künzelsau Seestraße	49.276473	9.685608
+248890	nvbw:de:08126:19703	Künzelsau Haager Weg	49.274029	9.687001
+248891	nvbw:de:08126:19704	Künzelsau Friedhof	49.276362	9.687944
+248892	nvbw:de:08126:19705	Künzelsau Residenz am Fluss	49.281220	9.694358
+248893	nvbw:de:08126:19706	Künzelsau Wiesweg	49.280833	9.697664
+248894	nvbw:de:08126:19707	Künzelsau St. Bernhard	49.279415	9.697664
+248895	nvbw:de:08126:19708	Künzelsau Mittelweg	49.280722	9.701419
+248896	nvbw:de:08126:19709	Künzelsau Amrichshäuser Straße	49.280417	9.702587
+248897	nvbw:de:08126:19711	Künzelsau Hölderlinstraße	49.280669	9.703781
+248898	nvbw:de:08126:19712	Künzelsau Weckrain	49.282029	9.702694
+248899	nvbw:de:08126:19713	Künzelsau Mörikestraße	49.283447	9.700529
+248900	nvbw:de:08126:19714	Künzelsau Schlesierstraße	49.282943	9.698885
+248901	nvbw:de:08126:19715	Künzelsau Garnberger Steige	49.283359	9.696999
+248902	nvbw:de:08126:19716	Künzelsau Mozartstraße	49.283025	9.694304
+248903	nvbw:de:08126:19717	Künzelsau Am Brückenberg	49.283224	9.690028
+248904	nvbw:de:08126:19718	Künzelsau Egerlandweg	49.285721	9.686642
+248905	nvbw:de:08126:19719	Künzelsau Nagelsberger Weg	49.286500	9.684638
+248906	nvbw:de:08126:19720	Künzelsau Bruno-Lambert-Straße	49.288609	9.683084
+248907	nvbw:de:08126:19721	Künzelsau Im Vögelein	49.291222	9.679671
+248908	nvbw:de:08126:19722	Künzelsau Gasthaus Krone	49.291943	9.678557
+248909	nvbw:de:08126:19723	Künzelsau Gymnasium	49.288891	9.680973
+248910	nvbw:de:08126:19724	Künzelsau Berlichingenweg	49.283640	9.683893
+248911	nvbw:de:08126:19725	Künzelsau Mainzer Straße	49.285164	9.682779
+248912	nvbw:de:08126:19726	Künzelsau Würzburger Str./LIDL	49.287584	9.679446
+248913	nvbw:de:08215:12650	Bruchsal Dittmannswiesen	49.118583	8.566025
+248914	nvbw:de:08225:6779	Billigheim, Schlossplatz	49.347404	9.256110
+248915	nvbw:de:08225:6781	Billigheim, Schmelzenhof	49.332733	9.272168
+248916	nvbw:de:08237:7926	Rohrdorf Friedhof Bstg 1	48.470305	8.780363
+248917	nvbw:de:08237:8032	Eyach Sommerhalde Bstg 1	48.448951	8.784778
+248918	nvbw:de:08315:80001	Buchenbach Wiesneckstraße Brücke	47.965974	7.997243
+248919	nvbw:de:08315:80002	Stegen Dorfmitte / Edeka Strecker	47.981731	7.963430
+248920	nvbw:de:08315:80004	Rufbus: Stegen / Haus der Vereine	47.984268	7.952471
+248921	nvbw:de:08315:80005	Zarten / Strudel’s Scheunenlädele	47.975633	7.949973
+248922	nvbw:de:08315:80006	Buchenbach Hitzenhof	47.962991	8.016143
+248923	nvbw:de:08315:80007	Kirchzarten Pfaffeneck	47.965336	7.955157
+248924	nvbw:de:08315:80008	Zarten / St.-Peter-Straße	47.977587	7.953450
+248925	nvbw:de:08315:80009	Kirchzarten Ringstraße	47.962888	7.957762
+248926	nvbw:de:08315:8001	Kirchzarten Dr.-Gemmelsbacher-Straße	47.963321	7.948428
+248927	nvbw:de:08315:80010	Kirchzarten Schauinslandstraße	47.964446	7.961616
+248928	nvbw:de:08315:80012	Buchenbach St. Agatha	47.961342	8.011894
+248929	nvbw:de:08315:80014	Kirchzarten Gerwigstraße / Aldi I	47.968891	7.960600
+248930	nvbw:de:08315:8002	Kirchzarten Dreisambad	47.960831	7.951195
+248931	nvbw:de:08315:8005	Kirchzarten Scharzwaldstraße	47.963297	7.954169
+248932	nvbw:de:08315:8007	Kirchzarten Hauptstr./Arlow Hörgeräte	47.964813	7.954905
+248933	nvbw:de:08315:8008	Kirchzarten Altes Rathaus/Apotheke St. Gallus	47.963953	7.953234
+248934	nvbw:de:08315:8009	Kirchzarten Talvogtei/Rathaus/Mediathek/ewk	47.964831	7.951716
+248935	nvbw:de:08315:8010	Kirchzarten Bahnhofstraße/Greifen-Apotheke	47.966245	7.955759
+248936	nvbw:de:08315:8011	Kirchzarten Oskar-Saier-Haus	47.966864	7.953077
+248937	nvbw:de:08315:8013	Kirchzarten Gerwigstraße	47.969342	7.959783
+248938	nvbw:de:08315:8014	Burg (Brsg) Schlegelhof	47.961511	7.974794
+248939	nvbw:de:08315:8016	Burg (Brsg) Joxenhof	47.957486	7.974623
+248940	nvbw:de:08315:8017	Burg (Brsg) Am Kohlbach	47.956560	7.975512
+248941	nvbw:de:08315:8019	Burg (Brsg) Rainhofscheune	47.962124	7.986032
+248942	nvbw:de:08315:8020	Burg am Wald Pfisterhof	47.971676	7.984127
+248943	nvbw:de:08315:8022	Burg am Wald Mühlenstraße	47.973330	7.982663
+248944	nvbw:de:08315:8023	Buchenbach Vaterunser-Kapelle/Wickenhof	47.972241	7.993416
+248945	nvbw:de:08315:8024	Buchenbach Friedrich-Husemann-Klinik	47.969583	7.996542
+248946	nvbw:de:08315:8026	Kirchzarten Dietenbach Kloster	47.957372	7.949309
+248947	nvbw:de:08315:8027	Kirchzarten Dietenbach/Altes Schulhaus/Jungbauernhof	47.954743	7.945113
+248948	nvbw:de:08315:8029	Oberbirken	47.979343	7.972108
+248949	nvbw:de:08316:214	Kollnau Kohlenbacher Straße	48.106614	7.970006
+248950	nvbw:de:08316:285	Waldkirch Krankenhaus	48.098306	7.952345
+248951	nvbw:de:08316:306	Kollnau Friedhof	48.106497	7.964077
+248952	nvbw:de:08316:307	Kollnau Lärchenweg	48.108492	7.962595
+248953	nvbw:de:08316:308	Kollnau Birkenweg	48.107844	7.967212
+248954	nvbw:de:08316:309	Kollnau Hans-Thoma-Straße	48.108894	7.973276
+248955	nvbw:de:08316:80015	Batzenhäusle St. Carolus	48.090884	7.945266
+248956	nvbw:de:08316:80016	Kollnau Ärztehaus	48.106302	7.974596
+248957	nvbw:de:08316:80017	Kollnau Kreuzsztaße	48.108102	7.976743
+248958	nvbw:de:08316:80019	Waldkirch (Breisgau) Gesundheitszentrum Apotheke	48.098672	7.969700
+248959	nvbw:de:08316:8028	Waldkirch Vorstadtkiosk	48.096908	7.965478
+248960	nvbw:de:08317:12116	Lahr Alte Straße/Terrassenbad	48.341712	7.850764
+248961	nvbw:de:08317:12304	Allmannsweier Schule	48.365322	7.783102
+248962	nvbw:de:08325:1545	Dunningen Seedorf Schule	48.245477	8.490238
+248963	nvbw:de:08325:1768	Oberndorf am Neckar Beffendorf Seedorferweg	48.275774	8.538967
+248964	nvbw:de:08325:27008	Zimmern ob Rottweil Zimmern o.R. Albring	48.167576	8.569838
+248965	nvbw:de:08325:27039	Oberndorf Abzw. Aistaig	48.304505	8.575003
+248966	nvbw:de:08325:27967	Rottweil Saline (Autohaus)	48.148107	8.640922
+248967	nvbw:de:08325:7101	Oberndorf am Neckar Beffendorf Kirche	48.280252	8.539897
+248968	nvbw:de:08325:7110	Bösingen Kasperleshof	48.261850	8.544932
+248969	nvbw:de:08325:7151	Dunningen Kirche	48.213560	8.504189
+248970	nvbw:de:08325:7153	Dunningen Kapelle	48.210082	8.510693
+248971	nvbw:de:08325:7159	Dunningen Abzw. Stampfeweg	48.217897	8.501225
+248972	nvbw:de:08325:7264	Rottweil Seehof	48.179031	8.632477
+248973	nvbw:de:08325:7610	Zimmern ob Rottweil Zimmern o. R. InKom	48.169505	8.565198
+248974	nvbw:de:08325:7611	Zimmern ob Rottweil Zimmern o.R. Rathausstraße	48.168769	8.595197
+248975	nvbw:de:08325:7612	Rottweil KH/Tannstraße	48.165213	8.609620
+248976	nvbw:de:08325:7613	Rottweil Kaiserstr.	48.160680	8.626944
+248977	nvbw:de:08325:7620	Zimmern ob Rottweil Zimmern o.R. Alte Schulstraße	48.168391	8.593652
+248978	nvbw:de:08325:7622	Zimmern ob Rottweil Zimmern o.R. Sportplatz	48.168993	8.576894
+248979	nvbw:de:08325:7632	Zimmern ob Rottweil Zimmern o.R. Schwarzwaldstraße	48.167109	8.584207
+248980	nvbw:de:08325:7664	Zimmern ob Rottweil Zimmern o.R. Im Schönsteinle	48.167109	8.600511
+248981	nvbw:de:08325:7665	Zimmern ob Rottweil Zimmern o.R. Raiffeisenstraße	48.170997	8.575313
+248982	nvbw:de:08325:7666	Zimmern ob Rottweil Zimmern o.R. Steinhäuslebühl	48.172333	8.575237
+248983	nvbw:de:08325:7668	Zimmern ob Rottweil Zimmern o.R. Seniorenwohnanl.	48.167798	8.596904
+248984	nvbw:de:08325:7672	Dunningen Hölderlinstraße	48.207164	8.510567
+248985	nvbw:de:08325:7682	Zimmern ob Rottweil Zimmern o.R. Flözlinger Straße	48.168718	8.583129
+248986	nvbw:de:08325:7728	Zimmern ob Rottweil Stetten Grundschule	48.178905	8.538082
+248987	nvbw:de:08325:7797	Zimmern ob Rottweil Zimmern Römerallee	48.166887	8.565814
+248988	nvbw:de:08325:80005	Schramberg Josef-Andre-Str. / Seniorenzentrum	48.221129	8.387965
+248989	nvbw:de:08325:80006	Schramberg Josef-Andre-Straße	48.219741	8.388657
+248990	nvbw:de:08325:80007	Schramberg Falkensteinstraße	48.214102	8.386923
+248991	nvbw:de:08325:80008	Schramberg Falkensteinstr./Rausteinstr.	48.215078	8.388639
+248992	nvbw:de:08325:80009	Schramberg Falkensteinstr. / Bergstöffel	48.216209	8.389402
+248993	nvbw:de:08325:80011	Schramberg Wolf-Hirth-Straße	48.217544	8.393355
+248994	nvbw:de:08325:80012	Schramberg Weihergasse / Hohenbergstr.	48.219860	8.392025
+248995	nvbw:de:08325:80013	Schramberg Weihergasse	48.221572	8.389690
+248996	nvbw:de:08325:80014	Schramberg Am Sonnenberg	48.222769	8.388315
+248997	nvbw:de:08325:80015	Schramberg Am Sonnenberg/Spielplatz	48.223762	8.388441
+248998	nvbw:de:08325:80016	Schramberg Erhard-Junghans-Str.	48.223056	8.389375
+248999	nvbw:de:08325:80017	Schramberg Erhard-Junghans-Str. / Drosselweg	48.222972	8.390040
+249000	nvbw:de:08325:80018	Schramberg Amselstraße	48.225719	8.390031
+249001	nvbw:de:08325:80019	Schramberg Athletenhalle	48.226611	8.389366
+249002	nvbw:de:08325:80020	Schramberg Auf dem Heideckle / Vogtshof	48.227664	8.392879
+249003	nvbw:de:08325:80021	Schramberg Auf dem Heideckle	48.227198	8.390480
+249004	nvbw:de:08325:80022	Schramberg An der Steige	48.228053	8.391819
+249005	nvbw:de:08325:80025	Schramberg Rathaus	48.225743	8.384758
+249006	nvbw:de:08325:80026	Schramberg Lauterbacher Straße	48.222386	8.382907
+249007	nvbw:de:08325:80027	Schramberg Gewerbepark Junghans	48.221644	8.379871
+249008	nvbw:de:08325:80028	Schramberg Junghans Terassenbau Museum	48.221656	8.377006
+249009	nvbw:de:08325:80029	Schramberg Am Felsenkeller	48.220968	8.379242
+249010	nvbw:de:08325:80030	Schramberg Heilig Geist Kirche	48.221464	8.387094
+249011	nvbw:de:08325:80032	Schramberg Ev. Gemeindehaus	48.226731	8.386321
+249012	nvbw:de:08325:80033	Schramberg An der Steige/Bauernhofweg	48.227940	8.388342
+249013	nvbw:de:08325:80034	Schramberg Schmiedgasse	48.228718	8.391100
+249014	nvbw:de:08325:80036	Schramberg Rosswaldstraße	48.229944	8.391828
+249015	nvbw:de:08325:80037	Schramberg Im Hagenwinkel	48.231351	8.393059
+249016	nvbw:de:08325:80038	Schramberg Goethestraße	48.230088	8.390858
+249017	nvbw:de:08325:80039	Schramberg Goethestr./Paradiesberg	48.229837	8.389070
+249018	nvbw:de:08325:80040	Schramberg Friedhofstraße	48.229789	8.385989
+249019	nvbw:de:08325:80041	Schramberg Tiersteinstr./Friedhof	48.231369	8.384605
+249020	nvbw:de:08325:80042	Schramberg Tiersteinstr./Wendeplatz	48.235461	8.382602
+249021	nvbw:de:08325:80043	Schramberg Tiersteinstr./Hammerwerkshalde	48.234468	8.382845
+249022	nvbw:de:08325:80044	Schramberg Landenbergerstraße	48.231452	8.383563
+249023	nvbw:de:08325:80045	Schramberg Landenbergerstr./Wendeplatz	48.235844	8.379817
+249024	nvbw:de:08325:80046	Schramberg St. Maria Kirche	48.227186	8.384551
+249025	nvbw:de:08325:80047	Schramberg Burgweg	48.228095	8.382629
+249026	nvbw:de:08325:80048	Schramberg Rochus-Merz-Str./Burgweg	48.229472	8.381111
+249027	nvbw:de:08325:80049	Schramberg Rochus-Merz-Str.	48.232075	8.379314
+249028	nvbw:de:08325:80050	Schramberg Rochus-Merz-Str./Höflestr.	48.233756	8.377491
+249029	nvbw:de:08325:80051	Schramberg Sattelecke	48.235264	8.374796
+249030	nvbw:de:08325:80052	Schramberg Schiltachstr./Schilteckstr.	48.235844	8.377203
+249031	nvbw:de:08325:9000	Rottweil Badhaus	48.178881	8.616416
+249032	nvbw:de:08325:9503	Rottweil Schwarzwald Str.	48.171854	8.616685
+249033	nvbw:de:08326:80009	Furtwangen Alte Post	48.049423	8.203101
+249034	nvbw:de:08326:80010	Furtwangen Berliner/Kindergarten	48.046498	8.191243
+249035	nvbw:de:08326:80011	Furtwangen Friedlandweg	48.046787	8.194746
+249036	nvbw:de:08326:80012	Furtwangen Kohlheppstraße	48.047820	8.192725
+249037	nvbw:de:08326:80013	Furtwangen Zur Langeck	48.049357	8.189195
+249038	nvbw:de:08326:80014	Furtwangen Kussenhofhotel	48.049717	8.185988
+249039	nvbw:de:08326:80015	Furtwangen Josef-Dorer-Str. Nord	48.049147	8.185215
+249040	nvbw:de:08326:80016	Furtwangen Josef-Dorer-Straße Süd	48.047952	8.187192
+249041	nvbw:de:08326:80017	Furtwangen Carl-Diem-Straße	48.044649	8.194791
+249042	nvbw:de:08326:80018	Furtwangen Siedle	48.049339	8.203676
+249043	nvbw:de:08326:80019	Furtwangen ALDI/LIDL	48.047976	8.213386
+249044	nvbw:de:08326:80021	Furtwangen Baumannstraße	48.050414	8.209254
+249045	nvbw:de:08326:80022	Furtwangen Uhren-Museum	48.051363	8.206990
+249046	nvbw:de:08326:80023	Furtwangen Weiherstraße Süd	48.046895	8.197405
+249047	nvbw:de:08326:80024	Furtwangen Weiherstraße Nord	48.049087	8.193237
+249048	nvbw:de:08326:80025	Furtwangen Eichendorffstraße	48.049441	8.194728
+249049	nvbw:de:08326:80026	Furtwangen Ganterhofstraße Nord	48.054551	8.188961
+249050	nvbw:de:08326:80027	Furtwangen Ganterhofstraße Süd	48.052546	8.192842
+249051	nvbw:de:08326:80028	Furtwangen Anne-Frank-Schule	48.050005	8.195501
+249052	nvbw:de:08326:80029	Furtwangen Friedhof	48.052678	8.201142
+249053	nvbw:de:08326:80030	Furtwangen Ludwig-Zier-Straße	48.053734	8.196309
+249054	nvbw:de:08326:80031	Furtwangen Albert-Schweitzer-Straße	48.051567	8.196148
+249055	nvbw:de:08326:80032	Furtwangen Studentenwohnheim	48.050252	8.199759
+249056	nvbw:de:08326:80033	Furtwangen Altenheim St. Cyriak	48.051014	8.204538
+249057	nvbw:de:08326:80034	Furtwangen Am Straßberg	48.049591	8.201071
+249058	nvbw:de:08335:2475	Worblingen Goethestraße	47.729731	8.851720
+249059	nvbw:de:08335:80000	Rielasingen Edeka	47.730432	8.846977
+249060	nvbw:de:08335:80001	Rielasingen Rathaus	47.729333	8.844345
+249061	nvbw:de:08335:80003	Rielasingen Friedhof	47.738486	8.834185
+249062	nvbw:de:08335:80005	Rielasingen Bahnhof	47.733447	8.841758
+249063	nvbw:de:08335:80006	Rielasingen Hardtbergstr./Galgenäcker	47.735628	8.842782
+249064	nvbw:de:08335:80008	Rielasingen Aldi	47.736178	8.847732
+249065	nvbw:de:08335:80010	Rielasingen Gutenbergstraße	47.730064	8.832918
+249066	nvbw:de:08335:80012	Rielasingen In Lebern	47.728167	8.836081
+249067	nvbw:de:08335:80013	Rielasingen Steinerweg Mitte	47.725834	8.835137
+249068	nvbw:de:08335:80024	Worblingen Hardberghalle/Friedhof	47.726849	8.861171
+249069	nvbw:de:08335:80026	Worblingen Riedernstr./Naturbad	47.723248	8.863407
+249070	nvbw:de:08335:80029	Worblingen Neugasse	47.725762	8.866084
+249071	nvbw:de:08335:80031	Worblingen Langenäcker/Im Bildstöckle	47.728173	8.860218
+249072	nvbw:de:08335:80033	Worblingen Münchows Lädle	47.729097	8.858323
+249073	nvbw:de:08335:80036	Worblingen Junkernbühl	47.731738	8.853517
+249074	nvbw:de:08335:80038	Worblingen Schmollerstraße	47.729623	8.854739
+249075	nvbw:de:08335:80039	Worblingen Gänseweide/Penny	47.728142	8.850499
+249076	nvbw:de:08335:80043	Arlen Wiesholzer Straße	47.723447	8.844713
+249077	nvbw:de:08335:80052	Worblingen Naturbad (Brücke)	47.721924	8.862940
+249078	nvbw:de:08335:80053	Rielasingen Römerstraße	47.728729	8.831391
+249079	nvbw:de:08335:80054	Rielasingen Hegaustraße	47.730722	8.841731
+249080	nvbw:de:08335:80055	Rielasingen Worblinger Straße	47.731882	8.843051
+249081	nvbw:de:08335:80056	Arlen Bergstraße (Bürgerbus)	47.723761	8.847022
+249082	nvbw:de:08335:80057	Arlen Unter dem Staffel	47.724650	8.849142
+249083	nvbw:de:08335:80058	Arlen Lindenstr./Unterm Rain	47.721973	8.847840
+249084	nvbw:de:08335:80059	Arlen In der Breite	47.721278	8.845441
+249085	nvbw:de:08335:80060	Arlen Kirchäckerstraße	47.723689	8.841938
+249086	nvbw:de:08335:80061	Arlen Dr.-Fritz-Guth-Straße	47.725798	8.842054
+249087	nvbw:de:08335:80062	Rielasingen Steißlinger Straße	47.738752	8.844309
+249088	nvbw:de:08335:80063	Rielasingen Adam-Opel-Straße	47.737840	8.848837
+249089	nvbw:de:08335:80064	Rielasingen Zeppelinstr. Mitte	47.732740	8.847381
+249090	nvbw:de:08335:80065	Rielasingen Pflegezentrum St. Verena	47.728227	8.848639
+249091	nvbw:de:08335:80066	Worblingen Höristraße	47.726330	8.855296
+249092	nvbw:de:08335:80067	Worblingen Riedernstr. Ost	47.723477	8.865959
+249093	nvbw:de:08335:80068	Worblingen Bohlinger Straße	47.727043	8.865671
+249094	nvbw:de:08415:28023	Neuhausen E-Werk	48.530451	9.321413
+249095	nvbw:de:08415:28210	Dettingen Kirchplatz	48.529326	9.345407
+249096	nvbw:de:08415:28232	Dettingen Gluckstraße	48.523484	9.374342
+249097	nvbw:de:08416:2502	Bad Niedernau Schule Bstg 0	48.456846	8.900256
+249098	nvbw:de:08416:2507	Bieringen Taläcker	48.446401	8.852870
+249099	nvbw:de:08416:2871	Hailfingen Nagolder Straße	48.527336	8.865977
+249100	nvbw:de:08416:2875	Hailfingen Industriegebiet	48.528220	8.877017
+249101	nvbw:de:08416:2904	Ergenzingen Höllsteig	48.497343	8.820639
+249102	nvbw:de:08416:2905	Ergenzingen Carl-Zeiss-Str.	48.494161	8.820082
+249103	nvbw:de:08416:2999	Rottenburg Heuberger Hof	48.504156	8.905880
+249104	nvbw:de:08416:3007	Rottenburg Hohenbergschule	48.484213	8.937420
+249105	nvbw:de:08416:3014	Remmingsheim Grundschule	48.484100	8.881877
+249106	nvbw:de:08416:3022	Remmingsheim Rottenburger Str.	48.481390	8.888506
+249107	nvbw:de:08416:3036	Rottenburg Heuberger Warte	48.491090	8.914113
+249108	nvbw:de:08416:3049	Rottenburg Finanzamt	48.474545	8.930741
+249109	nvbw:de:08416:3052	Seebronn Freudenstädter Str.	48.507001	8.873967
+249110	nvbw:de:08416:3059	Bieringen Wachendorfer Str.	48.448448	8.854959
+249111	nvbw:de:08416:3065	Wachendorf Burgmühle	48.426963	8.866188
+249112	nvbw:de:08416:3069	Rottenburg Freibad	48.465784	8.920037
+249113	nvbw:de:08416:3087	Ergenzingen Aldi	48.502436	8.822390
+249114	nvbw:de:08416:3122	Rottenburg Kalkweil	48.471326	8.908260
+249115	nvbw:de:08416:3160	Wachendorf Sportheim	48.430977	8.848226
+249116	nvbw:de:08416:3265	Rottenburg Niedernauer Str.	48.472499	8.932631
+249117	nvbw:de:08416:6321	Schwalldorf Schule	48.448820	8.877439
+249118	nvbw:de:08435:1054	Markdorf (Baden), Gangenweiler	47.742703	9.444824
+249119	nvbw:de:08435:1055	Ittendorf, Stehlinsweiler	47.704795	9.317012
+249120	nvbw:de:08435:1057	Ittendorf, Leiwiesen	47.692117	9.364892
+249121	nvbw:de:08435:1058	Markdorf, Pfannenstiel	47.718069	9.429202
+249122	nvbw:de:08435:1059	Markdorf, Oberleimbach	47.712798	9.424711
+249123	nvbw:de:08435:1060	Markdorf, Unterleimbach	47.713106	9.417300
+249124	nvbw:de:08435:1061	Mrd. Steibensteg Campingplatz	47.715089	9.409251
+249125	nvbw:de:08435:1062	Markdorf, Riedheim	47.704287	9.410239
+249126	nvbw:de:08435:1065	Markdorf, TÜV	47.714793	9.401525
+249127	nvbw:de:08435:1066	Markdorf, Lidl-Markt	47.715361	9.394419
+249128	nvbw:de:08435:1069	Markdorf, Hans-Wagenitz-Str.	47.714327	9.387224
+249129	nvbw:de:08435:1070	Markdorf, Heggelinstr.	47.715953	9.386460
+249130	nvbw:de:08435:1071	Markdorf, Möggenweiler	47.720843	9.404319
+249131	nvbw:de:08435:1072	Markdorf, Friedhof	47.721761	9.399585
+249132	nvbw:de:08435:1074	Markdorf, Spitalstr.	47.723284	9.390027
+249133	nvbw:de:08435:1075	Markdorf, Reußenbachstr.	47.723078	9.394581
+249134	nvbw:de:08435:1077	Markdorf, Lichtenbergstr.	47.724402	9.395991
+249135	nvbw:de:08435:1078	Markdorf, Gehrenberg-Wirtshaus	47.727157	9.395480
+249136	nvbw:de:08435:1093	Markdorf, Allerheiligen	47.734263	9.407697
+249137	nvbw:de:08435:1096	Markdorf, Ringstr.	47.735520	9.384924
+249138	nvbw:de:08435:1100	Markdorf, Kirschgarten	47.732505	9.388032
+249139	nvbw:de:08435:1103	Markdorf, Konrad-Adenauer-Str.	47.720438	9.381331
+249140	nvbw:de:08435:1107	Markdorf, Stüblehof	47.708138	9.380064
+249141	nvbw:de:08435:1108	Markdorf, Bürgberg	47.701144	9.375402
+249142	nvbw:de:08435:1109	Ittendorf, Riedern	47.717005	9.360679
+249143	nvbw:de:08435:1110	Ittendorf, Azenbergstr.	47.701240	9.335769
+249144	nvbw:de:08435:1111	Ittendorf, Breitenbach	47.698906	9.316518
+249145	nvbw:de:08435:261	Markdorf Marktplatz	47.720607	9.391805
+249146	nvbw:de:08435:262	Markd., Hauptstr./ Volksbank	47.721205	9.387476
+249147	nvbw:de:08435:263	Markdorf Stadthalle	47.721743	9.389263
+249148	nvbw:de:08435:4133	Markdorf, Ensisheimer Straße	47.716624	9.388023
+249149	nvbw:de:08435:4148	Markdorf Hundweiler	47.692123	9.345821
+249150	nvbw:de:08435:4149	Markdorf Reute	47.685803	9.348893
+249151	nvbw:de:08435:91306	Markdorf (Baden), Gehrenbergturm	47.735417	9.406942
+249152	nvbw:de:08436:1155	Bad Waldsee, Volkertshaus	47.884872	9.760636
+249153	nvbw:de:08436:48179	Bergatreute, Engetweiler	47.861740	9.781306
+249154	nvbw:de:08436:48180	Bergatreute, Abetsweiler	47.869909	9.760074
+249155	nvbw:de:08436:48184	Bergatreute, Waldseer Str.	47.854217	9.750795
+249156	nvbw:de:08436:48186	Bergatreute, Gwigg	47.867989	9.736938
+249157	nvbw:de:08436:48187	Bergatreute, Gambach	47.859974	9.732330
+249158	nvbw:de:08436:48188	Bergatreute, Oberstocken	47.858780	9.750130
+249159	nvbw:de:08436:48189	Bad Waldsee, Oberurbach	47.876895	9.768146
+249160	nvbw:de:08436:48194	Wolfegg, Poppenhaus	47.871117	9.778782
+249161	nvbw:de:08436:48197	Bergatreute, Friedhofstraße	47.852497	9.746433
+249162	nvbw:de:09776:1983	Heimenkirch, Ziegelstadel	47.631064	9.875162
+249163	nvbw:de:09776:1984	Heimenkirch, Mothen	47.633685	9.875881
+249164	nvbw:de:09776:1985	Heimenkirch, Mothen Abzw.	47.639517	9.873505
+249165	nvbw:de:09776:1986	Heimenkirch, Zwiesele	47.640749	9.868959
+249166	nvbw:de:09776:1987	Heimenkirch, Hämmerle	47.644925	9.866906
+249167	nvbw:gen:8235:1000	Calw ALDI	48.707783	8.760056
+249168	nvbw:gen:8235:1010	Calw Autohaus Müller	48.710848	8.757756
+249169	nvbw:gen:8235:1027	Calw Friedhof	48.719004	8.738640
+249170	nvbw:gen:8235:1029	Calw, Ersatzhalt Krankenhaus	48.715163	8.745018
+249171	nvbw:gen:8235:1037	Calw, Weiherstr.	48.709621	8.755062
+249172	nvbw:gen:8235:1039	Calw Welzbergweg	48.722595	8.740132
+249173	westerwald:gen:6532:17410	Driedorf-Heisterberg Höllkopf/Abzw. Weiher	50.648640	8.160763
+249174	westerwald:gen:6533:76491	Elz Weberstraße West	50.411759	8.025773
+249175	westerwald:gen:6533:76494	Elz Weberstraße Ost	50.410316	8.032106
+249176	westerwald:gen:7137:15278	Bendorf (Rhein) In der Hohl	50.423596	7.580667
+249177	westerwald:gen:7138:13956	Marienhausen Zum Mühlbach	50.563048	7.690055
+249178	westerwald:gen:7143:12014	Hof (Westerw) Rathaus	50.666551	8.014176
+249179	westerwald:gen:7143:12019	Arnshöfen Niederdorfstraße	50.539487	7.867688
+249180	westerwald:gen:7143:12022	Ailertchen Bornweg	50.598671	7.941152
+249181	westerwald:gen:7143:12043	Stockum-Püschen Hauptstraße	50.604458	7.902102
+249182	westerwald:gen:7143:12165	Willmenrod Bornstraße	50.540611	7.981756
+249183	westerwald:gen:7143:12207	Bad Marienberg Langenbach DGH	50.636620	7.947746
+249184	westerwald:gen:7143:12209	Bad Marienberg Busbahnhof	50.656864	7.954905
+249185	westerwald:gen:7143:12471	Rehe Bahnhofstraße	50.633013	8.118677
+249186	westerwald:gen:7143:12472	Rehe Kindergarten	50.634848	8.116746
+249187	westerwald:gen:7143:12473	Höhn Dammstraße	50.614611	7.988421
+249188	westerwald:gen:7143:12474	Selters (Westerw) Trotzendorfstraße	50.530283	7.749254
+249189	westerwald:gen:7143:12486	Hachenburg Neuer Weg	50.659991	7.812028
+249190	westerwald:gen:7143:12550	Bad Marienberg Feuerwehr	50.655344	7.955309
+249191	westerwald:gen:7143:12560	Nisterau Bach	50.656722	7.989284
+249192	westerwald:gen:7143:12565	Bad Marienberg Eichenstruth Marmer Weg	50.644151	7.962694
+249193	westerwald:gen:7143:12572	Bad Marienberg Langenbach An der Schmiede	50.636027	7.949156
+249194	westerwald:gen:7143:12573	Nisterau Marienberger Straße	50.661494	7.976546
+249195	westerwald:gen:7143:12574	Nisterau Pfuhl	50.661688	7.979887
+249196	westerwald:gen:7143:12575	Bad Marienberg Sellwigsweg	50.658112	7.964921
+249197	westerwald:gen:7143:12619	Berzhahn Lindenstraße	50.539361	8.003297
+249198	westerwald:gen:7143:12647	Dernbach (Westerw) Ritzmühle	50.457345	7.805776
+249199	westerwald:gen:7143:12649	Dernbach (Westerw) Rathaus	50.456259	7.791187
+249200	westerwald:gen:7143:12727	Dreisbach Kapellenstraße	50.617136	7.933085
+249201	westerwald:gen:7143:12743	Hüblingen Kirchweg	50.565816	8.086410
+249202	westerwald:gen:7143:12749	Ebernhahn Schenkelberg	50.467913	7.775583
+249203	westerwald:gen:7143:12769	Rennerod Emmerichenhain Westend	50.631931	8.065263
+249204	westerwald:gen:7143:12782	Ellenhausen Im Rosenbusch	50.516993	7.722861
+249205	westerwald:gen:7143:12783	Ellenhausen Sayntalstraße	50.515525	7.723877
+249206	westerwald:gen:7143:12787	Rennerod Emmerichenhain Siegener Straße	50.629663	8.069521
+249207	westerwald:gen:7143:12820	Montabaur Eschelbach Margeritenstraße	50.446541	7.815819
+249208	westerwald:gen:7143:12879	Freirachdorf Feuerwehr	50.583610	7.713995
+249209	westerwald:gen:7143:12880	Freirachdorf Nadelkauter Mühle	50.575703	7.700664
+249210	westerwald:gen:7143:12881	Leuterod Friedhofshalle	50.492688	7.815388
+249211	westerwald:gen:7143:12882	Leuterod Malbergstraße	50.490596	7.822889
+249212	westerwald:gen:7143:12886	Quirnbach (Westerw) Hammelberghalle	50.516890	7.797035
+249213	westerwald:gen:7143:12916	Quirnbach (Westerw) Alte Ölmühle	50.520009	7.787846
+249214	westerwald:gen:7143:12933	Hilgert Faulbach Am Junkernberg	50.465695	7.688591
+249215	westerwald:gen:7143:12956	Fehl-Ritzhausen Höhner Straße	50.642841	8.007097
+249216	westerwald:gen:7143:12970	Goddert Dorfgemeinschaftshaus	50.547085	7.741124
+249217	westerwald:gen:7143:13020	Hachenburg Vor der Struth	50.656135	7.801545
+249218	westerwald:gen:7143:13026	Hahn (b. Marienberg) Dorfgemeinschaftshaus	50.633258	7.942095
+249219	westerwald:gen:7143:13038	Halbs Industriegebiet	50.590317	7.956863
+249220	westerwald:gen:7143:13039	Halbs Feuerwehr	50.589849	7.963709
+249221	westerwald:gen:7143:13104	Helferskirchen Feuerwehrhaus	50.512452	7.814139
+249222	westerwald:gen:7143:13109	Hergenroth Alter Bahnhof	50.580547	7.968631
+249223	westerwald:gen:7143:13110	Hergenroth Westerburger Straße	50.580683	7.973186
+249224	westerwald:gen:7143:13127	Herschbach (b. Selters) Apotheke	50.575658	7.740558
+249225	westerwald:gen:7143:13128	Herschbach (b. Selters) Wiedstraße	50.571636	7.733479
+249226	westerwald:gen:7143:13129	Herschbach (b. Selters) Am Hammelsbach	50.580147	7.735923
+249227	westerwald:gen:7143:13130	Herschbach (b. Selters) Obertor	50.575127	7.741034
+249228	westerwald:gen:7143:13182	Höhn Alter Bahnhof	50.620915	7.975926
+249229	westerwald:gen:7143:13183	Höhn Marktplatz	50.620146	7.987227
+249230	westerwald:gen:7143:13184	Höhn Neuhochstein Feuerwehr	50.622414	7.948222
+249231	westerwald:gen:7143:13185	Höhn Schönberg St. Josef	50.622112	7.968245
+249232	westerwald:gen:7143:13272	Hattert Hütte Bundesstraße	50.648606	7.780821
+249233	westerwald:gen:7143:13416	Kirburg Bundesstraße	50.676269	7.921659
+249234	westerwald:gen:7143:13554	Merkelbach Am Börnchen	50.645462	7.768828
+249235	westerwald:gen:7143:13754	Krümmel Kreisel	50.535873	7.713303
+249236	westerwald:gen:7143:13755	Krümmel Im Wieschen	50.534365	7.724137
+249237	westerwald:gen:7143:13957	Marienrachdorf Auf dem Bruch	50.548506	7.716061
+249238	westerwald:gen:7143:13980	Westerburg Hofwiese	50.560509	7.972485
+249239	westerwald:gen:7143:13981	Höhn Friedhof	50.619872	7.981747
+249240	westerwald:gen:7143:13988	Westerburg Sackgasse	50.562495	7.970617
+249241	westerwald:gen:7143:14008	Meudt Ehringhausen Buchenweg	50.512646	7.895706
+249242	westerwald:gen:7143:14014	Westerburg Stadionstraße	50.560292	7.979627
+249243	westerwald:gen:7143:14035	Montabaur Elgendorf Dernbacher Straße	50.442508	7.797637
+249244	westerwald:gen:7143:14067	Mogendorf Gartenstraße	50.491476	7.760456
+249245	westerwald:gen:7143:14126	Berod (b. Wallmerod) Kindergarten	50.481828	7.935232
+249246	westerwald:gen:7143:14127	Berzhahn Querstraße	50.538585	8.004887
+249247	westerwald:gen:7143:14135	Mündersbach Winfried-Himmerich-Platz	50.605678	7.732509
+249248	westerwald:gen:7143:14194	Herschbach (b. Selters) Freibad	50.581590	7.736776
+249249	westerwald:gen:7143:14299	Niedererbach Bahnhofstraße	50.425897	7.978576
+249250	westerwald:gen:7143:14372	Unnau Korb Hachenburger Straße	50.656682	7.890990
+249251	westerwald:gen:7143:14373	Nordhofen Bahnhofstraße	50.515822	7.753296
+249252	westerwald:gen:7143:14377	Lautzenbrücken Hohensayner Weg	50.672995	7.960987
+249253	westerwald:gen:7143:14378	Wallmerod Frankfurter Straße	50.482474	7.955327
+249254	westerwald:gen:7143:14388	Hundsangen Grundschule	50.454943	7.990281
+249255	westerwald:gen:7143:14389	Molsberg Nussallee	50.482303	7.962676
+249256	westerwald:gen:7143:14409	Ellenhausen Berghof	50.514074	7.714220
+249257	westerwald:gen:7143:14410	Oberhaid Haus Schmidt	50.508618	7.721280
+249258	westerwald:gen:7143:14570	Quirnbach (Westerw) Feuerwehr	50.519123	7.795571
+249259	westerwald:gen:7143:14592	Langenhahn Hölzenhausen Ringstraße	50.593710	7.922081
+249260	westerwald:gen:7143:14655	Helferskirchen Auf der Heide	50.510926	7.813447
+249261	westerwald:gen:7143:14710	Rückeroth Landstraße	50.559362	7.740576
+249262	westerwald:gen:7143:14751	Schenkelberg Hartenfelser Straße	50.579685	7.782599
+249263	westerwald:gen:7143:14790	Seck Am Brunnen	50.576628	8.048510
+249264	westerwald:gen:7143:15113	Vielbach Neue Straße	50.506550	7.771891
+249265	westerwald:gen:7143:15253	Westerburg Jahnstraße	50.565342	7.971219
+249266	westerwald:gen:7143:15254	Westerburg Langenhahner Straße	50.560680	7.968694
+249267	westerwald:gen:7143:15256	Westerburg Schulzentrum	50.558107	7.978675
+249268	westerwald:gen:7143:15306	Wittgert Hauptstraße	50.496734	7.697556
+249269	westerwald:gen:7143:15307	Wittgert Schule	50.501454	7.700008
+249270	westerwald:gen:7143:15901	Mogendorf Kannenbäckerplatz	50.493865	7.760079
+249271	westerwald:gen:7143:16048	Siershahn Schulzentrum	50.486853	7.786651
+249272	westerwald:gen:7143:16063	Norken Weiherplatz	50.674163	7.898850
+249273	westerwald:gen:7143:16065	Langenbach (b. Kirburg) Im Wiesengrund	50.702158	7.939167
+249274	westerwald:gen:7143:16081	Freilingen Wölferlinger Straße	50.560012	7.834639
+249275	westerwald:gen:7143:16106	Herschbach (b. Selters) Bahnhofstraße	50.571162	7.737198
+249276	westerwald:gen:7143:16108	Welkenbach Hauptstraße	50.632472	7.725053
+249277	westerwald:gen:7143:16114	Müschenbach Talweg	50.680333	7.786974
+249278	westerwald:gen:7143:16115	Müschenbach Grundschule	50.682234	7.780255
+249279	westerwald:gen:7143:16117	Hattert Mittelhattert Abzw.	50.652530	7.776841
+249280	westerwald:gen:7143:16118	Hachenburg Grundschule Altstadt	50.659541	7.814364
+249281	westerwald:gen:7143:16119	Gehlert Brunnenplatz	50.640038	7.828710
+249282	westerwald:gen:7143:16123	Mörsbach Burbach Hachenburger Straße	50.728674	7.753476
+249283	westerwald:gen:7143:16124	Mörsbach Niedermörsbach Lichterbach	50.725069	7.768128
+249284	westerwald:gen:7143:16125	Mörsbach Obermörsbach Betzdorfer Straße	50.723727	7.777443
+249285	westerwald:gen:7143:16126	Kundert Brunnen	50.717232	7.790253
+249286	westerwald:gen:7143:16127	Heimborn Ehrlich	50.717312	7.749793
+249287	westerwald:gen:7143:16128	Astert Bitzeweg	50.693418	7.781207
+249288	westerwald:gen:7143:16129	Heimborn Wilhelmstraße	50.709969	7.755452
+249289	westerwald:gen:7143:16130	Astert Zur Ley	50.692268	7.779132
+249290	westerwald:gen:7143:16131	Limbach Bornstube	50.701560	7.798122
+249291	westerwald:gen:7143:16133	Atzelgift Grundschule	50.695096	7.819736
+249292	westerwald:gen:7143:16134	Luckenbach Kindergarten	50.700792	7.833157
+249293	westerwald:gen:7143:16135	Stein-Wingert Mühlenweg	50.723375	7.736183
+249294	westerwald:gen:7143:16136	Mörsbach Niedermörsbach Kindergarten	50.725547	7.764049
+249295	westerwald:gen:7143:16137	Stein-Wingert Alhausen	50.725348	7.720283
+249296	westerwald:gen:7143:16138	Borod Grundschule	50.665269	7.707222
+249297	westerwald:gen:7143:16139	Sessenhausen Kirchplatz	50.527176	7.714022
+249298	westerwald:gen:7143:16142	Kroppach Grundschule	50.694391	7.732725
+249299	westerwald:gen:7143:16144	Vielbach Hinterdorf	50.508801	7.772781
+249300	westerwald:gen:7143:16146	Höchstenbach Mehrzweckhalle	50.634335	7.743020
+249301	westerwald:gen:7143:16147	Müschenbach Schulstraße	50.679440	7.782186
+249302	westerwald:gen:7143:16194	Marienrachdorf Schule	50.548712	7.707150
+249303	westerwald:gen:7143:16201	Wirges Mitte/Stadtplatz	50.471967	7.795742
+249304	westerwald:gen:7143:16210	Lautzenbrücken DGH	50.672500	7.966314
+249305	westerwald:gen:7143:16803	Unnau Stangenrod Unnauer Straße	50.659302	7.902497
+249306	westerwald:gen:7143:16804	Unnau Schule	50.651613	7.912127
+249307	westerwald:gen:7143:16806	Bölsberg Lindenstraße	50.668270	7.914230
+249308	westerwald:gen:7143:16810	Kirburg Bölsberger Straße	50.675996	7.924138
+249309	westerwald:gen:7143:16812	Kirburg DGH	50.677681	7.923779
+249310	westerwald:gen:7143:16815	Neunkhausen Grundschule	50.702374	7.907411
+249311	westerwald:gen:7143:16819	Dreisbach Hauptstraße	50.616492	7.932573
+249312	westerwald:gen:7143:16939	Bad Marienberg Kurapotheke	50.646692	7.945976
+249313	westerwald:gen:7143:16940	Bad Marienberg Zinhain MarienBad	50.644784	7.935690
+249314	westerwald:gen:7143:16941	Bad Marienberg Zinhain Dorfplatz	50.644077	7.928917
+249315	westerwald:gen:7143:16960	Hardt Birkenstraße	50.634785	7.917859
+249316	westerwald:gen:7143:16964	Unnau Hauptstraße	50.648059	7.908265
+249317	westerwald:gen:7143:17910	Westerburg Montessori-Schule	50.568287	7.959738
+249318	westerwald:gen:7143:33433	Bretthausen Hauptstraße	50.672170	8.074471
+249319	westerwald:gen:7143:41706	Willingen (Westerw) Mittelstraße	50.666607	8.086374
+249320	westerwald:gen:7143:41842	Zehnhausen (b. Rennerod) Hauptstraße	50.645120	8.062748
+249321	westerwald:gen:7143:56017	Bad Marienberg Kindergarten	50.657354	7.957232
+249322	westerwald:gen:7143:56497	Nistertal Büdingen Kindergarten/Schule	50.626990	7.897745
+249323	westerwald:gen:7143:56927	Fehl-Ritzhausen DGH	50.644009	8.001681
+249324	westerwald:gen:7143:56928	Fehl-Ritzhausen Herborner Straße	50.643781	8.004573
+249325	westerwald:gen:7143:57153	Großseifen Am Dickenstein	50.635822	7.972566
+249326	westerwald:gen:7143:57154	Großseifen Höhenstraße	50.634153	7.968119
+249327	westerwald:gen:7143:57155	Großseifen Bürgerhaus	50.633845	7.967652
+249328	westerwald:gen:7143:58969	Niederroßbach Schulstraße	50.640346	8.032241
+249329	westerwald:gen:7143:59018	Nistertal Büdingen Brückenstraße	50.628079	7.893676
+249330	westerwald:gen:7143:59039	Norken Westerwaldstraße	50.671481	7.897763
+249331	westerwald:gen:7143:59417	Rennerod Schulen	50.607343	8.071291
+249332	westerwald:gen:7143:59901	Stockhausen-Illfurth Ilsenstraße	50.643707	7.984891
+249333	westerwald:gen:7143:59903	Stockhausen-Illfurth Poststraße	50.645974	7.989966
+249334	westerwald:gen:7143:63385	Oberrod Brunnenplatz	50.585121	8.125558
+249335	westerwald:gen:7143:63418	Westernohe Südstraße	50.587522	8.099058
+249336	westerwald:gen:7143:74005	Dernbach (Westerw) Raiffeisen-Campus	50.451700	7.798239
+249337	westerwald:gen:7143:74928	Niedersayn Haus Schmidt	50.529009	7.832770
+249338	westerwald:gen:7143:76401	Kölbingen Kindergarten	50.550755	7.921560
+249339	westerwald:gen:7143:76402	Guckheim Kindergarten	50.528815	7.944458
+249340	westerwald:gen:7143:76403	Elsoff (Westerw) Schule	50.574443	8.107655
+249341	westerwald:gen:7143:76409	Niedersayn Karnhöfen	50.529003	7.845625
+249342	westerwald:gen:7143:76410	Leuterod Steimelweg	50.492008	7.809917
+249343	westerwald:gen:7143:76411	Dernbach (Westerw) Grundschule	50.458323	7.787675
+249344	westerwald:gen:7143:76412	Ebernhahn Schulstraße	50.474002	7.770176
+249345	westerwald:gen:7143:76413	Ebernhahn Rosenheckplatz	50.468536	7.773733
+249346	westerwald:gen:7143:76414	Rennerod Kindergarten Falterswiese	50.611545	8.065218
+249347	westerwald:gen:7143:76417	Gemünden (Westerw) Grundschule	50.557519	8.015856
+249348	westerwald:gen:7143:76424	Hahn am See Campingplatz	50.526148	7.902354
+249349	westerwald:gen:7143:76425	Kaden Schule	50.548386	7.919538
+249350	westerwald:gen:7143:76426	Guckheim Schule	50.529260	7.945212
+249351	westerwald:gen:7143:76427	Rotenhain Brunnenstraße	50.600097	7.884082
+249352	westerwald:gen:7143:76428	Rotenhain Todtenberg	50.607628	7.881773
+249353	westerwald:gen:7143:76430	Stockum-Püschen Schule	50.606425	7.904546
+249354	westerwald:gen:7143:76431	Stockum-Püschen Kindergarten	50.604738	7.900027
+249355	westerwald:gen:7143:76432	Stockhausen-Illfurth Hunsburg	50.652747	7.992976
+249356	westerwald:gen:7143:76435	Kölbingen Schönberg Abzw.	50.546571	7.938053
+249357	westerwald:gen:7143:76436	Westerburg Gershasen In der Schweiz	50.556640	7.956881
+249358	westerwald:gen:7143:76437	Westerburg Feuerwehr	50.543454	7.953881
+249359	westerwald:gen:7143:76438	Kölbingen Waldstraße	50.552005	7.935439
+249360	westerwald:gen:7143:76439	Kölbingen Klosterstraße	50.549905	7.927704
+249361	westerwald:gen:7143:76440	Brandscheid Gemeindebüro	50.557770	7.920266
+249362	westerwald:gen:7143:76441	Kaden Härtlinger Straße	50.548546	7.914230
+249363	westerwald:gen:7143:76442	Härtlingen Schulstraße	50.539858	7.915487
+249364	westerwald:gen:7143:76443	Elbingen Backes	50.527622	7.909882
+249365	westerwald:gen:7143:76444	Mähren Feuerwehr	50.524732	7.921048
+249366	westerwald:gen:7143:76445	Hahn am See Elbinger Straße	50.524378	7.892293
+249367	westerwald:gen:7143:76446	Hahn am See Oberste Garten	50.521265	7.890236
+249368	westerwald:gen:7143:76447	Arnshöfen Hauptstraße	50.540343	7.868595
+249369	westerwald:gen:7143:76448	Wölferlingen Freilinger Straße	50.561645	7.851581
+249370	westerwald:gen:7143:76449	Niedersayn Friedhof	50.527330	7.841071
+249371	westerwald:gen:7143:76450	Kuhnhöfen Bachstraße	50.531196	7.861813
+249372	westerwald:gen:7143:76451	Westerburg Lindenstraße	50.549323	7.988583
+249373	westerwald:gen:7143:76454	Guckheim Zur Heide	50.527233	7.944835
+249374	westerwald:gen:7143:76455	Weltersburg Dorfplatz	50.522819	7.957897
+249375	westerwald:gen:7143:76456	Girkenroth Feuerwehr	50.520151	7.969844
+249376	westerwald:gen:7143:76457	Salz (Westerw) Schulstraße	50.509567	7.963125
+249377	westerwald:gen:7143:76459	Bilkheim Wendeplatz	50.498374	7.950719
+249378	westerwald:gen:7143:76460	Herschbach (b. Wallmerod) Witgert	50.505859	7.934765
+249379	westerwald:gen:7143:76462	Herschbach (b. Wallmerod) Hauptstraße	50.504590	7.926734
+249380	westerwald:gen:7143:76464	Wallmerod Alter Bahnhof	50.491574	7.944368
+249381	westerwald:gen:7143:76465	Bilkheim Felsenstraße	50.496894	7.946704
+249382	westerwald:gen:7143:76468	Berod (b. Wallmerod) Zehnhausen Abzw.	50.483080	7.928701
+249383	westerwald:gen:7143:76469	Meudt Bahnhofstraße	50.491556	7.896676
+249384	westerwald:gen:7143:76470	Meudt Benzstraße	50.489059	7.894197
+249385	westerwald:gen:7143:76471	Wallmerod Dörrbach	50.493820	7.945140
+249386	westerwald:gen:7143:76472	Niederahr Alte Schule	50.493625	7.861382
+249387	westerwald:gen:7143:76474	Moschheim Dorfgemeinschaftshaus	50.479296	7.841574
+249388	westerwald:gen:7143:76476	Bannberscheid Bergstraße	50.472447	7.839292
+249389	westerwald:gen:7143:76477	Staudt Festplatz	50.465500	7.825763
+249390	westerwald:gen:7143:76480	Herschbach (b. Wallmerod) Grundschule	50.506636	7.924937
+249391	westerwald:gen:7143:76481	Meudt Dahlen Rhönstraße	50.479422	7.899686
+249392	westerwald:gen:7143:76482	Ruppach-Goldhausen Kindergarten	50.463379	7.880543
+249393	westerwald:gen:7143:76483	Heiligenroth Rasthaus	50.455149	7.869655
+249394	westerwald:gen:7143:76493	Niedersayn Untere Mühle	50.526314	7.827892
+249395	westerwald:gen:7143:76496	Höhn Kindergarten	50.616453	7.985933
+249396	westerwald:gen:7143:76498	Herschbach (b. Wallmerod) Wahnscheid	50.510001	7.937693
+249397	westerwald:gen:7143:76499	Ettinghausen Köppelstraße	50.516147	7.872925
+249398	westerwald:gen:7143:76500	Höhn Schule	50.616185	7.984235
+249399	westerwald:gen:7143:76501	Oberroßbach Dorfgemeinschaftshaus	50.651921	8.039625
+249400	westerwald:gen:7143:76502	Neustadt (Westerw) Neustadt ( Westerw) Bahnhof	50.632700	8.040685
+249401	westerwald:gen:7143:76503	Neustadt (Westerw) Neustadt ( Westerw) Kindergarten	50.630370	8.039796
+249402	westerwald:gen:7143:76504	Hellenhahn-Schellenberg Grundschule	50.614155	8.023833
+249403	westerwald:gen:7143:76505	Zehnhausen (b. Wallmerod) Everhards-Linde	50.475717	7.923644
+249404	westerwald:gen:7143:76506	Rennerod Emmerichenhain Kirche	50.631116	8.068165
+249405	westerwald:gen:7143:76507	Leuterod Dorfplatz	50.493025	7.820769
+249406	westerwald:gen:7143:76508	Ötzingen Ahornweg	50.501157	7.829312
+249407	westerwald:gen:7143:76509	Ötzingen Sainerholz Talstraße	50.516759	7.850476
+249408	westerwald:gen:7143:76511	Bad Marienberg Langenbach Westerburger Straße	50.636757	7.945338
+249409	westerwald:gen:7143:76512	Langenhahn Hölzenhausen Bundesstraße	50.592775	7.922764
+249410	westerwald:gen:7143:76513	Bad Marienberg Langenbach Stärkemühle	50.636893	7.944242
+249411	westerwald:gen:7143:76514	Langenhahn Im Oberdorf	50.583461	7.918218
+249412	westerwald:gen:7143:76515	Salzburg (Westerw) Köln-Leipziger Straße	50.665474	8.048599
+249413	westerwald:gen:7143:76517	Helferskirchen Westerwaldstraße	50.516702	7.812459
+249414	westerwald:gen:7143:76518	Niederahr Schule	50.490665	7.864903
+249415	westerwald:gen:7143:76521	Bellingen Dorfgemeinschaftshaus	50.589530	7.906657
+249416	westerwald:gen:7143:76522	Langenhahn Schule/Kindergarten	50.582668	7.922332
+249417	westerwald:gen:7143:76523	Bad Marienberg Bergstraße	50.648350	7.954627
+249418	westerwald:gen:7143:76524	Enspel Stöffel-Halle	50.617598	7.884711
+249419	westerwald:gen:7143:76526	Elsoff (Westerw) Lindenhof	50.561211	8.103343
+249420	westerwald:gen:7143:76527	Niederahr Kindergarten	50.493322	7.862361
+249421	westerwald:gen:7143:76528	Nister-Möhrendorf Hauptstraße	50.657707	8.074884
+249422	westerwald:gen:7143:76530	Seck Lindenweg	50.577335	8.044629
+249423	westerwald:gen:7143:76532	Nister-Möhrendorf Grundschule	50.656363	8.073519
+249424	westerwald:gen:7143:76533	Meudt Schule	50.496911	7.895805
+249425	westerwald:gen:7143:76534	Meudt Dahlen Sauerlandstraße	50.480851	7.900153
+249426	westerwald:gen:7143:76535	Berod (b. Wallmerod) Unterdorf	50.480914	7.935151
+249427	westerwald:gen:7143:76536	Salz (Westerw) Schule	50.513594	7.963673
+249428	westerwald:gen:7143:76537	Herschbach (b. Wallmerod) Kindergarten	50.507310	7.925333
+249429	westerwald:gen:7143:76538	Herschbach (b. Wallmerod) Bahnhofstraße	50.504945	7.927165
+249430	westerwald:gen:7143:76539	Elbingen Alte Schule	50.527541	7.911543
+249431	westerwald:gen:7143:76540	Oberahr Brunnenstraße	50.504528	7.868478
+249432	westerwald:gen:7143:76542	Steinefrenz Kindergarten	50.459993	7.933507
+249433	westerwald:gen:7143:76544	Hof (Westerw) Schule	50.673013	8.019045
+249434	westerwald:gen:7143:76545	Höhn Kirchstraße	50.617359	7.987316
+249435	westerwald:gen:7143:76546	Norken Kindergarten	50.670769	7.896030
+249436	westerwald:gen:7143:76547	Stockhausen-Illfurth DGH	50.645519	7.986661
+249437	westerwald:gen:7143:76551	Rennerod St.-Hubertus-Platz	50.606631	8.067545
+249438	westerwald:gen:7143:76552	Bad Marienberg Bahnhofstraße	50.646219	7.946093
+249439	westerwald:gen:7143:76553	Hardt Alte Schule	50.634763	7.919386
+249440	westerwald:gen:7143:76554	Ailertchen Kirche	50.600741	7.939391
+249441	westerwald:gen:7143:76556	Bad Marienberg Langenbach Kindergarten	50.638204	7.939894
+249442	westerwald:gen:7143:76557	Unnau Kindergarten	50.650155	7.910358
+249443	westerwald:gen:7143:76563	Salz (Westerw) Hainstraße	50.508521	7.957726
+249444	westerwald:gen:7143:76564	Winnen Dorfgemeinschaftshaus	50.570974	8.010816
+249445	westerwald:gen:7143:76565	Berzhahn Schneidmühle	50.546269	8.009172
+249446	westerwald:gen:7143:76567	Homberg Obere Dorfstraße	50.640864	8.105157
+249447	westerwald:gen:7143:76568	Waigandshain Hauptstraße	50.643445	8.084164
+249448	westerwald:gen:7143:76569	Rennerod Alsberg/Bundesstraße	50.625503	8.075315
+249449	westerwald:gen:7143:76573	Langenhahn Hinterkirchen Am Mauernstück	50.582617	7.925288
+249450	westerwald:gen:7143:76574	Langenhahn Westerburger Straße	50.583313	7.919610
+249451	westerwald:gen:7143:76575	Langenhahn Hintermühlen Unterer Mühlenweg	50.573650	7.912496
+249452	westerwald:gen:7143:76576	Rothenbach Brunnenstraße	50.562883	7.900063
+249453	westerwald:gen:7143:76577	Rothenbach Himburg	50.567785	7.891197
+249454	westerwald:gen:7143:76578	Rothenbach Obersayn Bundesstraße	50.550162	7.885268
+249455	westerwald:gen:7143:76579	Ettinghausen Auf der Heide	50.520266	7.876473
+249456	westerwald:gen:7143:76580	Stein-Neukirch Am Christenrain	50.674681	8.053738
+249457	westerwald:gen:7143:76581	Waldmühlen Backhaus	50.586467	8.063601
+249458	westerwald:gen:7143:76582	Rennerod Bahnhofstraße	50.615563	8.069467
+249459	westerwald:gen:7143:76583	Rennerod Grundschule	50.603637	8.069827
+249460	westerwald:gen:7143:76586	Rennerod Emmerichenhain Waigandshainer Straße	50.633652	8.067797
+249461	westerwald:gen:7143:76587	Rothenbach Obersayn Dorfgemeinschaftshaus	50.550196	7.880866
+249462	westerwald:gen:7143:76604	Stein-Neukirch Am Spielplatz	50.673850	8.045779
+249463	westerwald:gen:7143:76623	Obererbach (b. Montabaur) Florheckstraße	50.442456	7.967670
+249464	westerwald:gen:7143:76742	Hellenhahn-Schellenberg Neue Straße	50.612451	8.025863
+249465	westerwald:gen:7143:78053	Westerburg IBB	50.564612	7.960035

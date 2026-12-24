@@ -118,8 +118,9 @@ class Timetable:
 
 def add_trips(built, timetable, chosen, output, prefix="", by_hand={}, ticket=1, without={}):
     """Writes the finished files anew with the trips chosen = {trip: [kinds of day]}. An empty prefix: the file is the country's own, stations and trips keep its ids.
-    ticket: whether the Deutschlandticket holds on these trips. without: {kind of day: [numbers of trips of ours that go]}; a station that loses its last call stays,
+    ticket: whether the Deutschlandticket holds on these trips, or a function that says it for a trip. without: {kind of day: [numbers of trips of ours that go]}; a station that loses its last call stays,
     with fewer served_days."""
+    holds = ticket if callable(ticket) else lambda _: ticket
     fresh = {trip: timetable.calls[trip] for trip, kinds in chosen.items() if kinds}
     stops, parent, count = timetable.stops, timetable.parent, len(built.names)
     # stations: one per stop of the timetable file
@@ -205,7 +206,7 @@ def add_trips(built, timetable, chosen, output, prefix="", by_hand={}, ticket=1,
         order = order[~np.isin(order, without.get(kind, []))]
         row_of = np.repeat(begins[order] - np.r_[0, np.cumsum(lengths[order])[:-1]], lengths[order]) + np.arange(lengths[order].sum())
         waits = [0 if number == 0 else a[2] - a[1] for _, _, part in rows for number, a in enumerate(part[:-1])]
-        more = {"hop_arrival_station": [b[0] for _, b in hops], "hop_ride": [b[1] - a[2] for a, b in hops], "hop_dwell": waits, "hop_flags": [int(a[3]) + 2 * int(b[4]) for a, b in hops], "hop_deutschlandticket": [ticket] * len(hops)}
+        more = {"hop_arrival_station": [b[0] for _, b in hops], "hop_ride": [b[1] - a[2] for a, b in hops], "hop_dwell": waits, "hop_flags": [int(a[3]) + 2 * int(b[4]) for a, b in hops], "hop_deutschlandticket": [holds(trip) for trip, _, part in rows for _ in part[1:]]}
         assert max(more["hop_ride"] + more["hop_dwell"], default=0) < 65535
         moved_to = np.full(lengths.sum(), -1)                      # the few hops listed apart keep their values under their new number
         moved_to[row_of] = np.arange(len(row_of))
@@ -215,7 +216,7 @@ def add_trips(built, timetable, chosen, output, prefix="", by_hand={}, ticket=1,
             still = np.argsort(places_now)[(places_now < 0).sum():]
             apart[name], apart[value] = places_now[still].astype(day[name].dtype), day[value][still]
         more_trips = {"trip_first_station": [part[0][0] for _, _, part in rows], "trip_start_time": [part[0][2] for _, _, part in rows], "trip_hops": [len(part) - 1 for _, _, part in rows],
-                      "trip_mode": [1 if timetable.routes[timetable.trips[trip][0]][2] in (1, 109) or 400 <= timetable.routes[timetable.trips[trip][0]][2] < 700 else 0 for trip, _, _ in rows], "trip_deutschlandticket": [ticket] * len(rows)}
+                      "trip_mode": [1 if timetable.routes[timetable.trips[trip][0]][2] in (1, 109) or 400 <= timetable.routes[timetable.trips[trip][0]][2] < 700 else 0 for trip, _, _ in rows], "trip_deutschlandticket": [holds(trip) for trip, _, _ in rows]}
         assert set(day) <= set(more) | set(more_trips) | {"mismatch_hop", "mismatch_station", "long_ride_hop", "long_ride_seconds", "long_dwell_hop", "long_dwell_seconds"}, "a stream this program does not know"
         streams = {name: apart[name] if name in apart else np.r_[values, np.array(more[name], dtype=values.dtype)][row_of] if name in more else np.r_[values, np.array(more_trips[name], dtype=values.dtype)][order] if name in more_trips else values
                    for name, values in day.items()}
