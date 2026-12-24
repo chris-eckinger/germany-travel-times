@@ -35,6 +35,16 @@ J. Riedel, a geographer in Leipzig, wrote in his [dissertation of 1911](https://
 
 **Where the comparison breaks.** He starts by motor cab to the station (3 minutes for the ticket), we walk or take the tram. His time ends at the station; ours is the best tile within 2.5 km of the town's centre. He walks at 4 km/h. Areas today are tiles times the average size of a tile (0.22 km²).
 
+**How he settled what we still argue about** (pages 39 to 60, text of the scan):
+
+- **Nights:** counted. Without them one no longer tells main lines from branch lines, and one would not know what to do with trains just after midnight or just before six. The price, he says, is that all averages rise; he accepts it.
+- **Walks:** 4 km/h on the flat, another speed in the hills, and rests on long marches (half an hour in the fourth hour, spread out so that no jump appears on the map). In larger towns 5 minutes to get off, then tram or cab at 5 minutes per kilometre, also at night. At the start the cab to each station, plus 3 minutes for the ticket.
+- **Once a day:** the same measure. A ship that leaves once a day and takes 2 days counts as 2½ days, because one waits half a day on average (page 39). Trains that run only on some days are averaged over the week; for Sundays he showed that it changes little (10 minutes for Breslau) and left them out (page 43).
+- **Steps:** parts of the day, because people think in days: 3, 6, 12, 24 hours. Closer than 3 hours only on special maps of a small area. Far away wider steps are allowed, if the widths can still be compared. A line that matters may be added on its own (pages 50 and 51).
+- **Colours:** a must. The order of the rainbow, with one basic colour for each larger group of steps, such as four reds for the first ten days and two yellows for the next ten (page 51, a proposal by Eckert). Today's advice speaks against a rainbow; the grouping is the part worth keeping in mind.
+- **Small islands around stations:** he joined them along the railway to keep the map calm, since a field between two stations matters little (page 52). We draw every tile.
+- **Borders:** do not stop at them (page 53).
+
 **What it means here.** A sentence for a page about the method or for a talk: "A geographer in Leipzig worked out such a map by hand in 1911." It also supports the choice to count waiting. Literal method, nothing to build.
 
 ## 2. Three countries, then and today (picture `three_countries.png`)
@@ -56,7 +66,7 @@ One look and one scale for France (Paris 1900), Great Britain (London 1888) and 
 - **Great Britain:** E. Foxwell and T. C. Farrer, [Express Trains, English and Foreign, 1889](https://archive.org/details/expresstrainsen00foxwgoog) (not in copyright; the figures used were read in the scan). They are **averages of the expresses** of August 1888, so the fastest train was a little quicker than drawn. Edinburgh is the time from September 1888.
 - **Coaches before the railway:** London 1750s to 1830s in W. T. Jackman, [The Development of Transportation in Modern England, 1916](https://archive.org/details/developmentoftra02jackuoft), appendix 5 (single trips; read by a helper, not checked again): Edinburgh 10 days in the summer of 1754, 45½ hours in 1836.
 
-**Limits.** Berlin to Hannover takes 2 h 50 instead of less than two hours, because the direct line is closed until December 2027; that is said in the picture. For Görlitz building works were not looked up, so it should not be told as a story. The countries are not a race: each old table chose its own towns, at different distances.
+**Limits.** Berlin to Hannover takes 2 h 50. The line is being rebuilt from 2 October 2026 to 11 December 2027, closed in sections, and the long-distance trains go by Magdeburg, 60 to 80 minutes longer ([Deutsche Bahn, plan from 13 December 2026](https://lehrte-berlin.deutschebahn.com/verkehrskonzept/fernverkehr.html) and [start page of the project](https://lehrte-berlin.deutschebahn.com/), both without a date of their own, read on 24 December 2026). The press agency dpa wrote of a full closure for 14 months ([2 October 2026](https://www.volksstimme.de/panorama/bahnstrecke-hannover-berlin-seit-dem-morgen-gesperrt-4330412)); the railway's own page is newer and more exact, so the pictures say "building works", not "closed". For Görlitz building works were not looked up, so it should not be told as a story. The countries are not a race: each old table chose its own towns, at different distances.
 
 **More countries.** Part II of the British book lists the best expresses of most European countries in 1888. Best next source for the same picture elsewhere.
 
