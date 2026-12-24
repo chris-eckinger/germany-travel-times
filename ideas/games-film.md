@@ -1377,6 +1377,21 @@ All abstracts only.
 | [Loading screens one can play with, 2016](https://doi.org/10.1145/2851581.2892308) and [2023](https://doi.org/10.1080/0144929x.2023.2224901) | Waiting feels shorter with something to do than with a bar | Our map can be moved and tapped while it calculates; that is the same thing |
 | [Delay in games, 2012](https://doi.org/10.1145/2338676.2338683) and [2015](https://doi.org/10.1145/2702123.2702432) | Delay hurts when aiming fast (from 41 thousandths of a second); in calm games people get used to it within minutes | Nothing new: a tap needs an answer at once, the colours may follow (23) |
 
+### Eighth round, 24 December 2026: weather maps on television, news graphics, explainers
+
+The neighbouring field: maps understood in ten seconds by people who did not ask for them. The first two read in full, the rest abstracts.
+
+| Read | What it says | For the page |
+|---|---|---|
+| [Stories before interactive graphics, 2015](https://doi.org/10.1145/2702123.2702452) (full text) | Three trials on real news readers (about 4,300 visits counted). With a story in front, people spent half as long exploring in the first trial (54 instead of 109 seconds) and in none longer. 15 to 33 of 100 left without one click. Hardly anyone used the filters | No introduction before the map. What is not on the first screen does not exist for many |
+| [Television weather maps, 1998](https://doi.org/10.14714/cp30.661) (full text; interviews, no experiment) | Viewers wrote to a news channel asking for the names of the states on the map; presenters fear many do not find themselves on it. Order in a strong explanation: one new thing per picture | Place names over the colours are not decoration. We have them |
+| [Weather forecast on radio and television, 1985](https://doi.org/10.1080/00140138508963196) | People remember 22 to 29 of 100 items from radio; maps do not help, short written sentences a little (at most 34) | Speaks for the sentence beside the map |
+| [Four maps of the pandemic, 2023](https://doi.org/10.1080/15230406.2022.2155249) | Only 10 to 60 of 100 people understood each map correctly | A coloured map does not explain itself |
+| [Misleading charts in the news, 2020](https://doi.org/10.1177/1050651920958392) | One of three usual mistakes: the words needed to understand are left out | 44, and the next paragraph |
+| [Pointing at the weather map, 2015](https://doi.org/10.1175/bams-d-13-00217.1.2016.1.test) | 36 students: a hand that points draws the eye to itself, people remember no more | No pointing arrows |
+
+**Compared with the page: on the phone no word says "average".** A list of 49 places gives a coloured map; whether the colour is the time to the nearest place, to the farthest or the average stands only in the small text, and that is not shown on the phone. The laptop shows it. The trial "Words of the legend: Clearer" (`legendwords`) already repairs it: "Average from 49 places, Mon–Thu, except nights" stays one line on a phone 390 wide (two with "D-Ticket only"). Nothing new to build; a reason to choose "Clearer", at least for lists.
+
 ## Searched without use
 
 Japanese talks on loading in large games (CEDEC 2019, only the abstract; a talk on a console version, slide text searched for memory budgets, nothing found), Chinese articles on loading ahead by speed and direction (summary only), talks on open-world games (list of titles only).
