@@ -15,6 +15,7 @@ if target.exists() and any(target.iterdir()): sys.exit("The target folder is not
 
 manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
 if not (regions / "summits.json").exists(): sys.exit("The points of the trial \"minutes on the map\" are missing: node prototype/fit_summits.mjs <region folder>")
+if any(one["tiles"] and not one.get("shape") for one in index["regions"]): sys.exit("The shapes by region are missing: node prototype/split_shapes.mjs <region folder>")
 if not index.get("names"): sys.exit("The names by region are missing: node prototype/names_by_region.mjs <site folder> <region folder> web")
 # Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
 sets = {one["key"]: (json.loads((regions / f"set-{one['key']}.json").read_text()), json.loads((site / f"regions-set-{one['key']}.json").read_text())) for one in countries.get("sets", []) if (regions / f"set-{one['key']}.json").exists()}
@@ -57,9 +58,7 @@ change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', ""); 
 change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
 (target / "index.html").write_text(page)
-for name in ("style.css", "overview.json", "lists.json", "towns.json", "heritage.json"): shutil.copyfile(web / name, target / name)
-asked = {name for script in target.glob("*.js") for name in re.findall(r'downloadJson\("([\w-]+\.json)"\)', script.read_text())}; lacking = sorted(name for name in asked if not (target / name).exists() and not name.startswith(("train", "countries.", "manifest.", "regions.")))
-if lacking: sys.exit("The page asks for files that are not in the packed folder: " + ", ".join(lacking))      # these are written further down
+for name in ("style.css", "overview.json", "lists.json", "towns.json", "cities.json", "heritage.json"): shutil.copyfile(web / name, target / name)
 # The program for the tiles is named by its content: a page of before and a page of now never get each other's.
 engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
 text = (target / "regionmap.js").read_text()
@@ -97,4 +96,6 @@ collect(manifest); collect(countries); collect(cut)
 for _, ofSearch in sets.values(): collect(ofSearch)
 for name in sorted(wanted): (target / name).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(site / name, target / name)
 files = [path for path in target.rglob("*") if path.is_file()]
+asked = {name for script in target.glob("*.js") for name in re.findall(r'downloadJson\("([\w-]+\.json)"\)', script.read_text())}; lacking = sorted(name for name in asked if not (target / name).exists() and not name.startswith("train"))
+if lacking: sys.exit("The page asks for files that are not in the packed folder: " + ", ".join(lacking))      # trains*.json are written by the next line's program
 print(f"{len(files)} files, {sum(path.stat().st_size for path in files) / 1e6:.1f} MB, regions {index['mark']}, {index['tiles']} tiles; modules: {' '.join(sorted(used))}")

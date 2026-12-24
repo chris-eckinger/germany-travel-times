@@ -3,7 +3,7 @@
 //     node checks/site/kept_searches_check.js [chromium|firefox|webkit]
 const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
 const engine = process.argv[2] || "chromium", folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-searches-"));
-fs.copyFileSync(path.join(__dirname, "../../web/keptsearches.js"), path.join(folder, "keptsearches.js"));
+for (const name of ["keptsearches.js", "data.js", "settings.js"]) fs.copyFileSync(path.join(__dirname, "../../web", name), path.join(folder, name));
 fs.writeFileSync(path.join(folder, "index.html"), "<!doctype html><title>check</title>");
 let failed = 0, count = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };

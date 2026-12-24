@@ -2,7 +2,6 @@
 export const settings = {
   // Background map. A MapLibre style address; the spare sources of TECHNICAL-NOTES 6.1 would go here.
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
-  mapStyleWaitMilliseconds: 8000,
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
@@ -12,16 +11,13 @@ export const settings = {
   // For the site's own station names, which carry each town's own name: the English (and for some towns the German) one, simplified.
   searchTownNames: { munich: "München", cologne: "Köln", nuremberg: "Nürnberg", hanover: "Hannover", brunswick: "Braunschweig", vienna: "Wien", brussels: "Bruxelles", antwerp: "Antwerpen", ghent: "Gent", bruges: "Brugge", liege: "Liège", luttich: "Liège",
     prague: "Praha", prag: "Praha", pilsen: "Plzeň", copenhagen: "København", kopenhagen: "København", gothenburg: "Göteborg", hague: "Den Haag", warsaw: "Warszawa", zurich: "Zürich", geneva: "Genève", basle: "Basel", milan: "Milano",
-    // Second names of towns on the map: English, German, or the other language of the country (Swedish in Finland, French and Dutch in Belgium, Spanish).
-    bucharest: "București", bukarest: "București", kronstadt: "Brașov", hermannstadt: "Sibiu", klausenburg: "Cluj", temeswar: "Timișoara", seville: "Sevilla", saragossa: "Zaragoza", corunna: "Coruña", gerona: "Girona", orense: "Ourense", lerida: "Lleida",
-    strassburg: "Strasbourg", mulhausen: "Mulhouse", nizza: "Nice", dunkirk: "Dunkerque", constance: "Konstanz", trient: "Trento", olmutz: "Olomouc", budweis: "Budějovice", pressburg: "Bratislava", kaschau: "Košice", laibach: "Ljubljana", wilna: "Vilnius",
-    anvers: "Antwerpen", gand: "Gent", luik: "Liège", malines: "Mechelen", louvain: "Leuven", alost: "Aalst", ostend: "Oostende", namen: "Namur", arnheim: "Arnhem", nimwegen: "Nijmegen", herzogenbusch: "Hertogenbosch", flushing: "Vlissingen",
-    elsinore: "Helsingør", helsingfors: "Helsinki", abo: "Turku", tammerfors: "Tampere", uleaborg: "Oulu", esbo: "Espoo", bjorneborg: "Pori", vasa: "Vaasa", lahtis: "Lahti", villmanstrand: "Lappeenranta" },
+    // The other second names (Bucharest, Straßburg) come from townnames.js; these are not in it, or lead elsewhere.
+    corunna: "Coruña", kaschau: "Košice", laibach: "Ljubljana", wilna: "Vilnius", louvain: "Leuven", elsinore: "Helsingør", abo: "Turku" },
   // Main stations whose name in the timetable leaves out the town.
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }, { town: "Dublin", latitude: 53.3531, longitude: -6.2459 }],
   searchTypingPauseMilliseconds: 400,
   resultTimesPause: 800, resultTimesAsked: 3,             // trial "times": so long after the last change of the list, times the map does not have yet are asked for, for so many of the first results
-  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
+  searchWaitForStationsMilliseconds: 1000,           // the site's own station names are waited for so long when the address search has answered
   searchOwnStationsAfterMilliseconds: 500, searchOwnStationsFirst: 4,   // address search slower than this: so many of the site's own train stations are shown meanwhile
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,

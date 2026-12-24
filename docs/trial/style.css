@@ -169,6 +169,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
   #legendTitle { font-size: 11.5px; margin-bottom: 3px; }
   #startNote { left: 8px; right: 8px; top: 62px; transform: none; max-width: none; }
   .searchWaits #startNote { top: 122px; }
+  body:has(#searchResults:not([hidden])) #startNote { z-index: 3; }        /* the results lie over a note, never under it */
   .maplibregl-ctrl-bottom-right { bottom: 0; max-width: 100%; }
   .maplibregl-ctrl-scale { display: none; }
 }

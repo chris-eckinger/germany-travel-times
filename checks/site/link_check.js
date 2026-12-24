@@ -25,5 +25,11 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
   const heading = async (tab) => { await tab.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 150000 }); await tab.waitForTimeout(1200); return tab.evaluate(() => document.getElementById("legendTitle").textContent); };
   const fourth = await visitor(); received = await open(fourth, "#list=esn-north&day=friday", 10); let words = await heading(received); check("the legend names the open list", words.startsWith("From ESN North (10 places), Friday"), words);
   await received.evaluate(() => document.querySelector("[aria-label^='Remove place']").click()); await received.waitForTimeout(800); words = await heading(received); check("a place less: today's words", !words.includes("ESN"), words);
+  // The line over the panel says what the map is about, and whose list it shows, on one line.
+  for (const [width, list, places] of [[390, "esn-north", 10], [390, "esn-south-east", 8], [320, "esn-north", 10], [1366, "esn-north", 10]]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, isMobile: width < 700, hasTouch: width < 700 }), tab = await open(context, "#list=" + list + "&direction=to&day=friday", places); await heading(tab);
+    const line = await tab.evaluate(() => { const one = document.getElementById("statusLine"), range = document.createRange(); range.selectNodeContents(one); return { text: one.textContent, lines: Math.round(range.getBoundingClientRect().height / parseFloat(getComputedStyle(one).fontSize) / 1.3) }; });
+    check(width + ": the line over the panel", /^By public transport to (ESN |\d+ places)/.test(line.text) && /, Friday$/.test(line.text) && line.lines === 1, line.text + ", lines " + line.lines); await context.close();
+  }
   console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });

@@ -38,8 +38,9 @@ for (const [country, cities] of Object.entries(CITIES)) for (const [asked, right
   if (!isRight || showAll) console.log((isRight ? "ok      " : "FAILED  ") + country + ", " + asked + ": " + found.slice(0, 4).map((one) => one.label).join(" | "));
 }
 // Every second name of a town (Bucharest, Straßburg) leads to the same first station as the name the town has at home.
+const SECOND_NAMES = {bucharest: "București", bukarest: "București", kronstadt: "Brașov", hermannstadt: "Sibiu", klausenburg: "Cluj", temeswar: "Timișoara", seville: "Sevilla", saragossa: "Zaragoza", gerona: "Girona", orense: "Ourense", lerida: "Lleida", strassburg: "Strasbourg", mulhausen: "Mulhouse", nizza: "Nice", dunkirk: "Dunkerque", constance: "Konstanz", trient: "Trento", olmutz: "Olomouc", budweis: "Budějovice", pressburg: "Bratislava", anvers: "Antwerpen", gand: "Gent", luik: "Liège", malines: "Mechelen", alost: "Aalst", ostend: "Oostende", namen: "Namur", arnheim: "Arnhem", nimwegen: "Nijmegen", herzogenbusch: "Hertogenbosch", flushing: "Vlissingen", helsingfors: "Helsinki", tammerfors: "Tampere", uleaborg: "Oulu", esbo: "Espoo", bjorneborg: "Pori", vasa: "Vaasa", lahtis: "Lahti", villmanstrand: "Lappeenranta" };
 const firstOf = (asked) => (searchStations(stations, asked, () => true, true)[0] || {}).label;
-for (const [asked, own] of [...Object.entries(settings.searchTownNames), ["the hague", "Den Haag"], ["Åbo", "Turku"], ["Straßburg", "Strasbourg"]]) {
+for (const [asked, own] of [...Object.entries({ ...settings.searchTownNames, ...SECOND_NAMES }), ["the hague", "Den Haag"], ["Åbo", "Turku"], ["Straßburg", "Strasbourg"]]) {
   const given = firstOf(asked), right = firstOf(own), isRight = given === right; if (!right) { absent++; continue; }
   count++; if (!isRight) failed++; if (!isRight || showAll) console.log((isRight ? "ok      " : "FAILED  ") + "second name, " + asked + ": " + given + (isRight ? "" : "; " + own + ": " + right));
 }

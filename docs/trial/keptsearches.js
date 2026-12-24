@@ -4,6 +4,8 @@
 //     await store.find(name)                  { pieces, about }, or null
 //                                             the pieces come back as Blobs, not yet read: sending one to a worker costs nothing, and the worker reads
 //                                             it without the page's thread, which is busy with the map just then
+//     await store.find(name, true)            the same, but everything is read in one go and the pieces are Uint8Arrays: for small entries. WebKit takes
+//                                             0.2 s and more for every single Blob it reads, also for the head
 //     await store.keep(name, pieces, about)   true when it is kept; pieces: Uint8Arrays or Blobs; about: a small object that comes back with them
 //     store.setInUse(names)                   searches the page shows now: they are never thrown out for another one
 //     await store.clear()                     true when nothing is left
@@ -13,31 +15,45 @@
 // Several tabs may use the store at once: nothing is remembered here about its content, every call looks at the storage itself, and
 // writing and clearing take turns across tabs.
 
+import { sendThrough } from "./data.js";
 const STORAGE_NAME = "travel-times-trial-kept-searches", FORMAT = 1, MARK = 0x5453454B, HEAD_BYTES = 16;
 const SHARE_OF_FREE_ROOM = 0.5;                    // never more than this part of what the browser would still give this site
 
 // One entry: mark, format, number of pieces, length of the text; the length of each piece (0xFFFFFFFF: none); the text (about, as JSON); the pieces.
 const NONE = 0xFFFFFFFF;
-const sizeOf = (piece) => (piece instanceof Blob ? piece.size : piece.byteLength);
+export const sizeOf = (piece) => (piece instanceof Blob ? piece.size : piece.byteLength);
 export function joinPieces(pieces, about) {
   const text = new TextEncoder().encode(JSON.stringify(about ?? null)), lengths = Uint32Array.from({ length: pieces.length }, (nothing, number) => (pieces[number] ? sizeOf(pieces[number]) : NONE));
   return new Blob([new Uint32Array([MARK, FORMAT, pieces.length, text.length]), lengths, text, ...Array.from(pieces).filter(Boolean)]);
 }
-// Reads only the head; the pieces stay where they are, as parts of the entry. null when the entry is not whole.
+// entry: a Blob, of which only the head is read and the pieces stay where they are, as parts of it; or an ArrayBuffer: the pieces are Uint8Arrays then. null when the entry is not whole.
 export async function splitPieces(entry) {
-  if (entry.size < HEAD_BYTES) return null;
-  const [mark, format, count, textBytes] = new Uint32Array(await entry.slice(0, HEAD_BYTES).arrayBuffer()), textAt = HEAD_BYTES + 4 * count;
+  const entryBytes = entry instanceof ArrayBuffer ? entry.byteLength : entry.size, cut = (from, to) => (entry instanceof ArrayBuffer ? new Uint8Array(entry.slice(from, to)) : entry.slice(from, to));
+  if (entryBytes < HEAD_BYTES) return null;
+  const [mark, format, count, textBytes] = new Uint32Array(await bytesOf(entry.slice(0, HEAD_BYTES))), textAt = HEAD_BYTES + 4 * count;
   let at = textAt + textBytes;
-  if (mark !== MARK || format !== FORMAT || at > entry.size) return null;
-  const head = await entry.slice(HEAD_BYTES, at).arrayBuffer(), lengths = new Uint32Array(head, 0, count);
-  if (lengths.reduce((sum, length) => sum + (length === NONE ? 0 : length), at) !== entry.size) return null;
-  const pieces = Array.from(lengths, (length) => (length === NONE ? null : entry.slice(at, at += length)));
+  if (mark !== MARK || format !== FORMAT || at > entryBytes) return null;
+  const head = await bytesOf(entry.slice(HEAD_BYTES, at)), lengths = new Uint32Array(head, 0, count);
+  if (lengths.reduce((sum, length) => sum + (length === NONE ? 0 : length), at) !== entryBytes) return null;
+  const pieces = Array.from(lengths, (length) => (length === NONE ? null : cut(at, at += length)));
   try { return { pieces, about: JSON.parse(new TextDecoder().decode(new Uint8Array(head, 4 * count))) }; } catch (error) { return null; }
+}
+
+// Reading from the storage can fail for a moment while the machine is busy (WebKit: "The I/O read operation failed"): tried three times.
+async function patiently(read) {
+  for (let attempt = 1; ; attempt++) try { return await read(); } catch (error) { if (attempt === 3) throw error; await new Promise((resolve) => setTimeout(resolve, 100 * attempt)); }
+}
+const bytesOf = (source) => (source instanceof ArrayBuffer ? source : patiently(() => source.arrayBuffer()));
+// Unpacks a deflated piece, a Blob or bytes, to an ArrayBuffer.
+export async function inflate(packed) {
+  const bytes = packed instanceof Blob ? await bytesOf(packed) : packed;
+  return new Response(sendThrough(new DecompressionStream("deflate-raw"), bytes)).arrayBuffer();
 }
 
 // version: a text that changes with everything a search depends on: timetables, walks, rules, the form of the pieces. What was kept
 // under another version is removed. replaces: names of older storages of this site that are not used any more; they are removed too.
-export function openKeptSearches({ version, megabytes, replaces = [] }) {
+// isPassing: a visit in which something it depends on could not be loaded. Nothing is found or kept then, and what is there stays for the next visit; clear() works.
+export function openKeptSearches({ version, megabytes, replaces = [], isPassing = false }) {
   const base = new URL("kept-searches/", new URL(import.meta.url)).href, prefix = base + encodeURIComponent(version) + "/", dataOf = (name) => prefix + "search/" + encodeURIComponent(name), noteOf = (name) => prefix + "note/" + encodeURIComponent(name);
   let inUse = new Set();
   const softly = async (work, otherwise) => { try { return await work(); } catch (error) { return otherwise; } };
@@ -62,7 +78,7 @@ export function openKeptSearches({ version, megabytes, replaces = [] }) {
     return Math.min(megabytes * 1e6, bytesHeld + SHARE_OF_FREE_ROOM * free);
   }
 
-  const cleaned = softly(() => inTurn(async () => {
+  const cleaned = isPassing ? Promise.resolve() : softly(() => inTurn(async () => {
     for (const old of replaces) await caches.delete(old);
     if (!(await caches.has(STORAGE_NAME))) return;
     const cache = await open();
@@ -72,17 +88,18 @@ export function openKeptSearches({ version, megabytes, replaces = [] }) {
   return {
     cleaned,
     setInUse(names) { inUse = new Set(names); },
-    find: (name) => softly(async () => {
-      if (!(await caches.has(STORAGE_NAME))) return null;
+    find: (name, atOnce = false) => softly(async () => {
+      if (isPassing || !(await caches.has(STORAGE_NAME))) return null;
       const cache = await open(), kept = await cache.match(dataOf(name));
       if (!kept) return null;
-      const entry = await kept.blob(), found = await splitPieces(entry);
+      let first = kept;
+      const entry = atOnce ? await patiently(async () => { const from = first || await cache.match(dataOf(name)); first = null; return from.arrayBuffer(); }) : await kept.blob(), found = await splitPieces(entry), bytes = atOnce ? entry.byteLength : entry.size;
       if (!found) { await softly(() => inTurn(() => remove(cache, name))); return null; }
       // Noted without waiting; not when it was cleared or thrown out meanwhile.
-      softly(() => inTurn(async () => { const now = await open(); if (await now.match(dataOf(name))) await writeNote(now, name, entry.size); }));
+      softly(() => inTurn(async () => { const now = await open(); if (await now.match(dataOf(name))) await writeNote(now, name, bytes); }));
       return found;
     }, null),
-    keep: (name, pieces, about) => { const entry = joinPieces(pieces, about); return softly(() => inTurn(async () => {
+    keep: (name, pieces, about) => { if (isPassing) return Promise.resolve(false); const entry = joinPieces(pieces, about); return softly(() => inTurn(async () => {
       const cache = await open(), held = await list(cache);
       held.delete(name);
       let bytes = [...held.values()].reduce((sum, one) => sum + one.bytes, 0);
