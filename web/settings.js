@@ -239,6 +239,7 @@ export const TRIALS = [
   { key: "lasttrip", label: "Last trip", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the last line of its card says when the last trip of the evening leaves." },
   { key: "meet", label: "Everybody on the way", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "A button on the card plays it" }], default: "off", look: "Tap a town and press “Watch everybody set off”: you see who has to leave first." },
   { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "24 bars on the card" }], default: "off", look: "Tap a town far away: 24 small bars show how long the trip takes for each hour of leaving." },
+  { key: "rhythm", label: "Rhythm of a connection", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the card says at which minutes one leaves, for example almost every hour at :43." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

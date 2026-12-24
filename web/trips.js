@@ -28,3 +28,31 @@ export function lastTripLine(places, isSeveral, direction, isLikeTomorrow) {
   if (last.isLate) return "Last trip after midnight (timetable)";
   return "Last trip " + clockText(last.leaves, place.start) + (isSeveral ? (direction === "from" ? " from " : " to ") + place.name : ", next arrives " + clockText(last.next, place.end)) + " (timetable)";
 }
+
+// The rhythm of a connection: the departures between 6:00 and 20:00 laid over each other, hour by hour and two hours by two hours, as astronomers fold the light of a star.
+// A minute counts when a trip leaves within one minute of it in at least nine of ten rounds; the earlier minute is named, so that nobody comes too late.
+const RHYTHM_FROM = 6 * 60, RHYTHM_TO = 20 * 60, FEWEST_FOR_RHYTHM = 4, SHARE_OF_ROUNDS = 0.9;
+export function rhythmOf(leaving) {
+  const during = leaving.filter((minute) => minute >= RHYTHM_FROM && minute < RHYTHM_TO); if (during.length < FEWEST_FOR_RHYTHM) return { count: during.length };
+  for (const period of [60, 120]) {
+    const rounds = (RHYTHM_TO - RHYTHM_FROM) / period, kept = [], covered = new Set(), hits = [], said = []; let isWhole = true;
+    for (let phase = 0; phase < period; phase++) {
+      const near = during.filter((minute) => { const off = (minute - RHYTHM_FROM - phase + period) % period; return Math.min(off, period - off) <= 1; }), rows = new Set(near.map((minute) => Math.floor((minute - RHYTHM_FROM - phase + 1 + period) / period)));
+      hits.push({ phase, near, exact: near.filter((minute) => (minute - RHYTHM_FROM) % period === phase).length, rows: rows.size, safe: near.some((minute) => (minute - RHYTHM_FROM + 1) % period === phase) ? phase - 1 : phase });
+    }
+    hits.sort((first, second) => second.rows - first.rows || second.exact - first.exact);
+    for (const { phase, near, rows, safe } of hits) if (rows >= SHARE_OF_ROUNDS * rounds && !kept.some((other) => Math.min((phase - other + period) % period, (other - phase + period) % period) <= 2)) { kept.push(phase); said.push(safe); isWhole = isWhole && rows >= rounds; near.forEach((minute) => covered.add(minute)); }
+    if (kept.length) return { count: during.length, period, kept: said.map((phase) => (phase + period) % period).sort((first, second) => first - second), isWhole, others: during.length - covered.size };
+  }
+  return { count: during.length };
+}
+// place: { name, trips, directWalk, start }; from: whom one leaves, "Köln" or "here". Trips that take longer than walking all the way do not count.
+export function rhythmLine(place, from) {
+  const leaving = []; for (let at = 0; at < place.trips.length; at += 2) if (place.trips[at + 1] - place.trips[at] < place.directWalk) leaving.push(Math.floor(place.trips[at] / 60) + 60 * place.start);
+  const { count, period, kept, isWhole, others } = rhythmOf(leaving), two = (minute) => ":" + String(minute % 60).padStart(2, "0"), many = (list) => (list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0]), time = "6:00 to 20:00";
+  if (!count) return "";
+  if (!kept) return count + (count === 1 ? " trip" : " trips") + ", " + time + ", no fixed minutes";
+  if (period === 60 && kept.length > 4) return "Leave " + from + " about every " + Math.round((RHYTHM_TO - RHYTHM_FROM) / count) + " min, " + time;
+  const first = [0, 120].flatMap((more) => kept.map((minute) => minute + RHYTHM_FROM + more)).map((minute) => Math.floor(minute / 60) + two(minute));
+  return "Leave " + from + " " + (isWhole ? "" : "almost ") + (period === 60 ? "every hour at " + many(kept.map(two)) : (kept.length > 1 ? "at the same minutes every two hours: " : "every two hours: ") + first.join(", ") + ", …") + ", " + time + (others >= 3 ? "; " + others + " other trips" : "");
+}

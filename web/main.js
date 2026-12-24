@@ -1424,13 +1424,13 @@ function laterPart(name, load) {
 const clockShiftAt = (tile) => { const key = keyOfTile(tile); return key && key !== HOME_KEY ? hoursAhead(key) : 0; };
 const WALK_INSTEAD_MINUTES = 60;
 function tripLinesOf(tile) {
-  const counted = jobsAt(tile), wantsLast = trialChoice("lasttrip") === "on";
-  if (!wantsLast || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.placesNamedPerTile || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
+  const counted = jobsAt(tile), wantsLast = trialChoice("lasttrip") === "on", wantsRhythm = trialChoice("rhythm") === "on" && counted.length === 1;      // with several places everybody has minutes of their own
+  if (!(wantsLast || wantsRhythm) || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.placesNamedPerTile || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
   const found = counted.map((job) => regionMap.tripsAt(keyOf(job), tile)), hours = counted.map((job) => regionMap.hoursAt(keyOf(job), tile)), make = laterPart("trips", () => import("./trips.js"));
   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
-  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
+  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
-  return [wantsLast && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
+  return [wantsRhythm ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", wantsLast && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
 }
 function renderTripLines() {
   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
