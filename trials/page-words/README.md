@@ -1,6 +1,6 @@
 # Example, sentences and small rules on the page
 
-A patch for `web/` against commit eabdeb2 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`. Tried on the packed trial page, phone and laptop, with `checks/site/words_check.js`.
+A patch for `web/` against commit 0db21335 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`. Tried on the packed trial page, phone and laptop, with `checks/site/words_check.js`.
 
 ## What is in it
 
@@ -8,15 +8,17 @@ A patch for `web/` against commit eabdeb2 of `claude/equal-countries-ui`: `git a
 |---|---|
 | **Example (Berlin) at the start**, no button. Marked in the note, the legend and the panel. Gone with the first own place; never with own places, a list link, a spot link, data saving, or when the last visit ended with another direction, day or ticket. Never kept | `main.js`: `wantsExample`, `showExampleView`, `showExample`, `endExample`; `regionmap.js`: `bringExample`, `isExample` |
 | **Sentences:** "by timetable" (legend, laptop); main station first (first step under Places); "Give them 0.5" (beside the weights, from two places on); trip you know (card, behind "More", where the wait is named); cancelled trips and missing neighbours (explanations) | `main.js`, `coverage.js` |
-| **Holiday line** under the kinds of day, only for countries the visitor's places lie in | `main.js`: `renderHoliday`; `coverage.js`: `RUNS_LIKE_SUNDAY` |
-| **"Hamburg has the longest trip at all good places"**, behind "More" on a good tile | `main.js`: `longestAtGoodOf`; `regionmap.js`: `longestNearBest` |
+| **Holidays:** one sentence under the kinds of day, the same everywhere, once there is an own place | `index.html`: `holidayNote` |
+| **"Hamburg has the longest trip at all good places."** under "On average / Longest trip", from three places on | `main.js`: `renderLongestAtGood`; `regionmap.js`: `longestNearBest` |
+| **"15 more minutes for each change"**, a box under "Show", off at first | see below |
+| **The strip of the trials:** the example does not count as a place; "Show me" switches a trial that is on by default on, not off; whoever had no place sees the example again afterwards | `main.js`: `showGuide`, `endGuide` |
 | **Only the most unusual line** on the card, the others behind "More" | `main.js`: `sortedOut`; `settings.js`: `unusualFrom`, `mostUnusualLines` |
 
 The trial switches `example` and `shortcard` stay, now on by default.
 
 **A new line for the card** is an object `{ key, html, unusual }` in the list given to `sortedOut`. `unusual` is 1 minus the share of tiles where the line stands. From 0.8 on it may stay on the card, 1 is for "the time itself may be wrong".
 
-**Checks that begin with an empty page** now need `&example=off` in the address. Done in `short_card_check.js` (which passed but for one expectation, since changed: "Reset trials" leads to the short card). Still to do: area_colours, card_steady, changes, cities, fairness_page, laptop_card, second_list, shortest, slider_note and tapped.
+**Checks that begin with an empty page** need `&example=off` in the address. Done in all ten. Run on this patch packed on 0db21335 by the script of this trial, not by `pack_trial.py`: all pass, after three repairs in the checks and one on the page. `laptop_card` and `second_list` first close the strip of the trials, which lay where they tap; `fairness_page` waits for the times themselves, not for the room kept for them. On the page, the line of the trial "wait" stands on the short card again. `fairness_page` on the phone takes 6 minutes.
 
 ## The example's file
 
@@ -26,27 +28,30 @@ Loaded until about 6 seconds after the map is complete, on the phone: 27 MB with
 
 ## Limits
 
-- **Holiday line:** only Germany on 25 and 26 December and 1 January, because only these were counted. Every other country and day needs a look at its timetable first.
+- **Holidays:** "often closer to Sunday's" was looked up for the countries in doubt, not counted. Loosest in Iceland (city buses run Sunday's timetable, country buses Saturday's), Lithuania (sometimes Saturday's) and Great Britain (buses Sunday's, trains mixed). Clearly wrong nowhere.
 - **Cancelled trips, 3%:** tried with Germany's timetable only; the sentence says so.
-- **Longest trip:** needs the view "Best areas in detail" (trial `window`), three places or more, and all single times in memory. Otherwise nothing is shown. Nothing is calculated for it.
+- **Longest trip:** good places are tiles within 15 minutes of the best average around the places. The sentence stands only when all single times there are in memory anyway and the same place leads by 10 minutes or more on each of them. Those are the tiles of the zoom shown, down to one in seven, not every single one. Nothing is calculated or loaded for it.
 - **Missing neighbours:** Russia, Belarus and the smallest countries are left out. A country drops out of the sentence when `countries.json` holds it under the key in `NEIGHBOURS`.
 
-## "15 more minutes for each change": possible without new files, but not exact
+## "15 more minutes for each change"
 
-Not built. The engine takes the change times as numbers: 7.5 minutes more for getting off and for boarding, and the first boarding stays free. Tried so; a change on foot between stops counts as well.
+A box under "Show", off at first, for own places and ready-made lists alike: the page searches a list's places like own ones, so no exception is needed. No new file. The engine takes 7.5 minutes more for getting off and for boarding; the first boarding stays free, and a change on foot counts too. Each place is searched again when the box is turned, like for another day, and both results are kept.
 
-The weak point is the shared table. It holds the rides good trips use at **normal** change times. With longer changes other rides become the best ones, and some of them are missing there. Four starts, 337 points all over Germany, trips by day, against a search over Germany's complete timetable:
+`main.js`: `state.changeTime`, `keyOf`; `regionsearch.js`: `longerRows`; `settings.js`: `CHANGE_TIMES`, `longerChangeSeconds`. In links: `changetime=longer` (`changes=` belongs to a trial).
 
-| Start | More than 5 min too long, today's change times | With 15 more minutes | What 15 minutes add (median) |
-|---|---|---|---|
-| Göttingen | 0.9% | 0.6% | 40 min |
-| Ulm | 1.5% | 2.1% | 43 min |
-| Leipzig | 1.2% | 3.6% | 44 min |
-| Winterberg (small town) | 1.5% | 7.1% | 103 min |
+**How exact it is.** The shared table holds the rides good trips use at **normal** change times; some that are best with longer changes are missing. Against a search over the complete timetable of the same version, trips from Monday to Thursday, all hours but the night:
 
-The median difference is 0 in all eight cases. The two pages use timetables packed a day apart, and the complete one knows Germany only, so single differences also come from there; the comparison shows the size of the error, not its exact value.
+| Start | Points | More than 5 min too long, normal | With 15 more minutes | Largest |
+|---|---|---|---|---|
+| Göttingen, Germany | 277 | 0% | 0% | 3 min |
+| Winterberg, Germany, small town | 277 | 0% | 8.7% | 11 min |
+| Brno, Czechia | 305 | 0% | 0.3% | 5 min |
+| Klatovy, Czechia, small town | 305 | 0% | 0% | 0 min |
+| Lleida, Spain | 262 | 0% | 0% | 4 min |
+| Tortosa, Spain, small town | 262 | 0.4% | 0.4% | 13 min |
+| Tartu, Estonia, few trains | 232 | 0% | 0% | 0 min |
+| Viljandi, Estonia, small town, few trains | 232 | 0% | 0% | 0 min |
 
-**The price**
-- **As it is:** no new file. Each place is searched again when the switch is turned, like for another day. Ready-made lists do not have it, so they would be calculated on the device. Far trips from small towns are sometimes too long.
-- **Exact:** a second shared table made for the longer changes (today's is about 1.3 MB to download), and the calculation that finds its rides once more, for every kind of day and after every new timetable.
-- A few large stations already have half an hour for each part of a change; there the engine's limit (30:45) allows less than 15 minutes more.
+The median difference is 0 everywhere. Points lie in and around ten to twelve towns of the same country. Lleida has one point where the page is 21 minutes shorter than the complete search, with normal changes too; not looked into.
+
+A few large stations already have half an hour for each part of a change; there the engine's limit (30:45) allows less than 15 minutes more. Exact times would need a second shared table (about 1.3 MB) for every timetable.
