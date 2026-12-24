@@ -187,3 +187,5 @@ node $OLDPWD/ideas/medical-imaging/button_sizes.js $PAGE $REPOSITORY 360 '#trial
 node $OLDPWD/ideas/medical-imaging/surroundings.mjs $REPOSITORY/web
 # Which notes does the same visitor see again on each of five visits?
 node $OLDPWD/ideas/medical-imaging/notes_seen.js $PAGE $REPOSITORY
+# A second place 20 s after the first on a phone: the search let go after 1.5 s (today) or kept for a minute; the last number slows the processor
+for k in 1500 60000; do for s in 1 4; do node $OLDPWD/ideas/medical-imaging/second_place.js $PAGE $REPOSITORY $k 20000 $s; done; done
