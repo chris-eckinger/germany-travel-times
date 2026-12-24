@@ -41,7 +41,7 @@ Seven eighths of the panel are one text with the sources of 22 countries, and it
 ### 4. Laptop: before the first place only what already works
 
 Direction, day, slider and hours change nothing while there is no place. Without them, "Countries" and "Calculations": 9 instead of 22 controls, 124 instead of 202 words.
-**Exists in part:** trial `level=first`. **Found on the way:** alone it makes the first screen *fuller* in words. The long "About" text moves up into the free space, about 390 words instead of 205 in my count. So number 3 has to come first or together with it, and "Countries" and "Calculations" have to go too.
+**Exists in part:** trial `level=first`. **Found on the way:** alone it makes the first screen *fuller* in words: 307 instead of 202 (with the trial section itself hidden, as it would be later), because "Calculations" and the long "About" text move up into the free space. So number 3 has to come first or together with it, and "Countries" and "Calculations" have to go too.
 
 ![First screen on a laptop, before and after](signs/1-first-screen.jpg)
 
