@@ -1516,7 +1516,7 @@ With one place the third helper gains nothing certain on the first map (4.3 to 6
 
 **Second fault of the same kind.** One Enter does two different things. If the results are listed already, it chooses the place **and** adds it: the key press passes on to the button "Add as place", which gets the focus in the same moment. If Enter comes before the results, it only shows the place. Repaired, one Enter always shows it and a second one adds it.
 
-**Repair** (`after_adding.patch`, two lines in `main.js`, made for 00b2973c). The first line can be taken alone. For the second there is a choice: Enter could also always add at once; only the same key should always do the same.
+**Repair** (`after_adding.patch`, two lines in `main.js`, made for 00b2973c). The first line is enough for the zoom (tested alone in all five ways) and is being taken over, with the knob of 5zl. **The second stays an open choice** and is left out for now, because Enter adding a listed place at once is the quick way visitors have today. If it is taken up: Enter could also always add at once; only the same key should always do the same.
 
 **Checked** (`after_adding.js`, `enter_key.js`): five ways of adding, two sizes, no script errors. **Limits:** Chromium only, one place name, no background map. The published page (the start page of the same state) shows the first fault too.
 
