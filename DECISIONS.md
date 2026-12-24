@@ -203,3 +203,4 @@ One line per decision: what, why, how to undo. Claude's own decisions are "your 
 - **24 Dec 2026 – A town the page has no timetables for is named** ("Zürich (Switzerland) can’t be chosen: …") instead of only showing namesakes elsewhere. Undo: `townMeant` in `web/search.js`.
 - **24 Dec 2026 – A saved picture says the nearest town instead of "My location".** Undo: `isSpot` in `web/main.js`.
 - **24 Dec 2026 – On trial, each off otherwise: `tidy=on`** (only what the step needs, see `trials/interface/tidy.md`), `legendunits=one`, `backcloses=on`. With `tidy`, the card closes after every added place, not only the first.
+- **24 Dec 2026 – A trial explains itself:** a strip with its name, one sentence, "Show me" with example places, and what is missing; a new trial link switches off those of earlier links. Undo: `web/trialguide.js`, `tellTrials` and `readTrials` in `web/main.js`.
