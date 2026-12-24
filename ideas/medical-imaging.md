@@ -63,6 +63,7 @@
 | 5zy | Short forms: "Göttingen Bf" led to Hattingen. From abbreviations in patient records | method, small repair | 60 short forms typed while the address search is silent; four that led to the wrong town or nowhere now find their station |
 | 5zz | The name alert: two places of one name in the list both say where they are. From patients with the same name | method, taken for everybody | "Bahnhofstraße 5" twice becomes "Kassel, Bahnhofstraße 5" and "Göttingen, Bahnhofstraße 5"; unique names stay as they are |
 | 5zza | The numbers in the legend: the unit of the label above, and a tick at the border, as on a syringe | method, trial ready | "30–60 min" over 40 and 50 instead of "½–1 h"; fits on phones from 320 points; not yet read by anybody |
+| 5zzb | "Back" closes the card instead of leaving the map | inspiration, trial ready | today "Back" with a card open leaves the map, and the zoom is lost; works with Esc, a real Android phone is still to be tried |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1863,6 +1864,18 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Limits.** Nobody has read it yet, neither people nor helpers, so whether it is clearer is open. The room comes from the yellow and the red range, which are narrower now. The saved picture draws its own legend and stays as it is. The other legends (comparison, best areas, fairness) are unchanged and were not tried together with it.
 
+### 5zzb. "Back" closes the card instead of leaving the map
+
+**The principle.** A device should let people take back their last small step without losing everything before it. That was the question taken along from the reading on pumps and monitors. Four searches in PubMed for a study on exactly this found nothing, so the idea has no source here and stands on the measurement below.
+
+**What happens today** (`back_now.js`, c5d0fa03, a simulated phone). Somebody comes from another page, adds a place, zooms in and taps a tile. The card covers part of the map. "Back", the usual way on Android to close such a card, leaves the map. Coming forward again, the place is still there, but the card is gone and the view has jumped from zoom 9 to 7.1.
+
+**The trial** (`back_closes.patch`, fits `web/` and `docs/trial/` of c5d0fa03, `#trials=1&backcloses=on`, off by default). Browsers have a part for this, `CloseWatcher`: the Back key on Android and Esc on a keyboard close what is open. A second "Back" leaves the page as always. No extra steps are put into the browser's history and the address stays as it is. Where the part is missing, everything stays as today.
+
+**Checked** (`back_closes.js`, phone and laptop size, pressed with Esc, which works through the same part of the browser): the card closes and the map keeps its zoom; again after several cards and after the ✕; the number of steps in the history stays the same. Esc in the search field and Esc under a view lying over the map leave the card alone. That view was a stand-in, not the real one. No script errors.
+
+**Limits.** The Back key of a real Android phone was not pressed; that is the one thing to try. A view over the map without a card open still leaves with "Back", and so does an open settings part. iPhones are not helped if their browser lacks the part; not checked. The lost zoom after leaving and coming back is a matter of its own and is not repaired here.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2089,6 +2102,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Dose units | PubMed: five searches, five abstracts | 5zza |
 | X-ray pictures and ultrasound over weak lines | PubMed: one search, four abstracts; one search in French, no hit. [2006](https://doi.org/10.1109/tmi.2006.879956): first coarse, then fine where the doctor looks, the surroundings fading | the page already loads what is in view first; nothing new |
 | Handover between shifts, once more | PubMed: two searches; one in Chinese (seven hits, titles only: fixed order of points at the bedside) | already in the note ("Copy link" is the page's handover) |
+| Growth charts read by parents | PubMed: one search, three abstracts. [Review 2007](https://doi.org/10.1111/j.1365-3156.2007.01890.x): a third to three quarters of carers did not understand them, training helped; [1990](https://doi.org/10.1111/j.1365-3016.1990.tb00656.x): matching curves with pictures of children worked better than chance even for mothers who could not read; [2021](https://doi.org/10.1093/pch/pxaa041) | nothing new for the page yet |
+| Tests done and read at home | PubMed: three searches, four abstracts. [2022](https://doi.org/10.1186/s12879-022-07457-5): written instructions alone were not enough, a demonstration was needed; [2024](https://doi.org/10.1371/journal.pone.0305391): 75% of 312 read all three samples rightly, 42% did not keep the waiting time; [2021](https://doi.org/10.3390/diagnostics11101816); [2019](https://doi.org/10.1371/journal.pone.0215353) | speaks for the example shown before the first place; reading a result too early is what the page's "still calculating" guards against |
+| Taking back a step on medical devices | PubMed: four searches with several words, no hit | 5zzb, without a source |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

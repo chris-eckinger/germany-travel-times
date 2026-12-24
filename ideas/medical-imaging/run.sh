@@ -178,3 +178,6 @@ node $OLDPWD/ideas/medical-imaging/short_forms.js $PAGE $REPOSITORY
 LIST=1 node $OLDPWD/ideas/medical-imaging/namesakes_in_list.js $PAGE $REPOSITORY
 # The legend without and with the trial "legendunits" (web/ and docs/trial with legend_units.patch): do the words fit? A folder at the end gets the pictures
 node $OLDPWD/ideas/medical-imaging/legend_units.js $PAGE $REPOSITORY
+# What "Back" does today with a card open; and the trial "backcloses" (web/ and docs/trial with back_closes.patch)
+node $OLDPWD/ideas/medical-imaging/back_now.js $PAGE $REPOSITORY
+node $OLDPWD/ideas/medical-imaging/back_closes.js $PAGE $REPOSITORY

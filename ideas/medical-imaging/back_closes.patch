@@ -1,0 +1,42 @@
+diff --git a/web/main.js b/web/main.js
+index 62064e26..5091d37c 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1243,7 +1243,25 @@ function renderMarks() {
+   mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 || !regionMap || !countedJobs.length ? NaN : markTime(tile); return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
+     (number) => { const mark = marks[number]; selectTapped(mark.latitude, mark.longitude); });
+ }
++// Trial "backcloses": the Back key of an Android phone, or Esc, closes what is open instead of leaving the map. The browser has this built in ("CloseWatcher"); where it is missing (Safari) nothing changes. The address and the steps back stay as they are.
++let closer = null;
++const openLayer = () => document.querySelector("#toScale, #twoAxes");
++function watchClosing() {
++  if (trialChoice("backcloses") !== "on" || !("CloseWatcher" in window)) { if (closer) { closer.destroy(); closer = null; } return; }
++  if (!state.selection) { if (closer) { closer.destroy(); closer = null; } return; }
++  if (closer) return;
++  closer = new CloseWatcher();
++  closer.onclose = () => {
++    closer = null;
++    // A view lying over the map goes first; it listens for Esc itself.
++    if (openLayer()) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); watchClosing(); return; }
++    element("selectionClose").click();
++  };
++}
++// Esc belongs first to the search field and to a view lying over the map; then the card stays.
++addEventListener("keydown", (event) => { if (closer && event.key === "Escape" && event.isTrusted && (openLayer() || (event.target.closest && event.target.closest("input, select, .searchResult")))) event.preventDefault(); }, true);
+ function renderSelection() {
++  watchClosing();
+   renderMarks();
+   const card = element("selectionCard"), selection = state.selection;
+   card.hidden = !selection; renderExample();
+diff --git a/web/settings.js b/web/settings.js
+index 19ceedd9..535f2cdc 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -232,6 +232,7 @@ export const TRIALS = [
+   { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "around", label: "The area around a spot", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "button in the card" }] },
+   { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Search for a small town and add it. Does the map say more about it at once, or do you miss the next city?" },
++  { key: "backcloses", label: "Back key of the phone", options: [{ key: "off", label: "Leaves the map" }, { key: "on", label: "Closes the card first" }], default: "off", look: "On an Android phone: tap a tile, then go back. Is the map still there, with the card gone?" },
+   { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
+   { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }] },
+   { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },
