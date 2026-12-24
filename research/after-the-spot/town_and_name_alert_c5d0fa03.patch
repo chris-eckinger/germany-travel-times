@@ -1,9 +1,9 @@
 diff --git a/checks/site/town_for_address_check.js b/checks/site/town_for_address_check.js
 new file mode 100644
-index 00000000..b9193c78
+index 00000000..b425f873
 --- /dev/null
 +++ b/checks/site/town_for_address_check.js
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,48 @@
 +// A saved picture names the town instead of an address or a street, and keeps a name the visitor has typed:   node checks/site/town_for_address_check.js <site folder> <page> [folder for a picture]
 +const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, pictures] = process.argv;
 +let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
@@ -41,19 +41,28 @@ index 00000000..b9193c78
 +    await tab.evaluate(() => localStorage.clear()); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&picture=on&namealert=on"); await ready(); await add("lindenweg"); await add("lindenweg trebur"); now = await words();
 +    check("two streets of one name: the list tells them apart", (await seen()) === "Wiesbaden, Lindenweg | Trebur, Lindenweg", await seen()); check("and the picture names only the towns", now.names.join(" | ") === "Wiesbaden | Trebur", now.title);
 +  }
++  // Tapped spots: the nearest town of the page's own list, "near" outside it, and the numbers of the markers where two are alike.
++  const tapAndAdd = async (lng, lat) => { const before = await tab.evaluate(() => germanyTravelTimes.state.places.length); await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.jumpTo({ center: lngLat, zoom: 12 }); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]); await tab.waitForFunction((before) => { if (germanyTravelTimes.state.places.length > before) return true; const button = document.getElementById("addPlaceButton"); if (germanyTravelTimes.state.selection && button.offsetParent) button.click(); return false; }, before, { timeout: 60000, polling: 400 }); };
++  await tab.evaluate(() => localStorage.clear()); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&picture=on"); await ready();
++  await tapAndAdd(9.9340, 51.5340); now = await words(); check("a tapped spot in a town: the town alone", now.title === "How long from Göttingen", now.title + "; on the page: " + (await seen()));
++  await tapAndAdd(9.0800, 50.4350); await tapAndAdd(8.9550, 50.4150); await add("bahnhofx"); now = await words(); check("outside a town: near it; a searched station keeps its name", /^near /.test(now.names[1]) && now.names[3] === "Darmstadt Hauptbahnhof", now.title);
++  await tab.reload(); await ready(); const again = await words(); check("tapped spots: the same after the next visit", again.title === now.title, again.title);
++  await tab.evaluate(() => localStorage.clear()); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&picture=on"); await ready();
++  await tapAndAdd(9.9340, 51.5340); await tapAndAdd(9.9180, 51.5400); now = await words(); check("two in one town: the numbers of their markers", now.title === "How long from Göttingen (1) and Göttingen (2)", now.title);
 +  check("nothing of it in the address", !/wiesbaden|trebur|lindenweg/i.test(decodeURIComponent(await tab.evaluate(() => location.hash))));
 +  console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 +})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
 diff --git a/web/main.js b/web/main.js
-index 62064e26..b7a3190c 100644
+index 62064e26..97b8d03d 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -95,9 +95,11 @@ function persist() {
+@@ -95,9 +95,12 @@ function persist() {
  }
  // A place as it is kept in the browser: the id of the cell of resolution 8 around it, its name, its weight and its point (the
  // middle of its tile). What visitors kept before the fine tiles came has no point; the middle of that cell then stands for it.
 +// near: the town and the district of a place that was found as an address or a street, for what is passed on (namesToShare). It stays on this device.
-+const nearOf = ({ near }) => (near && typeof near.town === "string" && near.town ? { near: { town: near.town.slice(0, 80), district: String(near.district || "").slice(0, 80) } } : {});
++// near.isTapped: a spot chosen on the map, which is called after its nearest stop; a picture says the nearest known town instead.
++const nearOf = ({ near }) => (near && near.isTapped === true ? { near: { isTapped: true } } : near && typeof near.town === "string" && near.town ? { near: { town: near.town.slice(0, 80), district: String(near.district || "").slice(0, 80) } } : {});
  function keptPlace(place) {
    const { identifierText, name, weight } = place, tile = place.tile >= 0 ? place.tile : tiles.ofIdText(identifierText);
 -  return tile < 0 ? { identifierText, name, weight } : { identifierText: tiles.parentText(tile), name, weight, point: tiles.point(tile) };
@@ -61,7 +70,7 @@ index 62064e26..b7a3190c 100644
  }
  const hasKeptPoint = (kept) => Boolean(kept) && Array.isArray(kept.point) && kept.point.length === 2 && kept.point.every(Number.isFinite);
  // The point of a kept place as [latitude, longitude], or null.
-@@ -107,7 +109,7 @@ function pointOfKept(kept) {
+@@ -107,7 +110,7 @@ function pointOfKept(kept) {
    try { return globalThis.h3.cellToLatLng(kept.identifierText); } catch (error) { return null; }
  }
  const tileOfKept = (kept) => { const point = pointOfKept(kept); return point ? tiles.at(...point) : -1; };
@@ -70,7 +79,7 @@ index 62064e26..b7a3190c 100644
  // The points of the places kept in this browser, those of the map and of the visitor's own lists. onlyOnMap: without the lists.
  function keptPlacePoints(onlyOnMap) {
    try {
-@@ -120,7 +122,7 @@ function listsOfKept(kept) {
+@@ -120,7 +123,7 @@ function listsOfKept(kept) {
    for (const list of keptLists(kept)) {
      // A list with places in a country that is not switched on stays as it was kept; loadList takes what it can.
      if (list.name && Array.isArray(list.places) && list.places.some((place) => tileOfKept(place) < 0 && hasKeptPoint(place))) { lists.push({ name: String(list.name).slice(0, 60), places: list.places, isAway: true }); continue; }
@@ -79,7 +88,7 @@ index 62064e26..b7a3190c 100644
      if (places.length && list.name) lists.push({ name: String(list.name).slice(0, 60), places });
    }
    return lists;
-@@ -663,7 +665,8 @@ function renderPlaces() {
+@@ -663,7 +666,8 @@ function renderPlaces() {
      const row = document.createElement("div"); row.className = "placeRow";
      const badge = document.createElement("span"); badge.className = "placeBadge"; badge.textContent = String(index + 1);
      const name = document.createElement("input"); name.type = "text"; name.value = place.name; name.title = "Name"; name.setAttribute("aria-label", "Name of place " + (index + 1));
@@ -89,7 +98,7 @@ index 62064e26..b7a3190c 100644
      name.onchange = () => { renderSelection(); };
      const weight = document.createElement("input"); weight.type = "number"; weight.min = "0"; weight.step = "0.5"; weight.value = String(place.weight); weight.title = "Weight"; weight.setAttribute("aria-label", "Weight of place " + (index + 1));
      weight.oninput = () => { place.weight = Math.max(0, Number(weight.value) || 0); persist(); refreshValuesSoon(); renderLists(); };
-@@ -969,9 +972,9 @@ function removePlace(index) {
+@@ -969,9 +973,9 @@ function removePlace(index) {
  }
  function loadList(list) {
    const away = list.isAway ? list.places.filter((place) => tileOfKept(place) < 0) : [];
@@ -101,7 +110,7 @@ index 62064e26..b7a3190c 100644
    state.selection = null;
    placesChanged();
    if (state.places.length) showPlaces(40, 0);
-@@ -997,7 +1000,7 @@ function setUpLists() {
+@@ -997,7 +1001,7 @@ function setUpLists() {
    element("listSave").onclick = () => {
      const current = currentList(), name = askName("Save the current " + state.places.length + " places as a list. It is kept in this browser only.\nName of the list:", current && current.own ? state.ownLists[current.index].name : "");
      if (!name) return;
@@ -110,7 +119,7 @@ index 62064e26..b7a3190c 100644
      if (existing >= 0 && !confirm("Replace your list \u201c" + name + "\u201d?")) return;
      if (existing >= 0) state.ownLists[existing].places = places; else state.ownLists.push({ name, places });
      persist(); renderLists();
-@@ -1351,6 +1354,7 @@ function renderAround() {
+@@ -1351,6 +1355,7 @@ function renderAround() {
  // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
  async function addResultAsPlace(result) {
    if (!(await selectPoint(result.latitude, result.longitude, result.label, false))) return;
@@ -118,7 +127,7 @@ index 62064e26..b7a3190c 100644
    addSelectionAsPlace();
    if (state.places.length) showSurroundings();
    if (!spot && state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
-@@ -1382,13 +1386,25 @@ async function showExample() {
+@@ -1382,13 +1387,25 @@ async function showExample() {
    mapView.map.jumpTo({ center: [longitude, latitude], zoom });
    showFinderNote("An example: how long it takes from " + name + ". Now search or tap your own place.", true);
  }
@@ -136,7 +145,7 @@ index 62064e26..b7a3190c 100644
    const { selection } = state;
    if (!selection || state.places.some((place) => place !== example && place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
 -  const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 };
-+  const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1, ...nearOf(selection) };
++  const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1, ...nearOf(selection.named ? selection : { near: { isTapped: true } }) };
    addedLast = placesAreApart() ? null : place;
    if (example) { state.places = state.places.filter((other) => other !== example); showFinderNote(""); }
    state.places.push(place);
@@ -145,7 +154,7 @@ index 62064e26..b7a3190c 100644
    placesChanged();
    // The search had brought the map to street level: back out to where the colours say something, with all places in view.
    // Only when the page moved the map there and the visitor has not moved it since. Not asked: how close the map is now, it may still be on its way there.
-@@ -1449,7 +1465,7 @@ function setUpSearch() {
+@@ -1449,7 +1466,7 @@ function setUpSearch() {
    // isAsking: the question the list is waiting for. Closing the list ends it, so that a late answer does not open it again.
    let isAsking = null, shownFor = "", shownCount = 0;
    const hide = () => { isAsking = null; box.hidden = true; box.textContent = ""; };
@@ -154,12 +163,24 @@ index 62064e26..b7a3190c 100644
    // Entries on the screen are never made anew or moved for the same question: a finger may be on its way to one.
    function show(results, question, isWaiting) {
      const more = box.querySelector(".searchMore"); if (more) more.remove();
-@@ -1623,6 +1639,12 @@ function renderPictureButton() {
+@@ -1623,6 +1640,24 @@ function renderPictureButton() {
  // A picture that was passed on cannot be taken back: no house numbers and no coordinates in it, and no exact spot (plates stand in the middle of a
  // field of about 2 km, the traced tile is left out, and close in no picture is made while a place is in view).
  const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?=\D)/i, "").replace(/(\p{L}[^,]*?)\s+\d+\s?[a-z]?(\s?[-\u2013\/+]\s?\d+\s?[a-z]?)*(?=\s*(,|$))/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
 +// For an address or a street its town stands there; for two in the same town the district goes with it. A name the visitor has typed stays.
++// Needs the towns where a spot was tapped (townsToShare); without them such a spot stays "a chosen point".
++const townsToShare = async (places) => { if (!towns && places.some((place) => place.near && place.near.isTapped)) { loadTowns(); await townsLoading; } };
++// The list knows the middle of a town, not its edge: within 3 km (large cities: 5 km) a spot counts as in it.
++function nearestTownTo(tile) {
++  if (!towns) return "a chosen point";
++  const [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7), narrower = Math.cos(latitude * Math.PI / 180); let best = { distance: Infinity };
++  towns.forEach((list, isTown) => list.forEach((one) => { const distance = Math.hypot((latitude - one.latitude) * 111.2, (longitude - one.longitude) * 111.2 * narrower); if (distance < best.distance) best = { distance, name: one.name, reach: isTown ? 3 : 5 }; }));
++  return best.distance > 100 ? "a chosen point" : (best.distance < best.reach ? "" : "near ") + best.name;
++}
++// In a title, two of the same name carry the numbers of their markers.
++const namesForTitle = (names) => names.map((name, number) => (names.indexOf(name) !== names.lastIndexOf(name) ? name + " (" + (number + 1) + ")" : name));
 +const namesToShare = (places) => places.map((place) => {
++  if (place.near && place.near.isTapped) return nearestTownTo(place.tile);
 +  if (!place.near) return place.name ? nameToShare(place.name) : "Place " + (state.places.indexOf(place) + 1);
 +  const { town, district } = place.near, isShared = places.some((other) => other !== place && other.near && other.near.town === town && other.near.district !== district);
 +  return isShared && district ? district + " (" + town + ")" : town;
@@ -167,15 +188,18 @@ index 62064e26..b7a3190c 100644
  const spotToShare = (tile) => { const [latitude, longitude] = tiles.point(tile).map((degrees) => degrees / 1e7); return { latitude: (Math.floor(latitude / 0.02) + 0.5) * 0.02, longitude: (Math.floor(longitude / 0.03) + 0.5) * 0.03 }; };
  const PICTURE_ZOOM = 10.5;
  async function savePicture() {
-@@ -1634,7 +1656,7 @@ async function savePicture() {
+@@ -1634,8 +1669,9 @@ async function savePicture() {
    if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
    button.disabled = true;
    try {
 -    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
-+    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), names = namesToShare(state.places), last = names[names.length - 1];
-     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+-    const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
++    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), places = [...state.places]; await townsToShare(places);
++    const names = namesToShare(places), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
++    const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
      const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
      const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
+     const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
 diff --git a/web/search.js b/web/search.js
 index 1f46a824..e2e854aa 100644
 --- a/web/search.js

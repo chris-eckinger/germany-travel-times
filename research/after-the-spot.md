@@ -157,30 +157,28 @@ What the page says before saving: "with the names of your places, without house 
 
 ### The town instead of the street
 
-**Use one of these, not several.** Fitted to `c5d0fa03` (branch `claude/research-walks-tiles`), with "Same names": [`town_and_name_alert_c5d0fa03.patch`](after-the-spot/town_and_name_alert_c5d0fa03.patch); its check passed there too, all ten. For `de938a98` (branch `claude/equal-countries-ui`):
-
-- [`town_for_address.patch`](after-the-spot/town_for_address.patch): this change alone.
-- [`town_and_name_alert.patch`](after-the-spot/town_and_name_alert.patch): the same together with the trial "Same names" (`ideas/medical-imaging/name_alert.patch`), which touches the same lines.
+**Patch:** [`town_and_name_alert_c5d0fa03.patch`](after-the-spot/town_and_name_alert_c5d0fa03.patch), for `c5d0fa03` (branch `claude/research-walks-tiles`). It includes the trial "Same names" (`ideas/medical-imaging/name_alert.patch`), which touches the same lines.
 
 | Place | In the saved picture (title and marker) |
 |---|---|
 | found as a street or an address | its town: "Wiesbaden" |
 | two of them in one town, in different districts | "Westend (Wiesbaden)", "Biebrich (Wiesbaden)" |
-| station, town or named place | its name, as before |
+| spot chosen by tapping | the nearest town of the page's own list: "near Nidda"; "Göttingen" alone within 3 km of its middle (large cities 5 km) |
+| two with the same name | the numbers of their markers in the title: "Göttingen (1) and Göttingen (2)" |
+| station, town or named place found by searching | its name, as before |
 | name typed by the visitor | that name, without house numbers, as before |
 
 On the page itself the street stays. The town is kept beside the place in the browser, also in the visitor's own lists, and is in no link. With "Same names" on, the list says "Wiesbaden, Lindenweg" and the picture still only "Wiesbaden".
 
-**Checked** with `checks/site/town_for_address_check.js` (in both patches), phone view, search answers made up: all passed for the change alone and together with "Same names"; without the change six of eight fail.
+**Checked** with `checks/site/town_for_address_check.js` (in the patch), phone view, search answers made up: all 14 passed.
 
 **Not covered:**
 
-- **A tapped spot is called after its nearest stop**, and stops are often called after streets. The page does not know its town.
-- **Places kept from before the change** have no town with them; their street still appears until they are searched again.
+- **Places kept from before the change** still show their street or stop until they are searched or tapped again.
 - **"Copy as text"** still uses the street wherever it names a place.
 - Real answers of the search service were not tried: it cannot be reached from here.
 
-**Is the stop's name of a tapped spot a problem? Yes, in cities even more than in the country.** Residents who remain (median, and lowest tenth of the homes):
+**Why a tapped spot does not keep the name of its nearest stop.** That name gives away much, in cities even more than in the country.** Residents who remain (median, and lowest tenth of the homes):
 
 | Home | The marker's field of 2 km alone | Field and stop name together | Called after a street (rough count by word endings) |
 |---|---|---|---|
@@ -189,7 +187,7 @@ On the page itself the street stays. The town is kept beside the place in the br
 | country | 1,100 (310) | 390 (130) | 36% |
 
 - It matters most for **several places**, where the colours give little away. With one place the colours already show it almost to the street; there the name mainly makes it easy to read off.
-- **Proposal, not built:** a spot chosen by tapping is called "near Nidda" in the picture, after the nearest town in the page's own list (`towns.json`, 5,977 cities and towns). For these homes it is typically 4 to 6 km away, at most 21 km. A station or stop found by searching keeps its name, as the visitor chose it.
+- The nearest town comes from `towns.json` (5,977 cities and towns). For these homes it is typically 4 to 6 km away, at most 21 km. A station or stop found by searching keeps its name, as the visitor chose it.
 - 100 homes per group, Germany only. Scripts: [`stops_of_tiles.mjs`](after-the-spot/stops_of_tiles.mjs), [`stop_names.py`](after-the-spot/stop_names.py).
 
 ## Dropped
