@@ -59,6 +59,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 48 | **The same for France: is the prefecture in the right place?** | picture and table, twin of 47 | 85 départements: prefecture clearly best in 58, too close to call in 18, another town clearly better in 9, in 8 of them by over 10 minutes | a picture; shows that the story works outside Germany |
 | 49 | **On horseback to the district's main town** | picture, an old promise as a measure | a horse at 8 km/h, starting at once, beats public transport with its waiting for 23% of residents (Germany) and 30% (France), mostly close to town | catchy, but touchy: read "Where it breaks down" first |
 | 50 | **"Less than if we visited each other in turn?"** A mark on every person's bar | method, with a picture | groups of 3 to 8 across Germany: a place where everybody stays under the own mark exists in 78 to 98%; the best average is one in only 33 to 76%, "Short and fair" in 60 to 90% | suggestion for the tile card, from three places on; not tried on readers |
+| 51 | **Same colour, not the same trip** (and: "whoever travels longest chooses") | finding; the rule was tried and dropped | among places at most 15 min above the best average, one person's trip differs by 85 to 114 min (middle values); letting the one with the longest trip choose there does worse than "Short and fair" | supports two suggestions of another session: say what changes between two tapped tiles, and copy the card as text |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1691,6 +1692,41 @@ Sources of the data: timetables transport.data.gouv.fr, joined version under ODb
 
 **Kind:** suggestion for the card, only as a trial. **Idea 1** compares with a place the group already has; this needs none.
 
+## 51. Same colour, not the same trip: may the one who travels longest choose?
+
+**Principle.** "One cuts, the other chooses" is the oldest rule of fair division. Research on fair procedures adds that people find a decision fairer if they had a say in it (review: [MacCoun 2005](https://doi.org/10.1146/annurev.lawsocsci.1.041604.115958); experiments: [van den Bos and others 1996](https://doi.org/10.1002/(sici)1099-0992(199605)26:3%3C411::aid-ejsp766%3E3.0.co;2-2); abstracts only). On the map: the colours cut out the good area, and whoever has the longest trip picks the place in it. That would need no new function.
+
+**Test** (`farthest_chooses.py`): random groups from the 49 cities of the ready-made list, 300 per size, all tiles of Germany. The good area = every place whose average is at most 15 minutes above the best. Middle values, average / longest trip in minutes.
+
+| People | Best average | The longest traveller chooses | "Short and fair" | One person's trip differs inside the area by | ... by an hour or more |
+|---|---|---|---|---|---|
+| 3 | 157 / 268 | 159 / 255 | 173 / 222 | 85 min | 68% of groups |
+| 4 | 179 / 314 | 184 / 309 | 187 / 268 | 114 | 77% |
+| 5 | 180 / 321 | 186 / 309 | 192 / 279 | 111 | 79% |
+| 6 | 188 / 324 | 195 / 321 | 195 / 305 | 109 | 80% |
+| 8 | 191 / 345 | 194 / 328 | 197 / 321 | 104 | 79% |
+
+**The rule: dropped.** The one who chooses saves something, but then often somebody else has the longest trip: with 4 people the longest trip gets at least 10 minutes shorter in 41% of the groups and at least 10 minutes longer in 15%. "Short and fair" shortens it far more, for about the same average from four people on. With 30 minutes of room the rule gets worse still.
+
+**What stays: tiles of nearly the same average can mean very different trips for one person.** The good area often has parts far from each other. So a group that sees "the same colour" has not finished: moving inside the area can cost one of them more than an hour. The picture of section 50 is such a case: Frankfurt and Erfurt differ by 2 minutes on average, and by 2 h 41 for Rostock. **It depends on the width:** within 5 minutes of the best average the difference is only 6 to 9 minutes (middle values), but an hour or more in 21 to 33% of the groups.
+
+**How groups really decide.** [Parady and others 2023](https://doi.org/10.1007/s11116-023-10426-9) (text read) watched 217 groups of 3 to 5 people in Tokyo choose a restaurant in their group chat, and they really went there.
+- **It happens in the chat, with concrete places:** everybody had to propose at least one, by link. First the day and time, then the place.
+- **Access for the group counted for more than for oneself:** 77% against 59% called it important (6 or 7 of 7).
+- **In 17 to 20% of the groups nobody's first choice won.** The final place was a compromise found while talking.
+- **In one of the two cases told in detail, the most insistent person got their way,** because the others gave in.
+- Mostly students of one university, and the order of steps was set by the study.
+
+**The first ones to speak steer the rest.** In 1.3 million open Doodle polls the early answers influenced the result more than the late ones; with hidden answers this mostly disappeared ([Romero and others 2017](https://doi.org/10.1145/3018661.3018725), text read).
+
+**What it means here.** No new function from me, but support for two suggestions in the note on living and navigation:
+1. **Its section 14:** the card says per person what changes against the tile tapped before. The table above says how often that matters.
+2. **Its section 28:** "Copy as text" on the card. The group decides in the chat; there each looks for their own line. **An addition from the Doodle study:** send two or three places in one message, not one after the other, so that the first does not win just for being first. That is my conclusion, not tested.
+
+**Would a visitor notice it, and miss it?** "Copy as text": yes, whoever plans for a group would use it. A sentence for the help, if wanted: "Two places of the same colour can differ a lot for one of you. Tap both."
+
+**Limits.** Cities from one list, main stations, one country. "One person's trip" is that of the person for whom it differs most. The area includes every tile, also ones where nobody would meet.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1806,3 +1842,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 43. France (section 48): write the engine inputs with `export_inputs.mjs` for `france` from the site of the France branch, with two streams added to `tiles.bin`: `population` (residents per tile) and `first_foreign` (the number of Germany's tiles); give `canonical` as third argument to `loadJoinedChangeTimes`. Then `prefectures_draw.py`, `workplaces` (7 minutes on 4 processors), `districts.py <folder> prefectures.csv`, `prefectures_picture.py`.
 44. The horse (section 49): `horse.py <folder>` for both countries, then `horse_picture.py`.
 45. The mark (section 50): `turn_mark_draw.py <numbers> <engine inputs> <folder>`, `workplaces` (9 minutes on 4 processors), `turn_mark.py <folder>`, `turn_mark_picture.py <numbers> turn_mark.png`.
+46. Same colour, not the same trip (section 51): `farthest_chooses.py <numbers with list.f32> ../../docs/lists.json` (7 minutes).
