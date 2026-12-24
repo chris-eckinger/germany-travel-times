@@ -3,9 +3,9 @@
 //      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
 //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
 //      { type: "sets", tileSets }         the additional sets (regionsets.js), once, before any work for a place
-//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
-//          a region of profiles without its times: the worker still has them; counts and pairs may hold only some stations and are added to what it has
-//      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
+//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, stations, numbers, bytes } (shorttimes.js) or { region, packed }, ...] }   of the regions in needs, in their order
+//          a region of profiles without its times: the worker still has them; bytes may hold only some stations and are added to what it has
+//      { type: "pack", place, region, stations, numbers, bytes }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
 //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findPicture", version }      answered by { type: "picture", found }: the colours of the last visit (keptpicture.js), or null
@@ -14,12 +14,13 @@
 //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { createListWork } from "./listwork.js";
-import { download, fetchDataFile, onLoading, readContainerDirectory, release, unpackStream } from "./data.js";
+import { download, fetchDataFile, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
 import { facesOf, middles, planeOf } from "./middles.js";
-import { openKeptSearches } from "./keptsearches.js";
-import { packSums, unpackSums } from "./keptlists.js";
+import { inflate, openKeptSearches } from "./keptsearches.js";
+import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
 import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+import { placesOfTimes, readTimes } from "./shorttimes.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
@@ -207,44 +208,27 @@ function fillDirectWalk(place, walks, block, kinds, directWalk) {
 
 let floor = 0;
 const room = (bytes) => { const pointer = engine.allocate(Math.max(16, bytes)); if (!pointer) throw new Error("too little memory"); return pointer; };
-// Short numbers: seven bits a byte. Both numbers of a pair fall along a list; the last seven bits of the arrival often stay the same.
-async function pack({ place, region, counts, pairs, isPart }) {
-  let bytes = new Uint8Array(1024 + 5 * counts.length + 12 * (pairs.length >> 1)), at = 0, pair = 0;
-  const put = (number) => { while (number > 127) { bytes[at++] = (number & 127) | 128; number >>>= 7; } bytes[at++] = number; }, signed = (number) => ((number << 1) ^ (number >> 31)) >>> 0;
-  for (const count of counts) {
-    put(count);
-    let leave = 0, arrive = 0, rest = -1;
-    for (let one = 0; one < count; one++, pair += 2) {
-      const nextLeave = pairs[pair], nextArrive = pairs[pair + 1] >> 7, nextRest = pairs[pair + 1] & 127, isOther = nextRest === rest ? 0 : 1;
-      put(signed(leave - nextLeave)); put(2 * signed(arrive - nextArrive) + isOther); if (isOther) bytes[at++] = nextRest;
-      leave = nextLeave; arrive = nextArrive; rest = nextRest;
-    }
-    pair += 2 * (count & 1);
-  }
-  const stream = new Blob([new Uint32Array([counts.length, pairs.length]), bytes.subarray(0, at)]).stream(); release(bytes, counts, pairs);      // the blob has a copy
-  bytes = new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+// The times at the stations of a region for keeping: the short form (shorttimes.js) with two numbers before it, compressed.
+async function pack({ place, region, stations, numbers, bytes: short, isPart }) {
+  const bytes = new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), new Uint32Array([stations, numbers]), short)).arrayBuffer()); release(short);
   postMessage({ type: "packed", place, region, bytes, isPart }, [bytes.buffer]);
 }
-async function unpack(packed) {
-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
-  release(packed);                                                   // a copy of the page's, made for this message
-  let at = 0, pair = 0;
-  // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
-  const get = () => { let byte = bytes[at++]; if (byte < 128) return byte; let number = byte & 127, shift = 7; do { byte = bytes[at++]; number |= (byte & 127) << shift; shift += 7; } while (byte > 127); return number >>> 0; }, unsigned = (number) => (number >>> 1) ^ -(number & 1);
-  for (let station = 0; station < stations; station++) {
-    const count = counts[station] = get();
-    let leave = 0, arrive = 0, rest = 0;
-    for (let one = 0; one < count; one++, pair += 2) { leave -= unsigned(get()); const step = get(); arrive -= unsigned(step >>> 1); if (step & 1) rest = bytes[at++]; pairs[pair] = leave; pairs[pair + 1] = arrive * 128 + rest; }
-    pair += 2 * (count & 1);
-  }
-  release(bytes);
-  return { counts, pairs };
+// A part of a search kept on mobile data (regionmap.js, takePart), back in the form in which the search hands it over.
+async function unpackPart({ place, region, packed }) {
+  const buffer = await inflate(packed), [stations] = new Uint32Array(buffer, 0, 1), bytes = new Uint8Array(buffer.slice(8)), { counts, starts } = placesOfTimes({ stations, bytes });
+  postMessage({ type: "unpackedPart", place, region, counts, bytes, starts }, [counts.buffer, bytes.buffer, starts.buffer]);
 }
+async function unpack(packed) {
+  const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2);
+  release(packed);                                                   // a copy of the page's, made for this message
+  return read({ stations, numbers, bytes: new Uint8Array(buffer, 8) });
+}
+const read = (short) => { const times = readTimes(short); release(short.bytes); return times; };
 // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
 // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed).catch((error) => { unpacked.delete(key); throw Object.assign(new Error(String(error && error.message || error)), { unreadable: place }); }); else if (one.bytes) { const own = read(one); piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, own); if (both !== had) release(had.counts, had.pairs); if (both !== own) release(own.counts, own.pairs); return both; }) : own; } else if (!piece) throw Object.assign(new Error("the times of a place are missing"), { unreadable: place }); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
 }
@@ -337,14 +321,14 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
-  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), (error) => postMessage({ type: "failed", text: String(error) })); return; }
-  if (type === "unpackPart") { const { place, packed } = event.data; unpack(packed).then(({ counts, pairs }) => postMessage({ type: "unpackedPart", place, region, counts, pairs }, [counts.buffer, pairs.buffer]), (error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
+  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
+  if (type === "unpackPart") { const { place } = event.data; unpackPart(event.data).catch(() => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
-  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
+  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
   if (type === "summits") { joinSummits(index, event.data.found); return; }
   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
-  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
+  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { if (error && error.unreadable !== undefined) { postMessage({ type: "unreadable", place: error.unreadable }); return; } console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
 // Asked for again with the next message when it could not be loaded ("Try again" sends one).
 async function startEngine() { engine = (await WebAssembly.instantiate((await download(settings.engineFile)).buffer, {})).instance.exports; floor = room(16); engineIsReady(); postMessage({ type: "started" }); }
 async function handle(message) {

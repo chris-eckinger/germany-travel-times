@@ -507,7 +507,9 @@ function filterStops() {
 }
 // The filter can only be set to times that change something: from the first stop above the shortest value shown (so
 // that at least those tiles pass) to the first stop above the longest (everything passes: no filter).
+let choicesHeld = null;                                   // while one step of the slider is carried out: the times shown do not change in it
 function filterChoices() {
+  if (choicesHeld) return choicesHeld;
   const { smallest, largest } = hasValues() ? regionMap.range() : { smallest: 1, largest: 0 };
   if (smallest > largest) return [];
   const stops = filterStops(), stopAbove = (value) => { const number = stops.findIndex((stop) => stop > value); return number < 0 ? stops.length - 1 : number; };
@@ -1560,11 +1562,17 @@ function playSpread() {
     if (playing !== run) return;
     const share = (performance.now() - start) / PLAY_MILLISECONDS, found = choices.findIndex((choice) => choice >= share * until), at = share >= 1 || found < 0 ? last : found;
     if (at >= last || regionMap.range().largest === 0 || !hasValues()) { stopPlaying(); return; }
-    if (at !== run.shown) { run.shown = at; run.pictures++; state.filterMinutes = choices[at]; renderFilter(); showValues(true); drawHexagons(true); }
+    if (at !== run.shown) { run.shown = at; run.pictures++; state.filterMinutes = choices[at]; showFilter(); }
     run.frame = requestAnimationFrame(next);
   };
   renderFilter(); next();
 }
+// The map and the legend with another filter time, nothing else changed.
+function showFilter() {
+  choicesHeld = filterChoices();
+  try { renderFilter(); showValues(true); if (!canSortByStops() || !regionMap.repaintAtStops({ colours: SHOWN_COLOURS, waitingNumber: NOT_YET_NUMBER }, filterStops())) drawHexagons(true); } finally { choicesHeld = null; }
+}
+const canSortByStops = () => fairnessShown() !== "fairness" && !isComparing() && !showsWindow();       // their colours do not follow the time alone
 function renderPlay() {
   let button = element("playSpread"); const row = element("filterSlider").closest(".filterRow");
   if (!button) { button = document.createElement("button"); button.type = "button"; button.id = "playSpread"; button.onclick = (event) => { event.preventDefault(); playSpread(); }; row.insertBefore(button, element("filterValue")); }
@@ -1601,7 +1609,7 @@ function renderFilter() {
   if (fairnessShown() === "fairness" && choices.length > 1) slider.style.setProperty("--track", "#8f8e88");       // travel-time colours below the scale of fairness would be taken for its own
   renderFilterValue();
   renderPlay();
-  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); renderFilter(); showValues(true); drawHexagons(true); };
+  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); showFilter(); };
 }
 // Trial "picture": a button under "Show". Only a finished map becomes a picture, so that none goes round with half of its colours.
 function renderPictureButton() {

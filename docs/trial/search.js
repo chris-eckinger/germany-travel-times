@@ -217,6 +217,12 @@ function stationsAsWritten(stations, asked, isOnMap, onlyTrains) {
   const without = asked.replace(SMALL_WORDS, " ").replace(/ +/g, " ").trim(), found = stationsNamed(stations, asked, isOnMap, onlyTrains);
   return found.length || without === asked || !without.includes(" ") ? found : stationsNamed(stations, without, isOnMap, onlyTrains);
 }
+// Letter by letter only the stations that fitted the question before are looked through again: whatever fits a longer word has fitted the shorter one. That
+// holds if every word of then has a word now of which each spelling contains one of its spellings, and no city is named; otherwise all are looked through (null).
+function amongWhich(stations, words, onlyTrains) {
+  const last = stations.lastNamed;
+  return last && last.onlyTrains === onlyTrains && last.words.every((before) => words.some((word) => word.every((spelling) => before.some((other) => spelling.includes(other))))) ? last.passed : null;
+}
 function stationsNamed(stations, question, isOnMap, onlyTrains) {
   const words = question.split(" ").filter(Boolean).map(spellingsOf);
   if (!words.length) return [];
@@ -225,7 +231,9 @@ function stationsNamed(stations, question, isOnMap, onlyTrains) {
   const whole = [0, 1, 2].map((number) => words.map((word) => word[Math.min(number, word.length - 1)]).join(" "));
   const bare = whole.map(withoutStationWords).filter(Boolean);
   const inCities = citiesAsked(stations, whole);
-  for (let station = 0; station < stations.count; station++) {
+  const passed = [], among = inCities.length ? null : amongWhich(stations, words, onlyTrains), length = among ? among.length : stations.count;
+  for (let number = 0; number < length; number++) {
+    const station = among ? among[number] : number;
     if (onlyTrains && !stations.trainStation[station]) continue;
     let isAdded = false, name = names[station] === undefined ? (names[station] = simplified(fullNameOf(stations, station))) : names[station];
     if (!words.every((word) => word.some((spelling) => name.includes(spelling)))) {
@@ -233,10 +241,12 @@ function stationsNamed(stations, question, isOnMap, onlyTrains) {
       const added = asked && cityBefore(stations, station, fullNameOf(stations, station)); if (!added || added.city !== asked.city.name) continue;
       name = asked.word + " " + name; isAdded = true;                    // "München Marienplatz": judged as if the timetable wrote it so
     }
+    passed.push(station);
     const isTrain = Boolean(stations.trainStation[station]), isMain = isTrain && MAIN_STATION.test(name), begins = startsWithWord(name.replace(/^(s u|s|u) /, ""), words[0]);
     const score = isMain && begins ? -1 : (whole.some((text) => name.startsWith(text)) || (isTrain && bare.some((text) => withoutStationWords(name).startsWith(text))) ? 0 : startsWithWord(name, words[0]) ? 1 : 2) * 2 + (isTrain ? (isMain ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1);
     found.push([score + (isAdded ? 0.5 : 0) + (FEED_WORDS.test(stations.nameOf(station)) ? 0.1 : 0) + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station, isMain, begins]);
   }
+  stations.lastNamed = { words, onlyTrains, passed };
   found.sort((first, second) => first[0] - second[0]);
   return entriesOf(stations, townsFirst(stations, found, [...whole, ...bare]), isOnMap);
 }
