@@ -897,6 +897,34 @@ For comparison: idea 1 needs 12 of 49 places in full for 97%.
 
 Program: `earth-weather/border-stops/target.py`.
 
+## 21. One calibration per situation: border stops by hours, and in the other direction (works, calculated)
+
+**Principle.** Weather services correct their models with rules learnt from past cases, and learn them separately for each season and hour. A rule learnt over everything fits no hour well.
+
+**Here.** Do the weights of idea 19 hold for other hours of the day, and does the estimate also work "to the place"? 240 places (180 learnt from, up to 60 judged), 32 patterns, weekday, Germany, own region left out, weights not rounded.
+
+| Shown | Weights learnt on the whole day | Own weights | One set learnt on the three parts together |
+|---|---|---|---|
+| Whole day | | 93% (worst place 85%) | 89% |
+| 6 to 10 | 63% | 93% (88%) | 88% |
+| 10 to 16 | 73% | 92% (78%) | 88% |
+| 16 to 20 | 74% | 90% (81%) | 87% |
+| To the place, whole day | | 93% (86%) | |
+
+(Share of tiles in the right colour. For comparison: the picture "from" shown for "to" is right for 58%.)
+
+**What follows**
+- **The other direction works as well as the first**, with weights of its own.
+- **Every combination of day, hours and direction needs its own small file.** The page would load only the one it shows. By idea 19 one such file is about 0.25 MB; the size was not measured again for these.
+- One set for all hours costs 4 to 5 points. Working out the whole day as the mean of its three estimated parts does not help either (89%, with 80 patterns 90%).
+
+**Where it breaks down**
+- Few places were learnt from. In 19 more places brought about one point.
+- The late afternoon is hardest: more trips arrive only the next morning.
+- Sunday "to the place", the D-Ticket and other countries: not tried.
+
+Programs: `earth-weather/border-stops/parts.c`, `turn.py`, `hours.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -955,6 +983,7 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Where to measure next | 169 titles counted, 8 read as abstracts | **20**: most region files need not be loaded |
 | Climate twins, climate velocity | 28 titles, abstracts | Both exist already in living navigation (10 and 22); nothing new |
 | Constant delay of a measuring station | 8 abstracts | "Which street is quicker, whatever the goal": the same question was dropped in living navigation 22; not tried |
+| Networks that change with time (buses, flights) | 22 titles, 10 abstracts; the Helsinki paper refused the full text | Nothing new for the page: best, mean and worst time per pair are known measures |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
