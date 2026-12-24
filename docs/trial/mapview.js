@@ -71,7 +71,7 @@ export function createMapView(container, handlers) {
     map.addSource("cover", { type: "geojson", data: coveredShapes });
     map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, aboveColours);
   }
-  // ON TRIAL (dots): a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
+  // The mark of a place while the map is zoomed out: a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
   // middle: the colour of the place's own tile, painted as the land shows it, so that ring and number agree; without one the ring is open.
   function dotPicture(colour, middle) {
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
@@ -487,12 +487,14 @@ export function createMapView(container, handlers) {
       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
     },
-    // A ring with its name in bold at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
-    setPlaceDots(places) {
+    // A ring with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
+    // isAwaited: a promise that says whether they stand on the drawn map, for a picture of it.
+    setPlaceDots(places, isAwaited) {
       const isMany = places.length > 12;
       placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
         properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
       const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
+      if (isAwaited) return !source ? Promise.resolve(false) : new Promise((resolve) => { const done = () => { clearTimeout(timer); resolve(true); }, timer = setTimeout(() => { map.off("idle", done); resolve(false); }, 8000); map.once("idle", done); map.triggerRepaint(); });
     },
     // The colour of ring, stem, badge and traced outline.
     setMarkerColour(colour) {

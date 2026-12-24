@@ -236,7 +236,8 @@ const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone) 
 // "Who travels longer?": a line where two of the places travel equally long; on either side stands who travels longer. The times are taken every few
 // pixels and smoothed, so that single tiles do not fray the line. Weights play no part: it is about each one's own trip.
 const FRONT_STEP = 9, FRONT_SMOOTH = 3; let frontTimer = 0, frontText = "", frontKeeps = false, frontPlaces = "", frontView = "", frontNext = "";
-const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job)).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
+// These words are in every saved picture and on paper, so they carry the names for others (sharedName).
+const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job) && sharedName({ name: nameOfJob(job), tile: job.tile })).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
 // "Quickest place" uses the same line: it parts the areas of the places, and the names say which place is quickest there.
 const showsFront = () => !isComparing() && hasValues() && countedJobs.length >= 2 && countedJobs.length <= 6;
 function smoothed(field, wide, high) {
@@ -279,7 +280,7 @@ function renderFront() {
   // Of what the page makes small it keeps one time a tile and place, so that a view one comes back to needs nothing again.
   regionMap.keepOneTime(showsFront() ? partsThatCount() : null);
   if (!showsFront()) { clearTimeout(frontTimer); holdFrontTimes(false); frontPlaces = frontView = frontNext = ""; clear(); return; }
-  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), nameOfJob(job)]), partsThatCount(), quickestShown()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
+  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), frontName(job)]), partsThatCount(), quickestShown()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
   if (view === frontView || view === frontNext) return;                                                                 // done, or under way already
   frontNext = view; clearTimeout(frontTimer);
   if (places !== frontPlaces) clear();                                                                                  // a line of other places would be wrong
@@ -450,14 +451,19 @@ function loadSummits() {
   summitsLoading = downloadJson(folder + "summits.json").then(async (found) => { await Promise.all([found.file, ...Object.values(found.sets).map((set) => set.file)].map((file) => fetchDataFile(folder + file))); regionMap.useSummits(found); })
     .catch(() => { setTimeout(() => { summitsLoading = null; }, 30000); });
 }
-// An open ring with the name in bold at each of the visitor's places while the map is zoomed out: their traced tiles are too small to see there.
-let dotsShown = "";
+// A ring with the name in bold at each of the visitor's places while the map is zoomed out: their traced tiles are too small to see there.
+// With the trial "summits" they carry the time of their exact tile too, once there are several: one of them can be a good place to meet.
+const timesOwnPlaces = () => showsSummits() && state.places.length > 1 && state.places.length <= 12 && !isComparing();
+let dotsShown = "", dotsAreShared = false;                 // dotsAreShared: while a picture is made the rings carry the names for others
+function ringsOf(places, names) {
+  const isTimed = timesOwnPlaces(), range = rangeInForce(); return places.map((place, number) => { const value = isTimed ? regionMap.finalValueAt(place.tile) : null, hasTime = value !== null && value < settings.noConnectionMinutes && passes(value, range); return { point: tiles.point(place.tile).map((part) => part / 1e7), name: names[number], time: hasTime ? minutesText(value) : "", colour: hasTime ? colourOfValue(value) : "" }; });
+}
 function renderPlaceDots() {
-  if (!mapView || !tiles) return;
-  const dots = state.places.map((place) => ({ point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || "") }));
-  const now = JSON.stringify(dots); if (now === dotsShown) return; dotsShown = now; mapView.setPlaceDots(dots);
+  if (dotsAreShared || !mapView || !tiles) return; if (!towns && [...state.places, state.selection].some((one) => one && needsTown(one))) loadTowns();      // paper cannot wait for the town
+  const dots = ringsOf(state.places, state.places.map((place) => String(place.name || ""))), now = JSON.stringify(dots); if (now === dotsShown) return; dotsShown = now; mapView.setPlaceDots(dots);
 }
 function renderSummits() {
+  renderPlaceDots();
   const range = rangeInForce(), isOn = showsSummits() && state.places.length && !isComparing();
   const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom(), null).filter(({ value }) => value < settings.noConnectionMinutes && passes(value, range)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: colourOfValue(row.value) })) : [];
   const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text + row.colour).join() + state.places.map((place) => place.tile).join() : ""; if (now === summitsShown) return;
@@ -1370,7 +1376,7 @@ const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-we
 function loadTowns() {
   if (!townsLoading) townsLoading = largerTowns().then((list) => {
     towns = [list.filter((town) => town.isCity), list.filter((town) => !town.isCity)];
-    renderSelection();
+    renderSelection(); renderFront();
   }).catch(() => { townsLoading = null; });
 }
 function whereLineOf(tile) {
@@ -2112,7 +2118,7 @@ function searchCanStart() {
 // Times the map has already stand there at once. The others are asked for after a pause, for the first results only, and not at all where data
 // may cost money: with data saving on or on a mobile network. A phone whose browser does not tell the network asks for the first one: choosing it would load the same.
 let resultTimes = [], askedResults = [], resultTimesTimer = 0;      // [{ tile, element }], the entries on the screen; the tiles asked for
-const askTimes = () => regionMap.time([...askedResults, ...marksInView()]);
+const askTimes = () => regionMap.time([...(timesOwnPlaces() ? state.places.map((place) => place.tile) : []), ...askedResults, ...marksInView()]);
 function resultTimesToAsk() {
   const line = navigator.connection, network = line && line.type && line.type !== "unknown" ? line.type : "";
   if (Boolean(line && line.saveData) || network === "cellular") return 0;
@@ -2350,7 +2356,9 @@ function renderPictureButton() {
   row.hidden = !state.places.length;
 }
 // What the visitor copies or saves may name every place as the list does: no house numbers, and for "My location" the town.
-const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?=\D)/i, "").replace(/(\p{L}[^,]*?)\s+\d+\s?[a-z]?(\s?[-\u2013\/+]\s?\d+\s?[a-z]?)*(?=\s*(,|$))/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
+// A number goes at the start, at the end of a part, and after a word for a street wherever it stands: "5 rue X", "Mia (Parkweg 5)", "Hauptstr.5 bei Oma".
+const nameToShare = (name) => { const short = name.replace(/(^|[(;:\u00b7,]\s*)\d+\s?[a-z]?,?\s+(?=\D)/gi, "$1").replace(/(\p{L}[^,;()\u00b7]*?)\s+\d+(?:\s?[a-z])?(\s?[-\u2013\/+]\s?\d+(?:\s?[a-z])?)*(?=\s*([,;()\u00b7]|[-\u2013]\s|$))/giu, "$1")
+  .replace(/((?:str\.?|stra(?:\u00df|ss)e|weg|platz|allee|gasse|ring|damm|ufer|chaussee|street|road|avenue|laan|straat|gade|vej|gatan|v\u00e4gen|gata|veien|ulice|ulica|utca))\s*\d+(?:\s?[a-z](?!\p{L}))?(\s?[-\u2013\/+]\s?\d+(?:\s?[a-z](?!\p{L}))?)*(?!\d)/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
 const needsTown = (place) => place.name === "My location" || /\u00b0/.test(place.name || "");
 // The name others get: as in the list, without a house number; only "My location" and bare coordinates become the town.
 const sharedName = (place) => (needsTown(place) ? nearestTownTo(place.tile) : nameToShare(place.name || "Place"));
@@ -2364,13 +2372,21 @@ function nearestTownTo(tile) {
 }
 // In a title, two of the same name carry the numbers of their markers.
 const namesForTitle = (names) => names.map((name, number) => (names.indexOf(name) !== names.lastIndexOf(name) ? name + " (" + (number + 1) + ")" : name));
+// Paper shows the words of the page: in them every name that belongs to the visitor is replaced by the one for others.
+function wordsToShare(text) {
+  const pairs = [...state.places, state.selection, here, tappedBefore].filter((one) => one && one.name).flatMap((one) => { const name = String(one.name), short = shortNameOf(name);
+    return needsTown(one) ? [[name, sharedName(one)]] : [name, rowNameOf({ tile: one.tile, name }), short, short.split(",")[0]].map((part) => [part, nameToShare(part)]); });
+  for (const [from, to] of pairs.filter(([from, to]) => from && from !== to).sort((one, other) => other[0].length - one[0].length)) text = text.replaceAll(from, () => to);
+  return text;
+}
 async function savePicture() {
   const note = element("pictureNote"), button = element("pictureButton"); note.textContent = "";
   if (!hasValues() || !regionMap.state.isDone || countedJobs.length < wantedJobs().length) { note.textContent = "Still calculating. Try again when the map is finished."; return; }
   if (isComparing()) { note.textContent = "End the comparison first."; return; }
   button.disabled = true;
   try {
-    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare(shown);
+    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare([...shown, ...state.places]);
+    renderFront(); for (let turn = 0; turn < 40 && frontNext; turn++) await new Promise((resolve) => setTimeout(resolve, 100));      // its words with the town, which may have come just now
     const names = shown.map(sharedName), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
     const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + (quickestShown() ? "the quickest of " : "") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
@@ -2381,11 +2397,13 @@ async function savePicture() {
     const range = rangeInForce(); if (range) lines.push("Only tiles " + (range.from ? "from " : "") + rangeText(range).replace(/ or more$/, "") + ".");
     if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
     const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    const blob = await makePicture({ map: mapView.map, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
+    // Far out the rings with their names, as on the map; close up the map shows only the traced tile, so the picture writes the names itself.
+    dotsAreShared = true; const isRinged = mapView.map.getZoom() < settings.placeDotZoom && await mapView.setPlaceDots(ringsOf(shown, inTitle), true);
+    const blob = await makePicture({ map: mapView.map, isRinged, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
       tileStrength: settings.hexagonOpacity,
       credits: ["Make a map like this for your own " + (names.length > 1 ? "places" : "place") + ": " + (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), "Estimates from published timetables; made on " + made, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles", sourcesText()] });
     await handOver(blob, "travel-times.png");
-  } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
+  } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; dotsAreShared = false; dotsShown = ""; renderPlaceDots(); }
 }
 // Trial "openup" (openup.js): how many residents are reached from the one place as time passes, beside what is usual for homes of its country. What is usual was counted for Mon–Thu from the home,
 // with every ticket and the page's own hours; any other view shows the line alone. It follows the map and is counted only while it is open.
@@ -2748,7 +2766,7 @@ async function start() {
   addEventListener("pagehide", keepView); document.addEventListener("visibilitychange", keepView);
   listsLoaded.then(() => renderLists());
   refreshValues();
-  setUpPrinting({ mapView, places: () => state.places.map((place) => ({ name: place.name, latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
+  setUpPrinting({ mapView, wordsToShare, places: () => state.places.map((place) => ({ name: sharedName(place), latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
     aheadAt: clockShiftAt, isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
     tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds,
