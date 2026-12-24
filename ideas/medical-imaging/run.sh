@@ -140,3 +140,5 @@ cp $OLDPWD/ideas/medical-imaging/same_setting_check.js $REPOSITORY/checks/site/ 
 for WORD in today repaired; do node $OLDPWD/ideas/medical-imaging/two_quick_presses.js $PAGE $REPOSITORY $WORD 100; done
 # the tapped tile on the colour scale (after legend_mark.patch in web/ and docs/trial/)
 mkdir -p legend_mark && node $OLDPWD/ideas/medical-imaging/legend_mark.js $PAGE $REPOSITORY legend_mark
+# does the receiver of a link see the sender's map? (before and after handed_over.patch in web/ and docs/trial/)
+node $OLDPWD/ideas/medical-imaging/handed_over.js $PAGE $REPOSITORY

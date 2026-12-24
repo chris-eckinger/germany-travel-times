@@ -51,6 +51,7 @@
 | 5zm | **Still moving:** after a place is added with Enter, the map stays at street level instead of showing the travel times. From an irradiation machine that did not notice changes while its magnets were moving | repair, checked in the page | one Enter: today 500 m on the scale bar, repaired 10 km (laptop) or 20 km (phone). Two lines. The published page has the fault too |
 | 5zn | **Same setting, same map?** Random presses in the middle of calculations, then the same setting in a fresh browser. From the check of infusion pumps | check, in the page | 36 of 36 random sequences end in exactly the same map. On the way: one rare script error with two quick presses at the start, one-word repair |
 | 5zo | **Where on the scale am I?** A test result is understood better as a mark on a coloured scale than as a number alone. From letters with laboratory results | trial, in the page | the field of the tapped tile is framed in the legend; right in 14 of 14 tries; picture. Effect on people not tested |
+| 5zp | **Handed over completely?** Does whoever opens a link see what the sender saw? From handing over patients between shifts | check and repair, in the page | "Longest trip" and the time filter are lost without a word, and an old filter of the receiver changes the sent map; small repair, all cases right after it |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1564,6 +1565,31 @@ Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [lap
 
 **Not taken over.** Words such as "good" or "far": what is far is for the visitor to say.
 
+## 5zp. Handed over completely? (a literal method)
+
+**Principle.** At the end of a shift one doctor tells the next about the patients. What is missing is noticed by nobody: the one who tells believes it was said, the one who listens does not know that something is missing. A fixed list of what belongs to every handover helps.
+
+**Sources.** From PubMed, abstracts: [Chang and others 2010](https://doi.org/10.1542/peds.2009-0351), 72 patients: the most important point did not arrive in 60% of the cases although the teller believed so, and both sides still rated the handover as good. [Starmer and others 2014](https://doi.org/10.1056/NEJMsa1405556), nine hospitals, 10,740 admissions: with a fixed list 23% fewer errors, without taking longer. [Siddiqui and others 2012](https://doi.org/10.1097/eja.0b013e3283543e43) (abstract, OpenAlex): of 29 points only two were told in more than 90% of 526 handovers.
+
+**Here.** "Copy link" is the page's handover. The fixed list is: everything that changes the colours. One browser loads a ready-made list, sets the page and copies the link; a fresh browser opens it; the painted maps are compared at the same view (`handed_over.js`, state bf719b06, laptop size, list "ESN East").
+
+| What the sender had set | Today | With the repair |
+|---|---|---|
+| as loaded | same map | same map |
+| Saturday, to the places | same map | same map |
+| morning | same map | same map |
+| **Longest trip** | **other map** | same map |
+| **only tiles within 5 h** | **other map** | same map |
+| **both, to the places** | **other map** | same map |
+| nothing, but the **receiver** once left the filter at 3 h | **other map** (within 3 h) | same map |
+| zoomed in | same colours, the whole list in view | the same as today |
+
+`handed_over.png`: left what the sender sees with "Longest trip", right what arrives today. No word says that something is missing; the legend's heading is right for what is shown.
+
+**Repair** (`handed_over.patch`, for `web/`): the link also carries `trip=longest` and `within=300` (minutes). A link without them means the page's standard, as the comment in the code already says for the other parts; so the receiver's old filter no longer mixes in. Links already sent keep working. The address bar follows "Longest trip" too.
+
+**Limits.** One list, laptop size, Chromium. Opening a link now also ends a filter the receiver had set before; that is meant. The place and zoom on the map are still not carried: the whole list in view is a good start for others. Not tried: "Short and fair" and the other trials (a link does not carry them either; as long as they are trials that seems right). Hours the sender changed are not carried and the link opens the whole day; seen in the code, not tried.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1754,6 +1780,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Infusion pumps: keys and displays | four searches, half a paper in full ([2013](https://doi.org/10.1007/s11334-013-0200-4)), two abstracts ([2013](https://doi.org/10.1109/ichi.2013.14); from PubMed [2004](https://doi.org/10.1016/s1549-3741(04)30068-7)) | 5zn. The 2004 paper: a defibrillator that does not say why it does nothing; for us: grey tiles always need their reason in words, which the legend has |
 | Test results explained to patients | four searches, one review in part, five abstracts (sources in 5zo) | 5zo. Open: the newest reviews, and rounding of numbers for laypeople |
 | Learning to read pictures | one search, one abstract, from PubMed [2021](https://doi.org/10.1002/aet2.10592); French: nothing with four words | normal bones and vessels were often taken for a disease: beginners need the normal things named, not only the finding. Nothing to try yet |
+| Handing over patients between shifts | five searches, seven abstracts (sources in 5zp) | 5zp |
+| Rounding of numbers for laypeople | one search, one abstract, from PubMed [2011](https://doi.org/10.2196/jmir.1656), 3,422 people | whole numbers are believed and remembered better than decimals. For our minutes already answered in the note on perception: no rounding up to two hours |
+| Hospital signs; waiting in radiology | one search each in PubMed with 4 to 5 words: nothing. To be repeated with fewer words | open |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

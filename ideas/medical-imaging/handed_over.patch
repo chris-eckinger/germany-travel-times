@@ -1,0 +1,41 @@
+diff --git a/web/main.js b/web/main.js
+index 066e7191..d72b4f16 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -608,7 +608,7 @@ async function renderStoredNote() {
+ // ---------------------------------------------------------------------------------------------------------------------
+ // Direct links to the ready-made lists. The list and the view travel in the part of the address after "#", which the
+ // browser never sends to a server: #list=esn-east&direction=to&day=saturday&ticket=deutschlandticket&daypart=morning.
+-// Only "list" is needed; a part left out means the page's standard (from the places, weekday, all connections, whole day).
++// "trip=longest" and "within=" (minutes, the time filter) as well. Only "list" is needed; a part left out means the page's standard (from the places, weekday, all connections, whole day).
+ 
+ const linkNameFromListName = (name) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+ // The name a list has in links: the short one from settings.js if there is one, else its own name in small letters with hyphens.
+@@ -633,6 +633,8 @@ function linkFragment() {
+   if (ticketMode !== TICKET_MODES[0].key) parts.push("ticket=" + ticketMode);
+   const daypart = standardDaypartName(state.dayparts[(beforeNow || state).activeDaypart]);
+   if (daypart) parts.push("daypart=" + daypart);
++  if (acrossPlaces === "longest") parts.push("trip=longest");
++  const within = playing ? playing.before : state.filterMinutes; if (within) parts.push("within=" + within);
+   return "#" + parts.join("&");
+ }
+ const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + (names.some((name) => name.includes(" and ")) ? ", and " : " and ") + names[names.length - 1] : names.join(""); };
+@@ -807,6 +809,9 @@ function openLinkedList(linked) {
+   endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
+   const daypartName = String(linked.get("daypart") || "").toLowerCase();
+   state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
++  // Whoever opens the link sees what the sender saw: the longest trip, and the time filter in minutes. Without them the page's standard, not the filter left from an earlier visit.
++  acrossPlaces = chosen(ACROSS_PLACES, linked.get("trip"));
++  const within = Math.round(Number(linked.get("within"))); state.filterMinutes = within > 0 && within <= 1440 ? within : 0;
+   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight })); state.selection = null; }
+   return true;
+ }
+@@ -1288,7 +1293,7 @@ function renderSwitches() {
+   renderTicketSwitch();
+   const across = element("acrossSwitch");
+   across.hidden = !placeTimesReady() && !(acrossPlaces !== "average" && isSeveralOn(countedJobs.length));
+-  if (!across.hidden) renderSwitch(across, acrossChoices(), acrossChoices().some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; if (here && fairnessShown()) { here = null; mapView.setHere(null); } showValues(); renderSwitches(); });
++  if (!across.hidden) renderSwitch(across, acrossChoices(), acrossChoices().some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; if (here && fairnessShown()) { here = null; mapView.setHere(null); } showValues(); renderSwitches(); followAddress(); });
+   const views = element("windowSwitch"); views.hidden = !regionMap || !windowOffered() || fairnessShown() === "fairness";
+   if (!views.hidden) renderSwitch(views, WINDOW_CHOICES, windowChosen ? "window" : "times", (key) => { windowChosen = key === "window"; showValues(); renderSwitches(); });
+   renderFilter();
