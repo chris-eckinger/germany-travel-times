@@ -2284,9 +2284,9 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 | Kassel | 39 | 5 / 80 | 76% | 41% |
 
 - **One number mostly holds.** Under 30 minutes extra it is right within 10 minutes for 91 to 100%, over an hour only for 45 to 66%: out there it depends on the direction and on which connection just fits.
-- **Kilometres say little.** Among homes 8 to 14 km out, a tenth has under 33 to 46 minutes extra and a tenth over 56 to 117, except around Kassel (28 and 68).
+- **Kilometres tell only half of it** (18% of the differences around Bamberg, 46 to 55% elsewhere). Among homes 8 to 14 km out, a tenth has under 33 to 46 minutes extra and a tenth over 56 to 117, except around Kassel (28 and 68).
 - **The number needs no new calculation.** It is roughly the time between the main station and the home. The page shows that when the main station is entered as a place.
-- **Kassel is the exception that explains the rule:** many long-distance trains call at Wilhelmshöhe, not at the main station. The station has to be the one where the far trains stop.
+- **Kassel is the exception that explains the rule:** many long-distance trains call at Wilhelmshöhe, not at the main station. Measured from Wilhelmshöhe the differences are steadier (80% of residents within 15 minutes of each other, 29 from the main station). The station has to be the one where the far trains stop.
 
 **What a visitor gets.** One sentence, for the help or for a post: "You don't know yet where you will travel? Enter the main station. What the map shows then is roughly what your home adds to every far trip."
 
