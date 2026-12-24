@@ -36,6 +36,7 @@ export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) 
   }
   if (!last) return longestWait < GAP_WORTH_SECONDS && !joined ? { isAllNight: true } : null;
   if (last[1] + end * HOUR >= MORNING) return null;                               // under way all night: no last trip to get home by
+  if (next[0] + start * HOUR < NIGHT_END) return null;                            // one of usual length leaves again before 4:00, a night ferry for example: then none is the last
   // Of the slow ones that still leave before the morning rather one that arrives in the night.
   const later = known.filter((trip) => isSlow(trip) && trip[0] > last[0] && trip[0] < Math.min(next[0], NIGHT_END)), inNight = later.filter(([, arrives]) => arrives + end * HOUR < MORNING);
   return { last, slower: inNight.at(-1) || later.at(-1) || null };
