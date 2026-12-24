@@ -1116,21 +1116,24 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 
 **Here.** Whoever has a place on the map and types a town mostly wants to know how long it takes to get there. Today they choose the result, the map moves, and the card tells the time. The list could tell it at once, in the colour of the map. It also helps to tell several places of the same name apart.
 
-**Trial** (`trials/times-in-results/`, picture `phone.jpg`), one place (Göttingen), four names typed one after the other, up to seven results each, fast local server, one run:
+**First trial: every time asked for.** It worked, but the price was data: 0.2 to 3.7 MB more per search, and each entry got a third line.
 
-| | List as now | With all times | More to load for the times (phone / laptop size) |
-|---|---|---|---|
-| Kassel | 0.6 to 0.7 s | 2.4 to 2.8 s | 0.7 / 0.2 MB |
-| Neustadt (all over Germany) | 1.5 s | 1.5 to 1.6 s | 3.7 / 2.5 MB |
-| Paris | 0.5 to 0.6 s | 2.0 to 2.1 s | 1.8 / 1.8 MB |
-| Hamburg | 0.5 s | 1.0 s | 0.8 / 1.0 MB |
+**Second trial, gentler** (switch `times=results`, off by default; `trials/times-in-results/`, picture `phone.jpg`). A time the map already has stands there with the name. The others are asked for 0.8 seconds after the last change of the list, for the first three results only. With data saving on, on a mobile network, and on a phone whose browser does not name the network, nothing is asked for. Seconds after the last letter, one place (Göttingen), one run each, the address search replaced by fixed answers after half a second:
 
-The list itself is not held up by design; the times are filled in when they are there. For the first result of each name the time was the same as on the card, on both sizes.
+| | Names, as now → with the switch | Times of the first three (laptop / phone size) |
+|---|---|---|
+| Fast local server | 0.9 to 1.1 → 0.9 to 1.1 | 1.0 to 2.8 / 2.4 to 3.6 |
+| 4 Mbit/s, Kassel | 0.9 → 0.9 | 0.9 / 5.9 |
+| 4 Mbit/s, Neustadt | 2.8 → 2.8 (laptop), 2.1 → 2.2 (phone) | 11.1 / 8.3 |
+| 4 Mbit/s, Paris | 0.9 → 0.9 to 1.0 | 7.7 / 8.0 |
+| 4 Mbit/s, Hamburg | 0.9 → 0.9 to 1.0 | 5.7 / 4.1 |
 
-**The price** is the data: every region with a result has to be loaded and worked out. On a slow or metered line one search can cost several megabytes. A gentler form would show only times the map already has, or load for the first three results only; neither was tried.
+- **Data for the times** (laptop size, fast server): Neustadt 0.8 MB instead of 2.5 before, Hamburg 0.8, Paris 1.8 (one large region, so three results cost as much as seven). With data saving on, or on a mobile network: none.
+- **Nothing moves:** looked at every 30 ms, no entry changed its place, size or order once the list was complete. The column for the time is kept free from the start, so on a phone some long second lines wrap.
+- **The same number as the card** in every case compared, with one place and with three (average, longest trip, short and fair, fairness).
 
-**What follows.** A suggestion for the owner, behind a switch. The patch fits the newest state, also after `outlines_in_pieces.patch`.
+**What follows.** Handed on as a trial; whether it goes live is the owner's decision.
 
-**Limits.** Stops from the timetable only, because the outside address search was switched off in the trial. Slow lines, several places, long lists, Safari, Firefox and real phones not tried. On a phone only about four results fit instead of more, as each entry gets a third line.
+**Limits.** Simulated lines. On the slow line the background loading of the map went on as well. On iPhones only known times appear, because Safari does not name the network. Long lists, the real address search, Safari, Firefox and real phones not tried.
 
 **Looked at and left:** the copying model for haplotypes (a new genome as a patchwork of known ones), which would mean building a new place's map from its neighbours' maps. According to PubMed: "A spatial haplotype copying model with applications to genotype imputation" ([10.1089/cmb.2014.0151](https://doi.org/10.1089/cmb.2014.0151), abstract). The astronomy and medical imaging sessions have measured such estimates already. Whether a neighbour's result could shorten an exact search was not tested.
