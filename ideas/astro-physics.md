@@ -63,6 +63,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **57. Under the shadow by train** | total eclipse of 2 August 2027 | **Works as a story, not as a switch on the page.** From Madrid the last Renfe train of the morning leaves at 7:20 and gives 1:53 minutes of darkness in Málaga; from Seville 8:27 for 2:56 in Cádiz; where it stays dark for over 4 minutes, no train in our data arrives in time. January timetable as a stand-in, other operators missing |
 | **58. Europe's trains keep the same beat** | folding: laying all rounds of a pulsar over each other | **Works as a story, nothing for the page.** In 13 of 16 countries the trains of both directions mirror each other just before the full and the half hour, from France to Finland; in Great Britain, Spain and Ireland there is no clear common minute. Values known from the literature come out right |
 | **59. Where the trains wait for each other** | conjunction: several planets close together at one time | **Works as a picture and a story; a suggestion for a post.** In Husum a change takes 9 minutes on average, in any direction, where chance would give 34; in Herzberg am Harz 8. At the typical German station changing is only 7% better than chance |
+| **60. Fine colours for a far city** | stretching the brightness of a picture until faint things show | **Promising, shown as a picture, not built; a suggestion for the owner.** From Berlin, Cologne is one single colour today (98% of its tiles). With steps fitted to the view one sees which parts are quicker. No gain in one's own city |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1951,6 +1952,43 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 
 **For the map.** Nothing to build: its travel times contain all this already. **Suggestion:** a picture for a post, perhaps together with 58. A search found no list of such stations in Germany to compare with.
 
+## 60. Fine colours for a far city (promising; picture, not built)
+
+**Principle.** A picture of a galaxy holds a core a thousand times brighter than its outer arms. On one fixed scale the arms drown in black, so astronomers choose the scale to fit what they want to see ([Infante-Sainz and Akhlaghi 2024](https://arxiv.org/abs/2401.03814), read in full: colour for the bright part, a second scale in grey for the faint one).
+
+**Meaning here.** Our colours have fixed borders: 15, 30, 40, 50, 60, 90 minutes, 2, 3, 4, 5, 6, 8 hours. Near home they are fine. Far away one step is an hour or more, and a whole city falls into it. But "where in that city should we meet, where should the hotel be?" is asked about far cities.
+
+![Above today's colours, below steps fitted to the view](astro-physics/view_colours.jpg)
+
+**Trial.** The live page's own times for one place and one view (`view_colours.js`), painted twice (`view_colours.py`). Fitted: seven equal steps of 5, 10, 15, 20, 30 or 60 minutes, from the quickest 2% of the tiles in view.
+
+| From, looking at | Share of the largest colour today | Fitted | Length of a step |
+|---|---|---|---|
+| Berlin, Cologne | **98%** | 20% | 10 min |
+| Cologne, Stuttgart | 90% | 24% | 10 min |
+| Frankfurt, Freiburg | 84% | 32% | 15 min |
+| Göttingen, Dresden | 78% | 23% | 15 min |
+| Munich, Hamburg | 65% | 24% | 15 min |
+| Frankfurt, Munich | 61% | 23% | 15 min |
+| Hamburg, Leipzig | 60% | 23% | 15 min |
+| Berlin, Usedom | 51% | 29% | 30 min |
+| Berlin, Berlin | 37% | 21% | 10 min |
+
+- **Far cities gain most:** around Cologne the centre and the line towards Bonn and Siegburg stand out, today it is one lilac field.
+- **In one's own city nothing is gained;** today's picture of Berlin is even better, because it has more steps close by.
+
+**Where it breaks down.** An astronomer looks at one picture; our visitors compare. **The same colour would mean different times in different views,** and a slow city would look as good as a quick one. So, if at all:
+
+- only as a switch ("Fine colours for this view"), never by itself;
+- in other colours than today's, as in the picture, with the minutes in the legend;
+- the steps stay while the map is moved, until one asks again; otherwise the colours would swim.
+
+**Not tested:** several places at once, which is the main use; how it looks on a phone; whether people read the changed legend. The colours below were not checked for colour-blind people here, though the scale is modelled on one made for that. A gentler way without a second scale: tapping a tile already gives the exact minutes.
+
+**Looked up before:** no other note has steps fitted to the view.
+
+**Verdict.** The most useful one of the last ten for a visitor, I think. A suggestion for the owner; a trial in the page would be the next step.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2018,6 +2056,7 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 | Redelmeier, Staples 2024, fatal crashes around the eclipse of 2017 ([PMC10964155](https://pmc.ncbi.nlm.nih.gov/articles/PMC10964155)) | text in full, figures not | idea 57: leave a margin |
 | Instituto Geográfico Nacional, eclipse of 2 August 2027 ([page](https://astronomia.ign.es/en/web/guest/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | text in full, table of municipalities not | idea 57: check of the shadow |
 | Lewis and others 2026, planets to touch ([2611.41709](https://arxiv.org/abs/2611.41709)) | in full | two hints for the travel times to touch |
+| Infante-Sainz and Akhlaghi 2024, bright and faint in one picture ([2401.03814](https://arxiv.org/abs/2401.03814)) | in full (short) | idea 60 |
 | Christian and others 2024, printed star clusters for blind people ([2504.01161](https://arxiv.org/abs/2504.01161)); accidental coincidences in LUX-ZEPLIN ([2612.11993](https://arxiv.org/abs/2612.11993)); data scouting at CMS ([2403.16134](https://arxiv.org/abs/2403.16134)); Visplot ([2604.14151](https://arxiv.org/abs/2604.14151)) | first page only | open; the ideas they suggested were done already |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
@@ -2159,6 +2198,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `eclipse.py`, `eclipse_trains.py`, `eclipse_picture.py` | 57: the shadow of an eclipse for any points, the last train into it, and the picture |
 | `symmetry.py`, `symmetry_picture.py` | 58: the mirror minute of every country's trains, and the picture |
 | `conjunction.py`, `conjunction_picture.py` | 59: average waits when changing, against chance, and the map; run from their own folder |
+| `view_colours.js`, `view_colours.py` | 60: the page's times in one view (`PAGE=. KEY=travel-times-v1` for the live page), painted with today's and with fitted steps |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
