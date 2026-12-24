@@ -42,7 +42,7 @@ population = np.fromfile(f"{tiles_folder}/population.bin", dtype="<u4")
 assert np.array_equal(own["h3"], np.fromfile(f"{tiles_folder}/tiles.bin", dtype=[("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])["h3"])
 near = np.zeros(len(population), dtype=bool)
 near[np.repeat(np.arange(len(population)), np.diff(offsets))[own["access_seconds"] <= WALK_SECONDS]] = True
-summary = {"counts": counts, "least_residents": counts["least_residents"], "groups": {}}
+summary = {"counts": counts, **({"least_residents": counts["least_residents"]} if "least_residents" in counts else {}), "groups": {}}
 for name, start, count in (("coarse", 0, counts["coarse"]), ("split", counts["coarse"], counts["fine"])):
     group = {"tiles": count, "access_entries": 0, "parts": [],
              "without_residents_and_stops_nearby": int(((population == 0) & ~near)[start:start + count].sum()), "without_stops_nearby": int((~near)[start:start + count].sum())}

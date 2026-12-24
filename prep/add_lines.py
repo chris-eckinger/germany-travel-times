@@ -18,6 +18,8 @@ The country's own file can be read too, for a place that has no other way out on
 of the nearest ordinary day; its stations are ours by their id. The same for a line whose way back has ended in the file while the way there goes on:
 its lines in "lines" and "take", the nearest day of the same kind on which both ways run, and in "not_from" the names of the stops where the way there begins.
 
+A ship is only compared with ships: both landings of a ferry can lie within DOUBLE_METRES of one bus stop. "no_ticket": lines on which the Deutschlandticket does not hold.
+
 Settings: {"prefix": "mvv", "districts": [...], "dates": {"weekday": "20270113", ...}, "take": ["line/operator"], "leave": ["line/operator"], "lines": [...],
 "stations": {"<stop of the file>": "<station id of ours>"}}; a kind of day without a date stays as it is. Station ids of new stations are "<prefix>:<stop>", trip ids "<prefix>:<trip>".
 The changed files are stations.bin, station-ids.txt, service-day-<kind>.bin and trip-facts-<kind>.tsv.gz. New stations need walks, links and groups made again.
@@ -61,7 +63,7 @@ for trip, visits in calls.items():
     share[line_of[trip]][1] += len(visits)
 chosen = {line for line, (here, everywhere) in share.items() if 2 * here >= everywhere and here} if outlines else set()
 chosen |= set(settings.get("lines", []))
-unknown = [line for name in ("take", "leave", "lines") for line in settings.get(name, []) if line not in share]
+unknown = [line for name in ("take", "leave", "lines", "no_ticket") for line in settings.get(name, []) if line not in share]
 assert not unknown, f"lines named in the settings but not in the file: {unknown}"
 through = set(settings.get("through", []))
 not_from = set(settings.get("not_from", []))
@@ -83,6 +85,7 @@ for kind in KINDS:
     station, moment, owner = np.r_[where[kept], day["trip_first_station"][first]], np.r_[arrives[kept], day["trip_start_time"][first]], np.r_[trip_of[kept], first]
     scale = metres / DOUBLE_METRES
     ours = np.c_[latitude[station] * scale[0], longitude[station] * scale[1], moment / DOUBLE_SECONDS]
+    ship = np.array([fact.split("\t")[4] == "4" for fact in built.facts[kind]])
     trees = {"ours": cKDTree(ours), "loose": cKDTree(ours * [1, 1, DOUBLE_SECONDS / LOOSE_SECONDS])}
     for trip, visits in fresh.items():
         if kind not in trips[trip][1]:
@@ -90,11 +93,12 @@ for kind in KINDS:
         entry = table_of_lines[line_of[trip]]
         entry["trips"][kind] += 1
         entry["all"] += 1
+        by_ship = timetable.routes[trips[trip][0]][2] in (4, 1000, 1200)
         places = np.array([[stops[visit[0]][1] * scale[0], stops[visit[0]][2] * scale[1], visit[1] / DOUBLE_SECONDS] for visit in visits])
         for name, tree in trees.items():
             found = collections.Counter()
             for hits in tree.query_ball_point(places * ([1, 1, 1] if name == "ours" else [1, 1, DOUBLE_SECONDS / LOOSE_SECONDS]), 1.0, p=np.inf):
-                found.update(set(owner[hits].tolist()))
+                found.update(set(owner[hits][ship[owner[hits]] == by_ship].tolist()))
             if found:
                 best, number = found.most_common(1)[0]
                 if number >= DOUBLE_SHARE * len(visits):
@@ -118,4 +122,4 @@ fresh = {trip: visits for trip, visits in fresh.items() if line_of[trip] in take
 chosen = {trip: [kind for kind in trips[trip][1] if (trip, kind) not in double] for trip in fresh}
 print(f"{len(taken)} lines missing, {[sum(kind in kinds for kinds in chosen.values()) for kind in KINDS]} trips on the four days")
 if output:
-    add_trips(built, timetable, chosen, output, settings["prefix"], settings.get("stations", {}))
+    add_trips(built, timetable, chosen, output, settings["prefix"], settings.get("stations", {}), lambda trip: int(line_of[trip] not in settings.get("no_ticket", [])))

@@ -1,4 +1,4 @@
-"""Links and additional sets name the files they were made for. When stations and trips were only added behind the last ones, their numbers still hold: this gives them the new names.
+"""Links and additional sets name the files they were made for. When stations and trips were only added behind the last ones, their numbers still hold: this gives them the new names. The record of drivable_lines.py too.
 
   python3 -I prep/refit_links.py <country> <built before> <tiles before> [<built now> <tiles now>]                    (default: country-data/<country>/built and tiles)
 
@@ -44,7 +44,7 @@ for path in sorted(glob.glob(f"{tiles_before}/*-*.bin")):
     if not (np.array_equal(old["h3_low"], new["h3_low"]) and np.array_equal(old["h3_high"], new["h3_high"])):
         sys.exit(f"nothing changed: {path} has other tiles now")
     names[content_hash(path)] = content_hash(f"{tiles_now}/{os.path.basename(path)}")
-for path in sorted({*glob.glob(f"country-data/*/link-{country}/built-for.json"), *glob.glob(f"country-data/{country}/link-*/built-for.json"), *glob.glob(f"country-data/{country}/set-*/set.json")}):
+for path in sorted({*glob.glob(f"country-data/*/link-{country}/built-for.json"), *glob.glob(f"country-data/{country}/link-*/built-for.json"), *glob.glob(f"country-data/{country}/set-*/set.json"), *glob.glob(f"{built_now}/drivable-lines.json")}):
     text = new = open(path, encoding="utf-8").read()
     for before, now in names.items():
         new = new.replace(before, now)

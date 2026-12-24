@@ -30,6 +30,8 @@ def raw(name):
 
 
 raw("stations")
+if os.path.exists(f"{built}/stations.walk.bin"):          # where the walks lead to (walking/station_points.py); must not look older than the stations
+    os.utime(f"{built}/stations.walk.bin")
 for kind in ("weekday", "friday", "saturday", "sunday"):
     header, day = raw(f"service-day-{kind}")
     assert os.path.exists(f"{delivered}/trip-facts-{kind}.tsv.gz"), "the delivery has no trip facts"

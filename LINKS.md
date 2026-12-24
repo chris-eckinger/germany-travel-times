@@ -19,7 +19,7 @@ For the common update of 23 December 2026: several sessions make the links, one 
 
 First and second as in `countries.json`, Germany before all; the second one holds the link (the script stops if it is the other way round). It unpacks both countries into `data/`, pairs stations and trips, calculates the walks across the border and the walks to stations with the Deutschlandticket (there is no file for them where none can be reached).
 
-Then, once per pair, `python3 -I walking/keep_live_link_walks.py <first> <second>`: it puts back live walks that new, nearer stops pushed out of a tile's list.
+Then, once per pair, `python3 -I walking/keep_live_link_walks.py <first> <second> --same-paths`: it puts back live walks that new, nearer stops pushed out of a tile's list, with their live times. Where the paths or the points of the stations are others than in the live version (platforms as paths, slopes), those times are wrong: then `KEEP=network ./link_pair.sh <first> <second>` times each of them anew. `checks/kept_walks_check.py` tests this at Berlin Südkreuz.
 
 Pairs run one after the other: they share working files, so a second call in the same checkout waits for the first. For pairs side by side use a second checkout.
 
@@ -37,7 +37,7 @@ When all your pairs are there, run each pair once more that has a third country 
 
 Only now does the program know that a coach stop beside a station of a third country is a stop of its own (Malmö C between Germany and Norway). At the end it says whether the stations changed. If the links with the third country are made by another session, say so when you hand over; the second pass is then done where everything comes together.
 
-When all links have come together, once: `walking/keep_all_live_link_walks.sh` runs `keep_live_link_walks.py` over every pair that has a published link. Then `checks/links_fit.py` and `./package_all.sh`.
+When all links have come together, once: `walking/keep_all_live_link_walks.sh --same-paths` runs `keep_live_link_walks.py` over every pair that has a published link. Then `checks/links_fit.py` and `./package_all.sh`.
 
 ## Checks
 

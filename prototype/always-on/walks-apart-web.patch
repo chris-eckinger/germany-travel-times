@@ -1,0 +1,63 @@
+--- a/web/regions.js
++++ b/web/regions.js
+@@ -16,7 +16,28 @@
+ // An additional set, its walks to the country, and the stations of the country they lead to.
+ export const setMark = (set, countries) => markOf([set.stations, set.footpaths, set.between, set.days, countries.parts.find((part) => part.key === set.country).stations].map((value) => (typeof value === "string" ? { file: value } : value)));
+ 
+-const upToDate = (regions, mark) => { if (regions.format !== 1 || regions.mark !== mark) throw new Error("made for other timetables"); return regions; };
++function upToDate(regions, mark) {
++  if (![1, 2].includes(regions.format) || regions.mark !== mark) throw new Error("made for other timetables");
++  if (regions.format === 1) return regions;
++  const both = (file, walks) => file + " " + walks;
++  return { ...regions, regions: regions.regions.map((region) => ({ ...region, file: both(region.file, region.walks) })), ...(regions.shared ? { shared: Object.fromEntries(Object.entries(regions.shared).map(([ticket, file]) => [ticket, both(file, regions.sharedWalks[ticket])])) } : {}) };
++}
++// A region file with its walks put back where the engine expects them (made by split_walks.mjs). pieces: the unpacked region file in parts, walks: the unpacked
++// file of walks (four numbers: stations, walks, and where the second and third list begin; then the lists). No two pieces of the result share memory: whoever takes them may free each at once.
++export function withWalks(pieces, walks) {
++  const HEAD_BYTES = 168, FOOTPATHS = 7, SECTIONS = 21; pieces = pieces.filter((piece) => piece.length);
++  while (pieces[0].length < HEAD_BYTES && pieces.length > 1) { const first = new Uint8Array(pieces[0].length + pieces[1].length); first.set(pieces[0]); first.set(pieces[1], pieces[0].length); pieces.splice(0, 2, first); }
++  const headBytes = pieces[0].slice(0, HEAD_BYTES), head = new Int32Array(headBytes.buffer), [stations, footpaths, second, third] = new Int32Array(walks.buffer, walks.byteOffset, 4), lists = walks.subarray(16), begin = head[SECTIONS + 1];
++  if (head[1] !== stations || head[FOOTPATHS]) throw new Error("The walks do not belong to this region");
++  head[FOOTPATHS] = footpaths; head[SECTIONS + 2] = begin + second; head[SECTIONS + 3] = begin + third; for (let section = 4; section < 21; section++) head[SECTIONS + section] += lists.length;
++  const joined = [headBytes]; let at = 0, length = lists.length, isIn = false;
++  for (const piece of pieces) {
++    const from = at ? 0 : HEAD_BYTES, cut = begin - at;
++    if (!isIn && cut <= piece.length) { joined.push(piece.subarray(from, cut), lists, piece.slice(cut)); isIn = true; } else joined.push(piece.subarray(from));
++    at += piece.length; length += piece.length;
++  }
++  return { pieces: joined, length };
++}
+ // The region files of this site, or null when there are none for exactly these countries, their additional sets and timetables. sets: what regionsearch.js
+ // needs of each set in use. A set without files of its own must not be left out silently: then the page calculates as without regions.
+ export async function loadRegions(countries, manifest) {
+--- a/web/regionhelper.js
++++ b/web/regionhelper.js
+@@ -5,6 +5,7 @@
+ import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data.js";
+ import { ofFeed } from "./countries.js";
+ import { walkFrom } from "./directwalk.js";
++import { withWalks } from "./regions.js";
+ 
+ const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
+ let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
+@@ -15,12 +16,19 @@
+ function putBytes(values) { const at = allocate(values.length); new Uint8Array(engine.memory.buffer, at, values.length).set(values); return at; }
+ function check(result) { if (result < 0) throw new Error(result === -1 ? "The device has too little memory for this calculation" : "The timetable of a region could not be used (" + result + ")"); return result; }
+ 
+-async function unpack(file) {
++async function unpackOne(file) {
+   const reader = new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
+   let length = 0;
+   for (;;) { const { done, value } = await reader.read(); if (done) return { pieces, length }; pieces.push(value); length += value.length; }
+ }
+ 
++// A region whose walks lie in a file of their own has two names, "file walks" (regions.js).
++async function unpack(files) {
++  const [timetable, walks] = await Promise.all(files.split(" ").map(unpackOne)); if (!walks) return timetable;
++  const whole = new Uint8Array(walks.length); let at = 0; for (const piece of walks.pieces) { whole.set(piece, at); at += piece.length; }
++  return withWalks(timetable.pieces, whole);
++}
++
+ // Puts a region (or the shared table) with the days of the search into the engine. days: the kinds of day (0 to 3) of yesterday, today and tomorrow.
+ // mostEntries: the most entries of walking lists in one step of tiles that will be asked of it (0: no tiles).
+ // placesAtOnce: how many places one search is to take (1, or what the engine takes at a time).

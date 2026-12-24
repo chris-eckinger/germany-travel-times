@@ -87,6 +87,8 @@ for step in $steps; do
         tail -1 "$work/link-output-$other.txt"
       done ;;
     walking)     # the country's walking tables, and what crosses each of its borders
+      # train stations at the point that suits their platforms (a strip along the border alone has none: positions stay)
+      python3 -I walking/station_points.py "$work/walk_graph" "$data/built/stations.raw.bin" "$data/built/stations.walk.bin"
       graphs=""; stations=""
       for other in $partners; do
         [ ! -e "$data/link-$other/link-stations.bin" ] || { [ ! -e "$(graph_of "$other")" ] || graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
@@ -96,6 +98,12 @@ for step in $steps; do
       if [ -n "$graphs" ]; then python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" "${MERGE_MARGIN:-0.35}" "$work/joint_graph"
       else rm -rf "$work/joint_graph"; cp -r "$work/walk_graph" "$work/joint_graph"; fi
       python3 -I walking/add_terminals.py passages "$work/joint_graph" countries/terminals.json
+      # where the walks of the tiles start, as each country's own build has chosen it (rebuild_walks.sh); a strip has no houses to choose by
+      starts=""
+      for one in $partners $([ ! -e "$work/walk_graph/strip_only" ] || echo "$country"); do
+        [ ! -e "country-data/$one/built/tile-starts.bin" ] || starts="$starts country-data/$one/built/tile-starts.bin"
+      done
+      python3 -I walking/tile_starts.py unpack "$work/joint_graph" $starts
       if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations
       rm -rf "$work/walk" "$work"/walk-*          # part files of an earlier, larger build must not stay behind

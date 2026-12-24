@@ -1,0 +1,8 @@
+Emmerich 51.8350 6.2450
+Aachen 50.7753 6.0839
+Zittau 50.8960 14.8070
+Flensburg 54.7836 9.4321
+Weil_near_Basel 47.5930 7.6110
+Kehl_near_Strasbourg 48.5720 7.8150
+Monschau 50.5540 6.2400
+Tonder 54.9330 8.8640

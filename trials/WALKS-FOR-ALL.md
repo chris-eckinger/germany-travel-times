@@ -1,0 +1,73 @@
+# The walks of all countries made again: instruction sheet
+
+One update for all 22 countries, none first. Only walks change; days, stations and the choice of tiles stay as they are. The one exception is Germany: more buses and ferries, 2,147 new stops behind the old ones, other trip numbers (`countries/germany-more-buses/README.md`). Program: `rebuild_walks.sh`, the same recipe for every country.
+
+## Who makes what
+
+| Machine | Countries, the longest first |
+|---|---|
+| 1 (this data session) | Germany, Romania, Lithuania, Latvia, Iceland, Slovenia, Estonia, Cyprus, Luxembourg (their map comes from one cut of the Europe file) |
+| 2 | Norway, Netherlands, Belgium, Denmark |
+| 3 | Sweden, Finland, Czechia, Slovakia |
+| 4 | France, South Tyrol and Trentino |
+| 5 | Spain, Great Britain, Ireland |
+
+## Step 1: paths, for your own countries AND their neighbours
+
+The border strips are not in git any more in their new state (1.1 GB, made again in minutes). Every machine makes the ones it needs itself, from the same maps (`trials/walk-maps.tsv`, compared by checksum) and the same commit of the programs.
+
+    git fetch origin claude/always-on-timetables && git checkout -b walks-<machine> <commit machine 1 names>
+    pip install rasterio h3 scipy shapely numpy; (cd walking && cargo build --release)
+    KEEP_GRAPH="<your countries>" ./rebuild_paths.sh <your countries> <their neighbours>          # in the background, limit of two hours
+
+| Machine | Neighbours needed besides its own countries |
+|---|---|
+| 1 | Denmark, Belgium, Czechia, Netherlands, South Tyrol, France, Slovakia, Finland, Sweden, Norway |
+| 2 | Germany, Sweden, Finland, Luxembourg, France, Great Britain |
+| 3 | Germany, Norway, Denmark (the Baltic coast opposite is too far away to matter; its old strips stay) |
+| 4 | Germany, Belgium, Luxembourg, Netherlands, Spain, Great Britain, Ireland |
+| 5 | France, Belgium, Netherlands |
+
+- Estonia, Latvia, Lithuania and the other countries of machine 1 are cut out of the Europe file, which takes 19 minutes to read; no other machine has the same cut. Machine 1 therefore makes every link that needs them.
+- Look at: "nodes without a height" under 1 in 500; walks to train stations differ less from the average over the platforms than before.
+- Send machine 1 the checksums the program prints for Germany, Belgium and France. They must be equal on all machines. If one differs: stop.
+- Nothing of this step is committed: `git status` shows the strips as changed, leave them out of every commit.
+- Large countries need the whole memory (Germany 10 GB or more): never two at once.
+
+## Step 2: tables (Luxembourg 20 seconds, Norway 31 minutes, Germany 75), one country at a time per machine
+
+    ./rebuild_walks.sh <c> tables
+
+Run it in the background with a limit of two hours. Look for: "... tiles start where their houses are" well above 0, "problems: none". Then the checks, all of them for every country:
+
+    python3 -I checks/house_walks.py data/<c>/full/earlier/tiles data/<c>/full/tiles <graph> data/<c>/full/walk/own_stations.bin
+
+`<graph>` is the last one made: `island_graph`, `connected_graph`, `joint_graph` or `walk_graph` in `data/<c>/full`. It draws 12 random areas. Good is: also among the much slower walks the new one is closer to the houses in most cases (Luxembourg 90 %, Germany 87 %), and over all walks half are off by about 20 to 30 seconds now (before 75).
+The line "... earlier changes on foot put back" must appear.
+Plus: the number of lost walks (only those from about 16 hours on may go), the size of the tiles (about 3 % more), and ten much slower walks looked at.
+When ALL countries of the machine are checked: one commit with `country-data/<c>/tiles`, `built/tile-starts.bin` and `built/stations.walk.bin`, pushed once to your own branch; tell machine 1. No attempts, no single countries, no strips.
+
+## Step 3: links, after ALL tables are merged
+
+The stations of a link do not change, because days and stations stay. So the live links are put where the second pass looks for them, and one pass is enough; the line "second pass: the same stations as before" must appear.
+
+    for x in country-data/*/link-*; do c=$(basename $(dirname $x)); mkdir -p data/$c; cp -r $x data/$c/; done
+    KEEP=network ./link_pair.sh <first> <second> again
+
+The 15 links with Germany are different, because Germany has new stops and other trip numbers: they need both passes. Copy every other link as above but no `link-germany`, wait for Germany's new tables, then
+
+    KEEP=network ./link_pair.sh germany <second>          # first pass, for all of the machine's countries
+    KEEP=network ./link_pair.sh germany <second> again    # when all first passes are through
+    python3 -I checks/links_fit.py
+
+The settings of the three pairs across the sea stand in `LINKS.md`. Every machine makes the links that lie in its own countries' folders. One commit with all `country-data/<second>/link-<first>`, pushed once, at the very end.
+
+## Known traps
+
+- Never build Finland's days again with today's `prep/`, never run France's step "timetable" again: this rebuild touches no timetable at all.
+- `country-data/spain/link-france` holds 35 walks set by hand. They stay: compare after the link is made, put them back if they are missing.
+- Ship landings get walks of up to 3 km to trains and trams (`walking/harbour_walks.py`, second rule). It is part of "tables"; the line "ship stops: ..." says how many.
+- No step for check-in times for France or Great Britain.
+- A killed program with no message is usually lack of memory: `dmesg | tail`. Never two heavy programs at once.
+- The repository is public: no names, addresses, session links, absolute paths or names of AI models in files or commit messages.
+- The repository is far too large already: every large file is pushed once, when it is final. No pictures, no trial packs.

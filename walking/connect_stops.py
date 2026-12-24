@@ -59,7 +59,7 @@ np.concatenate([nodes, new]).astype("<i4").tofile(f"{output}/node_latitude_longi
 np.concatenate([np.insert(targets, places, own[order].astype("<u4")), ends.astype("<u4")]).astype("<u4").tofile(f"{output}/edge_targets.bin")
 np.concatenate([np.insert(lengths, places, centimetres[order]), centimetres]).astype("<u4").tofile(f"{output}/edge_centimetres.bin")
 np.concatenate([[0], np.cumsum(np.concatenate([degree, np.ones(len(found), dtype=np.int64)]))]).astype("<u4").tofile(f"{output}/edge_offsets.bin")
-for name in ("graph.json", "coastline.json"):
+for name in ("graph.json", "coastline.json", "no_tile_starts.bin", "houses.bin", "tile_starts.bin"):
     if os.path.exists(f"{graph}/{name}"):
         shutil.copyfile(f"{graph}/{name}", f"{output}/{name}")
 print(f"{len(found)} stops joined to the network by a link of their own, {sum(stations['flag'][number] & np.uint64(1) for number, _, _ in found)} of them with trains; longest {max([metres for _, _, metres in found], default=0):.0f} m in a straight line")

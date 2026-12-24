@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of romania: 12; of romania: 13
 
-== weekday: trips touching the common stations: germany 8, romania 536
+== weekday: trips touching the common stations: germany 8, romania 542
   matched trips by line (germany, romania): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 0
   inside the other country and unknown to its own feed, dropped: 0
@@ -11,7 +11,7 @@ stations of germany within 500 m of one of romania: 12; of romania: 13
        2  germany's feed, partly inside romania: bus 1926 (Flixbus)
        2  germany's feed, partly inside romania: bus 1924 (Flixbus)
 
-== friday: trips touching the common stations: germany 7, romania 542
+== friday: trips touching the common stations: germany 7, romania 545
   matched trips by line (germany, romania): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 0
   inside the other country and unknown to its own feed, dropped: 0
@@ -22,7 +22,7 @@ stations of germany within 500 m of one of romania: 12; of romania: 13
        2  germany's feed, partly inside romania: bus 1924 (Flixbus)
        1  germany's feed, partly inside romania: bus 3909 (Flixbus)
 
-== saturday: trips touching the common stations: germany 5, romania 497
+== saturday: trips touching the common stations: germany 5, romania 487
   matched trips by line (germany, romania): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 0
   inside the other country and unknown to its own feed, dropped: 0
@@ -33,7 +33,7 @@ stations of germany within 500 m of one of romania: 12; of romania: 13
        1  germany's feed, partly inside romania: bus 1923 (Flixbus)
        1  germany's feed, partly inside romania: bus 1924 (Flixbus)
 
-== sunday: trips touching the common stations: germany 6, romania 487
+== sunday: trips touching the common stations: germany 6, romania 498
   matched trips by line (germany, romania): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 0
   inside the other country and unknown to its own feed, dropped: 0

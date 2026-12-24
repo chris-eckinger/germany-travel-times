@@ -2,18 +2,18 @@
  "great-britain": {
   "stations": "7671ad8027ce82aa7e44f112ccadd9d9192f778c685a23c2c0cb263fd9e4c6d7",
   "days": {
-   "weekday": "46b9a876b2",
-   "friday": "fe9b2ad1c9",
-   "saturday": "b763790af8",
+   "weekday": "83eb253965",
+   "friday": "0c52eb4010",
+   "saturday": "ebc75189fc",
    "sunday": "80c88165e3"
   }
  },
  "france": {
   "stations": "36db89600dedff6df2f201f9825a6eabb5ae85825d5e4510c61dcb657ec75240",
   "days": {
-   "weekday": "09169fdfb4",
-   "friday": "5ffde1b473",
-   "saturday": "37090d61a2",
+   "weekday": "eb18f9bece",
+   "friday": "f207ad1e47",
+   "saturday": "3706f5a9f8",
    "sunday": "87d3647f98"
   }
  }

@@ -1,0 +1,16 @@
+Bucharest 44.4466 26.0743
+Strasbourg 48.5850 7.7350
+Goeteborg 57.7090 11.9730
+Neunburg_vorm_Wald 49.3470 12.3850
+Frankfurt 50.1070 8.6630
+Basel 47.5470 7.5900
+Emmerich 51.8350 6.2450
+Zittau 50.8960 14.8070
+Paris 48.8760 2.3580
+London 51.5310 -0.1240
+Madrid 40.4070 -3.6900
+Copenhagen 55.6727 12.5646
+Oslo 59.9110 10.7530
+Helsinki 60.1719 24.9414
+Riga 56.9470 24.1200
+Ljubljana 46.0580 14.5110
