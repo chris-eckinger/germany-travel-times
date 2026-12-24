@@ -54,3 +54,9 @@ Collected findings; none is in the data yet.
 From this I estimate 4 to 6 machine hours for the countries and 1 to 5 for the links, so 2 to 3 hours on four machines, then the 2 hours of an ordinary data version. The first large country and the first large link will show whether that holds.
 
 **Files that grow.** Hardly in number of walks (the tables hold the nearest stops, whatever the path), but nearly every tile file gets new content: about 195 MB of map files on the page a second time while the files of the version before stay, and all tile files in `country-data/` and `docs/data/` once more in the repository. So one rebuild with everything in it, not several.
+
+## Germany on the new paths, first run with the stops before "more buses" (24 December 2026)
+
+- Changes on foot: slopes and station points took 20,980 of 895,280 over the limit of 1,000 metres. They come back with their new time (`keep_earlier_walks.py`), for every country; none is lost now.
+- Walks of tiles against the median house, six random areas: half are off by up to 22 seconds, before 75; among the much slower walks the new one is closer in 87 %.
+- Pellworm (173 tiles, 787 residents) has no walk to a stop any more. The island's paths have no connection to the mainland; the earlier walks of 3.5 to 5.6 hours led across the tidal flats. The data have no stop on the island: its ferry is missing.

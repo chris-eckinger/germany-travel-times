@@ -1,6 +1,6 @@
 # The walks of all countries made again: instruction sheet
 
-One update for all 22 countries, none first. Only walks change; days, stations and the choice of tiles stay as they are. Program: `rebuild_walks.sh`, the same recipe for every country.
+One update for all 22 countries, none first. Only walks change; days, stations and the choice of tiles stay as they are. The one exception is Germany: more buses and ferries, 2,147 new stops behind the old ones, other trip numbers (`countries/germany-more-buses/README.md`). Program: `rebuild_walks.sh`, the same recipe for every country.
 
 ## Who makes what
 
@@ -54,12 +54,19 @@ The stations of a link do not change, because days and stations stay. So the liv
     for x in country-data/*/link-*; do c=$(basename $(dirname $x)); mkdir -p data/$c; cp -r $x data/$c/; done
     KEEP=network ./link_pair.sh <first> <second> again
 
+The 15 links with Germany are different, because Germany has new stops and other trip numbers: they need both passes. Copy every other link as above but no `link-germany`, wait for Germany's new tables, then
+
+    KEEP=network ./link_pair.sh germany <second>          # first pass, for all of the machine's countries
+    KEEP=network ./link_pair.sh germany <second> again    # when all first passes are through
+    python3 -I checks/links_fit.py
+
 The settings of the three pairs across the sea stand in `LINKS.md`. Every machine makes the links that lie in its own countries' folders. One commit with all `country-data/<second>/link-<first>`, pushed once, at the very end.
 
 ## Known traps
 
 - Never build Finland's days again with today's `prep/`, never run France's step "timetable" again: this rebuild touches no timetable at all.
 - `country-data/spain/link-france` holds 35 walks set by hand. They stay: compare after the link is made, put them back if they are missing.
+- Ship landings get walks of up to 3 km to trains and trams (`walking/harbour_walks.py`, second rule). It is part of "tables"; the line "ship stops: ..." says how many.
 - No step for check-in times for France or Great Britain.
 - A killed program with no message is usually lack of memory: `dmesg | tail`. Never two heavy programs at once.
 - The repository is public: no names, addresses, session links, absolute paths or names of AI models in files or commit messages.
