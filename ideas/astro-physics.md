@@ -940,6 +940,16 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 
 **Added later: 37 towns with a hint** (Germany 12, France 24, Finland 1). The session for genetics and web search compared the bus lines drawn on the open map with our trips (`trials/lines-on-the-open-map/`, branch `claude/ideas-genetics-search`; map data © OpenStreetMap contributors, ODbL). None of them is confirmed at the company, and often only some lines are missing. So the card says less there: "Some bus lines around Meppen may be missing on this map. Real trips can be quicker." Eleven of the 31 towns (the eight in France and the three in Great Britain) get their buses with the next timetables; `gaps_near.py <folder> --new-timetables` leaves them out. Until then they stay, because the live page still lacks them.
 
+**Changed on 24 December: it depends on the way to the station.** The session for genetics and web search hid the buses of 20 German towns that have them (`ideas/genetics-search.md`, "How wrong is a map with a gap?"): the map is then too long by 0 minutes below 1 km from the station, 1 to 3 at 1 to 2 km, 5 to 10 beyond. So now:
+
+| Tile, or one of the places, from the town's station | The card says |
+|---|---|
+| below 1 km | nothing |
+| 1 to 2 km | "**Town buses are missing here:** real trips are often a few minutes quicker." |
+| over 2 km | "**Town buses are missing here:** real trips are often 5 to 10 minutes quicker." |
+
+If the place lies in such a town and not the tile, the card names the town. The 37 towns with a hint keep "may be missing", also from 1 km on. The station is the one with the most trains in our own timetables; 57 of the 68 towns have one, in the others the sentence stands everywhere. Fits `web/` and `docs/trial` of `099ef3f8`. Tried there with 14 taps each at phone and laptop size: 27 right; one tap on the phone was not taken by the page (Helsinki, right after a place had been added), the same tap was right on the laptop. The minutes come from German towns; for the other countries they are assumed.
+
 **Repaired at the same time.** With a place in one of these towns, tiles in Finland or Spain lost the sentence of their own country. Now both are shown. Checked at nine taps on a simulated phone. Known: in Kölleda the card names the neighbour Sömmerda, whose circle reaches that far.
 
 **Checked.** Phone and laptop size, seven spots: Koblenz and Strasbourg silent; Delmenhorst and Valenciennes speak; Zaragoza keeps Spain's sentence; with Delmenhorst as a place, Oldenburg and Hamburg speak too. No script errors. Not on a real phone.
@@ -1845,7 +1855,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `colour_band.py` | Idea 24: the trial, `#trials=1&band=on`; after `spread_play.py`, before `blink.py` |
 | `surprise.py` | Idea 25: the trial, `#trials=1&surprise=on`; needs `summit_minutes.py` before it |
 | `which_limit.py`, `which_limit_example.py` | Idea 26: whose limit to loosen, test and example; need the times of `run.c` |
-| `gaps_near.py` | Idea 29: the trial, `#trials=1&gaps=near`, before `blink.py` |
+| `gaps_near.py`, `gaps_near_check.js` | Idea 29: the trial, `#trials=1&gaps=near`, before `blink.py` |
 | `for_everybody.py`, `for_whom.py` | Idea 30: the trial, `#trials=1&whom=on`, after `gaps_near.py` and before `blink.py`; how often the average hides a loser |
 | `yardstick.py` | Comparison with known towns; reads lists of towns written by the page |
 | `jets.py` | Places of a long list bundled by the jet rule; reads `docs/lists.json` and a table of times |
