@@ -60,3 +60,28 @@ With the places still in the list, "Delete them" empties the storage as well, bu
 A shared spot stands behind the "#" of the link; browsers do not send that part to the host (read in the code, not tried).
 
 **Limits.** One browser, two runs, laptop size. The map service itself was blocked in the runs, its style was read separately. Not tried: what a saved picture holds besides the image, long lists, other browsers.
+
+## 3. Does a saved picture carry something hidden?
+
+**In short.** No hidden information in the file. But whoever adds a place with "My location" gets a picture called "How long from My location". That says nothing to the person who receives it, and it tells them where the sender was. Repair: `page-claims/my-location-in-pictures.patch`, the picture then names the town, as for a tapped spot.
+
+"Save as picture" is a trial, off unless somebody switches it on.
+
+**Trial.** Four pictures in Chromium, laptop size: one place from an invented device position in Göttingen, then a second one from an invented address in Marburg ("Invented Lane 7"). Each file taken apart.
+
+| | Published page (e13d9c45) | Newer build (615d28e5, trial page) |
+|---|---|---|
+| Parts of the PNG file | size, image, end; nothing else | the same |
+| Name of the file | `travel-times.png` | the same |
+| Address printed in the picture | the page only, no places, nothing after "#" | the same |
+| The address in Marburg | "Invented Lane": **the street**, without the number | "Marburg" |
+| The device position | "My location" | "My location" |
+| Warning beside the button | names without house numbers | with one place: "shows where your place is, almost to the street" |
+
+So the newer build already repairs the street; it should not be left out when the pictures are switched on for everybody.
+
+**With the patch** (tried in the newer build): "How long from Göttingen", "How long from Göttingen and Marburg". The name in the visitor's own list stays "My location".
+
+**What stays, and is said on the page:** the colours themselves show the place roughly, because the quickest tiles lie around it.
+
+**Limits.** One browser; the background map was blocked, so its part of the image was not seen. A phone's share menu and "Copy as text" were not tried. A place the visitor names "My location" by hand is treated the same way.

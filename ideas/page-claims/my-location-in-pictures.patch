@@ -1,0 +1,24 @@
+diff --git a/web/main.js b/web/main.js
+index 1dc0e89..7e14ae6 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1889,7 +1889,9 @@ function renderPictureButton() {
+ const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?=\D)/i, "").replace(/(\p{L}[^,]*?)\s+\d+\s?[a-z]?(\s?[-\u2013\/+]\s?\d+\s?[a-z]?)*(?=\s*(,|$))/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
+ // For an address or a street its town stands there; for two in the same town the district goes with it. A name the visitor has typed stays.
+ // Needs the towns where a spot was tapped (townsToShare); without them such a spot stays "a chosen point".
+-const townsToShare = async (places) => { if (!towns && places.some((place) => place.near && place.near.isTapped)) { loadTowns(); await townsLoading; } };
++// "My location" says nothing to others, and tells them where the visitor was: treated like a tapped spot.
++const isSpot = (place) => Boolean(place.near && place.near.isTapped) || place.name === "My location";
++const townsToShare = async (places) => { if (!towns && places.some(isSpot)) { loadTowns(); await townsLoading; } };
+ // The list knows the middle of a town, not its edge: within 3 km (large cities: 5 km) a spot counts as in it.
+ function nearestTownTo(tile) {
+   if (!towns) return "a chosen point";
+@@ -1903,7 +1905,7 @@ const namesForTitle = (names) => names.map((name, number) => (names.indexOf(name
+ function namesToShare(places) {
+   const asFound = ({ name, apart }) => (apart && apart.name && name === toldApart({ name: apart.name, apart }).slice(0, 80) ? apart.name : name);
+   const names = places.map((place) => {
+-    if (place.near && place.near.isTapped) return nearestTownTo(place.tile);
++    if (isSpot(place)) return nearestTownTo(place.tile);
+     if (!place.near) return place.name ? nameToShare(asFound(place)) : "Place " + (state.places.indexOf(place) + 1);
+     const { town, district } = place.near, isShared = places.some((other) => other !== place && other.near && other.near.town === town && other.near.district !== district);
+     return isShared && district ? district + " (" + town + ")" : town;
