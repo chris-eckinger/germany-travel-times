@@ -28,7 +28,11 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
   // The line over the panel says what the map is about, and whose list it shows, on one line.
   for (const [width, list, places] of [[390, "esn-north", 10], [390, "esn-south-east", 8], [320, "esn-north", 10], [1366, "esn-north", 10]]) {
     const context = await browser.newContext({ viewport: { width, height: 800 }, isMobile: width < 700, hasTouch: width < 700 }), tab = await open(context, "#list=" + list + "&direction=to&day=friday", places); await heading(tab); await tab.waitForFunction(() => document.body.dataset.busy === "no", null, { timeout: 120000 });
-    const line = await tab.evaluate(() => { const one = document.getElementById("statusLine"), range = document.createRange(); range.selectNodeContents(one); return { text: one.textContent, lines: Math.round(range.getBoundingClientRect().height / parseFloat(getComputedStyle(one).fontSize) / 1.3) }; });
+    const lineNow = () => tab.evaluate(() => { const one = document.getElementById("statusLine"), range = document.createRange(); range.selectNodeContents(one); return { text: one.textContent, lines: Math.round(range.getBoundingClientRect().height / parseFloat(getComputedStyle(one).fontSize) / 1.3) }; });
+    // Until somebody has looked up a spot, the line says how.
+    const hint = await lineNow(); check(width + ": first the line says that a tap gives a time", /^(By public transport · tap a spot for its time|Public transport · tap for a time)$/.test(hint.text) && hint.lines === 1, hint.text + ", lines " + hint.lines);
+    await tab.evaluate(() => { const { map } = germanyTravelTimes, lngLat = map.getCenter(); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); });
+    await tab.waitForFunction(() => document.getElementById("statusLine").textContent.includes(", Friday"), null, { timeout: 60000 }).catch(() => {}); await tab.evaluate(() => document.getElementById("selectionClose").click()); await tab.waitForTimeout(500); const line = await lineNow();
     check(width + ": the line over the panel", /^By public transport to (ESN |\d+ places)/.test(line.text) && /, Friday$/.test(line.text) && line.lines === 1, line.text + ", lines " + line.lines); await context.close();
   }
   console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;

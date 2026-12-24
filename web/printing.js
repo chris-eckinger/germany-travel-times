@@ -41,7 +41,7 @@ export function setUpPrinting(page) {
     drawMap(places);
     const legend = document.getElementById("legend").cloneNode(true); for (const one of legend.querySelectorAll("#legendTitle, #legendCredits, .filterRow")) one.remove(); sheet.append(legend);
     const spot = text("selectionName"), times = text("selectionValues"); if (spot || times) add("p", [spot, times].filter(Boolean).join(": "));
-    add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · timetables and all sources: see the page.", "sheetSmall");
+    add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles. " + page.sources(), "sheetSmall");
     // Not at "afterprint": some browsers send it before they have read the sheet.
     addEventListener("pointerdown", clear, { once: true, capture: true });
   });

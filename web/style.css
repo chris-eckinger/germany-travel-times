@@ -147,6 +147,8 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .maplibregl-ctrl-attrib { font-size: 11px; }
 .maplibregl-ctrl-attrib-inner { max-height: 45vh; overflow-y: auto; }
 #creditsButton { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; text-decoration: underline; }
+/* Whose timetables are in view (sources.js): one line, longer only where two licences that must be seen do not fit. */
+#legendSources { white-space: nowrap; overflow: hidden; } #legendSources.isLong { display: inline; white-space: normal; } #legendSources.isLong::before { content: " · "; } #legendCredits:has(.isLong) { margin-right: -9px; } #legendSources a { color: inherit; }
 .maplibregl-ctrl-bottom-right { max-width: calc(100% - 330px); }
 
 /* Phone size: the map fills the screen, the search floats on top and the controls sit in a sheet at the bottom. */
