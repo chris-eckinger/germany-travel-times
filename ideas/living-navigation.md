@@ -47,6 +47,9 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 39 | **Few landmarks are enough?** Do printed times ("Erfurt 2:03") help to judge the land around? | check of the trial "minutes at the summits" | no: the land around takes 13 to 44 minutes longer than the number, depending on the zoom; the colours say it better |
 | 40 | **Whiskers:** on a phone, rest a finger on the map and slide it; the minutes run along | a trial for the page, patch ready | works on a simulated phone; tap, swipe and pinch stay as they are. A laptop has this already with the mouse |
 | 41 | **Finches see two colours where there is one row of shades:** does a colour border on our map mean a real jump in time? | check | mostly not: near the place half of the borders stand between tiles less than 5 minutes apart. Nothing to change; idea 40 lets a visitor feel it |
+| 42 | **Eyes for snow and dark:** can the colours still be told apart in the sun? | check, calculated | in the shade yes; in full sun on an ordinary phone the shades nearly melt together, first the dark ones. Stronger tiles hardly help |
+| 43 | **Torpor:** does the page rest when nobody does anything? | check | yes: no drawing and practically no processor time |
+| 44 | **The fly's eye spends its shades where the light is:** are our 15 shades where the travel times are? | check | for one place 6 are in real use, for a group 2 to 5. Supports idea 38 |
 
 ## 1. A map in the head
 
@@ -584,6 +587,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Whiskers, sensing by moving | two abstracts | idea 40 |
 | Seeing colours in groups: finches, fish, baboons | four abstracts, search excerpts on map borders | idea 41 |
 | London taxi drivers plan by neighbourhoods; searching where good things lie together | two abstracts | see the end of idea 41 |
+| Eyes adapting to light, torpor, efficient coding, the star-nosed mole's nose | five abstracts | ideas 42 to 44 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1362,10 +1366,15 @@ Program: `measure/words/marks.py`.
 - **Not tried on a real phone, nor in Safari,** where a long press has a life of its own.
 - A gesture nobody sees must be told: one short line at the first tap, or in the trial's note. Not built.
 - Whether a long press alone chose a tile before was not checked; with the trial on it only shows the time.
-- The finger covers the tile it reads. An outline around that tile would help.
 - The box may cover the card at the top of the screen.
 
-Patch for the page: `slide.patch` (three files in `web/`, 34 new lines). Check: `measure/slide_check.mjs`.
+**Second version** (the patch holds this one)
+- **Zoomed in, the tile under the finger is outlined.** The first try outlined it at every zoom: on this computer without a graphics card one step then took about half a second instead of 33 ms (measured with a second browser running beside it), because every outline paints the whole map anew. So only from the zoom at which the tiles have lines. There one step takes 34 ms in the middle, but over 400 ms in the slowest of twenty; on a real phone unknown.
+- **A tick at a new colour,** a separate choice (`slide=buzz`): the phone buzzes for 12 thousandths of a second when the finger comes into another of the five colours, so one feels the border as a whisker does. Here 14 ticks on a line of 300 pixels across the country, 2 within a town. The test only counts the calls; nobody has felt it. By the makers' tables Chrome on Android can do it, Safari and Firefox cannot ([W3C](https://w3c.github.io/vibration/reports/implementation.html), search excerpt). The browser wants one tap on the page first.
+
+![Zoomed in: the outlined tile and its time](living-navigation/slide-near.jpg)
+
+Patch for the page: `slide.patch` (three files in `web/`, 45 new lines). Check: `measure/slide_check.mjs`.
 
 ## 41. Is a colour border a real border?
 
@@ -1389,3 +1398,44 @@ Program: `measure/words/edges.py`.
 - **Taxi drivers plan by neighbourhoods:** 26,000 streets, and what costs them time is changing from one part of the city to another, hardly the distance ([Griesbauer 2024](https://doi.org/10.1016/j.cognition.2024.106014), through PubMed, abstract). The page's search by regions does the same.
 - **Looking near what was good:** people search close to good finds and where they know least ([Wu 2020](https://doi.org/10.1371/journal.pcbi.1008149), through PubMed, abstract). The map shows everything at once, so there is little to search; idea 22 tried the step to the side.
 - **North on top:** people keep a new map in the head the way it was shown ([Muffato 2019](https://doi.org/10.1111/bjop.12432), through PubMed, abstract). The page cannot be turned, which is right.
+
+## 42. In the sun
+
+**What animals do.** Reindeer change their eyes with the season: more sensitive in the dark winter, at the price of sharpness ([Stokkan 2013](https://doi.org/10.1098/rspb.2013.2451), found through PubMed, abstract). A map on a phone is read in bed and at a sunny bus stop. The reading-maps session had written down as open whether the pale shades, which mean "short", vanish in the sun.
+
+**Calculated** (`measure/words/sun.py`): reflected light lies over the screen like a veil. Colour difference CIEDE2000 between neighbouring steps of the scale; about 2 is just visible side by side, below about 5 it gets hard on a map.
+
+| | tiles as today (68%) | tiles at 80% |
+|---|---|---|
+| indoors | 17 | 20 |
+| in the shade (10,000 lux, screen 800 cd/m2) | 11 | 13 |
+| full sun, very bright phone (50,000 lux, 1,500) | 7 | 8 |
+| full sun, ordinary phone (600) | 4 | 5 |
+
+- **The pale shades are not the weak point.** Against the land they keep a difference of 7 or more even in the worst case. The dark ones melt first: 12-18 h with 18-24 h, 4-5 h with 5-6 h.
+- **Stronger tiles gain about one point.** No reason to reopen the decision for 68%.
+- What helps in the sun is the number: tap, or slide (idea 40).
+
+**Limits.** Calculated, not looked at. The glass is taken to throw back 4.5% of the light evenly; real glass mirrors the sky in patches. Limits for "hard to tell" are rules of thumb.
+
+## 43. Does the page sleep?
+
+**What animals do.** Birds and mammals in torpor get by with about a third of their resting energy, hibernators with 6% ([Ruf and Geiser 2015](https://doi.org/10.1111/brv.12137), found through PubMed, abstract).
+
+**Measured** (`measure/idle.mjs`; the published trial page on a simulated phone, processor share over 10 seconds): no place 0.0%; with one place, 20 seconds after adding it, 4.4%; ten seconds later 0.1% and not one drawing call in 5 seconds. **Nothing to do.** Not looked at: memory at rest, many places, a real phone.
+
+## 44. Fifteen shades, how many work?
+
+**What animals do.** A nerve cell in the fly's eye has a limited range of signals and spends it where the brightnesses of its world are frequent, so that every signal is used about equally often ([Laughlin 1981](https://pubmed.ncbi.nlm.nih.gov/7303823/), found through PubMed, abstract).
+
+**Here** (`measure/words/coding.py`; "in use" = as many equally frequent shades as would tell the same):
+
+| View around the best spot | 1 place | 2 | 3 | 5 |
+|---|---|---|---|---|
+| 60 km | 5.9 | 2.5 | 2.5 | 2.2 |
+| 150 km | 5.8 | 3.8 | 3.6 | 3.4 |
+| 400 km | 6.3 | 4.6 | 4.2 | 3.8 |
+
+For one place the scale is well spent. For groups drawn from all over the country almost nothing lies under one hour, so 5 of the 15 shades stand idle, and most tiles share two to four. That is the same finding as idea 38 by another road: the usual scale stays, the second view "Best areas in detail" is what groups need. No new proposal.
+
+**Thought of and not tried:** the star-nosed mole decides by touch within about a quarter of a second whether something is food ([Catania 2005](https://doi.org/10.1038/nature03250), found through PubMed, abstract). The wait before sliding starts is 350 ms; shorter would catch swipes that begin slowly. Better tried on a real phone than calculated.

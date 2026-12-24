@@ -1,0 +1,9 @@
+// Processor use of the page at rest on a simulated phone (Playwright); the packed page at http://localhost:8123/trial/
+import { createRequire } from "module"; import { execSync } from "child_process"; const { chromium, devices } = createRequire("/usr/")("playwright"); const b=await chromium.launch(); const c=await b.newContext({...devices["Pixel 7"]}), p=await c.newPage();
+const cpu=()=>{ const o=execSync("ps -eo pid,time,rss,args --no-headers | grep -i chrom | grep -v grep || true").toString().trim().split("\n"); let s=0,m={}; for(const l of o){ const [,pid,t,rss,args]=l.trim().match(/^(\d+)\s+(\S+)\s+(\d+)\s+(.*)$/)||[]; if(!pid) continue; try{ const st=execSync("cat /proc/"+pid+"/stat").toString().split(") ")[1].split(" "); const ty=(args.match(/--type=(\S+)/)||[,"main"])[1]; m[ty]=(m[ty]||0)+(+st[11]+ +st[12])/100; }catch{} } return m };
+const watch=async(name,s=10)=>{ const a=cpu(),t=Date.now(); await p.waitForTimeout(s*1000); const e=cpu(),d=(Date.now()-t)/1000; console.log(name,Object.keys(e).map(k=>k+" "+(100*(e[k]-(a[k]||0))/d).toFixed(1)+"%").join(", ")); };
+await p.goto("about:blank"); await watch("empty page",5);
+await p.goto("http://localhost:8123/trial/"); await p.waitForTimeout(8000); await watch("open, no place");
+await p.fill("#searchInput","Göttingen"); await p.waitForSelector(".searchResult",{timeout:60000}); await p.waitForTimeout(1200); await p.locator(".searchResult").first().click(); await p.waitForTimeout(2000); await p.locator("#addPlaceButton").click(); await p.waitForTimeout(20000);
+await watch("one place, 20 s after"); await watch("later"); 
+await p.evaluate(()=>{ window.n=0; const f=()=>{window.n++}; const o=WebGL2RenderingContext.prototype.drawElements; WebGL2RenderingContext.prototype.drawElements=function(...a){window.n++; return o.apply(this,a)} }); await p.waitForTimeout(5000); console.log("draw calls in 5 s at rest",await p.evaluate(()=>window.n)); await b.close();

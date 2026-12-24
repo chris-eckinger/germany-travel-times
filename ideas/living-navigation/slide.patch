@@ -1,8 +1,15 @@
 diff --git a/web/main.js b/web/main.js
-index 6f10163..e28ecab 100644
+index 6f10163..0f1a4a9 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -11,6 +11,7 @@ import { timetableMark } from "./regions.js";
+@@ -5,12 +5,13 @@ import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAI
+ import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
+ import { DOWNLOAD_FAILED, download, downloadJson, fetchDataFile, loadManifest, onTrickling } from "./data.js";
+ import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
+-import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
++import { hourShares, minutesOfTile, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+ import { createRegionMap, isPhoneDevice } from "./regionmap.js";
+ import { timetableMark } from "./regions.js";
  import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
  import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
  import { search, loadStations } from "./search.js";
@@ -30,25 +37,35 @@ index 6f10163..e28ecab 100644
  }
  
  // ---------------------------------------------------------------------------------------------------------------------
-@@ -1482,6 +1485,9 @@ async function start() {
+@@ -1482,6 +1485,19 @@ async function start() {
      onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
      onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
    });
-+  followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide === "on",
-+    onPoint: (x, y) => { const { lat, lng } = mapView.map.unproject([x, y]); showTooltip(lat, lng, x, y, true); },
-+    onEnd: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); } });
++  // Trial "slide" (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it. "buzz": the phone ticks when the finger comes into another of the five colours.
++  let readTile = -1, readRange = null;
++  followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide !== "off",
++    onPoint: (x, y) => {
++      const { lat, lng } = mapView.map.unproject([x, y]), tile = tiles.at(lat, lng); showTooltip(lat, lng, x, y, true);
++      if (tile === readTile) return;
++      readTile = tile; if (mapView.map.getZoom() >= settings.tileLines.fromZoom) mapView.setSelection(tile < 0 ? null : tiles.outline(tile));   // farther out a tile is a dot, and every outline paints the map anew
++      const value = tile < 0 ? null : valueAt(tile, true); if (value === null) return;
++      const range = value === value ? rangeOf(value).name : "none";
++      if (readRange && range !== readRange && trial.choices.slide === "buzz" && navigator.vibrate) navigator.vibrate(12);
++      readRange = range;
++    },
++    onEnd: () => { readTile = -1; readRange = null; element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); mapView.setSelection(state.selection ? tiles.outline(state.selection.tile) : null); } });
    renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
    addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
    onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
 diff --git a/web/settings.js b/web/settings.js
-index 956085a..476a8ab 100644
+index 956085a..5285a7f 100644
 --- a/web/settings.js
 +++ b/web/settings.js
 @@ -203,6 +203,7 @@ export const TRIALS = [
    { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },
    { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
    { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
-+  { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
++  { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }, { key: "buzz", label: "The same, with a tick at a new colour" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
    { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
    { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
    { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },
