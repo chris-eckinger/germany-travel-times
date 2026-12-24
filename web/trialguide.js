@@ -44,6 +44,8 @@ export const GUIDES = {
   weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
   together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   suits: { places: ["Hamburg", "Köln", "Leipzig"], press: "#suitsButton", point: "#suitsScale", needs: { least: 2, most: 4 } },
+  hear: { places: ["Praha"], point: "#hearRow", needs: { least: 1 } },
+  ahead: { places: ["Praha"], point: "#directionSwitch", needs: { on: "laptop", least: 1, most: 3 } },
   second: { places: ["Utrecht", "Antwerpen", "Köln", "Hamburg", "Leipzig", "Praha"], tap: [[6.9587, 50.9430]], press: "#secondButton", point: "#secondRow", needs: { least: 5 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));

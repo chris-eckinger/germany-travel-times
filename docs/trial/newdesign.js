@@ -57,7 +57,7 @@ export async function createDesign(page) {
   const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; for (const name of Object.keys(parts)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
   rest.append(partArea);
   for (const [key, [name, section]] of Object.entries(parts)) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); }
-  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), tools2 = make("div", "nd-rows"); tools2.append(element("townListRow"));
+  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), tools2 = make("div", "nd-rows"); tools2.append(element("townListRow"), element("hearRow"));
   rest.append(chips, tools2, partArea, legal);
   const gaps = make("div", "nd-gaps"); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); tool("gaps", gaps, foot().row);
 
@@ -142,7 +142,7 @@ export async function createDesign(page) {
     watchMap(); const has = places().length > 0; if (!has) isSmall = false;
     const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
-    const plain = isSmallNow && page.isPlain(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
+    const plain = isSmallNow && page.isPlain() && !page.asksMore(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
     change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
     write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));

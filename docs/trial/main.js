@@ -977,6 +977,7 @@ async function tellMiddle(withWay) {
     await pause(150);
   }
   if (round !== walkRound) return;
+  hearTile(tile, element("map").clientWidth / 2, true);
   const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
   // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
   let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
@@ -1274,7 +1275,7 @@ function keepTrials() {
 }
 const trialChoice = (key) => trial.choices[key];
 // The code of a trial comes when the trial is switched on: whoever has none switched on loads none of it. The card is drawn again when it is there.
-let averageWithFirst, whoComes, suitOf, suitLegend, togetherOf, togetherText, clockOfTrips, leaveByLine, endText, companyOf, companyText, neededPairs, waysOver, COMPANY_HUBS, LEAST_PEOPLE, commonWay, hubsBetween, isNearSpot, loadHubs, shareText, slowLine, slowMinutes, slowPartsOf, spentLines, spentMinutes, lastThereBy, secondsIn, sunAt, arriveClock, lastSameDay, leaveClock, overnightWords, goodFor, goodForWords, rarity, roundKilometres, unusualTime, usualWords, GUIDES, drawStrip, lackingFor, placesOfGuide;
+let goAhead = () => {}, createAhead, averageWithFirst, whoComes, suitOf, suitLegend, togetherOf, togetherText, clockOfTrips, leaveByLine, endText, companyOf, companyText, neededPairs, waysOver, COMPANY_HUBS, LEAST_PEOPLE, commonWay, hubsBetween, isNearSpot, loadHubs, shareText, slowLine, slowMinutes, slowPartsOf, spentLines, spentMinutes, lastThereBy, secondsIn, sunAt, arriveClock, lastSameDay, leaveClock, overnightWords, goodFor, goodForWords, rarity, roundKilometres, unusualTime, usualWords, GUIDES, drawStrip, lackingFor, placesOfGuide;
 const TRIAL_CODE = {
   guide: async () => { ({ GUIDES, drawStrip, lackingFor, placesOfGuide } = await import("./trialguide.js")); },
   leaveby: async () => { ({ leaveByLine } = await import("./arriveby.js")); }, share: async () => { ({ commonWay, hubsBetween, isNearSpot, loadHubs, shareText } = await import("./share.js")); },
@@ -1284,7 +1285,7 @@ const TRIAL_CODE = {
   daylight: async () => { [{ lastThereBy, secondsIn, sunAt }] = await Promise.all([import("./daylight.js"), codeOf("overnight")]); }, overnight: async () => { ({ arriveClock, lastSameDay, leaveClock, overnightWords } = await import("./overnight.js")); },
   goodfor: async () => { ({ goodFor, goodForWords } = await import("./purpose.js")); },
   together: async () => { [{ togetherOf, togetherText }, { clockText: clockOfTrips }] = await Promise.all([import("./together.js"), import("./trips.js")]); },
-  suits: async () => { ({ suitLegend, suitOf } = await import("./suits.js")); }, second: async () => { ({ averageWithFirst, whoComes } = await import("./second.js")); },
+  suits: async () => { ({ suitLegend, suitOf } = await import("./suits.js")); }, second: async () => { ({ averageWithFirst, whoComes } = await import("./second.js")); }, ahead: async () => { ({ createAhead } = await import("./ahead.js")); },
 };
 const codeAsked = {}, codeHere = new Set();
 const codeOf = (key) => codeAsked[key] || (codeAsked[key] = (TRIAL_CODE[key] ? TRIAL_CODE[key]() : Promise.resolve()).then(() => { codeHere.add(key); }).catch((error) => { setTimeout(() => { delete codeAsked[key]; }, 30000); throw error; }));
@@ -1308,7 +1309,7 @@ function trialsChanged(before, byLink = false) {
   }
   // Before everything is loaded there is nothing to repaint yet: the page starts again with the new choice.
   if (changed.some((entry) => entry.restarts) || (changed.length && !searchIsReady)) { location.reload(); return; }
-  renderTrials(); showNight();
+  renderTrials(); showNight(); showHearing(); if (changed.some((entry) => entry.key === "ahead")) goAhead();
   if (!changed.length) return;
   if (changed.some((entry) => entry.key === "when" || entry.key === "whenplace")) { settleWhen(); renderDayparts(); }
   renderLevel(); renderMarkers(); refreshValues(); renderSwitches(); renderLegend(); renderSelection();
@@ -1638,7 +1639,7 @@ let latestPoint = null;
 async function selectTapped(latitude, longitude) {
   if (!(await selectPoint(latitude, longitude, "", false))) return;
   const selection = state.selection; if (!selection) return;
-  selection.isFromMap = true; sawTimeOf(selection.tile);
+  selection.isFromMap = true; sawTimeOf(selection.tile); hearTile(selection.tile, mapView.map.project([longitude, latitude]).x, true);
   selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
   for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
 }
@@ -2491,12 +2492,30 @@ function renderOverview() {
 function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
 
 let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
+// "Hear the map" (hear.js): the time under the pointer or finger as a note of a harp. Off at every visit; nothing is loaded, and no sound made, before its button is pressed.
+let hearing = null;
+function hearTile(tile, x, isTap = false) { if (hearing && !isComparing()) hearing.point(tile >= 0 && hasValues() ? valueAt(tile, true) ?? null : null, 2 * x / Math.max(1, element("map").clientWidth) - 1, isTap); }
+function renderHearing(failure = "") {
+  writeText(element("hearButton"), hearing ? "Stop the sound" : "Hear the map"); element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
+  writeText(element("hearHint"), failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map, or use the arrow keys on it.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : ""));
+}
+async function switchHearing() {
+  if (hearing) { hearing.stop(); hearing = null; renderHearing(); return; }
+  let context; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; context = new AudioContext(); context.resume().catch(() => { /* the first note tries again */ }); } catch { renderHearing("This browser cannot play it."); return; }      // "ambient": an iPhone's silent switch silences it, and music that is playing goes on
+  const waiting = hearing = { point() {}, setVolume() {}, stop() { context.close().catch(() => { /* already closed */ }); } }; renderHearing();
+  try { const { createHearing } = await import("./hear.js"); if (hearing === waiting) hearing = createHearing({ context, ranges: COLOUR_RANGES, volume: element("hearVolume").value / 100 }); }
+  catch { if (hearing === waiting) { waiting.stop(); hearing = null; renderHearing("The sound could not be loaded. Try again."); } }
+}
+// Only with the trial (hear); turned off, it falls silent.
+function showHearing() { const isOn = trialChoice("hear") === "on"; element("hearRow").hidden = !isOn; if (!isOn && hearing) switchHearing(); }
+element("hearButton").addEventListener("click", switchHearing);
+element("hearVolume").addEventListener("input", () => { if (hearing) hearing.setVolume(element("hearVolume").value / 100); });
 // aboveFinger: the box stands above the finger, which would cover it.
 function showTooltip(latitude, longitude, x, y, aboveFinger) {
   tooltipAt = [latitude, longitude, x, y, aboveFinger];
   const tooltip = element("tooltip");
   if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
-  const index = tiles.at(latitude, longitude);
+  const index = tiles.at(latitude, longitude); hearTile(index, x);
   mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
   if (index < 0) { tooltip.hidden = true; return; }
   markLegend(index, true); sawTimeOf(index);
@@ -3172,7 +3191,7 @@ function tryAgainButton() {
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
-  return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
+  return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
     range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
@@ -3217,7 +3236,7 @@ async function start() {
       if (mapView.map.getZoom() >= settings.tileLines.fromZoom) mapView.setSelection(tile < 0 ? null : tiles.outline(tile));   // farther out a tile is a dot, and every outline paints the map anew
     },
     onEnd: () => { fingerTile = -1; clearTimeout(readTimer); if (regionMap) regionMap.watch(watchedTiles()); element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); mapView.setSelection(state.selection ? tiles.outline(state.selection.tile) : null); } });
-  renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", () => { placePanelParts(); renderSelection(); });
+  renderTrials(); showHearing(); placePanelParts(); narrowScreen.addEventListener("change", () => { placePanelParts(); renderSelection(); });
   addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
   onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
 
@@ -3262,13 +3281,19 @@ async function start() {
       if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
       if (what === "values" || what === "done") { showValuesSoon(); openUpSoon(); }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { renderWordsSoon(); triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+      if (what === "done") { renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
       renderStatus();
     },
   });
   // At most one painting in a tenth of a second while the first tiles come in.
   let drawTimer = 0;
   const drawSoon = () => { if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = 0; drawHexagons(true, regionMap.isMoving()); if (shapes && drawn && drawn.count) { showShapes("drawn"); shapes = null; } if (state.selection) renderSelection(); }, Math.max(60, 2 * lastPaintMilliseconds)); };
+  // The other direction in advance (trial ahead): its code comes when the trial is on. An example of a trial may be prepared, the one at the start is not.
+  let ahead = null; const otherDirection = () => (trialChoice("ahead") !== "on" || isArriving() || example || isComparing() || placeAlone() ? [] : middleFirst([...targetOfPlaces({ direction: state.direction === "to" ? "from" : "to", kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, changeTime: state.changeTime })]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
+  goAhead = () => {
+    if (trialChoice("ahead") !== "on") { made.stopPreparing(); return; } if (!hasCode("ahead", goAhead)) return;
+    ahead ||= createAhead({ regionMap: made, isAdopting: (event) => event.target instanceof Element && Boolean(event.target.closest("#directionSwitch")), jobsOfOtherDirection: otherDirection }); ahead.viewIsComplete();
+  };
   regionMap = made; tiles = made.tiles; regionMap.moved();
   loadingText = ""; loadingShare = null; renderStartNote();
 
