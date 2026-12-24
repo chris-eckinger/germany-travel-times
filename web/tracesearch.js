@@ -2,13 +2,15 @@
 // A worker of its own with an engine of its own (engine/trace), started for one question and ended after it. It goes through the steps of regionsearch.js,
 // one region after another, and then follows each trip from the tile: through its region, the shared table and the region of the place.
 // In: { start, direction, stations, seconds, trips: [{ station, time, arrival }] }, times in the time of the search: from the place they are negative and run backwards.
-// Out: { trips: [[ride, ...] or null], memoryBytes, seconds }. A ride: { from, to, begin, end, walk, kind }, in the order and time of the search; walk: seconds on foot before it.
+// Out: { share } on the way, how much is done, then { trips: [[ride, ...] or null], memoryBytes, seconds }. A ride: { from, to, begin, end, walk, kind }, in the order and time of the search; walk: seconds on foot before it.
 import { accessByRegion, afterTable, known, partOf, sharedPart, start, useHelper } from "./regionsearch.js";
 import { check, engineNow, forget, jobs, load, putSeeds, search } from "./regionhelper.js";
 
 const ENGINE = "trace.wasm", FROM_PLACE = 1, TO_PLACE = 0, ROW = 7, MOST_RIDES = 60, WALKS = 1, GOES_ON = 2, SHARED = -1;
-let mostMemory = 0;
-const ask = async (message) => { const answer = await jobs[message.job](message); if (engineNow()) mostMemory = Math.max(mostMemory, engineNow().memory_bytes()); return answer; };
+let mostMemory = 0, stepsDone = 0, stepsExpected = 0;
+// Each search of one part of the network is a step. How many it takes shows only on the way, so the share stops short of the whole.
+const tellStep = () => { if (!stepsExpected) return; stepsDone++; self.postMessage({ share: Math.min(0.95, stepsDone / stepsExpected) }); };
+const ask = async (message) => { const answer = await jobs[message.job](message); if (engineNow()) mostMemory = Math.max(mostMemory, engineNow().memory_bytes()); tellStep(); return answer; };
 useHelper(() => ({ ask, end() {}, memoryBytes: 0, isTrickling: false }));
 
 // Searches one part of the network and follows trips in it. starts: [{ trip, station | key, time, arrival }]. exit(trip, rides, how, key, time) is told where each one goes on.
@@ -26,13 +28,14 @@ async function followIn(wanted, side, startSide, direction, access, given, start
     const how = rows.at(-1), last = rides.at(-1);
     exit(trip, rides, how, how === GOES_ON ? part.keys[last.to - part.stationCount] : undefined, last.end);
   }
-  mostMemory = Math.max(mostMemory, engine.memory_bytes()); forget();                      // what following took lies behind the answer of the search
+  tellStep(); mostMemory = Math.max(mostMemory, engine.memory_bytes()); forget();                      // what following took lies behind the answer of the search
 }
 
 async function trace({ start: beginning, direction: wanted, stations, seconds, trips }) {
   const begun = performance.now(), direction = wanted === "from" ? FROM_PLACE : TO_PLACE;
   await start({ ...beginning, regions: { ...beginning.regions, engine: ENGINE } });
   const { regionsOfPairs, regionOfStation, numberInRegion, joins } = known(), access = accessByRegion({ stations, seconds }), side = direction === FROM_PLACE ? 1 : 0, given = new Map();
+  stepsDone = 0; stepsExpected = 2 * access.size + 4 + (joins.size ? 3 * joins.size + 1 : 0);
   for (const home of access.keys()) given.set(home, (await ask({ job: "surroundings", part: partOf(home), direction, access: access.get(home), tiles: null, place: null })).values);
   const table = await afterTable(direction, access, [...given.values()]);
   // What the shared table gets in the end: with additional sets more than comes out of the place's surroundings.

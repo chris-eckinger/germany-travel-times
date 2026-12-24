@@ -1436,14 +1436,14 @@ let spentFor = null;                                                    // { mar
 const isCalculated = () => regionMap.state.isDone && !refreshWaits, markOfSpent = (tile) => [tile, longestShown(), ...shares, ...jobsAt(tile).map((job) => keyOf(job) + "=" + job.weight)].join("|");
 async function findSpent(tile) {
   const mark = markOfSpent(tile), counted = jobsAt(tile), total = valueAt(tile), times = counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())), chosen = longestShown() ? [times.indexOf(Math.max(...times))] : [...counted.keys()];
-  const own = spentFor = { mark, place: 0, count: chosen.length, minutes: null, isDone: false }, hours = shares.slice(), spent = [], isOver = () => spentFor !== own; renderSelection();
+  const own = spentFor = { mark, place: 0, count: chosen.length, minutes: null, share: 0, isDone: false }, hours = shares.slice(), spent = [], isOver = () => spentFor !== own; renderSelection();
   let stop = () => {};
   try {
     const { stopTracing, timeSpent, traceTrips } = await import("./trace.js"); stop = stopTracing;
     for (const at of chosen) {
       const tracing = await regionMap.tracingOf(keyOf(counted[at]), tile); if (isOver()) return;
       if (!tracing) throw new Error("the times are not at hand");
-      const time = timeSpent(await traceTrips(tracing), hours); if (isOver()) return;
+      const time = timeSpent(await traceTrips(tracing, (share) => { if (isOver()) return; own.share = (own.place + share) / own.count; const line = element("selectionValues").querySelector(".spentShare"); if (line) line.textContent = " " + Math.round(100 * own.share) + "%"; }), hours); if (isOver()) return;
       spent.push({ weight: counted[at].weight, value: times[at], time }); own.place++; if (own.place < own.count) renderSelection();
     }
     own.minutes = spentMinutes(spent, total);
@@ -1454,7 +1454,7 @@ async function findSpent(tile) {
 function dropSpent() { const tile = state.selection && state.selection.tile; if (!spentFor || (state.selection && isCalculated() && shares && spentFor.mark === markOfSpent(tile))) return; const isUnderWay = !spentFor.isDone; spentFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!spentFor) stopTracing(); }).catch(() => {}); }
 function spentHtmlOf(tile) {
   if (!spentFor) return "<button id=\"spentButton\" class=\"spentButton\" type=\"button\"" + (isCalculated() ? "" : " disabled") + ">Where does the time go?</button>";
-  if (!spentFor.isDone) return "<span class=\"quietText\" role=\"status\">Following the trips of the day" + (spentFor.count > 1 ? ", place " + (spentFor.place + 1) + " of " + spentFor.count : "") + " …</span>";
+  if (!spentFor.isDone) return "<span class=\"quietText\" role=\"status\">Following the trips of the day" + (spentFor.count > 1 ? ", place " + (spentFor.place + 1) + " of " + spentFor.count : "") + " …<span class=\"spentShare\" aria-hidden=\"true\">" + (spentFor.share ? " " + Math.round(100 * spentFor.share) + "%" : "") + "</span></span>";
   if (!spentFor.minutes) return "<span class=\"quietText\">The trips to this spot could not be taken apart.</span>";
   return "<span class=\"spentParts\">" + spentLines(spentFor.minutes, minutesText).map(([name, time, isPart]) => (isPart ? "<span>" + name + "</span><b>" + time + "</b>" : "<span class=\"quietText spentOf\">" + name + "</span><span class=\"quietText\">" + time + "</span>")).join("") + "</span>";
 }
