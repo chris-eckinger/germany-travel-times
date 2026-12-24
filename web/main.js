@@ -402,6 +402,8 @@ function showValues(quietly) {
   const isLongest = longestShown();
   const shown = { needsEachPlace: isLongest, mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts: partsThatCount() } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
   shown.summits = showsSummits();
+  // Before the map gets it: with the sliders of places in force it asks for the times of every place that a tile put away had lost.
+  shown.places = placeRangesInForce().length ? { parts: partsThatCount(), list: [] } : null;
   regionMap.setShown(shown);
   if (wantsSummits()) loadSummits();
   askTimes();
