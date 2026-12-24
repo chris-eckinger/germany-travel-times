@@ -220,3 +220,17 @@ For comparison: two neighbouring steps of the scale are never closer than 10.7. 
 **Land without colour is the larger stumbling block.** All six helpers found Poland odd, blank beside Berlin, and could not match its pale green with the grey square "not connected yet". They guessed the meaning from the missing colour. That speaks for the two trials above, clearer legend words and grey land, on the new page as well.
 
 **Studies:** none found that tests how readers take blank or grey areas on a map. A [review of 61 papers](https://doi.org/10.5194/ica-abs-12-115-2026) (2026, English, two pages, read) finds no agreed way to show missing data and says that tests with users are still needed. In an [online experiment with 1,723 people](https://arxiv.org/abs/2309.00131) (2023, English, passages read) dark meant "more" in general, and a "hole" showing the background did not change that in the way expected. Searched on the web in English, German, French and Chinese; the database OpenAlex did not answer on that morning.
+
+## Does colour everywhere draw the eye to empty land? (24 December 2026, reading only)
+
+**Result: nothing to change.** Nobody seems to have tested leaving out thinly populated land on a coloured map with readers. The nearest study speaks for the decision not to fade far tiles.
+
+| Finding | Study | How good |
+|---|---|---|
+| With everything off a route shown almost transparent, people looked there far less (3 against 36 looks in 30 seconds), but not more at the route itself, and remembered the route no better | [Keil and others 2018](https://doi.org/10.3390/ijgi7120469), English, read in full | 69 geography students, eye movements of 56; city maps with a route, not coloured areas; the authors think the memory task may have been too easy |
+| Large areas dominate a coloured map, small ones are missed; for the lowest values it is the other way round | Schiewe 2019 and 2023, see [reading-maps.md](reading-maps.md) and [small-patches.md](small-patches.md) | known already |
+| With rectangles sized by the value, readers located, compared and estimated more accurately than with a coloured map | [Jia and others 2023](https://doi.org/10.3390/ijgi12020039), English, **only the summary seen** | eye tracking. No use here: our places have to stay where they are |
+
+**What it means here (my reading).** Fading would steer the eye, but at the price of the surroundings, and the owner wants everything shown. Large thinly populated regions do take up room when all of Europe is coloured. On our map they are mostly far away in time and so in the colours of long times; whoever looks for a short time looks elsewhere. That is an inference, not a test.
+
+**Searched:** OpenAlex by meaning in English (large areas and coloured maps; leaving out uninhabited land; attention on fully coloured maps, 10 to 15 hits each) and by words in English, German, Chinese and French (area-size bias, Flächengrößeneffekt, 面积偏差, biais de surface: 3 hits, 2 of them Schiewe's). Web, one search each in German (dünn besiedelt, unbewohnte Gebiete ausblenden), Chinese (分级统计地图 面积 视觉偏差 眼动) and Japanese (コロプレス地図 面積 錯覚). No study on the question itself in any of them.
