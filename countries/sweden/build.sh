@@ -67,7 +67,7 @@ for step in ${*:-graph tiles timetable water walking missing strip pack}; do
       # walks of the published version that the new lists no longer hold come back (KEEP=<commit with the published version>)
       if [ -n "${KEEP:-}" ]; then
         rm -rf "$work/published"; mkdir -p "$work/published"; git archive "$KEEP" country-data/sweden/built/stations.bin country-data/sweden/tiles | tar -x -C "$work/published" --strip-components=2
-        python3 -I walking/keep_earlier_walks.py "$work/published/tiles" "$work/published/built/stations.bin" "$data/tiles" "$data/built/stations.bin"
+        python3 -I walking/keep_earlier_walks.py "$work/published/tiles" "$work/published/built/stations.bin" "$data/tiles" "$data/built/stations.bin" --network "$work/island_graph" "$work/lines/own_stations.bin"
       fi
       cp "$data"/tiles/* country-data/sweden/tiles/
       cp "$work/border-strip.bin" country-data/sweden/

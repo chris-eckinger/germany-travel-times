@@ -61,7 +61,7 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I walking/add_timetable_walks.py "$own/tiles/footpaths.bin" "$own/final"
       python3 -I walking/harbour_walks.py "$own/tiles/footpaths.bin" "$own/pack" "$work/walk_graph" "$own/work/own_stations.bin"
       # EARLIER=<folder of the published version, with tiles/ and final/>: its walks that new stops pushed out come back
-      [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/final/stations.bin" "$own/tiles" "$own/final/stations.bin"
+      [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/final/stations.bin" "$own/tiles" "$own/final/stations.bin" --network "$own/work/connected_graph" "$own/work/own_stations.bin" --island-component-nodes 10
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
       [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;
     set)         # VERSION=paris only: Paris and Lyon as an additional set beside the published version, never joined with it

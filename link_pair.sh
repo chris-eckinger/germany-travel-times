@@ -8,6 +8,8 @@
 #   SECOND_STRIP=border-strip-ports.bin         the file with the second country's paths, where it has several
 #   MORE_STRIPS="country-data/a/x.bin ..."      more files with paths to be put in
 #
+# KEEP=network     also puts back the live walks that the new link lost (walking/keep_live_link_walks.py), timed on the paths of this run. After a second pass only.
+#
 # Result: country-data/<second>/link-<first>/. "again": the second pass, after all pairs of these countries with third ones lie in data/ too.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -89,4 +91,9 @@ ls -l "country-data/$second/link-$first"
 if [ -n "$again" ]; then [ "$before" = "$(sha256sum "data/$second/link-$first/link-stations.bin" | cut -d" " -f1)" ] && echo "second pass: the same stations as before" || echo "second pass: STATIONS CHANGED, compare link-report.txt"; fi
 python3 -I checks/link_against_live.py "$first" "$second"
 python3 -I checks/link_walks_lost.py "$first" "$second"
+if [ "${KEEP:-}" = network ]; then
+  walk=data/$second/work/walk; [ "$first" = germany ] || walk=data/$second/work/walk-$first
+  graph=$walk/joint_graph; [ -e "$graph" ] || graph=data/$second/work/joint_graph          # as in build_country.sh, step walking
+  python3 -I walking/keep_live_link_walks.py "$first" "$second" --network "$graph" "$walk" $(python3 -I -c "import json, sys; print(json.load(open('countries.json'))['neighbours'][sys.argv[1]].get('walking_options', ''))" "$second") | tail -4
+fi
 echo "READY: country-data/$second/link-$first"

@@ -1,13 +1,15 @@
 """Puts walks of the published link back into a new link's link-tiles.bin, where neither the countries' own lists nor the new link have them.
 
-  python3 -I walking/keep_live_link_walks.py <first> <second>
+  python3 -I walking/keep_live_link_walks.py <first> <second> --same-paths
+  python3 -I walking/keep_live_link_walks.py <first> <second> --network <joined walk graph> <walk folder of the pair> [options of build_walking_tables]
 
 A tile's list holds only the nearest stops, so a new stop with two trips a day can push out a farther one with many. The walks are those
 checks/link_walks_lost.py counts as lost, except the ones that are there and only slower: the new time stands. A walk to a station that is
 gone or where nobody may get on or off, and one from a tile neither country has now, stays out. Changes country-data/<second>/link-<first>/;
 run it once after link_pair.sh. Lost changes on foot between two stations come back too, into link-footpaths.bin; there also slower ones, where
 the stations lie at most BESIDE_METRES apart: two files often place one stop on different sides of the tracks, and the new way then goes over the next
-bridge (Copenhagen's coach terminal in Norway's file, 90 m from the one in Denmark's: 111 seconds became 530). The walks to stations with the Deutschlandticket are not touched.
+bridge (Copenhagen's coach terminal in Norway's file, 90 m from the one in Denmark's: 111 seconds became 530). With --network (paths or points of stations are others than in the live version) every walk that comes back is timed anew,
+and none that is there already is replaced by a quicker live one: that one may lead through the fence. Then run it right after the pair, while its work folder is there. The walks to stations with the Deutschlandticket are not touched.
 """
 import json
 import os
@@ -20,6 +22,11 @@ BESIDE_METRES = 250
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
 from container import read_container, write_container
+sys.path.insert(0, HERE)
+from time_walks import STATION, choice, time_walks
+
+words, network = choice(sys.argv[1:], 2, "<joined walk graph> <walk folder of the pair> [options]")
+sys.argv[1:] = words          # link_walks_lost.py reads them
 
 seen = runpy.run_path(os.path.join(HERE, "..", "checks", "link_walks_lost.py"))          # says what is lost before
 old, (known, _) = seen["old_tiles"], seen["everywhere"]
@@ -34,6 +41,23 @@ if wrong:
     left_out = np.isin(wanted, np.array([(int(cell, 16), number) for cell, numbers in wrong.items() for number in numbers], dtype=wanted.dtype)) & missing
     missing &= ~left_out
     print(f"{int(left_out.sum()):,} wrong live walks left out (countries/link-walks-left-out.json)")
+if network:
+    ours, theirs = (np.fromfile(f"{network[1]}/{name}_stations.bin", dtype=STATION) for name in ("first", "own"))
+    assert len(ours) == len(seen["names_first"]) and len(theirs) == len(seen["names_second"]), "the walk folder belongs to other stations"
+    points = np.concatenate([ours, theirs])
+    number = lambda codes: np.where(codes >= 0, codes, len(ours) - codes - 1)
+
+
+    def anew(start_of, starts, codes, what):
+        times = time_walks(network[0], network[2:], starts, points, start_of, number(codes))
+        print(f"{len(times):,} {what} timed anew; {int((times >= seen['LONGEST']).sum()):,} left out, no way on the new paths")
+        return times
+
+
+    cells, cell = np.unique(wanted["tile"][missing], return_inverse=True)
+    middles = np.array([seen["h3"].cell_to_latlng(seen["h3"].int_to_str(int(one))) for one in cells]).reshape(-1, 2)
+    seconds[missing] = anew(cell.ravel(), middles.T, station[missing], "walks")
+    missing &= seconds < seen["LONGEST"]
 path = f"{seen['folder']}/link-tiles.bin"
 now = read_container(path)[1]
 tile = np.concatenate([seen["cell_of"](now), wanted["tile"][missing]])
@@ -67,10 +91,14 @@ def degrees(codes, axis):
 
 metres = np.hypot(degrees(source, "latitude_e7") - degrees(target, "latitude_e7"),
                   (degrees(source, "longitude_e7") - degrees(target, "longitude_e7")) * np.cos(np.radians(degrees(source, "latitude_e7")))) * 111195
-slower = ~new & (metres <= BESIDE_METRES) & (known_seconds[place] > old["seconds"].astype(np.int64) + seen["SLOWER_SECONDS"])
+slower = np.zeros(len(new), dtype=bool) if network else ~new & (metres <= BESIDE_METRES) & (known_seconds[place] > old["seconds"].astype(np.int64) + seen["SLOWER_SECONDS"])
 missing = one & two & (source != target) & seen["used"](source) & seen["used"](target) & (new | slower)
+seconds_live = old["seconds"].astype(np.int64)
+if network and missing.any():
+    seconds_live[missing] = anew(number(source[missing]), (points["latitude"], points["longitude"]), target[missing], "changes on foot")
+    missing &= seconds_live < seen["LONGEST"]
 if missing.any():
-    pairs, seconds = seen["shortest"]((between(now["source"], now["target"]), now["seconds"]), (wanted[missing], old["seconds"][missing]))
+    pairs, seconds = seen["shortest"]((between(now["source"], now["target"]), now["seconds"]), (wanted[missing], seconds_live[missing]))
     write_container(path, "link-footpaths", {"source": (pairs["tile"].astype(np.int64) - seen["SHIFT"]).astype(now["source"].dtype), "target": pairs["station"].astype(now["target"].dtype),
                                              "seconds": seconds.astype(now["seconds"].dtype)}, True)
 print(f"{int(missing.sum()):,} live changes on foot put back, {int((missing & slower).sum()):,} of them there but slower")
