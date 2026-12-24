@@ -552,6 +552,12 @@ function renderFairnessLegend() {
 const OLD_COLOURS_TEXT = " Faded: as before the change.";
 // While a list is being calculated, the heading says of how many places the map already shows the average.
 const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
+// The open list by its name, as long as it is unchanged: "ESN East (8 places)". What stands in brackets at the end of a name, and more than 26 letters, is left out here.
+function openListText() {
+  const current = state.places.length > 1 && !example && prestoredLists.length ? currentList() : null; if (!current) return "";
+  const name = String((current.own ? state.ownLists : prestoredLists)[current.index].name), short = name.replace(/\s*\([^)]*\)$/, "") || name;
+  return (short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short) + " (" + state.places.length + " places)";
+}
 function renderLegend() {
   renderFilter(); renderAlone(); renderFront();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
@@ -559,8 +565,8 @@ function renderLegend() {
   renderCompareLegend(); renderWindowLegend(); renderFairnessLegend();
   // ON TRIAL (legendwords): one place by its name when that is short, several as what they are, an average.
   const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
-  const placesText = placesSoFar() ? (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " " + placesSoFar() : isClearer && count > 1 ? (longestShown() ? "Longest trip " : "Average ") + way + " " + count + " places" : isClearer && onlyName && onlyName.length <= 20 ? (way === "to" ? "To " : "From ") + onlyName
-    : (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + (placeAlone() ? " " + shortNameOf(alone.name) + " alone" : " your places");
+  const listText = placeAlone() ? "" : openListText(), placesText = placesSoFar() ? (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " " + placesSoFar() : isClearer && count > 1 ? (longestShown() ? "Longest trip " : "Average ") + way + " " + (listText || count + " places") : isClearer && onlyName && onlyName.length <= 20 ? (way === "to" ? "To " : "From ") + onlyName
+    : (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + (placeAlone() ? " " + shortNameOf(alone.name) + " alone" : listText ? " " + listText : " your places");
   // Before the first place the heading says what the map is about.
   title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
   if (showsWindow()) title.textContent = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
