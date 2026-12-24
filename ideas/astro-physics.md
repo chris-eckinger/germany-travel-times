@@ -58,6 +58,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **52. A small record of everything** | Data scouting at CMS | **Lossless, calculated, not built.** What the page keeps for a list of 49 places shrinks from 89 to 26 MB of memory, packed to 7; keeping it between visits is hardly worth it |
 | **53. Faults planted on purpose** | Fake signals in gravitational-wave detectors | **Works, a gap found.** The check before publishing sees missing buses and trains, but not doubled buses or rides that are all too quick; two small rules would |
 | **54. Leave out what cannot matter** | Needless hits thrown away before the search for tracks | **Not worth it.** For one place 4 of 10 rides change nothing, and the neighbours' search tells which. Leaving them out saves only 14 to 21% of the search: those rides cost hardly anything already. |
+| **55. How many cities in one day?** | The Messier marathon: a hundred sky objects in one night | **Works, a story to share.** 7 state capitals between 6 and 22 o'clock with an hour in each, 6 with the D-Ticket; all 16 in 46 h 29 |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1745,11 +1746,37 @@ Then the search with only the rides that mattered for others (6 places each, 8,0
 
 **Not worth it.** The search fell from about 1.25 to 1.05 s, 14 to 21% (one run was slower throughout), although 41% of the rides were gone. The rides that change nothing are dismissed after a glance; the time goes into those that do change something. Against it stand the work of building a smaller table and results that are slightly too slow.
 
+**Where the time goes instead** (counted, mean of four places, "to" / "from", millions): 31.8 / 31.8 rides read; 6.2 / 3.8 boardings that may improve something; from these 11.0 / 6.5 visits to neighbouring stops, and 17.2 / 10.3 updates tried in all, of which 7.9 / 4.7 end at the first comparison. Neighbouring stops already lie side by side in memory (84% of the walks lead to a number at most 8 away), so nothing is left to gain there; idea 11 had tried another order.
+
 **What it is good for.** It says where the search still has something to save: not in fewer rides, but in the work done for each improvement (walks to neighbouring stops, lists of departures). And a far region needs only half its rides for one place; as a smaller file that would need one file per direction, which nobody has tried.
 
 **Where the comparison breaks down.** In the detector a lost track is one of many. Here a lost ride makes a whole village slower than it is.
 
 **Limits.** "From" was measured for the shares only, not for time and error. Leipzig and the village were not finished (time limit). A first run gave nonsense (99% of homes wrong), because the engine numbers the trips by their start and the file does not; repaired, and the first line of the second table is the check for it.
+
+## 55. How many cities in one day? The Messier marathon
+
+![Two routes through state capitals in one day](astro-physics/marathon.jpg)
+
+**In astronomy.** Amateurs try to see all of Messier's roughly one hundred objects in one night, the "Messier marathon"; the art is the order. Professionals have the same task with a price on every hour: which observations fit into the night, when each object is visible only for a while? The usual way is to plan each night as if it were the last. In made-up examples that was not the best plan in 35 to 43 of 100 cases. Source: Rahab Lacroix and others, "Scheduling Ground-Based Telescope Observations with Uncertain Nights" ([2603.18730](https://arxiv.org/abs/2603.18730), full text).
+
+**Here.** How many of Germany's 16 state capitals can one visit in a day? The engine gives the earliest arrival between all 16 main stations for every minute; then every order is weighed (exact, starts every 10 minutes). Monday to Thursday.
+
+| Stay in each | 6 to 22 o'clock | with the D-Ticket only | 24 hours without sleep | with the D-Ticket only | All 16 | with the D-Ticket only |
+|---|---|---|---|---|---|---|
+| 30 minutes | 8 | 7 | 12 | 9 | 37 h 41 | 52 h 03 |
+| 1 hour | **7** | **6** | 10 | 8 | 46 h 29 | 59 h 07 |
+| 2 hours | 5 | 4 | 7 | 7 | 61 h 15 | 74 h 13 |
+
+The seven with an hour each: Berlin 6:20, Potsdam 7:50, Magdeburg 9:58, Hanover 12:28, Bremen 14:45, Hamburg 16:53, Kiel 19:21.
+
+**Is planning worth it?** Hardly. Always taking the next city that can be reached soonest finds as many in ten of the twelve cases, and one fewer in the other two (24 hours, all trains), if one picks the best city and time to start.
+
+**What it is good for.** A story for sharing, like the "middle of Germany" of another branch, or for the D-Ticket. As a feature for own places it would come close to idea 23 (quickest round trip); it is not suggested.
+
+**Where the comparison breaks down.** A star is seen from the telescope without a trip; here the trip is the point. Nobody spends an hour in Hanover and has seen it.
+
+**Limits.** Timetable without delays; one late train breaks the chain. The weekday is repeated for trips over 24 hours. An hour counts from the arrival at the station to the next departure wished for, so waiting comes on top. The connections were not looked up at the railway. Which nights are open to walk around in was not asked.
 
 ## What did not help
 
@@ -1812,6 +1839,8 @@ Then the search with only the rides that mattered for others (6 places each, 8,0
 | [Saha and others 2024, gravitational lenses](https://arxiv.org/abs/2401.04165) | Sections 1 and 2 | Nothing new: the way through between two places and the second way that is as quick are done elsewhere |
 | [Fong and others 2026](https://arxiv.org/abs/2602.21615), [Biwer and others 2016](https://arxiv.org/abs/1612.07864) | Summaries | Idea 53 |
 | Coccaro, Schiavi, Zaio 2026, filtering hits ([2604.11648](https://arxiv.org/abs/2604.11648)) | in full | idea 54 |
+| Rahab Lacroix and others 2026, telescope nights ([2603.18730](https://arxiv.org/abs/2603.18730)) | in full | idea 55 |
+| Bucur 2022, constellation line figures ([2110.12329](https://arxiv.org/abs/2110.12329)) | introduction and first results | no trial: pictures of this kind exist here and on other branches |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -1946,6 +1975,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `list_record.js` | Idea 52: size of what is kept per place of a long list |
 | `injections.py`, `new_rules.py`, `check_update.patch`, `check_test.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
 | `hits.py`, `hits.c`, `hits_error.py` | 54: which rides matter for a place, and a search with only these |
+| `marathon.py`, `marathon.c`, `marathon_picture.py` | 55: the most state capitals in a day (needs a run of `hits.py` first), and the picture |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
