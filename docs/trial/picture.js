@@ -32,7 +32,7 @@ export async function makePicture({ map, places, title, lines, ranges, credits, 
   // the places
   context.save(); context.beginPath(); context.rect(0, head, width, height); context.clip(); const many = places.length > 12;
   if (!isRinged) places.forEach((place, number) => {
-    const spot = map.project([place.longitude, place.latitude]), x = spot.x, y = spot.y + head;
+    const spot = map.project([place.longitude, place.latitude]), x = spot.x, y = spot.y + head + 25 * places.slice(0, number).filter((one) => one.latitude === place.latitude && one.longitude === place.longitude).length;      // several places of one tile stand below each other
     if (many) { context.beginPath(); context.arc(x, y, 4, 0, 7); context.fillStyle = "#000"; context.fill(); context.lineWidth = 2; context.strokeStyle = "#fff"; context.stroke(); return; }
     // number and name on one white plate in the middle of the place: it lies over the name the background map writes there, so that no name stands twice
     if (x < 0 || x > width || spot.y < 0 || spot.y > height) return;
