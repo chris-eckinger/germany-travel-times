@@ -14,3 +14,8 @@ What a visitor would notice:
 
 Scripts, copied into `checks/site` of the published version: `newcomer.cjs` and `newcomer2.cjs <docs> <pictures> phone|laptop`.
 Not tested: a real phone, Safari, Firefox, the real search service.
+
+## Repairs repeated (93c1e8db, not live yet)
+
+Same steps as above, both sizes, no page error. All four are gone: the phone's legend says "everything outside 35 min to 55 min"; "Clear" opens the range again and a reload keeps it; an empty map says "Nothing within 34 to 54 min. Show all" (an empty view: "Nothing here within 4 h to 8 h", tried on the phone) and "Show all" opens the range; on the phone "More" lasts for one spot.
+Script: `newcomer3.cjs <docs> <pictures> phone|laptop`, for a folder that holds the page as `trial/`.
