@@ -108,6 +108,8 @@
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
+      <button id="meetButton" type="button" class="quiet" hidden>Watch everybody set off</button>
+      <div id="meetLine" hidden></div>
       <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
       <button id="moreButton" type="button" aria-expanded="false" aria-controls="selectionValues" hidden>More</button>
       <div id="textBox" hidden><span class="note">The names of your places and their times. You can change it first.</span><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
@@ -147,6 +149,7 @@
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
         <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
+        <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
