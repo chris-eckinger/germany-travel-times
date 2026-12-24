@@ -1,0 +1,21 @@
+// How long does the page not listen? Every stretch in which the page's own code holds the main thread, per step of a visit, and which function it is.
+const path=require('path'),{chromium}=require('playwright'),[,,site,repo,slow='4',names='Halle,Jena',trials='']=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));
+(async()=>{const s=await serve(site);try{const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await c.route(u=>u.hostname!=='localhost',r=>r.abort());
+const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(slow)});await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});
+await p.addInitScript(()=>{window.__long=[];new PerformanceObserver(l=>{for(const e of l.getEntries())window.__long.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:true})});
+const step=async(name,act)=>{await p.evaluate(()=>{window.__long=[]}).catch(()=>{});await cdp.send('Profiler.start');await act();const {profile}=await cdp.send('Profiler.stop');const long=(await p.evaluate(()=>window.__long)).map(l=>l[1]);
+// stretches of uninterrupted page code: walk the samples, find the top page function under the root
+const byId=new Map(profile.nodes.map(n=>[n.id,n]));for(const n of profile.nodes)for(const k of n.children||[])byId.get(k).parent=n;
+const info=new Map();const chain=n=>{if(info.has(n.id))return info.get(n.id);const r=[];for(let m=n;m;m=m.parent){const f=m.callFrame;if(f.functionName==='(program)'||f.functionName==='(idle)'||f.functionName==='(root)')continue;r.push((f.functionName||'anon')+'@'+(f.url.split('/').pop()||'-')+':'+(f.lineNumber+1))}info.set(n.id,r);return r};
+const runs=[];let cur=null;profile.samples.forEach((id,i)=>{const d=(profile.timeDeltas[i+1]||0)/1000,r=chain(byId.get(id));if(!r.length){if(cur&&d>0){cur.gap+=d;if(cur.gap>1.5){runs.push(cur);cur=null}}return}if(!cur)cur={ms:0,gap:0,own:new Map()};cur.ms+=d+cur.gap;cur.gap=0;const own=r.filter(x=>!/maplibre|:0$|@-/.test(x));for(const x of new Set(own))cur.own.set(x,(cur.own.get(x)||0)+d);if(!own.length)cur.own.set(r[r.length-1],(cur.own.get(r[r.length-1])||0)+d)});if(cur)runs.push(cur);
+runs.sort((a,b)=>b.ms-a.ms);console.log(`\n${name}: long tasks ${long.length}, longest ${Math.round(Math.max(0,...long))} ms, together ${Math.round(long.reduce((a,b)=>a+b,0))} ms; code stretches over 50 ms: ${runs.filter(r=>r.ms>50).length}`);
+for(const r of runs.slice(0,4))if(r.ms>40)console.log('  ',Math.round(r.ms)+' ms',[...r.own].sort((a,b)=>b[1]-a[1]).slice(0,7).map(([k,v])=>k+' '+Math.round(v)).join(' | '))};
+const done=async()=>{await p.waitForFunction(()=>germanyTravelTimes.isComplete(),null,{timeout:200000}).catch(()=>console.log('  still busy'));await p.waitForTimeout(800)};
+await step('open',async()=>{await p.goto(address+'trial/'+trials);await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.map,null,{timeout:90000});await p.waitForTimeout(4000)});
+for(const w of names.split(',')){await step('type '+w,async()=>{await p.locator('#searchInput').pressSequentially(w,{delay:120});await p.waitForSelector('.addResult',{timeout:60000});await p.waitForFunction(()=>!document.querySelector('.searchMore'),null,{timeout:30000}).catch(()=>{})});
+await step('add '+w,async()=>{await p.locator('.addResult').first().click();await done()})}
+await step('zoom out 3',async()=>{await p.evaluate(()=>germanyTravelTimes.map.easeTo({zoom:germanyTravelTimes.map.getZoom()-3,duration:600}));await p.waitForTimeout(1500);await done()});
+await step('filter slider, 10 steps',async()=>{for(let i=1;i<=10;i++){await p.locator('#filterSlider').evaluate((e,i)=>{e.value=String(Number(e.max)-i);e.dispatchEvent(new Event('input',{bubbles:true}))},i);await p.waitForTimeout(150)}});
+await step('Saturday',async()=>{await p.evaluate(()=>[...document.querySelectorAll('#kindOfDaySwitch button')].find(b=>/Saturday/.test(b.textContent)).click());await done()});
+await step('tap a tile',async()=>{await p.touchscreen.tap(200,300);await p.waitForTimeout(2500)});
+console.log('\nerrors',errors);await b.close()}finally{s.kill()}})()

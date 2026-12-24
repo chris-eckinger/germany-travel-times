@@ -152,3 +152,7 @@ node $OLDPWD/ideas/medical-imaging/does_it_answer.js $PAGE $REPOSITORY laptop Ha
 OUT=$PICTURES node $OLDPWD/ideas/medical-imaging/does_it_answer.js $PAGE $REPOSITORY phone Halle,Jena; python3 $OLDPWD/ideas/medical-imaging/does_it_answer.py $PICTURES
 # what the heading of the panel says after each setting (before and after panel_says.patch)
 node $OLDPWD/ideas/medical-imaging/panel_says.js $PAGE $REPOSITORY phone
+# how long the page does not listen, step by step (4: computer slowed four times)
+node $OLDPWD/ideas/medical-imaging/how_long_deaf.js $PAGE $REPOSITORY 4 Halle,Jena
+# every step of the filter slider, before and after slider_table.patch: time and fingerprint of the picture (size, slowness, places, zoom, "Longest")
+node $OLDPWD/ideas/medical-imaging/slider_steps.js $PAGE $REPOSITORY $PICTURES/steps.json phone 4 Halle,Jena

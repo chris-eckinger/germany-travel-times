@@ -55,6 +55,7 @@
 | 5zq | **Does the count come out?** Counting to the end, as with the sponges before a wound is closed | check and repair, in the page | in three of the six ready-made lists the finished map keeps saying "at least 7 of your 8 places so far"; one line, right after it |
 | 5zr | **A photo beside the name.** Search results with a small outline of the country and a dot, as hospitals show the patient's photo so that nobody mixes up two people | trial, in the page | works on laptop and phone for all countries, no extra data; which "Mühlhausen" is meant is seen without reading |
 | 5zs | **Which mode am I in?** Every setting that changes the map is named in the heading of the panel. From a defibrillator that did nothing and did not say why | check and repair, in the page | every control answers when pressed; but on a phone with the panel open nothing named the part of the day, "Longest trip" or the time filter; now the heading does |
+| 5zt | **The window of a CT image:** a step of the filter slider only changes a small colour table, no tile is looked at again | method, quicker, in the page | a step holds a slow phone for 37 to 49 instead of 121 to 173 ms; 576 steps in seven settings, every picture the same |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1662,6 +1663,45 @@ The switches show the setting too, but most are out of sight as soon as the pane
 
 **Limits.** Chromium, two places. "Fairness", "Now" and the other trials were not tried with it; "Now" keeps its own word.
 
+## 5zt. The window of a CT image (a literal method, quicker)
+
+**Principle.** A CT image holds far more shades than an eye can tell apart, so doctors slide a "window" over them. The values stay as they are; each pixel only goes through a small table that says which grey it gets now, and that is why the picture follows the hand.
+
+**Sources.** From PubMed, abstracts: [Gillespy and Rowberg 1994](https://doi.org/10.1007/BF03168474) describe two ways, converting all values again ("a delay after each adjustment that some users may find objectionable") or changing the colour table only, which works in real time, and join both. How long a delay may be: a [review on operating from afar](https://doi.org/10.1007/s11701-025-02333-1) names less than 200 ms as ideal.
+
+**Here.** `how_long_deaf.js` goes through a visit on a phone-sized page, computer slowed four times, and lists every stretch in which the page's own code runs and a finger gets no answer. Nobody had measured that. One run, longest stretches:
+
+| Step | Longest stretch | What it does |
+|---|---|---|
+| Opening | 0.3 to 0.4 s | building the map, first tiles |
+| Typing a place | 0.3 s | going through all station names, again at every letter |
+| Adding a place | 0.3 s | painting |
+| Zooming out by 3 | **1.0 s** | handing times to the helpers for many regions at once |
+| **Each step of the filter slider** | **0.25 to 0.3 s** | colouring every tile, stamping the whole picture again |
+
+The slider is moved in dozens of small steps, so it was taken first. It can stop at 114 times only, so one byte per pixel is enough: at the first step the pixels are sorted by the stop their tile lies under, and from then on only the table changes.
+
+**Test** (`slider_steps.js`): all stops to the right and back, today's page and the repaired one, time of the page's own work per step and a fingerprint of the picture after each.
+
+| Setting (computer slowed 4 times unless noted) | Today, middle step | With the table | First step, today / table |
+|---|---|---|---|
+| Phone, Halle and Jena, own view | 144 ms | **37 ms** | 165 / 152 ms |
+| Phone, the same, zoom 5 | 141 ms | **42 ms** | 184 / 214 ms |
+| Phone, the same, "Longest trip", zoom 8 | 121 ms | **49 ms** | 153 / 187 ms |
+| Phone, Halle and Dublin, zoom 5 | 173 ms | **39 ms** | 210 / 270 ms |
+| Laptop, Halle, own view | 167 ms | **40 ms** | 232 / 280 ms |
+| Laptop not slowed, all of Europe | 87 ms | **15 ms** | 109 / 144 ms |
+
+At zoom 11.5 the tiles are drawn as hexagons with lines; there the page paints as before. **In all 576 steps of the seven settings the picture and the words beside the slider were the same**, "not connected yet" included.
+
+**Patch:** `slider_table.patch` for `web/` (also fits `docs/trial/`), about 50 lines in three files. The six seconds of the trial "Play" take the same way, but were not measured.
+
+**Limits.** The first step is up to 60 ms slower. Until the next painting the page keeps the sorted picture, about 5 bytes per pixel (10 MB on a phone). In "Fairness %", "Compare with here" and "Best areas in detail" the page paints as before. Chromium only, no real phone.
+
+**Dropped on the way:** the page works out today's date in Germany at the start, 45 ms on the slowed computer. Without it the first tiles came no earlier (five openings each).
+
+**Open, in this order:** zooming out (hand over a few regions per picture instead of all at once), then the letters of the search.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1865,7 +1905,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Unseen parts in endoscopy; telephone triage; light pictures for poor lines; prostheses; rehabilitation robots; genetic counselling | one to two searches each; mostly nothing, or not on the subject from the numbers and one abstract | open |
 | Modes and buttons of medical devices | one search (70 found), one abstract | 5zs |
 | Left and right mixed up; side marks on X-rays; drop-down lists; standard settings in order forms | one to two searches each, three abstracts, from PubMed: a [shorter list made from what is chosen most often](https://doi.org/10.1016/j.cmpb.2014.06.019) (calculated, not tried on people); the others off the subject | nothing yet; standard settings open (six studies found, not read) |
-| Loading pictures ahead; interrupted readers; how pictures are hung | one search each with 5 to 6 words: nothing | to be repeated with fewer words |
+| Loading pictures ahead; how pictures are hung | 32 found, 5 abstracts, from PubMed: [older pictures fetched before the doctor asks](https://doi.org/10.1007/BF03167629), 98% of the right ones found by simple rules | the perception session already has it as a trial (its idea 6) |
+| Standard settings in order forms and shops | 4 abstracts, from PubMed: [what stands first is taken more often](https://doi.org/10.1016/j.appet.2023.107072) | nothing for us |
+| Colour tables of image displays; delays in operating from afar | two searches, 8 abstracts | 5zt |
+| Newest reconstruction papers (autumn 2026) | 13 titles; [errors told from the steps on the way to the picture](https://arxiv.org/abs/2610.26558), title and first lines only | open |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
