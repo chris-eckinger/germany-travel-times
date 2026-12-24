@@ -1566,7 +1566,8 @@ function tripLinesOf(tile) {
   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
   const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
-  return [isOnly ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
+  const last = far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : "";
+  return [isOnly && !/^Only trip/.test(last) ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", last].filter(Boolean);
 }
 function renderTripLines() {
   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];

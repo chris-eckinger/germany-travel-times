@@ -1,25 +1,28 @@
 // What the single trips of one tile say beyond their average (the last trip, the rhythm): sentences for the card. Loaded when a card needs it.
 // trips: [leaving, arriving, leaving, arriving, ...], door to door, in seconds of the chosen day by the page's clock (Central European Time), every one
 // worth taking: each arrives before every later one. shift: hours that the clock there is ahead of the page's, at the start and at the end of the trip.
-const HOUR = 3600, NOON = 12 * HOUR, MIDNIGHT = 24 * HOUR, NIGHT_END = 28 * HOUR, MORNING = 29 * HOUR, GAP_WORTH_SECONDS = 2 * HOUR, SLOWER_SECONDS = 1800, EVENING = 18 * HOUR;
+const HOUR = 3600, NOON = 12 * HOUR, MIDNIGHT = 24 * HOUR, NIGHT_END = 27 * HOUR, MORNING = 29 * HOUR, GAP_WORTH_SECONDS = 2 * HOUR, SLOWER_SECONDS = 1800, ALL_NIGHT_FROM = 22 * HOUR, ALL_NIGHT_TO = 28 * HOUR;
 export const clockText = (seconds, shift = 0) => { const minutes = (Math.floor(seconds / 60) + 60 * shift + 2880) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
 
 export const leavesInTheEvening = (flat) => flat.some((leaves, at) => at % 2 === 0 && leaves >= NOON && leaves < MIDNIGHT);
 // Until when one can leave in the evening. Only trips of about the usual length decide: a trip counts as slow if it takes half as long again as the middle one of the day, and half an
 // hour more. The last trip is the one before the longest time without a departure, if that is two hours or more and lies in the night (at least an hour of it between 0:00 and 5:00
-// where one leaves); a gap in the afternoon is none. { last: [leaves, arrives], slower: a slow one that leaves after it, or null }, { isAllNight }: nobody waits two hours from 18:00 on,
+// where one leaves); a gap in the afternoon is none. { last: [leaves, arrives], slower: the next slow one after it, or null, countSlower }, { isAllNight }: trips of usual length leave from 22:00 to 4:00, never two hours apart,
+// { only }: the one trip of the day,
 // { isLate }: trips go on after midnight, but the search does not say until when, or null: nothing certain. isLikeTomorrow: the night after has the same timetable. start, end: how far
 // the clocks where one leaves and arrives are ahead of the page's.
 export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) {
   const trips = []; for (let at = 0; at < flat.length; at += 2) trips.push([flat[at], flat[at + 1]]);
   const ofDay = trips.filter(([leaves]) => leaves >= 6 * HOUR && leaves < 20 * HOUR), lengths = (ofDay.length ? ofDay : trips.filter(([leaves]) => leaves < MIDNIGHT)).map(([leaves, arrives]) => arrives - leaves).sort((one, other) => one - other);
   if (!lengths.length) return null;
+  const today = trips.filter(([leaves]) => leaves >= 0 && leaves < MIDNIGHT), inNight = trips.some(([leaves, arrives]) => leaves >= MIDNIGHT && (direction === "from" ? arrives + end * HOUR : leaves + start * HOUR) < MORNING);
+  if (today.length === 1) return inNight ? null : { only: today[0] };
   const usual = lengths[Math.floor((lengths.length - 1) / 2)], longest = Math.max(1.5 * usual, usual + SLOWER_SECONDS), isSlow = ([leaves, arrives]) => arrives - leaves > longest;
   let known = trips.filter(([leaves]) => leaves >= NOON), joined = null;
   if (direction === "from") {
     // The search joins all ways of leaving after midnight to one at 24:00: when it arrives is known, when it leaves is not.
     known = known.filter(([leaves]) => leaves < MIDNIGHT); joined = trips.find(([leaves]) => leaves >= MIDNIGHT) || null;
-    if (isLikeTomorrow) { joined = null; known = known.concat(trips.filter(([leaves]) => leaves < NOON).map(([leaves, arrives]) => [leaves + MIDNIGHT, arrives + MIDNIGHT])); }
+    if (isLikeTomorrow) { joined = null; known = known.concat(today.map(([leaves, arrives]) => [leaves + MIDNIGHT, arrives + MIDNIGHT])); }
     let earliest = Infinity; known = known.reverse().filter(([, arrives]) => arrives < earliest && ((earliest = arrives), true)).reverse();
   }
   const steady = known.filter((trip) => !isSlow(trip)); if (!steady.length) return null;
@@ -28,31 +31,34 @@ export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) 
     if (joined[1] - MIDNIGHT <= longest || joined[1] - steady.at(-1)[1] < GAP_WORTH_SECONDS) return joined[1] + end * HOUR < MORNING ? { isLate: true } : null;
     steady.push([joined[1] - longest, joined[1]]); if (steady.at(-1)[0] < steady.at(-2)[0] + GAP_WORTH_SECONDS) return null;
   }
-  let last = null, next = null, most = 0, longestWait = 0;
+  let last = null, next = null, most = 0;
   for (let at = 0; at + 1 < steady.length; at++) {
     const gap = steady[at + 1][0] - steady[at][0], ofNight = Math.min(steady[at + 1][0] + start * HOUR, MORNING) - Math.max(steady[at][0] + start * HOUR, MIDNIGHT);
-    if (steady[at + 1][0] > EVENING && steady[at][0] < NIGHT_END) longestWait = Math.max(longestWait, gap);
     if (ofNight >= HOUR && gap >= GAP_WORTH_SECONDS && gap > most) { most = gap; last = steady[at]; next = steady[at + 1]; }
   }
-  if (!last) return longestWait < GAP_WORTH_SECONDS && !joined ? { isAllNight: true } : null;
+  if (!last) {
+    // All night only where trips are known to leave through the whole night.
+    const times = steady.map(([leaves]) => leaves + start * HOUR); if (joined || !(times[0] <= ALL_NIGHT_FROM) || times.at(-1) < ALL_NIGHT_TO) return null;
+    return times.every((time, at) => !at || time <= ALL_NIGHT_FROM || times[at - 1] >= ALL_NIGHT_TO || time - times[at - 1] < GAP_WORTH_SECONDS) ? { isAllNight: true } : null;
+  }
   if (last[1] + end * HOUR >= MORNING) return null;                               // under way all night: no last trip to get home by
-  if (next[0] + start * HOUR < NIGHT_END) return null;                            // one of usual length leaves again before 4:00, a night ferry for example: then none is the last
-  // Of the slow ones that still leave before the morning rather one that arrives in the night.
-  const later = known.filter((trip) => isSlow(trip) && trip[0] > last[0] && trip[0] < Math.min(next[0], NIGHT_END)), inNight = later.filter(([, arrives]) => arrives + end * HOUR < MORNING);
-  return { last, slower: inNight.at(-1) || later.at(-1) || null };
+  if (next[0] + start * HOUR < NIGHT_END) return null;                            // one of usual length leaves again before 3:00, a night ferry for example: then none is the last
+  // The slow ones that still arrive in the same night, before the next one of usual length does; one that sits the night out somewhere helps nobody.
+  const later = known.filter((trip) => isSlow(trip) && trip[0] > last[0] && trip[0] < next[0] && trip[1] < next[1] && trip[1] + end * HOUR < MORNING);
+  return { last, slower: later[0] || null, countSlower: later.length };
 }
-// "Last trip 19:38, arrives 20:45. Later only a slow one: 23:37, arrives 3:46." start, end: the shifts of the clocks. where: " from Köln" of several places, else "".
+// "Last trip 19:38, arrives 20:45. Later only slow ones, the next 20:03, arrives 22:48." or "Later only a slow one: …". start, end: the shifts of the clocks. where: " from Köln" of several places, else "".
 export function lastTripText(found, start, end, where = "") {
   if (!found) return ""; if (found.isLate) return "Trips go on after midnight."; if (found.isAllNight) return "Trips all night.";
   const said = ([leaves, arrives], place) => clockText(leaves, start) + place + ", arrives " + clockText(arrives, end) + (leaves + start * HOUR < MIDNIGHT && arrives + end * HOUR >= MORNING ? " next day" : "");
-  return "Last trip " + said(found.last, where) + "." + (found.slower ? " Later only a slow one: " + said(found.slower, "") + "." : "");
+  if (found.only) return "Only trip " + said(found.only, where) + ".";
+  return "Last trip " + said(found.last, where) + "." + (found.slower ? (found.countSlower > 1 ? " Later only slow ones, the next " : " Later only a slow one: ") + said(found.slower, "") + "." : "");
 }
 // places: [{ name, trips, start, end }], start and end the shifts of the clocks. Of several places (isSeveral) the one where it is over first is named.
 export function lastTripLine(places, isSeveral, direction, isLikeTomorrow) {
-  if (places.some(({ trips }) => !leavesInTheEvening(trips))) return "";
-  const lasts = places.map((place) => ({ place, found: lastTripOf(place.trips, direction, isLikeTomorrow, place.start, place.end) })); if (lasts.some(({ found }) => !found)) return "";
-  const ending = lasts.filter(({ found }) => found.last); if (!ending.length) return lastTripText(lasts.find(({ found }) => found.isLate)?.found || lasts[0].found, 0, 0);
-  const { place, found } = ending.reduce((one, other) => (other.found.last[0] < one.found.last[0] ? other : one));
+  const lasts = places.map((place) => ({ place, found: lastTripOf(place.trips, direction, isLikeTomorrow, place.start, place.end) })); if (lasts.some(({ place, found }) => !found || !found.only && !leavesInTheEvening(place.trips))) return "";
+  const leaves = ({ found }) => (found.only || found.last)[0], ending = lasts.filter(({ found }) => found.only || found.last); if (!ending.length) return lastTripText(lasts.find(({ found }) => found.isLate)?.found || lasts[0].found, 0, 0);
+  const { place, found } = ending.reduce((one, other) => (leaves(other) < leaves(one) ? other : one));
   return lastTripText(found, place.start, place.end, isSeveral ? (direction === "from" ? " from " : " to ") + place.name : "");
 }
 
@@ -73,10 +79,10 @@ export function rhythmOf(leaving) {
   }
   return { count: during.length };
 }
-// place: { name, trips, directWalk, start }; from: whom one leaves, "Köln" or "here". Trips that take longer than walking all the way do not count. Minutes are only
-// named when most trips of the whole day leave at them; else how many trips there are.
+// place: { name, trips, directWalk, start }; from: whom one leaves, "Köln" or "here". Trips that take longer than walking all the way do not count. Trips of the days before
+// and after do not count either. Minutes are only named when most trips of the whole day leave at them; else how many trips there are.
 export function rhythmLine(place, from) {
-  const leaving = []; for (let at = 0; at < place.trips.length; at += 2) if (place.trips[at + 1] - place.trips[at] < place.directWalk) leaving.push(Math.floor(place.trips[at] / 60) + 60 * place.start);
+  const leaving = []; for (let at = 0; at < place.trips.length; at += 2) if (place.trips[at] >= 0 && place.trips[at] < MIDNIGHT && place.trips[at + 1] - place.trips[at] < place.directWalk) leaving.push(Math.floor(place.trips[at] / 60) + 60 * place.start);
   const all = leaving.length, { count, period, kept, isWhole, others } = rhythmOf(leaving), two = (minute) => ":" + String(minute % 60).padStart(2, "0"), many = (list) => (list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0]), time = "6:00 to 20:00";
   if (!all) return "";
   if (!kept || count - others <= all / 2) return all === 1 ? "One trip a day." : (all < 10 ? all : "About " + all) + " trips a day" + (all < FEWEST_FOR_RHYTHM ? "." : ", no fixed rhythm.");
