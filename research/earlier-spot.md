@@ -76,3 +76,9 @@ Chromium on a server, not a real phone; a large download ran beside it, for both
 
 - On the usual phone the card takes 46% of the height instead of 44%; both buttons stay in view, nothing has to be scrolled.
 - On the small phone card and legend together leave almost no map in between, with the line and without it. What takes the room there is the note: five lines, more than the times themselves.
+
+## Fitted anew (24 December 2026, later)
+
+[earlier.patch](earlier-spot/earlier.patch) now goes on top of [cities.patch](city-names/cities.patch), both for `56b66084`. Its check passes, 17 of 17.
+
+The new page loads names by region, a moment after the tap. Whoever tapped on quickly saw the earlier spot by its coordinates ("Before: 50.9721° N …"). It now takes the name as soon as it is there.

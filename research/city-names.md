@@ -1,19 +1,18 @@
 # Which city is "Hauptbahnhof Nord"?
 
-24 December 2026. Replaces the version of 23 December, whose rule was wrong in about a quarter of the names it changed (see the end).
+24 December 2026. Third version. It replaces the two before it, which must not be built in (see the end).
 
-![Laptop: places in Munich and Stuttgart, before and after](city-names/laptop.jpg)
+![Phone: three places and a tapped spot, before and after](city-names/phone.jpg)
 
-**In short:** many stops do not say which city they are in, so a visitor from Munich reads "Hauptbahnhof Nord" in their own list. Now the city goes in front: "München, Hauptbahnhof Nord". Of the 940,788 stops of the page, 41,503 get their city; 39 of these (0.09%) lie just outside it, none in another country.
+**In short:** many stops do not say which city they are in, so a visitor from Munich reads "Hauptbahnhof Nord" in their own list. Now the city goes in front: "München, Hauptbahnhof Nord". In the 660 cities covered, 133,532 stops lack their city's name; 107,147 of them get it. By OpenStreetMap's boundaries none of these is wrong.
 
 **Would a visitor notice it, and miss it?** In the cities concerned, yes: three of three fresh readers (language-model helpers, not people) wondered about "Hauptbahnhof Nord" without being asked.
 
 ## One rule for the map and the search
 
-`placeNameOf` in `web/search.js` names a stop for the card, for the list of places and for the search:
-
-1. **The city goes in front if the name lacks it,** in the language of the stops: München, København, Rīga.
-2. **"near …" (from "namesakes") stays only where two entries still have the same name after that.** So no entry gets both.
+1. **The city goes in front if the name lacks it,** in the language of the stops: München, København, Rīga, București.
+2. **"near …" (from "namesakes") stays only where two entries still have the same name after that.** No entry gets both. Agreed with the session that built "namesakes".
+3. An abbreviation that already means the city makes way: "D-Rochusmarkt" becomes "Düsseldorf, Rochusmarkt".
 
 | asked | before | now |
 |---|---|---|
@@ -21,54 +20,61 @@
 | Rathaus | Rathaus near Stuttgart Hauptbahnhof (tief); near Hof Hbf | Stuttgart, Rathaus; Rathaus near Hof Hbf |
 | Lens, Walheim, Kehl | each with "near" | the same |
 
-Names in saved lists and links stay: only a place still called by its coordinates is named anew, as before.
+On the card, the narrow rows of the places leave the city out when all places share it. Otherwise three places in Munich would all read "München, H…" on a phone.
 
-## How far a city reaches
+Names in saved lists and links stay as they are.
 
-A wrong city is worse than none, so each city has its own reach (`web/cities.json`, 9 KB compressed): London 12 km, München 6, Paris 3.4, Stockholm 2.3, Strasbourg 1.5.
+## How it knows the city
 
-- It comes from the city's area and residents in Wikidata (CC0), at most half the way to the next town of the page's list.
-- Where most stops name their city anyway (Prague, Amsterdam), it is 0: a stop without the name is mostly outside.
-- Where two cities overlap, or the name begins with another city, nothing is added.
-- It was tested against the municipal boundaries of Eurostat, for all stops. A city with more than 1% wrong names got a smaller reach. Four failed even so and are left out: Newcastle upon Tyne, Valence, Vantaa, Waterford.
+From the municipal boundaries in OpenStreetMap, nothing else. The outline of each city is cut back by 270 m on every side. A village inside a large municipality keeps its own name if another town is nearer. Municipalities above 500 km² count only up to 9 km from the middle, except five real large cities. A city without a clear boundary is left out (31, among them Bath, Chester, Perth, Athens).
 
-Eurostat's boundaries may be used for non-commercial purposes only and with a notice (© EuroGeographics for the administrative boundaries). They served as the test; no boundary is in the repository or the page. But the test did decide which cities got a smaller reach.
+**The work is done at packing** (`names_by_region.mjs`, 4 seconds more). The page loads the cities with the names of the tapped region: 35 KB for all of Europe, at most 1.2 KB a region. The search also loads the outlines, 65 KB compressed.
 
-## Ten cities abroad
+**Licence:** the outlines (`web/cities.json`) and what is made from them (`cities-*.bin`) are ODbL, in files of their own, with "© OpenStreetMap contributors" in the file, in `web/README.md` and in the legal notice. The names from the timetables stay in their own files, byte for byte as before.
 
-Stops within 4 km of the centre whose name lacks the city:
+## Cities abroad
 
-| | before | now |
-|---|---|---|
-| London | 94% | 0% |
-| Rīga | 94% | 0% |
-| Bruxelles | 89% | 0% |
-| Dublin | 99% | 15% |
-| Paris | 96% | 26% |
-| København | 97% | 30% |
-| Stockholm | 84% | 49% |
-| *for comparison:* München | 97% | 0% |
-| Stuttgart | 97% | 0% |
-| Regensburg | 95% | 75% |
+Stops within the municipality whose name lacks the city:
 
-Prague and Amsterdam name their city already. **Bucharest could not be tested:** the page's data hold only 29 stops in Romania. No city there gets a name in front until the programs run again with its stops.
+| | stops | before | now |
+|---|---|---|---|
+| London | 11,784 | 11,681 | 105 |
+| Dublin | 1,226 | 1,220 | 104 |
+| Bruxelles | 1,157 | 1,080 | 76 |
+| Stockholm | 1,071 | 1,011 | 78 |
+| København | 785 | 768 | 107 |
+| Rīga | 782 | 767 | 52 |
+| Paris | 54 | 33 | 10 |
+| Amsterdam | 599 | 23 | 11 |
+| Praha | 1,503 | 2 | 1 |
+| București | 14 | 6 | 3 |
+| *for comparison:* München | 1,126 | 1,115 | 34 |
+
+Counted with the timetables of `19bdc606`. Romania has railway stations only so far. The stops of the additional set Paris and Lyon are not in this count; they get their city too ("Paris, Louvre - Rivoli").
 
 ## What speaks against it
 
-- **Many stops stay without their city,** above all further out: about three quarters of the nameless stops within the municipalities of the cities. That is the price of few wrong names.
-- The 0.09% is measured with the same boundaries that set the reaches. New stops will do somewhat worse.
-- In Great Britain and the north a municipality can be larger than the city; a village inside it counts as right here.
-- `cities.json` has to be made again when countries with many new stops come in: `areas.py`, then `reach.py`. The city names in local language are kept by hand (`own.json`).
-- The search does not find "München Marienplatz" by the added city: it still searches the timetable's own names.
+- **26,385 stops stay without their city:** at the edges, and in large municipalities of the north and Great Britain (County Durham 1,600, Leeds 800).
+- "None wrong" is measured with the same boundaries the outlines come from. The number says that rounding and cutting do no harm, not that every boundary in OpenStreetMap is right.
+- Names get longer. Beside places in other cities they are cut off earlier on a phone.
+- The search does not find "München Marienplatz" by the added city.
+- If the small file of cities does not come, the name appears without the city, after about 7 seconds of trying.
+
+## Found on the way: names that never came
+
+On phones, a place added before its name had arrived stayed "53.5532° N, 10.0080° E", even after loading the page afresh. This is so on the packed page of `56b66084`, also with a fast connection when places are added quickly. The page had let go of the tile when the name came. The patch keeps such places loaded until they have their name; that also repairs lists saved with coordinates.
 
 ## Built and checked
 
-[cities.patch](city-names/cities.patch), for `4ab0d4b` of `claude/equal-countries-ui`, for everybody, no trial. It also adds `cities.json` to `prototype/pack_trial.py`. The patch of the trial "earlier" still fits on top, except its line in `checks/README.md`.
+[cities.patch](city-names/cities.patch), for `56b66084` of `claude/equal-countries-ui`, for everybody, no trial. [earlier.patch](earlier-spot/earlier.patch) goes on top of it.
 
-- `checks/site/cities_check.js`: 42 of 42, phone and laptop, nine of the ten cities, stops just beyond Munich, Stockholm, Strasbourg and Potsdam, the search, a kept place with its old name. A link with old names goes the same way in the code but was not tried by itself.
-- `checks/search_order.mjs`: passes with the same output.
-- The page's other checks have not been run with it. One name takes 0.003 ms.
+- `checks/site/cities_check.js`: 53 of 53, phone and laptop: ten cities abroad, stops far out and just beyond a city, the search, a kept place with its old name, places in one city, names that come late.
+- Also passed with it: `tapped_check` 10, `second_list_check` 26 and 25, `failed_files_check` 10, `station_order` 37. The page's other checks have not been run with it.
+- A link with old names goes the same way in the code as a kept place; it was not tried by itself.
 
-## What was wrong before
+New cities need `city_outlines.py` (OpenStreetMap extracts and `cities_by_hand.json`); new timetables do not.
 
-The first version named the nearest city within 8 km. I had tried it only within 4 km of the centres. Against the boundaries it was wrong for 1% of the stops next to the centre and for 63% of those 7 km out: "Reims" for Bezannes, "Stockholm" for Solna, "Strasbourg" for stops in Germany.
+## The versions before
+
+- `6d448fc` named the nearest city within 8 km. I had tried it only near the centres; further out it was often wrong.
+- `502292b` used one reach per city, chosen with boundaries that are not free for every use. Its list of cities was withdrawn for that reason, and with it all figures from that comparison.
