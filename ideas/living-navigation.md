@@ -44,7 +44,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 36 | **Honest signals:** an advert says "only 30 minutes" | check | the average with waiting is about 41 minutes; adverts still put homes in the right order |
 | 37 | **A safe detour:** 8 or 12 minutes for every change | check | 7 and 11 minutes more on trips of 60 to 90; the map stays the same |
 | 38 | **A map in the head has few drawers:** how many colours does a visitor see at once, and what if there is only one? | improvement of the trial "Best areas in detail" | with several places a region often shows a single hue; counting from the shortest time *in view* tells nearly twice as many tiles apart there. Passed on |
-| 39 | **Few landmarks are enough?** Do printed times ("Erfurt 2:03") help to judge the land around? | check of the trial "minutes at the summits" | no: the land around takes 25 to 45 minutes longer than the number; the colours say it better |
+| 39 | **Few landmarks are enough?** Do printed times ("Erfurt 2:03") help to judge the land around? | check of the trial "minutes at the summits" | no: the land around takes 13 to 44 minutes longer than the number, depending on the zoom; the colours say it better |
 
 ## 1. A map in the head
 
