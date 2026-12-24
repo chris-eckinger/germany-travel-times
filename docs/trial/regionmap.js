@@ -881,7 +881,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const early = chunk.early && chunk.early.get(mark); if (early) { Object.assign(chunk, early, { beside: null, valuesFor: mark, coloursFor: "" }); return chunk.values; }
     const keys = chunk.sums.keys();
     const hasOwn = keys.every((key) => chunk.minutes.has(key)), across = ({ parts, valueOf }) => timesOf(chunk, parts).across(keys, keys.map((key) => chunk.sums.weightOf(key)), parts, valueOf);
-    chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts)[shown.longest.isQuickest ? "quickest" : "longest"](keys, shown.longest.parts) : shown.across && hasOwn ? across(shown.across) : chunk.sums.values(shown.shares);
+    chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts)[shown.longest.isQuickest ? "quickest" : "longest"](keys, shown.longest.parts) : chunk.sums.values(shown.shares);
     chunk.beside = shown.beside && hasOwn ? across(shown.beside) : null;
     chunk.valuesFor = mark; chunk.coloursFor = ""; chunk.smallest = Infinity; chunk.largest = -Infinity; chunk.hasGaps = false;
     const { values } = chunk; for (let tile = 0; tile < values.length; tile++) { const value = values[tile]; if (value === value) { if (value < chunk.smallest) chunk.smallest = value; if (value > chunk.largest) chunk.largest = value; } else chunk.hasGaps = true; }
@@ -992,6 +992,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
 
   // ---- painting -----------------------------------------------------------------------------------------------------
   let drawn = null, held = null;
+  // The start map (startmap.js), or null: colours for tiles while there is no place. Kept with the tiles, so they go together.
+  let startMap = null;
+  const largeTilesOf = (region) => { const chunk = chunks.get(region) && chunks.get(region).a; return chunk && chunk.geometry ? chunk.geometry.positions : null; };
+  const startNumbersOf = ({ region, geometry }) => geometry.startNumbers || (geometry.startNumbers = startMap.numbersOf(region, geometry.positions, largeTilesOf(region)));
   // The lists handed to the painter, made once and used again: a picture a second would otherwise leave tens of megabytes behind.
   function roomFor(count) {
     if (!held || held.size < count) { const size = Math.ceil(count * 1.25); held = { size, longitudes: new Int32Array(size), heights: new Float64Array(size), numbers: new Uint8Array(size), kinds: new Uint8Array(size) }; }
@@ -1018,7 +1022,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
       if (!own.heights) { own.heights = new Float32Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); release(own.latitudeE7); own.latitudeE7 = null; }
       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
-      const ofChunk = stops === "tiles" ? null : stops ? stopNumbersOf(chunk, stops) : target.size ? pictureOf(chunk) || coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else if (isOld) for (let tile = 0; tile < length; tile++) numbers[at + tile] = oldFrom + chunk.oldColours[tile]; else numbers.fill(stops ? stops.length + 2 : waitingNumber, at, at + length);
+      const ofChunk = stops === "tiles" ? null : stops ? stopNumbersOf(chunk, stops) : target.size ? pictureOf(chunk) || coloursOf(chunk) : startMap ? startNumbersOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else if (isOld && !startMap) for (let tile = 0; tile < length; tile++) numbers[at + tile] = oldFrom + chunk.oldColours[tile]; else numbers.fill(stops ? stops.length + 2 : waitingNumber, at, at + length);
       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
       owners.push([at, chunk, ready]); at += length;
     }
@@ -1141,6 +1145,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   return {
     hasResidents: Boolean(index.around),
     index, folder, tiles, state, chunks, isApartAt,
+    // what: the opened start map, or null. Resolves nothing and paints nothing: the page paints.
+    setStartMap(what) { startMap = what; },
+    startMinutesAt: (tile) => (startMap && tile >= 0 ? startMap.minutesAt(regionOf(tile), positionOf(tile), largeTilesOf(regionOf(tile))) : NaN),
     // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
     nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
@@ -1177,6 +1184,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       const found = [], collect = (value) => { if (typeof value === "string") { if (value.startsWith("data/")) found.push(...value.split(" ")); } else if (value && typeof value === "object") Object.values(value).forEach(collect); }; collect(regions);
       for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, region.cities, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
       for (const set of regions.tileSets || []) found.push(folder + set.order);
+      if (index.startMap) found.push(folder + index.startMap);
       for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
       found.push(...new Set(ownShapeFiles.map((file) => folder + file)));
       if (index.example) found.push(folder + index.example);

@@ -15,6 +15,7 @@ const VIEWS = [
     const isPhone = width < 700, context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: isPhone, hasTouch: isPhone }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
     await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
     await tab.goto(address + page); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && /Timetables: |Data: /.test(document.getElementById("legendSources").textContent), null, { timeout: 90000 });
+    await tab.waitForFunction(() => !germanyTravelTimes.regionMap.index.startMap || document.body.classList.contains("showsStartMap"), null, { timeout: 30000 });      // the start map brings a legend of its own, once
     const heights = new Set();
     for (const [name, center, zoom, wanted, unwanted] of VIEWS) {
       const seen = await tab.evaluate(async ([center, zoom]) => { const { map } = germanyTravelTimes; const moved = new Promise((done) => map.once("moveend", done)); map.jumpTo({ center, zoom }); await moved; await new Promise((done) => setTimeout(done, 150));

@@ -60,6 +60,22 @@ const OWN = [{ name: "Shift", hours: [4, 5, 13], weight: 3 }, { name: "Late", ho
     tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&arriving=8-10"); now = await look(tab); check("a link by arrival is not shown as times of leaving", /^Any time/.test(now.line), now); await tab.context().close();
     tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&day=on"); now = await look(tab); check("the slider “Leaving” of the trial “day” is not shown beside it", now.box && !now.leaving, now); await tab.context().close();
     check("no script errors", !errors.length, errors);
+    // "Arrive by" as it will be, with the page told that it is ready (the values are still those for leaving): moments, reaching only backwards.
+    {
+      const tab = await open("phone", { places: [BERLIN], when: { hours: [16, 17, 18] } }, ""); await tab.context().route((url) => address.includes(url.hostname) && /main\.js$/.test(url.pathname), async (route) => { const answer = await route.fetch(), text = await answer.text(); return route.fulfill({ response: answer, body: text.replace(/const arriveWhyNot = \(\) => "[^"]*"/, 'const arriveWhyNot = () => ""') }); });
+      await go(tab, ON); await openIt(tab); let now = await press(tab, "whenTabs", "Arrive by"); check("arriving: the time in large stays, by 17:00", counts(now, 16) && now.middle === 17 && now.band === 2 && now.spread === "1 h early" && /between 16:00 and 17:00/.test(now.words) && /^Arrive by 17:00/.test(now.line) && /arriving 16:00–17:00/.test(now.title), now);
+      now = await press(tab, "whenSpreads", "3 h early"); check("arriving: 3 h early, never later", counts(now, 14, 15, 16) && now.middle === 17 && now.band === 4 && /between 14:00 and 17:00/.test(now.words), now);
+      now = await turn(tab, 8); check("arriving: over midnight", counts(now, 0, 22, 23) && now.middle === 1 && /between 22:00 and 1:00/.test(now.words), now);
+      now = await press(tab, "whenTabs", "Leave at"); check("and back to leaving", now.middle === 1 && now.spread === "± 3 h" && /^Setting off from 22:00 to 4:59/.test(now.words), now); await tab.context().close();
+    }
+    // A finger on the wheel of a phone: while it rests there only the wheel is left of the sheet; then all comes back.
+    if (engine === "chromium") {
+      const tab = await open("phone", { places: [BERLIN], when: { hours: [16, 17, 18] } }); await openIt(tab); const cdp = await tab.context().newCDPSession(tab), box = await tab.locator("#whenRoll").boundingBox(), x = box.x + box.width / 2, touch = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+      const seen = () => tab.evaluate(() => ({ tabs: getComputedStyle(document.getElementById("whenTabs")).opacity, dial: getComputedStyle(document.getElementById("whenDial")).opacity, legend: document.getElementById("legend").getBoundingClientRect().top >= document.getElementById("whenDial").getBoundingClientRect().bottom, top: Math.round(document.getElementById("whenDial").getBoundingClientRect().top) })), before = await seen();
+      await touch("touchStart", box.y + 40); for (let at = 1; at <= 30; at++) { await touch("touchMove", box.y + 40 + at * 5); await tab.waitForTimeout(40); } await tab.waitForTimeout(700); let now = await look(tab), view = await seen();
+      check("a finger held: only wheel, map and legend, and the map is at that hour", view.tabs === "0" && view.dial === "1" && view.legend && view.top === before.top && now.middle < 14 && now.counts.includes(now.middle), { view, before, now }); await touch("touchEnd"); await tab.waitForTimeout(1200); view = await seen(); check("let go: the sheet is back", view.tabs === "1" && view.top === before.top, view);
+      await tab.context().close();
+    }
   } finally { await browser.close(); server.kill(); }
   console.log((failed ? "FAILED: " + failed + " of " + count : "PASSED in " + engine + ": " + count) + " checks"); process.exitCode = failed ? 1 : 0;
 })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });

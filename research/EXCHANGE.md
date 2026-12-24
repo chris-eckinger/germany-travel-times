@@ -122,5 +122,8 @@ Learned: checks that read files by a fixed name or write under a fixed storage n
 | browser session | WebKit runs of 714e386e at both sizes: nothing against it, values equal to Chromium. |
 | storage | Repair 48c2852f (old kept searches lose first the regions that their last view did not need) waits for the lead's decision. |
 | interface | Second handle of "Show tiles" and the adaptive grey taken over by them; their darker grey for tiles still calculating is kept beside the light grey only. Both sessions had joined the grey on their own: the page code came out the same. |
+| lead | The trip picker instead of a stretch on a track; the idea of sliding through the day lives on in its wheel. |
+| Paris and Lyon | Agreed for "Arrive by": the first and last hour in a link both count, "by 9:00" is the hour from 8:00 to 9:00, their file says when it does not work. |
+| two fresh readers | "± 1 h" with "from 16:00 to 18:59" was read rightly by both; "1 h earlier" for arriving by neither. It now says "1 h early" and "between 16:00 and 17:00". |
 
 Learned: a check that relies on the page's first view breaks when that view changes. The checks of the slider and of the grey now set their own view.

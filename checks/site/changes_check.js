@@ -31,8 +31,7 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
   };
   const show = (tab, name) => tab.evaluate((name) => [...document.querySelectorAll(".segments button")].find((one) => one.textContent.includes(name)).click(), name);
   for (const [size, screen] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ["laptop", { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 }]]) {
-    let tab = await open("#trials=1", screen, THREE); await tap(tab, FULDA); await card(tab); await tap(tab, ERFURT); { const plain = await card(tab); check(size + ": without the trial no line and no change", !plain.line && !plain.changes.length); } await tab.context().close();
-    tab = await open("#trials=1&changes=on", screen, THREE);
+    let tab = await open("", screen, THREE);
     await tap(tab, ERFURT); const first = await card(tab); check(size + ": the first spot is not set against an own place", !first.line, all(first));
     await tap(tab, NUREMBERG); const second = await card(tab); check(size + ": the second spot", isRight(second, first), all(second)); check(size + ": it fits into the card", !second.isTooWide);
     if (pictures) await tab.screenshot({ path: pictures + "/changes-" + size + ".png" });
@@ -41,12 +40,12 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
     await tab.evaluate(() => document.querySelector("#directionSwitch button[data-value=to]").click()); await tab.waitForTimeout(1500); await tab.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 120000 }); await tab.waitForTimeout(4000);
     const other = await card(tab); await tap(tab, NUREMBERG); const back = await card(tab); check(size + ": the other direction: the times of that direction", isRight(back, other) && other.average !== third.average, all(back));
     await tab.evaluate(() => document.getElementById("compareButton").click()); await tap(tab, FULDA); check(size + ": no line while the map compares with one spot", !(await card(tab)).line); await tab.context().close();
-    tab = await open("#trials=1&changes=on", screen, SIX); await tap(tab, FULDA); const one = await card(tab); await tap(tab, ERFURT); const two = await card(tab); check(size + ": six places: each with its change, and it fits", isRight(two, one) && two.changes.length === 6 && !two.isTooWide, all(two));
+    tab = await open("", screen, SIX); await tap(tab, FULDA); const one = await card(tab); await tap(tab, ERFURT); const two = await card(tab); check(size + ": six places: each with its change, and it fits", isRight(two, one) && two.changes.length === 6 && !two.isTooWide, all(two));
     if (pictures) await tab.screenshot({ path: pictures + "/changes-six-" + size + ".png" }); await tab.context().close();
   }
-  const tab = await open("#trials=1&changes=on", { viewport: { width: 1366, height: 768 } }, THREE.slice(0, 1)); await tap(tab, FULDA); await card(tab); await tap(tab, ERFURT); check("one place: no line", !(await card(tab)).line);
+  const tab = await open("", { viewport: { width: 1366, height: 768 } }, THREE.slice(0, 1)); await tap(tab, FULDA); await card(tab); await tap(tab, ERFURT); check("one place: no line", !(await card(tab)).line);
   // Zoomed out a tap means no town: nothing is said.
-  const far = await open("#trials=1&changes=on", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, THREE); await far.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 5.4 })); await tap(far, FULDA); await card(far); await tap(far, ERFURT); { const said = await card(far); check("far out: no line and no change", !said.line && !said.changes.length); }
+  const far = await open("", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, THREE); await far.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 5.4 })); await tap(far, FULDA); await card(far); await tap(far, ERFURT); { const said = await card(far); check("far out: no line and no change", !said.line && !said.changes.length); }
   await browser.close(); server.kill();
   console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
 })().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
