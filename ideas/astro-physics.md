@@ -56,6 +56,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **50. The map must not wait for the names** | Trigger with a fixed time | **On a slow line: search results after 3 instead of 6 s, view complete after 15 instead of 20 s.** Tried in a copy of an older state; the names had been solved meanwhile, the shorter wait is taken over |
 | **51. There before dark** | Almanacs: sunset for every place | **Works on numbers, not in the page; a suggestion for the owner.** Leaving Frankfurt at 8, 31% of the tiles still have 4 hours of daylight on 21 December, 99% in June; one line in the card would do |
 | **52. A small record of everything** | Data scouting at CMS | **Lossless, calculated, not built.** What the page keeps for a list of 49 places shrinks from 89 to 26 MB of memory, packed to 7; keeping it between visits is hardly worth it |
+| **53. Faults planted on purpose** | Fake signals in gravitational-wave detectors | **Works, a gap found.** The check before publishing sees missing buses and trains, but not doubled buses or rides that are all too quick; two small rules would |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1645,6 +1646,41 @@ Crossing and clock say the same for every place: the time stands in the key alre
 
 **Verdict.** A small, safe repair for long lists on weak devices, not urgent.
 
+## 53. Faults planted on purpose
+
+**In astronomy.** Gravitational-wave observatories push their own mirrors to fake a signal, to see whether their search finds it ([Biwer and others 2016](https://arxiv.org/abs/1612.07864), summary). One such fake was forgotten and, 19 years later, first taken for a real collision of stars ([Fong and others 2026](https://arxiv.org/abs/2602.21615), summary and first page). **Here (a method):** `prep/check_update.py` runs before a new timetable is published. Does it notice when something is wrong? Other sessions have tested their own checks with planted faults, this one had not been.
+
+**Trial.** Weekday timetables of Ireland and Denmark from the repository, one fault at a time, then the rules of the check. Where a town, line or station is drawn by lot: 24 draws per country.
+
+| Planted fault | Ireland noticed | Denmark noticed |
+|---|---|---|
+| Nothing changed | no alarm | no alarm |
+| All trains, or everything, one hour late | yes | yes |
+| A railway station moved by 5 km | 22 of 24 | 24 of 24 |
+| A town without buses (5 km around a stop) | 20 of 24 | 14 of 24 |
+| A town with half its buses | 11 of 24 | 9 of 24 |
+| One railway line gone | 5 of 24 | 10 of 24 |
+| One bus line gone | 0 of 24 | 0 of 24 |
+| One trip in ten gone, everywhere | yes | **no** |
+| **All buses twice, 5 minutes apart** | **no** | **no** |
+| **All rides a fifth quicker, or a fifth slower** | **no** | **no** |
+
+- **It sees what is missing, not what is too much or too fast.** With 80% more bus calls the first lines do show the number, but the result says nothing needs a look. Yet these faults make the whole map too good, and nobody complains about that.
+- Single lines are too small for it. That is no fault: lines come and go with every timetable.
+
+**Two more rules close the gap** (`new_rules.py`), each for trains and buses apart, for a whole country: how many calls, and how long the rides between the same two neighbouring stops take. Friday against Monday to Thursday served as a harmless change, in 22 countries:
+
+| | Harmless change | Planted fault |
+|---|---|---|
+| Ride times | 0.997 to 1.007 | 0.80 and 1.20 |
+| Number of calls | 0.986 to 1.055 | 2.0 |
+
+An alarm from 3% on for the ride times and from 15% more calls on would have stayed silent on all 22 Fridays and caught all four faults in both countries.
+
+**Limits.** A Friday comes from the same edition; a really new one differs more, so the limits have to prove themselves at the next update. A single company whose rides are wrong disappears in the national number. Exact doubles (same stop, same minute) harm no travel time.
+
+**Verdict.** Worth adding: about 20 lines. Not built into `prep/`, that is for whoever looks after the check.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1703,6 +1739,8 @@ Crossing and clock say the same for every place: the time stands in the key alre
 | [Grosso and others 2026, the look-elsewhere effect](https://arxiv.org/abs/2611.34888) | In part | Inspiration for idea 6 |
 | [Gross and Vitells 2010, trial factors](https://arxiv.org/abs/1005.1891) | In full | The basis of idea 6: the number of independent regions counts, not the number of points |
 | [Mukherjee 2017, data scouting](https://arxiv.org/abs/1708.06925) | In full | Idea 52 |
+| [Saha and others 2024, gravitational lenses](https://arxiv.org/abs/2401.04165) | Sections 1 and 2 | Nothing new: the way through between two places and the second way that is as quick are done elsewhere |
+| [Fong and others 2026](https://arxiv.org/abs/2602.21615), [Biwer and others 2016](https://arxiv.org/abs/1612.07864) | Summaries | Idea 53 |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -1835,6 +1873,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `slow_search.js` | Idea 50: first place by search or tap on a slow line, station files held back or not |
 | `daylight.py` | Idea 51: daylight left on arrival |
 | `list_record.js` | Idea 52: size of what is kept per place of a long list |
+| `injections.py`, `new_rules.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
