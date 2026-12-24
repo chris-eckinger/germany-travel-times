@@ -33,3 +33,5 @@ Afterwards, separately: `single-bar.patch`, one line, made to go on top of the p
 `card-now.patch`, `main.js`, `regionmap.js`, `settings.js` and `style.css`, made for bf719b06, trial `cardnow=on`, off by default: the card shows "about 2 h 05" at once and then the exact time (section 34). To see it: one place, zoom out, wait, tap a spot not tapped before. Not together with `long-walk.patch` without fitting by hand.
 
 `views-first.patch`, `main.js`, `regionmap.js`, `regionsearch.js` and `settings.js`, made for bf030026, two trials, off by default: `viewsfirst=on` finishes the view for every place before anything out of view, `evenbar=on` lets the bar count what is coloured (section 35). To see it: two places, zoom in on one of them, change the direction. Touches the order of the searches, so it needs the site's own checks before it goes live, and a look at memory on a real iPhone.
+
+**hear-the-map.patch** (separate, only after the owner has chosen a sound): new file `hear.js`, a few lines in main.js, index.html, settings.js and style.css, in `web/` and `docs/trial/`. Made for eabdeb21. Section 38.

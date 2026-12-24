@@ -45,6 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 39 | **An uneven beat:** does the map stutter while the page calculates? (section 36) | inspiration, a check | no; the map also fills while it is dragged, 95% after 3.5 instead of 2.4 s | nothing to build |
 | 40 | **How much faster is noticeably faster?** (section 37) | method, from hearing tempo | under about a fifth hardly anybody notices; most trials here are far above | rule of thumb for choosing |
+| 41 | **Hear the map, as an instrument** (section 38) | built as a trial, three sounds to choose from | silent until pressed, no faults on laptop and phone size; not yet heard by a person | choose one by ear |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -958,7 +959,7 @@ First colours come as early as before, except with six places on laptop size (0.
 - With two search engines, one answering after 0.25 s, the other after 2 to 5 s, people called the fast one faster when the other took 5 s; they chose it more often from 4 s on ([Brutlag and others 2008](https://openalex.org/W2319502986), abstract).
 - From about 4 s on, longer delays hardly lowered performance and the wish to come back any further, from 8 s on also the opinion of the site ([Galletta and others 2004](https://doi.org/10.17705/1jais.00044), abstract, 196 students).
 
-**Rule of thumb, my own reading:** a gain under about a fifth is noticed by nobody. A gain is worth a visible price (memory, more code, a changed look) only above that, and best where it brings a wait below about 4 s. No study found tests this for waits of 5 to 30 s with people.
+**Rule of thumb, my own reading:** a gain under about a fifth is noticed by hardly anybody. A gain is worth a visible price (memory, more code, a changed look) only above that, and best where it brings a wait below about 4 s. No study found tests this for waits of 5 to 30 s with people.
 
 **Applied to the trials here:**
 
@@ -974,6 +975,24 @@ First colours come as early as before, except with six places on laptop size (0.
 
 - Small gains still count when they come together: several of 10% make one that is felt. They should just cost nothing visible.
 - It works the other way too: that "view first" finishes everything up to 2.8 s later (32.5 s before) will hardly be noticed.
+
+## 38. Hear the map, as an instrument (built as a trial)
+
+The owner said yes to the idea of the medical-imaging session (its section 5k), on condition that it is pleasing and not disrupting. This is a new sound for it, made in the browser: no sound files in the page, no library.
+
+**To listen:** `perception/hear/harp.mp3`, `vibraphone.mp3`, `strings.mp3`, 22 s each, the same path every time: rest in Frankfurt, slowly through the town, out to the north-east and far away, a rest there (silence), then a fast sweep back and across, and home to Frankfurt.
+
+**How it sounds**
+
+- One note per field of the legend, 15 in all, from high (up to 15 min) to low (over 18 h). All come from one five-note scale, so no two of them clash.
+- The five colours are steps by more than pitch: each has its own bass note, its own quiet chord when one stays in it, less brightness and more hall the farther it is.
+- Notes keep to a beat, at most one new melody note per 0.15 s, fewer in long fast movements. Going to and fro over the border of two colours makes no trill. A resting hand is silent after the last note has died away. Land without a time is silent. A tile that cannot be reached within 24 hours is silent too: here the sound says less than the map.
+
+**On the page** (`patches/hear-the-map.patch`, made for eabdeb21, trial `hear=harp`, `vibraphone` or `strings`): a button "Hear the map" under "Show", with its own volume. Off at every visit. Laptop: move the mouse. Phone: tap, or hold a finger on the map and slide.
+
+**Checked** (`hear/hear_check.mjs`, Chromium, laptop and phone size, all three sounds, no fault): no sound device is opened before the press; pressed but not moved is silent; sound while moving; silent and the device let go 6.5 s after the last move; volume works; stops with a hidden tab; Stop closes it. The recordings do not clip, have no clicks, and are about equally loud (-23.6 to -25.2 LUFS).
+
+**Not checked:** nobody has listened yet; I judged by notes, levels and spectrum only. No real phone. The iPhone's silent switch should silence it (the page asks for the "ambient" kind of sound, which newer iPhones know; older ones may behave differently). Whether people name the five ranges rightly by ear was not tested for these sounds. The keyboard does not play notes yet; that belongs with the map in words for blind visitors. The page's own checks were not run.
 
 ## Reading map
 
