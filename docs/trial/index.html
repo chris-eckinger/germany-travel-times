@@ -168,7 +168,7 @@
         <div id="clockNote" class="note" hidden></div>
         <div id="overallHint" class="note"></div>
       </section>
-      <section>
+      <section id="calculationsSection">
         <h2>Calculations</h2>
         <div id="failureNote" class="failure" hidden></div>
         <div id="calculationNow" class="note"></div>
@@ -181,10 +181,12 @@
         <div class="note">Every switch works at once, and all can be on together. The choice stays in this browser. <button id="trialReset" type="button" class="quiet">Reset trials</button></div>
         <div id="trialSwitches"></div>
       </section>
-      <section>
+      <section id="aboutSection">
         <h2>About</h2>
-        <div class="note" id="aboutText"></div>
-        <div class="note" id="creditsText"></div>
+        <details id="aboutFold" open><summary>About and all sources</summary>
+          <div class="note" id="aboutText"></div>
+          <div class="note" id="creditsText" tabindex="-1"></div>
+        </details>
         <div class="note"><a href="../legal-notice.html">Legal notice</a> · <a href="../privacy.html">Privacy</a></div>
       </section>
     </div>
