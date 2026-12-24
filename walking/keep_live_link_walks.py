@@ -48,15 +48,15 @@ if network:
     number = lambda codes: np.where(codes >= 0, codes, len(ours) - codes - 1)
 
 
-    def anew(start_of, starts, codes, what):
-        times = time_walks(network[0], network[2:], starts, points, start_of, number(codes))
+    def anew(start_of, starts, codes, what, cells=None):
+        times = time_walks(network[0], network[2:], starts, points, start_of, number(codes), cells)
         print(f"{len(times):,} {what} timed anew; {int((times >= seen['LONGEST']).sum()):,} left out, no way on the new paths")
         return times
 
 
     cells, cell = np.unique(wanted["tile"][missing], return_inverse=True)
     middles = np.array([seen["h3"].cell_to_latlng(seen["h3"].int_to_str(int(one))) for one in cells]).reshape(-1, 2)
-    seconds[missing] = anew(cell.ravel(), middles.T, station[missing], "walks")
+    seconds[missing] = anew(cell.ravel(), middles.T, station[missing], "walks", cells)
     missing &= seconds < seen["LONGEST"]
 path = f"{seen['folder']}/link-tiles.bin"
 now = read_container(path)[1]

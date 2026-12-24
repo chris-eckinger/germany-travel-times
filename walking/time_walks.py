@@ -27,14 +27,15 @@ def choice(arguments, count, usage):
     return arguments[:place], arguments[place + 1:]
 
 
-def time_walks(graph, options, starts, stations, start_of, station_of):
-    """Seconds per walk from starts[start_of] (degrees: latitude, longitude) to stations[station_of] (records STATION); TOO_LONG where there is no way or none under 18.2 hours."""
+def time_walks(graph, options, starts, stations, start_of, station_of, cells=None):
+    """Seconds per walk from starts[start_of] (degrees: latitude, longitude) to stations[station_of] (records STATION); TOO_LONG where there is no way or none under 18.2 hours.
+    cells: the tiles' numbers (h3), where the starts are middles of tiles; without them a start is just a place."""
     if not len(start_of):
         return np.zeros(0, dtype=np.int64)
     asked, place = np.unique(start_of, return_inverse=True)
     with tempfile.TemporaryDirectory() as folder:
         tiles = np.zeros(len(asked), dtype=TILE)
-        tiles["h3"], tiles["latitude"], tiles["longitude"] = np.arange(len(asked)), starts[0][asked], starts[1][asked]
+        tiles["h3"], tiles["latitude"], tiles["longitude"] = np.arange(len(asked)) if cells is None else np.asarray(cells)[asked], starts[0][asked], starts[1][asked]
         tiles.tofile(f"{folder}/tiles.bin")
         stations.tofile(f"{folder}/stations.bin")
         np.c_[place.ravel(), station_of].astype("<u4").tofile(f"{folder}/wanted.bin")

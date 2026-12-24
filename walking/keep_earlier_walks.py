@@ -76,7 +76,8 @@ for name, group in summary["groups"].items():
         old_seconds = old["access_seconds"].astype(np.int64) + longer[old["access_stations"]]
         lost = (station >= 0) & (old_seconds < 65535) & ~np.isin(old_tile * len(after) + station, tile * len(after) + now["access_stations"])
         if network:
-            times = time_walks(network[0], network[2:], (now["latitude_e7"] / 1e7, now["longitude_e7"] / 1e7), points, old_tile[lost], station[lost])
+            times = time_walks(network[0], network[2:], (now["latitude_e7"] / 1e7, now["longitude_e7"] / 1e7), points, old_tile[lost], station[lost],
+                               now["h3_low"].astype(np.uint64) | now["h3_high"].astype(np.uint64) << np.uint64(32))
             changed, no_way = np.abs(times - old_seconds[lost]) > 60, times >= 65535
             print(f"{part['file']}: timed anew, {int((changed & ~no_way).sum()):,} by more than a minute different; {int(no_way.sum()):,} left out, no way on the new paths")
             old_seconds[lost] = times
