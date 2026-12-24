@@ -13,31 +13,31 @@
  "groups": {
   "coarse": {
    "tiles": 626708,
-   "access_entries": 4340273,
+   "access_entries": 4606681,
    "parts": [
     {
      "file": "coarse-000.bin",
      "tiles": 400000,
-     "access_entries": 2552372,
-     "bytes": 9183056
+     "access_entries": 2677047,
+     "bytes": 9504680
     },
     {
      "file": "coarse-001.bin",
      "tiles": 226708,
-     "access_entries": 1787901,
-     "bytes": 6120023
+     "access_entries": 1929634,
+     "bytes": 6486375
     }
    ]
   },
   "split": {
    "tiles": 200543,
-   "access_entries": 1934046,
+   "access_entries": 2037449,
    "parts": [
     {
      "file": "split-000.bin",
      "tiles": 200543,
-     "access_entries": 1934046,
-     "bytes": 6401106
+     "access_entries": 2037449,
+     "bytes": 6656466
     }
    ]
   }
