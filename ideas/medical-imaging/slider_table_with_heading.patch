@@ -1,0 +1,187 @@
+diff --git a/web/main.js b/web/main.js
+index d6937dcd..8239b71e 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -504,7 +504,9 @@ function filterStops() {
+ }
+ // The filter can only be set to times that change something: from the first stop above the shortest value shown (so
+ // that at least those tiles pass) to the first stop above the longest (everything passes: no filter).
++let choicesHeld = null;                                   // while one step of the slider is carried out: the times shown do not change in it
+ function filterChoices() {
++  if (choicesHeld) return choicesHeld;
+   const { smallest, largest } = hasValues() ? regionMap.range() : { smallest: 1, largest: 0 };
+   if (smallest > largest) return [];
+   const stops = filterStops(), stopAbove = (value) => { const number = stops.findIndex((stop) => stop > value); return number < 0 ? stops.length - 1 : number; };
+@@ -1650,11 +1652,17 @@ function playSpread() {
+     if (playing !== run) return;
+     const share = (performance.now() - start) / PLAY_MILLISECONDS, found = choices.findIndex((choice) => choice >= share * until), at = share >= 1 || found < 0 ? last : found;
+     if (at >= last || regionMap.range().largest === 0 || !hasValues()) { stopPlaying(); return; }
+-    if (at !== run.shown) { run.shown = at; run.pictures++; state.filterMinutes = choices[at]; renderFilter(); showValues(true); drawHexagons(true); }
++    if (at !== run.shown) { run.shown = at; run.pictures++; state.filterMinutes = choices[at]; showFilter(); }
+     run.frame = requestAnimationFrame(next);
+   };
+   renderFilter(); next();
+ }
++// The map and the legend with another filter time, nothing else changed.
++function showFilter() {
++  choicesHeld = filterChoices();
++  try { renderFilter(); showValues(true); if (!canSortByStops() || !regionMap.repaintAtStops({ colours: SHOWN_COLOURS, waitingNumber: NOT_YET_NUMBER }, filterStops())) drawHexagons(true); } finally { choicesHeld = null; }
++}
++const canSortByStops = () => fairnessShown() !== "fairness" && !isComparing() && !showsWindow();       // their colours do not follow the time alone
+ function renderPlay() {
+   let button = element("playSpread"); const row = element("filterSlider").closest(".filterRow");
+   if (!button) { button = document.createElement("button"); button.type = "button"; button.id = "playSpread"; button.onclick = (event) => { event.preventDefault(); playSpread(); }; row.insertBefore(button, element("filterValue")); }
+@@ -1692,7 +1700,7 @@ function renderFilter() {
+   renderFilterValue();
+   renderPlay();
+   if (regionMap && !playing) renderStatus();
+-  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); renderFilter(); showValues(true); drawHexagons(true); };
++  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); showFilter(); };
+ }
+ // Trial "picture": a button under "Show". Only a finished map becomes a picture, so that none goes round with half of its colours.
+ function renderPictureButton() {
+diff --git a/web/mapview.js b/web/mapview.js
+index 302f8010..6f894d06 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -12,6 +12,13 @@ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.or
+   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
+ 
+ // handlers: { onSelect(latitude, longitude, byRestingFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
++// A colour as the four bytes of a pixel; 0: tiles of this colour are left out.
++function inkOf(colour) {
++  if (!colour) return 0;
++  const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number);
++  return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0;
++}
++
+ export function createMapView(container, handlers) {
+   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+   const probe = document.createElement("canvas");
+@@ -278,13 +285,13 @@ export function createMapView(container, handlers) {
+     // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
+     // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
+     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
++    // colourList null: nothing is shown; the numbers themselves are painted, one byte per pixel, and returned as { box, numbers } for recolour.
+     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
+       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
+-      hexagonCanvas.width = width; hexagonCanvas.height = height;
+-      const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
+-      const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
+-        const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
++      if (colourList) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
++      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : new Uint8Array(width * height).fill(255);
++      const inks = colourList ? colourList.map(inkOf) : null;
+       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
+       if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
+       let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
+@@ -321,8 +328,8 @@ export function createMapView(container, handlers) {
+       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
+         for (let number = 0; number < tilesNow.length; number++) {
+           const tile = tilesNow[number];
+-          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
+-          if (!ink) continue;
++          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers[tile];
++          if (inks && !ink) continue;
+           for (let part = 0; part < rows.length; part += 3) {
+             const row = middleDown + rows[part];
+             if (row < 0 || row >= height) continue;
+@@ -331,10 +338,21 @@ export function createMapView(container, handlers) {
+           }
+         }
+       }
++      if (!colourList) return { box, width, height, numbers: pixels, image: null };
+       context.putImageData(image, 0, 0);
+       this.showPicture(box);
+       return found.length;
+     },
++    // The picture of paintStamps in other colours, without looking at a single tile: every pixel goes through a small table (as in the display of
++    // CT images, where moving the window leaves the values alone). colourList: per number its colour; the number 255 is a pixel without a tile.
++    recolour(sorted, colourList) {
++      const { box, width, height, numbers } = sorted, context = hexagonCanvas.getContext("2d"), table = new Uint32Array(256);
++      colourList.forEach((colour, number) => { table[number] = inkOf(colour); });
++      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
++      const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
++      for (let at = 0; at < pixels.length; at++) pixels[at] = table[numbers[at]];
++      context.putImageData(image, 0, 0); this.showPicture(box);
++    },
+     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
+     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
+     // of which one marked withoutLines gets no outlines.
+diff --git a/web/regionmap.js b/web/regionmap.js
+index e4b903af..0af7f542 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -836,10 +836,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     return { longitudes: held.longitudes.subarray(0, count), heights: held.heights.subarray(0, count), numbers: held.numbers.subarray(0, count), kinds: held.kinds.fill(0, 0, count).subarray(0, count) };
+   }
+   // colours: the list of colours; its number waitingNumber is for tiles without a value yet. Returns whether it painted.
+-  function paint({ colours, waitingNumber, oldFrom }, evenIfUnmoved, whileMoving) {
++  // stops: instead of painting, sort the pixels by the stops of the filter slider (sortPixels); returns the sorted picture, or null where that is not possible.
++  function paint({ colours, waitingNumber, oldFrom }, evenIfUnmoved, whileMoving, stops = null) {
+     const zoom = mapView.map.getZoom(), isAhead = whileMoving && track.length > 0, visible = isAhead ? around(mapView.box(0), viewIn(200, 0.2)) : mapView.box(0);
+     if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom) && contains(drawn.box, visible)) return false;
+-    const began = performance.now(), into = isAhead ? boxAhead() : mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = [];
++    const began = performance.now(), into = stops ? drawn.box : isAhead ? boxAhead() : mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = [];
+     // Every region as fine as it is ready, at most as fine as the zoom asks; coarser cells are painted first.
+     for (const region of regionsIn(into)) {
+       const held = chunks.get(region); if (!held) continue;
+@@ -848,18 +849,20 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       if (ready > 6) for (const name of classesOfLevel(ready)) if (held[name] && held[name].geometry) pieces.push({ chunk: held[name], ready, isOld: isOld(held[name]) });
+     }
+     pieces.sort((one, other) => one.ready - other.ready);
++    if (!stops) sorted = null; else if (pieces.some(({ chunk, isOld }) => isOld || pictureOf(chunk)) || mapView.hexagonPixels(into, 9) >= settings.narrowestHexagonPixels) return null;
+     const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0), { longitudes, heights, numbers, kinds } = roomFor(count), owners = [];
+     let at = 0, coloured = 0;
+     for (const { chunk, ready, isOld } of pieces) {
+       const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
+       if (!own.heights) { own.heights = new Float32Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); release(own.latitudeE7); own.latitudeE7 = null; }
+       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
+-      const ofChunk = target.size ? pictureOf(chunk) || coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else if (isOld) for (let tile = 0; tile < length; tile++) numbers[at + tile] = oldFrom + chunk.oldColours[tile]; else numbers.fill(waitingNumber, at, at + length);
++      const ofChunk = stops ? stopNumbersOf(chunk, stops) : target.size ? pictureOf(chunk) || coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else if (isOld) for (let tile = 0; tile < length; tile++) numbers[at + tile] = oldFrom + chunk.oldColours[tile]; else numbers.fill(stops ? stops.length + 2 : waitingNumber, at, at + length);
+       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
+       owners.push([at, chunk, ready]); at += length;
+     }
+     const cellAt = (tile, resolution) => { let owner = owners.length - 1; while (owners[owner][0] > tile) owner--; const [first, chunk] = owners[owner], cell = idOf(chunk, tile - first); return resolution ? h3.cellToParent(cell, resolution) : cell; };
+     const cornersOfTile = (tile) => cornersOfCell(cellAt(tile, [7, 8, 0][kinds[tile]]));
++    if (stops) return mapView.paintStamps(into, longitudes, heights, numbers, null, cornersOfTile, kinds);
+     if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
+     else {
+       const under = new Map(), coarse = new Map(), fine = new Map(), top = mercatorHeight(into.north), bottom = mercatorHeight(into.south), put = (layer, colour, corners) => { if (!layer.has(colour)) layer.set(colour, []); layer.get(colour).push(corners); };
+@@ -882,6 +885,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     return true;
+   }
+ 
++  // The filter slider moves far more often than times change. So the pixels are sorted once by the stop their tile lies under; after that a step of the
++  // slider only changes the colours of the stops. Numbers: how many stops a value has reached; then no connection, waiting for a value, apart (markApart).
++  let sorted = null, sortedTimer = 0;                    // about 5 bytes per pixel: let go of a moment after the last step
++  function stopNumbersOf(chunk, stops) {
++    const values = valuesOf(chunk); if (!values) return null;
++    const ofMinute = new Uint8Array(Math.ceil(stops[stops.length - 1]) + 1), numbers = new Uint8Array(values.length); let reached = 0;
++    for (let minute = 0; minute < ofMinute.length; minute++) { while (reached < stops.length && minute >= stops[reached]) reached++; ofMinute[minute] = reached; }     // the stops are whole minutes
++    for (let tile = 0; tile < values.length; tile++) { const value = values[tile]; numbers[tile] = value !== value ? stops.length + 1 : value < ofMinute.length ? ofMinute[value | 0] : stops.length; }
++    if (chunk.hasGaps && shown.isApart && stationNames) { const colours = coloursOf(chunk); if (chunk.hasApart) for (let tile = 0; tile < numbers.length; tile++) if (colours[tile] === shown.apartNumber) numbers[tile] = stops.length + 3; }
++    return numbers;
++  }
++  // Shows the picture that is there with the filter of now. false: not possible here, paint as always.
++  function repaintAtStops({ colours, waitingNumber }, stops) {
++    if (!drawn || !target.size || track.length || drawn.zoom !== mapView.map.getZoom()) return false;
++    if (!sorted && !(sorted = paint({ colours, waitingNumber }, true, false, stops))) return false;
++    const numbers = shown.coloursOf(Float64Array.from([0, ...stops, NaN]));
++    clearTimeout(sortedTimer); sortedTimer = setTimeout(() => { sorted = null; }, 3000);
++    mapView.recolour(sorted, [...Array.from(numbers, (number) => colours[number]), colours[waitingNumber], colours[shown.apartNumber]]); return true;
++  }
++
+   // ---- the workers -----------------------------------------------------------------------------------------------------
+   // The H3 id of a tile, as two numbers: the same as highOf and lowOf in tileworker.js.
+   function idOf({ region, geometry }, tile) { const position = geometry.positions[tile], isSmall = geometry.small[tile]; return [(((position & 0x3FFF) << 18) | 0x3FFFF | (isSmall ? 0 : 7 << 18)) >>> 0, ((index.regions[region].high & 0x000FFFF0) | 0x08000000 | ((8 + isSmall) << 20) | (position >>> 14)) >>> 0]; }
+@@ -935,7 +958,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
+     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },

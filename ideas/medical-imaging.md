@@ -1694,9 +1694,16 @@ The slider is moved in dozens of small steps, so it was taken first. It can stop
 
 At zoom 11.5 the tiles are drawn as hexagons with lines; there the page paints as before. **In all 696 steps of the seven settings the picture and the words beside the slider were the same**, "not connected yet" included.
 
-**Patch:** `slider_table.patch` for `web/` (also fits `docs/trial/`), about 50 lines in three files. The six seconds of the trial "Play" take the same way, but were not measured.
+**Patch:** `slider_table.patch` for `web/` (also fits `docs/trial/`), about 50 lines in three files. It was made for state 0ec65d18; `slider_table_with_heading.patch` is the same for state 11fcd0d2, where the heading of the open panel names the filter too. Checked once more on both:
 
-**Limits.** The first step is up to 60 ms slower. Until the next painting the page keeps the sorted picture, about 5 bytes per pixel (10 MB on a phone). In "Fairness %", "Compare with here" and "Best areas in detail" the page paints as before. Chromium only, no real phone.
+| State, phone, computer slowed 4 times | Today, middle step | With the table | Other pictures or words |
+|---|---|---|---|
+| 0ec65d18, three places | 193 ms | **43 ms** | 0 of 120 |
+| 11fcd0d2, two places, "Longest trip" | 167 ms | **51 ms** | 0 of 84 |
+
+The trial "Play" shows 19 instead of 13 pictures in its six seconds (three places, one run each, no graphics card).
+
+**Limits.** The first step is up to 60 ms slower. The page keeps the sorted picture, about 5 bytes per pixel (10 MB on a phone), until the next painting, at the latest three seconds after the last step. Measured with three places at phone size (`slider_play_memory.js`, one run each), the page's process did not grow beyond that of today: at most 1,183 MB while sliding against 1,242 MB, 978 against 960 MB afterwards; differences of this size come and go by themselves. In "Fairness %", "Compare with here" and "Best areas in detail" the page paints as before. Chromium only, no real phone.
 
 **Dropped on the way:** the page works out today's date in Germany at the start, 45 ms on the slowed computer. Without it the first tiles came no earlier (five openings each).
 

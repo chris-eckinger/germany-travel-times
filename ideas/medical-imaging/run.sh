@@ -156,3 +156,5 @@ node $OLDPWD/ideas/medical-imaging/panel_says.js $PAGE $REPOSITORY phone
 node $OLDPWD/ideas/medical-imaging/how_long_deaf.js $PAGE $REPOSITORY 4 Halle,Jena
 # every step of the filter slider, before and after slider_table.patch: time and fingerprint of the picture (size, slowness, places, zoom, "Longest")
 node $OLDPWD/ideas/medical-imaging/slider_steps.js $PAGE $REPOSITORY $PICTURES/steps.json phone 4 Halle,Jena
+# "Play" and the memory of the page's process around sixty steps of the slider (three places, phone size; Linux only)
+node $OLDPWD/ideas/medical-imaging/slider_play_memory.js $PAGE $REPOSITORY

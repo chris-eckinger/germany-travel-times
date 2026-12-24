@@ -1,8 +1,8 @@
 diff --git a/web/main.js b/web/main.js
-index d74a5253..02015c5e 100644
+index c2e6ac1b..c4ea6c63 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -403,7 +403,9 @@ function filterStops() {
+@@ -507,7 +507,9 @@ function filterStops() {
  }
  // The filter can only be set to times that change something: from the first stop above the shortest value shown (so
  // that at least those tiles pass) to the first stop above the longest (everything passes: no filter).
@@ -12,7 +12,7 @@ index d74a5253..02015c5e 100644
    const { smallest, largest } = hasValues() ? regionMap.range() : { smallest: 1, largest: 0 };
    if (smallest > largest) return [];
    const stops = filterStops(), stopAbove = (value) => { const number = stops.findIndex((stop) => stop > value); return number < 0 ? stops.length - 1 : number; };
-@@ -1335,11 +1337,17 @@ function playSpread() {
+@@ -1560,11 +1562,17 @@ function playSpread() {
      if (playing !== run) return;
      const share = (performance.now() - start) / PLAY_MILLISECONDS, found = choices.findIndex((choice) => choice >= share * until), at = share >= 1 || found < 0 ? last : found;
      if (at >= last || regionMap.range().largest === 0 || !hasValues()) { stopPlaying(); return; }
@@ -31,7 +31,7 @@ index d74a5253..02015c5e 100644
  function renderPlay() {
    let button = element("playSpread"); const row = element("filterSlider").closest(".filterRow");
    if (!button) { button = document.createElement("button"); button.type = "button"; button.id = "playSpread"; button.onclick = (event) => { event.preventDefault(); playSpread(); }; row.insertBefore(button, element("filterValue")); }
-@@ -1372,7 +1380,7 @@ function renderFilter() {
+@@ -1601,7 +1609,7 @@ function renderFilter() {
    if (fairnessShown() === "fairness" && choices.length > 1) slider.style.setProperty("--track", "#8f8e88");       // travel-time colours below the scale of fairness would be taken for its own
    renderFilterValue();
    renderPlay();
@@ -41,7 +41,7 @@ index d74a5253..02015c5e 100644
  // Trial "picture": a button under "Show". Only a finished map becomes a picture, so that none goes round with half of its colours.
  function renderPictureButton() {
 diff --git a/web/mapview.js b/web/mapview.js
-index 17e55b4d..71f98b6c 100644
+index 302f8010..6f894d06 100644
 --- a/web/mapview.js
 +++ b/web/mapview.js
 @@ -12,6 +12,13 @@ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.or
@@ -58,7 +58,7 @@ index 17e55b4d..71f98b6c 100644
  export function createMapView(container, handlers) {
    // The map is drawn with WebGL; without it the library only throws a piece of JSON.
    const probe = document.createElement("canvas");
-@@ -267,13 +274,13 @@ export function createMapView(container, handlers) {
+@@ -278,13 +285,13 @@ export function createMapView(container, handlers) {
      // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
      // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
      // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
@@ -76,7 +76,7 @@ index 17e55b4d..71f98b6c 100644
        const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
        if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
        let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
-@@ -310,8 +317,8 @@ export function createMapView(container, handlers) {
+@@ -321,8 +328,8 @@ export function createMapView(container, handlers) {
        for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
          for (let number = 0; number < tilesNow.length; number++) {
            const tile = tilesNow[number];
@@ -87,7 +87,7 @@ index 17e55b4d..71f98b6c 100644
            for (let part = 0; part < rows.length; part += 3) {
              const row = middleDown + rows[part];
              if (row < 0 || row >= height) continue;
-@@ -320,10 +327,21 @@ export function createMapView(container, handlers) {
+@@ -331,10 +338,21 @@ export function createMapView(container, handlers) {
            }
          }
        }
@@ -110,10 +110,10 @@ index 17e55b4d..71f98b6c 100644
      // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
      // of which one marked withoutLines gets no outlines.
 diff --git a/web/regionmap.js b/web/regionmap.js
-index b2126151..94211c90 100644
+index c1b41299..2c692df2 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -817,10 +817,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -889,10 +889,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      return { longitudes: held.longitudes.subarray(0, count), heights: held.heights.subarray(0, count), numbers: held.numbers.subarray(0, count), kinds: held.kinds.fill(0, 0, count).subarray(0, count) };
    }
    // colours: the list of colours; its number waitingNumber is for tiles without a value yet. Returns whether it painted.
@@ -127,7 +127,7 @@ index b2126151..94211c90 100644
      // Every region as fine as it is ready, at most as fine as the zoom asks; coarser cells are painted first.
      for (const region of regionsIn(into)) {
        const held = chunks.get(region); if (!held) continue;
-@@ -829,18 +830,20 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -901,18 +902,20 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        if (ready > 6) for (const name of classesOfLevel(ready)) if (held[name] && held[name].geometry) pieces.push({ chunk: held[name], ready, isOld: isOld(held[name]) });
      }
      pieces.sort((one, other) => one.ready - other.ready);
@@ -149,13 +149,13 @@ index b2126151..94211c90 100644
      if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
      else {
        const under = new Map(), coarse = new Map(), fine = new Map(), top = mercatorHeight(into.north), bottom = mercatorHeight(into.south), put = (layer, colour, corners) => { if (!layer.has(colour)) layer.set(colour, []); layer.get(colour).push(corners); };
-@@ -863,6 +866,25 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -935,6 +938,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      return true;
    }
  
 +  // The filter slider moves far more often than times change. So the pixels are sorted once by the stop their tile lies under; after that a step of the
 +  // slider only changes the colours of the stops. Numbers: how many stops a value has reached; then no connection, waiting for a value, apart (markApart).
-+  let sorted = null;
++  let sorted = null, sortedTimer = 0;                    // about 5 bytes per pixel: let go of a moment after the last step
 +  function stopNumbersOf(chunk, stops) {
 +    const values = valuesOf(chunk); if (!values) return null;
 +    const ofMinute = new Uint8Array(Math.ceil(stops[stops.length - 1]) + 1), numbers = new Uint8Array(values.length); let reached = 0;
@@ -169,13 +169,14 @@ index b2126151..94211c90 100644
 +    if (!drawn || !target.size || track.length || drawn.zoom !== mapView.map.getZoom()) return false;
 +    if (!sorted && !(sorted = paint({ colours, waitingNumber }, true, false, stops))) return false;
 +    const numbers = shown.coloursOf(Float64Array.from([0, ...stops, NaN]));
++    clearTimeout(sortedTimer); sortedTimer = setTimeout(() => { sorted = null; }, 3000);
 +    mapView.recolour(sorted, [...Array.from(numbers, (number) => colours[number]), colours[waitingNumber], colours[shown.apartNumber]]); return true;
 +  }
 +
    // ---- the workers -----------------------------------------------------------------------------------------------------
    // The H3 id of a tile, as two numbers: the same as highOf and lowOf in tileworker.js.
    function idOf({ region, geometry }, tile) { const position = geometry.positions[tile], isSmall = geometry.small[tile]; return [(((position & 0x3FFF) << 18) | 0x3FFFF | (isSmall ? 0 : 7 << 18)) >>> 0, ((index.regions[region].high & 0x000FFFF0) | 0x08000000 | ((8 + isSmall) << 20) | (position >>> 14)) >>> 0]; }
-@@ -915,7 +937,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -989,7 +1012,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    return {
      index, folder, tiles, state, chunks, isApartAt,
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
