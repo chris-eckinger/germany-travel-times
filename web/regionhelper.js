@@ -6,6 +6,7 @@ import { fetchDataFile, noteUsualSpeed, onTrickling, release, releaseDataFile } 
 import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
 import { withWalks } from "./regions.js";
+import { writeTimes } from "./shorttimes.js";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
@@ -143,19 +144,19 @@ function byRegion(values, direction, regionsOfPairs, isLeaving = false) {
   return ofRegion;
 }
 // The profiles of all stations of the region, one after another, each list filled up to an even number of pairs. list, lengths: room for a number
-// per station; at: room for "most" pairs. They are fetched in pieces, so that the room can be taken before the first search and stay small.
-function allProfiles(stationCount, list, lengths, at, most) {
+// per station; at: room for "most" pairs. isShort: as { counts, bytes, starts } of shorttimes.js instead of { counts, pairs }. They are fetched in pieces, so that the room can be taken before the first search and stay small.
+function allProfiles(stationCount, list, lengths, at, most, isShort = false) {
   engine.gather_profiles(stationCount, list, lengths, 0);
-  const counts = new Uint32Array(engine.memory.buffer, lengths, stationCount).slice(), pairs = new Int32Array(2 * counts.reduce((sum, count) => sum + count + (count & 1), 0));
+  const counts = new Uint32Array(engine.memory.buffer, lengths, stationCount).slice(), pairs = isShort ? null : new Int32Array(2 * counts.reduce((sum, count) => sum + count + (count & 1), 0)), short = isShort ? writeTimes(stationCount, counts.reduce((sum, count) => sum + count, 0)) : null;
   for (let first = 0, to = 0; first < stationCount;) {
     let end = first, total = 0;
     while (end < stationCount && total + counts[end] <= most) total += counts[end++];
     if (end === first) throw new Error("A station has more departures than expected");
     engine.gather_profiles(end - first, list + 4 * first, lengths, at);
     const packed = integers(at, 2 * total);
-    for (let from = 0; first < end; first++) { const length = 2 * counts[first]; pairs.set(packed.subarray(from, from + length), to); from += length; to += length + (length & 2); }
+    for (let from = 0; first < end; first++) { const length = 2 * counts[first]; if (short) { short.add(packed, from, counts[first]); from += length; continue; } pairs.set(packed.subarray(from, from + length), to); from += length; to += length + (length & 2); }
   }
-  return { counts, pairs };
+  return short ? { counts, ...short.done() } : { counts, pairs };
 }
 function valuesAt(part, direction, list) {
   integers(part.list, list.length).set(list);
@@ -227,16 +228,16 @@ const jobs = {
     }
     return { minutes, profiles, searchSeconds: (searched - started) / 1000, tilesSeconds: (performance.now() - searched) / 1000 };
   },
-  // The same without tiles: the profiles of all stations of the region, in its order. counts: pairs per station; pairs: (leaving
-  // time, arrival with the change time in the low 7 bits) one station after another, each list filled up to an even number of pairs.
+  // The same without tiles: the profiles of all stations of the region, in its order. counts: pairs per station; bytes, starts: the pairs
+  // (leaving time, arrival with the change time in the low 7 bits) in the short form of shorttimes.js.
   async profiles({ part: wanted, direction, access, given, isSurroundings, token = 0 }) {
     const started = performance.now(), before = held, part = await load(wanted), stationCount = part.stationCount;
     if (!token || token !== passed || before !== part) search(part, !isSurroundings && direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
     const searchSeconds = (performance.now() - started) / 1000, values = isSurroundings ? valuesAt(part, direction, leavingCrossings(part, direction)) : null;
     const list = put(Int32Array.from({ length: stationCount }, (nothing, station) => station)), lengths = allocate(4 * stationCount);
-    const { counts, pairs } = allProfiles(stationCount, list, lengths, allocate(8 * PAIRS_AT_A_TIME), PAIRS_AT_A_TIME);
+    const short = allProfiles(stationCount, list, lengths, allocate(8 * PAIRS_AT_A_TIME), PAIRS_AT_A_TIME, true);
     held = null;                                                        // the lists above took room that only a fresh start gives back
-    return { values, counts, pairs, searchSeconds };
+    return { values, ...short, searchSeconds };
   },
   // The same steps for several places of a list in one search. places: [{ access, given }]; the answers come in their order.
   async surroundingsOfPlaces({ part: wanted, direction, places }) {
@@ -280,7 +281,7 @@ async function work(data) {
     const answer = await jobs[data.job](data), handed = [];
     if (answer.minutes) handed.push(answer.minutes.buffer);
     if (data.job === "region" && answer.profiles) handed.push(answer.profiles.lengths.buffer, answer.profiles.pairs.buffer);
-    if (answer.counts) handed.push(answer.counts.buffer, answer.pairs.buffer);
+    if (answer.counts) handed.push(answer.counts.buffer, answer.bytes.buffer, answer.starts.buffer);
     if (data.job === "profilesOfPlaces") for (const { counts, pairs } of answer.profiles) handed.push(counts.buffer, pairs.buffer);
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
