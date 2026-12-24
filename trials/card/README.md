@@ -33,6 +33,23 @@ A button on the card, and in its place the answer: "Back: 1 h 00, about the same
 - Answer after 0.1 to 4.1 s with one place, 0.4 to 10 s with two.
 - The minutes are the same as on the map after a change of the direction (5 spots). The trips behind the last trip give the page's hourly minutes again, at most 0.6 minutes apart (10 cases of 24 hours).
 
-Not shown, both: with more than 6 places, while comparing, for "Longest trip" and "Fairness".
+## 3. Is the D-Ticket enough?: `#trials=1&ticket=on`
+
+One line on the card. Idea and figures: `ideas/earth-weather.md`, 14. `web/ticketline.js`, checked by `checks/site/ticket_line_check.js`.
+
+| The map shows | Example from Frankfurt | The line |
+|---|---|---|
+| All connections | Darmstadt | "The D-Ticket is enough: 2 min longer" |
+| All connections | Erfurt | "With the D-Ticket only: 3 h 46 longer" |
+| D-Ticket only | Erfurt | "With all trains 3 h 46 quicker" |
+| All connections | Strasbourg | "With the D-Ticket only in Germany: 1 h 58 longer" |
+
+- "Enough" is up to 5 minutes longer, up to 2 on trips under half an hour.
+- Abroad the switch "D-Ticket only" counts all public transport. So with one end abroad the line speaks of Germany only, and with both ends abroad there is none.
+- A trip between two places in Germany that runs through another country is not told apart.
+- The minutes are the difference of the two maps (6 spots, both tickets, both sizes). The line stood after at most 3.0 s with one place; several places were not timed.
+- On mobile data, where the browser tells, it waits for a button; 2.1 s after the press in one try.
+
+Not shown, all three: with more than 6 places, while comparing, for "Longest trip" and "Fairness".
 
 Not tested: a real phone, Firefox, Safari, a slow line.
