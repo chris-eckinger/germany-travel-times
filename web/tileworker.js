@@ -14,10 +14,10 @@
 //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { createListWork } from "./listwork.js";
-import { download, fetchDataFile, onLoading, readContainerDirectory, release, unpackStream } from "./data.js";
+import { download, fetchDataFile, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
 import { facesOf, middles, planeOf } from "./middles.js";
-import { openKeptSearches } from "./keptsearches.js";
-import { packSums, unpackSums } from "./keptlists.js";
+import { inflate, openKeptSearches } from "./keptsearches.js";
+import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
 import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
@@ -221,12 +221,12 @@ async function pack({ place, region, counts, pairs, isPart }) {
     }
     pair += 2 * (count & 1);
   }
-  const stream = new Blob([new Uint32Array([counts.length, pairs.length]), bytes.subarray(0, at)]).stream(); release(bytes, counts, pairs);      // the blob has a copy
-  bytes = new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  const head = new Uint32Array([counts.length, pairs.length]), whole = bytes.slice(0, at); release(bytes, counts, pairs);      // only what is used: the list was made for the worst case
+  bytes = new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), head, whole)).arrayBuffer()); release(whole);
   postMessage({ type: "packed", place, region, bytes, isPart }, [bytes.buffer]);
 }
 async function unpack(packed) {
-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+  const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
   release(packed);                                                   // a copy of the page's, made for this message
   let at = 0, pair = 0;
   // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
@@ -244,7 +244,7 @@ async function unpack(packed) {
 // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed).catch((error) => { unpacked.delete(key); throw Object.assign(new Error(String(error && error.message || error)), { unreadable: place }); }); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, one); if (both !== had) release(had.counts, had.pairs); if (both !== one) release(one.counts, one.pairs); return both; }) : one; else if (!piece) throw Object.assign(new Error("the times of a place are missing"), { unreadable: place }); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
 }
@@ -337,14 +337,14 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
-  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), (error) => postMessage({ type: "failed", text: String(error) })); return; }
-  if (type === "unpackPart") { const { place, packed } = event.data; unpack(packed).then(({ counts, pairs }) => postMessage({ type: "unpackedPart", place, region, counts, pairs }, [counts.buffer, pairs.buffer]), (error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
+  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
+  if (type === "unpackPart") { const { place, packed } = event.data; unpack(packed).then(({ counts, pairs }) => postMessage({ type: "unpackedPart", place, region, counts, pairs }, [counts.buffer, pairs.buffer]), () => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
-  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
+  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
   if (type === "summits") { joinSummits(index, event.data.found); return; }
   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
-  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
+  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { if (error && error.unreadable !== undefined) { postMessage({ type: "unreadable", place: error.unreadable }); return; } console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
 // Asked for again with the next message when it could not be loaded ("Try again" sends one).
 async function startEngine() { engine = (await WebAssembly.instantiate((await download(settings.engineFile)).buffer, {})).instance.exports; floor = room(16); engineIsReady(); postMessage({ type: "started" }); }
 async function handle(message) {
