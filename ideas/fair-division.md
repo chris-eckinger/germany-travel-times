@@ -70,6 +70,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 59 | **What does the first suggestion cost?** | finding, a sentence for the launch and a tip for the help | a city suggested without thinking of the others makes the trips about a third longer (an hour across Germany, 20 to 28 minutes within one region); one suggestion from everybody, compared on the map, cuts that to a third or less | suggested as text, nothing to build |
 | 60 | **Whoever travels longest names the hour** | tried, hardly helps | saves the longest traveller 3 to 7 minutes; a fairer place saves about 30 | dropped; settle the place first, the hour later |
 | 61 | **Five, three, one: a rule for two** | tip for the help | with places named freely the second person is 3 h 31 worse off; with five places in the best colours of the map only 3 minutes | suggested as text, nothing to build |
+| 62 | **A shared flat, everybody works somewhere else** (where to live) | finding, an example | "Short and fair" costs 1 to 3 minutes per trip and takes 6 to 18 hours a month off the gap between flatmates | nothing to build, already there |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2030,6 +2031,29 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** Not as a function. As a tip it costs one line.
 
+## 62. A shared flat, everybody works somewhere else
+
+**Principle.** Research on dividing rent asks which room and which share of the rent leaves nobody envious; users of a public website found the solution that helps the worst-off person most the fairest ([Gal and others 2017](https://doi.org/10.1145/3131361), abstract). It starts when the flat is already found. Before that comes the question of where, and there the difference is paid in time every working day.
+
+**Test** (`shared_flat.py`): 1,200 workplaces drawn by residents, 60,000 homes, Mon-Thu average; 400 groups per line. Hours a month: 20 working days, both ways.
+
+| People, workplaces from the first | Best average: trip (shortest to longest), hours a month apart | "Short and fair": the same | Everybody within 45 min: best average / "Short and fair" / any home at all |
+|---|---|---|---|
+| 2, within 10 km | 25 (6 to 44), 25 h | 28 (23 to 33), 7 h | 55 / 84 / 85% |
+| 3, within 10 km | 28 (11 to 44), 22 h | 29 (19 to 39), 13 h | 63 / 75 / 81% |
+| 3, within 20 km | 45 (20 to 70), 33 h | 47 (32 to 63), 21 h | 18 / 24 / 27% |
+| 4, within 10 km | 29 (13 to 46), 22 h | 30 (18 to 42), 16 h | 53 / 62 / 68% |
+
+- **For one to three minutes more per trip, "Short and fair" takes 6 to 18 hours a month off the gap between the quickest and the slowest flatmate.** Section 25 found the same for two jobs; it holds for three and four people, more weakly.
+- **With workplaces up to 20 km apart, a flat within 45 minutes of all three exists in only one group in four.** So the colours of the map answer a question before the search begins: does this work at all?
+- **"Hours a month apart" says more than "10 minutes longer".** It is a way to put the difference in the notes and stories, not a new number for the page.
+
+**Where the comparison breaks.** Flatmates choose the flat they can get and pay for; the person with the long trip can be given the better room or a lower rent (section 39 has settling up for meetings).
+
+**Limits.** Homes are a sample, so the very best tile can be missed. Workplaces are drawn by residents, not by jobs, which makes them lie further out than real ones. Nobody cycles or drives; within 10 km many would.
+
+**Would a visitor notice it, and miss it?** Nothing to build; "Short and fair" does it already. A shared flat is a good third example for where to live, beside the couple and the family.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2155,3 +2179,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 53. First suggestion (section 59): `first_suggestion.py <numbers with list.f32> ../../docs/lists.json`, 18 seconds.
 54. The hour (section 60): `name_the_hour.py <folder>` with the Saturday files of point 51, 45 seconds.
 55. Five, three, one (section 61): `five_three_one.py <numbers with list.f32> ../../docs/lists.json`, a few seconds.
+56. Shared flat (section 62): `shared_flat.py <folder with homes.npy, jobs.npy and the output of workplaces.c>`, about a minute.
