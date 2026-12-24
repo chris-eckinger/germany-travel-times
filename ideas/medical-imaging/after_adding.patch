@@ -1,0 +1,24 @@
+diff --git a/web/main.js b/web/main.js
+index 7fb7d94b..b9f3bf5d 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1087,8 +1087,8 @@ function addSelectionAsPlace() {
+   state.places.push(place);
+   placesChanged();
+   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
+-  // Only when the page moved the map there and the visitor has not moved it since.
+-  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
++  // Only when the page moved the map there and the visitor has not moved it since. Not asked: how close the map is now, it may still be on its way there.
++  if (mapView.isWhereThePageBroughtIt()) showSurroundings();
+   if (spot) showSpot();                              // the question was how long it takes to there
+ }
+ function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
+@@ -1181,7 +1181,7 @@ function setUpSearch() {
+   input.addEventListener("focus", () => input.select()); input.addEventListener("pointerdown", () => { loadTrainStations().catch(() => { /* asked again by the search */ }); });          // the next search replaces the last one; the train stations are there when the address search is slow
+   input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
+   input.addEventListener("keydown", (event) => {
+-    if (event.key === "Enter") { clearTimeout(typingTimer); const first = !box.hidden && shownFor === input.value.trim() && box.querySelector(".searchResult"); if (first) { first.click(); return; } pickFirst = true; run(); }
++    if (event.key === "Enter") { event.preventDefault(); clearTimeout(typingTimer); const first = !box.hidden && shownFor === input.value.trim() && box.querySelector(".searchResult"); if (first) { first.click(); return; } pickFirst = true; run(); }
+     if (event.key === "Escape") { hide(); input.blur(); }
+     if (event.key === "ArrowDown" && box.querySelector(".searchResult")) { event.preventDefault(); box.querySelector(".searchResult").focus(); }
+   });

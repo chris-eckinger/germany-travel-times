@@ -48,6 +48,7 @@
 | 5zj | **All places at once, not one after the other:** the page's quick way for long lists already from 3 places on. From ultrasound that lights up the whole picture in one go | method, speed, measured in the page | the same picture. Laptop, 8 places: complete after 14 to 15 instead of 30 to 31 s; phone size, 6 places: 14 instead of 33 s; less memory. Price: a changed weight takes 2 to 4 s instead of 0.2 to 0.4 |
 | 5zk | **The machine's settings measured again:** six limits of the page that were set once. From CT, where the dose differs up to fourfold because of settings | check, measured in the page | the other limits are well set. Left over: a third search helper on phones, 5 places 9.8 instead of 11.8 s for 130 to 170 MB more; only with 5zj and after a try on a real phone |
 | 5zl | **No reading, no needle:** the filter slider shows no knob before the first result. From the displays of measuring devices | small repair, checked in the page | today the knob stands in the middle while the first map is calculated, as if a filter were set, then jumps. With three lines it appears where it belongs |
+| 5zm | **Still moving:** after a place is added with Enter, the map stays at street level instead of showing the travel times. From an irradiation machine that did not notice changes while its magnets were moving | repair, checked in the page | one Enter: today 500 m on the scale bar, repaired 10 km (laptop) or 20 km (phone). Two lines. The published page has the fault too |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1496,6 +1497,29 @@ With one place the third helper gains nothing certain on the first map (4.3 to 6
 
 **Checked** (`first_knob.js`): with and without a kept filter, and after a change of day; no script errors. The finished legend looks the same. **Limits:** Chromium only; the rule for Firefox is in the patch, but was not tried.
 
+## 5zm. Still moving (a literal method)
+
+**Principle.** The Therac-25, a machine for radiation treatment, gave six massive overdoses between 1985 and 1987 ([Leveson and Turner 1993](https://doi.org/10.1109/mc.1993.274940), abstract read). One of its faults, as commonly told: what a quick operator changed while the magnets were still moving was not noticed. The lesson: do not ask for the state of a thing that is still moving; ask where it is going. (Here nobody comes to harm; only the kind of fault is the same.)
+
+**Found** by using the page like a visitor: type "Göttingen", press Enter, and the map stands so close that only the own quarter is in view.
+
+**Why.** After a search the map flies to street level, and once the place is added it should fly back out to where the colours say something. That happened only if the map was "close" at that moment. After Enter it has just taken off, is still far out, and so nothing brings it back.
+
+| First place added by | Scale bar today, laptop / phone | Repaired |
+|---|---|---|
+| Enter in the search | **500 m / 500 m** | 10 km / 20 km |
+| ＋ beside the result | 10 km / 20 km | the same |
+| the card, at once or after 2 s | 10 km / 20 km | the same |
+| the card, after the visitor moved the map | stays where the visitor put it | the same |
+
+![Left: today after Enter. Right: repaired](medical-imaging/after_adding.png)
+
+**Second fault of the same kind.** One Enter does two different things. If the results are listed already, it chooses the place **and** adds it: the key press passes on to the button "Add as place", which gets the focus in the same moment. If Enter comes before the results, it only shows the place. Repaired, one Enter always shows it and a second one adds it.
+
+**Repair** (`after_adding.patch`, two lines in `main.js`, made for 00b2973c). The first line can be taken alone. For the second there is a choice: Enter could also always add at once; only the same key should always do the same.
+
+**Checked** (`after_adding.js`, `enter_key.js`): five ways of adding, two sizes, no script errors. **Limits:** Chromium only, one place name, no background map. The published page (the start page of the same state) shows the first fault too.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1678,6 +1702,11 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Maps of the cornea: one fixed colour scale or one fitted to each eye | one search, one letter read ([2001](https://doi.org/10.1016/s0886-3350(00)00844-0)), one title ([2007](https://doi.org/10.1016/j.ophtha.2007.03.051)) | eye doctors have the same quarrel: a fixed scale can be compared, but shows little where all values lie close together. Our answer is 5p, the window, beside the fixed scale |
 | Pictures while the scan still runs, newest papers; reporting, in German | one search each, only titles and abstracts seen | earlier pictures and coarse first, both there already; German: no usable hit |
 | The page as a visitor sees it: phone, four places, first map, a tapped tile | done | 5zl |
+| Accidents with irradiation machines caused by programs | one search, one abstract ([1993](https://doi.org/10.1109/mc.1993.274940)) | 5zm |
+| Surgery with a picture laid over the view | one search, one abstract ([2014](https://doi.org/10.2500/ajra.2014.28.4067)) | with everything laid into one view, 32% of the surgeons noticed a foreign body, with the aid on a second screen 60%. For us: what lies on the map hides the map; the aids here are switchable, nothing new |
+| Dental X-rays on the screen | one search, one abstract ([2009](https://doi.org/10.56373/2009-1-4), Norwegian with English summary) | finer pictures than needed did not improve the finding; fits "tiles no finer than the screen" |
+| Japanese: size and shrinking of pictures on the monitor | one search, two abstracts ([2007](https://doi.org/10.32287/td00000444), [thesis 2013](https://nagoya.repo.nii.ac.jp/record/16656/files/k10319_abstract.pdf)) | blobs are found as well in a small picture, and sooner; but shrinking a grid makes small signals vanish in a regular pattern. The second is the reason why railway arms vanish with coarser tiles (dropped before) |
+| The page as a visitor sees it: laptop, first and second place by search, coming back | done | 5zm |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

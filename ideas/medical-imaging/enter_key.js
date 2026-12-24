@@ -1,0 +1,10 @@
+// What does one Enter in the search do? Places in the list afterwards. enter.js SITE REPO PAGE
+const path=require('path'),{chromium}=require('playwright'),[,,site,repo,page]=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));
+(async()=>{const s=await serve(site);try{const b=await chromium.launch();
+for(const fix of [false,true])for(const way of ['list shown, quick press','list shown, key held 150 ms','typed and Enter at once','Enter twice']){const c=await b.newContext({viewport:{width:1280,height:800}}),p=await c.newPage();p.on('pageerror',e=>console.log('err',e.message));
+await c.route(u=>u.hostname!=='localhost',r=>r.abort());
+if(fix)await c.route(/\/main\.js/,async r=>{const a=await r.fetch();let t=await a.text();for(const [o,n] of [['if (event.key === "Enter") { clearTimeout(typingTimer);','if (event.key === "Enter") { event.preventDefault(); clearTimeout(typingTimer);'],['if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();','if (mapView.isWhereThePageBroughtIt()) showSurroundings();']]){if(t.split(o).length!==2)console.log('NOT FOUND',o);t=t.replace(o,n)}r.fulfill({response:a,body:t})});
+await p.goto(address+page);await p.waitForTimeout(1500);const box=p.locator('input[placeholder*="Search"]').first();await box.fill('Göttingen');
+if(way.startsWith('typed'))await box.press('Enter');else{await p.locator('.searchResult').first().waitFor({timeout:8000});await p.waitForTimeout(300);await box.press('Enter',way.includes('held')?{delay:150}:{});if(way==='Enter twice'){await p.waitForTimeout(250);await p.keyboard.press('Enter')}}
+await p.waitForTimeout(2500);console.log(fix?'both lines':'today',';',way,';',await p.evaluate(()=>[document.querySelectorAll('.placeRow, #placesSection li').length+' places',document.getElementById('addPlaceButton').textContent.trim(),document.querySelector('.maplibregl-ctrl-scale')?.textContent,'focus '+(document.activeElement.id||document.activeElement.tagName)].join(' | ')));await c.close()}
+await b.close()}finally{s.kill()}})()

@@ -132,3 +132,6 @@ for NARROWEST in 1.9 3; do NARROWEST=$NARROWEST node $OLDPWD/ideas/medical-imagi
 node $OLDPWD/ideas/medical-imaging/new_day.js $PAGE $REPOSITORY laptop 10
 # the slider's knob before the first result: the page needs first_knob.patch applied to docs/trial as well as to web
 for WORD in before after; do for FILTER in 0 120; do node $OLDPWD/ideas/medical-imaging/first_knob.js $PAGE $REPOSITORY $WORD $FILTER; done; done
+# where the map stands after a place was added, and what one Enter does
+for SIZE in laptop phone; do for WORD in before after; do node $OLDPWD/ideas/medical-imaging/after_adding.js $PAGE $REPOSITORY trial/ $SIZE $WORD; done; done
+node $OLDPWD/ideas/medical-imaging/enter_key.js $PAGE $REPOSITORY trial/
