@@ -1,4 +1,4 @@
-From 73de26f58344728c4e8b2853fd94ff57dc3177c6 Mon Sep 17 00:00:00 2001
+From bf7f3be6c3511b2333b54866a69e400db0c2e769 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 12:20:39 +0000
 Subject: [PATCH 1/4] Trial: hours together on a day out, a line on the card
@@ -74,33 +74,34 @@ index 00000000..bd371091
 +  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
 +})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
 diff --git a/web/main.js b/web/main.js
-index d925368d..f47e609f 100644
+index a83a8947..5c4d1b0a 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1608,7 +1608,7 @@ function changesLineOf(tile) {
+@@ -1743,7 +1743,7 @@ function changesLineOf(tile) {
  // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
  let showsMore = false, moreFor = -1;
  // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
--const CARD_TRIALS = [], MOST_ON_CARD = 2;
-+const CARD_TRIALS = ["together"], MOST_ON_CARD = 2;
+-const CARD_TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without"], MOST_ON_CARD = 2;
++const CARD_TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without", "together"], MOST_ON_CARD = 2;
  function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
  const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
- // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
-@@ -1760,8 +1760,9 @@ function meanHours(jobs, hoursOf) {
+ // "Hamburg has the longest trip at all good places": under the choice between the average and the longest trip, from three places on. Only when the times that are in memory anyway show
+@@ -1956,9 +1956,10 @@ function meanHours(jobs, hoursOf) {
  function renderBesideMap() {
    if (!regionMap) return;
    const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
 -  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
--  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back);
 +  const together = isTogetherOn() ? togetherJobs() : null, isTogetherHeld = Boolean(together) && regionMap.isMetered() && togetherFor !== state.selection.tile;
 +  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...(together && !isTogetherHeld ? [...together.there, ...together.back] : []), ...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
-+  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTogether(together, isTogetherHeld);
+   const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderTogether(together, isTogetherHeld);
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -1793,6 +1794,25 @@ function renderBack(jobs) {
-   const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
-   writeText(element("backLine"), text);
+@@ -1990,6 +1991,25 @@ function renderBack(jobs) {
+   const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), { time, last } = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : { last: "", time: jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished") };
+   writeHtml(element("backLine"), [time, last].filter(Boolean).map((text) => "<div>" + markNames(escapeText(text)) + "</div>").join(""));
  }
 +// Trial "together": how long everybody can be at this spot on one day (together.js). It needs the single trips both ways, so it is worked out for the tapped spot alone.
 +let togetherFor = -1;                                // on mobile data the spot for which it was asked
@@ -118,32 +119,32 @@ index d925368d..f47e609f 100644
 +  const make = laterPart("together", () => Promise.all([import("./together.js"), import("./trips.js")]).then(([{ togetherOf, togetherText }, { clockText }]) => ({ togetherOf, togetherText, clockText })));
 +  let shown = { line: both.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Time together: could not be loaded" : "Time together: calculating…", why: "" };
 +  if (make && [...there, ...back].every(Boolean)) shown = make.togetherText(make.togetherOf(jobs.there.map((job, at) => ({ name: shortNameOf(nameOfJob(job)).split(",")[0], there: there[at], back: back[at], shift: clockShiftAt(job.tile) }))), { clockText: make.clockText, shift: clockShiftAt(tile), dayText: kindLabel(state.kindOfDay) });
-+  if (element("togetherLine").textContent !== shown.line) element("togetherLine").textContent = shown.line; if (element("togetherWhy").textContent !== shown.why) element("togetherWhy").textContent = shown.why;
++  writeText(element("togetherLine"), shown.line); writeText(element("togetherWhy"), shown.why);
 +  element("togetherFold").classList.toggle("isEmpty", !shown.why);
 +}
  // On a laptop the card lies on the map. When it, or the strip of a trial, covers the spot that was clicked, the map moves the shorter way out from under it.
  // The card grows while its times come in, so the map waits until the times are there and the height has stayed the same for a moment: one move, not three.
  // No move any more after the visitor has moved the map.
 diff --git a/web/settings.js b/web/settings.js
-index e2a89370..e6e9221a 100644
+index 6b3d818b..3709f557 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -226,6 +226,7 @@ export const TRIALS = [
-   { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
-   // Third list, by theme (trials/interface/third-list.md).
-   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
+@@ -239,6 +239,7 @@ export const TRIALS = [
+   { key: "without", label: "What if a line didn’t run", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a spot and press the button on the card: how much longer it takes without the line used most there, and the way out." },
+   { key: "openup", label: "How quickly a place opens up", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "With one place, press the button under “Show tiles”: how many people you reach after 1, 2 or 6 hours, and what is usual there." },
+   { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With seven places or more, or by the longest trip, tap a town and press “More”: all four kinds of day for the whole list." },
 +  { key: "together", label: "Hours together", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap a town: the card says how long all of you can be there together on one day. Tap the line for the reason." },
- ];
- export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
- export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+   // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
+   { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
+   { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
 diff --git a/web/style.css b/web/style.css
-index 26f0f23d..4b8fd3d7 100644
+index cc46fd58..ce42c81a 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -501,3 +501,5 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
- #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
- #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
- #backLine { color: var(--ink); }
+@@ -511,3 +511,5 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #openUpRow { margin-top: 8px; } #openUpBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #openUpPicture { touch-action: pan-y; cursor: crosshair; } #openUpPicture svg { display: block; width: 100%; height: auto; }
+ #openUpPicture text { font-size: 9px; fill: var(--muted); } #openUpPicture .grid { stroke: var(--grid); } #openUpPicture .usual { fill: var(--muted); fill-opacity: 0.22; } #openUpPicture polyline.own { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+ #openUpPicture circle.own { fill: var(--accent); stroke: var(--surface); stroke-width: 2; } #openUpPicture .moment { stroke: var(--ink2); stroke-width: 1; } #openUpSlider { width: 100%; margin: 0; }
 +#togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
 +#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
 diff --git a/web/together.js b/web/together.js
@@ -175,13 +176,13 @@ index 00000000..67252897
 +  return { line, why: rule + (seconds >= FEWEST_SECONDS ? last.name + " arrives last, at " + there + (first === last ? ", and has to leave first, at " : "; " + first.name + " has to leave first, at ") + back + "." : last.name + " would only arrive at " + there + (first === last ? " and" : ", and " + first.name) + " would have to leave at " + back + ".") };
 +}
 diff --git a/web/trialguide.js b/web/trialguide.js
-index ea85956d..6463998b 100644
+index f974724a..cbc783eb 100644
 --- a/web/trialguide.js
 +++ b/web/trialguide.js
-@@ -21,6 +21,7 @@ export const GUIDES = {
-   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
-   resultmaps: { places: ["Köln"], point: "#searchInput" },
-   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
+@@ -32,6 +32,7 @@ export const GUIDES = {
+   towns: { places: ["Praha"], press: "#townListButton", point: "#townListRow", needs: { least: 1 } },
+   more: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#moreButton", point: "#tripLines", needs: { least: 1 } },
+   weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
 +  together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
  };
  export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));

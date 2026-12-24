@@ -1,4 +1,4 @@
-From da4ea77d3732bc0bdbe0e0d92ec35c3f7af58748 Mon Sep 17 00:00:00 2001
+From d018d6cab6c4560733de0355a5133a7b51ee4cde Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:40:31 +0000
 Subject: [PATCH 4/4] Trials: no private names on paper, and "Show me" starts
@@ -11,25 +11,25 @@ no buttons.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  checks/site/README.md            |  2 +-
- checks/site/second_check.js      |  6 +++---
+ checks/site/second_check.js      |  7 ++++---
  checks/site/trial_names_check.js | 24 ++++++++++++++++++++++++
- web/main.js                      |  6 ++++--
+ web/main.js                      | 18 +++++++++++-------
  web/style.css                    |  1 +
- 5 files changed, 33 insertions(+), 6 deletions(-)
+ 5 files changed, 41 insertions(+), 11 deletions(-)
  create mode 100644 checks/site/trial_names_check.js
 
 diff --git a/checks/site/README.md b/checks/site/README.md
-index dab16939..5e0ee20f 100644
+index 1eeeb201..9d7e428c 100644
 --- a/checks/site/README.md
 +++ b/checks/site/README.md
-@@ -82,4 +82,4 @@ Proven on 23 December 2026 with faults put in on purpose: another walking speed,
+@@ -86,4 +86,4 @@ Proven on 23 December 2026 with faults put in on purpose: another walking speed,
  
- **Added on 24 Dec 2026.** `ranges_and_towns_check.js` (the slider of every place, and the list of towns), at phone and laptop size: `node checks/site/ranges_and_towns_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card and the picture name towns in Romania, Norway and Great Britain.
+ **Added on 24 Dec 2026, trials "Quicker than usual" and "Until when the same day".** `usual_check.js`: the line against a calculation of its own in Romania, Czechia, Norway, Great Britain and Germany, and silence across a border and on a Saturday. `overnight_check.js`: the line, and that of "There before dark", against the page's hourly times in Great Britain, Norway, Romania, Czechia and from Germany to Denmark and Sweden. `usual_times.js` is no check: it measures what is usual in each country, and `prototype/fit_usual.mjs` makes `web/usualtimes.js` from it. Both are due again when timetables or countries change much. `goodfor_check.js`: the words of "What a trip is good for" against real ways there and back, from two calculations, for 14 places in 7 areas; the second seven were not used to choose the margin of the evening. `without_check.js`: what the card says without the line used most at a spot, eight scenes in seven countries; the search without a change has to give the card's time. `open_up_check.js`: the residents reached from one tile in seven against every tile, the usual range, and the views that have none. `open_up_times.js` is no check: it measures that range for every country. `card_lines_long_list_check.js`: a long list with all of these trials on.
  
 -**Added on 24 Dec 2026, three trials.** `together_check.js` (hours together on a day out), `suits_check.js` (whom does it suit best) and `second_check.js` (a second meeting place, also with 49 places), each against a plain recount: `node checks/site/second_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures.
 +**Added on 24 Dec 2026, three trials.** `together_check.js` (hours together on a day out), `suits_check.js` (whom does it suit best) and `second_check.js` (a second meeting place, also with 49 places), each against a plain recount: `node checks/site/second_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures. `trial_names_check.js`: no house number and no "My location" in their saved pictures and on paper.
 diff --git a/checks/site/second_check.js b/checks/site/second_check.js
-index f2187c04..a5a14bd1 100644
+index f2187c04..399d8e54 100644
 --- a/checks/site/second_check.js
 +++ b/checks/site/second_check.js
 @@ -16,7 +16,7 @@ const SPOTS = [[11.5587, 48.1402], [13.3691, 52.5256], [9.1829, 48.7841], [8.813
@@ -50,9 +50,11 @@ index f2187c04..a5a14bd1 100644
      const began = Date.now(); await tab.evaluate(() => document.getElementById("secondButton").click()); if (isLong) { await tab.waitForTimeout(4000); const waiting = await tab.evaluate(() => document.body.innerText.match(/Calculating[^\n]*/i)); check(`${name}: the page says that it is calculating`, Boolean(waiting), waiting ? waiting[0] : ""); if (shots) await tab.screenshot({ path: `${shots}/second-${size}-waiting.png` }); } await done(); const seconds = ((Date.now() - began - 1400) / 1000).toFixed(1);
      const recount = (times) => times.reduce((sum, [key, weight, time]) => sum + weight * Math.min(time, known.get(key)), 0) / times.reduce((sum, [, weight]) => sum + weight, 0);
      if (!isLong) {
-@@ -46,7 +46,7 @@ const SPOTS = [[11.5587, 48.1402], [13.3691, 52.5256], [9.1829, 48.7841], [8.813
+@@ -45,8 +45,9 @@ const SPOTS = [[11.5587, 48.1402], [13.3691, 52.5256], [9.1829, 48.7841], [8.813
+     let worst = 0; const cards = [];
      for (const spot of SPOTS) { await tap(spot); await tab.waitForFunction(() => germanyTravelTimes.wantedNow().every(({ key }) => germanyTravelTimes.regionMap.hoursAt(key, germanyTravelTimes.state.selection.tile)), null, { timeout: 100000 }); await tab.waitForTimeout(600); const now = await read(); worst = Math.max(worst, Math.abs(now.value - recount(now.times))); const coming = now.times.filter(([key, , time]) => time < known.get(key)).length; cards.push(`${now.value.toFixed(2)} for ${recount(now.times).toFixed(2)}, ${coming} come: ${now.card}`); }
      check(`${name}: tapped tiles show the recount`, worst < 0.1, `at most ${worst.toFixed(3)} min apart in ${SPOTS.length}${isLong ? "; " + seconds + " s" : ""}`); for (const card of cards) console.log("          " + card);
++    check(`${name}: no other time on the card that counts only one meeting place`, !cards.some((card) => /Morning|Evening|Of this|checks the timetable/.test(card)));
      if (shots) { await tab.waitForTimeout(2500); await tab.screenshot({ path: `${shots}/second-${size}-${GROUPS.indexOf(group)}.png` }); }
 -    if (isLong) { await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [11.5, 48.6], zoom: 7.6 })); await done(); await tap(SPOTS[0]); await tab.waitForTimeout(1500); const now = await read(); check(`${name}: also after moving the map`, Math.abs(now.value - recount(now.times)) < 0.1, now.value.toFixed(2)); await tab.evaluate((zoom) => germanyTravelTimes.map.jumpTo({ center: [10, 51.2], zoom }), isPhone ? 5.2 : 6.2); await done(); }
 +    if (isLong) { await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [11.5, 48.6], zoom: 7.6 })); await done(); await tap(SPOTS[0]); await tab.waitForTimeout(1500); const now = await read(); check(`${name}: also after moving the map`, Math.abs(now.value - recount(now.times)) < 0.1, now.value.toFixed(2)); await tab.evaluate((zoom) => germanyTravelTimes.map.jumpTo({ center: [10, 52.2], zoom }), isPhone ? 5.2 : 6.2); await done(); }
@@ -61,7 +63,7 @@ index f2187c04..a5a14bd1 100644
    }
 diff --git a/checks/site/trial_names_check.js b/checks/site/trial_names_check.js
 new file mode 100644
-index 00000000..dce78426
+index 00000000..26314aba
 --- /dev/null
 +++ b/checks/site/trial_names_check.js
 @@ -0,0 +1,24 @@
@@ -69,11 +71,11 @@ index 00000000..dce78426
 +//     node checks/site/trial_names_check.js <site folder> <page, such as trial/>
 +const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start = ""] = process.argv;
 +let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + String(detail).slice(0, 600) + ")" : "")); };
-+const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }), BAD = /941|872|My location/;
-+const PLACES = [place("My location", 51.5367, 9.9259), place("Mia, Musterstraße 941", 53.5527, 10.0079), place("Probeweg 872b, Köln", 50.943, 6.9587), place("Utrecht", 52.0893, 5.1097), place("Leipzig", 51.3453, 12.3822)];
++const place = (name, latitude, longitude, near) => ({ ...(near ? { near } : {}), identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }), BAD = /941|872|My location/;
++const PLACES = [place("My location", 51.5367, 9.9259), place("Mia, Musterstraße 941", 53.5527, 10.0079, { town: "Hamburg", street: "Musterstraße", number: "941" }), place("Probeweg 872b, Köln", 50.943, 6.9587, { town: "Köln" }), place("Utrecht", 52.0893, 5.1097), place("Leipzig", 51.3453, 12.3822)];
 +(async () => {
 +  const server = await serve(path.resolve(site)), browser = await chromium.launch();
-+  for (const [key, places] of [["suits", PLACES.slice(0, 3)], ["second", PLACES]]) {
++  for (const [key, places] of [["suits", PLACES.slice(0, 3)], ["second", PLACES], ["second", [PLACES[1], PLACES[0], ...PLACES.slice(2)]]]) {
 +    const context = await browser.newContext({ viewport: { width: 1366, height: 800 }, acceptDownloads: true }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message)); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
 +    await tab.addInitScript(() => { globalThis.written = []; const { fillText } = CanvasRenderingContext2D.prototype; CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { globalThis.written.push(String(text)); return fillText.call(this, text, ...rest); }; });
 +    await tab.goto(address + "privacy.html"); await tab.evaluate(([key, places]) => localStorage.setItem(key, JSON.stringify({ places, lists: [] })), [start === "trial/" ? "travel-times-trial-v1" : "travel-times-v1", places]); await tab.goto(address + start + "#trials=1&" + key + "=on");
@@ -90,11 +92,21 @@ index 00000000..dce78426
 +  console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 +})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
 diff --git a/web/main.js b/web/main.js
-index 9e506fc0..da85ec1f 100644
+index 7542f77e..56a349fc 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1232,10 +1232,12 @@ function pointAt(selector) {
-   if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: "center" }); }
+@@ -361,7 +361,8 @@ function timesTo(tile, orShown) {
+ }
+ function averageOfFirst() { const known = firstPlace && timesTo(firstPlace.tile), jobs = wantedJobs(); if (!known) return null; return jobs.reduce((sum, job) => sum + job.weight * known.get(keyOf(job)), 0) / jobs.reduce((sum, job) => sum + job.weight, 0); }
+ function askSecond(selection) {
+-  firstPlace = selection ? { tile: selection.tile, latitude: tiles.point(selection.tile)[0] / 1e7, longitude: tiles.point(selection.tile)[1] / 1e7, name: (state.places.find((place) => place.tile === selection.tile) || selection).name.replace(/^Near /, "") } : null;
++  const known = selection && (state.places.find((place) => place.tile === selection.tile) || selection);      // near: with it a shared name loses its house number
++  firstPlace = selection ? { tile: selection.tile, latitude: tiles.point(selection.tile)[0] / 1e7, longitude: tiles.point(selection.tile)[1] / 1e7, name: known.name.replace(/^Near /, ""), near: known.near } : null;
+   mapView.setHere(firstPlace); showValues(); renderSwitches();
+   announce(firstPlace ? "The map now shows the average with a second meeting place beside " + firstPlace.name + "." : "One meeting place again.");
+ }
+@@ -1243,10 +1244,12 @@ function pointAt(selector) {
+   if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: target.offsetHeight > 0.8 * element("panelBody").clientHeight ? "start" : "center" }); }
    target.classList.add("pointedAt");
  }
 +// What an example or the visitor compared with or asked for does not reach into the next example.
@@ -102,25 +114,69 @@ index 9e506fc0..da85ec1f 100644
  function endGuide() {
    guideRun = null; pointAt(""); if (strip) strip.isBusy = false; if (!guided) return;
    const { own, view } = guided; guided = null;
--  endNow(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
+-  endNow(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); } takeOwn(own, true);
 +  endNow(); alone = null; forgetQuestions(); Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
    if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
    renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
  }
-@@ -1251,7 +1253,7 @@ async function showGuide(key) {
+@@ -1262,7 +1265,7 @@ async function showGuide(key) {
    try {
      await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
      if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
--    endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average";
-+    endNow(); pointAt(""); alone = null; forgetQuestions(); state.selection = null; acrossPlaces = "average";
-     Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
+-    endNow(); pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
++    endNow(); pointAt(""); alone = null; forgetQuestions(); state.selection = null; showsMore = false; acrossPlaces = "average";
+     Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
      if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
      if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
+@@ -1642,7 +1645,7 @@ function renderHours() {
+ // Trial "slow" (slow.js): what the time is made of. For the longest trip only that one counts.
+ function slowOf(tile) {
+   const counted = jobsAt(tile), value = valueAt(tile);
+-  if (trialChoice("slow") !== "on" || !shares || !(value > 0) || isComparing() || isTheOnlyPlace(tile) || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return null;
++  if (trialChoice("slow") !== "on" || secondShown() || !shares || !(value > 0) || isComparing() || isTheOnlyPlace(tile) || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return null;
+   const times = longestShown() ? counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())) : null, chosen = times ? [counted[times.indexOf(Math.max(...times))]] : counted;
+   const parts = chosen.map((job) => { const waits = job && regionMap.waitsAt(keyOf(job), tile), walks = job && regionMap.endWalksAt(keyOf(job), tile); return waits && walks ? { ...slowPartsOf(waits, walks, shares), weight: job.weight } : null; });
+   return parts.every(Boolean) ? slowMinutes(parts, value) : null;
+@@ -1705,6 +1708,7 @@ function overnightLineOf(tile) {
+ // The lines of these trials as { key, html, unusual }: html is "" when there is nothing to say; unusual is 1 minus the share of the country's towns where such a line stands, for the rule that only the most
+ // unusual line stays on the card. What makes it slow counts either way, by waiting or by walking, hence twice.
+ function furtherLinesOf(tile) {
++  if (secondShown()) return [];                                          // the number is an average with two meeting places, not a trip
+   const slow = slowOf(tile), country = keyOfTile(tile), rare = slow ? Math.max(rarity(country, "wait", slow.wait / slow.total), rarity(country, "walk", slow.walk / slow.total)) : 0;
+   return [{ key: "goodfor", ...goodforLineOf(tile) }, { key: "daylight", ...daylightLineOf(tile) }, { key: "overnight", ...overnightLineOf(tile) }, { key: "usual", ...usualLineOf(tile) }, { key: "slow", html: slowLineOf(tile), unusual: Math.max(0, +(2 * rare - 1).toFixed(2)) }];
+ }
+@@ -1755,7 +1759,7 @@ async function findWithout(tile) {
+ function dropWithout() { const tile = state.selection && state.selection.tile; if (!withoutFor || (state.selection && isCalculated() && shares && withoutFor.mark === markOfSpent(tile))) return; const isUnderWay = !withoutFor.isDone; withoutFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); }
+ function stopWithout() { withoutFor = null; import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); renderSelection(); const button = document.getElementById("withoutButton"); if (button) button.focus({ preventScroll: true }); }
+ function withoutHtmlOf(tile) {
+-  if (!isOnCard("without") || regionMap.isLong() || !shares || !(valueAt(tile) > 0) || isComparing() || isTheOnlyPlace(tile) || !jobsAt(tile).length || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
++  if (!isOnCard("without") || secondShown() || regionMap.isLong() || !shares || !(valueAt(tile) > 0) || isComparing() || isTheOnlyPlace(tile) || !jobsAt(tile).length || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+   if (!withoutFor) return "<button id=\"withoutButton\" class=\"spentButton\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">What if a line didn’t run?</button>";
+   if (!withoutFor.isDone) return "<span class=\"quietText\" role=\"status\">Searching without the line used most here" + (withoutFor.count > 1 ? ", place " + (withoutFor.place + 1) + " of " + withoutFor.count : "") + " … <span class=\"withoutShare\" aria-hidden=\"true\">" + Math.round(100 * withoutFor.share) + "%</span></span> <button id=\"withoutStop\" class=\"spentButton\" type=\"button\">Stop</button>";
+   if (!withoutFor.found.some(({ lines }) => lines)) return "<span class=\"quietText\">This could not be worked out for this spot.</span>";
+@@ -1812,7 +1816,7 @@ let longestAtGood = { mark: "", movedAt: -1, name: "" };
+ function renderLongestAtGood() {
+   let note = document.getElementById("longestAtGood");
+   if (!note) { note = document.createElement("div"); note.id = "longestAtGood"; note.className = "note"; element("acrossSwitch").after(note); }
+-  const jobs = wantedJobs(), isAsked = jobs.length > 2 && placeTimesReady() && acrossPlaces === "average" && !placesAreApart() && !placeAlone(), mark = isAsked ? JSON.stringify([jobs.map((job) => [keyOf(job), job.weight]), partsThatCount()]) : "";
++  const jobs = wantedJobs(), isAsked = jobs.length > 2 && placeTimesReady() && acrossPlaces === "average" && !secondShown() && !placesAreApart() && !placeAlone(), mark = isAsked ? JSON.stringify([jobs.map((job) => [keyOf(job), job.weight]), partsThatCount()]) : "";
+   if (longestAtGood.mark !== mark) longestAtGood = { mark, movedAt: -1, name: "" };
+   const { isDone, marks } = regionMap.state;
+   if (isAsked && !longestAtGood.name && isDone && countedJobs.length === jobs.length && longestAtGood.movedAt !== marks.movedAt) {
+@@ -1841,7 +1845,7 @@ function unusualPartOf(tile, orShown) {
+ function walkPartOf(tile) { const found = regionMap.endWalksAt(keyOf(jobsAt(tile)[0]), tile), long = found ? found.walks.filter((walk, entry) => walk >= LONG_WALK_SECONDS && found.counts.subarray(24 * entry, 24 * entry + 24).some(Boolean)) : []; return long.length ? Math.min(...long) / 60 / valueAt(tile) : 0; }
+ // The tile's time in each part of the day, once every place is in. onlyUnusual: those that stand out; the night never does, it is nearly always longer.
+ function daypartLineOf(tile, onlyUnusual = false, orShown = false) {
+-  if (longestShown() || state.activeDaypart >= 0 || valueAt(tile, orShown) === null || jobsAt(tile, orShown).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
++  if (longestShown() || secondShown() || state.activeDaypart >= 0 || valueAt(tile, orShown) === null || jobsAt(tile, orShown).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+   if (tiles.hasNoStop(tile) && Number.isNaN(valueAt(tile, orShown))) return "";      // said once
+   const nightNames = nightsApart().map((daypart) => daypart.name), parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).filter(([name, own]) => !onlyUnusual || (!nightNames.includes(name) && standsOut(regionMap.valueForShares(tile, own, orShown), valueAt(tile, orShown)))).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(regionMap.valueForShares(tile, own, orShown)) + "</b></span>");
+   return parts.length > (onlyUnusual ? 0 : 1) ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 diff --git a/web/style.css b/web/style.css
-index de8736af..277247a7 100644
+index f6e04858..6a1f6319 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -445,6 +445,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
+@@ -447,6 +447,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
    #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
    #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
    #printSheet #legendNote { display: block; }
