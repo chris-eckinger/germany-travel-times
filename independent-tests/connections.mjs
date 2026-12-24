@@ -32,7 +32,7 @@ export async function load(names, kind) {
   const before = { weekday: "weekday", friday: "weekday", saturday: "friday", sunday: "saturday" }[kind], after = { weekday: "weekday", friday: "saturday", saturday: "sunday", sunday: "weekday" }[kind];
   const kinds = [before, kind, after];
   if (withGermany) {
-    const countries = keys.length ? describeCountries(index, keys, manifest, () => true) : { parts: [], links: [], groups: [], stationCount: manifest.stations.count, offsets: { germany: 0 }, homeStationCount: manifest.stations.count };
+    const countries = keys.length ? describeCountries(index, keys, manifest, () => true) : { feeds: [], parts: [], links: [], groups: [], sets: [], pairs: [], stationCount: manifest.stations.count, offsets: { germany: 0 }, homeStationCount: manifest.stations.count };
     stationCount = countries.stationCount;
     canonical = await loadCanonicalStations(countries);
     footpaths = await loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical);
