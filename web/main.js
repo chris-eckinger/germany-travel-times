@@ -18,7 +18,7 @@ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
 import { slowLine, slowMinutes, slowPartsOf, spentLines, spentMinutes } from "./slow.js";
 import { lastThereBy, secondsIn, sunAt } from "./daylight.js";
-import { clock, lastSameDay, overnightWords } from "./overnight.js";
+import { arriveClock, lastSameDay, leaveClock, overnightWords } from "./overnight.js";
 import { goodFor, goodForWords } from "./purpose.js";
 import { rarity, roundKilometres, unusualTime, usualWords } from "./usual.js";
 import { followRestingFinger } from "./slide.js";
@@ -1607,7 +1607,7 @@ function usualLineOf(tile) {
 }
 // The clocks at the start and at the goal of a trip, in hours ahead of Central European Time, on which all trips run.
 const clocksOf = (job, tile) => (state.direction === "from" ? [job.tile, tile] : [tile, job.tile]).map(clockShiftAt);
-// Trial "daylight" (daylight.js): until when one has to leave to be there before today's sunset. With several places the one that has to leave first.
+// Trial "daylight" (daylight.js): until when one has to leave to be there before today's sunset, with five minutes in hand. With several places the one that has to leave first.
 function daylightLineOf(tile) {
   const counted = jobsAt(tile);
   if (trialChoice("daylight") !== "on" || isComparing() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return NO_LINE;
@@ -1615,11 +1615,11 @@ function daylightLineOf(tile) {
     const walks = regionMap.endWalksAt(keyOf(job), tile), goal = state.direction === "from" ? tile : job.tile, key = keyOfTile(goal); if (!walks || !key) return null;
     const timeZone = key === HOME_KEY ? "Europe/Berlin" : countryIndex.countries[key].time_zone, [year, month, day] = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date()).split("-").map(Number), [latitude, longitude] = tiles.point(goal).map((one) => one / 1e7), sun = sunAt(year, month, day, latitude, longitude);
     if (typeof sun === "string") return { job, sun };
-    const [leaveAhead, arriveAhead] = clocksOf(job, tile), sunset = (secondsIn(sun.down, timeZone) + 21 * 3600) % 86400 + 3 * 3600, leave = lastThereBy(walks.trips, sunset - 3600 * arriveAhead); return { job, sunset, leave: leave === null ? null : leave + 3600 * leaveAhead, isNear: walks.onFoot < 3600 || valueAt(tile) < 60 };
+    const [leaveAhead, arriveAhead] = clocksOf(job, tile), sunset = (secondsIn(sun.down, timeZone) + 21 * 3600) % 86400 + 3 * 3600, last = lastThereBy(walks.trips, sunset - 3600 * arriveAhead - 300); return { job, sunset, leave: last && last.leave + 3600 * leaveAhead, arrive: last && last.arrive + 3600 * arriveAhead, isNear: walks.onFoot < 3600 || valueAt(tile) < 60 };
   });
   if (all.some((one) => !one || one.sun === "light" || one.isNear)) return NO_LINE;
-  const { job, sun, sunset, leave } = all.sort((one, other) => (one.leave ?? -1) - (other.leave ?? -1))[0], exact = sunset && Math.floor(sunset / 3600) % 24 + ":" + String(Math.round(sunset % 3600 / 60)).padStart(2, "0");
-  const words = sun === "dark" ? "the sun does not rise there these days" : leave === null || leave < 5 * 3600 ? "there before sunset, " + exact + ", only if you leave before 5:00" : "there before sunset, " + exact + ", if you leave by " + clock(leave);
+  const { job, sun, sunset, leave, arrive } = all.sort((one, other) => (one.leave ?? -1) - (other.leave ?? -1))[0], exact = sunset && Math.floor(sunset / 3600) % 24 + ":" + String(Math.round(sunset % 3600 / 60)).padStart(2, "0");
+  const words = sun === "dark" ? "the sun does not rise there these days" : leave === null ? "not there before sunset, " + exact + ", on the same day" : "there before sunset, " + exact + ", if you leave by " + leaveClock(leave) + " (arrives " + arriveClock(arrive) + ")";
   return { html: "<span class=\"quietText daylightLine\">" + (all.length === 1 || sun === "dark" ? words[0].toUpperCase() + words.slice(1) : (state.direction === "from" ? "From " : "To ") + "<span translate=\"no\">" + escapeText(shortNameOf(nameOfJob(job))) + "</span>: " + words) + "</span>", unusual: 0 };
 }
 // Trial "goodfor" (purpose.js): an evening, a day out, or better stay the night. With several places the one with the longest trip decides, because everybody has to get home.
@@ -1634,10 +1634,10 @@ function goodforLineOf(tile) {
 function overnightLineOf(tile) {
   const counted = jobsAt(tile);
   if (trialChoice("overnight") !== "on" || isComparing() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return NO_LINE;
-  const all = counted.map((job) => { const walks = regionMap.endWalksAt(keyOf(job), tile); return walks && { job, found: lastSameDay(walks.trips, walks.onFoot, ...clocksOf(job, tile)) }; }); if (all.some((one) => !one)) return NO_LINE;
-  const first = all.filter((one) => one.found).sort((one, other) => one.found.leave - other.found.leave)[0], words = first ? overnightWords(first.found, minutesText) : ""; if (!words) return NO_LINE;
+  const all = counted.map((job) => { const walks = regionMap.endWalksAt(keyOf(job), tile); return walks && { job, found: lastSameDay(walks.trips, walks.onFoot, ...clocksOf(job, tile), state.direction === "from") }; }); if (all.some((one) => !one)) return NO_LINE;
+  const first = all.filter((one) => one.found).sort((one, other) => one.found.leave - other.found.leave)[0], words = first ? overnightWords(first.found) : ""; if (!words) return NO_LINE;
   const name = "<span translate=\"no\">" + escapeText(shortNameOf(nameOfJob(first.job))) + "</span>";
-  return { html: "<span class=\"quietText overnightLine\">" + (all.length === 1 ? words[0].toUpperCase() + words.slice(1) : (state.direction === "from" ? "From " : "To ") + name + ": " + words) + "</span>", unusual: rarity(keyOfTile(tile), "leave", first.found.leave / 60) };
+  return { html: "<span class=\"quietText overnightLine\">" + (all.length === 1 ? words[0].toUpperCase() + words.slice(1) : (state.direction === "from" ? "From " : "To ") + name + ": " + words) + "</span>", unusual: 0.9 };      // it stands for one town in 8 to 170 only (measured in six countries)
 }
 // The lines of these trials as { key, html, unusual }: html is "" when there is nothing to say; unusual is 1 minus the share of the country's towns where such a line stands, for the rule that only the most
 // unusual line stays on the card. What makes it slow counts either way, by waiting or by walking, hence twice.

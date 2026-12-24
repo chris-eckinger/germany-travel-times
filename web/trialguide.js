@@ -23,7 +23,7 @@ export const GUIDES = {
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
   daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
-  overnight: { places: ["Praha"], tap: [[17.5747, 50.1575]], point: ".overnightLine", needs: { least: 1 } },
+  overnight: { places: ["Praha"], tap: [[13.7747, 49.0586]], point: ".overnightLine", needs: { least: 1 } },
   usual: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".usualLine", needs: { least: 1 } },
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
   without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
