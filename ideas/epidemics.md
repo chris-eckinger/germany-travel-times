@@ -11,7 +11,7 @@ Working note, begun 24 December 2026. `SPEC.md` ranks above it. Nothing here is 
 | 3 | **Forecast from the first few cases:** which calculated tiles tell most about the rest? | method, finding | ten well-chosen tiles give all others to 8 min; the best-linked places are the worst choice | for the sessions on estimates; not a speed-up by itself |
 | 4 | **Finding the origin:** how many travel times give away where somebody lives? | rule for anything shared | one time: about 200,000 residents fit; three times to the minute: about 450 | rule: share one spot, or round |
 | 5 | **The influenza of 1889 took the train** | story, tested | the French dates agree only weakly with today's travel times | dropped |
-| 6 | **How France shrank:** hours from Paris in 1782, 1814, 1834, 1900 and today | picture, story | Nice: 221 hours in 1782, 17 h 28 in 1900, 6 h 02 today; Le Havre hardly changed since 1900 | picture for the launch or a post, owner decides |
+| 6 | **How France shrank:** hours from Paris in 1782, 1814, 1834, 1900 and today | picture, story | Nice: 221 hours in 1782, 17 h 28 in 1900, 6 h 02 today; Le Havre gained least since 1900 (3 h 00, now 2 h 16) | picture for the launch or a post, owner decides |
 
 **How the field thinks.** An outbreak looks chaotic on a map because people do not travel evenly in all directions. Measured by how closely places are linked, it becomes a simple wave: the closely linked are reached first, the edge last, almost wherever it begins. So the field asks less "how far?" than "how well linked is this place in general?".
 
@@ -148,7 +148,7 @@ Avignon follows Paris after one day, Versailles after six, Lille after nineteen.
 | Brest | 270 h | 175 h | 61 h | 36:00 | 13:31 | 10:40 | 3:43 | 5:14 |
 | **Le Havre** | 97 h | 52 h | 17 h | 5:15 | 4:10 | 3:00 | **2:16** | **3:27** |
 
-- **The coach became about three times as fast from 1782 to 1834**, before any railway: 1.6 times by 1814 and 1.5 times again by 1834, for the middle town.
+- **The coach became about two and a half times as fast from 1782 to 1834**, before any railway: 1.6 times by 1814 and 1.5 times again by 1834, for the middle town.
 - **Since 1900 the trips have become 2.5 times as fast** (middle of 15 towns), but very unevenly: Strasbourg 3.7 times, Calais and Le Havre 1.3 times.
 - **To Le Havre, somebody who starts at any moment today needs longer on average (3:27) than the train of 1900 took (3:00).** This compares two different things, a trip with waiting and one without; it shows how much waiting weighs, not that the train was better then.
 
