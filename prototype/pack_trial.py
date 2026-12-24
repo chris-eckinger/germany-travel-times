@@ -42,7 +42,7 @@ used, open_ = set(), ["main.js", "tileworker.js", "regionsearch.js", "regionhelp
 while open_:                                      # only the modules that are really used
     name = open_.pop()
     if name in used: continue
-    used.add(name); text = (web / name).read_text(); open_ += re.findall(r'(?:from |import\(|new URL\()"(?:\./)?([a-z]+\.js)"', text)
+    used.add(name); text = (web / name).read_text(); open_ += re.findall(r'(?:from |import\(|new URL\()"(?:\./)?([a-z_]+\.js)"', text)
     for old, new, times in changes.get(name, []):
         text, count = re.subn(old, new, text)
         if count != times: sys.exit(f"{name} has changed: {old} found {count} times")
@@ -57,7 +57,9 @@ change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', ""); 
 change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
 (target / "index.html").write_text(page)
-for name in ("style.css", "overview.json", "lists.json", "towns.json"): shutil.copyfile(web / name, target / name)
+for name in ("style.css", "overview.json", "lists.json", "towns.json", "heritage.json"): shutil.copyfile(web / name, target / name)
+asked = {name for script in target.glob("*.js") for name in re.findall(r'downloadJson\("([\w-]+\.json)"\)', script.read_text())}; lacking = sorted(name for name in asked if not (target / name).exists() and not name.startswith(("train", "countries.", "manifest.", "regions.")))
+if lacking: sys.exit("The page asks for files that are not in the packed folder: " + ", ".join(lacking))      # these are written further down
 # The program for the tiles is named by its content: a page of before and a page of now never get each other's.
 engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
 text = (target / "regionmap.js").read_text()

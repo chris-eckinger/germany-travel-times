@@ -7,8 +7,8 @@ const earlierAnswers = new Map();          // question -> results, so that no qu
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
 
 const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ßøæœłđðþı]/g, (letter) => LETTERS[letter]).replace(/[^a-z0-9]+/g, " ").trim();
-// A town's main station, in the languages of the map.
-const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hl st|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
+// A town's main station, in the languages of the map and of the countries around it. Where no name says it (London, Madrid), the number of trains decides (townsFirst).
+const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hl st|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema|hb|sentralstasjon|glown[ya]|centralna|fabryczna|glavni kolodvor|glavna|c le|termini|porta nuova|keleti|basel sbb)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 // What a result is, in one word: so that a city, a street and a stop of the same name can be told apart.
@@ -144,12 +144,14 @@ function spellingsOf(word) {
 // "Paris-Gare-de-Lyon" and "Paris Gare de Lyon Hall 1 - 2".
 const STATION_WORDS = /\b(hall( \d+)*|estacio(n)?|autobus(os|es)?|tren|gare|routiere|bahnhof|bhf|bf|train|railway|station|stasjon|metro|tram|togbus|u|s|d|de|du|la|le)\b/g;
 const meaningOf = (name) => name.replace(/\bsaint(e?)\b/g, "st$1").replace(/\bhauptbahnhof\b/g, "hbf").replace(/\bhl n\b/, "hlavni nadrazi").replace(STATION_WORDS, " ").split(" ").filter(Boolean).sort().join(" ");
+// What is left of the name of a town's station without the words for a station and without what stands in brackets: "Limerick (Colbert)" and "Bergen stasjon" are the towns themselves.
+const TOWN_ALONE = new RegExp(MAIN_STATION.source, "g"), townAlone = (label) => withoutStationWords(simplified(label.replace(/\([^)]*\)/g, " ")).replace(TOWN_ALONE, " "));
 const withoutStationWords = (name) => name.replace(STATION_WORDS, " ").replace(/ +/g, " ").trim();
 const FEED_WORDS = /^Estación de tren /;     // before every station of one feed; the railway's own names go first
 // The station's name, with the town where the timetable leaves it out, and without words that stand before every name of a feed.
 function fullNameOf(stations, station) {
   const name = stations.nameOf(station).replace(FEED_WORDS, "");
-  if (!stations.trainStation[station] || !/^Hauptbahnhof\b/.test(name)) return name;
+  if (!stations.trainStation[station] || !/^(Hauptbahnhof|Connolly)\b/.test(name)) return name;
   const spot = { latitude: stations.latitudeE7[station] / 1e7, longitude: stations.longitudeE7[station] / 1e7 }, town = settings.mainStationsWithoutTown.find((entry) => isNear(entry, spot));
   return town ? town.town + " " + name : name;
 }
@@ -181,8 +183,9 @@ function stationsNamed(stations, question, isOnMap, onlyTrains) {
 }
 // Among the train stations whose name begins with the question: one of each town, the town with the most trains first, then their other stations, most trains
 // first. A town: stations whose names begin with the same word, within 20 km; its main station stands for it, otherwise the one with the most trains.
-// The largest town that has the question as a whole word goes before all others: "Par" is a place too. Everything else stays in its order behind them.
-const TOWN_KILOMETRES = 20;
+// The largest town that has the question as a whole word goes before all others: "Par" is a place too. One that is called just that, and nothing more, counts
+// SAME_NAME_COUNTS times as much: "Bergen" is not "Bergen op Zoom", but "Halle" stays the large one. Everything else stays in its order behind them.
+const TOWN_KILOMETRES = 20, SAME_NAME_COUNTS = 8;
 function townsFirst(stations, found, texts) {
   if (!stations.trains) return found;
   const names = stations.simplifiedNames, heads = [], rest = [], towns = [], ofWord = new Map(), written = (station) => withoutStationWords(names[station]) || names[station];
@@ -193,14 +196,15 @@ function townsFirst(stations, found, texts) {
     const station = entry[1], name = written(station), word = name.split(" ", 1)[0], latitude = latitudeOf(station), longitude = longitudeOf(station);
     const alike = ofWord.get(word) || ofWord.set(word, []).get(word), east = 111.3 * Math.cos(latitude * Math.PI / 180);
     let town = alike.find((other) => Math.hypot((other.latitude - latitude) * 111.2, (other.longitude - longitude) * east) < TOWN_KILOMETRES);
-    if (!town) { town = { latitude, longitude, trains: 0, first: entry, isWhole: false, entries: [] }; alike.push(town); towns.push(town); }
+    if (!town) { town = { latitude, longitude, trains: 0, first: entry, isWhole: false, isAlone: false, entries: [] }; alike.push(town); towns.push(town); }
     town.trains += 2 ** (stations.trains[station] / 8) - 1;
     if (entry[2] && (!town.first[2] || entry[0] < town.first[0])) town.first = entry;
     town.entries.push(entry);
     if (!town.isWhole) town.isWhole = texts.some((text) => name === text || name.startsWith(text + " ") || names[station].startsWith(text + " "));
+    if (!town.isAlone) town.isAlone = texts.includes(townAlone(fullNameOf(stations, station)));
   }
   towns.sort((first, second) => second.trains - first.trains);
-  const whole = towns.find((town) => town.isWhole), order = [];
+  const weightOf = (town) => town.trains * (town.isAlone ? SAME_NAME_COUNTS : 1), whole = towns.filter((town) => town.isWhole).sort((first, second) => weightOf(second) - weightOf(first))[0], order = [];
   for (const town of whole ? [whole, ...towns.filter((other) => other !== whole)] : towns) {
     // A station can stand there under several names; the best one is the first in the order of the names: "Paris Est", not "Paris Est Hall 1 - 2".
     const spot = { latitude: latitudeOf(town.first[1]), longitude: longitudeOf(town.first[1]) }, meaning = meaningOf(names[town.first[1]]);

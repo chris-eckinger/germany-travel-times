@@ -19,14 +19,18 @@ const SPOTS = [["Delmenhorst station", 53.053, 8.630, ""], ["Delmenhorst 1.5 km"
       const words = await tab.evaluate(() => document.getElementById("selectionValues").innerText); const found = /may be missing/.test(words) ? "perhaps" : /are missing here|are missing on this map/.test(words) ? "sure" : "";
       if (says !== null && found !== says) wrong.push(name + ": " + words.replace(/\s+/g, " ").slice(0, 160));
     }
-    // The spot lies above the card, which on a phone can reach over the middle of the screen.
+    // The spot lies where the card does not: on a phone the card can reach over the middle of the screen.
     // With the card left open, without and then with a place on the map: the card has to go over to the new spot.
     const stayed = []; let taps = 0;
     for (const withPlace of [false, true]) {
       if (withPlace) { await tab.evaluate(() => document.getElementById("addPlaceButton").click()); await tab.waitForFunction(() => germanyTravelTimes.countedPlaces() === 1 && germanyTravelTimes.isComplete(), null, { timeout: 120000 }); }
       for (let round = 0; round < Number(rounds); round++) for (const [name, latitude, longitude] of SPOTS) {
-        const before = await tab.evaluate(([lat, lng]) => { germanyTravelTimes.map.jumpTo({ center: [lng, lat], zoom: 12.5, padding: { bottom: innerWidth < 700 ? 420 : 0 } }); return germanyTravelTimes.state.selection ? germanyTravelTimes.state.selection.tile : -1; }, [latitude, longitude]); await tab.waitForTimeout(round === 0 ? 2500 : 500);
-        const at = await tab.evaluate(([lat, lng]) => { const box = germanyTravelTimes.map.getCanvas().getBoundingClientRect(), point = germanyTravelTimes.map.project([lng, lat]), x = box.x + point.x, y = box.y + point.y, top = document.elementFromPoint(x, y); return { x, y, on: top ? top.tagName + "#" + top.id + "." + top.className : "" }; }, [latitude, longitude]);
+        const before = await tab.evaluate(() => (germanyTravelTimes.state.selection ? germanyTravelTimes.state.selection.tile : -1)); let at = null;
+        for (const padding of [{ top: 0, bottom: 0 }, { top: 0, bottom: 420 }, { top: 420, bottom: 0 }]) {
+          await tab.evaluate(([lat, lng, padding]) => germanyTravelTimes.map.jumpTo({ center: [lng, lat], zoom: 12.5, padding }), [latitude, longitude, padding]); await tab.waitForTimeout(round === 0 ? 2500 : 500);
+          at = await tab.evaluate(([lat, lng]) => { const box = germanyTravelTimes.map.getCanvas().getBoundingClientRect(), point = germanyTravelTimes.map.project([lng, lat]), x = box.x + point.x, y = box.y + point.y, top = document.elementFromPoint(x, y); return { x, y, on: top ? top.tagName + "#" + top.id + "." + top.className : "" }; }, [latitude, longitude]);
+          if (at.on.startsWith("CANVAS")) break;
+        }
         if (phone) await tab.touchscreen.tap(at.x, at.y); else await tab.mouse.click(at.x, at.y); taps++;
         const isNew = await tab.waitForFunction((before) => germanyTravelTimes.state.selection && germanyTravelTimes.state.selection.tile !== before, before, { timeout: 6000 }).then(() => true, () => false); if (!isNew) stayed.push(name + (withPlace ? ", with a place" : "") + ", round " + (round + 1) + " on " + at.on);
       }
