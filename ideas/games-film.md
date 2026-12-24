@@ -1246,6 +1246,19 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 
 **From the reading on colour:** 499 people solved tasks on one map of heights, in grey, with either smooth or stepped shades. Smooth shades were faster to read in most tasks, but in no task more accurate; stepped ones were more accurate in some. That supports the map's colour steps. The authors also mention that a legend with more than 12 steps is hard to read; the trial page has 15. One map, in grey only, so a hint and no proof.
 
+### Third round, 24 December 2026: away from maps
+
+| Read | What it says | For the page |
+|---|---|---|
+| [A tool for broadcasts of a strategy game, 2018](https://doi.org/10.1145/3210825.3210833) (full text) | It compares each value with thousands of earlier ones and shows only the extraordinary: 38 graphics in 27 matches, 10 seconds each, one message. Viewers wrote more afterwards, most of all about unusually bad values (87% more, against 12% for good ones). Nobody among the commentators read the small print; once a personal record was announced as a world record | Supports two notes that exist already: "Late for its distance" and "Say only what is unusual" (5l and 5zg on `claude/ideas-medical-imaging`). New: the comparison must stand in the sentence itself ("for its distance"), not beneath it; and "surprisingly slow" may interest people more than "surprisingly quick" |
+| [Explanations during a broadcast, 2021](https://doi.org/10.1145/3397481.3450699) (abstract) | 111 players: short texts saying what is happening helped them remember; texts saying why were a strain while the match went on | Say what first, why only on request. That is how "why so long?" (38) is built |
+| [Small multiples, large singles, 2013](https://doi.org/10.1111/cgf.12106) (abstract) | Seeing several alternatives side by side: fewer steps, more of the possibilities looked at | Speaks for small pictures of the choices; not tried |
+| [Maps in films, 2009](https://doi.org/10.1179/000870409x415589) (abstract) | Zooming, sound and moving maps were in films before mapmakers had them | A story, no feature |
+| [Space in films, 2014](https://doi.org/10.1111/cogs.12151) (abstract) | On return to a known place the introducing shots are shorter | The move back to a known view could be quicker; not measured |
+| [Choosing a server for a group of players, 2008](https://doi.org/10.1117/12.775138) (abstract) | The larger the group, the fewer servers are fair to all | The same question as our meeting place; "How many towns can a group choose from?" (67, `claude/ideas-fair-division`) has it |
+
+Sound in games, movement in board games, location scouting: searched, nothing that would help here.
+
 ## Searched without use
 
 Japanese talks on loading in large games (CEDEC 2019, only the abstract; a talk on a console version, slide text searched for memory budgets, nothing found), Chinese articles on loading ahead by speed and direction (summary only), talks on open-world games (list of titles only).
