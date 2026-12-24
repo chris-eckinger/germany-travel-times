@@ -71,6 +71,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 60 | **Whoever travels longest names the hour** | tried, hardly helps | saves the longest traveller 3 to 7 minutes; a fairer place saves about 30 | dropped; settle the place first, the hour later |
 | 61 | **Five, three, one: a rule for two** | tip for the help | with places named freely the second person is 3 h 31 worse off; with five places in the best colours of the map only 3 minutes | suggested as text, nothing to build |
 | 62 | **A shared flat, everybody works somewhere else** (where to live) | finding, an example | "Short and fair" costs 1 to 3 minutes per trip and takes 6 to 18 hours a month off the gap between flatmates | nothing to build, already there |
+| 63 | **Would the seven electors of 1356 still meet in Frankfurt?** | picture for the launch, a story | yes: of 864,626 tiles in Germany and Czechia, Frankfurt main station has the lowest average for the seven, 3 h 22; it stays so whoever is left out | a picture, nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2054,6 +2055,37 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** Nothing to build; "Short and fair" does it already. A shared flat is a good third example for where to live, beside the couple and the family.
 
+## 63. Would the seven electors still meet in Frankfurt?
+
+**Principle.** From 1356 on, seven princes were to elect the German king in Frankfurt. The Golden Bull knew how to help a group agree: nobody leaves the town before a majority has chosen, and "if they have not come to a decision within thirty days", they "shall live upon bread and water" ([chapter II, English excerpt](https://sourcebooks.web.fordham.edu/source/goldenbull.asp), read). It does not say why Frankfurt. An older meeting place, Rhens on the Rhine, lay where the lands of four of the seven met ([Königsstuhl von Rhens](https://de.wikipedia.org/wiki/K%C3%B6nigsstuhl_von_Rhens), read). Both are answers to our question: where does a scattered group meet?
+
+![The seven electors would still meet in Frankfurt](fair-division/electors.png)
+
+**Test** (`electors.py`, `workplaces.c`). Usual seats of the seven: Mainz, Trier, Cologne, Prague, Heidelberg, Wittenberg, and Berlin for Brandenburg. Timetables of Germany and Czechia together, Mon-Thu average, from the meeting place home, all 864,626 tiles with residents.
+
+| Meeting place | Average | Longest trip |
+|---|---|---|
+| **Frankfurt, main station: the best of all tiles** | **3 h 22** | 7 h 27 |
+| Mainz | 3 h 44 | 8 h 20 |
+| Fulda | 3 h 50 | 6 h 33 |
+| Erfurt | 3 h 57 | 6 h 53 |
+| Würzburg: shortest longest trip | 4 h 07 | 6 h 16 |
+| Nürnberg (first diet of a new king) | 4 h 16 | 6 h 41 |
+| Rhens | 5 h 00 | 10 h 22 |
+| Aachen (coronation) | 5 h 26 | 10 h 32 |
+
+- **The tile with the lowest average is Frankfurt main station.** "Short and fair" chooses the same tile.
+- **It stays the same tile whichever of the seven is left out.** The best place more than 15 km away is Mainz, 19 minutes longer on average.
+- **Not a wonder, though:** for seven cities drawn from the 46 of the ESN list, the best place is Frankfurt in about half of the cases (48% of 300). It lies in the middle of today's railways, and roads and rivers met there long before.
+
+**Where the comparison breaks.** In 1356 nobody chose Frankfurt for its trains, and the archbishops lived elsewhere too. The electors had no fixed capitals. The story shows an old choice in new light; it explains nothing.
+
+**Limits.** Main stations, one tile each. Regional trains and buses in Czechia only as far as its files have them. From the meeting place home, not there.
+
+**Another country.** Wherever a parliament or a royal election had a fixed meeting place the same question can be asked: Vyšehrad, where the kings of Bohemia, Hungary and Poland met in 1335, would need timetables that are not cleared. Not tried: the old assemblies of Norway, Iceland and Ireland, whose timetables are cleared.
+
+**Would a visitor notice it, and miss it?** A picture for the launch or a talk, no function.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2180,3 +2212,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 54. The hour (section 60): `name_the_hour.py <folder>` with the Saturday files of point 51, 45 seconds.
 55. Five, three, one (section 61): `five_three_one.py <numbers with list.f32> ../../docs/lists.json`, a few seconds.
 56. Shared flat (section 62): `shared_flat.py <folder with homes.npy, jobs.npy and the output of workplaces.c>`, about a minute.
+57. Electors (section 63): `export_inputs.mjs` as in point 43 with `czechia`; `electors.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 1` (26 seconds), `electors.py read` (writes the picture too).
