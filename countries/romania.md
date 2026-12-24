@@ -55,7 +55,7 @@ The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-S
 
 | | Dates |
 |---|---|
-| **Trains** | **7, 8, 2 and 3 January 2027**, as in the other countries, so trains to Hungary and Bulgaria can be joined |
+| **Trains** | **14, 15, 16 and 17 January 2027**, see below. The map files still name 7, 8, 2 and 3 January, as for every country. When Bulgaria or Hungary is joined, check that the trains across the border still pair up |
 | Timișoara, Brașov, Suceava | 14 to 17 January, because their files treat 7 January as a holiday |
 | Bucharest, Iași, Galați, Buzău city, Satu Mare, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | 17 to 20 December 2026, because their files end between 30 December and 7 January |
 | All others | 7, 8, 2 and 3 January |
