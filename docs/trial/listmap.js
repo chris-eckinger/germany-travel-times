@@ -53,7 +53,7 @@ export function createListMap(page) {
   }
 
   function begin(pass) {
-    clearTimeout(restTimer); running = pass;
+    holdGroup(); clearTimeout(restTimer); running = pass;
     const { workers } = page, regions = new Map(), used = Math.min(pass.changes.length, pass.only ? 1 : workers.length);
     Object.assign(pass, { number: nextPass++, used, hours: new Map(), partsOfRegion: new Map(), searches: new Map() });
     for (const { region, name } of pass.chunks) { if (!regions.has(region)) regions.set(region, []); regions.get(region).push(name); }
@@ -98,11 +98,40 @@ export function createListMap(page) {
   }
   function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
-  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+  function rest() { if (group) { beginGroup(); return; } clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+
+  // Trial "company": the times of all places at some stations, for one spot. It comes after everything the map needs; if the map needs something, it is broken off and begins anew.
+  // asked: { jobs, parts, spot: { direction, stations, seconds }, begin(), takeSpot(part, piece), spotDone(), take(index, part, counts, pairs), progress(share), done() }
+  let group = null, nextGroup = 1;                                         // { asked, name, searches: Map identifier -> Map place in the list -> index, isBegun, steps }
+  const PREPARING = 0.25, SPOT = 0.1;                                      // about these parts of the time go to a list not prepared yet, and to the spot's own search
+  function askGroup(asked) { holdGroup(); group = asked ? { asked, name: "", searches: new Map(), isBegun: false } : null; if (group && !running) beginGroup(); else if (!running) rest(); }
+  function holdGroup() { if (!group || !group.isBegun) return; if (worker) for (const identifier of [group.name, ...group.searches.keys()]) worker.postMessage({ type: "stop", identifier }); Object.assign(group, { name: "", searches: new Map(), isBegun: false }); }
+  function beginGroup() {
+    if (group.isBegun) return;
+    const own = group, { jobs, parts, spot } = own.asked, name = own.name = "group " + nextGroup++; own.isBegun = true; clearTimeout(restTimer); own.asked.begin();
+    page.searchWorkerFor(jobs[0]).then((found) => {
+      if (group !== own || own.name !== name || !found) return;
+      if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
+      own.first = jobs.some(({ key }) => !prepared.has(key)) || preparing.size ? PREPARING : 0; own.count = 0; own.total = jobs.length * parts.length; own.left = 1;
+      prepare({ changes: jobs.map((job) => ({ key: job.key, job })) });
+      worker.postMessage({ type: "search", identifier: name, direction: spot.direction, stations: spot.stations, seconds: spot.seconds, firstRegions: parts, onlyRegions: true, lateRegions: [] });
+      const lists = new Map(); jobs.forEach(({ key }, index) => { const { list, position } = prepared.get(key); if (!lists.has(list)) lists.set(list, []); lists.get(list).push([position, index]); });
+      for (const [list, places] of lists) { const identifier = name + " " + list; own.left++; own.searches.set(identifier, new Map(places)); worker.postMessage({ type: "search", identifier, list, direction: jobs[0].direction, selected: places.map(([position]) => position), firstRegions: parts, onlyRegions: true }); }
+    }).catch((error) => page.fail(error.message || error));
+  }
+  function groupFromSearch(data) {
+    const own = group, places = own && own.searches.get(data.identifier), isSpot = Boolean(own) && data.identifier === own.name;
+    if (data.type === "profiles" && !data.bytes) worker.postMessage({ type: "taken", identifier: data.identifier });
+    if (!places && !isSpot) return;                                         // of one that was given up
+    if (data.type === "profiles") { if (isSpot) { if (data.isFinal) own.asked.takeSpot(data.region, data); } else { own.count++; own.asked.take(places.get(data.place), data.region, data.counts, data.pairs); } }
+    if (data.type === "searched") { if (isSpot) own.asked.spotDone(); if (!--own.left) { group = null; own.asked.done(); rest(); return; } }
+    own.asked.progress(Math.min(0.99, own.first + (isSpot && data.type !== "searched" ? 0 : SPOT) + (1 - own.first - SPOT) * own.count / own.total));
+  }
 
   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
   function fromSearch(data) {
     if (data.type === "searched" && data.identifier.startsWith("list ")) preparing.delete(Number(data.identifier.slice(5)));
+    if (data.identifier.startsWith("group ")) { groupFromSearch(data); return; }
     if (data.type !== "profiles") return;
     const places = running && running.searches.get(data.identifier); if (!places) return;                          // of a pass that was given up
     const index = places.get(data.place), number = index % running.used;
@@ -134,9 +163,9 @@ export function createListMap(page) {
   }
   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
   return {
-    look, stop, giveUp, fromSearch, fromWorker,
+    look, stop, giveUp, fromSearch, fromWorker, askGroup,
     // The search worker has ended: with it goes what it had prepared.
-    forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
+    forget() { stop(); holdGroup(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
     // For the status line: { places, fraction } while tiles in view are being worked out.
     // For measuring and for finding faults.

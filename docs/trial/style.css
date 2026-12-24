@@ -511,3 +511,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
 #openUpRow { margin-top: 8px; } #openUpBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #openUpPicture { touch-action: pan-y; cursor: crosshair; } #openUpPicture svg { display: block; width: 100%; height: auto; }
 #openUpPicture text { font-size: 9px; fill: var(--muted); } #openUpPicture .grid { stroke: var(--grid); } #openUpPicture .usual { fill: var(--muted); fill-opacity: 0.22; } #openUpPicture polyline.own { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 #openUpPicture circle.own { fill: var(--accent); stroke: var(--surface); stroke-width: 2; } #openUpPicture .moment { stroke: var(--ink2); stroke-width: 1; } #openUpSlider { width: 100%; margin: 0; }
+/* ON TRIAL (share, end) */
+#selectionCard > :is(#shareBox, #endBox, #companyBox) { width: 100%; margin: 0 0 4px; order: 6; } :is(#shareBox, #endBox, #companyBox)[hidden], :is(#shareBox, #endBox, #companyBox) [hidden] { display: none; }
+.hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
+#shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }

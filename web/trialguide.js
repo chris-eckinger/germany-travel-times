@@ -4,6 +4,7 @@
 
 // Example places in several countries, none of them special: [longitude, latitude] of a main station.
 const TOWNS = {
+  Frankfurt: [8.6632, 50.1071], Amsterdam: [4.9003, 52.3791], Malmö: [13.0007, 55.6092],
   Freiburg: [7.8421, 47.9977],
   Stuttgart: [9.1829, 48.7838],
   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
@@ -30,6 +31,7 @@ export const GUIDES = {
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
   without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
   openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
+  leaveby: { places: ["Frankfurt", "Amsterdam", "Malmö"], set: { kindOfDay: "friday" }, tap: [[10.00792, 53.55275]], point: "#tripLines", needs: { least: 1, most: 12, mostOnPhone: 6 } },
   share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: "#shareButton", point: "#shareBox", needs: { least: 2, most: 6 } },
   company: { places: ["Utrecht", "Antwerpen", "Köln", "Stuttgart", "Freiburg"], tap: [[9.92588, 51.53672]], press: "#companyButton", point: "#companyBox", needs: { least: 5 } },
   end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: "#endButton", point: "#endBox", needs: { least: 1, most: 6 } },
