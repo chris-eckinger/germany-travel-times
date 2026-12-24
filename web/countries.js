@@ -200,8 +200,10 @@ export async function loadCanonicalStations(countries) {
   const samePartner = (one, other) => one === other || (partners.get(one) || []).some((name) => (partners.get(other) || []).includes(name));
   countries.stationsKeptApart = 0;
   const inOrder = [...countries.links].sort((one, other) => Math.min(one.firstOffset, one.secondOffset) - Math.min(other.firstOffset, other.secondOffset) || Math.max(one.firstOffset, one.secondOffset) - Math.max(other.firstOffset, other.secondOffset));
+  // All small files at once: one after the other, each would wait for the line's answer, and a first place with them (regionsearch.js: joinSets).
+  const pairs = await Promise.all(inOrder.map(async (link) => { const container = await containerOf(link.stations); return Promise.all([unpackStream(container, "same_second"), unpackStream(container, "same_first")]); }));
   for (const [number, link] of inOrder.entries()) {
-    const container = await containerOf(link.stations), second = await unpackStream(container, "same_second"), first = await unpackStream(container, "same_first");
+    const [second, first] = pairs[number];
     for (let index = 0; index < second.length; index++) { const own = link.secondOffset + second[index]; if (!partners.has(own)) partners.set(own, []); partners.get(own).push(number + ":" + first[index]); }
     for (let index = 0; index < second.length; index++) {
       const one = canonical[link.firstOffset + first[index]], other = canonical[link.secondOffset + second[index]];
