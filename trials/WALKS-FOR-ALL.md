@@ -57,6 +57,7 @@ The stations of a link do not change, because days and stations stay. So the liv
 This holds for the links with Germany and France too, although they have new stops and other trip numbers: their old stops keep their numbers, so the live links beside still name the right stops. Tried on Germany-Luxembourg: a first and a second run are the same byte for byte. If a link says "STATIONS CHANGED", run it once more; then the line "the same stations" has to appear.
 "nothing got lost" or a reason: the numbers of footpaths and ticket walks can fall because the country's own lists hold them now; what counts are the lines "LOST" and "put back" after them.
 
+Look at "... left out, no way on the new paths" here too: it has to be 0 or nearly 0. The paths of a pair reach only 25 km from borders and ports. Walks deep inside a country are timed on that country's whole graph, so keep `data/<country>/full` of your own countries until the links are done.
 The settings of the three pairs across the sea stand in `LINKS.md`. Every machine makes the links that lie in its own countries' folders. One commit with all `country-data/<second>/link-<first>`, pushed once, at the very end.
 
 ## Known traps

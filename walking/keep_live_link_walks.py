@@ -48,15 +48,48 @@ if network:
     number = lambda codes: np.where(codes >= 0, codes, len(ours) - codes - 1)
 
 
+    # the paths of a pair reach 25 km from the borders and ports; for walks deep inside a country its whole graph is taken, where step "tables" has left it
+    whole = [next((graph for graph in (f"{seen['ROOT']}/data/{country}/full/{kind}_graph" for kind in ("island", "connected", "joint", "walk")) if os.path.exists(f"{graph}/edge_offsets.bin")), None)
+             for country in (seen["second"], seen["first"])]
+    whole = [graph for graph in whole if graph]
+
+
     def anew(start_of, starts, codes, what, cells=None):
         times = time_walks(network[0], network[2:], starts, points, start_of, number(codes), cells)
-        print(f"{len(times):,} {what} timed anew; {int((times >= seen['LONGEST']).sum()):,} left out, no way on the new paths")
+        for graph in whole:
+            left = np.flatnonzero(times >= seen["LONGEST"])
+            if len(left):
+                times[left] = time_walks(graph, network[2:], starts, points, np.asarray(start_of)[left], number(codes)[left], cells)
+                print(f"  {len(left):,} {what} beyond the paths of the pair, {int((times[left] < seen['LONGEST']).sum()):,} of them found on {os.path.relpath(graph, seen['ROOT'])}")
         return times
+
+
+    def without_paths(codes):
+        """Per station whether no graph at hand has a path near it (a cell of 0.01 degrees and those around it): Villach in the link Germany-Slovenia."""
+        cell = lambda north, east: (np.floor(north).astype(np.int64) + 20_000) * 100_000 + np.floor(east).astype(np.int64) + 40_000
+        some = np.unique(number(codes))
+        north, east = points["latitude"][some] * 100, points["longitude"][some] * 100
+        around = np.stack([cell(north + up, east + right) for up in (-1, 0, 1) for right in (-1, 0, 1)])
+        found = np.zeros(around.shape, dtype=bool)
+        for graph in [network[0], *whole]:
+            nodes = np.memmap(f"{graph}/node_latitude_longitude.bin", "<i4", "r").reshape(-1, 2)
+            for at in range(0, len(nodes), 5_000_000):
+                part = nodes[at:at + 5_000_000] / 1e5
+                found |= np.isin(around, np.unique(cell(part[:, 0], part[:, 1])))
+        return np.isin(number(codes), some[~found.any(axis=0)])
+
+
+    def timed_or_live(times, live, codes, what, more=False):
+        """The new time; the live one where no path file reaches the place."""
+        none = times >= seen["LONGEST"]
+        stays = none & (without_paths(codes) | more) if none.any() else none
+        print(f"{len(times):,} {what} timed anew; {int(stays.sum()):,} keep their live time, no path file reaches the stop; {int((none & ~stays).sum()):,} left out, no way on the new paths")
+        return np.where(stays, live, times)
 
 
     cells, cell = np.unique(wanted["tile"][missing], return_inverse=True)
     middles = np.array([seen["h3"].cell_to_latlng(seen["h3"].int_to_str(int(one))) for one in cells]).reshape(-1, 2)
-    seconds[missing] = anew(cell.ravel(), middles.T, station[missing], "walks", cells)
+    seconds[missing] = timed_or_live(anew(cell.ravel(), middles.T, station[missing], "walks", cells), seconds[missing], station[missing], "walks")
     missing &= seconds < seen["LONGEST"]
 path = f"{seen['folder']}/link-tiles.bin"
 now = read_container(path)[1]
@@ -98,9 +131,7 @@ if network and missing.any():
     earlier = seconds_live[missing]
     timed = anew(number(source[missing]), (points["latitude"], points["longitude"]), target[missing], "changes on foot")
     # Copenhagen, Rostock: stops of both countries' files in a third one, where this pair has no paths. The earlier time stays; within one country its own list has decided
-    stays = (timed >= seen["LONGEST"]) & ((source[missing] >= 0) != (target[missing] >= 0))
-    seconds_live[missing] = np.where(stays, earlier, timed)
-    print(f"{int(stays.sum()):,} changes on foot between the two countries' stops keep their earlier time, the paths do not reach them")
+    seconds_live[missing] = timed_or_live(timed, earlier, source[missing], "changes on foot", (source[missing] >= 0) != (target[missing] >= 0))
     missing &= seconds_live < seen["LONGEST"]
 if missing.any():
     pairs, seconds = seen["shortest"]((between(now["source"], now["target"]), now["seconds"]), (wanted[missing], seconds_live[missing]))
