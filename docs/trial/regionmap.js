@@ -989,7 +989,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type.startsWith("sums")) keptLists.fromWorker(message);
     else if (message.type === "arrived") noteLoading(message.bytes);
     else if (message.type.startsWith("list")) lists.fromWorker(message, number);
-    else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
+    // To the others also when the place has gone meanwhile: one of them may be waiting for these walks, and all its later work with it. Then it forgets them.
+    else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length) worker.postMessage(message); if (!byIdentifier(message.place)) worker.postMessage({ type: "forget", place: message.place }); });
     else if (message.type === "picture") pictureArrived(message.found);
     else if (message.type === "kept") { const waiting = waitingForKept.get(message.name); if (waiting) waiting.shift()(message.found); if (waiting && !waiting.length) waitingForKept.delete(message.name); }
     else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
