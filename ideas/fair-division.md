@@ -1928,7 +1928,7 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 - The bars show the main station itself. Two to five kilometres further out the trip is already 15 to 30 minutes longer, so the map around the rings is a step paler; the rings are filled with the colour of the station.
 - Two finals had a Berlin club, with a trip of 0 minutes.
 
-**For another country.** France works in the same way with cleared data: the cup final is played near Paris. There the answer is probably the other way round, since most lines run to Paris (not calculated).
+**For another country: France, tried and not finished.** The French cup final has been played at Saint-Denis near Paris since 1998, only in 2024 in Lille ([table of all finals](https://www.footballstats.fr/palmares-coupe-france.htm), read). The files used in section 48 leave out metro, RER and buses of Paris: under their own licence these are a set of their own that only the visitor's browser joins to the rest. Without them whoever changes stations in Paris has to walk across the city. That makes every other French city look too far for the many who travel through Paris, and Paris too good. The result would be wrong in just the direction one expects, so nothing was calculated. It needs the page itself with the Paris set switched on. Until then this story exists for Germany only.
 
 ## Looked at and dropped
 
