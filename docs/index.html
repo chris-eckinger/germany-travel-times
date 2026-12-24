@@ -46,7 +46,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=bafe4054d2">
+<link rel="stylesheet" href="page/style.css?v=aea619e5f4">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -94,12 +94,14 @@
         <div id="placesList"></div>
         <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
         <div id="placesHint" class="note"></div>
+        <div id="levelHint" class="note">Then you can choose direction, day and hours.</div>
       </section>
       <section id="showSection">
         <h2>Show</h2>
         <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
         <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
+        <div class="segments" id="windowSwitch" role="group" aria-label="What the colours show" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
         <label class="filterRow isEmpty"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
@@ -109,7 +111,7 @@
         <div id="coverage" class="note" hidden></div>
         <div id="countriesNote" class="note"></div>
       </section>
-      <section>
+      <section id="hoursSection">
         <h2>Hours that count</h2>
         <div id="daypartBar" role="group" aria-label="Part of the day"></div>
         <div id="daypartEditor" hidden>
@@ -149,7 +151,9 @@
 <div id="legend">
   <div id="legendTitle"></div>
   <div id="legendScale"></div>
+  <div id="legendBefore" hidden></div>
   <div id="compareLegend" hidden></div>
+  <div id="windowLegend" hidden></div>
   <div id="legendNote"></div>
   <div id="legendApart" hidden></div>
   <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
@@ -159,6 +163,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=bafe4054d2"></script>
+<script type="module" src="page/main.js?v=aea619e5f4"></script>
 </body>
 </html>
