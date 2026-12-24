@@ -23,18 +23,9 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
     check(name + ": \"Reset trials\" takes everything back", !left.on.length && !left.extra.filter((one) => !["selectionWhere", "legendBefore"].includes(one)).length && !left.names && left.buttons === 5, JSON.stringify(left)); check(name + ": no script errors", !errors.length, errors.join(" | ").slice(0, 200)); await tab.context().close();
   };
 
-  await theme("a tapped town", "tapped=visible&where=on", [LEIPZIG], async (tab) => {
+  await theme("a tapped town", "where=on", [LEIPZIG], async (tab) => {
     await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 9 }), LONDON_END); await settled(tab, 1); await choose(tab, LONDON_END); await tab.waitForFunction(() => document.getElementById("selectionWhere"), null, { timeout: 15000 });
     const where = await textOf(tab, "selectionWhere"); check("a tapped town: the card says where", /^\d+ km south-east of Royal Leamington Spa$/.test(where), where); await close(tab);
-    if (!isPhone) return;
-    // A finger beside the coast, where the card will lie: the nearest tile is chosen and comes out from under the card.
-    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 54.1], zoom: 8 })); await settled(tab, 1); await tab.waitForTimeout(1500);
-    const beside = await tab.evaluate(() => { const { map, regionMap: { tiles } } = germanyTravelTimes, frame = map.getContainer().getBoundingClientRect(), at = (x, y) => { const { lat, lng } = map.unproject([x, y]); return tiles.isKnownAt(lat, lng) ? tiles.at(lat, lng) : null; };
-      for (let y = 130; y < 300; y += 4) for (let x = 40; x < 280; x += 4) if (at(x, y) === -1 && [6, 8].some((far) => at(x + far, y) >= 0) && at(x + 3, y) === -1) return [frame.left + x, frame.top + y]; return null; });
-    if (!beside) { check("a tapped town: a spot beside the coast is there to try", false); return; }
-    await tab.touchscreen.tap(...beside); await tab.waitForTimeout(3500);
-    const seen = await tab.evaluate(() => { const { map, state, regionMap: { tiles } } = germanyTravelTimes, card = document.getElementById("selectionCard"); if (!state.selection || card.hidden) return null; const [lat, lng] = tiles.point(state.selection.tile); return { y: map.project([lng / 1e7, lat / 1e7]).y + map.getContainer().getBoundingClientRect().top, below: card.getBoundingClientRect().bottom }; });
-    check("a tapped town: a finger just beside the coast chooses the land, and it stays in view under the card", Boolean(seen) && seen.y > seen.below, JSON.stringify(seen));
   });
   // The field beside the large time and the tile itself, read from the picture of the tiles before they are laid over the map.
   const sameColour = async (tab, what, shouldBe) => {

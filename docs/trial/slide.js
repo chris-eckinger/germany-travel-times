@@ -1,6 +1,6 @@
-// Trial "slide": on a touch screen, rest a finger on the map for a moment, then slide it: the box with the time follows the finger, as it follows a
+// On a touch screen, rest a finger on the map for a moment, then slide it: the box with the time follows the finger, as it follows a
 // mouse, and the map stands still. Letting go ends it and chooses nothing. A tap, a swipe and a pinch stay what they are.
-// box: the element the events come from. isWanted(): whether the trial is on. onPoint(x, y): pixels within the box. onEnd().
+// box: the element the events come from. isWanted(): whether there is a map to read yet. onPoint(x, y): pixels within the box. onEnd().
 const REST_MILLISECONDS = 350, STEADY_PIXELS = 10;
 export function followRestingFinger(box, { isWanted, onPoint, onEnd }) {
   let timer = 0, start = null, isReading = false;
