@@ -343,8 +343,8 @@ import { pastedPlace } from "./pasted.js";
 // area: { countryCodes, box }: where to search. loadNames(): the station names.
 // prepare(results): loads what isOnMap needs to judge these results.
 // showEarly(results): called when the address search is slow, with the site's own train stations (perhaps none). They then
-// stay the first entries of the full answer.
-export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
+// stay the first entries of the full answer. showLate(results): called after the answer when the site's own stations came later: the same entries with more below them.
+export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}, showLate = () => {}) {
   const ticket = (runningRequest = {});
   // Coordinates and links from other maps are read here and never sent to the address search.
   const pasted = pastedPlace(question);
@@ -377,13 +377,18 @@ export async function search(question, mapCentre, loadNames, isOnMap, area, prep
   if (ticket !== runningRequest) return null;
   if (results) {
     await prepare(results);
-    // Both answers are shown together: a first line that changes under the finger would be worse than a short wait.
-    const stations = await Promise.race([names, wait(settings.searchWaitForStationsMilliseconds)]);
+    // Both answers are shown together: a first line that changes under the finger would be worse than a short wait. On a slow line the own stations come later,
+    // below what is there. Without any address found there is nothing to show, so then they are waited for.
+    const onMap = results.filter((result) => isOnMap(result.latitude, result.longitude)), stations = await (onMap.length ? Promise.race([names, wait(settings.searchWaitForStationsMilliseconds)]) : names);
     if (ticket !== runningRequest) return null;
     isAnswered = true;
-    const onMap = results.filter((result) => isOnMap(result.latitude, result.longitude));
-    const both = belowShown(shown, stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap);
-    if (both.length || !stations) return { source: "photon", results: both.slice(0, settings.searchResultCount) };
+    const both = belowShown(shown, stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap).slice(0, settings.searchResultCount);
+    if (both.length && !stations) names.then(async (late) => {
+      if (!late || ticket !== runningRequest) return;
+      await prepare(withOwnStation([], late, question, () => true)); if (ticket !== runningRequest) return;
+      const all = belowShown(both, withOwnStation(onMap, late, question, isOnMap)).slice(0, settings.searchResultCount + 1); if (all.length > both.length) showLate(all);
+    }).catch(() => {});
+    if (both.length) return { source: "photon", results: both };
   }
   const stations = await loadNames(), isStillWanted = () => ticket === runningRequest, source = results ? "photon" : "stations";
   await prepareNames(stations);
