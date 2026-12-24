@@ -60,6 +60,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 49 | **On horseback to the district's main town** | picture, an old promise as a measure | a horse at 8 km/h, starting at once, beats public transport with its waiting for 23% of residents (Germany) and 30% (France), mostly close to town | catchy, but touchy: read "Where it breaks down" first |
 | 50 | **"Less than if we visited each other in turn?"** A mark on every person's bar | method, with a picture | groups of 3 to 8 across Germany: a place where everybody stays under the own mark exists in 78 to 98%; the best average is one in only 33 to 76%, "Short and fair" in 60 to 90% | suggestion for the tile card, from three places on; not tried on readers |
 | 51 | **Same colour, not the same trip** (and: "whoever travels longest chooses") | finding; the rule was tried and dropped | among places at most 15 min above the best average, one person's trip differs by 85 to 114 min (middle values); letting the one with the longest trip choose there does worse than "Short and fair" | supports two suggestions of another session: say what changes between two tapped tiles, and copy the card as text |
+| 52 | **Agree on the place before the date?** | finding, nothing to build | groups from German cities: the place chosen with Mon-Thu is also right for Saturday or Sunday; over 10 min lost in 0 to 4% of the groups | one doubt less about the preset "Mon-Thu" |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1727,6 +1728,34 @@ Sources of the data: timetables transport.data.gouv.fr, joined version under ODb
 
 **Limits.** Cities from one list, main stations, one country. "One person's trip" is that of the person for whom it differs most. The area includes every tile, also ones where nobody would meet.
 
+## 52. Agree on the place before the date?
+
+**Principle.** People who negotiate take the questions apart: what does not depend on the rest can be settled first (common advice; no study read for it). In the Tokyo study of section 51 the groups had to fix day and time first and the place second. Does a group using the map need the date first? The page starts with "Mon-Thu", but friends mostly meet at the weekend.
+
+**Test** (`wrong_day.py`): the 49 cities of the ready-made list, 300 random groups per row, 108,952 tiles drawn by residents, way to the meeting place, average of the day as on the page. The place is chosen with Mon-Thu and then judged with the times of Saturday and Sunday against the best place of that day.
+
+| Groups | View | Lost on average, Saturday / Sunday | Over 10 min lost | Best place moves by over 20 km |
+|---|---|---|---|---|
+| 3 within 100 km of a city | average | 0.1 / 0.1 min | 0 / 0% | 3 / 4% |
+| 5 within 100 km | Short and fair | 0.0 / 0.1 | 0 / 0% | 3 / 4% |
+| 3 within 200 km | Short and fair | 0.4 / 0.4 | 1 / 1% | 8 / 9% |
+| 3, all Germany | average | 0.4 / 0.4 | 1 / 1% | 10 / 11% |
+| 3, all Germany | Short and fair | 3.5 / 3.7 | 4 / 4% | 16 / 18% |
+| 5, all Germany | Short and fair | 0.7 / 0.7 | 2 / 1% | 16 / 16% |
+
+(Lost: measured by the view itself, so for "Short and fair" with its extra for unequal trips. The middle group loses nothing in every row.)
+
+**So: no, the place can come first.** A group from cities that forgets to switch to Sunday still gets the right place, or one just as good. Even where the best place moves by more than 20 km, the old one is nearly always as good.
+
+**What it means here: nothing to build.** The preset "Mon-Thu" does no harm for this purpose. The session on perception found the same for homes near large cities (its section 20, "The force").
+
+**Limits.**
+- Everybody starts at a city's station; for villages Sunday can be another world (`perception.md`, section 20: around Passau).
+- One Saturday, one Sunday, one country. Friday not tested.
+- The average of the day; for the last way home the kind of day matters a lot (section 13).
+
+**Looked for and not found:** studies on "systemic consensus" (Systemisches Konsensieren, from Austria: everybody gives each proposal 0 to 10 points of resistance, the least resistance wins). One search in the open catalogue gave nothing on it. On the map it would need a resistance for each travel time, which nobody gives us; own limits (section 27) are the simple form of it.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1843,3 +1872,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 44. The horse (section 49): `horse.py <folder>` for both countries, then `horse_picture.py`.
 45. The mark (section 50): `turn_mark_draw.py <numbers> <engine inputs> <folder>`, `workplaces` (9 minutes on 4 processors), `turn_mark.py <folder>`, `turn_mark_picture.py <numbers> turn_mark.png`.
 46. Same colour, not the same trip (section 51): `farthest_chooses.py <numbers with list.f32> ../../docs/lists.json` (7 minutes).
+47. The place before the date (section 52): `wrong_day.py <folder of night.py> ../../docs/lists.json` (5 minutes).
