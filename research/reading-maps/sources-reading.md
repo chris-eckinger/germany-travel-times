@@ -24,7 +24,7 @@ Reading depth: **FULL** = full text read; **PARTS** = parts of the full text rea
    Limits: self-selected planners, not the public; the authors do not generalise.
 7. **Rodriguez, Levine et al. 2005, MTI Report 05-03.** https://transweb.sjsu.edu/sites/default/files/MTI-05-03-TranspLandUseLink.pdf PARTS. Randomised simulated rental search, 236 graduate students. With accessibility information in the listing, chosen homes were 27-30% closer to the nearest major destination. The best evidence found that such information changes where people choose to live.
    Limits: students, hypothetical choice, a bundle of information, not a time map.
-8. **Wilke 2013, "Raum ist Zeit"** (German). https://verlag.tu-berlin.de/produkt/978-3-7983-2439-8/ ABSTRACT. 40 people, not representative. A simple time map with concentric circles was preferred to a detailed one, above all by people who do not know the area. Leaves open how the design of isochrone zones affects legibility.
+8. **Wilke 2013, "Raum ist Zeit"** (German). https://doi.org/10.14279/depositonce-3755 PARTS (survey, conclusion). 40 people, not representative, asked to imagine being strangers at a Berlin station: which of two walking-time maps do you like better? 27 chose plain circles, 13 the real shapes; 13 of the 27 said they knew the other one was more exact. 29 wanted minutes, 9 metres. Liking only: nobody had to read anything off the maps, and strangers were not compared with locals (an earlier version of this note said so wrongly). Leaves open how the design of isochrone zones affects legibility.
 9. **Slomska-Przech & Golebiowska 2021.** https://doi.org/10.3390/ijgi10020069 ABSTRACT. 366 people. Filled areas beat graduated symbols and isolines in performance and felt ease. Supports filled tiles.
 10. **Baltzer, Haunert, Forsch 2024.** https://link.springer.com/article/10.1007/s42489-024-00167-9 ABSTRACT. Two-variable colour maps for travel times, also several targets. No user study seen.
 11. **Moser, Wenner, L'Hostis 2023** (German case). https://link.springer.com/article/10.1007/s42489-023-00150-w SNIPPET. Isochrone and filled-area maps are easier to interpret, cartograms truer but harder. Judgement of the authors.
@@ -160,7 +160,7 @@ Web search (some queries shortened here, marked ...):
 ## H. Dead ends
 
 - Publisher copies refused (Taylor & Francis, IEEE, ScienceDirect, De Gruyter, Namur, lecfc and others): not bypassed; another open copy or the abstract was used, as marked.
-- Not read in full although relevant: Chen 2025 (closed), Ullah 2016 (open, download failed), Wilke 2013 (open since; still only partly read).
+- Not read in full although relevant: Chen 2025 (closed), Ullah 2016 (open, download failed), Wilke 2013 (open since; survey and conclusion read, the rest not).
 - No reader study with several origins, on 24-hour means, or on phones with hexagon travel-time maps.
 - Searched on 24 December 2026 in OpenAlex: the 21 works on maps that cite [Plumlee and Ware 2006](https://vislab-ccom.unh.edu/pdfs/PlumleeWareZoom.pdf) (the 15 newest looked at); user studies of travel-time maps from 2025 on; comparing two spots on a phone map. Still no reader study of a travel-time map with several origins.
 
