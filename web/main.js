@@ -1114,7 +1114,7 @@ function openLinkedList(linked) {
 // Trial "look": a link to one spot of the map ("look here"). It holds the middle of the chosen tile and nothing of the sender's places;
 // whoever opens it sees the time from the own places, which stay in the own browser.
 let spot = null;
-const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return (trialChoice("look") === "on" || trialChoice("copy") === "on") && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
+const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return trialChoice("look") === "on" && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
 function linkToSpot(tile) {
   const [latitude, longitude] = tiles.point(tile);
   return location.origin + location.pathname + [linkFragment() || "#", "spot=" + (latitude / 1e7).toFixed(4) + "," + (longitude / 1e7).toFixed(4), trialFragmentPart()].filter(Boolean).join("&").replace("#&", "#");
@@ -1134,27 +1134,30 @@ async function showSpot() {
   const isNarrow = narrowScreen.matches, height = mapView.map.getContainer().clientHeight;
   mapView.map.fitBounds(boundsAround([...points, spot]), { padding: isNarrow ? { top: Math.min(400, height * 0.5), bottom: Math.min(210, height * 0.27), left: 40, right: 40 } : { top: 80, bottom: 80, left: 420, right: 80 }, maxZoom: settings.zoomAfterAdding, duration: 0 });
 }
-// Trial "copy": this spot as a message for the others: its name, a link to it and, from two places on, the average in steps of half an hour. Never one person's
-// time, and with one place none at all: a few such messages would narrow a home in the country down to some hundred residents (research/after-the-spot.md).
-// Each person counts the same here: with 10 to 1 the average would be the time of one of them. House numbers are left out.
+// "Copy as text": this spot as a message for a messenger: its name, a line for every place with its time as the card shows it, the average, and what
+// the times are. The group knows whose place is whose; who copies it decides who gets it. House numbers are left out, "My location" becomes the town.
 // The text is seen, and can be changed, before it is copied; nothing leaves the page by itself.
-const halfHours = (minutes) => { const steps = Math.max(1, Math.round(minutes / 30)), hours = Math.floor(steps / 2); return steps === 1 ? "half an hour" : steps === 2 ? "1 hour" : hours + (steps % 2 ? "½" : "") + " hours"; };
-function averageToShare(tile, jobs) {
-  if (new Set(jobs.map((job) => job.tile)).size < 2) return NaN;
-  if (placeTimesReady() && jobs.length <= settings.placesNamedPerTile) { const parts = partsThatCount(); return jobs.reduce((sum, job) => sum + regionMap.timeAt(keyOf(job), tile, parts), 0) / jobs.length; }
-  return longestShown() || fairnessShown() || new Set(jobs.map((job) => job.weight)).size > 1 ? NaN : valueAt(tile);
-}
 function textOfCard(tile) {
-  const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
-  const day = kindLabel(state.kindOfDay) + ", " + (nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? "average over " + (hoursInWords() || "some hours of the day") : nightIsApart() ? "average by day" : "average of all hours");
-  const average = averageToShare(tile, jobs), name = nameToShare(element("selectionName").textContent), way = state.direction === "to" ? "to" : "from";
-  return [name + (average === average ? " (" + day + ")" : ""), average === average ? "about " + halfHours(average) + " on average " + way + " our " + jobs.length + " places, by public transport" : "", linkToSpot(tile)].filter(Boolean).join("\n");
+  const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || isTheOnlyPlace(tile) || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
+  const hours = nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? hoursInWords() || "own hours" : nightIsApart() ? "by day" : "day and night";
+  const own = state.places.find((place) => place.tile === tile), lines = [own ? sharedName(own) : sharedName({ name: element("selectionName").textContent, tile })];
+  const places = jobs.map((job) => state.places.find((place) => place.tile === job.tile) || job), names = namesForTitle(places.map(sharedName));
+  if (jobs.length === 1) lines.push(names[0] + ": " + minutesText(value));
+  else if (placeTimesReady()) {
+    // The order of the card: longest first.
+    const parts = partsThatCount(), each = jobs.map((job, index) => ({ name: names[index], weight: job.weight, minutes: regionMap.timeAt(keyOf(job), tile, parts) })), isEqual = new Set(each.map((one) => one.weight)).size === 1;
+    each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
+    lines.push(...each.map((one) => one.name + ": " + minutesText(one.minutes)));
+    if (each.every((one) => one.minutes === one.minutes)) lines.push((isEqual ? "Average: " : "Average, some count more: ") + minutesText(averageOf(each.map((one) => one.minutes), each.map((one) => one.weight))));
+  } else lines.push((new Set(jobs.map((job) => job.weight)).size === 1 ? "Average" : "Average, some count more") + " of " + jobs.length + " places: " + minutesText(value));
+  return [...lines, "Average times " + (state.direction === "to" ? "from" : "to") + " there by public transport, door to door, " + kindLabel(state.kindOfDay) + ", " + hours].join("\n");
 }
 let textFor = "";                                     // what the text in the open box was made for; what the visitor has changed in it stays until then
 function renderText() {
-  const button = element("textButton"), box = element("textBox"), selection = state.selection, text = trialChoice("copy") === "on" && selection && !state.places.some((place) => place.tile === selection.tile) ? textOfCard(selection.tile) : "";
+  const button = element("textButton"), box = element("textBox"), selection = state.selection, text = selection && !isComparing() ? textOfCard(selection.tile) : "";
+  if (!box.hidden && text && !towns) townsToShare([...state.places, { name: element("selectionName").textContent }]);      // brings the card again when the towns are there
   button.hidden = !text; if (!text) { box.hidden = true; textFor = ""; }
-  button.setAttribute("aria-expanded", String(!box.hidden)); if (!box.hidden && textFor !== text) { textFor = text; element("textToCopy").value = text; element("textToCopy").rows = Math.min(8, text.split("\n").length + 1); }
+  button.setAttribute("aria-expanded", String(!box.hidden)); if (!box.hidden && textFor !== text) { textFor = text; element("textToCopy").value = text; element("textToCopy").rows = Math.min(12, text.split("\n").length + 2); }
 }
 async function copyText() {
   const field = element("textToCopy"), button = element("textCopy");
@@ -1982,7 +1985,10 @@ const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?
 // Needs the towns where a spot was tapped (townsToShare); without them such a spot stays "a chosen point".
 // "My location" says nothing to others, and tells them where the visitor was: treated like a tapped spot.
 const isSpot = (place) => Boolean(place.near && place.near.isTapped) || [place.name, place.apart && place.apart.name].includes("My location");
-const townsToShare = async (places) => { if (!towns && places.some(isSpot)) { loadTowns(); await townsLoading; } };
+const needsTown = (place) => place.name === "My location" || /\u00b0/.test(place.name || "");
+// The name others get: as in the list, without a house number; only "My location" and bare coordinates become the town.
+const sharedName = (place) => (needsTown(place) ? nearestTownTo(place.tile) : nameToShare(place.name || "Place"));
+const townsToShare = async (places) => { if (!towns && places.some((place) => isSpot(place) || needsTown(place))) { loadTowns(); await townsLoading; } };
 // The list knows the middle of a town, not its edge: within 3 km (large cities: 5 km) a spot counts as in it.
 function nearestTownTo(tile) {
   if (!towns) return "a chosen point";

@@ -18,7 +18,6 @@ export const GUIDES = {
   where: { places: ["Lyon"], tap: [[4.05, 46.35]], point: "#selectionValues" },
   spread: { places: ["Göttingen"], point: "#playSpread", needs: { least: 1 } },
   changes: { places: THREE, centre: [5.59, 51.15], zoom: 8.4, tap: [[5.4814, 51.4433], [5.6909, 50.8503]], point: "#selectionValues", needs: { least: 2, most: 12, mostOnPhone: 6 } },
-  copy: { places: THREE, tap: [[5.6909, 50.8503]], point: "#textButton", needs: { least: 2 } },
   slide: { places: ["Odense"], needs: { least: 1, on: "phone" } },
   firsttap: { places: [], needs: { most: 0 } },
   look: { places: ["Göttingen"], tap: [[9.4896, 51.3183]], point: "#spotButton" },
