@@ -55,7 +55,7 @@
 | 5zq | **Does the count come out?** Counting to the end, as with the sponges before a wound is closed | check and repair, in the page | in three of the six ready-made lists the finished map keeps saying "at least 7 of your 8 places so far"; one line, right after it |
 | 5zr | **A photo beside the name.** Search results with a small outline of the country and a dot, as hospitals show the patient's photo so that nobody mixes up two people | trial, in the page | works on laptop and phone for all countries, no extra data; which "Mühlhausen" is meant is seen without reading |
 | 5zs | **Which mode am I in?** Every setting that changes the map is named in the heading of the panel. From a defibrillator that did nothing and did not say why | check and repair, in the page | every control answers when pressed; but on a phone with the panel open nothing named the part of the day, "Longest trip" or the time filter; now the heading does |
-| 5zt | **The window of a CT image:** a step of the filter slider only changes a small colour table, no tile is looked at again | method, quicker, in the page | a step holds a slow phone for 37 to 49 instead of 121 to 173 ms; 576 steps in seven settings, every picture the same |
+| 5zt | **The window of a CT image:** a step of the filter slider only changes a small colour table, no tile is looked at again | method, quicker, in the page | a step holds a slow phone for 37 to 49 instead of 121 to 173 ms; 696 steps in seven settings, every picture the same |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1692,7 +1692,7 @@ The slider is moved in dozens of small steps, so it was taken first. It can stop
 | Laptop, Halle, own view | 167 ms | **40 ms** | 232 / 280 ms |
 | Laptop not slowed, all of Europe | 87 ms | **15 ms** | 109 / 144 ms |
 
-At zoom 11.5 the tiles are drawn as hexagons with lines; there the page paints as before. **In all 576 steps of the seven settings the picture and the words beside the slider were the same**, "not connected yet" included.
+At zoom 11.5 the tiles are drawn as hexagons with lines; there the page paints as before. **In all 696 steps of the seven settings the picture and the words beside the slider were the same**, "not connected yet" included.
 
 **Patch:** `slider_table.patch` for `web/` (also fits `docs/trial/`), about 50 lines in three files. The six seconds of the trial "Play" take the same way, but were not measured.
 
