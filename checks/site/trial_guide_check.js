@@ -55,6 +55,10 @@ const SEEN = {};
   await tab.goto("about:blank"); await tab.goto(address + start.split("#")[0] + "#trials=1&usual=on&show=1");
   const played = await tab.waitForFunction(() => /than usual/.test((document.querySelector(".usualLine") || {}).textContent || "") && document.querySelector(".pointedAt"), null, { timeout: 150000 }).then(() => true, () => false); check("a link with show=1 plays the example by itself", played);
   await tab.click("#trialStripClose"); await tab.waitForTimeout(500); const back = await tab.evaluate(() => germanyTravelTimes.state.places.map((one) => one.name).join()); check("closed, the own places are back", before.startsWith(back), back);
+  // The example of a ready-made list waits for the lists, which come after the page.
+  await context.route(/\/lists\.json/, async (route) => { await new Promise((resolve) => setTimeout(resolve, 3000)); return route.continue(); });
+  await tab.goto("about:blank"); await tab.goto(address + start.split("#")[0] + "#trials=1&weeklist=on&show=1");
+  check("the example of a list waits for the lists", await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.state.places.length >= 7 && document.querySelector(".pointedAt"), null, { timeout: 150000 }).then(() => true, () => false));
   check("no error on the page", !errors.length, errors.join("; "));
   console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
