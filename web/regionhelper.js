@@ -1,8 +1,9 @@
 // One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
+import { asStep, isGettingOn } from "./progress.js";
 import { settings } from "./settings.js";
-import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
+import { fetchDataFile, noteUsualSpeed, isLoading, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
 import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
 import { withWalks } from "./regions.js";
@@ -276,10 +277,10 @@ const jobs = {
 // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
 let earlier = Promise.resolve();
 onLoading((loaded) => self.postMessage({ loaded }));
-self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
+self.onmessage = ({ data }) => { if (data.job === "isBusy") self.postMessage({ id: data.id, memoryBytes: engine ? engine.memory_bytes() : 0, isBusy: isLoading() || isGettingOn() }); else if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
 async function work(data) {
   try {
-    const answer = await jobs[data.job](data), handed = [];
+    const answer = await asStep(() => jobs[data.job](data)), handed = [];
     if (answer.minutes) handed.push(answer.minutes.buffer);
     if (data.job === "region" && answer.profiles) handed.push(answer.profiles.lengths.buffer, answer.profiles.pairs.buffer);
     if (answer.counts) handed.push(answer.counts.buffer, answer.bytes.buffer, answer.starts.buffer);
@@ -287,3 +288,4 @@ async function work(data) {
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
 }
+postMessage({ isHere: true });                                          // sureworker.js: the program runs

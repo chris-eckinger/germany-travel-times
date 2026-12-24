@@ -17,8 +17,12 @@ const WIDTH = isPhone ? 390 : 1366, HEIGHT = isPhone ? 844 : 800, MOMENTS = [0, 
   const open = async () => {                          // a place as kept from an earlier visit, but no searches of one
     await page.goto(address); await ready();
     const key = await page.evaluate(() => Object.keys(localStorage).find((name) => /^travel-times.*-v1$/.test(name)) || "travel-times-trial-v1");
-    await page.evaluate(async (name) => { localStorage.setItem(name, JSON.stringify({ places: [{ identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] }] })); for (const { name: store } of await indexedDB.databases()) indexedDB.deleteDatabase(store); }, key);
-    await page.reload(); await ready(); return finished();
+    await page.evaluate(async (name) => { localStorage.setItem(name, JSON.stringify({ places: [{ identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] }] })); }, key);
+    await page.goto(address + "lists.json"); await page.evaluate(async () => {                     // with the page closed: it holds its stores open
+      for (const { name: store } of await indexedDB.databases()) await new Promise((resolve) => { const request = indexedDB.deleteDatabase(store); request.onsuccess = request.onerror = request.onblocked = resolve; });
+      const files = await navigator.storage.getDirectory(); for await (const name of files.keys()) await files.removeEntry(name, { recursive: true }); for (const name of await caches.keys()) await caches.delete(name);
+    });
+    await page.goto(address); await ready(); return finished();
   };
   // Of the tile groups that stand on every place: one out of view may still have the values of the list before.
   const values = () => page.evaluate(() => { const { regionMap } = germanyTravelTimes, all = {}; for (const [region, held] of regionMap.chunks) { const chunk = held.a, own = chunk && chunk.geometry && chunk.sums && chunk.sums.placeCount === germanyTravelTimes.state.places.length && regionMap.valuesOf(chunk); if (own) all[region] = Array.from(own, (value) => (value === value ? Math.round(value * 1000) : -1)); } return all; });
