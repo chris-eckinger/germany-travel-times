@@ -1329,6 +1329,23 @@ French: books and essays on space in films, theory without trials with viewers. 
 
 **Result of the round:** nothing new to build.
 
+### Sixth round, 24 December 2026: light in film, sports broadcasts, city-building games, shared maps
+
+All abstracts only.
+
+| Read | What it says | For the page |
+|---|---|---|
+| [Basketball for occasional viewers, 2023](https://doi.org/10.1145/3544548.3581266) | Newcomers are confused because they lack knowledge and find no explanation at the moment of the question. Graphics that appear only where one is looking helped 16 of them without being too much | The same rule as before: explain at the tapped spot, on request, not everywhere at once |
+| [Basketball for fans, 2022](https://doi.org/10.1109/tvcg.2022.3209353) | Five graphics for five questions that fans really ask during a match | Start from the visitor's question, not from the data. Nothing to build |
+| [Where people in a picture look, 2014](https://doi.org/10.1167/14.13.3) | Viewers follow the eyes of a person shown more often than they look at the most striking spot | No people on the map; nothing |
+| [What city-building games teach, 2015](https://doi.org/10.1080/00221341.2015.1070366) | Their makers' assumptions, above all in favour of the car, shape what players take for normal | A reminder: a calm map looks like a fact. The assumptions (walking, waiting, average by day) must stay within one tap |
+| [Real towns in a city-building game, 2020](https://doi.org/10.3390/ijgi9010017) | Roads, railways and buildings of two towns were brought into the game automatically | "What if there were a line here?" is a different product; not followed up |
+| [Players' paths instead of heat maps, 2011](https://doi.org/10.1145/2018556.2018559) | Several actions shown one after the other explain causes better than a heat map of one number (the makers' claim, no trial with people in the abstract) | "Why so long?" (38) goes that way |
+
+On light and colour in films the search found only studies on eyes and faces; on how players share maps with each other, only tools for makers and analysts.
+
+**Result of the round:** nothing new to build.
+
 ## Searched without use
 
 Japanese talks on loading in large games (CEDEC 2019, only the abstract; a talk on a console version, slide text searched for memory budgets, nothing found), Chinese articles on loading ahead by speed and direction (summary only), talks on open-world games (list of titles only).
