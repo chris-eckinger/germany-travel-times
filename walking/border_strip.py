@@ -2,12 +2,14 @@
 
   python3 -I walking/border_strip.py pack   <graph folder> <land.geojson> <output file> [<latitude,longitude of a ferry port> ...]
   python3 -I walking/border_strip.py unpack <file> <graph folder>
+  python3 -I walking/border_strip.py renew  <graph folder> <earlier strip> <output file>
 
 "pack" takes the output of extract_walk_graph and the outline from make_tiles.py and keeps the paths within 25 km of the
 land border (the outline without its coast) and of the ports given. "-" instead of the outline: the ports alone, for a country
 whose strip would be too large in one file. "north" or "south" instead of a port: only the
 border on that side of latitude 46.5. "unpack" writes a folder in the format of
-extract_walk_graph again, for merge_walk_graphs.py. Coordinates and lengths are kept exactly; the numbers of the nodes change.
+extract_walk_graph again, for merge_walk_graphs.py. "renew" takes from a new graph the paths of exactly the cells (0.02 degrees) that
+an earlier strip covers: borders, ports and far stops stay without being listed again; also for Germany's strips (border_strips_of_first.py). Coordinates and lengths are kept exactly; the numbers of the nodes change.
 """
 import json
 import math
@@ -61,14 +63,35 @@ def pack(folder, outline_path, output, ports, part=None):
     nodes = np.fromfile(f"{folder}/node_latitude_longitude.bin", "<i4").reshape(-1, 2)
     offsets, targets = np.fromfile(f"{folder}/edge_offsets.bin", "<u4"), np.memmap(f"{folder}/edge_targets.bin", "<u4", "r")
     lengths = np.memmap(f"{folder}/edge_centimetres.bin", "<u4", "r")
-    usable = np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000
-    cells = np.floor(nodes / 1e7 / CELL).astype(np.int64)
-    key = (cells[:, 0] + 100_000) * 1_000_000 + cells[:, 1] + 100_000
+    key, usable = cell_keys(nodes)
     different, back = np.unique(key, return_inverse=True)
     centres = np.column_stack([(different % 1_000_000 - 100_000 + 0.5) * CELL, (different // 1_000_000 - 100_000 + 0.5) * CELL])
     _, metres = shapely.STRtree(scaled(anchors)).query_nearest(scaled(centres), return_distance=True, all_matches=False)
     half_cell = CELL * 111_195
-    kept = (metres * 111_195 <= KILOMETRES * 1000 + half_cell)[back] & usable
+    write(nodes, offsets, targets, lengths, key, (metres * 111_195 <= KILOMETRES * 1000 + half_cell)[back] & usable, output)
+
+
+def cell_keys(nodes):
+    usable = np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000
+    key = np.empty(len(nodes), dtype=np.int64)
+    for at in range(0, len(nodes), 5_000_000):          # in portions: Germany has 81 million nodes
+        cells = np.floor(nodes[at:at + 5_000_000] / 1e7 / CELL).astype(np.int64)
+        key[at:at + len(cells)] = (cells[:, 0] + 100_000) * 1_000_000 + cells[:, 1] + 100_000
+    return key, usable
+
+
+def renew(folder, earlier, output):
+    nodes = np.fromfile(f"{folder}/node_latitude_longitude.bin", "<i4").reshape(-1, 2)
+    key, usable = cell_keys(nodes)
+    covered = np.unique(cell_keys(np.column_stack(places(read_container(earlier)[1])[:2]))[0])
+    found = np.zeros(len(key), dtype=bool)
+    for at in range(0, len(key), 5_000_000):
+        part = key[at:at + 5_000_000]
+        found[at:at + len(part)] = covered[np.minimum(np.searchsorted(covered, part), len(covered) - 1)] == part
+    write(nodes, np.fromfile(f"{folder}/edge_offsets.bin", "<u4"), np.memmap(f"{folder}/edge_targets.bin", "<u4", "r"), np.memmap(f"{folder}/edge_centimetres.bin", "<u4", "r"), key, found & usable, output, 99_000_000)
+
+
+def write(nodes, offsets, targets, lengths, key, kept, output, limit=LIMIT_BYTES):
     chosen = np.flatnonzero(kept)
     chosen = chosen[np.lexsort((nodes[chosen, 1], nodes[chosen, 0], key[chosen]))]          # neighbours get neighbouring numbers
     number = np.full(len(nodes), -1, dtype=np.int64)
@@ -90,8 +113,8 @@ def pack(folder, outline_path, output, ports, part=None):
             streams[f"{name}_{part}"] = data
     size = write_container(output, "border-strip", streams, True)
     print(f"{len(chosen):,} of {len(nodes):,} nodes, {len(source):,} edges, {metres.sum() / 1e5:,.0f} km, {size:,} bytes")
-    if size > LIMIT_BYTES:
-        sys.exit("larger than 90 MB: split it")
+    if size > limit:
+        sys.exit(f"larger than {limit / 1e6:.0f} MB: split it")
 
 
 def points_of_ways(ways):
@@ -103,11 +126,15 @@ def points_of_ways(ways):
     return points_of(lines) if lines else np.zeros((0, 2))
 
 
-def unpack(path, folder):
-    streams = read_container(path)[1]
+def places(streams):
     whole = lambda name: sum(streams[f"{name}_byte{index}"].astype(np.int64) << (8 * index) for index in range(4))
     plain = lambda values: (values >> 1) ^ -(values & 1)
-    latitude, longitude = np.cumsum(plain(whole("latitude"))), np.cumsum(plain(whole("longitude")))
+    return np.cumsum(plain(whole("latitude"))), np.cumsum(plain(whole("longitude"))), whole
+
+
+def unpack(path, folder):
+    streams = read_container(path)[1]
+    latitude, longitude, whole = places(streams)
     a = np.repeat(np.arange(len(latitude)), streams["edges_of_node"])
     b, metres = a + whole("target"), whole("length")
     source, target, both = np.r_[a, b], np.r_[b, a], np.r_[metres, metres]
@@ -125,5 +152,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "pack":
         parts = [word for word in sys.argv[5:] if word in ("north", "south")]
         pack(sys.argv[2], sys.argv[3], sys.argv[4], [word for word in sys.argv[5:] if word not in parts], *parts)
+    elif sys.argv[1] == "renew":
+        renew(*sys.argv[2:5])
     else:
         unpack(sys.argv[2], sys.argv[3])
