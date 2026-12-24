@@ -131,6 +131,25 @@ The time until the map is complete is not comparable here: the "before" run coul
 
 **To do when building it in:** the folder of the tiles needs a fixed name (`prototype/pack_trial.py` names it after the mark). `index.json` grows from 98 to 134 kB before packing.
 
+### The same question for the timetable files (24 December)
+
+**Question:** if a region did not change, does its file stay the same, so that a returning visitor keeps it? Compared: the live page's region files (in `cd7f4f4`) with the next version (`a7f1541b`), the walks put back in, part by part. 36 of the regions have the same outline in both.
+
+**Answer: not one file stays the same, in this update with good reason, in later ones partly without need.**
+
+| Why | Once or always | Regions |
+|---|---|---|
+| The timetable itself or the numbering of its stations differs | with each update, where it changed | 28 of 36 |
+| The marks of the rides now also carry the D-Ticket (3 became 15) | once | all 36 |
+| The walks moved into files of their own | once | all 36 |
+| **Numbers of the crossings between regions** | **always, as soon as one crossing is new anywhere before them** | every region with crossings |
+
+- `build.cpp` numbers the crossings in the order in which it meets them (the map `pn`), over all regions together. One new line between two regions in Germany therefore renames the files in Britain too. These numbers are 49 KB of about 85 MB unpacked, but one changed number makes a new file.
+- **Remedy for a later update:** read the crossings of the version before first and give new ones the numbers behind them. Not tried; to be checked is whether the page accepts numbers that are no longer in use.
+- **What it brings:** nothing for the coming version. Later it helps only where the timetable of a region stays exactly the same, for example when one country is exchanged; when all are fetched anew, nearly every file changes anyway. The cut has to stay the same too.
+
+Program: `networks/same_regions.py`.
+
 ## 2. Prefer the arrows chosen last time (no gain)
 
 So that the new choice stays close to the old one. Together with keeping all rides chosen before, the choice of rides took 13 to 15 s instead of 53 to 77 s, and after seven changes in a row the table
