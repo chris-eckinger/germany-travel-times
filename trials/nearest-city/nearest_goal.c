@@ -43,14 +43,38 @@ int main(int c, char **a) {
         int table = begin_table(t2, h2); need(table, "begin scout"); need(finish_table(table, F, ST, L, Mo, A, R, D, G, nm, mh, ms, nr, rh, rs, nd, lh, ls, 0, CLOCK_LIMIT), "finish scout");
         free(F); free(ST); free(A); free(L); free(R); free(D); free(Mo); free(G);
         /* many goals: every stop with its shortest walk to a goal; walks without a stop to the nearest goal tile within 3 km, by squares of 0.03 degrees */
+        /* a stop that stands twice in a tile's list counts with its shorter walk */
+        #pragma omp parallel for schedule(static)
+        for (size_t i = 0; i < T - 1; i++) for (uint32_t k = to[i]; k < to[i + 1]; k++) for (uint32_t q = to[i]; q < k; q++) if (ts[q] == ts[k]) { if (tw[q] < tw[k]) tw[k] = tw[q]; else tw[q] = tw[k]; }
         int32_t *best = malloc(4 * (size_t)S); for (int s = 0; s < S; s++) best[s] = 0x3fffffff; for (int q = 0; q < P; q++) for (uint32_t k = to[pl[q]]; k < to[pl[q] + 1]; k++) if (tw[k] < best[ts[k]]) best[ts[k]] = tw[k];
         int32_t *gs = malloc(4 * (size_t)S), *acc = malloc(4 * (size_t)S); near = 0; for (int s = 0; s < S; s++) if (best[s] < 0x3fffffff) gs[near] = s, acc[near++] = best[s];
-        { enum { W = 2400, Z = 1400 }; int32_t *head = malloc(4 * W * Z), *next = malloc(4 * (size_t)P); memset(head, 255, 4 * W * Z);
-          #define CX(o) (int)(((o) / 1e7 + 26) / .03)
-          #define CY(l) (int)(((l) / 1e7 - 33) / .03)
-          for (int q = 0; q < P; q++) { int z = CY(tla[pl[q]]) * W + CX(tlo[pl[q]]); next[q] = head[z]; head[z] = q; }
-          for (int i = 0; i < M; i++) { int u = CX(tlo[tl[i]]), w = CY(tla[tl[i]]); double b = 3, gg = 111.2 * cos(tla[tl[i]] / 1e7 * M_PI / 180); for (int yy = w - 1; yy <= w + 1; yy++) for (int xx = u - 3; xx <= u + 3; xx++) if (xx >= 0 && xx < W && yy >= 0 && yy < Z) for (int q = head[yy * W + xx]; q >= 0; q = next[q]) { double d = hypot((tla[tl[i]] - tla[pl[q]]) / 1e7 * 111.2, (tlo[tl[i]] - tlo[pl[q]]) / 1e7 * gg); if (d < b) b = d; }
-            dw[i] = b < 3 ? (int)(b * 1000 * 1.25 / 1.3) : 0x3fffffff; } }
+        /* Direct walks as on the page (web/directwalk.js): straight line * 1.33 at 4.8 km/h, over no more than 500 m without tiles (water), and never shorter than the walks to shared stops allow.
+           Here up to 10 km, to the best goal. "Water" is looked up on a grid of all tiles: 0.001125 degrees north, 1/512 degree east, one bit each. */
+        { enum { W = 2400, Z = 1400 }; const double KM = 111.195, PER = 1330 / (4.8 / 3.6); int32_t *head = malloc(4 * W * Z), *next = malloc(4 * (size_t)P); memset(head, 255, 4 * W * Z);
+          #define CX(o) (int)(((o) + 26) / .03)
+          #define CY(l) (int)(((l) - 33) / .03)
+          #define ROWS 37500
+          #define COLS 36864
+          uint8_t *land = calloc((size_t)ROWS * COLS / 8, 1); uint32_t *hi = rd(B, "tile_high.Uint32Array", 0, 4);
+          #define AT(r, q) ((size_t)(r) * COLS + (q))
+          #define ISLAND(la, lo) ({ size_t z_ = AT((int)(((la) - 33) / .001125), (int)(((lo) + 26) * 512)); land[z_ >> 3] >> (z_ & 7) & 1; })
+          for (int i = 0; i < M; i++) { double y = tla[i] / 1e7, x = tlo[i] / 1e7, r = (hi[i] >> 20 & 15) == 9 ? .2 : .53, wide = KM * cos(y * M_PI / 180); int r0 = ceil((y - r / KM - 33) / .001125 - .5), r1 = floor((y + r / KM - 33) / .001125 - .5);
+            for (int v = r0; v <= r1; v++) { double n = ((v + .5) * .001125 + 33 - y) * KM, e = r * r - n * n; if (e < 0) continue; e = sqrt(e) / wide; for (int q = ceil((x - e + 26) * 512 - .5); q <= (int)floor((x + e + 26) * 512 - .5); q++) { size_t z = AT(v, q); land[z >> 3] |= 1 << (z & 7); } } }
+          for (int q = 0; q < P; q++) { int z = CY(tla[pl[q]] / 1e7) * W + CX(tlo[pl[q]] / 1e7); next[q] = head[z]; head[z] = q; }
+          double t2 = now(); int64_t wet = 0, longer = 0;
+          #pragma omp parallel reduction(+:wet,longer)
+          { int32_t *own = malloc(4 * (size_t)S); for (int s = 0; s < S; s++) own[s] = -1;
+          #pragma omp for schedule(dynamic, 4096)
+          for (int i = 0; i < M; i++) { int T_ = tl[i]; double y = tla[T_] / 1e7, x = tlo[T_] / 1e7, gg = KM * cos(y * M_PI / 180); int u = CX(x), w = CY(y), side = ceil(10 / gg / .03) + 1, most = side > 5 ? side : 5; int32_t found = 0x3fffffff, limit = 10 * PER;
+            for (uint32_t k = to[T_]; k < to[T_ + 1]; k++) { own[ts[k]] = tw[k]; if (best[ts[k]] < limit && best[ts[k]] + tw[k] < limit) found = limit = best[ts[k]] + tw[k]; }      /* on foot past a stop near both: counts as the direct walk, as on the page */
+            for (int ring = 0; ring <= most; ring++) { if ((ring - 1) * .03 * (gg < KM ? gg : KM) * PER > limit) break;
+              for (int yy = w - ring; yy <= w + ring; yy++) for (int xx = u - ring; xx <= u + ring; xx += (yy == w - ring || yy == w + ring || !ring) ? 1 : 2 * ring) { if (xx < 0 || xx >= W || yy < 0 || yy >= Z) continue;
+                for (int q = head[yy * W + xx]; q >= 0; q = next[q]) { int g_ = pl[q]; double gy = tla[g_] / 1e7, gx = tlo[g_] / 1e7, d = hypot((y - gy) * KM, (x - gx) * gg); int32_t sec = ceil(d * PER); if (sec >= limit) continue;
+                  int32_t least = 0; for (uint32_t k = to[g_]; k < to[g_ + 1]; k++) if (own[ts[k]] >= 0) { int32_t a_ = abs(own[ts[k]] - (int32_t)tw[k]); if (a_ > least) least = a_; } if (least > sec) { sec = least; longer++; if (sec >= limit) continue; }
+                  double last = 0; int ok = 1; for (double f = .0625; f < d; f += .0625) { if (ISLAND(gy + (y - gy) * f / d, gx + (x - gx) * f / d)) last = f; else if (f - last > .5) { ok = 0; break; } } if (!ok) { wet++; continue; }
+                  found = limit = sec; } } }
+            for (uint32_t k = to[T_]; k < to[T_ + 1]; k++) own[ts[k]] = -1; dw[i] = found; } free(own); }
+          fprintf(stderr, "direct walks %.1f s, stopped by water %lld, made longer by known walks %lld\n", now() - t2, (long long)wet, (long long)longer); free(land); if (getenv("WALKS")) { FILE *z = fopen(getenv("WALKS"), "wb"); fwrite(dw, 4, M, z); fclose(z); } }
         uint16_t *m = malloc(48 * (size_t)M), *v = malloc(6 * (size_t)M); double sec[4] = {0}; o = fopen(name, "ab");
         for (int j = 0; j < 4; j++) { if (getenv("FULLONLY") && !(j & 1)) continue; if (getenv("TOONLY") && j > 1) continue; int tb = j & 1 ? full : table; need(choose_days(tb, tb, tb), "days"); double t0 = now(); need(scan(j >> 1, near, gs, acc, 1), "scan"); sec[j] = now() - t0; { double t1 = now(); evaluate_tiles(M, off, st, se, dw, 0, m); fprintf(stderr, "stops with a goal %u, search %.1f s, tiles %.1f s\n", near, sec[j], now() - t1); }
             for (int i = 0; i < M; i++) { uint16_t *w = m + 24 * (size_t)i; double q = 0, sum = 0; for (int h = 6; h < 20; h++) { double u = h < 10 || h > 15 ? .5 : 1 / 6.; q += u * (w[h] < 1440 ? w[h] : 1440); sum += u; } v[3 * (size_t)i] = q / sum * 10 + .5; v[3 * (size_t)i + 1] = 10 * w[8]; v[3 * (size_t)i + 2] = 10 * w[21]; }
