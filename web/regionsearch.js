@@ -31,7 +31,7 @@ import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
 import { gapsAround } from "./directwalk.js";
 
 const DAY_SECONDS = 86400, HOURS = 24, FROM_PLACE = 1, TO_PLACE = 0, KINDS = ["weekday", "friday", "saturday", "sunday"];
-let regions = null, countries = null, tiles = null, ticketMode = "all", days = null, regionOfStation = null, numberInRegion = null, groups = null, regionOfTile = null, helpers = [], endPause = null, canonicalStations = null;
+let extraChangeSeconds = 0, regions = null, countries = null, tiles = null, ticketMode = "all", days = null, regionOfStation = null, numberInRegion = null, groups = null, regionOfTile = null, helpers = [], endPause = null, canonicalStations = null;
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 const ticketNumber = () => (ticketMode === "deutschlandticket" ? 1 : 0);
 const partOf = (region) => ({ file: regions.regions[region].file, days, ticket: ticketNumber(), isShared: false, mostEntries: groups ? groups[region].mostEntries : 0, ...(joins.has(region) ? { joined: joins.get(region) } : {}) });
@@ -237,7 +237,10 @@ function positionInGroup(tile) {
 }
 
 let helperCount = 0, usualSpeed = 0;
-const startOfHelper = () => ({ job: "start", engineFile: regions.engine, changeRows: regions.rows, usualSpeed });
+// A row of change times: getting off or boarding a bus, city rail, a train, and what a train adds at a large station. extraChangeSeconds is shared out to both halves of a
+// change; the first boarding needs none, so it stays as it is. The engine holds at most 30:45 for a half (engine.c, CHANGE_UNIT_LIMIT); a few stations are near that already.
+const MOST_OF_HALF = 1845, longerRows = (rows) => (extraChangeSeconds ? Array.from(rows, (seconds, at) => (at % 4 === 3 ? seconds : Math.min(seconds + extraChangeSeconds / 2, MOST_OF_HALF - (at % 4 === 2 ? rows[at + 1] : 0)))) : rows);
+const startOfHelper = () => ({ job: "start", engineFile: regions.engine, changeRows: longerRows(regions.rows), usualSpeed });
 const startHelpers = () => Promise.all(helpers.map((helper) => helper.ask(startOfHelper())));
 async function wakeHelpers() { if (helpers.length) return; helpers = Array.from({ length: helperCount }, startHelper); await startHelpers(); }
 async function start(message) {
@@ -245,7 +248,7 @@ async function start(message) {
   ({ regions, countries, ticketMode, tiles } = message);
   days = message.tableKinds.map((kind) => KINDS.indexOf(kind));
   report({ type: "loading", text: "Loading the timetable" });
-  ({ helperCount, usualSpeed } = message);
+  ({ helperCount, usualSpeed, extraChangeSeconds = 0 } = message);
   helpers = Array.from({ length: helperCount }, startHelper);
   const withSets = Boolean(regions.sets && regions.sets.length), early = withSets ? null : startHelpers();
   regionOfStation = new Uint8Array(await unpacked(regions.partOfStation));

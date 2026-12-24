@@ -3,7 +3,7 @@ import { spotPicture } from "./spotpicture.js";
 import { renderWeek } from "./week.js";
 import { withoutNumber } from "./sharednames.js";
 import { borderOfPicture } from "./beforeline.js";
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES, CHANGE_TIMES } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { NO_FAIRNESS, averageOf, fairnessOf } from "./fairness.js";
 import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
@@ -22,7 +22,7 @@ import { clock, lastSameDay, overnightWords } from "./overnight.js";
 import { goodFor, goodForWords } from "./purpose.js";
 import { rarity, roundKilometres, unusualTime, usualWords } from "./usual.js";
 import { followRestingFinger } from "./slide.js";
-import { KNOWN_GAPS, TOWNS_WITHOUT_BUSES, TOWNS_PERHAPS_WITHOUT_BUSES, townWithoutBuses, TICKET_COUNTRIES } from "./coverage.js";
+import { KNOWN_GAPS, missingNeighbours, TOWNS_WITHOUT_BUSES, TOWNS_PERHAPS_WITHOUT_BUSES, townWithoutBuses, TICKET_COUNTRIES } from "./coverage.js";
 import { setUpPrinting } from "./printing.js";
 import { GUIDES, drawStrip, lackingFor, placesOfGuide } from "./trialguide.js";
 import { escapeText, markNames, nameText, useNames, writeHtml, writeText } from "./words.js";
@@ -36,7 +36,7 @@ const DEFAULT_DAYPARTS = [
 // The parts of the day as they were until 23 December 2026, with the night counted. Whoever never changed them gets those of today.
 const EARLIER_DAYPARTS = DEFAULT_DAYPARTS.map((daypart) => (daypart.name === "Night" ? Object.assign({}, daypart, { weight: 1 }) : daypart));
 const sameDayparts = (one, other) => one.length === other.length && one.every((daypart, index) => daypart.name === other[index].name && daypart.weight === other[index].weight && [...daypart.hours].sort().join() === [...other[index].hours].sort().join());
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, filterFrom: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", changeTime: "usual", filterMinutes: 0, filterFrom: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
 // regionMap: what works out the tiles in view (regionmap.js). tiles: its tiles by number, null until they can be named.
 let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
 let countedJobs = [], shares = null, drawn = null;
@@ -129,7 +129,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
 let example = null;                                      // the place shown as an example; it is never kept, and the first own place takes its seat
 // The visitor's own places and choices, as they are kept.
 const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
-  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart });
+  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart });
 let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
 function persist() {
   try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
@@ -206,7 +206,7 @@ function takeOwn(kept, withFilter) {
     if (tile >= 0) state.places.push(placeOfKept(place, tile));
   }
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
-  takeChoice("kindOfDay", KINDS_OF_DAY, kept.kindOfDay); takeChoice("ticketMode", TICKET_MODES, kept.ticketMode);
+  takeChoice("kindOfDay", KINDS_OF_DAY, kept.kindOfDay); takeChoice("ticketMode", TICKET_MODES, kept.ticketMode); takeChoice("changeTime", CHANGE_TIMES, kept.changeTime);
   if (kept.across === "longest") acrossPlaces = kept.across;
   // The slider "Show tiles" comes back in the same tab only: on another day a map that is mostly grey looks broken.
   if (withFilter && kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
@@ -226,8 +226,9 @@ function takeOwn(kept, withFilter) {
 const kindLabel = (key) => KINDS_OF_DAY.find((kind) => kind.key === key).label;
 const arrow = (direction) => (direction === "to" ? "→" : "←");
 const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
-// A view: one direction, one kind of day and one ticket setting. The one on screen is in state.
-const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode, ...(place === example ? { isExample: true } : {}) });
+const changesText = (changes) => (changes === "longer" ? " \u00b7 longer changes" : "");
+// A view: one direction, one kind of day, one ticket setting and one change time. The one on screen is in state.
+const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode, changes: view.changeTime, ...(place === example ? { isExample: true } : {}) });
 // The map of one of the visitor's places alone, until "All" is pressed again. Only for looking: nothing of it is kept, and results prepared for other views stay those of all places.
 let alone = null;
 const MOST_FOR_ALONE = 6;
@@ -307,7 +308,7 @@ useNames(() => [...state.places, here, state.selection].filter(Boolean).flatMap(
 const wantedJobs = (view) => (heldBack ? [] : (!view && placeAlone() ? [placeAlone()] : state.places).filter((place) => place.weight > 0 || place === placeAlone()).map((place) => { const job = jobOfPlace(place, view); return !view && place === placeAlone() ? { ...job, weight: 1 } : job; }));
 
 // The name of one calculation: a tile in one view.
-const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode;
+const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + (job.changes === "longer" ? "|longer" : "");
 const NOT_YET_NUMBER = ALL_COLOURS.length + 1;       // the colour number of a tile without a value yet (see SHOWN_COLOURS)
 // The time of each place, and the map by the longest trip instead of the average: up to a number of places.
 let acrossPlaces = "average";
@@ -501,11 +502,11 @@ let viewShown = null, lineBeforeText = "";
 function setLineBefore(lines, text) { if (!text && !lineBeforeText) return; lineBeforeText = text; mapView.setLineBefore(lines); renderLineBefore(); }
 function renderLineBefore() { const line = element("legendBefore"); line.hidden = !lineBeforeText; writeHtml(line, '<span aria-hidden="true"></span> ' + escapeText(lineBeforeText)); }
 function keepLineBefore() {
-  const now = { kindOfDay: state.kindOfDay, direction: state.direction, ticketMode: state.ticketMode, rest: JSON.stringify([state.places.map((place) => [place.tile, place.isOn, place.weight]), state.dayparts, state.activeDaypart, acrossPlaces]) }, last = viewShown;
+  const now = { kindOfDay: state.kindOfDay, direction: state.direction, ticketMode: state.ticketMode, changeTime: state.changeTime, rest: JSON.stringify([state.places.map((place) => [place.tile, place.isOn, place.weight]), state.dayparts, state.activeDaypart, acrossPlaces]) }, last = viewShown;
   viewShown = now;
   if (!last) return;
   if (last.rest !== now.rest) { setLineBefore([], ""); return; }
-  const changed = [["kindOfDay", KINDS_OF_DAY], ["direction", DIRECTIONS], ["ticketMode", TICKET_MODES]].filter(([key]) => last[key] !== now[key]);
+  const changed = [["kindOfDay", KINDS_OF_DAY], ["direction", DIRECTIONS], ["ticketMode", TICKET_MODES], ["changeTime", [{ key: "usual", label: "usual changes" }, { key: "longer", label: "longer changes" }]]].filter(([key]) => last[key] !== now[key]);
   if (!changed.length) return;
   const picture = regionMap.drawn();
   // An unfinished picture has no true border: an earlier line stays. Work that goes on behind a picture with every tile in its colour (finer tiles, a tapped spot) does not count.
@@ -677,7 +678,7 @@ function renderLegend() {
   // One place by its name when that is short, several as what they are, an average.
   const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
   // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
-  const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+  const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + daypartText + (ticketText(state.ticketMode) + changesText(state.changeTime)).replaceAll(" · ", ", ");
   const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && nameThatFits(title, listText, start, ending);
   const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
@@ -712,7 +713,7 @@ function renderLegend() {
       : "Calculating… " + swatchOf(SHOWN_COLOURS[waitingNumber()]) + " not calculated yet." + (regionMap && regionMap.hasOld() ? OLD_COLOURS_TEXT : ""));
     return;
   }
-  const parts = [nightCounts() ? "Average travel time by public transport from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by public transport from door to door, with walking and waiting."];
+  const parts = [nightCounts() ? "Average travel time by timetable, door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by timetable, door to door, with walking and waiting."];
   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
   const range = rangeInForce();
   if (filterWords()) parts.unshift("<b>" + escapeText(filterWords()).replace(/^w/, "W") + ".</b> <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!placeRangesInForce().length && !range.from ? "beyond." : placeRangesInForce().length || range.to ? "else." : "quicker."));
@@ -728,7 +729,7 @@ function measureWords() {
 }
 // The page's usual picture, nothing chosen besides places, direction and day: the line then says what the map is about, for whoever opens a shared link sees a
 // coloured map at once. An open list stands there by its name; what has no room goes, first the number of places, then the name (the legend has both).
-const isPlainPicture = () => !longestShown() && !placeAlone() && !nowPart() && state.activeDaypart < 0 && wantedJobs().length === state.places.length && state.ticketMode === TICKET_MODES[0].key && !filterWords();
+const isPlainPicture = () => !longestShown() && !placeAlone() && !nowPart() && state.activeDaypart < 0 && wantedJobs().length === state.places.length && state.ticketMode === TICKET_MODES[0].key && state.changeTime === CHANGE_TIMES[0].key && !filterWords();
 // Whether a text has room on one line of an element. Asked often with the same text, so the answer is kept.
 let lineMeasure = null; const oneLineAnswers = new Map();
 function fitsOnOneLine(box, text) {
@@ -773,7 +774,7 @@ function renderStatus() {
     else if (saysTapForTime()) text = ["By public transport · tap a spot for its time", "Public transport · tap for a time"].find((one, last) => last || fitsOnOneLine(line, one));
     else if (example && isPlainPicture()) text = "Example: by public transport " + state.direction + " " + example.name;
     else if (isPlainPicture()) text = plainPictureText(line);
-    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() && !slidPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && (!nowPart() || slidPart()) ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
+    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() && !slidPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && (!nowPart() || slidPart()) ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + (ticketText(state.ticketMode) + changesText(state.changeTime)).replaceAll(" · ", ", ");
   }
   // On a phone the open panel covers the legend: this line then is all that says what the map shows, the time filter too.
   writeText(line, text + (!busy && regionMap && filterWords() ? ", " + filterWords() : ""));
@@ -864,9 +865,9 @@ function renderCalculations() {
   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
   note.hidden = !failure; note.textContent = failure ? plainFailure(failure) + " " : "";
   if (failure) note.append(tryAgainButton());
-  writeText(element("calculationNow"), searching && regionMap.searchesLeft() ? "Running: " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
+  writeText(element("calculationNow"), searching && regionMap.searchesLeft() ? "Running: " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + changesText(searching.job.changes) + " · " + regionMap.state.waitingSearches + " waiting"
     : finished.length ? "" : "Nothing calculated yet. One search of the timetable covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\". The tiles are worked out from it as they come into view.");
-  writeHtml(list, finished.map(({ job, seconds }) => "<div class=\"calculationRow\"><span>" + arrow(job.direction) + " " + nameText(nameOfJob(job)) + " · " + kindLabel(job.kindOfDay) + ticketText(job.ticketMode) + "</span><span class=\"seconds\">" + seconds.toFixed(1) + " s</span></div>").join(""));
+  writeHtml(list, finished.map(({ job, seconds }) => "<div class=\"calculationRow\"><span>" + arrow(job.direction) + " " + nameText(nameOfJob(job)) + " · " + kindLabel(job.kindOfDay) + ticketText(job.ticketMode) + changesText(job.changes) + "</span><span class=\"seconds\">" + seconds.toFixed(1) + " s</span></div>").join(""));
   writeText(element("engineNote"), regionMap.isSearchReady() ? "The timetable search is ready" + (searchMegabytes ? ", " + Math.round(searchMegabytes) + " MB" : "") + ". It is released after a pause." : finished.length ? "The timetable has been released from memory; the results stay." : "");
 }
 
@@ -874,8 +875,8 @@ function renderCalculations() {
 // Places
 
 // Trial "level": until the first place of this visit the panel keeps back what does nothing yet: direction, day, hours, saving and clearing. Once shown, it stays.
-let hadPlaces = false;
 const hasOwnPlaces = () => state.places.some((place) => place !== example);
+let hadPlaces = false;
 function renderLevel() {
   hadPlaces = hadPlaces || hasOwnPlaces(); document.body.classList.toggle("firstLevel", (trialChoice("level") === "first" || isTidy()) && !hadPlaces);
   document.body.classList.toggle("noPlaces", !state.places.length);          // direction, day, hours and "Show tiles" do nothing yet, so they stay away
@@ -928,7 +929,8 @@ function renderPlaces() {
   const placeCount = wantedJobs().length;
   const manyNote = regionMap && placeCount > 1 && !isSeveralOn(placeCount) ? " With this many places a tile does not name the single ones, so they have no sliders of their own." + (placeCount >= settings.placesThatTakeAWhile ? " The first calculation takes a while; keep the page open." : "") : "";
   writeText(element("placesHint"), placesAreApart() ? APART_TEXT : hasOwnPlaces() ? "Places stay in this browser only." + manyNote
-    : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile the travel time to your places, or from them.");
+    : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile the travel time to your places, or from them. New to a region? Enter its main station first. That one map shows which parts are well connected.");
+  writeText(element("weightsHint"), "How many people, or how many trips, for each place? Only the ratio counts." + (state.places.length > 1 ? " Not sure someone will come? Give them 0.5." : ""));
   element("weightsHint").hidden = !hasOwnPlaces() || state.places.length < (isTidy() ? 2 : 1);
   const held = element("heldBackNote"); held.hidden = !heldBack;
   renderAwayNote();
@@ -1006,6 +1008,7 @@ function linkFragment() {
   const kindOfDay = setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode = setAside.ticketMode || state.ticketMode;
   if (kindOfDay !== KINDS_OF_DAY[0].key) parts.push("day=" + kindOfDay);
   if (ticketMode !== TICKET_MODES[0].key) parts.push("ticket=" + ticketMode);
+  if ((setAside.changeTime || state.changeTime) !== CHANGE_TIMES[0].key) parts.push("changetime=" + (setAside.changeTime || state.changeTime));
   const daypart = standardDaypartName(state.dayparts[(beforeNow || state).activeDaypart]);
   if (daypart) parts.push("daypart=" + daypart);
   // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
@@ -1193,13 +1196,13 @@ async function showGuide(key) {
   if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
   strip.isBusy = true; renderStrip(); showFinderNote("");
   if (trialChoice(key) === entry.default) chooseTrials({ [key]: entry.options.find((option) => option.key !== entry.default).key });
-  const examples = placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
+  const examples = guide.list ? (listOfLinkName(guide.list) || { places: [] }).places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
   const finished = async () => { for (let turn = 0; turn < 300 && !isOver(); turn++) { await pause(200); if (!state.places.length || (countedJobs.length === state.places.length && regionMap.state.isDone && !refreshWaits)) return; } };
   try {
     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
     endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
-    Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
+    Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
     if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
     if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
     else state.places = examples.map(({ name, latitude, longitude }, number) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1,  }; });
@@ -1262,7 +1265,7 @@ function openLinkedList(linked) {
     showFinderNote("The link was not opened; your places are as they were."); return false;
   }
   const chosen = (options, value) => (options.some((option) => option.key === value) ? value : options[0].key);
-  endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
+  endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key); takeChoice("changeTime", CHANGE_TIMES, linked.get("changetime"), CHANGE_TIMES[0].key);
   const daypartName = String(linked.get("daypart") || "").toLowerCase();
   state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
   if (!isOwnAddress() && (daypartName && state.activeDaypart < 0 || !hoursAreUsual())) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
@@ -1740,13 +1743,43 @@ let showsMore = false, moreFor = -1;
 const CARD_TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without"], MOST_ON_CARD = 2;
 function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
 const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
+// "Hamburg has the longest trip at all good places": under the choice between the average and the longest trip, from three places on. Only when the times that are in memory anyway show
+// it (regionMap.longestNearBest). It stays until the places or the view change, although the map may have left the area meanwhile.
+let longestAtGood = { mark: "", movedAt: -1, name: "" };
+function renderLongestAtGood() {
+  let note = document.getElementById("longestAtGood");
+  if (!note) { note = document.createElement("div"); note.id = "longestAtGood"; note.className = "note"; element("acrossSwitch").after(note); }
+  const jobs = wantedJobs(), isAsked = jobs.length > 2 && placeTimesReady() && acrossPlaces === "average" && !placesAreApart() && !placeAlone(), mark = isAsked ? JSON.stringify([jobs.map((job) => [keyOf(job), job.weight]), partsThatCount()]) : "";
+  if (longestAtGood.mark !== mark) longestAtGood = { mark, movedAt: -1, name: "" };
+  const { isDone, marks } = regionMap.state;
+  if (isAsked && !longestAtGood.name && isDone && countedJobs.length === jobs.length && longestAtGood.movedAt !== marks.movedAt) {
+    longestAtGood.movedAt = marks.movedAt;
+    const points = jobs.map((job) => tiles.point(job.tile)).map(([north, east]) => [north / 1e7, east / 1e7]), norths = points.map(([north]) => north), easts = points.map(([, east]) => east), AROUND = 0.3;
+    const key = regionMap.longestNearBest({ west: Math.min(...easts) - AROUND, east: Math.max(...easts) + AROUND, south: Math.min(...norths) - AROUND, north: Math.max(...norths) + AROUND }, settings.goodPlaceMinutes, settings.goodPlaceLead, partsThatCount());
+    const job = key && jobs.find((one) => keyOf(one) === key); if (job) longestAtGood.name = shortNameOf(nameOfJob(job));
+  }
+  note.hidden = !longestAtGood.name; note.textContent = longestAtGood.name ? longestAtGood.name + " has the longest trip at all good places." : "";
+}
 // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
 const standsOut = (time, usual) => time !== time || (Math.abs(time - usual) > settings.unusualPart * usual && Math.abs(time - usual) >= settings.unusualMinutes);
-// further: [{ html, isUnusual }], the most telling first. Returns the lines that stay and those behind "More".
-function sortedOut(further) { const kept = further.filter((one) => one.html && one.isUnusual).slice(0, settings.mostUnusualLines); return { kept: kept.map((one) => one.html), rest: further.filter((one) => one.html && !kept.includes(one)).map((one) => one.html) }; }
+// further: [{ key, html, unusual }], html "" when the line has nothing to say. unusual: from 0 (ordinary) to 1 (very rare), as 1 minus the share of tiles where such a line stands. The rarest one stays,
+// if it is at least settings.unusualFrom; the others go behind "More", in the order given. Returns the html of both.
+function sortedOut(further) {
+  const said = further.filter((one) => one.html), kept = said.filter((one) => one.unusual >= settings.unusualFrom).sort((one, other) => other.unusual - one.unusual).slice(0, settings.mostUnusualLines);
+  return { kept: kept.map((one) => one.html), rest: said.filter((one) => !kept.includes(one)).map((one) => one.html) };
+}
+// A line that only stands where something is out of the ordinary: the rarer the larger the part of the tile's own time it is about.
+const rarityOf = (part) => settings.unusualFrom + (1 - settings.unusualFrom) * (part === Infinity ? 0.99 : part / (1 + part));
+// How far the part of the day that stands out most is from the tile's own time, and how long the longest usual walk is, each as a part of that time.
+function unusualPartOf(tile, orShown) {
+  const usual = valueAt(tile, orShown), nightNames = nightsApart().map((daypart) => daypart.name);
+  return Math.max(0, ...state.dayparts.map((daypart, index) => { const own = nightNames.includes(daypart.name) ? null : hourShares(state.dayparts, index), time = own ? regionMap.valueForShares(tile, own, orShown) : usual; return time !== time ? Infinity : Math.abs(time - usual) / usual; }));
+}
+function walkPartOf(tile) { const found = regionMap.endWalksAt(keyOf(jobsAt(tile)[0]), tile), long = found ? found.walks.filter((walk, entry) => walk >= LONG_WALK_SECONDS && found.counts.subarray(24 * entry, 24 * entry + 24).some(Boolean)) : []; return long.length ? Math.min(...long) / 60 / valueAt(tile) : 0; }
 // The tile's time in each part of the day, once every place is in. onlyUnusual: those that stand out; the night never does, it is nearly always longer.
 function daypartLineOf(tile, onlyUnusual = false, orShown = false) {
   if (longestShown() || state.activeDaypart >= 0 || valueAt(tile, orShown) === null || jobsAt(tile, orShown).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+  if (tiles.hasNoStop(tile) && Number.isNaN(valueAt(tile, orShown))) return "";      // said once
   const nightNames = nightsApart().map((daypart) => daypart.name), parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).filter(([name, own]) => !onlyUnusual || (!nightNames.includes(name) && standsOut(regionMap.valueForShares(tile, own, orShown), valueAt(tile, orShown)))).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(regionMap.valueForShares(tile, own, orShown)) + "</b></span>");
   return parts.length > (onlyUnusual ? 0 : 1) ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 }
@@ -1840,7 +1873,7 @@ function renderSelection() {
   const changes = lines.length ? changesLineOf(selection.tile) : "";      // the heading of the "less" and "more" beside the places, so it stands right above them
   const residents = tiles.residents(selection.tile) && !isTidy() ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
   // The lines of these trials: the first two trials stand on the card whatever they say; of the others only what hardly another town of the country has comes forward, the rarest first.
-  const own = lines.length ? furtherLinesOf(selection.tile).filter(({ html }) => html) : [], onCard = own.filter(({ key }) => isOnCard(key)).map(({ html }) => html), behind = own.filter(({ key }) => !isOnCard(key)).sort((one, other) => other.unusual - one.unusual).map(({ html, unusual }) => ({ html, isUnusual: unusual >= settings.rareLine }));
+  const own = lines.length ? furtherLinesOf(selection.tile).filter(({ html }) => html) : [], onCard = own.filter(({ key }) => isOnCard(key)).map(({ html }) => html), behind = own.filter(({ key }) => !isOnCard(key)).sort((one, other) => other.unusual - one.unusual).map(({ key, html, unusual }) => ({ key, html, unusual: unusual >= settings.rareLine ? Math.max(unusual, settings.unusualFrom) : 0 }));
   if (lines.length && isOnCard("slow") && slowOf(selection.tile)) { const spent = spentHtmlOf(selection.tile); if (spent.includes("spentParts")) onCard.splice(onCard.findIndex((html) => html.includes("slowLine")), 1); onCard.push(spent); }
   const without = lines.length ? withoutHtmlOf(selection.tile) : ""; if (without) onCard.push(without);
   let hasMore = false;
@@ -1848,9 +1881,9 @@ function renderSelection() {
     if (wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
     // Whoever knows a trip takes the average for a mistake, unless the card says how much of it is waiting at the start. With several places nobody has a trip to compare.
     const start = wantedJobs().length === 1 && !lines[0].startsWith("This is") ? waitOf(selection.tile) : NaN;
-    const night = isTheOnlyPlace(selection.tile) ? "" : nightLineOf(selection.tile), unusual = dayparts && daypartLineOf(selection.tile, true, isAbout && "whole"), { kept, rest } = sortedOut([{ html: unusual, isUnusual: true }, { html: walk, isUnusual: true }, ...behind, { html: start >= 0.5 ? "" : wait, isUnusual: false }, { html: night, isUnusual: false }, { html: residents[0], isUnusual: false }, { html: gap[0], isUnusual: Boolean(townGapLineOf(selection.tile)) }]);
+    const night = isTheOnlyPlace(selection.tile) ? "" : nightLineOf(selection.tile), unusual = dayparts && daypartLineOf(selection.tile, true, isAbout && "whole"), { kept, rest } = sortedOut([{ key: "daypart", html: unusual, unusual: unusual ? rarityOf(unusualPartOf(selection.tile, isAbout && "whole")) : 0 }, { key: "walk", html: walk, unusual: walk ? rarityOf(walkPartOf(selection.tile)) : 0 }, ...behind, { key: "wait", html: start >= 0.5 ? "" : wait, unusual: 0 }, { key: "night", html: night, unusual: 0 }, { key: "residents", html: residents[0], unusual: 0 }, { key: "gap", html: gap[0], unusual: Boolean(townGapLineOf(selection.tile)) ? 1 : 0 }]);      // that the time itself may be wrong comes before all else
     // Behind "More" the parts of the day stand together, also the one that stood out.
-    const further = [dayparts, ...rest].filter(Boolean); hasMore = further.length > 0;
+    const further = [dayparts, ...rest, start >= 0.5 ? "<span class=\"quietText\">Try a trip you know: the map says a little more, because it counts the wait for the next departure.</span>" : ""].filter(Boolean); hasMore = further.length > 0;
     if (showsMore && dayparts) kept.splice(kept.indexOf(unusual), unusual ? 1 : 0);
     if (start >= 0.5) lines[0] += "<span class=\"startWait\">, " + minutesText(start) + " of it waiting<span> to depart</span></span>";
     // The room for the times of the places is kept from the start: nothing slides when they arrive.
@@ -1883,7 +1916,33 @@ function renderSelection() {
 // Behind "More": the four kinds of day of the chosen spot. The day on the map is there at once; the others are searched for this spot alone (aside.js).
 let weekAsked = false;                               // on mobile data the other days are only loaded when asked for
 const isWeekOn = () => showsMore && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
-const jobsOfView = (view) => wantedJobs({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, ...view }).map((job) => ({ ...job, key: keyOf(job) }));
+// Trial "weeklist": the same box for more places than that, and for the longest trip. One search from the spot gives the trips of all places (listweek.js).
+const isWeekListOn = () => trialChoice("weeklist") === "on" && showsMore && state.selection && hasValues() && shares && !isComparing() && !placeAlone() && (wantedJobs().length > settings.placesNamedPerTile || (longestShown() && wantedJobs().length > 1)) && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
+// One row from the hours of each place, by the rules of the map: the hour of a place without a trip counts as a whole day, and only a place that has none in any hour that counts leaves the average empty.
+function rowOfList(kind, places, hoursOf) {
+  const each = places.map(({ key }) => hoursOf(key)); if (each.some((hours) => !hours)) return { kind, minutes: null };
+  const all = places.reduce((sum, { weight }) => sum + weight, 0), none = settings.noConnectionMinutes, isLongest = longestShown(), counted = [...shares.keys()].filter((hour) => shares[hour] > 0);
+  const across = (values) => (isLongest ? Math.max(...values) : values.reduce((sum, value, at) => sum + places[at].weight * value, 0) / all);
+  const minutes = Float32Array.from({ length: 24 }, (nothing, hour) => (each.some((hours) => hours[hour] >= none) ? none : across(each.map((hours) => hours[hour]))));
+  const average = each.some((hours) => counted.every((hour) => hours[hour] >= none)) ? NaN : across(each.map((hours) => counted.reduce((sum, hour) => sum + shares[hour] * hours[hour], 0)));
+  return { kind, minutes, average };
+}
+// The day on the map comes from the map itself: the same number in the box and on the card.
+function rowOfMap(kind, places, tile) {
+  const value = valueAt(tile); if (value === null || regionMap.wholeValueAt(tile) === null) return { kind, minutes: null };
+  // Shorter lists bring the hours of every place; the map lets go of its sums by the hour there.
+  if (longestShown() || regionMap.countedAt(tile).length < places.length) return { ...rowOfList(kind, places, (key) => regionMap.hoursAt(key, tile)), average: value };
+  const minutes = Float32Array.from({ length: 24 }, (nothing, hour) => { const own = regionMap.valueForShares(tile, Array.from({ length: 24 }, (none, other) => (other === hour ? 1 : 0))); return own === own ? own : settings.noConnectionMinutes; });
+  return { kind, minutes, average: value };
+}
+function weekOfList() {
+  const { tile } = state.selection, { listWeek } = regionMap, asks = regionMap.isMetered() && !weekAsked, places = [...targetOfPlaces()].map(([key, { weight }]) => ({ key, weight })), [first] = wantedJobs();
+  const jobs = KINDS_OF_DAY.filter(({ key }) => key !== state.kindOfDay).map(({ key }) => ({ ...first, kindOfDay: key }));
+  listWeek.want(asks ? null : { tile, jobs, places });
+  const now = listWeek.now(), rows = KINDS_OF_DAY.map(({ key }) => { if (key === state.kindOfDay) return rowOfMap(key, places, tile); const hours = listWeek.hoursOf(key); return hours ? rowOfList(key, places, (place) => hours.get(place)) : { kind: key, minutes: null, state: listWeek.stateOf(key) === "failed" ? "failed" : "" }; });
+  return { rows, shares, now: state.kindOfDay, spot: tile, asks, coming: now ? "Working out " + kindLabel(now.kindOfDay) + " …" : "The other days follow when the map is finished.", onAsk: () => { weekAsked = true; renderBesideMap(); } };
+}
+const jobsOfView = (view) => wantedJobs({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, changeTime: state.changeTime, ...view }).map((job) => ({ ...job, key: keyOf(job) }));
 // The mean over the places, hour by hour; null until all are there.
 function meanHours(jobs, hoursOf) {
   const each = jobs.map((job) => hoursOf(job.key)); if (each.some((hours) => !hours)) return null; if (jobs.length === 1) return each[0];
@@ -1895,7 +1954,8 @@ function renderBesideMap() {
   if (!regionMap) return;
   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
   regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back);
+  const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
+  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back);
 }
 // Which day is being worked out, and how far it is with several places: never a silent wait.
 function comingText(others) {
@@ -2025,7 +2085,7 @@ function tellWhenApart() {
   if (state.places.includes(place) && placesAreApart()) showFinderNote("Nothing connects " + place.name + " with the other places on this map yet, so the map stays grey.", true, { label: "Take it out again", run: () => { showFinderNote(""); state.places = state.places.filter((other) => other !== place); placesChanged(); } });
 }
 // The example's times are ready for the view the page starts with, so somebody who left the page with another one starts without it, as before.
-function keepsUsualView() { try { const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}; return [[kept.direction, DIRECTIONS], [kept.kindOfDay, KINDS_OF_DAY], [kept.ticketMode, TICKET_MODES]].every(([value, options]) => value === undefined || value === options[0].key); } catch (error) { return true; } }
+function keepsUsualView() { try { const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}; return [[kept.direction, DIRECTIONS], [kept.kindOfDay, KINDS_OF_DAY], [kept.ticketMode, TICKET_MODES], [kept.changeTime, CHANGE_TIMES]].every(([value, options]) => value === undefined || value === options[0].key); } catch (error) { return true; } }
 // Whoever comes without a place or a list sees the map at work, like an arcade machine that plays by itself until somebody does. The times come ready-made
 // with the site (regionmap.js, bringExample); without that file, or with data saving on, the map starts empty. The example is never kept. "#example=off" leaves it out, for the checks.
 const wantsExample = () => settings.startsWithExample && new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
@@ -2303,11 +2363,15 @@ function renderSwitches() {
   if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("kindOfDaySwitch").after(note); }
   note.hidden = !nowPart() || Boolean(slidPart());
   note.textContent = nowPart() ? "Trips that set out between " + nowPart().hours[0] + ":00 and " + (nowPart().hours[0] + 1) + ":00 on an ordinary day (" + kindLabel(state.kindOfDay) + "). Delays, closures and holidays are not in it." : "";
+  element("holidayNote").hidden = !hasOwnPlaces();
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { delete setAside.ticketMode; state.ticketMode = key; switchesChanged(); });
   renderTicketSwitch();
+  const longer = element("longerChanges"); longer.checked = state.changeTime === "longer"; longer.onchange = () => { delete setAside.changeTime; state.changeTime = longer.checked ? "longer" : "usual"; switchesChanged(); };
+  element("longerChangesRow").hidden = !hasOwnPlaces() && !longer.checked; element("longerChangesNote").hidden = !longer.checked;
   const across = element("acrossSwitch");
   across.hidden = !placeTimesReady() && !(acrossPlaces !== "average" && isSeveralOn(countedJobs.length));
   if (!across.hidden) renderSwitch(across, ACROSS_PLACES, ACROSS_PLACES.some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; persist(); showValues(); renderSwitches(); });
+  renderLongestAtGood();
   renderFilter();
 }
 // The map and the legend with another filter time, nothing else changed. place: the one whose slider moved.
@@ -2633,7 +2697,8 @@ function aboutCountries() {
   const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : notesThatCount(countryIndex.countries[key].notes)).map(escapeText).join(" ");
   const keys = [HOME_KEY, ...(countries ? countries.keys : [])].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en"));
   return "<b>Timetable days</b><br>" + keys.map((key) => "<b>" + escapeText(nameWithCapital(key)) + "</b>: " + KINDS_OF_DAY.map((kind) => dayText(key, kind)).join("; ") + ". " + notesOf(key)).join("<br>") + "<br><br>" + keys.map(aboutSets).join("") +
-    "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either." +
+    "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either. If every tenth trip were cancelled, a typical trip would take about 3% longer (tried with Germany's timetable); where a whole line stops, it can be over an hour." +
+    (missingNeighbours(countryIndex).length ? "<br><br>Near a neighbouring country that is not on the map, times can be too long, because its timetable is missing: " + escapeText(missingNeighbours(countryIndex).join(", ").replace(/, ([^,]+)$/, " and $1")) + "." : "") +
     (countries ? " Residents are a census count in Germany and an estimate elsewhere.<br><br>Across a border, stops that both timetables know are treated as one and trips they both hold as one trip. Where two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason." : "") + "<br><br>";
 }
 function renderAbout() {
@@ -2822,7 +2887,7 @@ async function start() {
   // A first visit on a slow line: the street map first, as it is what one finds the way with. The grey countries stand meanwhile, and a tap or a place is answered.
   const mayBegin = places.length || linkInAddress() || !isLineSlow() ? null : Promise.race([mapView.streetsIn(), new Promise((resolve) => setTimeout(resolve, settings.streetMapFirstMilliseconds))]);
   const made = await createRegionMap({
-    mapView, mayBegin, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, kindNow: () => state.kindOfDay,
+    mapView, mayBegin, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (showsTownList && ["values", "done", "tiles"].includes(what)) townListSoon();

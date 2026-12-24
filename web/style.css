@@ -412,7 +412,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 #emptyHint button { border: 0; padding: 4px 2px; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
 /* On phones it stands right above the legend, and an open card ends above it. */
-@media (max-width: 700px) { #emptyHint { left: 50%; top: auto; bottom: var(--aboveLegend, 200px); padding: 2px 14px; max-width: calc(100vw - 16px); box-sizing: border-box; } #emptyHint button { min-height: 40px; } }
+@media (max-width: 700px) { #emptyHint { z-index: 4; left: 50%; top: auto; bottom: var(--aboveLegend, 200px); padding: 2px 14px; max-width: calc(100vw - 16px); box-sizing: border-box; } #emptyHint button { min-height: 40px; } }
 #legendApart .rangeWords, #legendApart.onlyRange { display: none; }
 @media (max-width: 700px), (max-height: 500px) { #legendApart .rangeWords { display: inline; } #legendApart.onlyRange:not([hidden]) { display: block; } }
 /* A long card on a phone scrolls between the search field and the panel, and its first button stays in reach. */
