@@ -1088,21 +1088,39 @@ Program: `earth-weather/snow/third.py`.
 **Where it breaks down**
 - **Useless nearby:** 49% right within 30 km, 69% from 30 to 60 km. The surroundings must come from the exact search or be looked up (8).
 - One table per kind of day, direction and ticket. Weekday minutes on a Sunday were clearly worse (84 instead of 90%, tried with border stops).
-- Germany only. My own search with 3 minutes per change, not the page's times.
+- My own search with 3 minutes per change, not the page's times.
 - The mix at the start was fitted with exact times from the start to every second table station. That is preparation: 800 searches in the other direction would supply it for all starts; not done here.
 - An estimate must look like one and must not name a best place.
 
-**The picture on the way: which main station does a home hang on?** 140 stations called "Hauptbahnhof" or "Hbf"; each tile goes to the one its times keep step with best.
+**Not a German solution: Sweden, Norway and across their border.** Both are long and thin with few lines. Both timetables joined as in the page, with its 23 weekday trips that run through. 800 stations for both together (488 in Sweden), 53 places judged, 12,000 tiles per country, tiles over 60 km away:
 
-![One colour field per main station](earth-weather/catchment/basins.png)
+| Table only, no search | 200 stations | 400 | **800** | Worst place (800) | One colour for everything |
+|---|---|---|---|---|---|
+| inside Sweden | 88% | 91% | **92%** | 75% | 27% |
+| inside Norway | 86% | 87% | **88%** | 79% | 41% |
+| across the border | 90% | 92% | **93%** | 56% | 32% |
 
-- **Only 53% of the tiles hang on the nearest main station (66% by residents).** For a quarter of the tiles a second one is as good within a minute, so the borders are soft.
-- Colours only tell neighbours apart. A town without a station of that name has no field of its own.
-- A nice picture for a story ("Whose main station is yours?"), no use for the map itself. Medical imaging 5e shows something related for one starting place.
+- Table for both: 197 KB. At most one shade off: 99.8% in Sweden and across, 98.6% in Norway.
+- **The border costs nothing**, and each country may choose its stations alone: 91.5% either way. So a country can be added without touching the others; only the times between their stations are new.
+- Weaker than Germany in the worst places. Norway stays at 91% even with the exact times to the stations known, so there one station per tile is not enough; why was not looked into (boats and rare buses are my guess).
+- **The big limit up there:** only 66% of the pairs in Sweden, 55% in Norway and 38% across have a trip within 24 hours at every departure. Only these were estimated and judged. The page counts an hour without a trip as 24 hours; that would have to be learnt as well.
+- 7 of 60 places were left out, as hardly anything can be reached from them all day.
+- One border, one kind of day. Three countries at once were not tried.
+
+**The picture on the way: which main station does a home hang on?** (for the launch collection)
+
+![Which main station does your home hang on?](earth-weather/catchment/which-main-station.png)
+
+- All 1.6 million tiles, 109 stations called "Hbf" or "Hauptbahnhof" with trains, at least 15 km apart. Each tile goes to the one its times keep step with best, seen from 150 places all over Germany.
+- **For 29 of 100 residents, and 43 of 100 tiles, it is not the nearest one.**
+- For about a quarter of the tiles a second station is as good within a minute (counted in a first version with 140 stations), so the borders are soft. Patches under 40 km² are smoothed, 3% of the land.
+- Limits stand in the picture: a town whose station has another name (Göttingen) has no field of its own.
+- Data: only DELFI, Zensus 2022 and OpenStreetMap, named in the picture.
+- No use for the map itself. Medical imaging 5e shows something related for one starting place.
 
 **Proposal:** for the regions session, as one more candidate for the first picture: no search and no second timetable. The next step would be the page's own times.
 
-Programs: `earth-weather/catchment/` (`basins.py`, `gate.py`, `table.py`, `lists.py`, `picture.py`), searches with `border-stops/obs.c`.
+Programs: `earth-weather/catchment/` (`basins.py`, `gate.py`, `table.py`, `lists.py`; two countries: `join.py`, `pick.py`, `tiles.py`, `north.py`; picture: `whose.py`, `whose_picture.py`), searches with `border-stops/obs.c`.
 
 ## 27. A first warning that says how sure it is (works per tile, fails per picture)
 
