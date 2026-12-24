@@ -1,6 +1,6 @@
-From 360a4d1df20e0200c5b75c31e7084e4534bdebf2 Mon Sep 17 00:00:00 2001
+From b4b28b689ef01d533efca83feb1bbebf6496ddc1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 15:04:44 +0000
+Date: Thu, 24 Dec 2026 15:21:11 +0000
 Subject: [PATCH] A slider for each place behind one button, and the list of
  towns, for everyone
 
@@ -11,7 +11,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  checks/site/README.md                 |   2 +-
  checks/site/known_towns_check.js      |   2 +-
  checks/site/limits_check.js           |  42 -----
- checks/site/ranges_and_towns_check.js |  80 ++++++++
+ checks/site/ranges_and_towns_check.js |  83 +++++++++
  checks/site/townlist_check.js         |  52 ------
  checks/site/trial_guide_check.js      |   2 +-
  prototype/all_towns.py                |  79 ++++++++
@@ -27,7 +27,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  web/style.css                         |  58 +++---
  web/townlist.js                       |  71 ++++++--
  web/trialguide.js                     |   6 +-
- 19 files changed, 515 insertions(+), 289 deletions(-)
+ 19 files changed, 518 insertions(+), 289 deletions(-)
  delete mode 100644 checks/site/limits_check.js
  create mode 100644 checks/site/ranges_and_towns_check.js
  delete mode 100644 checks/site/townlist_check.js
@@ -108,10 +108,10 @@ index 7dadc9dc..00000000
 -})().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
 diff --git a/checks/site/ranges_and_towns_check.js b/checks/site/ranges_and_towns_check.js
 new file mode 100644
-index 00000000..75bbc5b1
+index 00000000..34da0ec6
 --- /dev/null
 +++ b/checks/site/ranges_and_towns_check.js
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,83 @@
 +// The browser check of the sliders for single places and of the list of towns (web/townlist.js, web/alltowns.json).
 +//     node checks/site/ranges_and_towns_check.js <served folder> <page in it, "" for its root> [folder for pictures]
 +// Which tiles are grey and which towns are listed is worked out here once more: from the 24 hours of every place at the tile, not from the page's own filter.
@@ -169,6 +169,9 @@ index 00000000..75bbc5b1
 +    check(size + ": the colours follow every place's own time", some.grey > 0 && some.wrong <= some.seen / 200, JSON.stringify(some)); check(size + ": the words beside the sliders", (await sliders()).join() === (await tab.evaluate(() => germanyTravelTimes.state.places.map(({ range }) => range))).map((range) => { const say = (minutes) => (minutes % 60 ? (minutes > 59 ? Math.floor(minutes / 60) + " h " : "") + (minutes % 60) + (minutes < 60 ? " min" : "") : minutes / 60 + " h"); return !range ? "any time" : range.from ? say(range.from) + " to " + say(range.to) : "within " + say(range.to); }).join(), (await sliders()).join(" | "));
 +    await setRange(2, 1, 210); await tab.waitForTimeout(100); const quick = await painted(); await tab.waitForTimeout(4000); await tab.evaluate(() => germanyTravelTimes.map.panBy([1, 0], { duration: 0 })); await tab.waitForTimeout(900); await settled(3); const slow = await painted(); check(size + ": the same while a handle moves and afterwards", quick.wrong <= quick.seen / 200 && slow.wrong <= slow.seen / 200, JSON.stringify([quick, slow]));
 +    if (pictures) await tab.screenshot({ path: pictures + "/ranges-" + size + ".png" });
++    // With two ranges the legend names the places; it is printed too, so without house numbers.
++    const said = await tab.evaluate(async () => { const { places } = germanyTravelTimes.state, kept = places[2].range, old = places[0].name; delete places[2].range; places[0].name = "Musterstraße 12, Hamburg"; const input = document.querySelector(".placeRange input"); input.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 600)); const words = document.getElementById("legendNote").textContent; places[2].range = kept; places[0].name = old; input.dispatchEvent(new Event("input", { bubbles: true })); return words; });
++    check(size + ": no house number in the words of the legend", /Musterstraße/.test(said) && !/12/.test(said), said.slice(0, 90));
 +    const closed = await tab.evaluate(async () => { const button = document.getElementById("placeRangesButton"); const { top } = button.getBoundingClientRect(); button.click(); await new Promise((resolve) => setTimeout(resolve, 100)); return button.textContent + (Math.abs(button.getBoundingClientRect().top - top) < 1 ? "" : " moved"); }), closedColours = await painted(); check(size + ": closed it says how many are set, and they still work", closed === "One slider for each place · 3 set" && !(await sliders()).length && closedColours.grey > 0 && closedColours.wrong <= closedColours.seen / 200, closed + " " + JSON.stringify(closedColours)); await openSliders();
 +    const state = await wished(); check(size + ": no address carries them", !/range|limit/.test(await tab.evaluate(() => location.hash)));
 +    await tab.evaluate(() => document.getElementById("listSave").click()); await tab.waitForTimeout(300); await tab.reload(); await settled(3); check(size + ": kept over a reload", (await wished()) === state, state);
@@ -451,7 +454,7 @@ index ddf79973..00000000
 -  return isOne ? said[0].toUpperCase() + said.slice(1) : (kept ? kept + " of " + trips.length + " limits" : trips.length === 2 ? "Neither limit" : "None of the " + trips.length + " limits") + " kept: " + said;
 -}
 diff --git a/web/main.js b/web/main.js
-index aecf7a9b..04278c18 100644
+index aecf7a9b..c59614bb 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -8,7 +8,7 @@ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS,
@@ -850,7 +853,7 @@ index aecf7a9b..04278c18 100644
 +  }
 +}
 +// All filters in words, or "": "within 2 h, Köln within 1 h 30".
-+const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => one.place.name + " " + rangeText(one)).join(", "); };
++const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
 +const filterWords = () => [rangeInForce() && rangeText(rangeInForce()), placeRangeWords()].filter(Boolean).join(", ");
  function renderFilter() {
    renderTownListRow();

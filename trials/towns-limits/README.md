@@ -14,7 +14,7 @@ Measured in Chromium on a server, not on a real phone:
 - Painted colours against the hours of each place: at most 9 of 3,449 points differ (at most 0.3 %), not looked at one by one.
 - 24,538 towns worked out in 68 to 85 ms, the longest pause of the page 21 ms.
 
-Checks: `ranges_and_towns_check.js` 62 of 62; known towns 24, several places 16, start map 22, slider and note 27 pass on this state. The speeds above were measured before the move to 1b816bc2.
+Checks: `ranges_and_towns_check.js` 64 of 64; known towns 24, several places 16, start map 22, slider and note 27 passed on 93c1e8db, one commit earlier. The speeds above were measured before the move to 1b816bc2.
 
 Not tested: Firefox, Safari, real phones, `pack_trial.py`.
 
@@ -44,6 +44,6 @@ Known limits:
 
 **The Ruhr** does not become one: Essen, Duisburg, Dortmund, Bochum, Hagen and Recklinghausen stay cities of their own; Gelsenkirchen, Bottrop and Mülheim count as Essen, Oberhausen as Duisburg, Herne as Bochum, Witten as Dortmund. All of these are above 100,000 either way, except Witten.
 
-Checks on the merged page, Chromium: `city_nearby_check.js` 50 of 50 (new), `ranges_and_towns_check.js` 62, `residents_filter_check.js` 36, `when_check.js` 105. A step of the handle: 16 to 29 ms at phone size, 35 to 63 ms at laptop size.
+Checks on the merged page, Chromium: `city_nearby_check.js` 50 of 50 (new), `ranges_and_towns_check.js` 64, `names_shared_check.js` 60, `residents_filter_check.js` 36, `when_check.js` 105. A step of the handle: 16 to 29 ms at phone size, 35 to 63 ms at laptop size.
 
 Open: Neu-Isenburg counts with Dreieich, not Frankfurt (forest between). In the list of towns the column stays the town itself, so with the lower handle at 100,000 Bad Vilbel is listed with its own 36,000. Woods inside a town's circle count as the town. The words are not yet tested with fresh readers. Not tested: Firefox, Safari, real phones, `pack_trial.py`.
