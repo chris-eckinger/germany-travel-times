@@ -2,9 +2,9 @@
     osmium tags-filter -o admin.osm.pbf europe-latest.osm.pbf r/boundary=administrative       (any extracts that hold the cities)
     python3 -I prototype/city_outlines.py admin.osm.pbf [working folder]
 Needs osmium-tool and the Python packages osmium, shapely and numpy. Only for new cities or new boundaries; for new timetables names_by_region.mjs is enough.
-For every city of web/towns.json (and "more" of cities_by_hand.json): the municipal boundary that carries its name and holds its middle, cut back
+For every city of known_towns.json (and "more" of cities_by_hand.json): the municipal boundary that carries its name and holds its middle, cut back
   - by 270 m on every side, so that nothing beyond the boundary is ever inside, whatever is lost by the rounding,
-  - to what is nearer to it than to any other town of towns.json: a village inside a large municipality keeps its own name,
+  - to what is nearer to it than to any other town of known_towns.json: a village inside a large municipality keeps its own name,
   - to 9 km around the middle where a municipality has more than 500 square kilometres.
 A city without such a boundary is left out: a missing city is better than a wrong one.
 From OpenStreetMap: © OpenStreetMap contributors, Open Database License 1.0. The result stays in a file of its own."""
@@ -13,7 +13,7 @@ import numpy as np, osmium, shapely, shapely.affinity, shapely.wkb
 CUT_BACK, CORNERS, RURAL_RADIUS, RURAL_AREA = 0.27, 0.19, 9, 500          # km, km, km, square km
 here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
 source = pathlib.Path(sys.argv[1]).resolve(); work = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
-hand, towns = json.loads((here / "cities_by_hand.json").read_text()), json.loads((web / "towns.json").read_text())
+hand, towns = json.loads((here / "cities_by_hand.json").read_text()), json.loads((here / "known_towns.json").read_text())
 
 
 def plain(text):

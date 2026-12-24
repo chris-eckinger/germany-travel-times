@@ -233,7 +233,7 @@ export const TRIALS = [
   { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }], look: "Press “Your places at the same scale”: how far each one gets, side by side." },
   { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Add your first place: the map stays closer to it." },
   { key: "legendunits", label: "Numbers in the legend", options: [{ key: "off", label: "As now" }, { key: "one", label: "Same unit as above them" }], default: "off", look: "Read the numbers under the colours: they have the same unit as the words above them." },
-  { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot at night: the card says when most of the trip is a long walk." },
+  { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot at night: the card says how long the walk is." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

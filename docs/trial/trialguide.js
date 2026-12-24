@@ -9,6 +9,7 @@ const TOWNS = {
 };
 // places: names from TOWNS, none for a trial about the empty page; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
+// now: what the strip says once the example stands, where there are no example places;
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
@@ -18,14 +19,14 @@ export const GUIDES = {
   where: { places: ["Lyon"], tap: [[4.05, 46.35]], point: "#selectionValues" },
   changes: { places: THREE, centre: [5.59, 51.15], zoom: 8.4, tap: [[5.4814, 51.4433], [5.6909, 50.8503]], point: "#selectionValues", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   slide: { places: ["Odense"], needs: { least: 1, on: "phone" } },
-  firsttap: { places: [], needs: { most: 0 } },
+  firsttap: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
   tapped: { places: ["Leipzig"], tap: [[12.3, 51.95]], point: CARD, needs: { on: "phone" } },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
   before: { places: ["Göttingen"], set: { filterMinutes: 60, kindOfDay: "weekday" }, centre: [9.93, 51.54], zoom: 8.4, then: { kindOfDay: "sunday" }, point: "#legendBefore", needs: { least: 1 } },
-  level: { places: [], point: "#placesSection", needs: { most: 0 } },
+  level: { places: [], now: "Your places are kept.", point: "#placesSection", needs: { most: 0 } },
   shortcard: { places: ["Tübingen"], tap: [[9.21, 48.49]], point: CARD, needs: { least: 1 } },
   cardnow: { places: ["Lyon"], centre: [3.5, 46.8], zoom: 6, tap: [[3.08, 45.78]], point: CARD, needs: { least: 1 } },
-  tidy: { places: [], needs: { most: 0 } },
+  tidy: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
   card: { places: ["Aarhus"], tap: [[9.4, 56.45]], point: CARD, needs: { on: "laptop" } },
   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
   resultmaps: { places: ["Köln"], point: "#searchInput" },
@@ -42,7 +43,7 @@ const NUMBERS = ["no", "one", "two", "three", "four", "five", "six"], inWords = 
 // What is missing for a trial with the places there are now: "" or a sentence.
 export function lackingFor(key, count, isPhone) {
   const { least = 0, on, ...needs } = (GUIDES[key] || {}).needs || {}, most = (isPhone ? needs.mostOnPhone : undefined) ?? needs.most ?? Infinity;
-  if (on && (on === "phone") !== isPhone) return on === "phone" ? "Only on a phone." : "Only on a wide screen.";
+  if (on && (on === "phone") !== isPhone) return on === "phone" ? "Only on a phone: open this link there." : "Only on a wide screen: open this link on a laptop.";
   if (count >= least && count <= most) return "";
   if (most === 0) return "Works without places. You have " + count + ".";
   const wanted = least === most ? placesOf(least) : most === Infinity ? (least === 1 ? "a place" : placesOf(least) + " or more") : inWords(least) + " to " + placesOf(most);
@@ -57,7 +58,7 @@ export function drawStrip(strip, shown, acts) {
   const { entry, number, count, lacking, isExample, isBusy } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
   close.id = "trialStripClose"; close.title = "Close"; close.setAttribute("aria-label", "Close this note");
   head.append(make("span", "", "Trial: " + entry.label), close);
-  const state = isBusy ? "Calculating the example…" : isExample ? "Example places. Yours are kept." : lacking;
+  const state = isBusy ? "Calculating the example…" : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
   if (state) say.append(" ", make("b", "", state));
   const show = button("Show me", acts.show, "primary"); show.id = "trialStripShow"; show.disabled = isBusy; if (!isExample || isBusy) row.append(show);
   if (isExample) { const back = button("Back to my places", acts.back); back.id = "trialStripBack"; row.append(back); }

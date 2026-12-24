@@ -19,8 +19,8 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
   check("and the same card", after.isOpen && after.tile === before.tile && after.name === before.name, after.name);
   await press("selectionClose"); await tab.fill("#searchInput", ""); await tab.evaluate(() => document.activeElement.blur()); await tab.click("#searchInput"); await tab.waitForFunction(() => { const all = [...document.querySelectorAll("#searchResults .resultTime")]; return all.length > 1 && all.every((one) => /\d/.test(one.textContent)); }, null, { timeout: 40000 }).catch(() => { /* said below */ }); let list = await offered();
   check("the empty search field offers what was searched, the newest first, without the place on the map", list.length === 2 && /Köln/.test(list[0].name) && /Bru/.test(list[1].name), JSON.stringify(list));
-  // A phone that does not name its network loads nothing for this: only what the map already has stands there (sparesData).
-  check("with their travel times", list.length > 0 && list[size === "phone" ? "some" : "every"]((one) => /\d/.test(one.time)), JSON.stringify(list.map((one) => one.time)));
+  // A phone that does not name its network asks for the first one only; the others have what the map has (resultTimesToAsk).
+  check("with their travel times", list.length > 0 && list.every((one, at) => /\d/.test(one.time) || (at && size === "phone")), JSON.stringify(list.map((one) => one.time)));
   await tab.evaluate(() => [...document.querySelectorAll(".searchedLine button")][0].click()); await tab.waitForTimeout(400); check("“Forget” empties it", !(await offered()).length && await tab.evaluate(() => !Object.keys(localStorage).some((key) => key.endsWith("-searched"))));
   await tab.evaluate(() => document.activeElement.blur());
   const options = await tab.evaluate(() => { const { state } = germanyTravelTimes, select = document.getElementById("listSelect"), first = [...select.options].find((one) => one.value); select.value = first.value; select.dispatchEvent(new Event("change")); return { name: first.textContent, places: state.places.length }; });

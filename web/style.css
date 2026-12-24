@@ -383,6 +383,12 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   #printSheet > * { grid-column: 2; min-width: 0; }
   #printSheet canvas { grid-column: 1; grid-row: 1 / span 12; max-width: 190mm; max-height: 88vh; margin: 0; }
 }
+/* Trial "townlist": the names of the towns within the limit. */
+#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #townListText { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); resize: vertical; }
+@media (pointer: fine) { #townListText { font-size: 13px; } }
+/* Trial "limits": "at most" under every place. */
+.limitRow { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px 28px; font-size: 13px; color: var(--ink2); } .limitRow select { height: 32px; padding: 0 6px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
+@media (max-width: 700px) { .limitRow select { height: 40px; font-size: 16px; } }
 /* The strip of a trial: under the search on a phone, at the top of the map on a laptop. */
 #trialStrip { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--accent, #1f5fae); border-radius: 8px; padding: 8px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); font-size: 13px; line-height: 1.35; }
 #trialStrip[hidden] { display: none; }
@@ -393,3 +399,53 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 @media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
 /* On a phone the card is short: "More" stands beside the second button, and what it opens below them. */
 @media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
+/* ON TRIAL (meet): while the film runs the card is only name, clock and "Back"; on a phone it would lie over the map. */
+#meetLine:not([hidden]) { margin: 6px 0; font-weight: 700; }
+#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines) { display: none; }
+.meetDot { display: flex; align-items: center; pointer-events: none; }
+.meetDot::before { content: ""; flex: none; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; }
+.meetDot.waits::before { background: #fff; }
+.meetDot span { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #0b0b0b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.meetDot.waits span { background: #fff; color: #0b0b0b; }
+/* ON TRIAL (hours): 24 bars, one per hour of leaving; pale: hours that do not count in the value above. */
+.hoursChart { display: block; margin: 6px 0; }
+.hoursChart + br { display: none; }
+.hoursBars { display: flex; align-items: flex-end; gap: 1px; height: 44px; border-bottom: 1px solid var(--muted); }
+.hoursBars i { flex: 1; min-width: 0; box-shadow: inset 0 0 0 1px rgba(11, 11, 11, 0.25); forced-color-adjust: none; }
+.hoursBars i.notCounted { opacity: 0.35; }
+.hoursAxis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.hoursAxis i { font-style: normal; }
+.hoursAxis i::before { content: attr(data-hour); }
+/* ON TRIAL (whom) */
+#compareLoses { display: block; margin-top: 2px; }
+#compareLoses::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; background: #8d8d8d; forced-color-adjust: none; }
+/* ON TRIAL (day): its track is the day, light, and the night, dark. It stays while the map is compared, where the slider above it goes. */
+#dayRow:not([hidden]) { display: flex; }
+#dayRow[hidden] { display: none; }
+#daySlider { --track: linear-gradient(to right, #fff 0 4%, #c9c8c3 4% 10%, #ececea 14% 74%, #b5b4af 80%, #5d5c58 84% 100%); }
+/* ON TRIAL (overview) */
+#overviewButton { display: grid; place-items: center; color: #333; }
+html.night #overviewButton { color: #e8e7e3; }
+/* ON TRIAL (week): four kinds of day, hour by hour. The rows stand from the start, so nothing moves when the times come. */
+#weekBox { margin: 8px 0 10px; font-size: 12px; color: var(--ink2); }
+#weekBox[hidden] { display: none; }
+.weekRow, .weekHours { display: grid; grid-template-columns: 56px minmax(0, 1fr) 62px; align-items: center; column-gap: 6px; }
+.weekRow > div { display: grid; grid-template-columns: repeat(24, 1fr); height: 18px; padding: 1px 0; }
+.weekRow i { background: var(--grid); cursor: pointer; }
+.weekRow i.picked { outline: 2px solid var(--ink); outline-offset: -1px; z-index: 1; }
+.weekRow.isNow > span:first-child { font-weight: 600; color: var(--ink); }
+.weekRow > span:first-child { white-space: nowrap; }
+.weekTime { text-align: right; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
+.weekRow.isComing .weekTime { color: var(--muted); }
+.weekHours { height: 14px; font-size: 11px; color: var(--muted); } .weekHours i { position: relative; height: 14px; font-style: normal; }
+.weekHours b { position: absolute; font-weight: 400; transform: translateX(-50%); } .weekHours b:first-child { transform: none; } .weekHours b:last-child { transform: translateX(-100%); }
+.weekLine { min-height: 1.4em; margin-top: 3px; }
+.onlyHeard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@media (forced-colors: active) { .weekRow i { forced-color-adjust: none; } }
+/* ON TRIAL (back): the button, and in its place the answer. */
+#backBox { margin: 0 0 10px; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
+#backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
+#backLine { color: var(--ink); }
+/* ON TRIAL (ticket) */
+#ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }

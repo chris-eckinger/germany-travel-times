@@ -1030,8 +1030,13 @@ async function showGuide(key) {
     choose(guide.set); renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); renderStrip();
     if (guide.centre) mapView.map.jumpTo({ center: guide.centre, zoom: guide.zoom }); else if (!examples.length) showAllCountries(); else if (!guide.isAdded) showPlaces(40, 0);
     await finished(); if (isOver()) return;
-    if (guide.then) { choose(guide.then); renderDayparts(); switchesChanged(); await finished(); if (isOver()) return; }
-    for (const [longitude, latitude] of guide.tap || []) { await selectPoint(latitude, longitude, null, false); await finished(); await pause(1500); if (isOver()) return; }
+    // What compares with the view before needs that one finished and shown; if the map was still at work, once more from the start.
+    for (let turn = 0; guide.then && turn < 3; turn++) {
+      await pause(600); await finished(); choose(guide.then); renderDayparts(); switchesChanged(); await pause(300); await finished(); await pause(300); if (isOver()) return;
+      if (!guide.point || element(guide.point.slice(1)).checkVisibility()) break;
+      choose(guide.set); renderDayparts(); switchesChanged(); await pause(300); await finished(); if (isOver()) return;
+    }
+    for (const [longitude, latitude] of guide.tap || []) { if (await selectPoint(latitude, longitude, null, false) && state.selection) { state.selection.isTapped = true; state.selection.tappedAt = performance.now(); keepTappedInView(); } await finished(); await pause(1500); if (isOver()) return; }
     await pause(400); if (!isOver()) pointAt(guide.point);
   } catch (error) { console.error(error); if (!isOver()) showFinderNote("The example could not be loaded. Try again."); } finally { if (!isOver() && strip) { strip.isBusy = false; renderStrip(); } }
 }
@@ -1719,18 +1724,19 @@ function searchCanStart() {
 }
 // Beside a search result stands the time the map shows there, in its colour, so that nobody has to choose it to see the time.
 // Times the map has already stand there at once. The others are asked for after a pause, for the first results only, and not at all where data
-// may cost money: with data saving on, on a mobile network, and on a phone whose browser does not tell the network.
+// may cost money: with data saving on or on a mobile network. A phone whose browser does not tell the network asks for the first one: choosing it would load the same.
 let resultTimes = [], askedResults = [], resultTimesTimer = 0;      // [{ tile, element }], the entries on the screen; the tiles asked for
 const askTimes = () => regionMap.time([...askedResults, ...marksInView()]);
-function sparesData() {
+function resultTimesToAsk() {
   const line = navigator.connection, network = line && line.type && line.type !== "unknown" ? line.type : "";
-  return Boolean(line && line.saveData) || network === "cellular" || (!network && matchMedia("(pointer: coarse)").matches);
+  if (Boolean(line && line.saveData) || network === "cellular") return 0;
+  return !network && matchMedia("(pointer: coarse)").matches ? 1 : settings.resultTimesAsked;
 }
 function setAskedResults(next) { if (!next.length && !askedResults.length) return; askedResults = next; if (hasValues()) askTimes(); }
 function pauseResultTimes() { clearTimeout(resultTimesTimer); setAskedResults([]); }
 function timeResults(shown) {
   pauseResultTimes(); resultTimes = shown; renderResultTimes();
-  if (shown.length && !sparesData()) resultTimesTimer = setTimeout(() => setAskedResults(shown.slice(0, settings.resultTimesAsked).map((one) => one.tile)), settings.resultTimesPause);
+  const most = resultTimesToAsk(); if (shown.length && most) resultTimesTimer = setTimeout(() => setAskedResults(shown.slice(0, most).map((one) => one.tile)), settings.resultTimesPause);
 }
 function renderResultTimes() {
   for (const { tile, element: line } of resultTimes) {
