@@ -68,6 +68,7 @@
 | 5zzd | The same grey looks different beside other colours | calculation, confirms the trial `legendcolours=map` of the reading-maps session | today half of the colours on open land are nearest to a shorter time in the legend; with that trial none |
 | 5zze | The warning that comes every time (medicine warnings in hospitals) | support for the trial `gaps=near` of the astronomy ideas | the sentence about Delmenhorst takes a third of the card's text, in Göttingen too; a study with 112 doctors and nurses shows that repeated warnings are heeded less |
 | 5zzf | **Other hours for each place of a list,** as neighbouring slices in MRI leave out different lines | method, works, but no gain over the golden order (5b) | one hour for each of 47 places: 93 to 95% of the colours right, with the same hour for all 88 to 92%; the golden order gets there with 6 searches |
+| 5zzg | **Known walks tell when something is in the way:** the direct walk from door to door (line × 1.33) kept between what the known walks to shared stops allow | method, truer times, no new data | 1 to 3 km: off by over 5 minutes in 6.7 instead of 14.5% of the walks; for 25 of 96 homes ten or more tiles change by 5 minutes or more |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1950,6 +1951,35 @@ A single hour for each of 47 places gives nearly the whole day. As a principle i
 
 **Limits.** The choice of hours was made once, on places some of which are also in the later lists; the weights of the hours were always learnt from places outside the list.
 
+### 5zzg. Known walks tell when something is in the way
+
+**The principle.** The map takes the walk straight from door to door as a line times 1.33. If a river or a railway lies in between, that is far too quick. But the real walks from both ends to the same stop are known. If the stop is 5 minutes from one end and 20 from the other, the two ends cannot be less than 15 minutes apart; and by way of the stop it is never more than 25.
+
+**Where it comes from.** Not from one paper: it came up while I read about MRI reconstruction ([tutorial, 2025](https://arxiv.org/abs/2507.16715), a summary only), where what is measured may not be contradicted by what is assumed. The rule itself is old geometry (the triangle inequality) and common in route search. A literal method. `DECISIONS.md` (20 December) notes that real paths would be better for this walk, but that all pairs of tiles cannot be stored. This needs nothing new stored: the walks to the stops are in the tile files already.
+
+**Is it right?** (`known_walks.py`) A stop with known walks to other stops stands for the home, and its own real walk to each tile is the truth. To be fair, only shared stops at least 4 minutes from it count. Germany, 521,349 pairs up to 12 km:
+
+| Straight distance | Off by more than 5 minutes: line × 1.33 | Kept between the two bounds | Middle error, before / after |
+|---|---|---|---|
+| up to 500 m | 2.2% | 1.3% | 0.7 / 0.5 min |
+| 500 m to 1 km | 2.1 | 1.2 | 1.0 / 0.6 |
+| 1 to 3 km | 14.5 | 6.7 | 2.4 / 1.2 |
+| 3 to 12 km | 71.9 | 34.8 | 8.0 / 3.5 |
+| something in the way (real walk over twice the line) | 32.8 | 19.1 | 3.8 / 2.5 |
+
+In fewer than 1 of 10,000 pairs a real walk broke a bound by more than 20 seconds.
+
+**What it changes on the map** (`known_walks_map.c`; "to", Monday to Thursday, "Overall"; 96 homes drawn by where people live). It is very uneven. For 25 of the 96 homes ten or more tiles change by at least 5 minutes; for 36 not a single one does. On average 81 tiles change by a minute or more, 27 by five or more, 14 get another colour. It is mostly homes in thinly settled country (173 tiles within an hour's walk in the middle case, against 318 for the others), probably because in a city a bus or train is quicker anyway. Largest changes: 31 minutes slower, 24 quicker.
+
+**What it would take.** A few lines in the engine, where it goes through each tile's walks to stops anyway: with the place's own walks at hand, keep the direct walk between the largest difference and the smallest sum. The page gives its copy of the walks back once the engine has them, so it cannot be done in the page alone. Ready-made lists would have to be calculated again, or they differ by these tiles.
+
+**Where it breaks down**
+- Only tiles that share a listed stop with the home gain (listed are all stops within 800 m, the 3 nearest beyond, and the nearest train station). The others keep the line.
+- The bounds are not the exact walk. Of the walks with something in the way, about every fifth is still off by over 5 minutes.
+- It takes the walk there and back as equally long.
+- A stop is not a home. Pairs beyond 3 km are mostly a tile and one of its nearest stops, which favours short ways: that the line is 7 minutes too long there is no reason to change the 1.33.
+- Not tried: other countries, the small tiles, the time it costs in the browser.
+
 ## 6. Tried and dropped
 
 **Coarse picture always, fine picture only near the places** (`near_and_far.py`). A new scanner program measures the coarse part of a picture first and completely, and then only the fine points that matter ([2026](https://arxiv.org/abs/2607.19779), full text, preprint). Here: a few places of a long list are searched to the end in golden order (5b), every other place only up to 45, 60, 90 or 120 minutes, for the surroundings where it counts most. Beyond that its times are put together from the finished places. 15 lists of 47 and 20 places in Germany, both directions. **No gain anywhere:** 8 of 47 places give 93.7% of the colours right as they are and 93.6% with all the short searches added (to 60 minutes). Even within an hour of the places not searched to the end it gets worse (90.4 to 89.0%). The reason: one place among 47 moves the average little, and its time put together from others is less exact than the golden order's own weights for the whole. The golden order is good near the places too: 82 to 83% after 4 places, 90% after 8, 93 to 94% after 12.
@@ -2217,6 +2247,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Which few directions for a CT; coarse first, then fine points | two preprints in full ([2611.03322](https://arxiv.org/abs/2611.03322), [2607.19779](https://arxiv.org/abs/2607.19779)) | the first rates a set of directions before measuring, from a rough model of the object: the golden order does this with control tiles. The second: tried and dropped (6) |
 | Ultrasound that guides a beginner's hand | PubMed: one search, one full text, one abstract ([2021](https://doi.org/10.1001/jamacardio.2021.0185): 8 nurses without experience, 99% of the pictures of the left heart chamber good enough) | tried and dropped (6) |
 | Reports in plain words, third look | PubMed: one search, one abstract ([2025](https://doi.org/10.1016/j.ejrad.2025.112111), 12 patients: understood better in plain words) | nothing new |
+| All methods of MRI reconstruction, tutorial | a summary of [2507.16715](https://arxiv.org/abs/2507.16715), not the text | the families (neighbours, few patterns, an earlier picture, learnt pictures) were tried here before; the thought of 5zzg came while reading |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

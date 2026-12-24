@@ -195,3 +195,6 @@ for f in wf wt; do python3 $OLDPWD/ideas/medical-imaging/different_hours.py $W $
 for f in wf wt; do python3 $OLDPWD/ideas/medical-imaging/near_and_far.py $W $f; done
 # section 6: is it quicker a short way off? (needs every/from.0 of idea 5s)
 python3 $OLDPWD/ideas/medical-imaging/quicker_next_door.py $W
+# idea 5zzg: known walks as bounds for the direct walk (W/strip from station_places.mjs, see idea 5t); then on the map, HOMES = tile numbers
+for a in 0 240; do python3 $OLDPWD/ideas/medical-imaging/known_walks.py $W $a; done
+(cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -w -I. -I$T/../.. -o $W/known_walks_map ideas/medical-imaging/known_walks_map.c -lm); $W/known_walks_map $W/in 0 $HOMES
