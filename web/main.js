@@ -238,7 +238,7 @@ const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone) 
 // pixels and smoothed, so that single tiles do not fray the line. Weights play no part: it is about each one's own trip.
 const FRONT_STEP = 9, FRONT_SMOOTH = 3; let frontTimer = 0, frontText = "", frontKeeps = false, frontPlaces = "", frontView = "", frontNext = "";
 // These words are in every saved picture and on paper, so they carry the names for others (sharedName).
-const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job) && sharedName({ name: nameOfJob(job), tile: job.tile })).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
+const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job) && sharedName({ name: nameOfJob(job), tile: job.tile, near: (state.places.find((place) => place.tile === job.tile) || {}).near })).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
 const showsFront = () => !isComparing() && hasValues() && countedJobs.length >= 2 && countedJobs.length <= 6;
 function smoothed(field, wide, high) {
   let from = field;
@@ -1181,7 +1181,7 @@ function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { 
 function pointAt(selector) {
   for (const one of document.querySelectorAll(".pointedAt")) one.classList.remove("pointedAt");
   const target = selector && document.querySelector(selector); if (!target) return;
-  if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: "center" }); }
+  if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: target.offsetHeight > 0.8 * element("panelBody").clientHeight ? "start" : "center" }); }
   target.classList.add("pointedAt");
 }
 function endGuide() {
@@ -1203,7 +1203,7 @@ async function showGuide(key) {
   try {
     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
-    endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
+    endNow(); pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
     Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
     if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
     if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
@@ -1230,7 +1230,7 @@ function renderTrials() {
   const section = element("trialSection"), switches = element("trialSwitches");
   section.hidden = !trial.on || !TRIALS.length;
   switches.textContent = "";
-  for (const entry of TRIALS) {
+  for (const entry of TRIALS.filter(({ isShown }) => !isShown)) {
     const label = document.createElement("div"), row = document.createElement("div"), look = document.createElement("div");
     label.className = "trialName"; label.textContent = entry.label; row.className = "segments"; row.dataset.trial = entry.key; row.setAttribute("role", "group"); row.setAttribute("aria-label", entry.label);
     look.className = "note"; look.textContent = entry.look || "";
@@ -1284,7 +1284,7 @@ function openLinkedList(linked) {
 function textOfCard(tile) {
   const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || isTheOnlyPlace(tile) || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
   const hours = nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? hoursInWords() || "own hours" : nightIsApart() ? "by day" : "day and night";
-  const own = state.places.find((place) => place.tile === tile), lines = [own ? sharedName(own) : sharedName({ name: element("selectionName").textContent, tile })];
+  const own = state.places.find((place) => place.tile === tile), lines = [own ? sharedName(own) : sharedName({ name: element("selectionName").textContent, tile, near: state.selection && state.selection.tile === tile ? state.selection.near : undefined })];
   const places = jobs.map((job) => state.places.find((place) => place.tile === job.tile) || job), names = namesForTitle(places.map(sharedName));
   if (jobs.length === 1) lines.push(names[0] + ": " + minutesText(value));
   else if (placeTimesReady()) {

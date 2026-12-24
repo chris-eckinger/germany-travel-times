@@ -20,6 +20,7 @@ import { inflate, openKeptSearches } from "./keptsearches.js";
 import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
 import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+import { CHANGE_BITS, CHANGE_LIMIT, CHANGE_MASK, CHANGE_SECONDS, quickestTrips } from "./quickesttrips.js";
 import { placesOfTimes, readTimes } from "./shorttimes.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
@@ -276,6 +277,18 @@ async function hours({ place: name, region, classes: [own], at, tile, profiles }
   engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
   postMessage({ type: "hours", place: name, tile, found: new Uint16Array(memory, out, 24).slice() });
 }
+// The 24 hourly minutes between a spot and each place of a list (listweek.js). rows: the places, each with its stations by their numbers in profile.
+async function atPlaces({ place: name, rows, profile, request }) {
+  const place = places.get(name), walks = await walksOf(name).ready, { counts, pairs } = read(profile), entries = rows.reduce((sum, row) => sum + row.stations.length, 0), count = rows.length;
+  engine.release_from(floor);
+  const countsAt = room(4 * counts.length), pairsAt = room(4 * pairs.length), states = room(32 * counts.length), offsets = room(4 * count + 4), stations = room(4 * entries), seconds = room(4 * entries), directWalk = room(4 * count), out = room(48 * count), memory = engine.memory.buffer;
+  new Uint32Array(memory, countsAt, counts.length).set(counts); new Int32Array(memory, pairsAt, pairs.length).set(pairs);
+  let at = 0; new Int32Array(memory, offsets, count + 1).set([0, ...rows.map((row) => (at += row.stations.length))]); new Int32Array(memory, stations, entries).set(rows.flatMap((row) => row.stations)); new Int32Array(memory, seconds, entries).set(rows.flatMap((row) => row.seconds));
+  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, counts.length, countsAt, pairsAt, states);
+  fillDirectWalk(place, walks, { count, latitudeE7: rows.map((row) => row.position[0]), longitudeE7: rows.map((row) => row.position[1]), kinds: rows.map((row) => (row.isHome ? 2 : 0)) }, null, new Int32Array(memory, directWalk, count));
+  engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, out);
+  postMessage({ type: "atPlaces", request, minutes: new Uint16Array(memory, out, 24 * count).slice() });
+}
 // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
 async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
   const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
@@ -294,32 +307,16 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
 // Which walk between the tile and its station the quickest trips use (trial "longwalk"), for one tile: walks, the seconds of each entry in its list, and
 // counts, for each hour of the day the number of starting seconds that go by each entry. The rule of waits_of_tile (prototype/tiles.c); seconds that are
 // quicker on foot all the way, or have no connection within 24 hours, count for no entry. sums: the travel seconds, for the check against the map.
-const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15;               // CHANGE_UNIT_... in engine.c
 async function endWalks({ place: name, region, classes: [own], at, tile, profiles }) {
   const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from";
   const begin = block.offsets[at], walks = Array.from(block.seconds.subarray(begin, block.offsets[at + 1])), directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
   fillDirectWalk(place, known, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
-  // Each station as its rides in the order of the last moment to set out: until, the moment; arrival, at the other end.
-  const takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
-  const rides = walks.map((walk, entry) => {
+  const limit = Math.min(directWalk[0], DAY_SECONDS), { counts, sums, trips } = quickestTrips(walks, (entry) => {
     let station = block.stations[begin + entry], piece = 0, from = 0; while (station >= pieces[piece].counts.length) station -= pieces[piece++].counts.length;
     const { counts, pairs } = pieces[piece]; for (let before = 0; before < station; before++) from += 2 * (counts[before] + (counts[before] & 1));
-    const until = [], arrival = [];
-    for (let at = 0; at < counts[station]; at++) { const leave = pairs[from + 2 * at], packed = pairs[from + 2 * at + 1]; until.push(isFrom ? -(packed >> CHANGE_BITS) : leave - walk + takenOff(packed)); arrival.push(isFrom ? -leave - takenOff(packed) + walk : packed >> CHANGE_BITS); }
-    if (!isFrom) { until.reverse(); arrival.reverse(); }
-    // A later ride may arrive earlier all the same: then that arrival counts.
-    if (isFrom) for (let at = arrival.length - 2; at >= 0; at--) arrival[at] = Math.min(arrival[at], arrival[at + 1]);
-    return { until, arrival, next: 0 };
-  });
-  const limit = Math.min(directWalk[0], DAY_SECONDS), counts = new Uint16Array(24 * walks.length), sums = new Float64Array(24);
-  for (let second = 0; second < DAY_SECONDS;) {
-    const hour = Math.floor(second / 3600); let best = -1, arrival = NEVER, through = -1;
-    rides.forEach((ride, entry) => { while (ride.next < ride.until.length && ride.until[ride.next] < second) ride.next++; if (ride.next === ride.until.length) return; const own = ride.arrival[ride.next], until = ride.until[ride.next]; if (own < arrival || (own === arrival && until > through)) { best = entry; arrival = own; through = until; } });
-    const last = Math.min(best >= 0 ? through : NEVER, 3600 * hour + 3599), from = best >= 0 ? Math.max(second, arrival - limit) : last + 1, ridden = Math.max(0, last - from + 1), others = last - second + 1 - ridden;
-    if (ridden) { counts[24 * best + hour] += ridden; sums[hour] += ridden * arrival - ridden * (from + last) / 2; }
-    sums[hour] += others * limit; second = last + 1;
-  }
-  postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums } });
+    return { pairs, from, count: counts[station] };
+  }, isFrom, limit);
+  postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums, trips, onFoot: limit, stations: Array.from(block.stations.subarray(begin, begin + walks.length)) } });
 }
 // The trips worth taking of one tile, door to door (trials "lasttrip" and "rhythm"): whoever stands ready at any second takes the one that arrives first, and of those
 // that arrive together the one that leaves last. trips: [leaving, arriving, ...] in seconds; directWalk: the seconds on foot all the way.
@@ -381,6 +378,7 @@ async function handle(message) {
   else if (message.type === "work") await work(message);
   else if (message.type === "waits") await waits(message);
   else if (message.type === "hours") await hours(message);
+  else if (message.type === "atPlaces") await atPlaces(message);
   else if (message.type === "endWalks") await endWalks(message);
   else if (message.type === "trips") await trips(message);
   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them

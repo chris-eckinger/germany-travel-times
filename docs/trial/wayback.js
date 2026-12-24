@@ -2,20 +2,15 @@
 // Loaded when a card needs it.
 import { minutesOfTile, minutesText } from "./combine.js";
 import { settings } from "./settings.js";
-import { clockText, lastTripOf, leavesInTheEvening } from "./trips.js";
+import { lastTripLine } from "./trips.js";
 
-const WALK_INSTEAD_MINUTES = 60, LAST_TRIP_WITHIN_MINUTES = 180;
-// there, back: the mean minutes over the hours that count. each: one { name, direction, kindOfDay, hours, trips, start } per place, for the way back; start: how far the clock where one
-// leaves is ahead of the page's.
+const WALK_INSTEAD_MINUTES = 60;
+// there, back: the mean minutes over the hours that count. each: one { name, direction, kindOfDay, hours, trips, start, end } per place, for the way back; start, end: how far the
+// clocks where one leaves and arrives are ahead of the page's. Returns { time, last }.
 export function wayBackText(there, back, each) {
   const difference = Math.round(back) - Math.round(there), isEqual = Math.abs(difference) <= (there < settings.shortAverage ? settings.equalMinutesWhenShort : settings.equalMinutes);
   const time = "Back: " + minutesText(back) + (difference !== difference ? "" : isEqual ? ", about the same" : ", " + minutesText(Math.abs(difference)) + (difference > 0 ? " longer" : " shorter"));
-  // For an evening out: farther away the last trip of the night is no way home the same evening.
-  if (!(back <= LAST_TRIP_WITHIN_MINUTES) || each.some(({ trips }) => !leavesInTheEvening(trips))) return time;
-  const far = each.filter(({ hours }) => Math.max(...hours) > WALK_INSTEAD_MINUTES); if (!far.length) return time;      // on foot at any hour
-  const lasts = far.map((one) => ({ one, last: lastTripOf(one.trips, one.direction, one.kindOfDay === "weekday") })).filter(({ last }) => last);
-  if (!lasts.length) return time + " · trips all night";
-  const { one, last } = lasts.reduce((first, other) => (other.last.leaves < first.last.leaves ? other : first));
-  return time + (last.isLate ? " · last trip after midnight" : " · last trip " + clockText(last.leaves, one.start) + (each.length > 1 ? (one.direction === "from" ? " from " : " to ") + one.name : ""));
+  const far = each.filter(({ hours }) => Math.max(...hours) > WALK_INSTEAD_MINUTES);      // on foot at any hour
+  return { time, last: far.length ? lastTripLine(far, each.length > 1, each[0].direction, each[0].kindOfDay === "weekday") : "" };
 }
 export const meanOf = (hours, shares) => { const minutes = minutesOfTile(hours, 0, shares); return minutes >= settings.noConnectionMinutes ? NaN : minutes; };

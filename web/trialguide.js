@@ -28,6 +28,9 @@ export const GUIDES = {
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
   without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
   openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
+  sliders: { places: THREE, press: "#placeRangesButton", point: "#placesList", needs: { least: 2 } },
+  towns: { places: ["Praha"], press: "#townListButton", point: "#townListRow", needs: { least: 1 } },
+  more: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#moreButton", point: "#tripLines", needs: { least: 1 } },
   weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
@@ -50,7 +53,7 @@ export function drawStrip(strip, shown, acts) {
   const button = (text, run, className = "quiet") => { const one = make("button", className, text); one.type = "button"; one.onclick = run; return one; };
   const { entry, number, count, lacking, isExample, isBusy } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
   close.id = "trialStripClose"; close.title = "Close"; close.setAttribute("aria-label", "Close this note");
-  head.append(make("span", "", "Trial: " + entry.label), close);
+  head.append(make("span", "", (entry.isShown ? "New: " : "Trial: ") + entry.label), close);
   const state = isBusy ? "Calculating the example…" : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
   if (state) say.append(" ", make("b", "", state));
   const show = button("Show me", acts.show, "primary"); show.id = "trialStripShow"; show.disabled = isBusy; if (!isExample || isBusy) row.append(show);
