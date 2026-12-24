@@ -1,13 +1,13 @@
 diff --git a/web/heritage.json b/web/heritage.json
 new file mode 100644
-index 0000000..a18c813
+index 00000000..a18c8137
 --- /dev/null
 +++ b/web/heritage.json
 @@ -0,0 +1 @@
 +[["Vatican City",41.904,12.453,345],["Venice",45.4397,12.3319,232],["Rabat",34.0211,-6.8414,191],["Valletta",35.8978,14.5125,181],["Hagia Sophia",41.0083,28.98,152],["Verona",45.4386,10.9928,142],["Catania",37.5027,15.0873,139],["Stonehenge",51.1789,-1.8261,137],["Troy",39.9575,26.2389,123],["Mantua",45.1564,10.7911,119],["Ferrara",44.8392,11.6175,114],["Bath",51.3814,-2.3597,112],["Palace of Versailles",48.8047,2.1203,110],["Ibiza",38.98,1.43,105],["Ephesus",37.9402,27.3401,99],["Ragusa",36.925,14.7306,95],["Temple of Ephesian Artemis",37.9497,27.3639,94],["Neuschwanstein Castle",47.5575,10.7494,93],["Mycenae",37.7308,22.7561,91],["Olympia",37.6383,21.63,90],["Tower of London",51.5082,-0.0762,88],["Cologne Cathedral",50.9414,6.9583,86],["Hadrian's Wall",55.0242,-2.2925,83],["El Escorial",40.5892,-4.1478,82],["Kairouan",35.6833,10.1,81],["Modica",36.8672,14.7614,80],["Delos",37.3903,25.27,80],["Cave of Altamira",43.3801,-4.1182,76],["Noto",36.8833,15.0833,76],["Giant's Causeway",55.2408,-6.5117,75],["Aeolian Islands",38.4967,14.9358,75],["Caltagirone",37.2333,14.5167,74],["Chartres Cathedral",48.4478,1.4878,73],["Pergamon",39.1231,27.1837,73],["Herculaneum",40.8061,14.3475,72],["Knossos",35.298,25.1632,72],["Plitvice Lakes National Park",44.8804,15.616,71],["Meteora",39.7125,21.6267,71],["Sabbioneta",44.9992,10.4897,71],["Lascaux",45.0538,1.171,69],["Danube Delta",45.2,29.5,68],["Selimiye Mosque",41.6781,26.5594,68],["Kyiv Pechersk Lavra",50.4341,30.5583,68],["Curonian Spit",55.2744,20.9708,67],["Santiago de Compostela Cathedral",42.8806,-8.5444,66],["Canterbury Cathedral",51.2798,1.083,66],["Scicli",36.7914,14.7025,66],["Corfu",39.6239,19.9214,65],["Saint Sophia Cathedral",50.4528,30.5144,65],["Aachen Cathedral",50.7747,6.0839,64],["Appian Way",41.8414,12.5325,63],["Seville Cathedral",37.3857,-5.9931,63],["Butrint",39.7571,20.0166,62],["Shlisselburg",59.945,31.0347,60],["Reims Cathedral",49.2539,4.0342,60],["Sardis",38.4883,28.0403,60],["Timgad",35.4845,6.4687,60],["Lake District",54.5,-3.1667,60],["Pont du Gard",43.9473,4.5355,59],["Drottningholm Palace",59.3217,17.8864,59],["Chauvet Cave",44.3881,4.4161,59],["Beemster",52.55,4.9278,59],["Malbork Castle",54.0397,19.0278,58],["Santa Maria Maggiore",41.8975,12.4986,58],["Basilica of Saint Paul Outside the Walls",41.8586,12.4772,58],["Wartburg",50.9661,10.3064,58],["Museum Island, Berlin",52.5214,13.3956,58],["Geirangerfjord",62.0944,7.0806,58],["Canal du Midi",43.6111,1.4183,58],["Amalfi Coast",40.6333,14.6,58],["Castel del Monte",41.0848,16.2709,58],["Aqueduct of Segovia",40.9479,-4.1178,58],["Nizza Monferrato",44.7747,8.355,58],["Amiens Cathedral",49.8946,2.3021,57],["Wachau",48.3644,15.4342,57],["Belém Tower",38.6914,-9.2158,57],["Paestum",40.4213,15.0056,57],["Speyer Cathedral",49.3172,8.4425,57],["Palace of Fontainebleau",48.4022,2.7006,56],["Grand-Place",50.8467,4.3525,56],["Djemila",36.3206,5.7367,56],["Tiryns",37.5981,22.7998,55],["Kronborg",56.0386,12.6219,55],["Château de Chambord",47.6161,1.5172,55],["Park Güell",41.4136,2.1528,55],["Santa Maria delle Grazie",45.4658,9.1711,55],["Burgos Cathedral",42.3408,-3.7045,55],["Hortobágy National Park",47.5946,21.1568,55],["Forth Bridge",55.9984,-3.3876,55],["Blenheim Palace",51.8414,-1.3609,54],["Tower of Hercules",43.3858,-8.4064,54],["Suomenlinna",60.1436,24.9844,54],["Mystras",37.074,22.3673,54],["Jerónimos Monastery",38.6978,-9.2056,53],["Volubilis",34.04,-5.5627,53],["Doñana National Park",37.02,-6.44,53],["Pirin National Park",41.6722,23.4878,53],["Canelli",44.7208,8.2928,53],["St Kilda",57.815,-8.5875,53],["Reichenau Island",47.6931,9.0631,52],["Kew Gardens",51.4789,-0.2936,52],["Skellig Michael",51.7711,-10.5406,52],["Casa Milà",41.3953,2.1617,52],["Hadrian's Villa",41.9419,12.7753,52],["Diocletian's Palace",43.5081,16.4383,52],["Antonine Wall",55.967,-4.067,52],["Hollókő",47.9961,19.5917,52],["Mehmed Paša Sokolović Bridge",43.7825,19.2879,52],["Bourges Cathedral",47.0822,2.3992,51],["Casa Batlló",41.3916,2.1649,51],["Rila Monastery",42.1344,23.3396,51],["Birka",59.3367,17.545,51],["Basilica of San Vitale",44.4206,12.1964,51],["Philippi",41.0126,24.2855,51],["Qal'at Bani Hammad",35.8139,4.7933,51],["Old Town, Prague",50.0847,14.4203,51],["Barbaresco",44.7167,8.0833,51],["Erechtheion",37.9721,23.7265,50],["Semmering railway",47.643,15.831,50],["Tournai Cathedral",50.6065,3.3889,50],["Vlkolínec",49.0397,19.2784,50],["Wieliczka Salt Mine",49.9831,20.0557,50],["Piazza dei Miracoli",43.7234,10.3948,50],["Boyana Church",42.6447,23.2662,50],["Porta Nigra",49.7597,6.6439,49],["Spiš Castle",49.0006,20.7683,49],["Ġgantija",36.0473,14.2691,49],["Madara Rider",43.2774,27.1189,49],["Skara Brae",59.0487,-3.3417,49],["Mir Castle Complex",53.4513,26.4729,49],["Roskilde Cathedral",55.6427,12.0803,49],["Urnes Stave Church",61.2981,7.3225,49],["Žatec",50.3273,13.5459,49],["Sahagún",42.3711,-5.0331,48],["Peterhof Palaces and complex",59.8863,29.9097,48],["Centennial Hall",51.1069,17.0772,48],["Buda Castle",47.4961,19.0397,48],["Škocjan Caves",45.665,13.9947,48],["Villa Romana del Casale",37.3647,14.3346,48],["Poblet Abbey",41.3808,1.0825,48],["Srebarna Nature Reserve",44.1111,27.0722,47],["Bryggen",60.3975,5.3233,47],["Val d'Orcia",43.0667,11.55,47],["Vizcaya Bridge",43.3231,-3.0169,47],["Villa Tugendhat",49.2072,16.6158,47],["Nesvizh Castle",53.2229,26.6917,47],["Villa d'Este",41.9625,12.7961,47],["Hypogeum of Ħal Saflieni",35.8696,14.5069,47],["Holašovice",48.9695,14.2727,47],["Monte San Giorgio",45.9167,8.95,47],["Sidi Bou Said",36.8698,10.341,47],["Abbey of Saint Gall",47.4231,9.3772,46],["Würzburg Residence",49.7928,9.9389,46],["Reales Alcázares",37.3844,-5.9912,46],["Durham Castle",54.7749,-1.5756,46],["Dougga",36.4233,9.2203,46],["Augustusburg and Falkenlust Palaces",50.8275,6.9081,45],["Muskau Park",51.5476,14.7232,45],["Wieskirche",47.6806,10.9004,45],["Maulbronn Monastery",49.0011,8.8129,45],["Marmolada",46.4244,11.85,45],["Stoclet Palace",50.8351,4.4162,45],["Daphni Monastery",38.0131,23.6358,45],["Kerkouane",36.9464,11.0992,45],["Studenica monastery",43.4867,20.5316,44],["Lorsch Abbey",49.6538,8.5687,44],["Skogskyrkogården",59.2756,18.0994,44],["Palau de la Música Catalana",41.3877,2.1753,44],["Brú na Bóinne",53.6928,-6.4493,44],["Rock-hewn Churches of Ivanovo",43.6956,25.9881,44],["Casbah of Algiers",36.7833,3.0603,44],["Crespi d'Adda",45.5967,9.5361,44],["Lviv",49.8417,24.0319,44],["Engelsberg Ironworks",59.9692,16.0103,44],["Jurassic Coast",50.7056,-2.9899,44],["Schokland",52.6386,5.7717,44],["Zelenogorsk",60.2,29.7,43],["Nærøyfjord",60.9436,6.9314,43],["Thracian Tomb of Kazanlak",42.6256,25.3992,43],["Andrássy út",47.5106,19.0713,43],["Xanthos",36.3599,29.3233,43],["Warsaw Old Town",52.2497,21.0122,43],["Necropolis of Pantalica",37.1333,14.9833,43],["Aphrodisias",37.7083,28.7236,43],["Thracian Tomb of Sveshtari",43.745,26.7663,43],["Lavaux",46.4919,6.7461,43],["Horezu Monastery",45.1686,24.0069,43],["Marienberg",50.6508,13.1647,43],["Hedeby",54.4911,9.5653,43],["Rock Drawings in Valcamonica",46.0239,10.35,43],["Batalha Monastery",39.6592,-8.8261,43],["Pontcysyllte Aqueduct",52.9702,-3.0878,42],["Madriu-Perafita-Claror Valley",42.4921,1.5944,42],["Petäjävesi Old Church",62.2501,25.1839,42],["Lonja de la Seda",39.4744,-0.3783,42],["Maison carrée",43.8382,4.3561,42],["New Lanark",55.6636,-3.7814,42],["Białowieża National Park",52.7667,23.8667,41],["Vézelay Abbey",47.4664,3.7483,41],["Stari Ras",43.1283,20.4157,41],["Alcobaça Monastery",39.5486,-8.9786,41],["Albaicín",37.1817,-3.5983,41],["Las Médulas",42.4587,-6.759,41],["Tokaj wine region",48.15,21.35,41],["Roman amphitheatre of El Jem",35.2964,10.7069,41],["Pulkovo Observatory",59.7717,30.3261,40],["Residence of Bukovinian and Dalmatian Metropolitans",48.2966,25.9249,40],["Sammallahdenmäki",61.1177,21.7752,40],["St Augustine's Abbey",51.2781,1.0882,40],["Šibenik Cathedral",43.7356,15.8892,40],["Abbey of Fontenay",47.6397,4.3893,40],["Gordion",39.6503,31.9785,40],["Plantin",51.2183,4.3982,40],["Orto botanico di Padova",45.3995,11.8807,40],["Euphrasian Basilica",45.2286,13.5936,40],["Tino",44.0272,9.8506,40],["Holy Trinity Column in Olomouc",49.594,17.2505,40],["Vegaøyan",65.6333,11.9,40],["Gamzigrad",43.8993,22.1862,40],["Pannonhalma Archabbey",47.5528,17.7611,40],["Ichkeul National Park",37.1234,9.6554,40],["Madinat al-Zahra",37.8861,-4.8678,40],["Eggenberg Castle",47.0739,15.3913,39],["Villa Almerico Capra (La Rotonda)",45.5315,11.5603,39],["Letoon",36.3319,29.2897,39],["Nea Moni of Chios",38.3739,26.0556,39],["Hosios Loukas",38.3951,22.7463,39],["Visoki Dečani",42.5469,20.2664,39],["Gračanica monastery",42.5983,21.1933,39],["Roman Theatre of Orange",44.1358,4.8089,39],["Onze-Lieve-Vrouwekathedraal",51.2203,4.4002,39],["Notre Dame du Haut",47.7045,6.6206,39],["Palmaria",44.0428,9.8439,39],["Convent of Christ",39.6036,-8.4193,39],["Saint-Savin",46.5661,0.8636,39],["Princely Abbey of Corvey",51.7782,9.4095,39],["Defence Line of Amsterdam",52.3744,4.8931,39],["León Cathedral",42.5994,-5.5667,38],["Belavezhskaya Pushcha National Park",52.44,23.82,38],["Verla",61.062,26.64,38],["Phaistos",35.0512,24.8126,38],["Su Nuraxi",39.7029,8.9999,38],["Hospital de Sant Pau",41.4128,2.1744,38],["Cité de Carcassonne",43.2064,2.3638,38],["Rock carvings at Alta",69.9469,23.1878,38],["Vecrīga",56.9485,24.1082,38],["Jodrell Bank Observatory",53.2362,-2.3071,38],["Valle dei Templi",37.2897,13.59,38],["High Coast",63.0,18.4167,38],["Royal Monastery of Saint Mary of Guadalupe",39.4528,-5.3275,38],["Pilgrimage Church of Saint John of Nepomuk",49.58,15.9419,38],["Grimeton Radio Station",57.114,12.4044,38],["Town Hall of Bremen",53.0759,8.8076,38],["Mansilla de las Mulas",42.4975,-5.4164,37],["Santa Colomba de Somoza",42.4425,-6.2425,37],["House of the Virgin Mary",37.9115,27.334,37],["Krasnoye Selo",59.7362,30.0862,37],["Dessau-Wörlitz Garden Realm",51.8636,12.2814,37],["Hovgården",59.36,17.52,37],["Mausoleum of Galla Placidia",44.421,12.1971,37],["Beaumaris Castle",53.2649,-4.0896,37],["Sopoćani monastery",43.1189,20.4228,37],["Messel Pit",49.9175,8.7567,37],["Heraion of Samos",37.6719,26.8856,37],["Saint John Abbey",46.6298,10.4483,37],["Old Rauma",61.1283,21.5132,37],["Carnac stones",47.5933,-3.0797,37],["Saltaire",53.8372,-1.7903,37],["Zollverein Coal Mine Industrial Complex",51.4865,7.0441,36],["Hildesheim Cathedral",52.1489,9.9472,36],["St. Michael's Church, Hildesheim",52.1529,9.9435,36],["Vilnius Old Town",54.6833,25.2833,36],["Hagios Demetrios",40.6388,22.9479,36],["Palermo Cathedral",38.1144,13.3561,36],["Fagus Factory",51.9837,9.8126,36],["Naumburg Cathedral",51.1547,11.8039,36],["Rietveld Schröder House",52.0853,5.1476,36],["Aula Palatina",49.7533,6.6433,35],["Kroměříž Castle",49.3003,17.3931,35],["Bergpark Wilhelmshöhe",51.3167,9.4,35],["Bochnia Salt Mine",49.9692,20.4175,35],["Royal Saltworks at Arc-et-Senans",47.0328,5.7778,35],["Palmeral of Elche",38.2669,-0.6946,35],["Boboli Gardens",43.7618,11.2466,34],["Basilica of Sant'Apollinare Nuovo",44.4167,12.2046,34],["Cattedrale di Monreale",38.0819,13.2921,34],["Decorated Farmhouses of Hälsingland",61.7072,16.1958,34],["Mining Area of the Great Copper Mountain in Falun",60.6047,15.6308,34],["Tallinn Old Town",59.4372,24.7453,34],["Christiansfeld",55.3567,9.4831,34],["Palaces and Parks of Potsdam and Berlin",52.4,13.0333,34],["Margravial Opera House",49.9443,11.5787,34],["Casa Vicens",41.4035,2.1506,33],["Palau Güell",41.3788,2.1744,33],["Mnajdra",35.8267,14.4364,33],["Mausoleum of Theodoric",44.425,12.2092,33],["Aljafería",41.6565,-0.8971,33],["Stevns Klint",55.2822,12.45,33],["Derwent Valley Mills",53.108,-1.556,33],["Ironbridge Gorge",52.6264,-2.4728,33],["Rhine Gorge",50.1736,7.6942,33],["Tinetto",44.0235,9.8513,33],["Monastery of Saint John the Theologian",37.3092,26.5481,33],["Odesa",46.485,30.741,33],["Rock Carvings in Tanum",58.7,11.3364,33],["Cordouan Lighthouse",45.5863,-1.1733,32],["Royal Palace of Turin",45.0728,7.6863,32],["Sarmizegetusa Regia",45.6228,23.3103,32],["Kraków Old Town",50.0621,19.9369,32],["Lednice",48.7758,16.775,32],["Völklingen Ironworks",49.2489,6.8438,31],["Liebfrauenkirche, Trier",49.7558,6.6431,31],["Santa María del Naranjo",43.379,-5.866,31],["Zakros",35.0981,26.2614,31],["Basilica of Sant'Apollinare in Classe",44.3801,12.2324,31],["St Martin's Church",51.278,1.0937,31],["Ortygia",37.061,15.2945,31],["Stari Grad Plain",43.1817,16.6386,31],["Alto Douro",41.1657,-7.5177,31],["Gammelstad Church Town",65.6461,22.0286,31],["Boat Lifts on the Canal du Centre",50.4714,4.0945,30],["Hainich National Park",51.0967,10.3908,30],["Jasmund National Park",54.55,13.65,30],["Villa of the Papyri",40.8067,14.3456,30],["Ħaġar Qim",35.8278,14.4422,30],["Glarus thrust",46.9167,9.25,30],["Harlech Castle",52.86,-4.1092,30],["Cefalù Cathedral",38.0398,14.0234,30],["Triumphal Arch of Orange",44.1422,4.8048,30],["Igel Column",49.7092,6.5494,29],["Villa of the Mysteries",40.7537,14.4774,29],["Tarxien Temples",35.8692,14.5119,29],["Studley Royal Park",54.1161,-1.5731,29],["Maes Howe",58.9966,-3.1882,29],["Ring of Brodgar",59.0015,-3.2297,29],["Patriarchate of Peć",42.6612,20.2656,29],["Our Lady of Promise",42.2114,20.7358,29],["Hagia Sophia",40.6328,22.9471,29],["Møns Klint",54.9642,12.5522,29],["Villa Savoye",48.9244,2.0283,29],["Jungfrau-Aletsch protected area",46.5,8.0333,29],["Roman walls of Lugo",43.0142,-7.5599,29],["Vjetrenica",42.8458,17.9839,29],["Archaeological site of Atapuerca",42.3501,-3.5195,29],["Eise Eisinga Planetarium",53.1874,5.5438,29],["Wouda pumping station",52.8458,5.6789,29],["Scala Sancta",41.8872,12.5069,28],["Saint-Jacques Tower",48.8578,2.3488,28],["Road of Life",60.139,31.0551,28],["Dobšinská Ice Cave",48.8683,20.3044,28],["Stora Sjöfallet National Park",67.5669,17.9936,28],["Domus de janas",40.085,8.951,28],["Litomyšl Castle",49.8734,16.3126,28],["Sanctuary of Bom Jesus do Monte",41.5546,-8.3775,28],["Zagori",39.8667,20.7,28],["Natural and Culturo-Historical Region of Kotor",42.43,18.77,28],["Lokrum",42.6272,18.1194,28],["Van Nelle Factory",51.9228,4.4336,28],["Uzhanskyi National Nature Park",49.0233,22.6,27],["Castle Church, Lutherstadt Wittenberg",51.8664,12.6378,27],["Voroneț Monastery",47.517,25.8642,27],["Stones of Stenness",58.9939,-3.2081,27],["Arch of Galerius and Rotunda",40.6322,22.9517,27],["Krzemionki",50.9728,21.4942,27],["Bern",46.9481,7.4503,27],["Temple of Apollo at Bassae",37.4297,21.9004,27],["Kydonia",35.5173,24.0195,26],["St. Rumbold's Cathedral",51.0289,4.4783,26],["Dresden Elbe Valley",51.0498,13.8132,26],["Neolithic flint mines of Spiennes",50.42,3.9826,26],["Pythagoreion",37.69,26.9426,26],["Historic centre of Córdoba",37.8792,-4.7797,26],["Bordeaux Cathedral",44.8376,-0.5778,25],["Basilica of Saint-Sernin",43.6085,1.4421,25],["Roman amphitheatre of Trier",49.7481,6.6489,25],["Aavasaksa",66.3978,23.7253,25],["St. Procopius Basilica in Třebíč",49.217,15.8736,25],["Baptistry of Neon",44.4156,12.1974,25],["Palazzina di caccia of Stupinigi",44.995,7.6039,25],["Three Castles of Bellinzona",46.1928,9.0222,25],["Teruel Cathedral",40.3439,-1.1072,25],["Belfry of Bruges",51.208,3.2253,25],["Port de la Lune",44.8389,-0.5722,25],["Langhe",44.6086,7.9636,25],["Windmills at Kinderdijk",51.8886,4.6347,25],["Cro-Magnon rock shelter",44.9403,1.0097,24],["Kellerwald-Edersee National Park",51.1667,9.0,24],["Žale Central Cemetery",46.0708,14.5319,24],["Upper Germanic-Rhaetian Limes",49.7964,9.1575,24],["Chiesa di San Cataldo",38.1147,13.3625,24],["El Torcal de Antequera",36.9636,-4.5456,24],["Monasteries of San Millán de la Cogolla",42.3258,-2.8651,24],["Cumalıkızık",40.1752,29.1727,24],["Rjukan",59.8786,8.5936,24],["Lateran",41.8858,12.5058,23],["Font-de-Gaume cave",44.9347,1.0289,23],["Propylaea of Athens",37.9717,23.7251,23],["Brenta group",46.1656,10.8848,23],["Agricultural landscape of southern Öland",56.4667,16.55,23],["Palazzo Carignano",45.069,7.6856,23],["Palazzo Madama and Casaforte degli Acaja",45.0709,7.6858,23],["San Giovanni degli Eremiti",38.1097,13.3547,23],["Sighișoara",46.2178,24.7922,23],["Hôtel Tassel",50.8278,4.362,23],["Fes el Bali",34.0625,-4.9725,23],["Palazzo della Cancelleria",41.8967,12.4715,22],["Périgueux Cathedral",45.1836,0.7228,22],["Astorga Cathedral",42.4578,-6.0569,22],["Cave of El Castillo",43.2923,-3.9655,22],["Ta' Ħaġrat",35.9186,14.3686,22],["Yuriev Monastery",58.4864,31.2847,22],["Palace of Venaria",45.1358,7.6235,22],["Antwerp City Hall",51.2214,4.3994,22],["Medina of Sousse",35.8278,10.6386,22],["Florence",43.7731,11.2561,22],["Medina of Tunis",36.799,10.1701,22],["Caves and Ice Age Art in the Swabian Jura",48.3878,9.7656,22],["Malia",35.2937,25.4915,21],["Jewish Quarter of Třebíč",49.2168,15.8734,21],["Fortifications of Kotor",42.4249,18.771,21],["Old Synagogue, Erfurt",50.9786,11.0293,21],["Siega Verde",40.6975,-6.6611,21],["Church of the Acheiropoietos",40.635,22.9479,21],["Salzburg",47.7997,13.0486,21],["Necropolis of Monterozzi",42.2503,11.7689,21],["Early Christian Necropolis of Pécs",46.0744,18.2278,21],["St. Nicholas Fortress",43.7216,15.8545,20],["Villa Godi",45.7461,11.5344,20],["Sucevița Monastery",47.7781,25.7112,20],["Duchess Anna Amalia Library",50.9786,11.3322,20],["Merida Roman Bridge",38.9131,-6.3508,20],["Arles",43.6776,4.6307,20],["Peace Church in Świdnica",50.8462,16.4916,20],["Weissenhof Estate",48.8006,9.1775,20],["Tara River Canyon",43.2508,19.0085,20],["Brauroneion",37.9715,23.7254,19],["San Miguel de Lillo",43.3803,-5.8683,19],["Santa Cristina de Lena",43.1273,-5.8143,19],["Church of the Saviour at Berestove",50.4373,30.555,19],["Darmstadt Artists' Colony",49.8754,8.6665,19],["Villa Barbaro",45.8119,11.9764,19],["Moldovița Monastery",47.657,25.5711,19],["St. Archangel Michael Church",48.984,22.8546,19],["Castello del Valentino",45.0539,7.6859,19],["Upper Harz Water Regale",51.82,10.34,19],["Church of Panagia Chalkeon",40.6368,22.9437,19],["Church of Saint Nicholas Orphanos",40.6378,22.956,19],["Tholos de El Romeral",37.0344,-4.5349,19],["Church of the Assumption of Our Lady and Saint John the Baptist",49.9598,15.2899,19],["Toruń",53.0103,18.6047,19],["The Causses and the Cévennes",44.2203,3.4731,19],["Auschwitz II-Birkenau concentration camp",50.0371,19.1752,19],["Liverpool Maritime Mercantile City",53.4067,-2.9944,19],["Naples",40.8514,14.2628,19],["Zamość",50.7206,23.2586,19],["Vieux Lyon",45.7631,4.8281,19],["Rouffignac Cave",45.0088,0.9876,18],["Abri de la Madeleine",44.9669,1.0364,18],["Cueva de La Pasiega",43.2889,-3.9658,18],["Villa Castello",43.8194,11.2282,18],["Innere Stadt",47.0719,15.4408,18],["Church of Colònia Güell",41.3638,2.0278,18],["Skorba Temples",35.9208,14.3778,18],["Villa Emo",45.7117,11.9912,18],["Villa Foscari",45.4367,12.2017,18],["Sanctuary of Saint Michael the Archangel",41.7077,15.9548,18],["Kalwaria Zebrzydowska Park",49.8603,19.6707,18],["Cloth Hall",50.8512,2.8858,18],["Les Combarelles",44.9436,1.0422,17],["La Foncalada",43.3653,-5.8461,17],["Stara Reka",42.6435,24.8072,17],["Bintepe",38.5769,27.9933,17],["Humor Monastery",47.5931,25.8569,17],["Holy Trinity Church",50.0553,23.9819,17],["Acueducto de los Milagros",38.9244,-6.3481,17],["Grachtengordel",52.3664,4.8858,17],["Wooden articular church of Hronsek",48.6489,19.1549,16],["Tito Bustillo Cave",43.4608,-5.0678,16],["Cámara Santa",43.3622,-5.8429,16],["Villa Medici at Careggi",43.8079,11.2503,16],["University of Tartu Old Observatory",58.3788,26.7201,16],["Ten Wijngaerde",51.2,3.2167,16],["Villa Cornaro",45.6071,11.9994,16],["St. George's Church in Drohobych",49.3478,23.4994,16],["Proserpina Dam",38.9697,-6.3664,16],["Bois du Cazier",50.3806,4.4428,16],["Belfry of Ghent",51.0538,3.7252,16],["Hôtel van Eetvelde",50.8472,4.3804,16],["Aggersborg",56.9956,9.2549,16],["Jewish Cemetery",49.6297,8.3556,16],["Muradiye Complex",40.1908,29.0461,16],["Rhodes",36.4431,28.2269,16],["Sculptural Ensemble of Constantin Brâncuși at Târgu Jiu",45.0374,23.2854,16],["Pampus",52.3647,5.0689,16],["Ekain cave",43.2367,-2.2756,15],["Santimamiñe kobazuloa",43.3467,-2.6367,15],["Drottningholm Palace Theatre",59.3231,17.885,15],["Hufeisensiedlung",52.4475,13.4486,15],["Great Beguinage of Leuven",50.8717,4.6969,15],["Colonia Claudia Ara Agrippinensium",50.9381,6.9569,15],["Colonia Ulpia Traiana",51.6667,6.45,15],["Saviour Church on Nereditsa",58.4974,31.3115,15],["Saint Mary church in Chotyniec",49.953,23.0026,15],["Bauhaus-Universität Weimar",50.9745,11.3291,15],["Arbeia",55.0044,-1.4311,15],["Roman amphitheatre of Mérida",38.9162,-6.3377,15],["Peña de los Enamorados",37.0678,-4.49,15],["Fyrkat",56.6232,9.7704,15],["Le Lac villa",46.4684,6.8294,15],["Sainte Marie de La Tourette",45.8194,4.6225,15],["Banks of the Seine",48.85,2.3589,15],["Necropolis Banditaccia",42.0025,12.0982,15],["Padua's fourteenth-century fresco cycles",45.4119,11.8796,15],["Church of the Holy Trinity",49.1333,20.4283,14],["Temple of St. Michael Archangel",49.3283,21.6264,14],["Villa Poppaea",40.7572,14.4525,14],["Villa Medici",43.8057,11.2891,14],["Chinese Pavilion at Drottningholm",59.3169,17.8786,14],["Zominthos",35.2487,24.8871,14],["Necropolis of stecci at Radimlja",43.0926,17.9232,14],["Lutherhaus Wittenberg",51.8642,12.6525,14],["Trnovo Bridge",46.0433,14.5022,14],["Sacro Monte di Varallo",45.8186,8.2547,14],["Saint Demetrius church",48.9155,23.1089,14],["Church of the Ascension",48.2551,24.3447,14],["Grand Hornu",50.4353,3.8394,14],["Peace Church in Jawor",51.054,16.189,14],["Immeuble Clarté",46.2,6.1567,14],["Sanctuary of Asclepius",37.5986,23.0744,14],["Garrison Border Town of Elvas",38.8806,-7.1633,14],["Genoa",44.4122,8.9311,14],["Royal Mausoleum of Mauretania",36.5747,2.5533,14],["Medina of Tétouan",35.5711,-5.3665,14],["Aigai",40.478,22.3228,14],["Church of Saint-Francis of Assisi",49.2467,21.2036,13],["Church of Saint Nicolas",49.3525,21.7078,13],["Church of the Transfer of the Relics of St. Nicholas (Ruská Bystrá)",48.8568,22.2968,13],["San Julián de los Prados",43.3677,-5.8373,13],["Villa La Petraia",43.819,11.2353,13],["Villa Medicea of Poggio a Caiano",43.8164,11.0555,13],["Citadel of Besançon",47.2314,6.0325,13],["Großsiedlung Siemensstadt",52.5383,13.28,13],["Rose Island",47.9416,11.3088,13],["Mramorje",43.9504,19.4275,13],["Stadtkirche Wittenberg",51.8665,12.6448,13],["Fossa Corbulonis",52.0962,4.4158,13],["Antoniev Monastery",58.5398,31.2868,13],["Haus am Horn",50.9739,11.3394,13],["Bauhaus Dessau",51.8392,12.2267,13],["Đurđevi stupovi",43.1656,20.4939,13],["Temple of Clitumnus",42.8422,12.7569,13],["Sant Climent de Taüll",42.5172,0.8483,13],["Les Ferreres Aqueduct",41.1456,1.2439,13],["Jægersborg Dyrehave",55.7844,12.5681,13],["Śródmieście",54.5195,18.5389,13],["Guimarães and Couros Zone",41.4452,-8.2908,13],["Frederiksoord",52.8431,6.1872,13],["Roztochya Biosphere Reserve",49.9583,23.65,12],["Weiße Stadt",52.5692,13.3528,12],["Fectio",52.0564,5.1657,12],["Castra Vetera",51.6464,6.47,12],["Carrawburgh",55.0349,-2.222,12],["Church of Saint Apostles Peter and Paul",43.1576,20.5295,12],["Ieud Hill Church",47.6764,24.2364,12],["Arc de Berà",41.1733,1.4691,12],["Mausoleum of Centcelles",41.1558,1.2261,12],["St. Michael Archangel's Church in Dębno",49.4665,20.212,12],["Biertan fortified church",46.1352,24.5213,12],["Prejmer fortified church",45.7221,25.7735,12],["Hierapolis-Pamukkale",37.9239,29.1233,12],["Wilhelminaoord",52.8561,6.1639,12],["Wooden Hypostyle Mosques of Medieval Anatolia",38.755,30.5296,12],["Blaenavon Industrial Landscape",51.7703,-3.0922,12],["Flow Country",58.3715,-3.6585,11],["Pyrénées",42.65,0.05,11],["Augsburg Water Management System",48.3655,10.902,11],["Climats",47.0581,4.8644,11],["Le Colline del Prosecco di Conegliano e Valdobbiadene",45.953,12.2261,10],["Old town of Cáceres",39.4742,-6.37,9],["Beaches of the D-Day Landings",49.3708,-0.8796,9],["Evaporitic Karst and Caves of Northern Apennines",44.3799,10.3889,9],["Rhaetian Railway in the Albula / Bernina Landscapes",46.4089,10.0197,8],["Dacian Limes",47.1808,23.1594,8],["Modernist Kaunas",54.8969,23.9292,8],["Etna Park",37.7653,15.0,7],["Porto",41.1432,-8.613,7],["Jelling Heritage Site",55.7565,9.4197,7],["Episcopal City of Albi",43.9283,2.1425,7],["Old town of Regensburg with Stadtamhof",49.0184,12.0976,6],["Hallstatt-Dachstein Salzkammergut cultural landscape",47.5594,13.6464,6],["Reconstructed center of Le Havre",49.4891,0.1152,6],["Hanseatic town of Visby",57.6417,18.2958,6],["Paseo del Prado and Buen Retiro",40.4141,-3.6865,6],["Aranjuez Cultural Landscape",40.0364,-3.6093,5],["Residence Ensemble Schwerin",53.6242,11.4189,5],["Cultural Landscape of Sintra",38.7884,-9.4338,5],["Renaissance Monumental Ensembles of Úbeda and Baeza",38.0113,-3.3712,5],["Slate Landscape of Northwest Wales",53.1208,-4.115,5],["Old town of Kuldīga",56.9675,21.9706,5],["Stralsund and Wismar",54.3025,13.0853,4],["Centro Histórico de Évora",38.5731,-7.9078,4],["Vienna",48.2084,16.3722,4],["Fertö / Neusiedlersee Cultural Landscape",47.8006,16.7347,4],["Pienza",43.0766,11.679,4],["Salamanca",40.9652,-5.6645,4],["Old town of Santiago de Compostela",42.8808,-8.5447,4],["La Chaux-de-Fonds / Le Locle",47.08,6.78,4],["Universidade de Coimbra",40.2078,-8.4258,4],["Toledo",39.8569,-4.0246,4],["Ivrea",45.4575,7.8692,4],["The Trulli of Alberobello",40.7825,17.2369,3],["San Gimignano",43.4671,11.0428,3],["Jurisdiction of Saint-Emilion",44.8947,0.1553,3],["Cultural Reserve of Kernavė",54.8806,24.8417,3],["Roșia Montană Mining Landscape",46.3061,23.1306,3],["Tarnowskie Góry Lead-Silver-Zinc Mine",50.4427,18.8512,3],["Archaeological Area and the Patriarchal Basilica of Aquileia",45.7683,13.3675,3],["Avignon",43.9528,4.8061,3],["Naval City of Karlskrona",56.1667,15.5833,3],["Røros Mining Town and the Circumference",62.5739,11.3856,3],["Brugge",51.2089,3.2253,3],["Siena",43.3186,11.3317,3],["Archaeological Site of Delphi",38.482,22.5002,3],["Collegiate Church, Quedlinburg",51.7833,11.15,2],["Talayotic Culture of Minorca",39.9975,3.9089,2],["University and Historic Precinct of Alcalá de Henares",40.4829,-3.3631,2],["Luxembourg",49.6106,6.1325,2],["Royal Building of Mafra",38.9369,-9.3264,2],["Historic Walled Town of Cuenca",40.0766,-2.1317,2],["Gorham's Cave complex",36.1225,-5.3419,2],["Mont-Saint-Michel",48.6356,-1.5106,2],["Trogir",43.5125,16.2517,2],["Ancient City of Nessebar",42.6561,27.73,2],["Speicherstadt and Kontorhaus District with Chilehaus",53.5433,9.9919,2],["Chaîne des Puys - Limagne fault tectonic arena",45.7794,2.9651,2],["Nice",43.7017,7.2723,2],["Palace of Westminster and Westminster Abbey including Saint Margaret's Church",51.5006,-0.1269,1],["Strasbourg",48.5844,7.7489,1],["The Sassi and the Park of the Rupestrian Churches of Matera",40.6664,16.6103,1],["Place Stanislas",48.6936,6.1833,1],["Gulf of Porto",42.3252,8.6288,1],["Assisi",43.0662,12.6224,1],["18th-Century Royal Palace at Caserta",41.0733,14.3264,1],["Cultural Landscape of the Serra de Tramuntana",39.7308,2.6947,1],["Bamberg",49.8941,10.8896,1],["Cathedral",44.6462,10.9257,0],["Old and New Towns of Edinburgh",55.95,-3.2167,0],["San Marino Historic Centre and Mount Titano",43.9328,12.4519,0],["Lübeck",53.8667,10.6917,0],["Historical town of Banska Stiavnica and the technical monuments in its vicinity",48.4611,18.9,0],["Maritime Greenwich",51.4778,0.0,0],["Urbino",43.725,12.6333,0],["Bardejov Town Conservation Reserve",49.2933,21.2792,0],["Wadden Sea",53.5286,8.5561,0],["Palace and gardens of Schönbrunn",48.1867,16.3133,0],["Český Krumlov",48.8167,14.3167,0],["Telč",49.1833,15.45,0],["Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",50.0571,15.4843,0],["The wider area of Mount Olympus",40.0783,22.3489,0],["Provins",48.5597,3.2989,0],["Mount Athos",40.1583,24.3272,0]]
 \ No newline at end of file
 diff --git a/web/index.html b/web/index.html
-index 58b9749..580a6ad 100644
+index b4267c39..b78ad715 100644
 --- a/web/index.html
 +++ b/web/index.html
 @@ -40,6 +40,7 @@
@@ -18,23 +18,34 @@ index 58b9749..580a6ad 100644
        <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
      </div>
    </div>
+@@ -125,6 +126,7 @@
+   <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div>
+   <div id="legendScale"></div>
+   <div id="legendBefore" hidden></div>
++  <div id="legendFront" hidden></div>
+   <div id="compareLegend" hidden></div>
+   <div id="windowLegend" hidden></div>
+   <div id="legendNote"></div>
 diff --git a/web/main.js b/web/main.js
-index 6f10163..eae930f 100644
+index b5a609a0..6c6dd4cf 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -70,9 +70,10 @@ document.addEventListener("visibilitychange", () => {
-   const { hour, kindOfDay } = momentNow();
-   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
- });
+@@ -81,12 +81,13 @@ function keptLists(kept) {
+   return [...apart, ...first.filter((list) => list && !apart.some((other) => other.name === list.name))];
+ }
+ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.storageKey)); } catch (error) { return false; } };
 +let example = null;                                      // trial "example": the place shown as an example; it is never kept, and the first own place takes its seat
  function persist() {
+   try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
    try {
+     const lists = tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists;
+     localStorage.setItem(LISTS_KEPT, JSON.stringify(lists));
 -    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
 +    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
-       direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+       direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists, listsApart: true }));
    } catch (error) { /* storage is switched off: the page works, it only forgets */ }
    if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
-@@ -135,7 +136,21 @@ const arrow = (direction) => (direction === "to" ? "→" : "←");
+@@ -165,7 +166,78 @@ const arrow = (direction) => (direction === "to" ? "→" : "←");
  const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
  // A view: one direction, one kind of day and one ticket setting. The one on screen is in state.
  const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode });
@@ -44,6 +55,63 @@ index 6f10163..eae930f 100644
 +const MOST_FOR_ALONE = 6;
 +const mayBeAlone = () => trialChoice("alone") === "on" && state.places.length > 1 && state.places.length <= MOST_FOR_ALONE;
 +const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone) ? alone : null);
++// Trial "front": a line where two of the places travel equally long; on either side stands who travels longer. The times are taken every few
++// pixels and smoothed, so that single tiles do not fray the line. Weights play no part: it is about each one's own trip.
++const FRONT_STEP = 9, FRONT_SMOOTH = 3; let frontTimer = 0, frontText = "", frontKeeps = false, frontPlaces = "", frontView = "", frontNext = "";
++const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job)).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
++const showsFront = () => trialChoice("front") === "on" && !isComparing() && hasValues() && countedJobs.length >= 2 && countedJobs.length <= 6;
++function smoothed(field, wide, high) {
++  let from = field;
++  for (const [alongX, alongY] of [[1, 0], [0, 1], [1, 0], [0, 1]]) { const into = new Float32Array(from.length);
++    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { let sum = 0, count = 0;
++      for (let step = -FRONT_SMOOTH; step <= FRONT_SMOOTH; step++) { const x2 = x + step * alongX, y2 = y + step * alongY; if (x2 < 0 || y2 < 0 || x2 >= wide || y2 >= high) continue; const one = from[y2 * wide + x2]; if (one === one) { sum += one; count++; } }
++      into[y * wide + x] = count > FRONT_SMOOTH ? sum / count : NaN; }
++    from = into; }
++  return from;
++}
++function frontNow() {
++  const map = mapView.map, frame = map.getContainer(), wide = Math.ceil(frame.clientWidth / FRONT_STEP) + 1, high = Math.ceil(frame.clientHeight / FRONT_STEP) + 1, jobs = countedJobs.slice(), parts = partsThatCount();
++  const times = jobs.map(() => new Float32Array(wide * high).fill(NaN)); let lacking = 0, known = 0;
++  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const { lat, lng } = map.unproject([x * FRONT_STEP, y * FRONT_STEP]), tile = tiles.at(lat, lng); if (!(tile >= 0)) continue; jobs.forEach((job, index) => { const time = times[index][y * wide + x] = regionMap.timeAt(keyOf(job), tile, parts, true); if (time === time) known++; else if (valueAt(tile, true) > 0) lacking++; }); }
++  const even = times.map((field) => smoothed(field, wide, high)), lines = [], names = [], toMap = (x, y) => { const { lng, lat } = map.unproject([x * FRONT_STEP, y * FRONT_STEP]); return [lng, lat]; };
++  jobs.forEach((job, own) => {
++    // Above 0: this place travels longest. Two places share one line, so the second needs none of its own.
++    const lead = even[own].map((time, at) => { let other = -Infinity; for (let index = 0; index < jobs.length; index++) if (index !== own) { if (even[index][at] !== even[index][at]) return NaN; other = Math.max(other, even[index][at]); } return time - other; });
++    let isCut = false;
++    for (let y = 0; y + 1 < high; y++) for (let x = 0; x + 1 < wide; x++) {
++      const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], values = corners.map(([cx, cy]) => lead[cy * wide + cx]); if (values.some((value) => value !== value)) continue;
++      const cuts = []; for (let side = 0; side < 4; side++) { const a = values[side], b = values[(side + 1) % 4]; if ((a > 0) === (b > 0)) continue; const share = a / (a - b), [ax, ay] = corners[side], [bx, by] = corners[(side + 1) % 4]; cuts.push(toMap(ax + share * (bx - ax), ay + share * (by - ay))); }
++      if (cuts.length) isCut = true; if (jobs.length === 2 && own) continue; for (let cut = 0; cut + 1 < cuts.length; cut += 2) lines.push([cuts[cut], cuts[cut + 1]]);
++    }
++    // Its name stands on its side, some steps from the line, as near to the middle of the map as it can.
++    if (!isCut) return; let best = Infinity, spot = null; const clear = 6;
++    for (let y = clear + 6; y < high - clear - 6; y++) for (let x = clear + 4; x < wide - clear - 4; x++) { if (!(lead[y * wide + x] > 0)) continue; let isClear = true, isNear = false;
++      for (let turn = 0; turn < 8; turn++) { const dx = [1, 1, 0, -1, -1, -1, 0, 1][turn], dy = [0, 1, 1, 1, 0, -1, -1, -1][turn]; if (!(lead[(y + dy * 3) * wide + x + dx * clear] > 0)) isClear = false; const far = lead[(y + dy * clear) * wide + x + dx * (clear + 4)]; if (far <= 0) isNear = true; }
++      if (!isClear || !isNear) continue; const away = Math.hypot(x - wide / 2, y - high / 2); if (away < best) { best = away; spot = [x, y]; } }
++    if (spot) names.push({ at: toMap(...spot), text: "longer " + (state.direction === "to" ? "to " : "from ") + frontName(job) });
++  });
++  return { lines, names, isLacking: lacking > known / 50 };
++}
++// Only where that one time is missing (the trial was switched on later, other hours) the times are fetched once and let go again.
++function holdFrontTimes(on) { if (frontKeeps === on || document.querySelector("#twoAxes, #toScale")) return; frontKeeps = on; regionMap.keepTimes(on); }
++function renderFront() {
++  if (!mapView || !regionMap) return; const line = element("legendFront"), clear = () => { if (frontText) { frontText = ""; mapView.setFront([], []); line.hidden = true; } };
++  // Of what the page makes small it keeps one time a tile and place, so that a view one comes back to needs nothing again.
++  regionMap.keepOneTime(showsFront() ? partsThatCount() : null);
++  if (!showsFront()) { clearTimeout(frontTimer); holdFrontTimes(false); frontPlaces = frontView = frontNext = ""; clear(); return; }
++  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), nameOfJob(job)]), partsThatCount()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
++  if (view === frontView || view === frontNext) return;                                                                 // done, or under way already
++  frontNext = view; clearTimeout(frontTimer);
++  if (places !== frontPlaces) clear();                                                                                  // a line of other places would be wrong
++  frontTimer = setTimeout(() => {
++    frontNext = "";
++    if (!showsFront() || mapView.map.isMoving() || !regionMap.state.isDone) { renderFront(); return; }
++    const { lines, names, isLacking } = frontNow(); if (isLacking && !frontKeeps) { holdFrontTimes(true); renderFront(); return; }
++    mapView.setFront(lines, names); frontPlaces = places; frontView = view;
++    frontText = lines.length ? countedJobs.length === 2 ? "Line: about equally long for both" : "Line: the longest trip changes here" : "Everywhere in view the same place has the longest trip";
++    line.hidden = false; line.classList.toggle("noLine", !lines.length); line.innerHTML = '<span aria-hidden="true"></span> '; line.append(frontText); holdFrontTimes(false);
++  }, 180);
++}
 +function renderAlone() {
 +  let row = element("aloneSwitch"); if (!row) { if (!mayBeAlone()) return; row = document.createElement("div"); row.id = "aloneSwitch"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Times of which place"); element("legendTitle").after(row); }
 +  row.hidden = !mayBeAlone(); if (row.hidden) return;
@@ -57,24 +125,24 @@ index 6f10163..eae930f 100644
  
  // The name of one calculation: a tile in one view.
  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode;
-@@ -232,7 +247,7 @@ function showValues(quietly) {
-   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: trialChoice("waiting") === "faded" };
-   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
-   regionMap.setShown(shown); if (wantsSummits()) loadSummits();
+@@ -301,7 +373,7 @@ function showValues(quietly) {
+   regionMap.setShown(shown);
+   if (markInForce !== areaMark) { markInForce = areaMark; if (areaHeld && regionMap.isComplete()) { showValues(quietly); return; } }      // only now does the region map have the values of this choice
+   if (wantsSummits()) loadSummits();
 -  regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
 +  regionMap.time([...(timesOwnPlaces() ? state.places.map((place) => place.tile) : []), ...marksInView()]);
-   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
+   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1, ...state.places.filter((place) => isCoordinates(place.name)).map((place) => place.tile)]);
    regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
    if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
-@@ -387,14 +402,14 @@ const OLD_COLOURS_TEXT = " Faded: as before the change.";
+@@ -470,14 +542,14 @@ const OLD_COLOURS_TEXT = " Faded: as before the change.";
  // While a list is being calculated, the heading says of how many places the map already shows the average.
  const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
  function renderLegend() {
 -  renderFilter();
-+  renderFilter(); renderAlone();
++  renderFilter(); renderAlone(); renderFront();
    const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
    const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
-   renderCompareLegend(); renderWindowLegend();
+   renderCompareLegend(); renderWindowLegend(); renderFairnessLegend();
    // ON TRIAL (legendwords): one place by its name when that is short, several as what they are, an average.
    const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
    const placesText = placesSoFar() ? (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " " + placesSoFar() : isClearer && count > 1 ? (longestShown() ? "Longest trip " : "Average ") + way + " " + count + " places" : isClearer && onlyName && onlyName.length <= 20 ? (way === "to" ? "To " : "From ") + onlyName
@@ -83,8 +151,8 @@ index 6f10163..eae930f 100644
    // Before the first place the heading says what the map is about.
    title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
    if (showsWindow()) title.textContent = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
-@@ -452,7 +467,7 @@ function renderStatus() {
-       fraction = (number - 0.5) / batchTotal; busy = true;
+@@ -537,7 +609,7 @@ function renderStatus() {
+       fraction = batchTotal > 1 ? (number - 0.5) / batchTotal : null; busy = true;
      } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
      } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
 -    else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
@@ -92,7 +160,7 @@ index 6f10163..eae930f 100644
    }
    line.textContent = text;
    bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
-@@ -802,7 +817,7 @@ function loadList(list) {
+@@ -888,7 +960,7 @@ function loadList(list) {
    state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight }));
    state.selection = null;
    placesChanged();
@@ -101,7 +169,7 @@ index 6f10163..eae930f 100644
  }
  function setUpLists() {
    const select = element("listSelect");
-@@ -814,7 +829,7 @@ function setUpLists() {
+@@ -900,7 +972,7 @@ function setUpLists() {
    };
    element("listLink").onclick = copyLink;
    // An address typed or pasted into the open page.
@@ -110,7 +178,7 @@ index 6f10163..eae930f 100644
    const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
    // Clearing asks first only when the places would be lost: several of them that are in no list.
    element("placesClear").onclick = () => {
-@@ -864,7 +879,7 @@ function renderMarkers() {
+@@ -951,7 +1023,7 @@ function renderMarkers() {
    document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
    renderPlaceDots();
  }
@@ -119,7 +187,34 @@ index 6f10163..eae930f 100644
  
  // ---------------------------------------------------------------------------------------------------------------------
  // Selecting a tile
-@@ -1009,13 +1024,40 @@ function residentsText(tile) {
+@@ -1087,6 +1159,26 @@ function waitLineOf(tile) {
+   const time = "about " + minutesText(value - wait), isGroup = counted.length > 1 && state.direction === "from";
+   return wait >= 0.5 ? isGroup ? time + " if everyone checks the timetable" : "on average " + time + " if you check the timetable" : "";
+ }
++// Trial "longwalk": says only what is unusual. In which parts of the day at least half of the quickest trips have a walk of an hour and a half or more between this
++// tile and its station, and how long the most used of these walks is: a real one, no average. Parts with about the same walk stand together.
++const LONG_WALK_SECONDS = 5400;
++function longWalkLineOf(tile) {
++  const counted = jobsAt(tile);
++  if (trialChoice("longwalk") !== "on" || !shares || !(valueAt(tile) > 0) || isComparing() || longestShown() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
++  const found = counted.map((job) => regionMap.endWalksAt(keyOf(job), tile)); if (found.some((one) => !one)) return "";
++  const { walks } = found[0], weights = counted.reduce((sum, job) => sum + job.weight, 0), isAlike = (one, other) => Math.abs(one - other) <= 0.2 * other;
++  const parts = state.activeDaypart >= 0 ? [["", shares]] : state.dayparts.map((daypart, index) => [daypart.name, daypart.weight > 0 && hourShares(state.dayparts, index)]).filter(([, own]) => own), groups = [];
++  for (const [name, own] of parts) {
++    const long = walks.map((walk, entry) => (walk < LONG_WALK_SECONDS ? 0 : counted.reduce((sum, job, at) => sum + job.weight / weights * own.reduce((all, share, hour) => all + share * found[at].counts[24 * entry + hour] / 3600, 0), 0)));
++    if (long.reduce((sum, share) => sum + share, 0) < 0.5) continue;
++    const most = walks[long.indexOf(Math.max(...long))], share = long.reduce((sum, one, entry) => sum + (isAlike(walks[entry], most) ? one : 0), 0), walk = share < 0.5 ? 0 : most;      // 0: walks of quite different lengths
++    const group = groups.find((one) => isAlike(walk, one.walk)); if (group) { group.names.push(name); group.share = Math.min(group.share, share); } else groups.push({ names: [name], walk, share });
++  }
++  if (!groups.length) return "";
++  const where = " on foot at the " + (state.direction === "from" ? "end" : "start"), isAll = groups.length === 1 && groups[0].names.length === parts.length;
++  const text = groups.map(({ names, walk, share }, at) => (isAll ? "" : names.join(", ") + ": ") + (share < 0.9 ? "often " : "") + (walk ? "about " + Math.round(walk / 3600 * manifest.walking.kilometres_per_hour) + " km" + (at ? "" : where) + " (" + minutesText(walk / 60) + ")" : "more than an hour" + (at ? "" : where))).join("; ");
++  return text[0].toUpperCase() + text.slice(1);
++}
+ // The tile's time in each part of the day, once every place is in.
+ function daypartLineOf(tile) {
+   if (longestShown() || fairnessShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+@@ -1104,16 +1196,50 @@ function residentsText(tile) {
    const step = 10 ** Math.max(0, Math.floor(Math.log10(residents)) - 1);
    return "about " + (Math.round(residents / step) * step).toLocaleString("en");
  }
@@ -132,6 +227,10 @@ index 6f10163..eae930f 100644
 +  try { marks = JSON.parse(localStorage.getItem(MARKS_KEY) || "[]").filter((mark) => mark && Number.isFinite(mark.latitude) && Number.isFinite(mark.longitude)).map(({ latitude, longitude, name }) => ({ latitude, longitude, name: String(name || "").slice(0, 80) })); } catch (error) { marks = []; }
 +  return marks;
 +}
++// Another tab may have changed the marks: read them again, or this tab would write its old ones over them. Without storage they stay as they are.
++function readMarksAgain() { let kept = null; try { kept = localStorage.getItem(MARKS_KEY); } catch (error) { /* storage is switched off */ } if (kept === null) return; marks = null; if (state.selection) renderSelection(); else renderMarks(); }
++addEventListener("storage", (event) => { if (event.key === MARKS_KEY) readMarksAgain(); });
++document.addEventListener("visibilitychange", () => { if (!document.hidden) readMarksAgain(); });
 +const showsMarks = () => trialChoice("marks") === "on";
 +// Zoomed out the page works out no fine tiles: those of the marks in view are asked for.
 +const marksInView = () => { if (!showsMarks() || !mapView) return []; const bounds = mapView.map.getBounds(); return keptMarks().filter((mark) => bounds.contains([mark.longitude, mark.latitude])).map((mark) => tiles.at(mark.latitude, mark.longitude)).filter((tile) => tile >= 0); };
@@ -142,10 +241,12 @@ index 6f10163..eae930f 100644
 +  try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (error) { /* storage is switched off: they last until the page is closed */ }
 +  renderSelection();
 +}
++// Under "Short and fair" the card names the average, so the mark does too.
++function markTime(tile) { const value = regionMap.finalValueAt(tile) ?? NaN; if (value !== value || fairnessShown() !== "fair") return value; const own = fairTimesAt(tile, jobsAt(tile)); return own ? own.average : NaN; }
 +function renderMarks() {
 +  if (!tiles || !mapView) return;
 +  const shown = showsMarks() ? keptMarks() : [];
-+  mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 || !regionMap || !countedJobs.length ? NaN : regionMap.finalValueAt(tile) ?? NaN; return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
++  mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 || !regionMap || !countedJobs.length ? NaN : markTime(tile); return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
 +    (number) => { const mark = marks[number]; selectTapped(mark.latitude, mark.longitude); });
 +}
  function renderSelection() {
@@ -163,7 +264,11 @@ index 6f10163..eae930f 100644
    element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
    const lines = valueLines(selection.tile, true);
    if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
-@@ -1026,14 +1068,17 @@ function renderSelection() {
++  if (placeNumber < 0 && longWalkLineOf(selection.tile)) lines.push("<span class=\"quietText\">" + escapeText(longWalkLineOf(selection.tile)) + "</span>");
+   if (waitLineOf(selection.tile)) lines.push("<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>");
+   // Trial "window": somebody looks for a place to meet there, so the residents come last, and the buttons change places (style.css).
+   const residents = tiles.residents(selection.tile) ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
+@@ -1121,14 +1247,17 @@ function renderSelection() {
    const isSpot = Boolean(spot) && tiles.at(spot[0], spot[1]) === selection.tile;
    if (isSpot && !state.places.length) lines.unshift("<b>Somebody shows you this spot.</b> Search where you start, and you see how long it takes you.");
    element("spotButton").hidden = trialChoice("look") !== "on" || placeNumber >= 0;      // an own place is not passed on
@@ -177,12 +282,12 @@ index 6f10163..eae930f 100644
 -  button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
 +  button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
    const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN;
-   compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+   compare.hidden = Boolean(fairnessShown()) || value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
 +  renderAround();
    // The box beside the mouse stands on the same tile: it says the same as the card.
    if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
    keepTappedInView();
-@@ -1054,6 +1099,57 @@ function keepTappedInView() {
+@@ -1152,6 +1281,57 @@ function keepTappedInView() {
      if (missing > 1 && frame.left + x < card.right) mapView.map.panBy([0, -missing], { duration: 300 });
    }, settings.tappedPause);
  }
@@ -240,7 +345,7 @@ index 6f10163..eae930f 100644
  // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
  async function addResultAsPlace(result) {
    if (!(await selectPoint(result.latitude, result.longitude, result.label, false))) return;
-@@ -1071,19 +1167,40 @@ function tellWhenApart() {
+@@ -1169,11 +1349,29 @@ function tellWhenApart() {
    addedLast = null; renderPlaces();
    if (state.places.includes(place) && placesAreApart()) showFinderNote("Nothing connects " + place.name + " with the other places on this map yet, so the map stays grey.", true, { label: "Take it out again", run: () => { showFinderNote(""); state.places = state.places.filter((other) => other !== place); placesChanged(); } });
  }
@@ -271,9 +376,8 @@ index 6f10163..eae930f 100644
    state.places.push(place);
    placesChanged();
    // The search had brought the map to street level: back out to where the colours say something, with all places in view.
-   // Only when the page moved the map there and the visitor has not moved it since.
--  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
-+  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > (opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding)) showSurroundings();
+@@ -1181,7 +1379,10 @@ function addSelectionAsPlace() {
+   if (mapView.isWhereThePageBroughtIt()) showSurroundings();
    if (spot) showSpot();                              // the question was how long it takes to there
  }
 -function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
@@ -284,9 +388,9 @@ index 6f10163..eae930f 100644
  
  let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
  function showTooltip(latitude, longitude, x, y) {
-@@ -1260,6 +1377,9 @@ function renderPlay() {
- // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
- // the colours of the steps that pass at each position.
+@@ -1364,6 +1565,9 @@ function renderFilterValue() {
+   element("filterValue").textContent = choices.length < 2 ? "" : fairnessShown() === "fairness" ? (within ? "on average within " + timeText(within) : "all") : within ? "within " + timeText(within) : regionMap && regionMap.range().hasGaps ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
+ }
  function renderFilter() {
 +  renderScaleButton();
 +  showSightsSoon();
@@ -294,7 +398,7 @@ index 6f10163..eae930f 100644
    renderPictureButton();
    const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
    slider.disabled = choices.length < 2;
-@@ -1311,6 +1431,79 @@ async function savePicture() {
+@@ -1422,6 +1626,79 @@ async function savePicture() {
      await handOver(blob, "travel-times.png");
    } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
  }
@@ -314,12 +418,12 @@ index 6f10163..eae930f 100644
 +  regionMap.keepTimes(true);
 +  try {
 +    const { showTwoAxes } = await import("./two_axes.js");
-+    await showTwoAxes({ map: mapView.map, places: jobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7); return { latitude, longitude }; }), names: jobs.map((job) => job.name), words: state.direction === "to" ? "to" : "from", timeText, onClose: () => regionMap.keepTimes(false), isReady: () => hasValues() && regionMap.state.isDone && placeTimesReady(),
++    await showTwoAxes({ map: mapView.map, places: jobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7); return { latitude, longitude }; }), names: jobs.map((job) => job.name), words: state.direction === "to" ? "to" : "from", timeText, onClose: () => regionMap.keepTimes(showsFront()), isReady: () => hasValues() && regionMap.state.isDone && placeTimesReady(),
 +      timesAt: (north, east) => { const tile = tileOf(north, east); if (tile < 0) return null; const average = valueAt(tile, true); if (average === null || average !== average) return average === null ? undefined : null; const times = jobs.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount(), true)); return times.every((time) => time === time) ? times : undefined; },
 +      colourAt: (north, east) => SHOWN_COLOURS[colourNumbersOf([valueAt(tileOf(north, east), true)])[0]],
 +      choose: (town) => selectPoint(town.latitude, town.longitude, town.name, true),
 +      loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
-+  } catch (error) { console.error(error); regionMap.keepTimes(false); note.textContent = "That did not work here."; }
++  } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
 +}
 +// Trial "sights": World Heritage sites (Wikidata, CC0) as stars with the time the map has there, about as exact as the map at this zoom.
 +let sights = null, sightsLoading = null, sightsTimer = 0;
@@ -365,16 +469,16 @@ index 6f10163..eae930f 100644
 +  regionMap.keepTimes(true);
 +  try {
 +    const { showToScale } = await import("./to_scale.js"), parts = partsThatCount();
-+    await showToScale({ map: mapView.map, words: state.direction, colourOf, isReady: () => hasValues() && regionMap.state.isDone, onClose: () => regionMap.keepTimes(false),
++    await showToScale({ map: mapView.map, words: state.direction, colourOf, isReady: () => hasValues() && regionMap.state.isDone, onClose: () => regionMap.keepTimes(showsFront()),
 +      places: countedJobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7), key = keyOf(job); return { name: job.name, latitude, longitude,
 +        timeAt: (north, east) => { const tile = tiles.at(north, east); if (tile === null || tile === undefined || tile < 0) return NaN; const time = regionMap.timeAt(key, tile, parts, true); if (time === time) return time; return valueAt(tile, true) === null ? undefined : NaN; } }; }),
 +      loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
-+  } catch (error) { console.error(error); regionMap.keepTimes(false); note.textContent = "That did not work here."; }
++  } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
 +}
  function switchesChanged() { stopPlaying(); persist(); renderSwitches(); renderLists(); refreshValues(); }
  
  function renderDayparts() {
-@@ -1467,6 +1660,7 @@ async function start() {
+@@ -1579,6 +1856,7 @@ async function start() {
    element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
    element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
    element("spotButton").onclick = shareSpot;
@@ -382,7 +486,7 @@ index 6f10163..eae930f 100644
    // With the keyboard (detail 0) the next step after adding a place is the next search.
    element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
    element("creditsButton").onclick = () => mapView.openCredits();
-@@ -1490,7 +1684,7 @@ async function start() {
+@@ -1602,7 +1880,7 @@ async function start() {
    mapView.map.setMinZoom(settings.leastZoom);
    const places = keptPlacePoints(true);
    if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
@@ -391,16 +495,16 @@ index 6f10163..eae930f 100644
    // Until the tiles are there, the countries show as rough grey shapes.
    let shapes = null;
    const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
-@@ -1518,7 +1712,7 @@ async function start() {
-       if (!regionMap) return;
-       if (what === "tiles") { drawSoon(); if (state.selection) { nameSelection(); renderSelection(); } return; }
+@@ -1631,7 +1909,7 @@ async function start() {
+       if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
+       if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
        if (what === "waits") { renderSelection(); return; }
 -      if (what === "values" || what === "done") showValuesSoon();
 +      if (what === "values" || what === "done") { showValuesSoon(); showSightsSoon(); }
        if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-       if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames().then(namePlaces); }
+       if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
        renderStatus();
-@@ -1538,7 +1732,7 @@ async function start() {
+@@ -1651,7 +1929,7 @@ async function start() {
    const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
    if (linked) {
      await listsLoaded;
@@ -409,7 +513,7 @@ index 6f10163..eae930f 100644
    }
    spot = spotInAddress(); if (spot) showSpot();
    addressFollows = true; renderLists();
-@@ -1572,8 +1766,9 @@ function showAllCountries() {
+@@ -1691,8 +1969,9 @@ function showAllCountries() {
    // On a phone the height is more than enough: the southern edge goes down to the legend, so that no other continent fills the rest.
    if (isNarrow) mapView.map.panBy([0, mapView.map.project([settings.boundsOfAllCountries[0][0], settings.boundsOfAllCountries[0][1]]).y - (element("map").clientHeight - 125)], { duration: 0 });
  }
@@ -422,18 +526,45 @@ index 6f10163..eae930f 100644
  start().catch((error) => {
    loadingText = ""; renderStatus(); element("statusLine").textContent = "The page could not start";
 diff --git a/web/mapview.js b/web/mapview.js
-index d04b1c0..f986e45 100644
+index 8fc023bd..302f8010 100644
 --- a/web/mapview.js
 +++ b/web/mapview.js
-@@ -204,6 +204,7 @@ export function createMapView(container, handlers) {
+@@ -91,6 +91,15 @@ export function createMapView(container, handlers) {
+     }
+   }
+   let aboveColours;                                          // the layer of the map style that follows the colours
++  let frontData = null;
++  function addFront() {
++    if (!frontData || !map.getLayer("selection-halo") || map.getSource("front")) return;
++    const named = map.getStyle().layers.find((layer) => layer.type === "symbol" && layer["source-layer"] === "place" && layer.layout && layer.layout["text-font"]);
++    map.addSource("front", { type: "geojson", data: frontData, tolerance: 0 });
++    map.addLayer({ id: "front-edge", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 6 } }, "selection-halo");
++    map.addLayer({ id: "front", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 2.6 } }, "selection-halo");
++    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { "text-color": "#0b0b0b", "text-halo-color": "#ffffff", "text-halo-width": 2.4 } });
++  }
+   // Trial "before": its layers come with the first line, below the chosen tile.
+   function addLineBefore() {
+     if (!lineBeforeData.geometry.coordinates.length || !map.getLayer("selection-halo") || map.getSource("line-before")) return;
+@@ -161,8 +170,8 @@ export function createMapView(container, handlers) {
+       "text-variable-anchor-offset": ["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0], "bottom-right", [-0.3, -0.4], "top-right", [-0.3, 0.4], "bottom-left", [0.3, -0.4], "top-left", [0.3, 0.4]], "text-justify": "auto" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, countries && countries.id);
+   }
+   // After a lost graphics context the map library puts everything back by itself but such a layer.
+-  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
+-  map.on("load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); });
++  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
++  map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
+   map.once("load", foldCredits);
+ 
+   // The background map. The page works without it, so a failure only switches the note on.
+@@ -204,6 +213,7 @@ export function createMapView(container, handlers) {
    map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
    map.on("mouseout", () => handlers.onPointLeft());
    // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
 +  const markSigns = [];
    let broughtByPage = false, hereMarker = null;
    map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
-   map.on("moveend", () => handlers.onMoved());
-@@ -442,6 +443,17 @@ export function createMapView(container, handlers) {
+   map.on("moveend", () => { if (map.getZoom() <= settings.zoomAfterAdding) broughtByPage = false; });      // back out: a place tapped there does not move the map
+@@ -443,8 +453,21 @@ export function createMapView(container, handlers) {
        element.append(stem, badge);
        hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
      },
@@ -450,12 +581,16 @@ index d04b1c0..f986e45 100644
 +    },
      // places: [{ latitude, longitude, label }]
      // rings: the closed outlines of the places' tiles, or none.
++    // Trial "front": the line and, on either side of it, who travels longer.
++    setFront(lines, names) { frontData = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } }, ...names.map((name) => ({ type: "Feature", properties: { text: name.text }, geometry: { type: "Point", coordinates: name.at } }))] }; const source = map.getSource("front"); if (source) source.setData(frontData); else addFront(); },
      setLineBefore(lines) {
+       lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
+       const source = map.getSource("line-before"); if (source) source.setData(lineBeforeData); else addLineBefore();
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 6b83877..3d53129 100644
+index b2126151..f45b27ee 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -117,10 +117,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -144,10 +144,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    }
    // The same, or the tile that stands for it on the map while the exact one is not there.
    function shownPlaceOf(tile) {
@@ -468,7 +603,41 @@ index 6b83877..3d53129 100644
        const { positions } = chunk.geometry, group = positionOf(tile) & ~rest; let low = 0, high = positions.length; while (low < high) { const middle = (low + high) >> 1; if (positions[middle] < group) low = middle + 1; else high = middle; }
        if (low < positions.length && (positions[low] & ~rest) === group) return { chunk, at: low };
      }
-@@ -617,7 +617,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -304,7 +304,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function forgetWork(chunk, key) {
+     if (chunk.sums && chunk.sums.weightOf(key) > 0) { chunk.sums.release(); chunk.sums = null; chunk.placesMark = chunk.valuesFor = ""; }
+     if (chunk.valuesFor.includes(key)) chunk.valuesFor = "";
+-    chunk.minutes.delete(key); chunk.times = null;
++    chunk.minutes.delete(key); chunk.times = null; if (chunk.one) chunk.one.of.delete(key);
+   }
+   const forgetPlace = (one) => { for (const worker of workers) worker.postMessage({ type: "forget", place: one.identifier }); };
+   // The search regions a chunk needs: those with a station its tiles walk to. Until its tiles are there: all of its region and the neighbours.
+@@ -351,6 +351,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     if (waitsOfTiles.size > 500) waitsOfTiles.clear();
+     waitsOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "waits", at: place.at, tile }); return null;
+   }
++  // The walks at the tile's end of the quickest trips (trial "longwalk"): { walks, counts } of one place, or null while they are not known. Not for long lists.
++  const endWalksOfTiles = new Map();
++  function endWalksAt(key, tile) {
++    const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
++    const name = one.identifier + "/" + tile; if (endWalksOfTiles.has(name)) return endWalksOfTiles.get(name);
++    if (!isAtHand(one, place.chunk)) return null;
++    if (endWalksOfTiles.size > 100) endWalksOfTiles.clear();
++    endWalksOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "endWalks", at: place.at, tile }); return null;
++  }
+   const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
+   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
+   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
+@@ -375,7 +384,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     for (const chunk of everyChunk()) { forgetWork(chunk, one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); }
+   }
+   // Of a search that is stopped nothing stays that was worked out with it: better times could still have come.
+-  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (one.isBegun && !one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
++  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (one.isBegun && !one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); if (chunk.one) chunk.one.of.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
+   function countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) found.add(key); } return found; }
+   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
+   function forgetOldSearches() {
+@@ -688,7 +697,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    }
    // Out of view a chunk keeps its values and lets go of the hours behind them (makeSmall). They hold for the same places, weights and hours.
    const markOfTarget = () => [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
@@ -478,16 +647,47 @@ index 6b83877..3d53129 100644
    const isWatched = (chunk) => watchedTiles.some((tile) => tile >= 0 && regionOf(tile) === chunk.region && shapeAt(chunk.region) && classOf(tile) === chunk.name);
    const hasSums = (chunk) => Boolean(chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight));
    const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
-@@ -630,7 +631,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -700,10 +710,18 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
    const hoursOf = (chunk) => [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && (chunk.sums.placeCount > 1 || isLong()) ? 96 * chunk.sums.tileCount : 0);
    // About 24 bytes a tile instead of 90 with one place and 250 with three. Returns whether it could be done.
++  // Trial "front": of every place one time a tile stays (in 1/40 minute), for the hours that count then.
++  let oneTimeFor = null, markedParts, partsMark = "";
++  function noteOneTime(chunk) {
++    if (!oneTimeFor || !chunk.minutes.size || target.size < 2 || target.size > 6) return;
++    const times = timesOf(chunk, oneTimeFor); chunk.one = { mark: String(JSON.stringify(oneTimeFor)), of: new Map() };
++    for (const key of target.keys()) if (times.has(key, oneTimeFor)) chunk.one.of.set(key, Uint16Array.from({ length: chunk.geometry.count }, (nothing, at) => { const time = times.at(key, at, oneTimeFor); return time === time && time < 1600 ? Math.round(40 * time) : 65535; }));
++  }
++  function oneTimeAt(chunk, key, at, parts) { const own = chunk.one && chunk.one.of.get(key); if (!own || own[at] === 65535) return NaN; if (parts !== markedParts) { markedParts = parts; partsMark = String(JSON.stringify(parts)); } return chunk.one.mark === partsMark ? own[at] / 40 : NaN; }
    function makeSmall(chunk) {
 -    if (isLong() || !isUpToDate(chunk) || !valuesOf(chunk) || chunk.asked.size) return false;
 +    if (wantsTimes || isLong() || !isUpToDate(chunk) || !valuesOf(chunk) || chunk.asked.size) return false;
      if (chunk.sums) { if (chunk.sums.release) chunk.sums.release(); chunk.sums = null; }
-     release(...chunk.minutes.values()); chunk.minutes.clear(); chunk.times = null; chunk.geometry.corners = null;
+-    release(...chunk.minutes.values()); chunk.minutes.clear(); chunk.times = null; chunk.geometry.corners = null;
++    noteOneTime(chunk); release(...chunk.minutes.values()); chunk.minutes.clear(); chunk.times = null; chunk.geometry.corners = null;
      workers[chunks.get(chunk.region).worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name, isLong: isLong() });
-@@ -858,6 +859,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     return true;
+   }
+@@ -886,6 +904,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       }
+       if (isOnMap(message.region)) onChange("tiles"); if (chunk.sums) onChange("values");       // the sums of a kept list can be there before their tiles
+       if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
++    } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange("waits");
+     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
+     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
+       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
+@@ -925,14 +944,16 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     // The places counted in the value of a tile now, and what each has there. orShown as in valueAt.
+     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
+     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
+-    timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
+-    waitsAt,
++    timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
++    keepOneTime(parts) { oneTimeFor = parts; },
++    waitsAt, endWalksAt,
+     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
+     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
      // The keys of the places that are in the values of the view, wherever they have arrived first.
      countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
      isSearchReady: () => Boolean(search),
@@ -496,10 +696,10 @@ index 6b83877..3d53129 100644
      listProgress: () => lists.progress(), describeList: () => lists.describe(),
      searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
 diff --git a/web/settings.js b/web/settings.js
-index 956085a..7da0c0e 100644
+index 85b9f501..e704cbd2 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -76,6 +76,7 @@ export const settings = {
+@@ -77,6 +77,7 @@ export const settings = {
    nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
    zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
    selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
@@ -507,7 +707,7 @@ index 956085a..7da0c0e 100644
    // Travel times.
    walkingKilometresPerHour: 4.8,
    directWalkDetourFactor: 1.33,
-@@ -121,6 +122,7 @@ export const settings = {
+@@ -122,6 +123,7 @@ export const settings = {
    // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
    // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
    // has looked at.
@@ -515,30 +715,32 @@ index 956085a..7da0c0e 100644
    resultStorageName: "germany-travel-times-results-v1",
    resultStorageMegabytes: 600,
    recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
-@@ -217,6 +219,15 @@ export const TRIALS = [
-   { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "With two or more places, a second view under “Show”." },
-   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+@@ -223,6 +225,17 @@ export const TRIALS = [
    { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
+   { key: "card", label: "The card on a laptop", options: [{ key: "panel", label: "In the panel, as now" }, { key: "map", label: "On the map" }], default: "panel", look: "On a laptop: tap several tiles, then change the day with a card open. Do the controls stay where you expect them? Is the card in the way?" },
+   { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
 +  // Third list, by theme (trials/interface/third-list.md).
 +  { key: "marks", label: "Marking spots", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "Tap a spot and mark it, then another. Change the day or the direction: do you see how their times change?" },
 +  { key: "alone", label: "One place alone", options: [{ key: "off", label: "Off" }, { key: "on", label: "Buttons above the colours" }], default: "off", look: "With two to six places: press one of the names above the colours, then All. Is it clear whose times the map shows?" },
++  { key: "front", label: "Who travels longer?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line where both travel equally long" }], default: "off", look: "Add two places far apart. Can you say who has the longer trip on each side of the line? Then add a third place." },
 +  { key: "between", label: "Towns between two places", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
 +  { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
 +  { key: "around", label: "The area around a spot", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "button in the card" }] },
 +  { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Search for a small town and add it. Does the map say more about it at once, or do you miss the next city?" },
++  { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
 +  { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }] },
 +  { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },
  ];
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
  export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 diff --git a/web/style.css b/web/style.css
-index 20bfa01..15915da 100644
+index d58429e1..ed2e3cf5 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -254,3 +254,13 @@ html.night .maplibregl-ctrl-attrib { background: rgba(29, 31, 34, 0.9); color: v
- 
- /* ON TRIAL (now): five buttons in the row. */
- #kindOfDaySwitch:has(button:nth-child(5)) button { padding-left: 2px; padding-right: 2px; }
+@@ -281,3 +281,17 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+ @media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
+ /* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
+ @media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
 +/* ON TRIAL (marks): the visitor's own marks, with the time to them; the edge has the colour of the tile. */
 +.markSign { height: auto; min-height: 0; padding: 1px 7px; border: 2px solid var(--muted); border-radius: 9px; background: #fff; color: #000; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
 +/* ON TRIAL (alone): the map of all places or of one of them. */
@@ -549,9 +751,62 @@ index 20bfa01..15915da 100644
 +#aloneSwitch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 +html.night :is(.markSign, #aloneSwitch button) { background: #1d1f22; color: var(--ink); }
 +html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; }
++/* ON TRIAL (front) */
++#legendFront { font-size: 12px; margin-top: 4px; }
++#legendFront span { display: inline-block; width: 22px; height: 0; border-top: 3px solid #0b0b0b; box-shadow: 0 0 0 1.5px #fff; vertical-align: middle; margin-right: 4px; }
++#legendFront.noLine span { display: none; }
+diff --git a/web/tileworker.js b/web/tileworker.js
+index dc988a67..43a70072 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -292,6 +292,36 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
+   engine.waits_of_tile(entries, stations, seconds, directWalk[0], out);
+   postMessage({ type: "waits", place: name, tile, seconds: new Int32Array(memory, out, 24).slice() });
+ }
++// Which walk between the tile and its station the quickest trips use (trial "longwalk"), for one tile: walks, the seconds of each entry in its list, and
++// counts, for each hour of the day the number of starting seconds that go by each entry. The rule of waits_of_tile (prototype/tiles.c); seconds that are
++// quicker on foot all the way, or have no connection within 24 hours, count for no entry. sums: the travel seconds, for the check against the map.
++const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15;               // CHANGE_UNIT_... in engine.c
++async function endWalks({ place: name, region, classes: [own], at, tile, profiles }) {
++  const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from";
++  const begin = block.offsets[at], walks = Array.from(block.seconds.subarray(begin, block.offsets[at + 1])), directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
++  fillDirectWalk(place, known, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
++  // Each station as its rides in the order of the last moment to set out: until, the moment; arrival, at the other end.
++  const takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
++  const rides = walks.map((walk, entry) => {
++    let station = block.stations[begin + entry], piece = 0, from = 0; while (station >= pieces[piece].counts.length) station -= pieces[piece++].counts.length;
++    const { counts, pairs } = pieces[piece]; for (let before = 0; before < station; before++) from += 2 * (counts[before] + (counts[before] & 1));
++    const until = [], arrival = [];
++    for (let at = 0; at < counts[station]; at++) { const leave = pairs[from + 2 * at], packed = pairs[from + 2 * at + 1]; until.push(isFrom ? -(packed >> CHANGE_BITS) : leave - walk + takenOff(packed)); arrival.push(isFrom ? -leave - takenOff(packed) + walk : packed >> CHANGE_BITS); }
++    if (!isFrom) { until.reverse(); arrival.reverse(); }
++    // A later ride may arrive earlier all the same: then that arrival counts.
++    if (isFrom) for (let at = arrival.length - 2; at >= 0; at--) arrival[at] = Math.min(arrival[at], arrival[at + 1]);
++    return { until, arrival, next: 0 };
++  });
++  const limit = Math.min(directWalk[0], DAY_SECONDS), counts = new Uint16Array(24 * walks.length), sums = new Float64Array(24);
++  for (let second = 0; second < DAY_SECONDS;) {
++    const hour = Math.floor(second / 3600); let best = -1, arrival = NEVER, through = -1;
++    rides.forEach((ride, entry) => { while (ride.next < ride.until.length && ride.until[ride.next] < second) ride.next++; if (ride.next === ride.until.length) return; const own = ride.arrival[ride.next], until = ride.until[ride.next]; if (own < arrival || (own === arrival && until > through)) { best = entry; arrival = own; through = until; } });
++    const last = Math.min(best >= 0 ? through : NEVER, 3600 * hour + 3599), from = best >= 0 ? Math.max(second, arrival - limit) : last + 1, ridden = Math.max(0, last - from + 1), others = last - second + 1 - ridden;
++    if (ridden) { counts[24 * best + hour] += ridden; sums[hour] += ridden * arrival - ridden * (from + last) / 2; }
++    sums[hour] += others * limit; second = last + 1;
++  }
++  postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums } });
++}
+ const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
+ let earlier = h3Ready;
+ // Downloads begin at once; the calculations go one after the other.
+@@ -335,6 +365,7 @@ async function handle(message) {
+   else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
+   else if (message.type === "work") await work(message);
+   else if (message.type === "waits") await waits(message);
++  else if (message.type === "endWalks") await endWalks(message);
+   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
+   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
+   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 diff --git a/web/to_scale.js b/web/to_scale.js
 new file mode 100644
-index 0000000..81d88cd
+index 00000000..81d88cd6
 --- /dev/null
 +++ b/web/to_scale.js
 @@ -0,0 +1,47 @@
@@ -604,7 +859,7 @@ index 0000000..81d88cd
 +}
 diff --git a/web/two_axes.js b/web/two_axes.js
 new file mode 100644
-index 0000000..8da3f22
+index 00000000..8da3f22c
 --- /dev/null
 +++ b/web/two_axes.js
 @@ -0,0 +1,39 @@

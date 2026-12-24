@@ -17,6 +17,10 @@ export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a, 
 export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
 // listener(true) when everything under way has only trickled for long, listener(false) when that is over.
 export function onTrickling(listener) { tellTrickling = listener; }
+// listener(bytes) with what has arrived since the last call, a few times a second while something is loading: so the page can say so.
+let tellLoading = null, untold = 0, tellTimer = null;
+export function onLoading(listener) { tellLoading = listener; }
+function countBytes(bytes) { untold += bytes; if (tellLoading && !tellTimer) tellTimer = setTimeout(() => { tellTimer = null; tellLoading(untold); untold = 0; }, 300); }
 // The speed over the last seconds, or null while the request is younger than that.
 function recentSpeed(run) {
   const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
@@ -51,7 +55,7 @@ function request(address, options) {
         restartClock();
         const { done, value } = await reader.read();
         if (done) break;
-        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
+        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
       }
       if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
       const bytes = new Uint8Array(length);
@@ -161,6 +165,14 @@ export async function removeOutdatedDataFiles(manifest, countryFiles) {
   try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
 }
 
+// The same for the map by regions: keeps only the files named here (paths relative to the page). What lies in estimate/ is left alone.
+export async function keepOnlyDataFiles(files) {
+  const cache = await openDataCache(); if (!cache) return 0;
+  const current = new Set(files.map((file) => new URL(file, import.meta.url).href)); let removed = 0;
+  try { for (const request of await cache.keys()) if (!current.has(request.url) && !request.url.includes("/estimate/")) { await cache.delete(request); removed++; } } catch (error) { /* not important */ }
+  return removed;
+}
+
 // Reads the header and the directory of a container. Returns { header, streams: name -> { type, count, offset, storedBytes } }.
 export function readContainerDirectory(buffer) {
   const bytes = new Uint8Array(buffer), view = new DataView(buffer);
@@ -191,10 +203,16 @@ export async function unpackStreamInto(container, name, write) {
     const { done, value } = await reader.read();
     if (done) break;
     if (position + value.length > expectedBytes) throw new Error("The stream " + name + " is longer than announced");
-    write(value, position); position += value.length;
+    const { length } = value; write(value, position); position += length; release(value);    // write must copy what it wants to keep
   }
   if (position !== expectedBytes) throw new Error("The stream " + name + " is shorter than announced");
   return expectedBytes;
+}
+
+// Gives the memory of arrays back at once. Otherwise they wait until the browser cleans up, which on a computer with much memory it
+// puts off for hundreds of megabytes. Only for arrays that nothing uses any more; older browsers leave them to the clean-up.
+export function release(...arrays) {
+  for (const array of arrays) if (array && array.byteLength && array.buffer.transfer) try { array.buffer.transfer(0); } catch (error) { /* memory of an engine cannot be handed on */ }
 }
 
 // Unpacks one stream into a new array of its number type.
@@ -204,4 +222,14 @@ export async function unpackStream(container, name) {
   const result = new stream.type(stream.count), bytes = new Uint8Array(result.buffer);
   await unpackStreamInto(container, name, (piece, position) => bytes.set(piece, position));
   return result;
+}
+
+// A list of whole numbers in which most are the one before plus 1 (regions/stations-map.bin): the file holds the steps (zigzag, the four
+// bytes of all numbers apart, deflate at level 9), 31 KB instead of 2.2 MB. Older files hold the numbers themselves.
+export async function numbersOfSteps(file) {
+  const start = new Uint8Array(file, 0, 2);
+  if (start[0] !== 0x78 || start[1] !== 0xDA) return new Int32Array(file);
+  const bytes = new Uint8Array(await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
+  for (let at = 0, number = 0; at < count; at++) { const step = bytes[at] | (bytes[count + at] << 8) | (bytes[2 * count + at] << 16) | (bytes[3 * count + at] << 24); numbers[at] = number += (step >>> 1) ^ -(step & 1); }
+  return numbers;
 }

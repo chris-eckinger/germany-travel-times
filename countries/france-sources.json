@@ -1,0 +1,112 @@
+{
+ "about": "Settings of prep/france_merge.py. File numbers are those of transport.data.gouv.fr (countries/france.md names them).",
+ "days": {
+  "main": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270109",
+   "sunday": "20270110"
+  },
+  "other": {
+   "weekday": [
+    "20270114",
+    "20270112",
+    "20270105",
+    "20270121",
+    "20261217",
+    "20261210"
+   ],
+   "friday": [
+    "20270115",
+    "20270122",
+    "20261218",
+    "20261211"
+   ],
+   "saturday": [
+    "20270116",
+    "20270123",
+    "20261212",
+    "20261205"
+   ],
+   "sunday": [
+    "20270117",
+    "20270124",
+    "20261213",
+    "20261206"
+   ]
+  },
+  "instead": {
+   "80921": {
+    "sunday": "20270117"
+   }
+  },
+  "exchange": {
+   "83582": {
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  }
+ },
+ "first": [
+  "83582",
+  "80921",
+  "83634",
+  "82321",
+  "81969",
+  "81559",
+  "79818",
+  "78904",
+  "81942",
+  "83521",
+  "81026"
+ ],
+ "last": [],
+ "operators_left_out": [
+  "Covoit"
+ ],
+ "left_out": {
+  "81617": "car-pool lines, no timetable service",
+  "81394": "demand service by zones, no timetable",
+  "52605": "ends before the days looked at",
+  "82136": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "81833": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "82276": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "84110": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "83631": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "84251": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "11681": "FlixBus: joined once for all countries, not here"
+ },
+ "versions": {
+  "open": [
+   "lov2",
+   "fr-lo"
+  ],
+  "odbl": [
+   "lov2",
+   "fr-lo",
+   "odc-odbl"
+  ],
+  "full": null,
+  "paris": [
+   "mobility-licence"
+  ]
+ },
+ "number_is_headsign": [
+  "83582"
+ ],
+ "publication": {
+  "published": "odbl",
+  "decided": "2026-12-23",
+  "offered_under": "Open Database Licence 1.0",
+  "kept_back": {
+   "full": "mixes ODbL and Licence Mobilités in one set of files, and holds files without a stated licence"
+  },
+  "additional_sets": {
+   "paris-lyon": {
+    "decided": "2026-12-23",
+    "timetables": "Licence Mobilités",
+    "walks": "Open Database Licence 1.0, files of their own"
+   }
+  }
+ }
+}

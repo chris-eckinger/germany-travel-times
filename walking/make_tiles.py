@@ -97,7 +97,10 @@ def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None,
     from shapely.ops import polygonize, unary_union
 
     outline_lines = lines_of(json.load(open(outline_path)))
-    whole = area = unary_union(list(polygonize(unary_union(outline_lines))))
+    pieces = list(polygonize(unary_union(outline_lines)))
+    if not pieces:                                  # an extract cut off at a border holds only a part of the neighbour's outline
+        sys.exit(f"STOPPED: the outline in {outline_path} does not close, so the map would silently lack that country. The OpenStreetMap extract has to hold all of it.")
+    whole = area = unary_union(pieces)
     west, south, east, north = area.bounds
     print(f"outline: {len(outline_lines):,} ways, bounds {west:.4f} {south:.4f} {east:.4f} {north:.4f}")
     margin = 0.02

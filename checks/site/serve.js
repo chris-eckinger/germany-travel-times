@@ -12,4 +12,19 @@ async function serve(folder) {
   if (String(answer) !== token || server.exitCode !== null) { server.kill(); throw new Error(`port ${port} does not answer with ${folder}: another server is there`); }
   return server;
 }
-module.exports = { port, address, serve };
+// For the checks of countries chosen by hand, the way back beside "all countries on" (everywhere_check.js): the browser's pages have the switches.
+const chosenByHand = (browser) => {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() => { try { localStorage.setItem("germany-travel-times-v1-trials", JSON.stringify({ everywhere: "off" })); } catch (error) { /* an empty first page */ } });
+    return context;
+  };
+  return browser;
+};
+module.exports = { port, address, serve, chosenByHand };
+// web/regionmap.js in the check's folder, with the names of the first two tile files as pack_trial.py put them into the packed page (they carry their content).
+module.exports.linkRegionMap = (web, trial, folder) => {
+  const fs = require("fs"), path = require("path"), line = /const FIRST_FILES = \{[^}]*\};/, to = path.join(folder, "regionmap.js"), packed = line.exec(fs.readFileSync(path.join(trial, "regionmap.js"), "utf8")), own = fs.readFileSync(path.join(web, "regionmap.js"), "utf8");
+  fs.rmSync(to, { force: true }); fs.writeFileSync(to, packed ? own.replace(line, packed[0]) : own);
+};

@@ -18,7 +18,9 @@ const STREAMS = ["latitude_e7", "longitude_e7", "names_utf8", "name_offsets", "c
 
 const own = { germany: await read(path.join(siteFolder, manifest.stations.file.file), STREAMS) }, rings = {};
 for (const name of names) {
-  own[name] = await read([`data/${name}/built/stations.bin`, `country-data/${name}/built/stations.bin`].find((file) => fs.existsSync(file)), STREAMS);
+  // Without a country's own files the published site's do: there every station at home has the change times of its own country.
+  const published = () => path.join(process.env.PUBLISHED || "docs", JSON.parse(fs.readFileSync(path.join(process.env.PUBLISHED || "docs", "countries.json"), "utf8")).countries[name].stations.file.file);
+  own[name] = await read([`country-data/${name}/built/stations.bin`, `data/${name}/built/stations.bin`].find((file) => fs.existsSync(file)) || published(), STREAMS);
   rings[name] = json(index.countries[name].outline.file || index.countries[name].outline);
 }
 const germany = JSON.parse(fs.readFileSync("data/walking/work/germany_land.geojson", "utf8")).geometry;

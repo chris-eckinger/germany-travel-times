@@ -4,7 +4,9 @@
   python3 -I walking/border_strip.py unpack <file> <graph folder>
 
 "pack" takes the output of extract_walk_graph and the outline from make_tiles.py and keeps the paths within 25 km of the
-land border (the outline without its coast) and of the ports given. "unpack" writes a folder in the format of
+land border (the outline without its coast) and of the ports given. "-" instead of the outline: the ports alone, for a country
+whose strip would be too large in one file. "north" or "south" instead of a port: only the
+border on that side of latitude 46.5. "unpack" writes a folder in the format of
 extract_walk_graph again, for merge_walk_graphs.py. Coordinates and lengths are kept exactly; the numbers of the nodes change.
 """
 import json
@@ -39,18 +41,20 @@ def points_of(shape):
     return np.concatenate(found) if found else np.zeros((0, 2))
 
 
-def pack(folder, outline_path, output, ports):
+def pack(folder, outline_path, output, ports, part=None):
     import shapely
-    outline = json.load(open(outline_path))
+    outline = json.load(open(outline_path)) if outline_path != "-" else {"features": []}
     shapes = [feature["geometry"] for feature in outline["features"]] if "features" in outline else [outline.get("geometry", outline)]
-    border = np.concatenate([points_of(shape["coordinates"]) for shape in shapes])
-    middle = math.cos(math.radians(border[:, 1].mean()))
+    border = np.concatenate([np.zeros((0, 2))] + [points_of(shape["coordinates"]) for shape in shapes])
+    middle = math.cos(math.radians(border[:, 1].mean() if len(border) else float(ports[0].split(",")[0])))
     scaled = lambda points: shapely.points(points[:, 0] * middle, points[:, 1])
     coast_path = f"{folder}/coastline.json"
     coast = points_of_ways(json.load(open(coast_path))) if os.path.exists(coast_path) else np.zeros((0, 2))
-    if len(coast):
+    if len(coast) and len(border):
         _, metres = shapely.STRtree(scaled(coast)).query_nearest(scaled(border), return_distance=True, all_matches=False)
         border = border[metres * 111195 > COAST_METRES]
+    if part:
+        border = border[border[:, 1] >= 46.5] if part == "north" else border[border[:, 1] < 46.5]
     anchors = np.concatenate([border] + [np.array([[float(port.split(",")[1]), float(port.split(",")[0])]]) for port in ports])
     if not len(anchors):
         sys.exit("no land border and no port: nothing to pack")
@@ -119,6 +123,7 @@ def unpack(path, folder):
 
 if __name__ == "__main__":
     if sys.argv[1] == "pack":
-        pack(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
+        parts = [word for word in sys.argv[5:] if word in ("north", "south")]
+        pack(sys.argv[2], sys.argv[3], sys.argv[4], [word for word in sys.argv[5:] if word not in parts], *parts)
     else:
         unpack(sys.argv[2], sys.argv[3])
