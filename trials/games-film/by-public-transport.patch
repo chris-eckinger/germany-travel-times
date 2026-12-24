@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index 2f104cb..d92f3e2 100644
+index 2f104cb..20fed5d 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -586,3 +586,3 @@ function renderLegend() {
@@ -7,9 +7,13 @@ index 2f104cb..d92f3e2 100644
 -  const parts = showsWindow() ? [] : [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
 +  const parts = showsWindow() ? [] : [nightCounts() ? "Average travel time by public transport from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by public transport from door to door, with walking and waiting."];
    if (wantsWindow() && !showsWindow() && regionMap.best() === null) parts.unshift("Looking for the shortest time…");
-@@ -616,4 +616,5 @@ function renderStatus() {
-     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
+@@ -614,6 +614,7 @@ function renderStatus() {
+       fraction = batchTotal > 1 ? (number - 0.5) / batchTotal : null; busy = true;
+-    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
+-    } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
 -    else text = (state.direction === "to" ? "To " : "From ") + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
++    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating travel times by public transport"; fraction = done || null; busy = true;
++    } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating travel times by public transport" : "Working out the tiles in view…"; busy = true; fraction = null; }
 +    else text = (placeAlone() || nowPart() || wanted < state.places.length || state.ticketMode !== TICKET_MODES[0].key ? (state.direction === "to" ? "To " : "From ") : "By public transport " + (state.direction === "to" ? "to " : "from ")) + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
    }
 +  // "By public transport": who opens the link of a list sees a coloured map at once, and nothing else on the screen says what it is about. The longer lines have no room for it.
