@@ -1,0 +1,11 @@
+{
+  "about": "Stops in the wrong place; read by prep/repair_stops.py and checks/wrong_stations_live.py. Impossible times are corrected by a rule (countries/british-isles/spread_times.py).",
+  "repairs": [
+    {"stop": "Baird Road", "beside": "Curver Way", "within_seconds": 600, "leave_out": "this call", "why": "Corby, Stagecoach 2 and 2C: the file puts this stop at the Kingdom Hall, 2 km from the line. The one across the road stands right, 280 m from Curver Way."},
+    {"stop": "Central Workshops", "beside": "British Oxygen", "within_seconds": 600, "leave_out": "this call", "why": "Corby, Stagecoach X4 and 2C, R1X: the same wrong place at the Kingdom Hall, 1.1 km from the stop before, away from the line. The one across the road stands 2 km further east."},
+    {"stop": "Hadlow Road", "beside": "Primary School", "within_seconds": 300, "leave_out": "this call", "why": "Willaston (Wirral), 22 and X22: a stop 1.5 km south, between two stops 400 m apart in the village. Line 359 does call there and keeps it."}
+  ],
+  "explained": [
+    {"stops": ["Demand Responsive Area", "Demand Responsive Area"], "why": "On-demand buses in Lincolnshire that list whole areas, some at the same minute. There is no real time to correct them with."}
+  ]
+}

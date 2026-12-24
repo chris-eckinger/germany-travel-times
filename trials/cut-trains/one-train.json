@@ -2,7 +2,7 @@
  "by_line": {
   "germany": [
    {"line": "S5", "company": "S-Bahn Hamburg", "station": "Hamburg, Neugraben", "source": "Stade - Neugraben - Elbgaustraße: de.wikipedia.org/wiki/Bahnhof_Hamburg-Neugraben"},
-   {"line": "S5", "company": "Die Länderbahn GmbH", "station": "Gößnitz", "source": "direct Leipzig - Glauchau - Zwickau while Werdau is closed, planned until 20 February 2027: laenderbahn.com/sbahnmitteldeutschland/reiseinformationen/werdau"},
+   {"line": "S5", "company": "Die Länderbahn GmbH", "station": "Gößnitz", "source": "direct Leipzig - Glauchau - Zwickau while Werdau is closed, probably until 14 March 2027 (Fahrplaninfo_Baumassnahme_Werdau.pdf): laenderbahn.com/sbahnmitteldeutschland/reiseinformationen/werdau"},
    {"line": "RB2", "company": "vogtlandbahn - Die Länderbahn GmbH DLB", "station": "Zwickau, Hauptbahnhof", "source": "one train in the operator's timetable of 13 December 2026: laenderbahn.com, 2026-12_RB-2_Web.pdf"},
    {"line": "S31", "company": "Albtal-Verkehrs-Gesellschaft", "station": "Ubstadt Ort", "source": "S31 and S32 run coupled Karlsruhe - Ubstadt as a rule: KVV, Nahverkehrsplan 2026"},
    {"line": "S32", "company": "Albtal-Verkehrs-Gesellschaft", "station": "Ubstadt Ort", "source": "the same"},
@@ -19,7 +19,7 @@
   "Denmark, Tønder (8 weekday, 8 Saturday): starred 'Togskifte' in the operator's timetable 50 of 13 December 2026",
   "Denmark, Skjern (14 weekday, 19 Saturday): timetable 51 marks trains that run through as 'Samme tog'; at Skjern none is marked",
   "Germany, S5 at Berlin-Mahlsdorf (20 weekday, evening): the operator's timetable of 13 December 2026 tells passengers to change there",
-  "Germany, S5X at Gößnitz (2): ends there for now (operator)",
+  "Germany, S5X at Gößnitz (2): ends there for now (operator); single trains in the morning, evening and night do run through via Glauchau (e.g. 32874/37504, Gößnitz 06:10/06:18): join those the notice names in the next update",
   "Czechia, S6 at Frýdlant nad Ostravicí (16), M2 at Přerov (7), S9 at Praha hl. n. (3) and others: the line timetables name the trains that run through, these are not among them",
   "All single cases that only fit by their times (Germany about 65 a day, France 14, Belgium 2, Netherlands 4, Spain R16): no source looked up"
  ]

@@ -1,51 +1,59 @@
-stations of estonia within 500 m of one of latvia: 39; of latvia: 64
+stations of estonia within 500 m of one of latvia: 44; of latvia: 69
 
-== weekday: trips touching the common stations: estonia 127, latvia 7,262
+== weekday: trips touching the common stations: estonia 127, latvia 7,267
   matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
   seams put together: 0
+  in both feeds, estonia's kept: 4
   inside the other country and unknown to its own feed, dropped: 0
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 20
-       8  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+  kept, though the other feed does not know them (the trip crosses the border): 16
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
        4  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
        3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
        2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
        2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
        1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
 
-== friday: trips touching the common stations: estonia 127, latvia 7,270
+== friday: trips touching the common stations: estonia 127, latvia 7,274
   matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
   seams put together: 0
+  in both feeds, estonia's kept: 4
   inside the other country and unknown to its own feed, dropped: 0
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 20
-       8  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+  kept, though the other feed does not know them (the trip crosses the border): 16
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
        4  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
        3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
        2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
        2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
        1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
 
-== saturday: trips touching the common stations: estonia 114, latvia 4,417
+== saturday: trips touching the common stations: estonia 114, latvia 4,421
   matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
   seams put together: 0
+  in both feeds, estonia's kept: 4
   inside the other country and unknown to its own feed, dropped: 0
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 20
-       8  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+  kept, though the other feed does not know them (the trip crosses the border): 16
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
        4  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
        3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
        2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
        2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
        1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
 
-== sunday: trips touching the common stations: estonia 92, latvia 4,278
+== sunday: trips touching the common stations: estonia 92, latvia 4,282
   matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
   seams put together: 0
+  in both feeds, estonia's kept: 4
   inside the other country and unknown to its own feed, dropped: 0
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 19
-       8  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+  kept, though the other feed does not know them (the trip crosses the border): 15
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
        3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
        3  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
        2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
@@ -54,11 +62,16 @@ stations of estonia within 500 m of one of latvia: 39; of latvia: 64
 
 seconds between the two halves at a seam: 
 
-the same station in both countries: 25
+the same station in both countries: 30
+   154 m  Tirdzniecibas centrs  =  Tirdzniecības centrs  (8 trips in common)
    113 m  Cesis  =  Cēsis  (name and place)
-    84 m  Vidusskola  =  Vidusskola  (name and place)
+   113 m  Darznieciba  =  Dārzniecība  (16 trips in common)
+    84 m  Vidusskola  =  Vidusskola  (8 trips in common)
+    73 m  Plavas  =  Pļavas  (8 trips in common)
+    62 m  Stacija  =  Stacija  (16 trips in common)
     61 m  Riia raudteejaam  =  Rīga  (name and place)
     58 m  Meža kapi  =  Meža kapi  (name and place)
+    55 m  Tirdzniecibas centrs  =  Tirdzniecības centrs  (8 trips in common)
     55 m  Sigulda  =  Sigulda  (name and place)
     53 m  Valmiera  =  Valmiera  (name and place)
     43 m  Parka iela  =  Parka iela  (name and place)
@@ -70,24 +83,34 @@ the same station in both countries: 25
     27 m  Burtnieku iela  =  Burtnieku iela  (name and place)
     22 m  Slimnīca  =  Slimnīca  (name and place)
     21 m  Raina iela  =  Raiņa iela  (name and place)
-    15 m  Kuiviži  =  Kuiviži  (name and place)
-    11 m  Škunmeži  =  Šķūņmeži  (name and place)
+    15 m  Kuiviži  =  Kuiviži  (16 trips in common)
+    11 m  Škunmeži  =  Šķūņmeži  (8 trips in common)
     10 m  Pamatskola  =  Pamatskola  (name and place)
     10 m  Blaumaņa iela  =  Blaumaņa iela  (name and place)
     10 m  Valga  =  Valga  (name and place)
-     8 m  Ainaži  =  Ainaži  (name and place)
+     8 m  Ainaži  =  Ainaži  (16 trips in common)
      7 m  Zemgales iela  =  Zemgales iela  (name and place)
      6 m  SEB banka  =  SEB banka  (name and place)
      4 m  Beverīnas iela  =  Beverīnas iela  (name and place)
-     2 m  Salacgriva  =  Salacgrīva  (name and place)
+     2 m  Salacgriva  =  Salacgrīva  (16 trips in common)
 
-== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 4
 
-== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
 
-== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
 
-== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
 
 == weekday: trips per border section, both directions (estonia's feed, latvia's feed, joined)
   bus      6    0     6   Brivibas Iela - Ikla piiripunkt

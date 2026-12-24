@@ -1,0 +1,438 @@
+stations of france within 500 m of one of spain: 143; of spain: 83
+
+== weekday: trips touching the common stations: france 9,854, spain 4,892
+  matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail AVE = AVE: 8, 4, 0, 0
+    repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
+    repeats a part, dropped, rail AVE = AVE: 8, 4, 0, 0
+  seams put together: 0
+  in both feeds, france's kept: 6
+  in both feeds, spain's kept: 2
+  inside the other country and unknown to its own feed, dropped: 0
+  repeats a part of a trip already matched, france's dropped: 4
+  repeats a part of a trip already matched, spain's dropped: 8
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 64
+      56  france's feed, partly inside spain: bus 15 (TXIK TXAK (Pays Basque))
+       4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
+       4  spain's feed, partly inside france: bus L0466 (Transports Elèctrics Interurbans, SA -TEISA-)
+
+== friday: trips touching the common stations: france 9,951, spain 4,930
+  matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail AVE = AVE: 8, 4, 0, 0
+    repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
+    repeats a part, dropped, rail AVE = AVE: 8, 4, 0, 0
+  seams put together: 0
+  in both feeds, france's kept: 6
+  in both feeds, spain's kept: 2
+  inside the other country and unknown to its own feed, dropped: 0
+  repeats a part of a trip already matched, france's dropped: 4
+  repeats a part of a trip already matched, spain's dropped: 8
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 64
+      56  france's feed, partly inside spain: bus 15 (TXIK TXAK (Pays Basque))
+       4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
+       4  spain's feed, partly inside france: bus L0466 (Transports Elèctrics Interurbans, SA -TEISA-)
+
+== saturday: trips touching the common stations: france 7,225, spain 3,308
+  matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail AVE = AVE: 8, 4, 0, 0
+    repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
+    repeats a part, dropped, rail AVE = AVE: 8, 4, 0, 0
+  seams put together: 0
+  in both feeds, france's kept: 6
+  in both feeds, spain's kept: 2
+  inside the other country and unknown to its own feed, dropped: 0
+  repeats a part of a trip already matched, france's dropped: 4
+  repeats a part of a trip already matched, spain's dropped: 8
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 60
+      56  france's feed, partly inside spain: bus 15 (TXIK TXAK (Pays Basque))
+       4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
+
+== sunday: trips touching the common stations: france 4,065, spain 3,020
+  matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail AVE = AVE: 8, 4, 0, 0
+    repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
+    repeats a part, dropped, rail AVE = AVE: 8, 4, 0, 0
+  seams put together: 0
+  in both feeds, france's kept: 6
+  in both feeds, spain's kept: 2
+  inside the other country and unknown to its own feed, dropped: 0
+  repeats a part of a trip already matched, france's dropped: 4
+  repeats a part of a trip already matched, spain's dropped: 8
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 29
+      25  france's feed, partly inside spain: bus 15 (TXIK TXAK (Pays Basque))
+       4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
+
+seconds between the two halves at a seam: 
+  124 m apart, kept as a station of its own beside Madrid-Puerta de Atocha-Almudena Grandes: Estación de tren Madrid Pta.Atocha - Almudena Grandes | Madrid-Atocha Cercanías
+
+the same station in both countries: 24
+   113 m  Nafarroa 18  =  Avda Navarra, 18 (irun)  (name and place)
+    58 m  Hendaye  =  Hendaia  (name and place)
+    45 m  PRATS-DE-MOLLO-LA-PRESTE - Foiral  =  Prats de Molló  (name and place)
+    41 m  Fermin Calbetón  =  Fermín Calbetón-guilló  (name and place)
+    24 m  Cerbère  =  Cerbère  (name and place)
+    22 m  Fermin Calbetón  =  Irun - Fermín Calbetón Kalea 3  (name and place)
+    12 m  Portbou  =  Portbou  (name and place)
+     6 m  Latour-de-Carol - Enveitg  =  La Tor de Querol-Enveig  (name and place)
+     0 m  Estación de tren Figueres Vilafant  =  Figueres-Vilafant  (64 trips in common)
+     0 m  Estación de tren Barcelona-Sants  =  Barcelona-Sants  (48 trips in common)
+     0 m  Estación de tren Perpignan  =  Perpignan  (48 trips in common)
+     0 m  Estación de tren Narbonne  =  Narbonne  (48 trips in common)
+     0 m  Estación de tren Montpellier  =  Montpellier Saint-Roch  (48 trips in common)
+     0 m  Estación de tren NIMES  =  Nimes  (48 trips in common)
+     0 m  Estación de tren Girona  =  Girona  (32 trips in common)
+     0 m  Estación de tren Madrid Pta.Atocha - Almudena Grandes  =  Madrid-Puerta de Atocha-Almudena Grandes  (24 trips in common)
+     0 m  Estación de tren Zaragoza-Delicias  =  Zaragoza Delicias  (24 trips in common)
+     0 m  Estación de tren Camp Tarragona  =  Camp de Tarragona  (24 trips in common)
+     0 m  Estación de tren Aix en Provence  =  Aix en Provence TGV  (24 trips in common)
+     0 m  Estación de tren Marseille St Charles  =  Marseille St Charles  (24 trips in common)
+     0 m  Estación de tren Avignon  =  Avignon TGV  (24 trips in common)
+     0 m  Estación de tren Valence  =  Valence TGV  (24 trips in common)
+     0 m  Estación de tren Lyon Part Dieu  =  Lyon Part Dieu  (24 trips in common)
+     0 m  Estación de tren Guadalajara - Yebes  =  Guadalajara-Yebes  (12 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 11
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (france's feed, spain's feed, joined)
+  bus      6    0     6   BOURG-MADAME - La Poste - PUIGCERDÀ - PUIGCERDA - Hopital
+  bus     56    0    56   Behobia - Béhobie
+  bus      7    0     7   CANFRANC  ESPAGNE - Gare SNCF (2) - Forges D'Abel (2)
+  bus      5    0     5   CANFRANC  ESPAGNE - Gare SNCF (2) - Somport Douane (2)
+  bus      0    6     6   Coll d'Ares - PRATS-DE-MOLLO-LA-PRESTE - Foiral
+  bus      0    4     4   Costoja - Tapis
+  bus      0    7     7   El Voló - els Límits
+  bus      0    3     3   El Voló - la Jonquera
+  bus     56    0    56   Ficoba - Gare Centre d’Hendaye ~ Hendaia Hiri-barneko Geltokia
+  bus      6    0     6   LES - Halte Routière - MELLES - Frontière
+  bus      0    2     2   Latour-de-Carol - Enveitg - Puigcerdà
+  bus      0    1     1   Latour-de-Carol - Enveitg - Toses
+  bus      2    0     2   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Mairie
+  bus      4    0     4   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Z.C les Arses
+  rail    14   18    32   Cerbère - Portbou
+  rail     8    8     4   Estación de tren Figueres Vilafant - Estación de tren Perpignan
+  rail     4    0     4   FIGUERES-VILAFANT - Perpignan
+  rail     0   35    35   Ficoba-Irun - Hendaye
+  rail     0   34    34   Hendaye - Irun
+  rail     0    5     5   Latour-de-Carol - Enveitg - Puigcerdà
+== weekday: doubtful, 120
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 7:43 > Behobia 8:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:00 > Plaza Euskadi (irun) 8:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 8:13 > Behobia 8:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:30 > Plaza Euskadi (irun) 8:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 9:43 > Behobia 10:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:00 > Plaza Euskadi (irun) 10:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:13 > Behobia 11:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:30 > Plaza Euskadi (irun) 11:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:00 > Grande Plage 7:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 7:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:30 > Grande Plage 8:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 7:30 > Bidasoa Hospitalea 2 7:58
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:00 > Grande Plage 9:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 9:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:30 > Grande Plage 11:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 10:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:56
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 6:59 > EHPAD ~ Zahar Etxea 7:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 6:45 > Plaza Euskadi (irun) 7:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 7:29 > EHPAD ~ Zahar Etxea 7:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:15 > Plaza Euskadi (irun) 7:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 7:59 > EHPAD ~ Zahar Etxea 8:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:45 > Plaza Euskadi (irun) 8:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:29 > EHPAD ~ Zahar Etxea 8:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:15 > Plaza Euskadi (irun) 8:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:59 > EHPAD ~ Zahar Etxea 9:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:45 > Plaza Euskadi (irun) 9:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:29 > EHPAD ~ Zahar Etxea 9:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:15 > Plaza Euskadi (irun) 9:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:59 > EHPAD ~ Zahar Etxea 10:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:45 > Plaza Euskadi (irun) 10:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:29 > EHPAD ~ Zahar Etxea 10:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:15 > Plaza Euskadi (irun) 10:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:59 > EHPAD ~ Zahar Etxea 11:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:45 > Plaza Euskadi (irun) 11:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:29 > EHPAD ~ Zahar Etxea 11:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:15 > Plaza Euskadi (irun) 11:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:59 > EHPAD ~ Zahar Etxea 12:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:45 > Plaza Euskadi (irun) 12:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:29 > EHPAD ~ Zahar Etxea 12:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:15 > Plaza Euskadi (irun) 12:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:59 > EHPAD ~ Zahar Etxea 13:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:45 > Plaza Euskadi (irun) 13:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:29 > EHPAD ~ Zahar Etxea 13:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:15 > Plaza Euskadi (irun) 13:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:59 > EHPAD ~ Zahar Etxea 14:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:45 > Plaza Euskadi (irun) 14:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:29 > EHPAD ~ Zahar Etxea 14:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:15 > Plaza Euskadi (irun) 14:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:59 > EHPAD ~ Zahar Etxea 15:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:45 > Plaza Euskadi (irun) 15:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:29 > EHPAD ~ Zahar Etxea 15:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:15 > Plaza Euskadi (irun) 15:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:59 > EHPAD ~ Zahar Etxea 16:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:45 > Plaza Euskadi (irun) 16:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:29 > EHPAD ~ Zahar Etxea 16:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:15 > Plaza Euskadi (irun) 16:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:59 > EHPAD ~ Zahar Etxea 17:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:45 > Plaza Euskadi (irun) 17:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:29 > EHPAD ~ Zahar Etxea 17:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:15 > Plaza Euskadi (irun) 17:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:59 > EHPAD ~ Zahar Etxea 18:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:45 > Plaza Euskadi (irun) 18:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:29 > EHPAD ~ Zahar Etxea 18:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:15 > Plaza Euskadi (irun) 18:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:59 > EHPAD ~ Zahar Etxea 19:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:45 > Plaza Euskadi (irun) 19:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:29 > EHPAD ~ Zahar Etxea 19:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:15 > Plaza Euskadi (irun) 19:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:59 > EHPAD ~ Zahar Etxea 20:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:45 > Plaza Euskadi (irun) 20:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 20:29 > EHPAD ~ Zahar Etxea 20:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:15 > Plaza Euskadi (irun) 20:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:00 > Grande Plage 7:36 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 6:45 > Plaza Euskadi (irun) 7:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:30 > Grande Plage 8:06 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:15 > Plaza Euskadi (irun) 7:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 8:04 > Grande Plage 8:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:45 > Plaza Euskadi (irun) 8:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:00 > Grande Plage 9:36 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:45 > Plaza Euskadi (irun) 9:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:34 > Grande Plage 10:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:15 > Plaza Euskadi (irun) 9:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:30 > Grande Plage 11:06 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:15 > Plaza Euskadi (irun) 10:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 11:04 > Grande Plage 11:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:45 > Plaza Euskadi (irun) 11:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 12:04 > Grande Plage 12:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:45 > Plaza Euskadi (irun) 12:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 12:34 > Grande Plage 13:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:15 > Plaza Euskadi (irun) 12:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 13:34 > Grande Plage 14:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:15 > Plaza Euskadi (irun) 13:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 14:04 > Grande Plage 14:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:45 > Plaza Euskadi (irun) 14:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 15:04 > Grande Plage 15:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:45 > Plaza Euskadi (irun) 15:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 15:34 > Grande Plage 16:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:15 > Plaza Euskadi (irun) 15:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 16:36 > Grande Plage 17:12 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:15 > Plaza Euskadi (irun) 16:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 17:04 > Grande Plage 17:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:45 > Plaza Euskadi (irun) 17:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 18:06 > Grande Plage 18:42 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:45 > Plaza Euskadi (irun) 18:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 18:34 > Grande Plage 19:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:15 > Plaza Euskadi (irun) 18:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 19:36 > Grande Plage 20:12 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:15 > Plaza Euskadi (irun) 19:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:04 > Grande Plage 20:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:45 > Plaza Euskadi (irun) 20:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:35 > Grande Plage 21:11 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:15 > Plaza Euskadi (irun) 20:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 7:17 > Behobia 7:56 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:30 > Plaza Euskadi (irun) 7:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 8:47 > Behobia 9:26 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:00 > Plaza Euskadi (irun) 9:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 10:17 > Behobia 10:56 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:30 > Plaza Euskadi (irun) 10:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:47 > Behobia 12:26 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:00 > Plaza Euskadi (irun) 12:21
+== weekday: 0 joined trips with 0 hops take the place of 6 trips of france and 14 of spain; 0 hops not covered; places where the joined trip changes station 0; 856 bytes
+
+== friday: trips per border section, both directions (france's feed, spain's feed, joined)
+  bus      6    0     6   BOURG-MADAME - La Poste - PUIGCERDÀ - PUIGCERDA - Hopital
+  bus     56    0    56   Behobia - Béhobie
+  bus      7    0     7   CANFRANC  ESPAGNE - Gare SNCF (2) - Forges D'Abel (2)
+  bus      5    0     5   CANFRANC  ESPAGNE - Gare SNCF (2) - Somport Douane (2)
+  bus      0    6     6   Coll d'Ares - PRATS-DE-MOLLO-LA-PRESTE - Foiral
+  bus      0    4     4   Costoja - Tapis
+  bus      0    7     7   El Voló - els Límits
+  bus      0    3     3   El Voló - la Jonquera
+  bus     56    0    56   Ficoba - Gare Centre d’Hendaye ~ Hendaia Hiri-barneko Geltokia
+  bus      6    0     6   LES - Halte Routière - MELLES - Frontière
+  bus      0    2     2   Latour-de-Carol - Enveitg - Puigcerdà
+  bus      0    1     1   Latour-de-Carol - Enveitg - Toses
+  bus      2    0     2   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Mairie
+  bus      4    0     4   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Z.C les Arses
+  rail    14   18    32   Cerbère - Portbou
+  rail     8    8     4   Estación de tren Figueres Vilafant - Estación de tren Perpignan
+  rail     4    0     4   FIGUERES-VILAFANT - Perpignan
+  rail     0   35    35   Ficoba-Irun - Hendaye
+  rail     0   34    34   Hendaye - Irun
+  rail     0    5     5   Latour-de-Carol - Enveitg - Puigcerdà
+== friday: doubtful, 122
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 7:43 > Behobia 8:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:00 > Plaza Euskadi (irun) 8:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 8:13 > Behobia 8:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:30 > Plaza Euskadi (irun) 8:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 9:43 > Behobia 10:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:00 > Plaza Euskadi (irun) 10:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:13 > Behobia 11:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:30 > Plaza Euskadi (irun) 11:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:00 > Grande Plage 7:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 7:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:30 > Grande Plage 8:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 7:30 > Bidasoa Hospitalea 2 7:58
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:00 > Grande Plage 9:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 9:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:30 > Grande Plage 11:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 10:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:56
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 6:59 > EHPAD ~ Zahar Etxea 7:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 6:45 > Plaza Euskadi (irun) 7:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 7:29 > EHPAD ~ Zahar Etxea 7:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:15 > Plaza Euskadi (irun) 7:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 7:59 > EHPAD ~ Zahar Etxea 8:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:45 > Plaza Euskadi (irun) 8:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:29 > EHPAD ~ Zahar Etxea 8:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:15 > Plaza Euskadi (irun) 8:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:59 > EHPAD ~ Zahar Etxea 9:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:45 > Plaza Euskadi (irun) 9:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:29 > EHPAD ~ Zahar Etxea 9:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:15 > Plaza Euskadi (irun) 9:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:59 > EHPAD ~ Zahar Etxea 10:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:45 > Plaza Euskadi (irun) 10:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:29 > EHPAD ~ Zahar Etxea 10:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:15 > Plaza Euskadi (irun) 10:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:59 > EHPAD ~ Zahar Etxea 11:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:45 > Plaza Euskadi (irun) 11:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:29 > EHPAD ~ Zahar Etxea 11:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:15 > Plaza Euskadi (irun) 11:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:59 > EHPAD ~ Zahar Etxea 12:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:45 > Plaza Euskadi (irun) 12:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:29 > EHPAD ~ Zahar Etxea 12:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:15 > Plaza Euskadi (irun) 12:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:59 > EHPAD ~ Zahar Etxea 13:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:45 > Plaza Euskadi (irun) 13:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:29 > EHPAD ~ Zahar Etxea 13:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:15 > Plaza Euskadi (irun) 13:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:59 > EHPAD ~ Zahar Etxea 14:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:45 > Plaza Euskadi (irun) 14:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:29 > EHPAD ~ Zahar Etxea 14:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:15 > Plaza Euskadi (irun) 14:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:59 > EHPAD ~ Zahar Etxea 15:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:45 > Plaza Euskadi (irun) 15:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:29 > EHPAD ~ Zahar Etxea 15:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:15 > Plaza Euskadi (irun) 15:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:59 > EHPAD ~ Zahar Etxea 16:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:45 > Plaza Euskadi (irun) 16:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:29 > EHPAD ~ Zahar Etxea 16:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:15 > Plaza Euskadi (irun) 16:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:59 > EHPAD ~ Zahar Etxea 17:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:45 > Plaza Euskadi (irun) 17:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:29 > EHPAD ~ Zahar Etxea 17:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:15 > Plaza Euskadi (irun) 17:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:59 > EHPAD ~ Zahar Etxea 18:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:45 > Plaza Euskadi (irun) 18:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:29 > EHPAD ~ Zahar Etxea 18:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:15 > Plaza Euskadi (irun) 18:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:59 > EHPAD ~ Zahar Etxea 19:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:45 > Plaza Euskadi (irun) 19:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:29 > EHPAD ~ Zahar Etxea 19:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:15 > Plaza Euskadi (irun) 19:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:59 > EHPAD ~ Zahar Etxea 20:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:45 > Plaza Euskadi (irun) 20:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 20:29 > EHPAD ~ Zahar Etxea 20:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:15 > Plaza Euskadi (irun) 20:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:00 > Grande Plage 7:36 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 6:45 > Plaza Euskadi (irun) 7:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:30 > Grande Plage 8:06 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:15 > Plaza Euskadi (irun) 7:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 8:04 > Grande Plage 8:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:45 > Plaza Euskadi (irun) 8:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:00 > Grande Plage 9:36 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:45 > Plaza Euskadi (irun) 9:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:34 > Grande Plage 10:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:15 > Plaza Euskadi (irun) 9:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:30 > Grande Plage 11:06 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:15 > Plaza Euskadi (irun) 10:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 11:04 > Grande Plage 11:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:45 > Plaza Euskadi (irun) 11:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 12:04 > Grande Plage 12:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:45 > Plaza Euskadi (irun) 12:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 12:34 > Grande Plage 13:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:15 > Plaza Euskadi (irun) 12:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 13:34 > Grande Plage 14:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:15 > Plaza Euskadi (irun) 13:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 14:04 > Grande Plage 14:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:45 > Plaza Euskadi (irun) 14:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 15:04 > Grande Plage 15:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:45 > Plaza Euskadi (irun) 15:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 15:34 > Grande Plage 16:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:15 > Plaza Euskadi (irun) 15:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 16:36 > Grande Plage 17:12 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:15 > Plaza Euskadi (irun) 16:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 17:04 > Grande Plage 17:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:45 > Plaza Euskadi (irun) 17:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 18:06 > Grande Plage 18:42 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:45 > Plaza Euskadi (irun) 18:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 18:34 > Grande Plage 19:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:15 > Plaza Euskadi (irun) 18:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 19:36 > Grande Plage 20:12 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:15 > Plaza Euskadi (irun) 19:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:04 > Grande Plage 20:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:45 > Plaza Euskadi (irun) 20:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:35 > Grande Plage 21:11 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:15 > Plaza Euskadi (irun) 20:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 7:17 > Behobia 7:56 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:30 > Plaza Euskadi (irun) 7:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 8:47 > Behobia 9:26 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:00 > Plaza Euskadi (irun) 9:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 10:17 > Behobia 10:56 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:30 > Plaza Euskadi (irun) 10:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:47 > Behobia 12:26 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:00 > Plaza Euskadi (irun) 12:21
+== friday: 0 joined trips with 0 hops take the place of 6 trips of france and 14 of spain; 0 hops not covered; places where the joined trip changes station 0; 856 bytes
+
+== saturday: trips per border section, both directions (france's feed, spain's feed, joined)
+  bus      6    0     6   BOURG-MADAME - La Poste - PUIGCERDÀ - PUIGCERDA - Hopital
+  bus     56    0    56   Behobia - Béhobie
+  bus      7    0     7   CANFRANC  ESPAGNE - Gare SNCF (2) - Forges D'Abel (2)
+  bus      5    0     5   CANFRANC  ESPAGNE - Gare SNCF (2) - Somport Douane (2)
+  bus      0    6     6   Coll d'Ares - PRATS-DE-MOLLO-LA-PRESTE - Foiral
+  bus      0    5     5   El Voló - els Límits
+  bus      0    1     1   El Voló - la Jonquera
+  bus     56    0    56   Ficoba - Gare Centre d’Hendaye ~ Hendaia Hiri-barneko Geltokia
+  bus      0    2     2   Latour-de-Carol - Enveitg - Puigcerdà
+  bus      0    1     1   Latour-de-Carol - Enveitg - Toses
+  bus      2    0     2   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Mairie
+  bus      4    0     4   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Z.C les Arses
+  rail    15   15    30   Cerbère - Portbou
+  rail     8    8     4   Estación de tren Figueres Vilafant - Estación de tren Perpignan
+  rail     4    0     4   FIGUERES-VILAFANT - Perpignan
+  rail     0   38    38   Ficoba-Irun - Hendaye
+  rail     0   35    35   Hendaye - Irun
+  rail     0    5     5   Latour-de-Carol - Enveitg - Puigcerdà
+== saturday: doubtful, 100
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 7:43 > Behobia 8:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:00 > Plaza Euskadi (irun) 8:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 8:13 > Behobia 8:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:30 > Plaza Euskadi (irun) 8:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 9:43 > Behobia 10:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:00 > Plaza Euskadi (irun) 10:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:13 > Behobia 11:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:30 > Plaza Euskadi (irun) 11:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:00 > Grande Plage 7:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 7:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:30 > Grande Plage 8:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 7:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:56
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:00 > Grande Plage 9:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 9:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:30 > Grande Plage 11:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 10:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:56
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 7:29 > EHPAD ~ Zahar Etxea 7:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:15 > Plaza Euskadi (irun) 7:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 7:59 > EHPAD ~ Zahar Etxea 8:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:45 > Plaza Euskadi (irun) 8:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:29 > EHPAD ~ Zahar Etxea 8:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:15 > Plaza Euskadi (irun) 8:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:59 > EHPAD ~ Zahar Etxea 9:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:45 > Plaza Euskadi (irun) 9:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:29 > EHPAD ~ Zahar Etxea 9:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:15 > Plaza Euskadi (irun) 9:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:59 > EHPAD ~ Zahar Etxea 10:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:45 > Plaza Euskadi (irun) 10:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:29 > EHPAD ~ Zahar Etxea 10:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:15 > Plaza Euskadi (irun) 10:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:59 > EHPAD ~ Zahar Etxea 11:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:45 > Plaza Euskadi (irun) 11:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:29 > EHPAD ~ Zahar Etxea 11:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:15 > Plaza Euskadi (irun) 11:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:59 > EHPAD ~ Zahar Etxea 12:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:45 > Plaza Euskadi (irun) 12:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:29 > EHPAD ~ Zahar Etxea 12:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:15 > Plaza Euskadi (irun) 12:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:59 > EHPAD ~ Zahar Etxea 13:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:45 > Plaza Euskadi (irun) 13:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:29 > EHPAD ~ Zahar Etxea 13:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:15 > Plaza Euskadi (irun) 13:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:59 > EHPAD ~ Zahar Etxea 14:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:45 > Plaza Euskadi (irun) 14:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:29 > EHPAD ~ Zahar Etxea 14:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:15 > Plaza Euskadi (irun) 14:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:59 > EHPAD ~ Zahar Etxea 15:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:45 > Plaza Euskadi (irun) 15:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:29 > EHPAD ~ Zahar Etxea 15:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:15 > Plaza Euskadi (irun) 15:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:59 > EHPAD ~ Zahar Etxea 16:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:45 > Plaza Euskadi (irun) 16:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:29 > EHPAD ~ Zahar Etxea 16:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:15 > Plaza Euskadi (irun) 16:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:59 > EHPAD ~ Zahar Etxea 17:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:45 > Plaza Euskadi (irun) 17:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:29 > EHPAD ~ Zahar Etxea 17:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:15 > Plaza Euskadi (irun) 17:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:59 > EHPAD ~ Zahar Etxea 18:23 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:45 > Plaza Euskadi (irun) 18:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:29 > EHPAD ~ Zahar Etxea 18:53 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:15 > Plaza Euskadi (irun) 18:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:59 > EHPAD ~ Zahar Etxea 19:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:45 > Plaza Euskadi (irun) 19:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:29 > EHPAD ~ Zahar Etxea 19:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:15 > Plaza Euskadi (irun) 19:36
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:59 > EHPAD ~ Zahar Etxea 20:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:45 > Plaza Euskadi (irun) 20:06
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 20:29 > EHPAD ~ Zahar Etxea 20:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:15 > Plaza Euskadi (irun) 20:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 7:30 > Grande Plage 8:06 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:15 > Plaza Euskadi (irun) 7:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 8:04 > Grande Plage 8:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:45 > Plaza Euskadi (irun) 8:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:00 > Grande Plage 9:36 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:45 > Plaza Euskadi (irun) 9:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 9:34 > Grande Plage 10:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:15 > Plaza Euskadi (irun) 9:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:30 > Grande Plage 11:06 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:15 > Plaza Euskadi (irun) 10:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 11:04 > Grande Plage 11:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:45 > Plaza Euskadi (irun) 11:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 12:04 > Grande Plage 12:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:45 > Plaza Euskadi (irun) 12:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 12:34 > Grande Plage 13:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:15 > Plaza Euskadi (irun) 12:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 13:34 > Grande Plage 14:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:15 > Plaza Euskadi (irun) 13:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 14:04 > Grande Plage 14:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:45 > Plaza Euskadi (irun) 14:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 15:04 > Grande Plage 15:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:45 > Plaza Euskadi (irun) 15:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 15:34 > Grande Plage 16:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:15 > Plaza Euskadi (irun) 15:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 16:36 > Grande Plage 17:12 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:15 > Plaza Euskadi (irun) 16:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 17:04 > Grande Plage 17:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:45 > Plaza Euskadi (irun) 17:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 18:06 > Grande Plage 18:42 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:45 > Plaza Euskadi (irun) 18:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 18:34 > Grande Plage 19:10 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:15 > Plaza Euskadi (irun) 18:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 19:36 > Grande Plage 20:12 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:15 > Plaza Euskadi (irun) 19:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:04 > Grande Plage 20:40 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:45 > Plaza Euskadi (irun) 20:06
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:35 > Grande Plage 21:11 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:15 > Plaza Euskadi (irun) 20:36
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 7:17 > Behobia 7:56 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 7:30 > Plaza Euskadi (irun) 7:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 8:47 > Behobia 9:26 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:00 > Plaza Euskadi (irun) 9:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 9:43 > Behobia 10:22 | spain L3 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 10:00 > Fermín Calbetón-guilló 10:25
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 10:17 > Behobia 10:56 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:30 > Plaza Euskadi (irun) 10:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:13 > Behobia 11:52 | spain L3 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 11:30 > Fermín Calbetón-guilló 11:55
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 11:47 > Behobia 12:26 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:00 > Plaza Euskadi (irun) 12:21
+== saturday: 0 joined trips with 0 hops take the place of 6 trips of france and 14 of spain; 0 hops not covered; places where the joined trip changes station 0; 856 bytes
+
+== sunday: trips per border section, both directions (france's feed, spain's feed, joined)
+  bus      1    0     1   BOURG-MADAME - La Poste - PUIGCERDÀ - PUIGCERDA - Hopital
+  bus     17    0    17   Behobia - Béhobie
+  bus      7    0     7   CANFRANC  ESPAGNE - Gare SNCF (2) - Forges D'Abel (2)
+  bus      5    0     5   CANFRANC  ESPAGNE - Gare SNCF (2) - Somport Douane (2)
+  bus      0    6     6   Coll d'Ares - PRATS-DE-MOLLO-LA-PRESTE - Foiral
+  bus      0    5     5   El Voló - els Límits
+  bus      0    1     1   El Voló - la Jonquera
+  bus     25    0    25   Ficoba - Gare Centre d’Hendaye ~ Hendaia Hiri-barneko Geltokia
+  bus      0    2     2   Latour-de-Carol - Enveitg - Puigcerdà
+  bus      0    1     1   Latour-de-Carol - Enveitg - Toses
+  bus      1    0     1   PUIGCERDÀ - PUIGCERDA - Hopital - UR - RN 20
+  bus      2    0     2   PUIGCERDÀ - PUIGCERDA - Hopital - UR - Z.C les Arses
+  rail    14   13    27   Cerbère - Portbou
+  rail     8    8     4   Estación de tren Figueres Vilafant - Estación de tren Perpignan
+  rail     4    0     4   FIGUERES-VILAFANT - Perpignan
+  rail     0   46    46   Ficoba-Irun - Hendaye
+  rail     0   46    46   Hendaye - Irun
+  rail     0    5     5   Latour-de-Carol - Enveitg - Puigcerdà
+== sunday: doubtful, 84
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 9:14 > Behobia 9:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:30 > Plaza Euskadi (irun) 9:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 10:44 > Behobia 11:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:00 > Plaza Euskadi (irun) 11:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 12:14 > Behobia 12:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:30 > Plaza Euskadi (irun) 12:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 13:44 > Behobia 14:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:00 > Plaza Euskadi (irun) 14:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 15:14 > Behobia 15:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:30 > Plaza Euskadi (irun) 15:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 16:44 > Behobia 17:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:00 > Plaza Euskadi (irun) 17:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 18:14 > Behobia 18:52 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:30 > Plaza Euskadi (irun) 18:51
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 19:44 > Behobia 20:22 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:00 > Plaza Euskadi (irun) 20:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 8:30 > Grande Plage 9:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 8:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:56
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 10:00 > Grande Plage 10:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 10:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 11:30 > Grande Plage 12:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 11:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:56
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 13:00 > Grande Plage 13:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 13:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 14:30 > Grande Plage 15:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 14:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:56
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 16:00 > Grande Plage 16:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 16:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 17:30 > Grande Plage 18:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 17:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:56
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 19:00 > Grande Plage 19:36 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 19:00 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:26
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Behobia 20:30 > Grande Plage 21:06 | spain L1 (Urbano De Irun) Plaza Euskadi (irun) 20:30 > Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:56
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 8:09 > EHPAD ~ Zahar Etxea 8:29 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 8:00 > Plaza Euskadi (irun) 8:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 9:09 > EHPAD ~ Zahar Etxea 9:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 9:00 > Plaza Euskadi (irun) 9:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 10:09 > EHPAD ~ Zahar Etxea 10:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 10:00 > Plaza Euskadi (irun) 10:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 11:09 > EHPAD ~ Zahar Etxea 11:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 11:00 > Plaza Euskadi (irun) 11:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 12:09 > EHPAD ~ Zahar Etxea 12:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 12:00 > Plaza Euskadi (irun) 12:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 13:09 > EHPAD ~ Zahar Etxea 13:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 13:00 > Plaza Euskadi (irun) 13:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 14:09 > EHPAD ~ Zahar Etxea 14:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 14:00 > Plaza Euskadi (irun) 14:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 15:09 > EHPAD ~ Zahar Etxea 15:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 15:00 > Plaza Euskadi (irun) 15:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 16:09 > EHPAD ~ Zahar Etxea 16:31 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 16:00 > Plaza Euskadi (irun) 16:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 17:09 > EHPAD ~ Zahar Etxea 17:31 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 17:00 > Plaza Euskadi (irun) 17:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 18:09 > EHPAD ~ Zahar Etxea 18:31 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 18:00 > Plaza Euskadi (irun) 18:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 19:09 > EHPAD ~ Zahar Etxea 19:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 19:00 > Plaza Euskadi (irun) 19:21
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) Fermin Calbetón 20:09 > EHPAD ~ Zahar Etxea 20:30 | spain L1 (Urbano De Irun) Irun - Jaitzubia Auzoa 154, Bidasoa Ospitalea 20:00 > Plaza Euskadi (irun) 20:21
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 10:44 > Behobia 11:22 | spain L3 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 11:00 > Fermín Calbetón-guilló 11:25
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 12:14 > Behobia 12:52 | spain L3 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 12:30 > Fermín Calbetón-guilló 12:55
+  other bus number, kept apart: france 14 (TXIK TXAK (Pays Basque)) Grande Plage 13:44 > Behobia 14:22 | spain L3 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 14:00 > Fermín Calbetón-guilló 14:25
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 9:41 > Fermin Calbetón 10:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 10:00 > Rotonda En Jaizubia (irun) 10:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 9:41 > Fermin Calbetón 10:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 10:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 10:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 10:41 > Fermin Calbetón 11:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 11:00 > Rotonda En Jaizubia (irun) 11:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 10:41 > Fermin Calbetón 11:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 11:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 11:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 11:41 > Fermin Calbetón 12:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 12:00 > Rotonda En Jaizubia (irun) 12:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 11:41 > Fermin Calbetón 12:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 12:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 12:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 12:41 > Fermin Calbetón 13:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 13:00 > Rotonda En Jaizubia (irun) 13:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 12:41 > Fermin Calbetón 13:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 13:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 13:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 13:41 > Fermin Calbetón 14:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 14:00 > Rotonda En Jaizubia (irun) 14:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 13:41 > Fermin Calbetón 14:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 14:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 14:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 14:41 > Fermin Calbetón 15:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 15:00 > Rotonda En Jaizubia (irun) 15:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 14:41 > Fermin Calbetón 15:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 15:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 15:30
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 15:41 > Fermin Calbetón 16:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 16:00 > Rotonda En Jaizubia (irun) 16:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 15:41 > Fermin Calbetón 16:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 16:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 16:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 16:41 > Fermin Calbetón 17:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 17:00 > Rotonda En Jaizubia (irun) 17:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 16:41 > Fermin Calbetón 17:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 17:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 17:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 17:41 > Fermin Calbetón 18:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 18:00 > Rotonda En Jaizubia (irun) 18:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 17:41 > Fermin Calbetón 18:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 18:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 18:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 18:41 > Fermin Calbetón 19:02 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 19:00 > Rotonda En Jaizubia (irun) 19:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 18:41 > Fermin Calbetón 19:02 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 19:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 19:27
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 19:41 > Fermin Calbetón 20:01 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 20:00 > Rotonda En Jaizubia (irun) 20:24
+  other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 19:41 > Fermin Calbetón 20:01 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 20:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 20:27
+  660 s between, longer than a seam: france L53 (SNCF VOYAGEURS) Pau 9:20 > Hendaye 11:23 | spain T1 (Euskotren Trena) Hendaia 11:34 > Lasarte-Oria 12:25
+  420 s between, longer than a seam: france K8 (SNCF VOYAGEURS) Avignon Centre 13:30 > Portbou 17:47 | spain Regional (RENFE OPERADORA) Portbou 17:54 > Barcelona-Sants 20:10
+  360 s between, longer than a seam: france D51 (SNCF VOYAGEURS) Bordeaux Saint-Jean 19:31 > Hendaye 21:58 | spain T1 (Euskotren Trena) Hendaia 22:04 > Lasarte-Oria 22:55
+  660 s between, longer than a seam: france L51 (SNCF VOYAGEURS) Bordeaux Saint-Jean 8:20 > Hendaye 10:53 | spain T1 (Euskotren Trena) Hendaia 11:04 > Lasarte-Oria 11:55
+  420 s between, longer than a seam: france L51 (SNCF VOYAGEURS) Bordeaux Saint-Jean 17:16 > Hendaye 19:57 | spain T1 (Euskotren Trena) Hendaia 20:04 > Lasarte-Oria 20:55
+== sunday: 0 joined trips with 0 hops take the place of 6 trips of france and 14 of spain; 0 hops not covered; places where the joined trip changes station 0; 856 bytes

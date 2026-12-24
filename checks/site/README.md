@@ -10,6 +10,10 @@ node checks/site/site_check.js order    # only: a list starts with its central p
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
 
+`node checks/site/quicker_check.js [site folder] [folder for pictures]` checks the trial "Quicker for everybody" at both sizes, 1 to 2 minutes.
+
+`node checks/site/fairness_check.js [site folder] [folder for pictures]` checks the trial "Fairness" at both sizes, 1 to 2 minutes.
+
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.
 
 **Changed on 21 Dec 2026 with the kept results in the compact layout.** What comes back from the browser's store is no longer exact, at either size. Three checks that compared every tile exactly after a reload ("second visit", "after a reload the eight places", "Delete them") now ask what the phone size already asked: the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step. Before each reload the check waits until everything is kept (`allKept`), which takes up to half a minute after a list is complete. Exact comparisons within one visit are unchanged.
@@ -48,6 +52,8 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 
 **Tested against a supplied answer only:** the Photon address search. Photon cannot be reached from the build machine, so the script answers the page's request itself with a reply in Photon's GeoJSON format. The fallback over the station names, the background map (OpenFreeMap) and everything else are tested for real.
 
+**Added on 23 Dec 2026 with the last picture.** One check per size in the full check: on the second visit the colours of the last visit stand on the map before the values are read back, and the legend says so.
+
 **Memory figures:** "engine memory" is the size of the WebAssembly memory. "Largest page process" is the peak resident memory of the browser process that holds the page and its worker, read from the system; in this headless Chromium the map is drawn by software, so the figure is higher than on a device with a graphics chip.
 
 **Added on 21 Dec 2026 with the direct links.** Nine checks per size, in the quick and the full check: an address that names a ready-made list and a view opens them on a first visit without a calculation; the same after a reload; "Copy link" puts the link on the clipboard and says so; the address follows the view; an edit of the list takes the name out of the address and hides "Copy link"; a visitor with own places in no list is asked first, and "Cancel" keeps them; a link put into the open page's address opens that list; an unknown name leaves the page as it was, with a note; no script errors.
@@ -57,3 +63,17 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 `node checks/site/site_check.js tiles` runs only the checks of the tile sets (16 per size): the page's own tiles are the mixed set and are, value for value, the set that `walking/make_mixed_tiles.py` builds from the walking tables (SHA-256 of ids, points and walks; skipped with a note where `data/walking/germany-mixed` is missing); a place in a city is a fine tile, tooltip and outline fit it; a device that reports 2 GB of memory gets the coarse tiles, opens a ready-made list from the same file without a calculation with the values the mixed set has on those tiles, and calculates exactly the mixed set's values; "Try the fine tiles" works; a page closed under the mixed tiles starts with the coarse tiles and stays there; what a browser kept before the fine tiles came is read; and the trials mechanism.
 
 Some checks hold a time limit (for example "the visitor's own starts within 5 s"). On a slow or busy machine they can fail without a fault in the page: on 22 Dec 2026 the cloud machine took about a third longer for everything, the full check failed one to three of them in every run (the state published before that day's change included), and the same checks run alone at laptop size passed, with the same times before and after the change. `results.json` holds that day's last run with its three failed time limits.
+
+`node checks/site/drawing_check.js [laptop|phone]` compares the two ways of drawing the hexagons, the canvas and the graphics processor (28 checks): the same colours at the middle of the tiles in view at five zoom levels, with and without the filter; the switch works while the map stands still; a lost graphics context comes back; a fault in the graphics processor's program leads back to the canvas. It runs without a graphics card, so it says nothing about speed.
+
+`node checks/site/site_check.js lists [laptop|phone]` runs only the parts about lists of places, ready-made results and the preparation in the background.
+
+`node checks/site/launch_check.js <published folder> <folder of launch.py> <folder of launch.py --back> [laptop|phone]` rehearses the launch of the new page at the root address: a page that is open during the switch, a start page still in the browser's cache, kept places and lists, `classic/`, shared links with and without D-Ticket, `trial/`, and the way back. 20 checks per size, about 2 minutes a size. The value of one tile is compared, not the whole map.
+
+`launch_saved_check.js <published folder> <folder of launch.py> [laptop|phone]`: a visitor's saved data and the D-Ticket note through the launch.
+
+`update_check.js <published folder> <updated folder> <way back folder> [laptop|phone]`: an update of the live new page, run by `prototype/update_page.sh`.
+
+`old_results_check.js <folder of the earlier page> <folder of the new page>`: wrong results planted where an earlier page kept its own must not be shown; the control shows that the check would notice. Only for updates that change the version of the kept results: with the same scripts the page rightly uses its own.
+
+`webkit_net_check.py <prepared docs folder>`, or `"" <address of the public page>`: a visit in a real WebKit, and the net for the case that the page stops there (`NET` in `prototype/launch.py`).

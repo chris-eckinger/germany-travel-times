@@ -30,13 +30,13 @@ Fitting times alone are never enough. At Utrecht, Winschoten, Tønder and Berlin
 | Czechia | 45 | 50 | 26 | 28 | S1 and S3 at České Budějovice, single trains elsewhere |
 | Denmark | 47 | 47 | 16 | 14 | Varde, Herning |
 | South Tyrol and Trentino | 24 | 24 | 24 | 24 | San Candido / Innichen, Brenner |
-| Spain | 11 | 11 | 9 | 11 | Linares-Baeza, Fuente del Arco, Valladolid, Baides |
+| Spain | 5 | 5 | 4 | 6 | Fuente del Arco, Valladolid, Baides |
 | The other 17 | 0 | 0 | 0 | 0 | nothing confirmed |
 
 In Czechia 11, 12, 16 and 16 more pairs are confirmed but left as they are, because a link to a neighbour country already holds one half (Kraslice, Veselí nad Moravou, Mladá Boleslav, ...).
 Joining those means making that link again.
 
-**The Gößnitz entry ends on 20 February 2027.** Look through `one-train.json` and the Czech list with every new timetable.
+**The Gößnitz entry ends probably on 14 March 2027.** Look through `one-train.json` and the Czech list with every new timetable.
 
 ## Left apart on purpose
 
@@ -81,3 +81,11 @@ Zwickau is a special case: southbound the halves of the S5 are 2 minutes apart, 
 - Strakonice to Borovany through České Budějovice: 137, 154, 137, 157 before; 137, 138, 137, 138 after.
 
 Not tested: the page with joined files, travel with the Deutschlandticket only, and the lines at Ubstadt and Regensburg one by one.
+
+## Found by hand on 24 December: one number, several vehicles
+
+A wait of 0 minutes between two halves with the same number occurs only in Spain, for ten different trains; all ten were looked up in Renfe's file (the check asked for was ten joined at random).
+- **Four are one train:** 35402, 35408, 35807 and 35902 stand in the same file a second time from end to end, with the same times.
+- **Six were not proven and are apart again:** 18030, 18032, 18033, 18035, 18036 and 18037 between Vilches, Linares-Baeza and Mengíbar. Between Almuradiel and Jaén one number stands there for several road vehicles at the same time.
+
+Since then the rule asks more: where a number stands for other vehicles at the same time, one of them has to be this very train from end to end. Denmark and South Tyrol keep all their pairs. The counts further up for Spain are the new ones; the travel times were compared before (nothing in Spain changed in time).

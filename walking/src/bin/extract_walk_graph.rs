@@ -54,6 +54,7 @@ fn main() {
 
     // Pass 1: node references of walkable ways; member ways of the outline relations.
     let way_references: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+    let raised_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // bridges and tunnels, for add_slopes.py: the ground says nothing about their height
     let walkable_way_count = Mutex::new(0u64);
     let relation_member_ways: Mutex<HashMap<i64, Vec<(i64, String)>>> = Mutex::new(HashMap::new());
     let coastline_way_nodes: Mutex<HashMap<i64, Vec<i64>>> = Mutex::new(HashMap::new());
@@ -65,6 +66,11 @@ fn main() {
                 if is_walkable(way.tags()) {
                     references.extend(way.refs());
                     references.push(WAY_END);
+                    if way.tags().any(|(key, value)| (key == "bridge" || key == "tunnel") && value != "no") {
+                        let mut raised = raised_references.lock().unwrap();
+                        raised.extend(way.refs());
+                        raised.push(WAY_END);
+                    }
                     ways += 1;
                 }
                 if way.tags().any(|(key, value)| key == "natural" && value == "coastline") {
@@ -195,6 +201,9 @@ fn main() {
             *reference = if node_coordinates[index * 2] == MISSING_COORDINATE { -1 } else { index as i64 };
         }
     });
+    let raised_nodes: Vec<i32> = raised_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
+    let raised_bytes: Vec<u8> = raised_nodes.iter().flat_map(|node| node.to_le_bytes()).collect();
+    std::fs::write(output_folder.join("bridges_and_tunnels.bin"), raised_bytes).unwrap();
     drop(node_ids);
 
     // Undirected edges between consecutive nodes of a way, each once: (smaller node, larger node) packed into one number.

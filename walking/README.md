@@ -2,10 +2,89 @@
 
 This folder builds the two walking tables of `TECHNICAL-NOTES.md`, section 4.6:
 
-1. for every tile its **access list**: every station within 800 m on real paths and, for each of the four kinds of day among the stations served on it, the 3 nearest beyond that and the nearest train station within 10 km;
-2. for every station its **footpath neighbours** within 500 m on real paths.
+1. for every tile its **access list**: every station within 800 m on real paths and, for each of the four kinds of day among the stations served on it, the 3 nearest beyond that and the nearest train station;
+2. for every station its **footpath neighbours** within 500 m on real paths;
+3. since 23 December 2026, farther stops and footpaths **chosen by line** (next section). The figures further down are from before that.
 
 `SPEC.md` ranks above this file. Words such as tile and station are used as in `TECHNICAL-NOTES.md`, section 1. Every figure below comes from a run on 20 December 2026 on the cloud machine (4 cores, 15 GB); the command is next to it. The Germany tables were rebuilt that day with the choice per kind of day; the Frankfurt tables and the table of the 575 are from the first build, with one list for all days, and are kept as they were.
+
+## Chosen by line
+
+For any country, from its own files, in one command:
+
+```
+walking/walks_by_line.sh <built folder> <walk graph folder> <tiles.bin> <output folder> [--island-component-nodes 10 ...]
+```
+
+`<built folder>` holds the stations and the four service-day files (`data/<country>/built` or `country-data/<country>/built`), `<walk graph folder>` and `<tiles.bin>` are those the country's tables were built from before. Options a country used before stay the same. Then pack as before; `pack_own_tables.py` takes walks over open water out, the new ones too. `build_country.sh <country> walking` does the same by itself, links included.
+
+- **Points where nobody may get on or off are left out** of the lists of the tiles. A stop counts as served on a kind of day only when somebody may get on or off there (`hop_flags`), not when a train merely passes.
+- **Farther stops:** beyond today's list (all within 800 m, 3 beyond, the nearest train station) a tile gets, from near to far, every stop up to 2 km and every train station up to 4 km where a line calls that calls at no nearer stop of its list. Then, **while fewer than 20 lines call at its nearer stops, every such stop up to 4 km** comes on top, not only train stations (`--few-lines`, `--line-far-metres`).
+- **Farther changes on foot:** up to 1,000 m instead of 500, by the same rule, kept both ways when one end needs them.
+- **A line** (`station_lines.rs`) is a sequence of stations that a trip follows; it belongs to a busier one that shares at least half of its calls. Getting on, getting off, the four kinds of day, and with or without the Deutschlandticket count apart.
+- Nothing that was in a list goes, except those points. They still served as a way: a walk may go on from there along one footpath. So the stops within 500 m of such a point come into the lists it was in; without that, one tile in Wernigerode became up to 5 minutes slower.
+- A few values (0 to 202 of 39 million per place) still rise by a minute. That is the engine, not the tables: of two ways to continue it keeps one, and the parts for getting on (90, 120, 150 s) differ. Never more than one minute in eight places both ways; with equal parts none rises (two places, `trials/walks/real_tables.c`, measured before the 20 lines were added).
+- `make_station_input.py stations` writes `<stations>.lines` beside the station list, and `build_walking_tables` stops when it is missing. So the **service days have to be built before the walks**. `--without-lines` gives the old tables, for comparing.
+- Limits: `--line-metres`, `--line-train-metres`, `--line-footpath-metres`.
+- Germany's mixed set (1,619,098 tiles) took 166 to 242 s and 4.5 GB beside other work, Finland 249 s and 1.2 GB, Luxembourg 1 s. The search from a tile now goes on for 100,000 nodes before the slow common search takes over (`--search-nodes`), which gave the same lists in Finland and Luxembourg and is much faster.
+- Checked with `check_tables.py`, and with `check_against_plain_search.py`, which repeats the choice with a program of its own.
+
+## Missing stops
+
+A list that ends at a distance can lack the one stop that matters. The test: no tile may take longer than another tile plus the way there. In Norderney the lists held 20 bus stops and not the ferry quay, a walk of 20 minutes: who came on the last ferry had to wait for the first bus of the next morning. One command adds such stops, after the walks are built and before they are packed or linked:
+
+```
+walking/missing_stops.sh <built folder> <walk graph folder> <tiles.bin> <plain tables> <population.bin> <empty work folder>
+```
+
+- **How:** from 8 random places, in both directions, half of them on a Sunday, the finished times are spread from tile to tile along the paths (`--tile-ways`, `missing_stops.c`). A tile 5 minutes or more slower (mean of the day) than another tile plus the way there gets that tile's stops, the most helpful first, until it is within 2 minutes. The walk to each is then the exact one on the path map, however far (`--wanted-walks`). Five rounds, each with new places and the lists of the round before.
+- A stop without a way on the path map is left out, and so is a walk of 18 hours or more. A tile that is joined to its path across water is still sorted out by the packing, as before.
+- **No place is favoured:** the measure below uses places that chose nothing, and the remedy works about as well there.
+- Nothing is taken out. The useless walks go afterwards, with `trials/useless-walks/`.
+- **The engine:** it needs `engine/page_engine.c`, which not every branch has. Without it the script stops; then name a folder that has it: `ENGINE=<folder>`.
+- **The same path map as before:** a country whose walks were calculated on a map joined with its neighbours' needs that joined map here and whenever the walks are built again. On its own map alone the walks and changes on foot abroad are lost (found with Switzerland).
+- The live walks may come from another edition of the path map than the one on the machine: in Slovakia that alone made 7,400 walks slower and 5,700 faster. The live `border-strip.bin` can hold the whole map of the live version.
+- `population.bin` of a country holds a split large tile beside its seven small ones. The large one counts as empty here, so nobody counts twice.
+- `build_country.sh <country> walking` does it by itself after the run "own". It looks at the country's own stops only; for a border see below.
+- Added walks have the kind 64 in `access_kind`.
+
+Residents in tiles 10 minutes or more too slow (mean of the day; 12 other places, both directions), with `CHECK=1`:
+
+| | for an average place | for at least one place | walks | time |
+|---|---|---|---|---|
+| Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million, 14.47 without the useless ones | 10 minutes |
+| Netherlands | 248,000 → 17,000 | 1,593,000 → 254,000 | 2.61 → 2.81 million, 2.31 without the useless ones | 1.5 minutes |
+| Sweden, `ROUNDS=10` | 287,000 → 26,000 | 1,252,000 → 213,000 | 8.36 → 9.52 million, 7.51 without | 7 minutes |
+| Finland, `ROUNDS=10` | 227,000 → 20,000 | 975,000 → 211,000 | 5.71 → 6.75 million | 5 minutes |
+| Luxembourg | 6,100 → 300 | 60,800 → 6,100 | 146,000 → 158,000 | 6 seconds |
+| Great Britain | 2,331,000 → 167,000 | 10,976,000 → 1,831,000 | 11.51 → 12.87 million | 11 minutes |
+| Ireland, 10 rounds | 769,000 → 9,000 | 1,793,000 → 159,000 | 2.66 → 3.47 million | 4 minutes |
+
+Netherlands and Sweden were tried with the country's own paths alone, from the published timetable files, not with the joint graph and without the ferries' connections (`connect_stops.py`).
+
+**No limit for long walks.** The added walks are up to 9.4 hours long in Germany. Those over 2 hours help when somebody leaves home at night, or sets out in the afternoon and arrives after the last bus. Leaving out those over 2 hours saves 3% of the walks and leaves 822,000 residents too slow for an average place instead of 99,000; over 4 hours: 0.5% and 182,000.
+
+"At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000).
+
+**Islands and the sea.** Two mistakes were made here on 23 December:
+
+- *Another way of joining tiles to the paths.* Where the walks were made with `--island-component-nodes 10`, the step needs the same option: `WALK_OPTIONS="--island-component-nodes 10"` (`build_country.sh` takes it from `walking_options` in `countries.json`). Without it the tiles of small islands were joined to the mainland and got walks that do not exist: from Hjortø, Skarø and Drejø two hours "on foot" over open water. Wrong walks proven by their times: Finland 1,214, Estonia 19, Latvia 5; Lithuania had none, because the option changes no tile there. Now both scripts stop when a tile is not joined to the paths as in the tables.
+- *Stops added to tiles already packed.* The step does not know the sea; `pack_own_tables.py` with the graph and the outline takes such walks out. Whoever adds stops to packed tiles skips that rule (Netherlands: 174 walks).
+
+`check_sea_walks.py` finds walks of both kinds in packed tiles. Give it the path map of the whole country and an outline without holes for lakes (Finland's has them, there it counts every lake as sea).
+
+**Along a border** (`missing_stops_link.sh`, in `build_country.sh` the last part of "walking", so also in `link_pair.sh`): the same step for one link. The two countries are joined as the page joins them (`web/countries.js`), the places lie half along the border and half anywhere in both countries, and what is found goes into `link-tiles.bin`. The files of the two countries are not touched.
+
+- **First the countries, then the link.** Otherwise the link fills up with stops the countries lack at home. Germany with the Netherlands: 277,000 walks added with both countries as they were, 155,000 after the Dutch lists had the step, and still four of five lead to stops of the tile's own country, because the German lists had not had it yet.
+- Result there (12 other places, 381,000 tiles with 19.8 million residents, Dutch lists repaired first): 10 minutes or more too slow for an average place 114,000 → 22,000, for at least one place 667,000 → 206,000. `link-tiles.bin` 0.3 → 0.9 MB. 3 to 4 minutes. Germany with Luxembourg, both countries as they were: 22,600 → 2,000 and 150,000 → 27,000, about a minute.
+- Latvia with Lithuania, both as they were: 80,200 → 4,300 for an average place and 192,500 → 47,800 for at least one place, of 198,000 residents along the border. No tile there is joined to its path across the sea, so that rule has not had to act yet.
+- The stops found abroad are mostly one to four hours away on foot (Aalten, Winterswijk, Venlo): they count at night and after the last bus.
+- Where a walk might lead over the sea (`sea_border`), tiles that are joined to their path across more than 100 m of water get nothing. Sweden with Norway, both with the step: 16,500 → 13,900 for an average place and 57,700 → 40,100 for at least one place, of 2.1 million residents; 59,000 walks added, about 250 of them (3,000 residents) still doubtful, at narrow sounds. About 10,000 wanted stops per round lie outside the paths of the border strip and are left out.
+- **Stops deep inside the other country** (`stops_beyond.py`, just before): the border strip ends 25 km behind the border, so 220 stops in the 55 pairs of December 2026 had no path (Kaunas and Linköping in Germany's file). They take over the walks of the country's own stop beside them, up to two hours. Checked on Sweden and Norway at 8 stops that do have paths: 149 of 149 real walks under an hour found, half of them at most 1.1 minutes too long, 99% at most 6. Stops without any stop within 500 m are named in the output and stay without walks.
+- `walking_options` in `countries.json` names the island option for every country whose walks were made with it: it also counts for the joint run of its links.
+- Only the two countries of the link are joined. A stop that helps by way of a third country is not found.
+
+A rule without places was tried in Germany: up to 40 lines and 8 km instead of 20 and 4. It gives 25.8 million walks without the useless ones and, on the places of that earlier run, still leaves 4,834,000 residents too slow for at least one place.
 
 ## What is built
 
@@ -72,6 +151,7 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 | File | What it does |
 |---|---|
 | `src/bin/extract_walk_graph.rs` | Reads the extract three times on all cores; writes the graph, the outline ways and the coastline. |
+| `src/bin/station_lines.rs` | Which lines call at which station, and where nobody may get on or off. |
 | `src/bin/build_walking_tables.rs` | Snaps tiles and stations to the graph, searches the shortest paths, writes the plain tables. |
 | `src/lib.rs` | Flat binary arrays, the graph, distances, the grid for nearest-point searches. |
 | `make_tiles.py` | The tile list: the old Frankfurt tiles, or all tiles of Germany. |
@@ -79,6 +159,8 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 | `package_tables.py` | Containers and manifest. Uses `prep/container.py`. |
 | `read_tables.py` | Reads the plain files into numpy arrays. |
 | `check_tables.py` | Checks the tables against their rules (per kind of day, or one list for all days, as `summary.json` says) and prints the detour measurements. |
+| `check_sea_walks.py` | Finds walks over the sea in packed tiles; needs the path map of the whole country. |
+| `harbour_walks.py` | On finished footpaths: ship stops without a change to a stop on land get the walk to the nearest ones, up to 3 km. |
 | `check_against_plain_search.py` | Recomputes random access lists with an independent plain Python search. |
 | `run_measured.py` | Runs a command and prints wall time and peak memory. |
 
@@ -133,7 +215,7 @@ Streams of a tiles part (`content` = `tiles`). Tile *t* of part *p* is tile `fir
 | `access_offsets` | u32 | tiles + 1 | The access list of tile *t* is the entries `access_offsets[t]` … `access_offsets[t+1]` − 1 of the three streams below. Every tile has at least one entry. |
 | `access_stations` | i32 | entries | Station number. |
 | `access_seconds` | u16 | entries | Walking time in seconds, sorted within a tile. |
-| `access_kinds` | u8 | entries | Bits: 1 = within 800 m; 2 = one of the 3 nearest beyond on at least one kind of day; 4 = the nearest train station on at least one kind of day; 8 = straight-line stand-in, not a real path. |
+| `access_kinds` | u8 | entries | Bits: 1 = within 800 m; 2 = one of the 3 nearest beyond on at least one kind of day; 4 = the nearest train station on at least one kind of day; 8 = straight-line stand-in, not a real path; 16 = farther, chosen by line; 32 = near a point where nobody may get on or off, for which it stands in. |
 | `snap_metres` | u16 | tiles | Straight distance from the centre to its graph node, already included in the seconds. 65535 = not snapped (does not occur in the current files). |
 | `flags` | u8 | tiles | 1 = the list of this tile holds straight-line stand-in entries (all of it, or the entries for some kinds of day). |
 
@@ -156,7 +238,7 @@ Arrays, in this order: H3 id (u64 × tiles), latitude × 10⁷ (i32 × tiles), l
 
 `measure_tile_station.bin`: per real-path access entry three f32: straight-line metres, path metres, kind. `measure_tile_tile.bin` (only with `--tile-pair-metres`): per pair of tiles up to that straight-line distance two f32: straight-line metres, path metres (−1 if not connected within four times the distance).
 
-Inputs of `build_walking_tables`: `tiles.bin` has per tile u64 H3 id, f64 latitude, f64 longitude; `stations_input.bin` has per station f64 latitude, f64 longitude, u64 flags (bit 0 = train station; bits 1 to 4 = served on Monday–Thursday, Friday, Saturday, Sunday).
+Inputs of `build_walking_tables`: `tiles.bin` has per tile u64 H3 id, f64 latitude, f64 longitude; `stations_input.bin` has per station f64 latitude, f64 longitude, u64 flags (bit 0 = train station; bits 1 to 4 = somebody may get on or off there on Monday–Thursday, Friday, Saturday, Sunday); `stations_input.bin.lines` is described in `station_lines.rs`.
 
 Graph (`data/osm/walk_graph/`): `node_latitude_longitude.bin` (per node i32 latitude × 10⁷, i32 longitude × 10⁷), `edge_offsets.bin` (u32 × (nodes + 1)), `edge_targets.bin` (u32 node per directed edge), `edge_centimetres.bin` (u32 per directed edge). `outline_relation_N.json` and `coastline.json` list ways as `{"way": id, "role": …, "points": [[longitude, latitude], …]}`.
 
@@ -178,6 +260,7 @@ Graph (`data/osm/walk_graph/`): `node_latitude_longitude.bin` (per node i32 lati
   | Sunday | 440 tiles, 8,134 residents | 138 tiles, 561 residents | 2,023,965 residents | 754,727 residents |
 
   What is left without a connection: the Brocken and the upper Harz around Schierke, Elend and Ilfeld (126 tiles on every kind of day, 43 residents; the nearest stations there are track sections of the Harz narrow-gauge railway and stops from which no trip leads on), Baltrum (12 to 19 tiles) and on Monday–Thursday Helgoland (islands whose ferry is not in the feed for that day), on Monday–Thursday the polders on the Dollart west of Bunde, and on Saturday five rural pockets whose stops are touched by a Saturday trip that does not connect to the rest of the network within 24 hours (Langenfeld and Rohden near Hessisch Oldendorf, Bierfeld near Nonnweiler, villages near Hilpoltstein, Harderode, Kreuzthal near Isny; 4,400 residents together). Why those Saturday trips do not connect was not traced.
+- **Faster since 23 December 2026, same results.** After snapping, the graph loses its bends and its empty dead ends (France: from 101 to 12 million points; all distances between stations and tiles stay the same). A tile whose search has seen 2,000 points without an end (`--search-nodes`) is answered by one search from all stations at once per kind of day; one search per tile would have taken about 44 hours for France, where some areas have no service on Sundays or no timetable. Compared with the program before, on 400 tiles of France drawn by lot: identical files. Not yet run on Germany; the figures in the next line are from the old program. It also has `--island-component-nodes` and writes `tile_nodes.bin` (graph node of each tile) for `pack_own_tables.py`, as the version of the Norwegian branch does. `connect_stops.py` looks at nearby nodes only: 51 seconds for France instead of about half an hour.
 - Run time of `build_walking_tables`: 318 s, 8.85 GB peak memory (119 s and 5.0 GB with one list for all days; the four searches for the nearest train station run one after another and take 220 s). `extract_walk_graph`: 119 to 124 s, 3.4 GB.
 
 ### Frankfurt, and the 575 of the old pipeline
@@ -251,8 +334,19 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 
 Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; `build_country.sh` makes one with every country that stands before it in `countries.json` and is named in its `links`.
 
-**Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that lie beyond our 500 m.
+**Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that our own walks lack. Where our own walk is longer than 500 m (they reach 1,000 m where a line needs it) and the published one is shorter, the published one counts; without that, 118 changes in Sweden became slower.
 
-**A country delivered finished** (`country-data/<country>/`, built elsewhere): `python3 -I walking/unpack_country.py <delivery> data/<country>/work` unpacks its tables and its `border-strip.bin`, the paths within 25 km of the border. `build_country.sh <country> joining walking ticket` then leaves its own tables as they are and calculates only what crosses the border, for its tiles within 15 km of a station of the neighbour. "D-Ticket only" there finds the nearest covered station only for those tiles.
+**The same across a border.** `share_timetable_walks.py` (right after it, for every link) lets a stop that only one file has, within 30 m of a stop of the other file, take over the changes on foot which the other timetable names for that stop, in both directions. The time is the other country's own plus the few metres between the two stops. Nothing gets longer and nothing is taken out; twice gives the same as once. Found at Aalborg: Germany's coach stop had 714 seconds to the railway station, now 197. Tried on copies of all 31 links of 23 December 2026: 28 walks added and 14 shortened between Germany and Denmark, 2 added between Denmark and Sweden, the other links unchanged. Only Denmark, France, Sweden, Spain and Belgium have such changes in their timetable files.
+
+**Ship terminals.** `add_terminals.py` with `countries/terminals.json`: from some berths the way leads through a building that the paths do not cross. `passages` joins such a berth to the building's street door in the graph (1.25 times the straight line); `link` and `own` add footpaths of up to 1,000 m between the berth and the stops around it, in a link or in a country's own table. Twice gives the same as once.
+
+**A country delivered finished** (`country-data/<country>/`, built elsewhere): `python3 -I walking/unpack_country.py <delivery> data/<country>/work` unpacks its tables and its `border-strip.bin`, the paths within 25 km of the border. `build_country.sh <country> joining walking ticket` then leaves its own tables as they are and calculates only what crosses the border, for its tiles within 15 km of a station of the neighbour. "D-Ticket only" there finds the nearest covered station only for those tiles. As a test only: `python3 -I walking/keep_published_walks.py <first> <second>` counts the walks of the published link that the new one lacks or makes longer. It also writes them into `data/<second>/link-<first>/`, so do not deliver that folder afterwards.
 
 **Open water abroad.** `leave_out_water.py` (first part of the step "walking" of `build_country.sh`) takes out the coarse tiles that are mostly water and have no residents, stop or path, before the walking tables are built. It reads the water areas from the country's OpenStreetMap file and needs `pip install osmium shapely h3`; about 4 minutes for the Netherlands. For Germany the same script gives the list `web/water-tiles.json` of tiles that the page does not paint: `python3 -I walking/leave_out_water.py data/osm/germany-latest.osm.pbf data/osm/walk_graph data/walking/work/germany_land.geojson <folder with tiles.bin, population.bin, counts.json> <output> data/built/native/stations.raw.bin` (about 8 minutes).
+
+### Germany's tables of the full rebuild of 23 December 2026
+
+`walks_by_line.sh`, then `missing_stops.sh`, then `pack_germany.py` (Germany's list holds large and small tiles together; its large tiles keep what kind of walk each one is), then `keep_earlier_walks.py` against the published tables. Nothing was thinned. 18,710,390 walks, of them 71,626 earlier ones put back; no published walk is missing or longer. Luxembourg the same way with its days as they were: 158,226 walks. The links and the paths of both countries still belong to the tables before and have to be made again.
+## A country on its own
+
+`country_alone.py` prepares tiles and walking lists for a country without joining it to Germany (`cut` drops tiles west of a longitude, `prepare` and `finish` stand before and after `build_walking_tables`). Written for Spain and Portugal; `finish` has not run on a whole country yet.

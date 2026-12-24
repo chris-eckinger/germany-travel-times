@@ -1,9 +1,9 @@
 {
- "stations": "debc46b095d4957c42424e9301799b2271ec1a189f39ddbae83c74aec9867471",
+ "stations": "08e2f136f2e8b5b2d6d4689ca141a5b9cc2d6e4e0c0c3259dfd9a44d6f4c76bd",
  "days": {
-  "weekday": "data/service-day-weekday.db042fd2a9.bin",
-  "friday": "data/service-day-friday.e834c77fd4.bin",
-  "saturday": "data/service-day-saturday.0104565028.bin",
-  "sunday": "data/service-day-sunday.68f6bb948b.bin"
+  "weekday": "data/service-day-weekday.acf41d5eda.bin",
+  "friday": "data/service-day-friday.3e3251fb36.bin",
+  "saturday": "data/service-day-saturday.3da0a40e9b.bin",
+  "sunday": "data/service-day-sunday.86ae4d9357.bin"
  }
 }

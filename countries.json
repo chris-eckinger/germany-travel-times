@@ -13,8 +13,8 @@
    "time_zone": "Europe/Luxembourg",
    "search_code": "lu",
    "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
+    "weekday": "20270107+20270102:TICE",
+    "friday": "20270108+20270102:TICE",
     "saturday": "20270102",
     "sunday": "20270103"
    },
@@ -65,6 +65,7 @@
    ]
   },
   "denmark": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Denmark",
    "outline_relation": 50046,
    "time_zone": "Europe/Copenhagen",
@@ -90,6 +91,7 @@
    ],
    "notes": [
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
+     "Two ferries missing there are added by hand from their operators' pages: Helsingør to Helsingborg (oresundslinjen.dk: every 20 minutes around the clock; the exact minutes are assumed) and Hvalpsund to Sundsøre (hvalpsund-sundsoere.vesthimmerland.dk).",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
   },
@@ -161,6 +163,13 @@
    ],
    "notes": [
     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
+   ],
+   "same_stations": [
+    {
+     "with": "germany",
+     "first": "Jakuszyce-Polana",
+     "second": "Polana Jakuszycka"
+    }
    ],
    "through_trains": [
     {
@@ -283,7 +292,7 @@
     "germany"
    ],
    "notes": [
-    "City buses of Ljubljana, Maribor and some other towns are missing.",
+    "City buses of Ljubljana, Maribor and some other towns are missing, and so are the trains between Slovenia and Germany through Austria, so many trips look longer than they are.",
     "The files made from the timetable, the trips joined with other countries included, are offered under CC BY-SA 4.0; the tiles, walks and outline, made from OpenStreetMap, under ODbL 1.0."
    ],
    "platform_counts": {
@@ -291,6 +300,7 @@
    }
   },
   "ireland": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Ireland and Northern Ireland",
    "outline_relation": 62273,
    "time_zone": "Europe/Dublin",
@@ -317,7 +327,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "notes": [
-    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
+    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink; a few impossible times are corrected or left out.",
     "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits.",
     "“D-Ticket only” counts nothing in Ireland and Northern Ireland."
    ],
@@ -335,6 +345,7 @@
    }
   },
   "finland": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Finland",
    "outline_relation": 54224,
    "time_zone": "Europe/Helsinki",
@@ -344,6 +355,21 @@
     "friday": "20270108",
     "saturday": "20270102",
     "sunday": "20270103"
+   },
+   "line_days": {
+    "weekday": {
+     "22526": "20270111",
+     "22527": "20270111",
+     "23631": "20270111",
+     "23632": "20270111",
+     "23718": "20270112",
+     "23719": "20270112",
+     "24256": {"date": "20270111", "stops": ["FSR:Quay:68080"]},
+     "24271": {"date": "20270112", "stops": ["FSR:Quay:22183"]},
+     "24274": {"date": "20270111", "stops": ["FSR:Quay:17117", "FSR:Quay:19398", "FSR:Quay:24707", "FSR:Quay:26180", "FSR:Quay:26368", "FSR:Quay:29265", "FSR:Quay:29270", "FSR:Quay:34213", "FSR:Quay:56479", "FSR:Quay:57542", "FSR:Quay:68497", "FSR:Quay:76595", "FSR:Quay:78982"]},
+     "24283": {"date": "20270112", "stops": ["FSR:Quay:13948", "FSR:Quay:25835", "FSR:Quay:32831", "FSR:Quay:69159", "FSR:Quay:83193", "FSR:Quay:94787", "FSR:Quay:96071"]},
+     "24287": "20270111"
+    }
    },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
@@ -365,10 +391,12 @@
    ],
    "notes": [
     "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
+    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long.",
     "“D-Ticket only” counts nothing in Finland."
    ]
   },
   "estonia": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Estonia",
    "outline_relation": 79510,
    "time_zone": "Europe/Tallinn",
@@ -378,6 +406,20 @@
     "friday": "20270108",
     "saturday": "20270102",
     "sunday": "20270103"
+   },
+   "line_days": {
+    "weekday": {
+     "Jarvamaa25A": "20270111",
+     "Polvamaa35A": "20270113",
+     "idaviru76": "20270113",
+     "laane_viru27": {"date": "20270111", "stops": ["116339", "30460", "32638"]},
+     "laanemaa11": "20270111",
+     "laanemaa15": "20270112",
+     "saaremaa_abr_room": "20270112",
+     "saaremaa_pap_vil": "20270112",
+     "saaremaa_room_abr": "20270112",
+     "saaremaa_vil_pap": "20270112"
+    }
    },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
@@ -390,11 +432,13 @@
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "sea_border": true,
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "latvia",
     "russia",
     "finland",
-    "sweden"
+    "sweden",
+    "germany"
    ],
    "notes": [
     "Some small ferries in Estonia are not in the timetable data. Times to those islands can be shorter in reality.",
@@ -402,6 +446,7 @@
    ]
   },
   "latvia": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Latvia",
    "outline_relation": 72594,
    "time_zone": "Europe/Riga",
@@ -411,6 +456,27 @@
     "friday": "20270108",
     "saturday": "20270102",
     "sunday": "20270103"
+   },
+   "line_days": {
+    "weekday": {
+     "atd:1800135": {"date": "20270112", "stops": ["10480", "10481", "10482", "10483"]},
+     "atd:1800409": "20270111",
+     "atd:2100236": "20270111",
+     "atd:2200053": {"date": "20270111", "stops": ["18500", "18501", "18503", "18504", "18505", "18506"]},
+     "atd:2200054": {"date": "20270111", "stops": ["18500", "18501", "18503", "18504", "18505", "18506"]},
+     "atd:2200059": {"date": "20270111", "stops": ["18500", "18501", "18503", "18504", "18505", "18506"]},
+     "atd:2200410": {"date": "20270111", "stops": ["18500", "18501", "18503", "18504", "18505", "18506"]},
+     "atd:2201204": {"date": "20270111", "stops": ["593", "594"]},
+     "atd:2201209": {"date": "20270111", "stops": ["593", "594"]},
+     "atd:2201212": {"date": "20270111", "stops": ["593", "594"]},
+     "atd:5500533": "20270111",
+     "atd:5501376": {"date": "20270111", "stops": ["13504", "13506", "14981", "14982"]},
+     "atd:5501392": "20270111",
+     "atd:5800312": "20270111",
+     "atd:6600571": "20270111",
+     "atd:6601361": "20270113",
+     "atd:6700932": {"date": "20270112", "stops": ["3752"]}
+    }
    },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
@@ -423,6 +489,7 @@
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "sea_border": true,
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "estonia",
     "lithuania",
@@ -437,6 +504,7 @@
    ]
   },
   "lithuania": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Lithuania",
    "outline_relation": 72596,
    "time_zone": "Europe/Vilnius",
@@ -446,6 +514,38 @@
     "friday": "20270108",
     "saturday": "20270102",
     "sunday": "20270103"
+   },
+   "line_days": {
+    "weekday": {
+     "16_2496_53895": "20270111",
+     "16_2496_53896": "20270111",
+     "16_2496_53897": "20270111",
+     "16_2496_53898": "20270111",
+     "20_1929_8629377": "20270111",
+     "20_1930_8629381": "20270111",
+     "20_7141": "20270111",
+     "20_7141_8629821": "20270111",
+     "20_7141_8629824": "20270111",
+     "20_7141_8629825": "20270111",
+     "21_17282": "20270111",
+     "21_17284": "20270111",
+     "21_1955_57305": "20270112",
+     "21_1955_57307": "20270112",
+     "24_954_8700711": "20270111",
+     "31_2470_53725": "20270111",
+     "41_23142": "20270113",
+     "47_6186": "20270111",
+     "47_6186_2657508": "20270111",
+     "49_2221": "20270111",
+     "51_21603": "20270112",
+     "51_21614": {"date": "20270112", "stops": ["51_44806", "51_44807", "51_44808"]},
+     "55_1008": {"date": "20270111", "stops": ["55_V10519", "55_V12650", "55_V12664", "55_V13540", "55_V4936", "55_V5711", "55_V5720", "55_V5845"]},
+     "55_1009": {"date": "20270111", "stops": ["55_V10519", "55_V12650", "55_V12664", "55_V13540", "55_V4936", "55_V5711", "55_V5720", "55_V5845"]},
+     "55_1016_7485793": "20270112",
+     "55_1016_7485794": "20270112",
+     "55_1016_7485797": "20270112",
+     "55_1016_7485798": "20270112"
+    }
    },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
@@ -457,6 +557,7 @@
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "latvia",
     "belarus",
@@ -466,11 +567,13 @@
     "sweden"
    ],
    "notes": [
+    "Trains still follow the timetable from before 13 December 2026, as the public file has no newer one.",
     "“D-Ticket only” counts nothing in Lithuania."
    ],
    "sea_border": true
   },
   "sweden": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Sweden",
    "outline_relation": 52822,
    "time_zone": "Europe/Stockholm",
@@ -503,9 +606,9 @@
     "lithuania"
    ],
    "notes": [
-    "Ferries from Sweden to other countries are missing in the timetable, except Ystad to Rønne: also Helsingborg to Helsingør, Göteborg to Frederikshavn, and Trelleborg to Rostock.",
+    "Ferries from Sweden to other countries are missing in the timetable, except Ystad to Rønne: also Göteborg to Frederikshavn, and Trelleborg to Rostock. Helsingborg to Helsingør is in Denmark's data.",
     "“D-Ticket only” counts nothing in Sweden.",
-    "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
+    "Some Swedish buses and taxis in the timetable run only when booked beforehand. A few impossible times are corrected.",
     "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
    ]
   },
@@ -541,8 +644,36 @@
    "notes": [
     "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
+    "Some buses and boats run only when booked in advance.",
+    "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
+   "ended_lines": {
+    "NWY:Line:162be4c3-a921-58b8-8b29-0e48acf04d74": {"date": "20261222", "kinds": ["weekday", "friday"]}
+   },
+   "line_days": {
+    "weekday": {
+     "ATB:Line:2_490": "20270111",
+     "FIN:Line:2320": [{"date": "20270113", "stops": ["NSR:Quay:97908", "NSR:Quay:97899", "NSR:Quay:97911"]}, {"date": "20270112", "stops": ["NSR:Quay:97421"]}],
+     "FIN:Line:2360": "20270111",
+     "FIN:Line:2388": "20270112",
+     "FIN:Line:6811": "20270111",
+     "FIN:Line:6816": "20270111",
+     "FIN:Line:6832": "20270111",
+     "NOR:Line:12_8443": "20270111",
+     "NOR:Line:12_8721": "20270112",
+     "NOR:Line:12_8724": "20270112",
+     "NOR:Line:12_8845": {"date": "20270111", "stops": ["NSR:Quay:104378", "NSR:Quay:81274"]},
+     "NOR:Line:12_8866": {"date": "20270111", "stops": ["NSR:Quay:104378", "NSR:Quay:81274", "NSR:Quay:83335", "NSR:Quay:83478"]},
+     "SKY:Line:193": "20270111",
+     "SKY:Line:265": {"date": "20270111", "stops": ["NSR:Quay:59637", "NSR:Quay:59638", "NSR:Quay:59741", "NSR:Quay:59742", "NSR:Quay:59748", "NSR:Quay:59750", "NSR:Quay:59910", "NSR:Quay:59911", "NSR:Quay:60046", "NSR:Quay:60047", "NSR:Quay:60469", "NSR:Quay:60470"]},
+     "SKY:Line:392": "20270112",
+     "SKY:Line:864": {"date": "20270111", "stops": ["NSR:Quay:63291"]},
+     "TRO:Line:1_365": {"date": "20270111", "stops": ["NSR:Quay:89869", "NSR:Quay:89870", "NSR:Quay:90133", "NSR:Quay:90134", "NSR:Quay:90267", "NSR:Quay:90268", "NSR:Quay:90273", "NSR:Quay:90274", "NSR:Quay:90283", "NSR:Quay:90284", "NSR:Quay:91611", "NSR:Quay:91612", "NSR:Quay:91939", "NSR:Quay:91940", "NSR:Quay:93741", "NSR:Quay:93742", "NSR:Quay:93745", "NSR:Quay:93746", "NSR:Quay:94705", "NSR:Quay:94706", "NSR:Quay:95002", "NSR:Quay:95003", "NSR:Quay:95007", "NSR:Quay:95011", "NSR:Quay:95012", "NSR:Quay:95982", "NSR:Quay:95983", "NSR:Quay:95986", "NSR:Quay:95989", "NSR:Quay:95990", "NSR:Quay:95993", "NSR:Quay:95995", "NSR:Quay:96390", "NSR:Quay:96391", "NSR:Quay:96640", "NSR:Quay:96641"]},
+     "TRO:Line:1_465": {"date": "20270111", "stops": ["NSR:Quay:90094", "NSR:Quay:90095", "NSR:Quay:90841", "NSR:Quay:90842", "NSR:Quay:91126", "NSR:Quay:91753", "NSR:Quay:91754", "NSR:Quay:92416", "NSR:Quay:92421", "NSR:Quay:92422", "NSR:Quay:92483", "NSR:Quay:92484", "NSR:Quay:96451", "NSR:Quay:96453"]},
+     "VYX:Line:31": {"date": "20270111", "stops": ["NSR:Quay:20934", "NSR:Quay:20936", "NSR:Quay:60091", "NSR:Quay:98573", "NSR:Quay:98574", "NSR:Quay:98575"]}
+    }
+   },
    "walking_options": "--island-component-nodes 10",
    "ferry_ports_abroad": [
     "59.9101,10.7103",
@@ -580,7 +711,7 @@
    "ticket_rule": "nowhere",
    "links": [],
    "notes": [
-    "The northern part of the island has no timetable here, so its tiles are reached on foot only. Private airport shuttles are missing too, and there are no trains in Cyprus.",
+    "The northern part of the island has no timetable here, so its tiles are reached on foot only. Private airport shuttles are missing too, and there are no trains in Cyprus. A few impossible times are corrected.",
     "“D-Ticket only” counts nothing in Cyprus."
    ]
   },
@@ -648,7 +779,7 @@
    ],
    "notes": [
     "The Deutschlandticket does not count in South Tyrol and Trentino.",
-    "The rest of Italy is not on the map yet. Some trains in Trentino are missing."
+    "The rest of Italy and Austria are not on the map yet. Frecciarossa and Italo trains and some trains in Trentino are missing."
    ],
    "platform_counts": {
     "Bologna, Bologna C.le": 14,
@@ -657,7 +788,275 @@
     "San Felice (Segrate), Stazione di Milano Lambrate": 12,
     "Treviglio, Stazione di Treviglio": 9,
     "Verona": 9
+   },
+   "through_trains": [
+    {
+     "with": "germany",
+     "cut_by_first": true,
+     "station": "^(Kufstein|Brennero/Brenner)$",
+     "line": "^RJ$",
+     "line_there": "^RJ$",
+     "seconds": 720,
+     "source": "https://www.oebb.at/de/reiseplanung-services/im-zug/unsere-zuege/railjet names the Railjet line München - Innsbruck - Bozen - Verona. Not confirmed by a page: that the trains to Venezia and Bologna run through as well; Germany's file has them as the same line, continuing 2 minutes later at Kufstein and 10 to 12 minutes later at Brenner, where the operator changes"
+    }
+   ],
+   "inside": "italy"
+  },
+  "great-britain": {
+   "walking_options": "--island-component-nodes 10",
+   "name": "Great Britain",
+   "outline_relation": 62149,
+   "time_zone": "Europe/London",
+   "search_code": "gb",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "nowhere",
+   "links": [
+    "ireland",
+    "france",
+    "belgium",
+    "netherlands",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/united_kingdom-latest.osm.pbf",
+   "timetable": {
+    "url": "https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4",
+    "publisher": "Department for Transport (Bus Open Data Service, NaPTAN) and Network Rail Infrastructure Limited (train schedules); contains public sector information licensed under the Open Government Licence v3.0; put together and modified",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+   },
+   "notes": [
+    "The timetables come from the Bus Open Data Service and from Network Rail’s data feeds; this is not an official service of either.",
+    "Saturday is 9 January 2027, because many trains do not run on 2 January.",
+    "Eurostar and most ships to France come with France’s timetable. Missing: part of FlixBus, ships to the Isle of Man, the Isles of Scilly and the Channel Islands, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "A few impossible times in the timetable (on about 360 bus trips) are corrected or left out. Where a company’s timetable ends at New Year and no new one is published (Arriva in Wales, Telford and Derby, Ipswich, High Wycombe, parts of Hampshire and Sussex), the December one is used.",
+    "“D-Ticket only” counts nothing in Great Britain."
+   ],
+   "positions_from_platforms": true
+  },
+  "france": {
+   "walking_options": "--island-component-nodes 10",
+   "name": "France",
+   "outline_relation": 2202162,
+   "time_zone": "Europe/Paris",
+   "search_code": "fr",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270110"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://transport.data.gouv.fr/",
+    "publisher": "Regions, cities and operators of France, via transport.data.gouv.fr",
+    "licence": "ODbL 1.0",
+    "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/france-latest.osm.pbf",
+   "ticket_rule": "france",
+   "links": [
+    "germany",
+    "luxembourg",
+    "belgium",
+    "switzerland",
+    "italy",
+    "spain",
+    "andorra",
+    "monaco",
+    "great-britain",
+    "ireland",
+    "netherlands"
+   ],
+   "notes": [
+    "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence.",
+    "Buses are missing in a few towns, among them Saumur; in Compiègne, Vitrolles, Salon-de-Provence and Morlaix they follow the holiday timetable.",
+    "Corsica is reached by ship from Marseille only, and its trains are missing.",
+    "Some on-demand buses, among them most of those around Tours, are not on the map, because the timetable gives no real times for them."
+   ],
+   "platform_counts": {
+    "Amiens": 12,
+    "Arras": 8,
+    "Asnières-sur-Seine": 8,
+    "Basel SBB": 22,
+    "Besançon Viotte": 8,
+    "Bordeaux Saint-Jean": 15,
+    "Brive-la-Gaillarde": 9,
+    "Chalon-sur-Saône": 8,
+    "Châtelet - Les Halles": 8,
+    "Clermont-Ferrand": 8,
+    "Dijon": 11,
+    "Douai": 9,
+    "Ermont - Eaubonne": 8,
+    "Estación de tren Lyon Part Dieu": 12,
+    "Estación de tren Marseille St Charles": 16,
+    "Gare Montparnasse": 24,
+    "Gare Routière": 15,
+    "Gare SNCF et Routière Le Mans": 8,
+    "Gare Saint-Lazare": 31,
+    "Gare d'Austerlitz": 15,
+    "Gare de Bâle": 22,
+    "Gare de Le Mans": 8,
+    "Gare de Lyon": 26,
+    "Gare de Metz": 10,
+    "Gare de Mulhouse": 9,
+    "Gare de Nancy": 11,
+    "Gare de Nice-Ville": 8,
+    "Gare de Paris Montparnasse Hall 1 - 2": 24,
+    "Gare de Paris Saint-Lazare": 31,
+    "Gare de Reims - Centre": 8,
+    "Gare de Sarrebruck": 10,
+    "Gare de Strasbourg": 14,
+    "Gare de Sélestat": 8,
+    "Gare de Tours": 12,
+    "Gare de Versailles Chantiers": 8,
+    "Gare de l'Est": 33,
+    "Gare du Nord": 34,
+    "Genève Cornavin": 8,
+    "Haussmann Saint-Lazare": 31,
+    "Juvisy": 12,
+    "Laroche - Migennes": 8,
+    "Le Mans": 8,
+    "Lens": 8,
+    "Les Aubrais": 9,
+    "Les Aubrais Gare Routière": 9,
+    "Lille Flandres": 17,
+    "Lille-Europe": 11,
+    "Limoges Bénédictins": 10,
+    "Lyon Perrache": 17,
+    "Lyon-Part-Dieu": 12,
+    "Lyon-Part-Dieu Gare Routière": 12,
+    "Lyon-Perrache-Voyageurs": 17,
+    "Magenta": 43,
+    "Mantes-la-Jolie": 8,
+    "Marseille Saint-Charles": 16,
+    "Marseille-St-Charles": 16,
+    "Metz": 10,
+    "Mulhouse": 9,
+    "Nancy": 11,
+    "Nantes": 15,
+    "Nice-Ville": 8,
+    "Noisy-le-Sec": 8,
+    "Paris Austerlitz": 15,
+    "Paris Est": 29,
+    "Paris Gare de Lyon Hall 1 - 2": 26,
+    "Paris Gare du Nord": 34,
+    "Paris Montparnasse Hall 1 - 2": 24,
+    "Paris Montparnasse Vaugirard": 24,
+    "Paris Saint-Lazare": 31,
+    "Paris-Gare-de-Lyon": 26,
+    "Paris-Nord": 35,
+    "Persan - Beaumont": 9,
+    "Poitiers": 8,
+    "Pontoise": 10,
+    "Reims": 8,
+    "Rennes": 10,
+    "Sarrebruck": 10,
+    "Strasbourg": 14,
+    "Sélestat": 8,
+    "Tergnier": 8,
+    "Toulouse Matabiau": 14,
+    "Tours": 12,
+    "Versailles Chantiers": 8,
+    "Vierzon": 9
+   },
+   "additional_sets": [
+    "paris-lyon"
+   ],
+   "operators_file_counts": [
+    {
+     "with": "germany",
+     "line": "^D$",
+     "operator": "^SWEG",
+     "operator_there": "CTS",
+     "source": "Tram D Strasbourg - Kehl belongs to the CTS. On 7 January 2027 its own file has a tram every 16 minutes with every stop, the German file one every 15 minutes with 5 stops."
+    }
+   ]
+  },
+  "spain": {
+   "name": "Spain",
+   "outline_relation": 1311341,
+   "time_zone": "Europe/Madrid",
+   "search_code": "es",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.renfe.com/",
+    "publisher": "Renfe, FGC, Generalitat de Catalunya, Open Data Euskadi, Generalitat Valenciana and others (merged and changed)",
+    "licence": "CC BY 4.0, open licence of Catalonia",
+    "licence_url": "licences-spain.txt"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "france",
+    "portugal",
+    "andorra",
+    "united-kingdom",
+    "morocco",
+    "italy"
+   ],
+   "notes": [
+    "Only part of Spain is in: Renfe's trains, and buses in Catalonia, the Basque Country, Navarre, Valencia and Mallorca; Iryo, Ouigo, national coaches, most city transport and the country buses elsewhere are missing, so trips there can be quicker in reality.",
+    "City transport is included in the Basque Country, Valencia and Málaga only. In Madrid, Barcelona, Seville and most other cities the metro, trams and city buses are missing, so many places look much farther away than they are."
+   ],
+   "platform_counts": {
+    "Madrid-Chamartín-Clara Campoamor": 25,
+    "Madrid-Puerta de Atocha-Almudena Grandes": 15,
+    "Madrid-Atocha Cercanías": 10,
+    "Madrid-Nuevos Ministerios": 8,
+    "Barcelona-Sants": 14,
+    "Barcelona Estació de França": 12,
+    "València-Estació del Nord": 8,
+    "Sevilla-Santa Justa": 12,
+    "Zaragoza Delicias": 10,
+    "Bilbao-Intermod. Abando Indalecio Prieto": 8,
+    "Sant Vicenç de Calders": 8,
+    "BARCELONA-SANTS": 14,
+    "SEVILLA-SANTA JUSTA": 12
    }
+  },
+  "romania": {
+   "name": "Romania",
+   "outline_relation": 90689,
+   "time_zone": "Europe/Bucharest",
+   "search_code": "ro",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://jbb.ghsq.de/gtfs-feeds/",
+    "publisher": "S.C. Informatică Feroviară S.A. through data.gov.ro, converted by Jonah Brüchert; station positions by Vasile Coțovanu (changed). Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0",
+    "licence": "OGL-ROU-1.0, MIT",
+    "licence_url": "licences-romania.txt"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "wide_water": true,
+   "ticket_rule": "nowhere",
+   "platform_counts": {"București Nord Gr.A": 14, "Brașov": 9, "Ploiești Sud": 10, "Ploiești Vest": 4, "Buzău": 5, "Timișoara Nord": 9, "Iași": 9, "Cluj Napoca": 8, "Arad": 7, "Sinaia": 4, "Bușteni Hm.": 4, "Predeal": 4, "Craiova": 7, "Mizil": 3},
+   "links": ["germany", "hungary", "serbia", "bulgaria", "ukraine", "moldova"],
+   "notes": [
+    "Times are on the German clock, one hour behind Romanian time.",
+    "Trains only for now: city transport and country buses are missing, so many places look farther away than they are."
+   ]
   }
  }
 }

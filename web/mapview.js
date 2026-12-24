@@ -6,12 +6,15 @@ const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
 const PLAIN_STYLE = { version: 8, sources: {}, layers: [{ id: "plain-background", type: "background", paint: { "background-color": "#f3f2ee" } }] };
 // What holds for the whole map, and Germany's own sources; those of the other countries come from countries.json (main.js: allCredits).
-export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, residents Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a>";
+export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>; 24 bus lines in the Ostallgäu from <a href=\"https://www.mvv-muenchen.de/service-hilfe/mvv-content-fuer-entwickler\" target=\"_blank\" rel=\"noopener\">Münchner Verkehrs- und Tarifverbund GmbH (MVV)</a>, retrieved 23 December 2026, feed version 20261222, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, residents Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a>";
 export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
+  // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+  const probe = document.createElement("canvas");
+  if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
   map.touchZoomRotate.disableRotation();
@@ -39,6 +42,14 @@ export function createMapView(container, handlers) {
     map.addSource("overview", { type: "geojson", data: overviewData });
     map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
   }
+  // The hexagons as the graphics processor draws them (hexagonlayer.js), or null while the canvas is in use. They stand where the
+  // canvas picture stands: above the background, under the names.
+  let graphicsLayer = null;
+  function addGraphicsLayer() {
+    if (!graphicsLayer || !map.getLayer("hexagon-fill") || map.getLayer(graphicsLayer.id)) return;
+    const order = map.getLayersOrder();
+    map.addLayer(graphicsLayer, order[order.indexOf("hexagon-fill") + 1]);
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -64,8 +75,9 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
-  map.on("style.load", addOwnLayers);
-  map.on("load", addOwnLayers);
+  // After a lost graphics context the map library puts everything back by itself but such a layer.
+  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); });
+  map.on("load", () => { addOwnLayers(); addGraphicsLayer(); });
   map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
@@ -81,10 +93,13 @@ export function createMapView(container, handlers) {
   })();
 
   map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
-  map.on("mousemove", (event) => { if (!event.originalEvent || event.originalEvent.pointerType !== "touch") handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
+  // After a tap the browser also sends a mousemove, which does not say that it comes from a finger: the card of the tile is enough there.
+  let touchedAt = -Infinity;
+  for (const name of ["touchstart", "touchend"]) map.getContainer().addEventListener(name, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
-  let broughtByPage = false;
+  let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
@@ -227,6 +242,42 @@ export function createMapView(container, handlers) {
       }
       this.showPicture(box);
     },
+    // Draws a line around the marked tiles as one area, over the picture just painted. isSmall: per tile 1 for the smaller size, or null.
+    paintFrame(box, marks, longitudesE7, heights, cornersOfTile, isSmall, resolution) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box), downFactor = height / (top - bottom), found = [];
+      for (let tile = 0; tile < marks.length; tile++) if (marks[tile] && longitudesE7[tile] >= box.west * 1e7 && longitudesE7[tile] <= box.east * 1e7 && heights[tile] >= bottom && heights[tile] <= top) found.push(tile);
+      if (!found.length) return 0;
+      const areaCanvas = document.createElement("canvas"); areaCanvas.width = width; areaCanvas.height = height;
+      const area = areaCanvas.getContext("2d", { willReadFrequently: true }); area.lineWidth = 1.5;
+      // Zoomed out, rectangles of the size of a tile do: as hexagons, so many would take seconds.
+      const asRectangles = found.length > 20000, halfOf = (level) => 0.0066 * Math.pow(7, (8 - level) / 2) * acrossFactor + 0.75, large = halfOf(isSmall ? resolution - 1 : resolution), small = halfOf(resolution);
+      for (let first = 0; first < found.length; first += 300) {
+        area.beginPath();
+        for (const tile of found.slice(first, first + 300)) {
+          if (asRectangles) { const half = isSmall && isSmall[tile] ? small : large; area.rect((longitudesE7[tile] / 1e7 - box.west) * acrossFactor - half, (top - heights[tile]) * downFactor - half, 2 * half, 2 * half); continue; }
+          const corners = cornersOfTile(tile);
+          for (let corner = 0; corner < corners.length; corner += 2) area[corner ? "lineTo" : "moveTo"]((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
+          area.closePath();
+        }
+        area.fill(); if (!asRectangles) area.stroke();
+      }
+      const filled = area.getImageData(0, 0, width, height).data, inside = new Uint8Array(width * height);
+      for (let at = 0; at < inside.length; at++) inside[at] = filled[4 * at + 3] > 127 ? 1 : 0;
+      // The area made wider by so many pixels on every side, first along the rows, then along the columns.
+      const wider = (from, by) => {
+        const along = new Uint8Array(from.length), all = new Uint8Array(from.length);
+        for (let row = 0; row < height; row++) for (let step = 0, until = -1; step < width + by; step++) { if (step < width && from[row * width + step]) until = step + 2 * by; if (step >= by && step <= until) along[row * width + step - by] = 1; }
+        for (let column = 0; column < width; column++) for (let step = 0, until = -1; step < height + by; step++) { if (step < height && along[step * width + column]) until = step + 2 * by; if (step >= by && step <= until) all[(step - by) * width + column] = 1; }
+        return all;
+      };
+      const line = Math.max(1, Math.round(1.5 * perScreenPoint)), dark = wider(inside, line), light = wider(dark, Math.max(1, Math.round(perScreenPoint)));
+      const context = hexagonCanvas.getContext("2d"), image = context.getImageData(0, 0, width, height), pixels = new Uint32Array(image.data.buffer);
+      for (let at = 0; at < pixels.length; at++) if (!inside[at] && light[at]) pixels[at] = dark[at] ? 0xFF000000 : 0xFFFFFFFF;
+      context.putImageData(image, 0, 0);
+      this.showPicture(box);
+      return found.length;
+    },
     // Puts the painted picture on the map at the place of the box.
     showPicture(box) {
       hexagonCorners = [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]];
@@ -234,9 +285,25 @@ export function createMapView(container, handlers) {
       if (source) { source.setCoordinates(hexagonCorners); source.play(); map.triggerRepaint(); map.once("render", () => source.pause()); }
     },
     hexagonCanvas,
+    // Puts a layer of hexagonlayer.js in the place of the canvas picture, or takes it away again (null).
+    useGraphicsLayer(layer) {
+      if (graphicsLayer && map.getLayer(graphicsLayer.id)) map.removeLayer(graphicsLayer.id);
+      graphicsLayer = layer; addGraphicsLayer();
+      if (layer) { hexagonCanvas.width = hexagonCanvas.height = 2; this.showPicture(this.box(0)); }      // an empty picture
+    },
+    pictureOpacity: () => pictureOpacity,
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
+    },
+    // The name under the tile everything is compared with; null takes it away.
+    setHere(spot) {
+      if (hereMarker) { hereMarker.remove(); hereMarker = null; }
+      if (!spot) return;
+      const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = spot.name;
+      element.append(stem, badge);
+      hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
@@ -269,7 +336,7 @@ export function createMapView(container, handlers) {
     },
     // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
     // ON TRIAL: another strength of the tiles than the page's own.
-    setPictureOpacity(opacity) { pictureOpacity = opacity; if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
+    setPictureOpacity(opacity) { pictureOpacity = opacity; if (graphicsLayer) graphicsLayer.setOpacity(opacity); if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
     revealMarkers(x, y, placeNumber, none, reach) {
       if (!badgesOnPointing) return;
       markers.forEach((marker, number) => {

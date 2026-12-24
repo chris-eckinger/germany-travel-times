@@ -1,20 +1,20 @@
 {
  "estonia": {
-  "stations": "7d3c4dcf7812a1489513e5f7f0d204c7936aeb6c0b66af7051771c11d5f578f4",
+  "stations": "6568b319be6a690256248106167451fcc60921b1af79dfc25ad190ccb468ac52",
   "days": {
-   "weekday": "03cfd98d7c",
-   "friday": "6dcb38f26f",
-   "saturday": "10076b5829",
-   "sunday": "4777afc543"
+   "weekday": "6c80560dd4",
+   "friday": "7ed8a420a8",
+   "saturday": "cdc7c52a0c",
+   "sunday": "ad00026da1"
   }
  },
  "latvia": {
-  "stations": "cf101c74768d9270a48fc11e742ff5ea0ceca2a5a218df4e8889f7d2204e2e80",
+  "stations": "81f59c4697923fdf277deea5bf4ef26c107758df2636695aa94117f1ac1360ec",
   "days": {
-   "weekday": "3840004183",
-   "friday": "29f09dae69",
-   "saturday": "fe9c8cf048",
-   "sunday": "3d6fdf1503"
+   "weekday": "173354ca23",
+   "friday": "5a44420856",
+   "saturday": "ffffb83bbd",
+   "sunday": "890cd392bf"
   }
  }
 }

@@ -84,7 +84,7 @@ manifest = {
         "calendar_first_date": first_date, "calendar_last_date": last_date,
         "zip_bytes": os.path.getsize(feed_zip), "zip_sha256": zip_digest.hexdigest(),
     },
-    "fill_rule": "trips of fill_date are added for every route that has no trip on date; a filled trip that repeats a trip of date hop for hop is left out",
+    "fill_rule": "a line with no trip on date, or at most half as many as on fill_date, takes its trips from fill_date instead if its stop pairs have at most half of their rides left (thinned_lines.py); a filled trip that repeats a trip of date hop for hop is left out",
     "train_rule": "trains and the buses that stand in for them are those of train_date, never filled; everything else is that of date and fill_date",
     "days": days,
     "stations": {"count": station_count, "train_stations": train_stations,

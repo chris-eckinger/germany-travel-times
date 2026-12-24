@@ -5,7 +5,7 @@
 <coarse tiles.bin> comes from make_tiles.py. Tiles a country before it already has are left out (rivers shared by both).
 Residents: Kontur Population counts them per H3 cell of resolution 8, which is exactly our coarse tile. A coarse tile with
 at least <least residents> is also written as its seven fine children; Kontur knows nothing finer, so its residents are
-shared out evenly (whole numbers, the middle child first).
+shared out evenly (whole numbers, the middle child first), unless the file also has rows for the fine tiles (resolution 9).
 With <outline.geojson> (the whole outline, sea included) a tile with its centre in the sea counts too when it has residents:
 along fjords and on small islands many people live in such tiles.
 Written: tiles.bin (all coarse tiles, then all fine ones, each sorted by H3 id; the format of make_tiles.py) and
@@ -31,7 +31,7 @@ if outline_path:
     outline = shapely.from_geojson(json.dumps(json.load(open(outline_path))["geometry"]))
     shapely.prepare(outline)
     known = set(coarse["h3"].tolist())
-    more = [(cell, *h3.cell_to_latlng(h3.int_to_str(cell))) for cell, people in kontur.items() if round(people) > 0 and cell not in known]
+    more = [(cell, *h3.cell_to_latlng(h3.int_to_str(cell))) for cell, people in kontur.items() if round(people) > 0 and cell not in known and cell >> 52 & 15 == 8]
     more = [row for row in more if shapely.contains_xy(outline, row[2], row[1])]
     on_the_shore = len(more)
     coarse = np.sort(np.concatenate([coarse, np.array(more, dtype=RECORD)]), order="h3")
@@ -39,13 +39,16 @@ shared = np.isin(coarse["h3"], taken)
 coarse = coarse[~shared]
 residents = np.array([round(kontur.get(int(cell), 0)) for cell in coarse["h3"]], dtype=np.int64)
 own = set(coarse["h3"].tolist())
-outside = sum(people for cell, people in kontur.items() if cell not in own)
+outside = sum(people for cell, people in kontur.items() if cell not in own and cell >> 52 & 15 == 8)
 fine = []
 for cell, people in zip(coarse["h3"].tolist(), residents.tolist()):
     if people >= int(least):
         middle = h3.cell_to_center_child(h3.int_to_str(cell), 9)
+        parts = [people // 7 + (place < people % 7) for place in range(7)]
         children = [middle] + [child for child in h3.cell_to_children(h3.int_to_str(cell), 9) if child != middle]
-        fine += [(int(child, 16), people // 7 + (place < people % 7)) for place, child in enumerate(children)]
+        if any(int(child, 16) in kontur for child in children):      # the file knows the fine tiles too (swiss_residents.py)
+            parts = [round(kontur.get(int(child, 16), 0)) for child in children]
+        fine += [(int(child, 16), part) for child, part in zip(children, parts)]
 fine.sort()
 records = np.zeros(len(coarse) + len(fine), dtype=RECORD)
 records[:len(coarse)] = coarse

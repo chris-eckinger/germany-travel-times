@@ -1,0 +1,75 @@
+{
+ "counts": {
+  "coarse": 795377,
+  "fine": 2072826,
+  "least_residents": 20,
+  "shared_with_first": 0,
+  "centre_in_the_sea": 2617,
+  "residents": 64756958,
+  "residents_outside_the_tiles": 3309937,
+  "left_out_as_water": 1089
+ },
+ "least_residents": 20,
+ "groups": {
+  "coarse": {
+   "tiles": 795377,
+   "access_entries": 7644873,
+   "parts": [
+    {
+     "file": "coarse-000.bin",
+     "tiles": 400000,
+     "access_entries": 3940236,
+     "bytes": 13556909
+    },
+    {
+     "file": "coarse-001.bin",
+     "tiles": 395377,
+     "access_entries": 3704637,
+     "bytes": 12795619
+    }
+   ]
+  },
+  "split": {
+   "tiles": 2072826,
+   "access_entries": 21412984,
+   "parts": [
+    {
+     "file": "split-000.bin",
+     "tiles": 400000,
+     "access_entries": 4044529,
+     "bytes": 12667021
+    },
+    {
+     "file": "split-001.bin",
+     "tiles": 400000,
+     "access_entries": 4092528,
+     "bytes": 12863241
+    },
+    {
+     "file": "split-002.bin",
+     "tiles": 400000,
+     "access_entries": 4333380,
+     "bytes": 13655598
+    },
+    {
+     "file": "split-003.bin",
+     "tiles": 400000,
+     "access_entries": 4065378,
+     "bytes": 12960069
+    },
+    {
+     "file": "split-004.bin",
+     "tiles": 400000,
+     "access_entries": 4032549,
+     "bytes": 12797033
+    },
+    {
+     "file": "split-005.bin",
+     "tiles": 72826,
+     "access_entries": 844620,
+     "bytes": 2596483
+    }
+   ]
+  }
+ }
+}

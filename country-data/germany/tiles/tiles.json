@@ -1,0 +1,98 @@
+{
+ "counts": {
+  "coarse": 535606,
+  "fine": 1264074
+ },
+ "groups": {
+  "coarse": {
+   "tiles": 535606,
+   "access_entries": 4938808,
+   "parts": [
+    {
+     "file": "coarse-000.bin",
+     "tiles": 60000,
+     "access_entries": 516583,
+     "bytes": 2086577
+    },
+    {
+     "file": "coarse-001.bin",
+     "tiles": 60000,
+     "access_entries": 574644,
+     "bytes": 2254490
+    },
+    {
+     "file": "coarse-002.bin",
+     "tiles": 60000,
+     "access_entries": 604286,
+     "bytes": 2354201
+    },
+    {
+     "file": "coarse-003.bin",
+     "tiles": 60000,
+     "access_entries": 545601,
+     "bytes": 2161733
+    },
+    {
+     "file": "coarse-004.bin",
+     "tiles": 60000,
+     "access_entries": 465589,
+     "bytes": 1891488
+    },
+    {
+     "file": "coarse-005.bin",
+     "tiles": 60000,
+     "access_entries": 526706,
+     "bytes": 2116545
+    },
+    {
+     "file": "coarse-006.bin",
+     "tiles": 60000,
+     "access_entries": 621284,
+     "bytes": 2441841
+    },
+    {
+     "file": "coarse-007.bin",
+     "tiles": 60000,
+     "access_entries": 574685,
+     "bytes": 2264849
+    },
+    {
+     "file": "coarse-008.bin",
+     "tiles": 55606,
+     "access_entries": 509430,
+     "bytes": 2026981
+    }
+   ]
+  },
+  "split": {
+   "tiles": 1264074,
+   "access_entries": 13771414,
+   "parts": [
+    {
+     "file": "split-000.bin",
+     "tiles": 400000,
+     "access_entries": 4424065,
+     "bytes": 14694814
+    },
+    {
+     "file": "split-001.bin",
+     "tiles": 400000,
+     "access_entries": 4120426,
+     "bytes": 13900198
+    },
+    {
+     "file": "split-002.bin",
+     "tiles": 400000,
+     "access_entries": 4509534,
+     "bytes": 15050837
+    },
+    {
+     "file": "split-003.bin",
+     "tiles": 64074,
+     "access_entries": 717389,
+     "bytes": 2406773
+    }
+   ]
+  }
+ }
+}

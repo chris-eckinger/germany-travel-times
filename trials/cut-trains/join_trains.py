@@ -3,7 +3,8 @@
 python3 -I join_trains.py <country-data> <output folder> [<country> ...]        writes nothing into <country-data>
 
 Two trips of one company are one train when the second starts 0 to 15 minutes after the first ends there, does not go back, and one of these holds:
- 1. both carry the same train number (not Great Britain, where numbers repeat). In Denmark the operator's timetable confirms this rule: at Varde and Herning it
+ 1. both carry the same train number (not Great Britain, where numbers repeat), and it does not stand for other vehicles at the same time, as with replacement buses
+    around Linares in Spain, unless one of those is this train from end to end. In Denmark the operator's timetable confirms this rule: at Varde and Herning it
     marks as "same train" the trains whose halves share a number, and as "change" those that do not;
  2. an official source names them: one-train.json by line, company and station (wait up to 5 minutes), or a list of pairs of train numbers with their days (Czechia).
 Fitting times alone are never enough: at Winschoten, Tønder, Utrecht and Berlin-Mahlsdorf the times fit as well, and passengers do have to change.
@@ -36,15 +37,18 @@ def pairs(country, built, kind, found):
     letter = dict(zip(KINDS, "wfsu"))[kind]; numbers = {tuple(map(int, line.split()[:2])) for line in open(f"{here}/{RULES['by_numbers'][country]}") if letter in line.split()[2]} if country in RULES["by_numbers"] else set()
     lines = {(entry["line"], entry["company"], entry["station"]) for entry in RULES["by_line"].get(country, [])}
     last = lambda text: int(re.findall(r"\d+", text)[-1]) if re.search(r"\d", text) else None
-    starts, fitting = collections.defaultdict(list), []
+    starts, fitting, same = collections.defaultdict(list), [], collections.defaultdict(list)
     for trip, train in found.items():
-        starts[train["stops"][0]].append(trip)
+        starts[train["stops"][0]].append(trip); same[train["company"], train["number"]].append(trip)
+    def several(trip, other):     # the number stands for other vehicles at the same time, and none of them is this very train from end to end
+        one, two = found[trip], found[other]; beside = [found[third] for third in same[one["company"], one["number"]] if third not in (trip, other) and found[third]["leaves"] < two["arrives"] and found[third]["arrives"] > one["leaves"]]
+        return beside and not any((train["stops"][0], train["leaves"], train["stops"][-1], train["arrives"]) == (one["stops"][0], one["leaves"], two["stops"][-1], two["arrives"]) for train in beside)
     for trip, one in found.items():
         for other in starts[one["stops"][-1]]:
             two = found[other]; wait = two["leaves"] - one["arrives"]
             if other == trip or not 0 <= wait <= LONGEST or not (one["off"] and two["on"]) or set(one["stops"][:-1]) & set(two["stops"][1:]):
                 continue
-            why = ("same number" if one["number"] and one["number"] == two["number"] and one["company"] == two["company"] and country not in RULES["not_by_same_number"] else
+            why = ("same number" if one["number"] and one["number"] == two["number"] and one["company"] == two["company"] and country not in RULES["not_by_same_number"] and not several(trip, other) else
                    "named by line" if wait <= LONGEST_BY_LINE and one["line"] == two["line"] and one["company"] == two["company"] and (one["line"], one["company"], built.names[one["stops"][-1]]) in lines else
                    "named by numbers" if (last(one["number"]), last(two["number"])) in numbers else None)
             if why: fitting.append((wait, trip, other, why))

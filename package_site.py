@@ -22,6 +22,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -151,6 +152,22 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
+def copy_page(site_folder):
+    """The page's own code and style from web/ into the site; nothing else there is touched."""
+    shutil.copytree(os.path.join(REPOSITORY, "web"), site_folder, ignore=shutil.ignore_patterns("*.md", "__pycache__"), dirs_exist_ok=True)
+    # The page's own code and style get one version stamp, built from their contents, in every reference to them.
+    # Without it a browser can mix a kept old file with a new one for up to ten minutes after a publish.
+    own_files = sorted(name for name in os.listdir(site_folder) if name.endswith((".js", ".css", ".html")))
+    stamp = hashlib.sha256(b"".join(open(os.path.join(site_folder, name), "rb").read() for name in own_files)).hexdigest()[:10]
+    for name in own_files:
+        path = os.path.join(site_folder, name)
+        text = open(path, encoding="utf-8").read()
+        text = re.sub(r'(from\s+"\./[A-Za-z-]+\.js)"', r'\1?v=' + stamp + '"', text)
+        text = re.sub(r'(new URL\("(?:worker|storageworker)\.js)"', r'\1?v=' + stamp + '"', text)
+        text = re.sub(r'((?:src|href)="(?:main\.js|style\.css|notice\.css))"', r'\1?v=' + stamp + '"', text)
+        open(path, "w", encoding="utf-8").write(text)
+
+
 def main():
     site_folder = os.path.join(REPOSITORY, "site")
     if "--site-folder" in sys.argv:
@@ -177,19 +194,7 @@ def main():
     for entry in os.listdir(site_folder):          # empty the folder but keep it, so that a local web server on it keeps working
         path = os.path.join(site_folder, entry)
         shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-    shutil.copytree(os.path.join(REPOSITORY, "web"), site_folder, ignore=shutil.ignore_patterns("*.md", "__pycache__"), dirs_exist_ok=True)
-    # The page's own code and style get one version stamp, built from their contents, in every reference to them.
-    # Without it a browser can mix a kept old file with a new one for up to ten minutes after a publish.
-    import hashlib, re
-    own_files = sorted(name for name in os.listdir(site_folder) if name.endswith((".js", ".css", ".html")))
-    stamp = hashlib.sha256(b"".join(open(os.path.join(site_folder, name), "rb").read() for name in own_files)).hexdigest()[:10]
-    for name in own_files:
-        path = os.path.join(site_folder, name)
-        text = open(path, encoding="utf-8").read()
-        text = re.sub(r'(from\s+"\./[A-Za-z-]+\.js)"', r'\1?v=' + stamp + '"', text)
-        text = re.sub(r'(new URL\("(?:worker|storageworker|regionsearch|regionhelper)\.js)"', r'\1?v=' + stamp + '"', text)
-        text = re.sub(r'((?:src|href)="(?:main\.js|style\.css|notice\.css))"', r'\1?v=' + stamp + '"', text)
-        open(path, "w", encoding="utf-8").write(text)
+    copy_page(site_folder)
     os.makedirs(data_folder)
     os.makedirs(vendor_folder)
     open(os.path.join(site_folder, ".nojekyll"), "w").close()   # GitHub Pages: serve the files as they are

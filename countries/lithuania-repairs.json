@@ -1,0 +1,12 @@
+{
+  "about": "As countries/finland-repairs.json. Lithuania's regional buses around Šiauliai: calls at a stop of the same name in the wrong town. The call is left out, the stop stays for the other lines. Impossible minutes are shared out afterwards (countries/finland-baltics/even_out.py).",
+  "repairs": [
+    {"stop": "Turgus", "beside": "Daugėliai III", "within_seconds": 300, "leave_out": "this call", "why": "The file means a stop of this name near Kuršėnai and gives the one in Šiauliai, 23 km away, 2 minutes before and after. Line M1."},
+    {"stop": "Turgus", "beside": "Daugėlių pervaža", "within_seconds": 300, "leave_out": "this call", "why": "The file means a stop of this name near Kuršėnai and gives the one in Šiauliai, 23 km away, 1 to 3 minutes before and after. Lines M6, M8 and M10."},
+    {"stop": "Tilžės st.", "beside": "Pavenčių geležinkelio stotis", "within_seconds": 300, "leave_out": "this call", "why": "The file means a stop of this name near Kuršėnai and gives the one in Šiauliai, 22 km away, 1 to 2 minutes before and after. Line M1."},
+    {"stop": "Tilžės g.", "beside": "Pavenčių geležinkelio stotis", "within_seconds": 300, "leave_out": "this call", "why": "The file means a stop of this name near Kuršėnai and gives the one in Šiauliai, 22 km away, 1 to 2 minutes before and after. Line M1."},
+    {"stop": "Vaidoto st.", "beside": "Linartai", "within_seconds": 300, "leave_out": "this call", "why": "The village stop between Kurtuvėnai and Linartai is meant; the file gives the stop in Šiauliai, 23 km away, 2 minutes before and after. Line 310."},
+    {"stop": "Odos gamykla Tilžė", "beside": "Maironio g.", "within_seconds": 300, "leave_out": "this call", "why": "The factory's stop in Radviliškis is meant; the file gives the one in Šiauliai, 22 km away, 2 minutes before and after. Line R39."},
+    {"stop": "Mokinių sus. v.", "beside": "Kruopiai", "within_seconds": 360, "leave_out": "this call", "why": "A pupils' stop between Kruopiai and Spaigiai, 4 km apart, is meant; the file puts it about 10 km to the west. Lines 59 and 62 (A62, B59, B62, C59, E59)."}
+  ]
+}

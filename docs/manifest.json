@@ -15,8 +15,8 @@
    "date": 20270113,
    "fill_date": 20261222,
    "train_date": 20270107,
-   "trips": 848447,
-   "hops": 16189193,
+   "trips": 848342,
+   "hops": 16188758,
    "trips_not_covered_by_deutschlandticket": 2052,
    "hops_not_covered_by_deutschlandticket": 17187,
    "tables": {
@@ -25,8 +25,8 @@
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-weekday.aed494ac55.bin",
-    "bytes": 6053569
+    "file": "data/service-day-weekday.a94964a501.bin",
+    "bytes": 6033296
    }
   },
   "friday": {
@@ -34,8 +34,8 @@
    "date": 20270115,
    "fill_date": 20261222,
    "train_date": 20270108,
-   "trips": 857792,
-   "hops": 16400904,
+   "trips": 857689,
+   "hops": 16400514,
    "trips_not_covered_by_deutschlandticket": 2105,
    "hops_not_covered_by_deutschlandticket": 17234,
    "tables": {
@@ -44,8 +44,8 @@
     "tomorrow": "saturday"
    },
    "file": {
-    "file": "data/service-day-friday.b53ba395eb.bin",
-    "bytes": 6077709
+    "file": "data/service-day-friday.a7ca5986b6.bin",
+    "bytes": 6057360
    }
   },
   "saturday": {
@@ -53,8 +53,8 @@
    "date": 20270116,
    "fill_date": 20261219,
    "train_date": 20270102,
-   "trips": 523262,
-   "hops": 10567537,
+   "trips": 523163,
+   "hops": 10567159,
    "trips_not_covered_by_deutschlandticket": 2046,
    "hops_not_covered_by_deutschlandticket": 17085,
    "tables": {
@@ -63,8 +63,8 @@
     "tomorrow": "sunday"
    },
    "file": {
-    "file": "data/service-day-saturday.69aa08af25.bin",
-    "bytes": 2946004
+    "file": "data/service-day-saturday.9c9f17f830.bin",
+    "bytes": 2931576
    }
   },
   "sunday": {
@@ -72,8 +72,8 @@
    "date": 20270117,
    "fill_date": 20261220,
    "train_date": 20270103,
-   "trips": 382690,
-   "hops": 7579730,
+   "trips": 382587,
+   "hops": 7579306,
    "trips_not_covered_by_deutschlandticket": 2066,
    "hops_not_covered_by_deutschlandticket": 17242,
    "tables": {
@@ -82,8 +82,8 @@
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-sunday.a42a5b4d7d.bin",
-    "bytes": 2235457
+    "file": "data/service-day-sunday.ece94e7994.bin",
+    "bytes": 2223728
    }
   }
  },

@@ -1,0 +1,20 @@
+{
+ "netherlands": {
+  "stations": "ae7a998f3e4357ea05d145523d8f4c232b9bc76f4a656ba12728b0f3019b0e47",
+  "days": {
+   "weekday": "183616aec0",
+   "friday": "f7885e0ed1",
+   "saturday": "c84c7b48ad",
+   "sunday": "66d82d7b7b"
+  }
+ },
+ "france": {
+  "stations": "da5b77a823850010059de551e7cfb2de2a6cf2387f1ebf6821f558309fc766ed",
+  "days": {
+   "weekday": "2159395f83",
+   "friday": "ce3990fdf2",
+   "saturday": "d8c205e6a0",
+   "sunday": "a9a1d35010"
+  }
+ }
+}

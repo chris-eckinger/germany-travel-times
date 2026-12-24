@@ -1,0 +1,22 @@
+{
+ "weekday": {
+  "before": "b8f225b68e",
+  "after": "2159395f83",
+  "trips": 41
+ },
+ "friday": {
+  "before": "8a332928b1",
+  "after": "ce3990fdf2",
+  "trips": 41
+ },
+ "saturday": {
+  "before": "fb9e36458b",
+  "after": "d8c205e6a0",
+  "trips": 42
+ },
+ "sunday": {
+  "before": "a9a1d35010",
+  "after": "a9a1d35010",
+  "trips": 0
+ }
+}

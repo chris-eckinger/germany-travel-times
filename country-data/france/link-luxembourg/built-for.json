@@ -1,0 +1,20 @@
+{
+ "luxembourg": {
+  "stations": "de62ca9cb7e06422fc0b04cd3692ac48856e823d03ab92a9296e26c5c3fd1a4c",
+  "days": {
+   "weekday": "e90388dfb7",
+   "friday": "5fd58ad386",
+   "saturday": "b1d7f1d04b",
+   "sunday": "ec0426de40"
+  }
+ },
+ "france": {
+  "stations": "da5b77a823850010059de551e7cfb2de2a6cf2387f1ebf6821f558309fc766ed",
+  "days": {
+   "weekday": "2159395f83",
+   "friday": "ce3990fdf2",
+   "saturday": "d8c205e6a0",
+   "sunday": "a9a1d35010"
+  }
+ }
+}

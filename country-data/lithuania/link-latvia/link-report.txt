@@ -1,6 +1,6 @@
 stations of latvia within 500 m of one of lithuania: 21; of lithuania: 4
 
-== weekday: trips touching the common stations: latvia 5,986, lithuania 22
+== weekday: trips touching the common stations: latvia 5,987, lithuania 22
   matched trips by line (latvia, lithuania): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 0
   inside the other country and unknown to its own feed, dropped: 0
@@ -41,6 +41,8 @@ seconds between the two halves at a seam:
 the same station in both countries: 2
     11 m  Turmanta  =  Turmantas  (name and place)
      6 m  Jelgava  =  Jelgava  (name and place)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 1
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 

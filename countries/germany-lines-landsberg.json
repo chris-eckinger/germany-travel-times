@@ -1,0 +1,22 @@
+{
+ "prefix": "",
+ "dates": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "lines": [
+  "8120/Landkreis Landsberg (Lech)",
+  "8140/Landkreis Landsberg (Lech)",
+  "8170/Landkreis Landsberg (Lech)"
+ ],
+ "take": [
+  "8120/Landkreis Landsberg (Lech)",
+  "8140/Landkreis Landsberg (Lech)",
+  "8170/Landkreis Landsberg (Lech)"
+ ],
+ "not_from": [
+  "Landsberg Hauptplatz"
+ ]
+}

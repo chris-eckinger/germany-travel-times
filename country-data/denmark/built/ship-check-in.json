@@ -1,0 +1,28 @@
+{
+ "rules": [
+  {
+   "operator": "Mols-Linien",
+   "minutes": 10,
+   "source": "https://bornholmslinjen.com/practical-information/getting-on-board"
+  },
+  {
+   "operator": "Øresundslinjen",
+   "minutes": 5,
+   "source": "https://www.oresundslinjen.dk/alt-det-praktiske/kom-godt-om-bord"
+  }
+ ],
+ "found": {
+  "Mols-Linien": {
+   "ships": 26,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0
+  },
+  "Øresundslinjen": {
+   "ships": 576,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 8
+  }
+ }
+}

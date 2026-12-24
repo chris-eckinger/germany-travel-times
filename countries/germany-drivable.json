@@ -1,0 +1,17 @@
+{
+ "about": "Lines on demand whose list of stops has too few minutes, for prep/drivable_lines.py. \"spread\": trips whose stops wrong_places.py spread between the stated minutes (up to 80 km/h in straight lines counts as an ordinary bus there; these are lists). \"whole\": every trip that is faster than a listed trip may be.",
+ "spread": [
+  "AST/Ostwestfalen-Lippe",
+  "6549-AST/Hamburger Verkehrsverbund",
+  "806/NVV ESM AST",
+  "811/NVV ESM AST",
+  "812/NVV ESM AST",
+  "880/NVV ESM AST",
+  "358/NVV - Faisy",
+  "MS14/DING und htv",
+  "7969/Autokraft Kiel"
+ ],
+ "whole": [
+  "8406/Regionalbus Ostbayern"
+ ]
+}

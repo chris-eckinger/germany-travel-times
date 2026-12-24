@@ -12,7 +12,7 @@
   "licence": "NLOD 2.0",
   "licence_url": "https://data.norge.no/nlod/no/2.0"
  },
- "bytes": 130767925,
+ "bytes": 133847370,
  "files": {
   "border-strip.bin": {
    "bytes": 37338367,
@@ -23,32 +23,32 @@
    "sha256": "765ac9c52a9d6a868834a1b81c7e37807b3f63091733d97716507f8b4ad5f956"
   },
   "built/service-day-friday.bin": {
-   "bytes": 707302,
-   "sha256": "95c9897d3b5f3eb78aca803e2f22b2bb6b217a0e20c499947485a6198435acdb"
+   "bytes": 707543,
+   "sha256": "b2c0f0bf6c6f018af3fdbdadcd84aea9f20984ed5a84cc21a16e739bcbe7f4f9"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 249767,
-   "sha256": "c0487f0f6f574f75a48d89728aecb770b5c852eaf1cbefe077600e97fc70eb40"
+   "bytes": 249743,
+   "sha256": "5739de7019d995791b8213762e9e30e8932001f13ff67c7ae13f14bda5355d22"
   },
   "built/service-day-sunday.bin": {
-   "bytes": 219966,
-   "sha256": "b6369c48c221edeb5ad62bc7004be035d23158d368b65e327e9cb05ee92826b1"
+   "bytes": 219902,
+   "sha256": "2c4bc8fa5a619f6f5942480f47e4477d152fc8549f2828c370a23ab413ae6e44"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 692806,
-   "sha256": "387f3b771aac045908cecb660068681f6b16397c9e2a6e63a1e413ad9f483938"
+   "bytes": 695158,
+   "sha256": "48302b670c381ca1767a2f7c0d61f9cdf16d9ead4b3a37809fccdab383eac97a"
   },
   "built/station-ids.txt.gz": {
    "bytes": 137499,
    "sha256": "06209207a7c713e1225db4e343fb8c6b6cc9d5f88d90d01ed9bede6aa5e1f6e7"
   },
   "built/stations.bin": {
-   "bytes": 657473,
-   "sha256": "4503381f0de87a0d73d7022194b39ba2a512ac2cef091bff0469a3a98eba6362"
+   "bytes": 657441,
+   "sha256": "fac4f04f93b2f4d32f5d567438628143e81bfd30d8c499f141ddb0ea9dda21a9"
   },
   "built/trip-facts-friday.tsv.gz": {
-   "bytes": 743421,
-   "sha256": "910e3ac09f079e6c9e60a002b59cd0bc312da57538db6439d1a99dff78780036"
+   "bytes": 743729,
+   "sha256": "549759de251756061969e83106e138b507d00e17510b65150a9fa8ab48ab4e73"
   },
   "built/trip-facts-saturday.tsv.gz": {
    "bytes": 427540,
@@ -59,32 +59,32 @@
    "sha256": "224d9ae6bad79c10b93359b59955ddcb8b6397fce9e33017b3b5495327fe5296"
   },
   "built/trip-facts-weekday.tsv.gz": {
-   "bytes": 736407,
-   "sha256": "7bb567fb4bc9cb9bd88fb0ee711c9cc540fa5d9906e43a1dc1ce21bb45b62a7b"
+   "bytes": 737263,
+   "sha256": "7c1db678c8716d720ba0024dbbb1eec71054e197118ed4fa43065842aafac4cb"
   },
   "land.geojson.gz": {
    "bytes": 8248256,
    "sha256": "e9bc66e11c936a5a6d686c5e70cea9f8870d33bb32c78c5aa415b9033a363911"
   },
   "tiles/coarse-000.bin": {
-   "bytes": 8443560,
-   "sha256": "1f1c629db06d97e88daf20a3e10fd0ba70694d354c2b018e7b85bc91e974aed8"
+   "bytes": 9183056,
+   "sha256": "62363dbb7e609b8fef8a504cb69ddced5568a10333470c4b791979e50f54d930"
   },
   "tiles/coarse-001.bin": {
-   "bytes": 5191399,
-   "sha256": "8d83b71391ff3bcb80adde45344a2093827d8fd0446b3f0aa86415d6d294d153"
+   "bytes": 6120023,
+   "sha256": "1814279e88d8d0394ab0a5dbdbd2ea600f5e230e039e9598fcb048a591d98254"
   },
   "tiles/footpaths.bin": {
-   "bytes": 183186,
-   "sha256": "3d6a124ccb5ca16c7f5cb9531283eb1b2ee11317330c6407cd1fc86e7ebb17f4"
+   "bytes": 334319,
+   "sha256": "6fdeea2a9a83c43d973bd2ecf05e2af977ed262e71e54b51f71f16be1fb27f8b"
   },
   "tiles/split-000.bin": {
-   "bytes": 5145618,
-   "sha256": "0e6fdceddc46c0af84c30b314b76d7fae1907561c85854374a2fcc49375cddf0"
+   "bytes": 6401106,
+   "sha256": "f0eec3e52609d650020195468e9a906f1ec4faacf202dd7c615debc0c3da367d"
   },
   "tiles/tiles.json": {
    "bytes": 802,
-   "sha256": "833b0d895fbd02a314f300ff7a3c6aacb29a5effdcf119e0f84b3457ad09309f"
+   "sha256": "a1d43302e384e72b600d44cb21aabb3b2c31ac898e77b81ad33cb9d6c6c0bb40"
   },
   "tiles_on_land.tar.xz": {
    "bytes": 10605924,
@@ -93,6 +93,10 @@
   "timetable.zip": {
    "bytes": 49925488,
    "sha256": "06e64154e100a5abb5fa5fd7fa1c27706f04d7e106ea421684650a217ae6eb32"
+  },
+  "built/ship-check-in.json": {
+   "bytes": 1067,
+   "sha256": "89ff9cca4b73e4d74f7f570910fa386c8b44773612f7f88ac9f5cc3c40f6a4ea"
   }
  }
 }

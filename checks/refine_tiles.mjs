@@ -51,8 +51,7 @@ globalThis.Worker = class {
   postMessage(message) { this.queue.push(structuredClone(message)); if (this.queue.length === 1) setTimeout(() => this.next(), 5); }
   next() {
     const message = this.queue[0], answer = (data) => { if (!this.isGone) this.onmessage({ data }); };
-    if (message.type === "start") { this.names = message.tiles.names; answer({ type: "ready", loadSeconds: 0, memoryBytes: 1 }); }
-    if (message.type === "tiles") this.names = message.tiles.names;
+    if (message.type === "tiles") { const isFirst = !this.names; this.names = message.tiles.names; if (isFirst) answer({ type: "ready", loadSeconds: 0, memoryBytes: 1 }); }
     if (message.type === "calculate") {
       const names = message.onlyTiles ? Array.from(message.onlyTiles, (tile) => this.names[tile]) : this.names;
       asked.push((message.onlyTiles ? "small " : "whole ") + message.tile);

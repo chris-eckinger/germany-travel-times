@@ -1,0 +1,13 @@
+{
+  "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py.",
+  "repairs": [
+    {"stop": "Jihlava,aut.nádr.", "beside": "Brno,Dolní nádraží", "within_seconds": 1200, "arrival_plus": 3600,
+     "why": "One coach arrives after 8 minutes, 79 km on, and then stands for 62 minutes. The other way takes 70: the arrival is one hour early."},
+    {"stop": "Ostrava,Vítkovice,PZ Rudná", "beside": "Ostrava,Svinov,mosty", "within_seconds": 120, "leave_out": ["Ostrava,Vítkovice,PZ Rudná"],
+     "why": "Lines 44 and 79 call one minute from Svinov,mosty and two from Svinov,Dubí, 5 km from the stop of this name in Vítkovice, whose place the map confirms. Which stop near Svinov is meant is not known."},
+    {"stop": "Mikulovice,ObÚ", "beside": "Plaveč", "within_seconds": 900, "leave_out": ["Mikulovice,ObÚ"],
+     "why": "The village near Znojmo has got the place of its namesake near Jeseník, 177 km away. Its stop Mikulovice,nám. stays."},
+    {"stop": "Česká Lípa,U Hřbitova", "position": [50.66121, 14.53825],
+     "why": "Town bus 207 calls one minute after Autodrom and one before Sosnová, but the file gives the place of the stop U Lesního hřbitova, 4 km away. OpenStreetMap has both sides of the road as Sosnová, U Hřbitova; this is the middle."}
+  ]
+}
