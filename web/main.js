@@ -2933,7 +2933,7 @@ function tryAgainButton() {
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
-  return { state, element, narrowScreen, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
+  return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
     range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
@@ -2952,7 +2952,7 @@ async function start() {
   element("townListButton").onclick = openTownList; element("townListCopy").onclick = copyTownList;
   element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
   // With the keyboard (detail 0) the next step after adding a place is the next search.
-  element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
+  element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (design && narrowScreen.matches) { state.selection = null; renderSelection(); element("searchInput").value = ""; } if (!event.detail) element("searchInput").focus(); };      // on a phone the new design frees the map, as the ＋ beside a result does
   element("creditsButton").onclick = showSources; loadSourceOutlines().then(renderSources).catch(() => { /* the button to all sources stays */ }); addEventListener("resize", renderSources);
   setUpSearch();
   renderStatus();

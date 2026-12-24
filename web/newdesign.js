@@ -88,7 +88,7 @@ export async function createDesign(page) {
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (key && key !== "more") openPart("");
+    const before = open; open = key; if (key && key !== "more") openPart(""); if (key) noteIsRead();
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
     more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open)); if (key === "gaps") writeGaps();
@@ -112,7 +112,9 @@ export async function createDesign(page) {
   // A card of a spot, from the map or the search, needs the room.
   new MutationObserver(() => { if (!open && !element("selectionCard").hidden) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
   let watchedMap = null; const watchMap = () => { const map = page.map(); if (!map || map === watchedMap) return; watchedMap = map; map.on("dragstart", () => mapTouched(false)); map.on("moveend", drawLand); };
-  function mapTouched() { standSources(false); if (!open) makeSmall(true); }
+  // On a phone the note of the trial goes once the visitor does something: it covers a third of the map.
+  const noteIsRead = () => { if (isPhone()) page.noteIsRead(); }; element("searchInput").addEventListener("input", noteIsRead);
+  function mapTouched() { noteIsRead(); standSources(false); if (!open) makeSmall(true); }
 
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
