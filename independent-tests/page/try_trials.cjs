@@ -1,0 +1,47 @@
+// node try_trials.cjs <served folder> <out folder> <phone|laptop> [names]: does what the strip of each trial says, with the example or with own places
+const path=require("path"),fs=require("fs"),{chromium}=require("playwright"),{serve,address}=require("./serve.js");
+const [folder,out,size,only=""]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});const phone=size==="phone";
+const P={Freiburg:[47.9977,7.8415],Bremen:[53.0831,8.8137],Brno:[49.1908,16.6128],Erfurt:[50.9725,11.0379],Bamberg:[49.9007,10.8996]};
+const T={
+ now:async h=>{await h.show();await h.text("button","Now");await h.settle();await h.shot("a");await h.say("#legend")},
+ picture:async h=>{await h.show();const d=h.page.waitForEvent("download",{timeout:20000}).then(async d=>{await d.saveAs(`${out}/picture-file.png`);return d.suggestedFilename()},()=>"no download");await h.text("button","Save as picture");h.note(await d);await h.wait(1500);await h.shot("a");await h.say("#pictureRow")},
+ spread:async h=>{await h.show();await h.page.click("#playSpread");for(const n of"abc"){await h.wait(1500);await h.shot(n)}},
+ copy:async h=>{await h.show();await h.page.click("#textButton");await h.wait(800);await h.shot("a");h.note(await h.page.evaluate(()=>navigator.clipboard.readText()).catch(e=>e.message))},
+ look:async h=>{await h.show();await h.page.click("#spotButton");await h.wait(800);await h.shot("a");const l=await h.page.evaluate(()=>navigator.clipboard.readText()).catch(e=>e.message);h.note(l);h.look=l},
+ undo:async h=>{await h.show();await h.page.click('button[aria-label="Remove place 2"]');await h.wait(1500);await h.shot("a");await h.text("button","Undo");await h.settle();await h.shot("b")},
+ window:async h=>{await h.show();h.note(await h.page.evaluate(()=>[...document.querySelectorAll("#windowSwitch button")].map(b=>b.innerText+":"+b.className+":"+b.getAttribute("aria-pressed")).join(" ; ")));await h.text("button","Best areas in detail");await h.wait(1500);if(phone)await h.page.click("#panelHeader");await h.wait(800);await h.shot("a")},
+ before:async h=>{await h.show();await h.settle();await h.wait(2000);await h.shot("a");await h.say("#legendBefore");h.note(await h.page.evaluate(()=>"hidden="+document.getElementById("legendBefore").hidden))},
+ before2:async h=>{await h.own(["Freiburg"]);await h.page.evaluate(()=>{const s=[...document.querySelectorAll("input[type=range]")].find(x=>x.offsetParent);s.value=Math.round((+s.max)*.5);s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))});await h.settle();await h.panel(1);await h.text("button","Sunday");await h.settle();await h.panel(0);await h.wait(1500);await h.shot("a");await h.say("#legendBefore")},
+ waiting:async h=>{await h.show();await h.panel(1);await h.text("button","Friday");await h.wait(250);await h.shot("a");await h.settle();await h.shot("b")},
+ tapped:async h=>{await h.show();await h.shot("a");h.note(await h.spot());await h.page.click("#trialStripClose").catch(()=>{});await h.own(["Erfurt"]);await h.page.touchscreen.tap(150,250).catch(()=>h.page.mouse.click(150,250));await h.settle();await h.wait(2500);await h.shot("b");h.note(await h.spot())},
+ marks:async h=>{await h.show();await h.page.click("#markButton");await h.wait(700);await h.shot("a");await h.panel(1);await h.text("button","Sunday");await h.settle();await h.panel(0);await h.wait(800);await h.shot("b")},
+ alone:async h=>{await h.show();await h.shot("a");await h.page.evaluate(()=>[...document.querySelectorAll("#aloneSwitch button")][1].click());await h.wait(2000);await h.shot("b")},
+ between:async h=>{await h.show();await h.page.evaluate(()=>document.querySelector("#betweenRow button").click());await h.wait(3500);await h.shot("a")},
+ scale:async h=>{await h.show();await h.page.evaluate(()=>document.querySelector("#scaleRow button").click());await h.wait(3500);await h.shot("a")},
+ around:async h=>{await h.show();await h.page.click("#aroundButton");await h.wait(3500);await h.shot("a")},
+ backcloses:async h=>{await h.show();await h.page.goBack({timeout:5000}).catch(e=>h.note("back: "+e.message.slice(0,60)));await h.wait(1000);h.note(await h.page.evaluate(()=>location.href+" card hidden="+document.getElementById("selectionCard")?.hidden).catch(e=>e.message));await h.shot("a")},
+ times:async h=>{await h.show();await h.page.fill("#searchInput","Bamberg");await h.wait(2500);await h.shot("a")},
+ resultmaps:async h=>{await h.show();await h.page.fill("#searchInput","Neustadt");await h.wait(3000);await h.shot("a")},
+ firsttap:async h=>{await h.show();const z=()=>h.page.evaluate(()=>germanyTravelTimes.mapView?.map.getZoom());h.note(await z());if(phone)await h.page.touchscreen.tap(200,520);else await h.page.mouse.click(700,400);await h.wait(2500);h.note(await z());await h.shot("a")},
+ example:async h=>{await h.show();await h.page.click("#exampleButton");await h.wait(1000);await h.settle();await h.shot("a")},
+ tidy:async h=>{await h.show();await h.panel(1);await h.shot("a");await h.panel(0);await h.add("Freiburg");await h.settle();await h.panel(1);await h.shot("b")},
+ slide:async h=>{await h.show();const c=await h.page.context().newCDPSession(h.page),t=(type,x,y)=>c.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});await t("touchStart",200,330);await h.wait(1200);await h.shot("a");for(let i=0;i<12;i++){await t("touchMove",200-i*6,330+i*8);await h.wait(40)}await h.wait(300);await h.shot("b");await t("touchEnd")},
+ cardnow:async h=>{await h.own(["Bremen"]);await h.page.evaluate(()=>germanyTravelTimes.mapView?.map.jumpTo({zoom:5}));await h.wait(3000);const y=phone?560:330,x=phone?200:800;if(phone)await h.page.touchscreen.tap(x,y);else await h.page.mouse.click(x,y);await h.wait(120);await h.say("#selectionValues");await h.wait(3000);await h.say("#selectionValues")},
+};
+(async()=>{const server=await serve(path.resolve(folder)),browser=await chromium.launch();
+for(const name of Object.keys(T)){if(only&&!only.split(",").includes(name))continue;const key=name.replace(/\d$/,""),notes=[];
+ const context=await browser.newContext({...(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:768}}),acceptDownloads:true,permissions:["clipboard-read","clipboard-write"]}),page=await context.newPage();page.on("pageerror",e=>notes.push("ERR "+e.message.slice(0,120)));
+ const h={page,wait:ms=>page.waitForTimeout(ms),note:x=>notes.push(String(x)),shot:n=>page.screenshot({path:`${out}/${name}-${n}.png`}),
+  say:async s=>notes.push(s+": "+await page.evaluate(q=>{const e=document.querySelector(q);return e?(e.offsetParent?"":"(not visible) ")+e.innerText.replace(/\s+/g," ").slice(0,220):"missing"},s)),
+  settle:async()=>{await page.waitForTimeout(400);await page.waitForFunction(()=>{const g=germanyTravelTimes;return !g.state.places.length||g.isComplete()},null,{timeout:45000,polling:150}).catch(()=>notes.push("not complete after 45 s"))},
+  show:async()=>{await page.click("#trialStripShow");await page.waitForTimeout(500);await page.waitForFunction(()=>!/Calculating/.test(document.getElementById("trialStrip").innerText),null,{timeout:60000});await page.waitForTimeout(700)},
+  text:async(tag,t)=>{const b=page.locator(tag+":visible",{hasText:new RegExp("^\\s*"+t+"\\s*$")}).first();await b.click({timeout:6000})},
+  panel:async open=>{if(phone&&(await page.evaluate(()=>document.getElementById("panel").classList.contains("collapsed")))===Boolean(open)){await page.click("#panelHeader");await page.waitForTimeout(500)}},
+  add:async n=>{await page.fill("#searchInput",n);await page.waitForSelector("#searchResults .addResult",{timeout:15000});await page.evaluate(()=>document.querySelector("#searchResults .addResult").click())},
+  own:async names=>{for(const n of names){await h.add(n);await h.wait(500)}await h.settle()},
+  spot:()=>page.evaluate(()=>{const g=germanyTravelTimes,s=g.state.selection,c=document.getElementById("selectionCard").getBoundingClientRect(),t=document.getElementById("trialStrip").getBoundingClientRect();if(!s)return"no selection";const m=g.mapView.map,b=s.point||s.centre||s;return JSON.stringify({keys:Object.keys(s),card:[c.top,c.bottom].map(Math.round),strip:[t.top,t.bottom].map(Math.round),at:b.longitude!==undefined?m.project([b.longitude,b.latitude]):null})}).catch(e=>e.message.slice(0,120))};
+ await page.route(u=>u.hostname==="photon.komoot.io",r=>{const q=new URL(r.request().url()).searchParams.get("q"),f=P[q]?[[q,...P[q]]]:q==="Neustadt"?[["Neustadt an der Weinstraße",49.35,8.14],["Neustadt in Holstein",54.107,10.81],["Neustadt an der Orla",50.735,11.745]]:[];return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify({type:"FeatureCollection",features:f.map(([name,a,b])=>({type:"Feature",geometry:{type:"Point",coordinates:[b,a]},properties:{name,country:"Germany",countrycode:"DE",osm_key:"place",osm_value:"town",type:"city"}}))})})});
+ try{const value={slide:"on",tapped:"visible",window:"on",waiting:"faded",firsttap:"closer",times:"results"}[key]||"on";await page.goto(address+"#trials=1&"+key+"="+value);await page.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000});await page.waitForTimeout(600);await T[name](h)}
+ catch(e){notes.push("FAILED "+e.message.slice(0,220));await h.shot("fail").catch(()=>{})}
+ console.log(name,"|",notes.join(" | "));await context.close()}
+await browser.close();server.kill();process.exit(0)})().catch(e=>{console.log("BROKEN",e.message);process.exit(1)});
