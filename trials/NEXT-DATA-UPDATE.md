@@ -60,3 +60,9 @@ From this I estimate 4 to 6 machine hours for the countries and 1 to 5 for the l
 - Changes on foot: slopes and station points took 20,980 of 895,280 over the limit of 1,000 metres. They come back with their new time (`keep_earlier_walks.py`), for every country; none is lost now.
 - Walks of tiles against the median house, six random areas: half are off by up to 22 seconds, before 75; among the much slower walks the new one is closer in 87 %.
 - Pellworm (173 tiles, 787 residents) has no walk to a stop any more. The island's paths have no connection to the mainland; the earlier walks of 3.5 to 5.6 hours led across the tidal flats. The data have no stop on the island: its ferry is missing.
+
+## Found while all countries were made again (24 December 2026)
+
+- **Ireland's map holds only the Republic.** Northern Ireland has to be cut out of the map of the United Kingdom and merged with it before the first step; else 49,234 of 101,374 changes on foot are gone. `checks/house_walks.py` can't see missing paths, because it compares walks that exist in both versions. The line "... left out, no way on the new paths" shows them: it has to be near 0 or consist of walks of many hours.
+- Iceland leaves out 5,494 such walks (half of the lost ones take 18 hours), Romania 13,016 (half of those of the large tiles over 16 hours).
+- **Tutova (Romania):** the paths north and south of the station are not joined in the map, and a station lies on one side only. Before, the south had no walk to it; now it has one, and about 1,400 residents in the north have lost theirs (13 minutes for the nearest). Needs a path in the map or a link by hand.
