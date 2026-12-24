@@ -1,0 +1,137 @@
+diff --git a/checks/site/share_check.js b/checks/site/share_check.js
+index 7390167..2b2b9a3 100644
+--- a/checks/site/share_check.js
++++ b/checks/site/share_check.js
+@@ -1,23 +1,25 @@
+-// What leaves the page gives nobody's home away: the copied text and its link, and the words beside "Save as picture":   node checks/site/share_check.js <site folder> <page>
++// "Copy as text": a line for every place with the time its card shows, no house numbers, the town for "My location", no link:   node checks/site/share_check.js <site folder> <page>
+ const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start] = process.argv;
+ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail.replace(/\n/g, " / ") + ")" : "")); };
+-const PLACES = [["Musterweg 12, Hannover", 52.3759, 9.732], ["Kassel", 51.3127, 9.4797], ["Erfurt", 50.9787, 11.0328]], SPOT = { lng: 9.935, lat: 51.536 }, AVERAGE = /^about (half an hour|1 hour|\d+½? hours) on average (from|to) our \d+ places, by public transport$/;
++const PLACES = [["Musterweg 12, Hannover", 52.3759, 9.732], ["Kassel", 51.3127, 9.4797], ["Erfurt", 50.9787, 11.0328]], SPOT = { lng: 9.935, lat: 51.536 };
+ (async () => {
+   const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), tab = await context.newPage();
+   tab.on("pageerror", (error) => check("no error on the page", false, error.message.slice(0, 160)));
+   const settled = async (places) => { await tab.waitForFunction((places) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === places && germanyTravelTimes.isComplete(), places, { timeout: 200000 }); await tab.waitForTimeout(800); };
+   const tap = async () => { await tab.evaluate((lngLat) => { const { map } = germanyTravelTimes; map.jumpTo({ center: lngLat, zoom: 9 }); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, SPOT); await tab.waitForFunction(() => / on average|longest trip/i.test(document.getElementById("selectionValues").innerText) && !document.getElementById("textButton").hidden, null, { timeout: 60000 }); await tab.waitForTimeout(1500); };
+   const text = async () => { await tab.evaluate(() => { if (document.getElementById("textBox").hidden) document.getElementById("textButton").click(); }); await tab.waitForTimeout(200); return tab.evaluate(() => document.getElementById("textToCopy").value); };
+-  const words = () => tab.evaluate(() => document.getElementById("pictureWords").textContent), noTime = (said) => !/\d\s*(h|min)\b|hour/.test(said.replace(/https?:\S+/g, "")), noPlace = (said) => !/Musterweg|Kassel|Erfurt|Hannover/.test(said);
+-  await tab.goto(address + start + "#trials=1&copy=on&picture=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 });
++  const rows = () => tab.evaluate(() => { const one = (row) => [...row.querySelectorAll(".eachName")].map((name, at) => name.textContent.replace(/ · weight .*/, "").replace(" 12,", ",") + ": " + row.querySelectorAll(".eachMinutes")[at].textContent); const row = document.querySelector("#selectionValues .eachTime"); return { rows: row ? one(row) : [], main: document.querySelector("#selectionValues b").textContent }; });
++  await tab.goto(address + start + ""); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 });
+   const open = async (places, more = {}) => { await tab.evaluate(([places, more]) => { const key = location.pathname.includes("trial") ? "travel-times-trial-v1" : "germany-travel-times-v1", kept = JSON.parse(localStorage.getItem(key) || "{}"); localStorage.setItem(key, JSON.stringify({ ...kept, places: places.map(([name, latitude, longitude, weight = 1]) => ({ identifierText: "", name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction: "from", ...more })); }, [places, more]); await tab.reload(); await settled(places.length); };
+-  await open(PLACES.slice(0, 1)); await tap(); let said = await text(); check("one place: name and link, no time", noTime(said) && noPlace(said) && /#.*spot=/.test(said), said); check("one place: the picture's words", /almost to the street/.test(await words()), await words());
+-  await open(PLACES); await tap(); said = await text(); check("three places: only the average, in half hours", AVERAGE.test(said.split("\n")[1]) && said.split("\n").length === 3 && noPlace(said), said); check("three places: the picture's words", /roughly where they are/.test(await words()), await words());
+-  const equal = said.split("\n")[1], link = said.split("\n")[2];
+-  await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((button) => button.textContent.trim() === "Longest trip").click()); await tab.waitForTimeout(2500); said = await text(); check("\"Longest trip\" is one person's time: the average all the same", said.split("\n")[1] === equal && noPlace(said), said);
++  const LAST = /^Average times to there by public transport, door to door, Mon–Thu, by day$/;
++  await open(PLACES.slice(0, 1)); await tap(); let said = (await text()).split("\n"), card = await rows(); check("one place: the spot, the place with the card's time, what it is", said.length === 3 && said[1] === "Musterweg, Hannover: " + card.main && LAST.test(said[2]), said.join("\n"));
++  await open(PLACES); await tap(); said = (await text()).split("\n"); card = await rows(); check("three places: the card's times in the card's order, and its average", said.length === 6 && said.slice(1, 4).join() === card.rows.join() && said[4] === "Average: " + card.main && LAST.test(said[5]), said.join("\n"));
++  check("no house number, no link, no coordinates", !/12,|https?:|#|\d\.\d/.test(said.join("\n"))); const average = said[4];
++  await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((button) => button.textContent.trim() === "Longest trip").click()); await tab.waitForTimeout(2500); said = (await text()).split("\n"); check("\"Longest trip\": the same text", said[4] === average && said.length === 6, said.join("\n"));
+   await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((button) => button.textContent.trim() === "On average").click());
+-  await open([[...PLACES[0], 100], ...PLACES.slice(1)]); await tap(); said = await text(); check("one place counts 100 times: the text still counts everybody the same", said.split("\n")[1] === equal, said);
+-  const friend = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await friend.goto(link); await friend.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && !document.getElementById("selectionCard").hidden, null, { timeout: 60000 }); await friend.waitForTimeout(3000);
+-  const seen = await friend.evaluate(() => ({ name: document.getElementById("selectionName").textContent, places: germanyTravelTimes.state.places.length })); check("the link opens the spot, without the sender's places", seen.places === 0 && seen.name.length > 3, JSON.stringify(seen));
++  await open([[...PLACES[0], 3], ...PLACES.slice(1)]); await tap(); said = (await text()).split("\n"); card = await rows(); check("unequal weights are said", said[4] === "Average, some count more: " + card.main, said.join("\n"));
++  await open(PLACES, { direction: "to" }); await tap(); said = (await text()).split("\n"); check("the other way: \"from there\"", /^Average times from there /.test(said[5]), said.join("\n"));
++  await open([["My location", 51.5553, 9.915], ...PLACES.slice(1)]); await tap(); await text(); await tab.waitForTimeout(2500); said = (await text()).split("\n"); check("\"My location\" becomes the town", !/My location|chosen point/.test(said.join()) && said.some((line) => /^(near )?Göttingen: /.test(line)), said.join("\n"));
++  await open([["Lindenweg 3", 52.3759, 9.732], ["Lindenweg 5", 51.3127, 9.4797]]); await tap(); said = (await text()).split("\n"); check("two of one name keep apart", said.some((line) => line.startsWith("Lindenweg (1): ")) && said.some((line) => line.startsWith("Lindenweg (2): ")), said.join("\n"));
+   console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
+ })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
+diff --git a/web/index.html b/web/index.html
+index 0ffb477..20968c7 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -118,7 +118,7 @@
+       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
+       <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
+       <button id="moreButton" type="button" aria-expanded="false" aria-controls="selectionValues" hidden>More</button>
+-      <div id="textBox" hidden><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
++      <div id="textBox" hidden><span class="note">The names of your places and their times. You can change it first.</span><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
+     </div>
+   </div>
+ 
+diff --git a/web/main.js b/web/main.js
+index 76c9cde..d11d709 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1058,7 +1058,7 @@ function openLinkedList(linked) {
+ // Trial "look": a link to one spot of the map ("look here"). It holds the middle of the chosen tile and nothing of the sender's places;
+ // whoever opens it sees the time from the own places, which stay in the own browser.
+ let spot = null;
+-const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return (trialChoice("look") === "on" || trialChoice("copy") === "on") && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
++const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return trialChoice("look") === "on" && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
+ function linkToSpot(tile) {
+   const [latitude, longitude] = tiles.point(tile);
+   return location.origin + location.pathname + [linkFragment() || "#", "spot=" + (latitude / 1e7).toFixed(4) + "," + (longitude / 1e7).toFixed(4), trialFragmentPart()].filter(Boolean).join("&").replace("#&", "#");
+@@ -1078,27 +1078,30 @@ async function showSpot() {
+   const isNarrow = narrowScreen.matches, height = mapView.map.getContainer().clientHeight;
+   mapView.map.fitBounds(boundsAround([...points, spot]), { padding: isNarrow ? { top: Math.min(400, height * 0.5), bottom: Math.min(210, height * 0.27), left: 40, right: 40 } : { top: 80, bottom: 80, left: 420, right: 80 }, maxZoom: settings.zoomAfterAdding, duration: 0 });
+ }
+-// Trial "copy": this spot as a message for the others: its name, a link to it and, from two places on, the average in steps of half an hour. Never one person's
+-// time, and with one place none at all: a few such messages would narrow a home in the country down to some hundred residents (research/after-the-spot.md).
+-// Each person counts the same here: with 10 to 1 the average would be the time of one of them. House numbers are left out.
++// "Copy as text": this spot as a message for a messenger: its name, a line for every place with its time as the card shows it, the average, and what
++// the times are. The group knows whose place is whose; who copies it decides who gets it. House numbers are left out, "My location" becomes the town.
+ // The text is seen, and can be changed, before it is copied; nothing leaves the page by itself.
+-const halfHours = (minutes) => { const steps = Math.max(1, Math.round(minutes / 30)), hours = Math.floor(steps / 2); return steps === 1 ? "half an hour" : steps === 2 ? "1 hour" : hours + (steps % 2 ? "½" : "") + " hours"; };
+-function averageToShare(tile, jobs) {
+-  if (new Set(jobs.map((job) => job.tile)).size < 2) return NaN;
+-  if (placeTimesReady() && jobs.length <= settings.placesNamedPerTile) { const parts = partsThatCount(); return jobs.reduce((sum, job) => sum + regionMap.timeAt(keyOf(job), tile, parts), 0) / jobs.length; }
+-  return longestShown() || fairnessShown() || new Set(jobs.map((job) => job.weight)).size > 1 ? NaN : valueAt(tile);
+-}
+ function textOfCard(tile) {
+-  const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
+-  const day = kindLabel(state.kindOfDay) + ", " + (nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? "average over " + (hoursInWords() || "some hours of the day") : nightIsApart() ? "average by day" : "average of all hours");
+-  const average = averageToShare(tile, jobs), name = nameToShare(element("selectionName").textContent), way = state.direction === "to" ? "to" : "from";
+-  return [name + (average === average ? " (" + day + ")" : ""), average === average ? "about " + halfHours(average) + " on average " + way + " our " + jobs.length + " places, by public transport" : "", linkToSpot(tile)].filter(Boolean).join("\n");
++  const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || isTheOnlyPlace(tile) || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
++  const hours = nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? hoursInWords() || "own hours" : nightIsApart() ? "by day" : "day and night";
++  const own = state.places.find((place) => place.tile === tile), lines = [own ? sharedName(own) : sharedName({ name: element("selectionName").textContent, tile })];
++  const places = jobs.map((job) => state.places.find((place) => place.tile === job.tile) || job), names = namesForTitle(places.map(sharedName));
++  if (jobs.length === 1) lines.push(names[0] + ": " + minutesText(value));
++  else if (placeTimesReady()) {
++    // The order of the card: longest first.
++    const parts = partsThatCount(), each = jobs.map((job, index) => ({ name: names[index], weight: job.weight, minutes: regionMap.timeAt(keyOf(job), tile, parts) })), isEqual = new Set(each.map((one) => one.weight)).size === 1;
++    each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
++    lines.push(...each.map((one) => one.name + ": " + minutesText(one.minutes)));
++    if (each.every((one) => one.minutes === one.minutes)) lines.push((isEqual ? "Average: " : "Average, some count more: ") + minutesText(averageOf(each.map((one) => one.minutes), each.map((one) => one.weight))));
++  } else lines.push((new Set(jobs.map((job) => job.weight)).size === 1 ? "Average" : "Average, some count more") + " of " + jobs.length + " places: " + minutesText(value));
++  return [...lines, "Average times " + (state.direction === "to" ? "from" : "to") + " there by public transport, door to door, " + kindLabel(state.kindOfDay) + ", " + hours].join("\n");
+ }
+ let textFor = "";                                     // what the text in the open box was made for; what the visitor has changed in it stays until then
+ function renderText() {
+-  const button = element("textButton"), box = element("textBox"), selection = state.selection, text = trialChoice("copy") === "on" && selection && !state.places.some((place) => place.tile === selection.tile) ? textOfCard(selection.tile) : "";
++  const button = element("textButton"), box = element("textBox"), selection = state.selection, text = selection && !isComparing() ? textOfCard(selection.tile) : "";
++  if (!box.hidden && text && !towns) townsToShare([...state.places, { name: element("selectionName").textContent }]);      // brings the card again when the towns are there
+   button.hidden = !text; if (!text) { box.hidden = true; textFor = ""; }
+-  button.setAttribute("aria-expanded", String(!box.hidden)); if (!box.hidden && textFor !== text) { textFor = text; element("textToCopy").value = text; element("textToCopy").rows = Math.min(8, text.split("\n").length + 1); }
++  button.setAttribute("aria-expanded", String(!box.hidden)); if (!box.hidden && textFor !== text) { textFor = text; element("textToCopy").value = text; element("textToCopy").rows = Math.min(12, text.split("\n").length + 2); }
+ }
+ async function copyText() {
+   const field = element("textToCopy"), button = element("textCopy");
+@@ -1924,7 +1927,10 @@ const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?
+ // Needs the towns where a spot was tapped (townsToShare); without them such a spot stays "a chosen point".
+ // "My location" says nothing to others, and tells them where the visitor was: treated like a tapped spot.
+ const isSpot = (place) => Boolean(place.near && place.near.isTapped) || [place.name, place.apart && place.apart.name].includes("My location");
+-const townsToShare = async (places) => { if (!towns && places.some(isSpot)) { loadTowns(); await townsLoading; } };
++const needsTown = (place) => place.name === "My location" || /\u00b0/.test(place.name || "");
++// The name others get: as in the list, without a house number; only "My location" and bare coordinates become the town.
++const sharedName = (place) => (needsTown(place) ? nearestTownTo(place.tile) : nameToShare(place.name || "Place"));
++const townsToShare = async (places) => { if (!towns && places.some((place) => isSpot(place) || needsTown(place))) { loadTowns(); await townsLoading; } };
+ // The list knows the middle of a town, not its edge: within 3 km (large cities: 5 km) a spot counts as in it.
+ function nearestTownTo(tile) {
+   if (!towns) return "a chosen point";
+diff --git a/web/settings.js b/web/settings.js
+index 5aacbc4..3e67c04 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -215,7 +215,6 @@ export const TRIALS = [
+   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
+   { key: "changes", label: "What changes from the spot before", options: [{ key: "off", label: "Not said" }, { key: "on", label: "Who travels less, who more" }], default: "off", look: "Add two or more places and zoom in to a region. Tap one town, then another. Do you see whom each of them suits better?" },
+-  { key: "copy", label: "Copy as text", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Add two or more places, tap a town, and copy the text into a message: its name, a link and the average, no single time. Would your friends understand it?" },
+   { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }, { key: "buzz", label: "The same, with a tick at a new colour" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },

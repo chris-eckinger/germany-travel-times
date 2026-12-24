@@ -78,7 +78,7 @@ A shared spot stands behind the "#" of the link; browsers do not send that part 
 | The device position | "My location" | "My location" |
 | Warning beside the button | names without house numbers | with one place: "shows where your place is, almost to the street" |
 
-So the newer build already repairs the street; it should not be left out when the pictures are switched on for everybody.
+**Superseded the same day** by the owner: the name of the street may stand in the picture, only the house number stays out ([sharing.md](sharing.md)). "My location" still becomes the town.
 
 **With the patch** (tried in the newer build): "How long from Göttingen", "How long from Göttingen and Marburg". The name in the visitor's own list stays "My location".
 

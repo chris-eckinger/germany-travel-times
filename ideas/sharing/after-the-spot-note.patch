@@ -1,0 +1,15 @@
+diff --git a/research/after-the-spot.md b/research/after-the-spot.md
+index 58adb3d..dd93def 100644
+--- a/research/after-the-spot.md
++++ b/research/after-the-spot.md
+@@ -2,6 +2,10 @@
+ 
+ Research note, 24 December 2026. What do people do right after the map has shown them a good area, and does the page leave them stuck? Nothing was built.
+ 
++> **The five rules below no longer hold** (24 December 2026, corrected by the owner). What the visitor copies or saves on purpose may hold the name of every place and its exact time as the card shows it, also for a single place.
++> **Why:** a group that looks for a place to meet knows where everybody lives, and the times are the point of the message. And the places on the map need not be anybody's home; they can be any places.
++> **What stays:** the page sends nothing by itself, names go without house numbers, "My location" becomes the town, and one short line says before sharing what is in it. The link to one spot is dropped. The calculations of how much times give away stay below as a record; they are no reason for a rule any more.
++
+ ## Rules for everything that is shared
+ 
+ Agreed with the lead session on 24 December 2026. Hold every new feature against these five lines; the reasons are in [How much do times to several spots give away?](#how-much-do-times-to-several-spots-give-away) and [What does a saved picture give away?](#what-does-a-saved-picture-give-away).
