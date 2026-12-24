@@ -1,0 +1,18 @@
+import { createRequire } from "node:module"; import http from "node:http"; import fs from "node:fs"; import path from "node:path";
+const { chromium, devices } = createRequire(import.meta.url)("playwright"), [kind] = process.argv.slice(2), root="site/docs";
+const TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
+const server = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f)); }); await new Promise((d) => server.listen(0, d));
+const P={Kassel:[51.3155,9.4979],Berlin:[52.52,13.405],Augsburg:[48.3706,10.8978],Koeln:[50.94,6.96],Rostock:[54.09,12.14],Stuttgart:[48.78,9.18]};
+const browser = await chromium.launch({ args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost"] });
+for (const name of Object.keys(P)) for (const zoom of [1, 2]) {
+  const page = await (await browser.newContext(kind === "phone" ? devices["Pixel 5"] : { viewport: { width: 1280, height: 800 } })).newPage(); page.on("pageerror", (e) => console.log("ERROR", e.message));
+  await page.addInitScript((P) => { const f = window.fetch; window.fetch = async (a, o) => { const u = String(a.url || a); if (!u.includes("photon")) return f(a, o); const q = new URL(u).searchParams.get("q"), [la, lo] = P[q]; return new Response(JSON.stringify({ features: [{ geometry: { coordinates: [lo, la] }, properties: { name: q, osm_key: "place", osm_value: "city", type: "city", country: "Germany", countrycode: "DE" } }] }), { headers: { "content-type": "application/json" } }); }; window.spans = []; new BroadcastChannel("spans").onmessage = (e) => spans.push(e.data); }, P);
+  await page.goto(`http://localhost:${server.address().port}/trial/`); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 90000 }); await page.waitForTimeout(1500);
+  const before = await page.evaluate(([c, z]) => { const m = germanyTravelTimes.map; if (m.jumpTo) m.jumpTo({ center: [c[1], c[0]], zoom: z - 1 }); else m.setView(c, z, { animate: false }); return Boolean(m.jumpTo); }, [P[name], zoom]); await page.waitForTimeout(2500);
+  await page.fill("#searchInput", name); await page.waitForSelector(".addResult"); await page.evaluate(() => { spans.length = 0; window.t0 = performance.timeOrigin + performance.now(); document.querySelector(".addResult").click(); });
+  let last = -1; for (let i = 0; i < 40; i++) { await page.waitForTimeout(500); const n = await page.evaluate(() => spans.length); if (n && n === last && i > 6) break; last = n; }
+  const { spans, t0 } = await page.evaluate(() => ({ spans, t0 })); const by = {}; for (const s of spans) (by[s.me] ||= []).push(s);
+  fs.appendFileSync("spans-"+kind+".jsonl", JSON.stringify({name,zoom,spans:Object.values(by).flatMap((l,w)=>l.map((s)=>({w,region:s.region,tiles:s.tiles,from:s.from-t0,to:s.to-t0})))})+"\n");
+  const first = Math.min(...spans.map((s) => s.from)) - t0, end = Math.max(...spans.map((s) => s.to)) - t0, busy = Object.values(by).map((l) => Math.round(l.reduce((n, s) => n + s.to - s.from, 0)));
+  console.log(kind, name, "zoom", zoom, "| regions", spans.length, "tiles", spans.reduce((n, s) => n + s.tiles, 0), "| first tile work after", Math.round(first), "ms, last done", Math.round(end), "ms | busy per worker", busy.join("/"), "| idle between", Object.values(by).map((l) => Math.round(Math.max(...l.map((s) => s.to)) - t0)).join("/")); await page.context().close(); }
+process.exit(0);

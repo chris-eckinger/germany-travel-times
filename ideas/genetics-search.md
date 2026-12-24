@@ -1258,3 +1258,25 @@ No station worth repairing among the 25 most frequent, nor among the 40 lines lo
 - **Swapped stops:** is the way much shorter with two neighbouring stops exchanged? 105 places, 3,499 trips. Most frequent are taxi buses on call that list their area by the alphabet, all in one minute. The timetable build already takes such trips out when the stops lie more than 3 km apart. Only at 9 places, 106 trips, do other trips run in the sensible order.
 
 Not worth a repair or a check of its own.
+
+## As slow as the slowest (web search: tail latency; tried, small gain)
+
+**There.** A search engine cuts its index into parts and is only as fast as the slowest part. So the cost of a question is estimated beforehand, and what will take long is treated differently. Processors with fast and slow cores, as phones have them, make it harder. Read, abstracts only:
+- "Delayed-Dynamic-Selective (DDS) Prediction for Reducing Extreme Tail Latency in Web Search", https://doi.org/10.1145/2684822.2685289
+- "Prediction and Predictability for Search Query Acceleration", https://doi.org/10.1145/2943784 (with fast and slow cores)
+- "Optimal Aggregation Policy for Reducing Tail Latency of Web Search", https://doi.org/10.1145/2766462.2767708
+- "Characterization and analysis of a web search benchmark", https://doi.org/10.1109/ispass.2015.7095818 (many small parts help weak processors)
+
+**Here.** The page gives each region to one worker and shares them by number of tiles. Measured in Chromium, adding one place, six cities, two runs each (`trials/slowest-worker/`; no real phone, the computer was not slowed down):
+
+| | Laptop, 3 workers | Phone view, 2 workers |
+|---|---|---|
+| Busiest worker compared with the mean, now | 1.32 times | 1.17 times |
+| Same, if the cost of each region were known beforehand | 1.10 | 1.05 |
+| Same, shared by tiles strictly in order | 1.20 | 1.11 |
+
+The number of tiles explains the time only in part (correlation 0.86 and 0.62): the region of a big city takes longer than its tiles suggest.
+
+**What it would bring.** On the laptop roughly 0.2 of 2.3 to 4.3 seconds, reckoned from the table, not tried in the page; on the phone view less than 0.1 of 2.4 to 4.8 seconds, because there the search takes most of the time. **Not recommended by itself.**
+
+**Open.** On a real phone with unequal cores the slow one could hold up the picture: in a pure calculation with one core at 40% speed, sharing by tiles takes 1.6 to 1.8 times as long as the best sharing, "whoever is free takes the next region" 1.0 to 1.4 times. Whether a browser puts a worker on a slow core for long can only be measured on a phone.
