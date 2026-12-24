@@ -67,6 +67,7 @@
 | 5zzc | Buttons for an unsteady hand | checked, nothing to do | on a phone the important buttons are at least 32 points; only zoom and source links are smaller, and a miss there does no harm |
 | 5zzd | The same grey looks different beside other colours | calculation, confirms the trial `legendcolours=map` of the reading-maps session | today half of the colours on open land are nearest to a shorter time in the legend; with that trial none |
 | 5zze | The warning that comes every time (medicine warnings in hospitals) | support for the trial `gaps=near` of the astronomy ideas | the sentence about Delmenhorst takes a third of the card's text, in Göttingen too; a study with 112 doctors and nurses shows that repeated warnings are heeded less |
+| 5zzf | **Other hours for each place of a list,** as neighbouring slices in MRI leave out different lines | method, works, but no gain over the golden order (5b) | one hour for each of 47 places: 93 to 95% of the colours right, with the same hour for all 88 to 92%; the golden order gets there with 6 searches |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1926,6 +1927,29 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Where the comparison breaks down.** A doctor must answer a warning, our reader only skips a sentence. And the sentence must not vanish without the town list being good: a town missing from the list would then be silent.
 
+### 5zzf. Other hours for each place of a list
+
+**The principle.** An MRI scanner takes neighbouring slices of the body. If each slice leaves out other measurements, the gaps do not fall on the same spot, and the slices help each other.
+
+**Read.** Full text: a scanner program that decides for all slices together where and how much to measure ([2026](https://arxiv.org/abs/2611.24081), preprint); neighbouring slices take different lines. Main parts of the full text: a comparison of ways to choose the next measurement ([2026](https://arxiv.org/abs/2611.37548), preprint). An order fixed beforehand for all patients did as well as one that looks at each patient, and always taking the best next step did as well as planning ahead. Both agree with the golden order (5b): it takes the best next step.
+
+**Here.** Every place of a long list is calculated for a few hours only, each place for other hours, so that their errors do not add up (`different_hours.py`). 12 lists out of 96 places in Germany, Monday to Thursday, every 81st tile, "Overall" (14 hours). Tiles in the right colour, lists of 47, from / to:
+
+| Hours per place | The same for all | Other hours for each | For comparison: one place alone |
+|---|---|---|---|
+| 1 | 88 / 92% | **93 / 95%** | 77 / 80% |
+| 2 | 96 / 96 | 97 / 97 | 88 / 89 |
+| 3 | 98 / 97 | 98.5 / 99 | 92 / 92 |
+| 4 | 99 / 97 | 99 / 99 | 95 / 95 |
+
+A single hour for each of 47 places gives nearly the whole day. As a principle it works.
+
+**Against what we have, it does not win.** The golden order reaches 93% with 6 full searches; here it takes 47 short ones. Both together (`golden_and_hours.py`, 15 lists of 47): with 10 places in golden order 95.3 / 95.2% with all hours, 94.6 / 94.0% with the same 4 hours for all, 94.6 / 94.4% with other hours for each. So other hours for each add nothing "from" and little "to".
+
+**What stays:** in golden order, 4 hours per place cost about one tile in a hundred. By the times of the astronomy ideas (their idea 2: "from" 38% shorter, "to" no shorter) 10 places with 4 hours take about as long as 6 with all, and have 95 instead of 93% right. Only for a first picture "from": the full hours have to be calculated afterwards. The time was not measured here.
+
+**Limits.** The choice of hours was made once, on places some of which are also in the later lists; the weights of the hours were always learnt from places outside the list.
+
 ## 6. Tried and dropped
 
 **Keeping the timetable in a phone's memory for longer** (`second_place.js`, c5d0fa03, phone size, Chromium on a computer with 4 cores). On phones the page lets go of the timetable search 1.5 seconds after its last work, on computers after 3 minutes. The thought: somebody adds a second place after 20 seconds and pays for loading it again. Göttingen added 20 seconds after Kassel was ready: 5.8 seconds as today, 5.7 when it is kept for a minute. One run each. With the processor slowed to a quarter, 10.6 and 11.4 seconds; there the first place was not finished yet when the wait began, so these two only say that no large gain hides there. The page's note said "ready" 20 seconds after the first place in both cases, so it is not certain that the search had really been let go in between. The short limit has a measured reason: together with other steps it brought the highest memory with three places from about 1.8 to 1.4 GB. It stays. Not tried on a real phone.
@@ -2178,6 +2202,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Decision aids for patients | PubMed: one search, three abstracts ([2013](https://doi.org/10.1016/j.socscimed.2012.11.020), [2016](https://doi.org/10.1177/0272989X15626397), [2021](https://doi.org/10.1177/0272989X211014163)): somebody should look at every option before settling, and see how each fits what matters to them; few of 98 aids showed that | our weights do this; what they can and cannot do is measured in the notes on fair division |
 | Finding the way in hospitals | PubMed: one search, two abstracts. In one Indian hospital 98% of those asked got there, but had to check with staff ([2024](https://doi.org/10.7759/cureus.65435)); older people in Guangzhou asked others first ([2024](https://doi.org/10.1016/j.heliyon.2024.e25003), the journal has published an expression of concern) | nothing taken over |
 | Which picture hangs where at the start (radiology) | PubMed: one search, one abstract that fits ([2021](https://doi.org/10.1007/s00256-021-03733-8)): a program sorts and straightens X-rays before the doctor looks | nothing taken over |
+| Which measurement next, new preprints | one search, 15 hits, one full text and the main parts of another | 5zzf; the fixed order of 5b holds up |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
