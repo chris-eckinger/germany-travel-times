@@ -1,5 +1,5 @@
 diff --git a/web/index.html b/web/index.html
-index 300d5771..f1f8c1a7 100644
+index f93469ed..965924da 100644
 --- a/web/index.html
 +++ b/web/index.html
 @@ -202,6 +202,7 @@
@@ -9,20 +9,20 @@ index 300d5771..f1f8c1a7 100644
 +<section id="mapWords" aria-label="The map in words"><button id="mapWordsButton" type="button" class="quiet">Describe the map in words</button><div id="mapWordsText" tabindex="-1"></div></section>
  <div id="legend">
    <div id="legendTitle"></div>
-   <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div>
+   
 diff --git a/web/main.js b/web/main.js
-index a5c4e16d..05fbad60 100644
+index 2a41e560..c4cf2970 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -602,6 +602,7 @@ function renderFairnessLegend() {
-   box.innerHTML = "<div class=\"fairnessSteps\"><div class=\"compareWords\"><span>unequal</span><span>equally long</span></div>" + fields(FAIRNESS_COLOURS) + "<div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + FAIRNESS_BORDERS.map((border) => "<span>" + border + "%</span>").join("") +
-     "</div></div><div class=\"fairnessNone\"><div class=\"compareWords\"><span>" + settings.noConnectionLabel + "</span></div>" + fields([NO_CONNECTION_COLOUR]) + "</div>";
- }
+@@ -622,6 +622,7 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
+ 
+ // The page's own names of dayparts are written small within a line; a visitor's names stay as they are.
+ const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
 +const LEGEND_IN_WORDS = "Colours: green up to 30 minutes, blue up to 1 hour, yellow to orange up to 2 hours, light to dark red up to 6 hours, purple up to 24 hours, brown beyond.";
  const OLD_COLOURS_TEXT = " Faded: as before the change.";
  // While a list is being calculated, the heading says of how many places the map already shows the average.
  // Two places on one tile share a search: the picture is whole when all searches are in, not when they are as many as the places.
-@@ -612,6 +613,7 @@ function openListText() {
+@@ -632,6 +633,7 @@ function openListText() {
    const name = String((current.own ? state.ownLists : prestoredLists)[current.index].name), short = name.replace(/\s*\([^)]*\)$/, "") || name;
    return (short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short) + " (" + state.places.length + " places)";
  }
@@ -30,10 +30,10 @@ index a5c4e16d..05fbad60 100644
  function renderLegend() {
    renderFilter(); renderAlone(); renderFront();
    const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
-@@ -627,10 +629,11 @@ function renderLegend() {
+@@ -646,10 +648,11 @@ function renderLegend() {
+     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
    // Before the first place the heading says what the map is about.
-   let titleText = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : quickestShown() ? "Quickest place compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
-   if (state.places.length && fairnessShown()) titleText = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (titleText[0].toLowerCase() + titleText.slice(1)).replace(/^average /, "");
+   const titleText = showsStartMap() ? "How far everyone is: average travel time from each spot" : !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : quickestShown() ? "Quickest place compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
 -  writeText(title, titleText);
 +  writeText(title, legendTitleText = titleText); renderWordsSoon();
    // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
@@ -43,7 +43,7 @@ index a5c4e16d..05fbad60 100644
    if (!scale.childElementCount) {
      for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
        const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
-@@ -733,9 +736,82 @@ function renderStatus() {
+@@ -751,9 +754,81 @@ function renderStatus() {
    if (!loadingText) announceStatus(text, busy, heard);
  }
  
@@ -60,7 +60,6 @@ index a5c4e16d..05fbad60 100644
 +function renderWordsSoon() {
 +  if (!wordsAreWanted) return; const box = element("mapWordsText"); clearTimeout(wordsTimer);
 +  if (!state.places.length) { wordsAbout = ""; writeText(box, "Choose a place first, by the search. Then the map is described here."); return; }
-+  if (fairnessShown() === "fairness") { wordsAbout = ""; writeText(box, "The map shows fairness now. It is described in words with “On average” or “Longest trip”."); return; }
 +  if (placesAreApart()) { wordsAbout = ""; writeText(box, APART_TEXT); return; }
 +  if (wordsAbout !== wordsMark()) { wordsAbout = ""; writeText(box, "The description comes when the map is calculated."); }
 +  wordsTimer = setTimeout(renderWords, 600);
@@ -108,7 +107,7 @@ index a5c4e16d..05fbad60 100644
 +    await pause(150);
 +  }
 +  if (round !== walkRound) return;
-+  const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
++  const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
 +  // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
 +  let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
 +  if (walkZoom !== null && Math.abs(zoom - walkZoom) > 0.05) way = ". One step is now " + (step < 10 ? step.toFixed(1) : Math.round(step)) + " kilometres";
@@ -127,7 +126,7 @@ index a5c4e16d..05fbad60 100644
  function announceStatus(text, busy, heard) { announce(busy ? heard : text); }
  
  function renderCalculations() {
-@@ -2533,6 +2609,8 @@ async function start() {
+@@ -2489,6 +2564,8 @@ async function start() {
      onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
      onBackground: (isAvailable) => { if (!isAvailable) showFinderNote(NO_BACKGROUND, true); else if (finderNoteText === NO_BACKGROUND) showFinderNote(""); },
    });
@@ -136,7 +135,7 @@ index a5c4e16d..05fbad60 100644
    // Trial "slide" (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it. "buzz": the phone ticks when the finger comes into another of the five colours.
    let readTile = -1, readRange = null;
    followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide !== "off",
-@@ -2587,7 +2665,7 @@ async function start() {
+@@ -2543,7 +2620,7 @@ async function start() {
        if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
        if (what === "values" || what === "done") showValuesSoon();
        if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
@@ -241,7 +240,7 @@ index 00000000..8f940375
 +  return { sentences: sentences.filter(Boolean), lists: lists.filter(({ entries }) => entries.length) };
 +}
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 5b093a9a..dc5cd378 100644
+index 1cab801b..626f67a8 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -669,6 +669,19 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
@@ -264,7 +263,7 @@ index 5b093a9a..dc5cd378 100644
    // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
    function shortestIn(bounds) {
      if (!target.size || !isComplete()) return null;
-@@ -1071,7 +1084,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1078,7 +1091,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
      nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
@@ -274,7 +273,7 @@ index 5b093a9a..dc5cd378 100644
      // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
      time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
 diff --git a/web/style.css b/web/style.css
-index 9e59c7c8..1b41c4a9 100644
+index 0aa4dc89..364fc4bc 100644
 --- a/web/style.css
 +++ b/web/style.css
 @@ -361,6 +361,17 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;

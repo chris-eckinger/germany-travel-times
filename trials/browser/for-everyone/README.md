@@ -1,6 +1,6 @@
 # For everyone: translation, the map without seeing it, sideways, contrast, legend
 
-24 December 2026. Three patches for `web/`, made on 7eed0417. They go in one after the other: `1-translation.patch`, `2-words-and-keys.patch` (needs 1), `3-sideways-contrast-legend.patch` (works without the others but for one line). No new file from outside, no new library, nothing new is sent anywhere.
+24 December 2026. Three patches for `web/`, made on 30e45236 (the page with the start map). They go in one after the other: `1-translation.patch`, `2-words-and-keys.patch` (needs 1), `3-sideways-contrast-legend.patch` (works without the others but for one line). No new file from outside, no new library, nothing new is sent anywhere.
 
 ## 1. The page in a translating browser
 
@@ -32,7 +32,7 @@ Sentences were whole already, but for links and bold words inside them, which tr
 From two ideas of other sessions: the text from `ideas/living-navigation.md` (23), the keys from `ideas/astro-physics.md` (38), where the reading behind them is named. Changed here:
 
 - **In words:** a button "Describe the map in words" that only the keyboard and screen readers find. Until somebody presses it nothing is loaded or worked out. Then: how far half and nine in ten of the residents in view are, how far one gets in each direction, and up to twelve towns, chosen by size and never by time. The towns come from the page's own `towns.json`; how large they are is counted from the tiles in view, so the extra file of the draft is not needed.
-- **Arrow keys:** a ring in the middle of the map and the time there, then the place: "3 hours, near Kefferhausen". Enter opens the card, H says how far it is from the first place. Where the map is still being calculated it says so after two seconds, and the time when it is there; the draft gave up after five. The tones of the draft are left out.
+- **Arrow keys:** a ring in the middle of the map and the time there, then the place: "3 hours, near Kefferhausen". Enter opens the card, H says how far it is from the first place. Before the first place it gives the time of the start map. Where the map is still being calculated it says so after two seconds, and the time when it is there; the draft gave up after five. The tones of the draft are left out.
 - Times are read out as "1 hour 5 minutes", not "1 h 05", and the colour scale as one sentence.
 
 `words_walk.js` passes at laptop and phone size. Ten steps gave ten answers, the slowest after 0.9 seconds.
@@ -48,20 +48,16 @@ From two ideas of other sessions: the text from `ideas/living-navigation.md` (23
 
 Looked at with `looks.js` in Chromium at 844 x 390 and 667 x 375 with a notch of 47 pixels, and at 1366 x 768 in both contrast settings. No real phone. On the smallest phones held sideways the last button of a long card has to be scrolled to, as before.
 
-## Checks with all three patches
+## Checks with all three patches, on 30e45236
 
-| Check | On 7eed0417 | On earlier states of the page (0db21335, 3d2cb054) |
-|---|---|---|
-| `translated.js`, Chrome's way, phone | all the same | passed, laptop too |
-| `translated.js`, Safari's way, laptop | all the same | passed, phone too |
-| `words_walk.js`, laptop | passed | passed |
-| `words_walk.js`, phone | all steps but one passed; that one was a fault of the test, corrected since and not run again at this size | passed |
-| `short_card_check`, phone | 53 passed | 53 passed |
-| `search_rows_check` | 18 passed | 18 passed |
-| `tidy_check` | 45 passed, then my time limit | 50 passed |
-| `fairness_page_check`, phone | not run | 15 passed |
-| `slider_note_check`, `printing_check` | not run | passed on eabdeb21; `printing_check` later had one step fail because a calculation ended during it, and then ran into my time limit with and without the patches |
+| Check | Result |
+|---|---|
+| `translated.js`, Chrome's way at phone size and Safari's way on a laptop | all the same, no script errors, no name treated as a word |
+| `words_walk.js`, laptop and phone, in Chromium | passed |
+| `words_walk.js`, laptop and phone, in WebKit for Linux 2.52 | passed |
+| `short_card_check`, phone | 53 passed |
+| `search_rows_check` | 18 passed |
+| `slider_note_check` | 27 passed |
+| `tidy_check` | 47 of 50; the same three steps fail without the patches, because the card now has the start map's line where they expect none |
 
-Fail in the same way with and without the patches on 3d2cb054: `short_card_check` on a laptop (the card with one place is not shorter) and one step of `picture_words_check`. Cannot run: `compare_check` asks for `allValues`, which the page no longer has. `trial_guide_check` needs the page unpacked and was not run.
-
-All in Chromium. Not run in WebKit yet.
+In WebKit the keys were sent by script, not pressed. Not run on this state: `fairness_page_check` (15 passed on an earlier one) and `printing_check` (passed on eabdeb21; later one step failed because a calculation ended during it, and then it ran into my time limit with and without the patches). On 3d2cb054 `short_card_check` on a laptop and one step of `picture_words_check` failed with and without the patches. `street_map_first.patch` from `../slow-start` goes in after these three as well; the four together were not run.

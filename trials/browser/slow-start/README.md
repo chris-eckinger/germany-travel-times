@@ -63,7 +63,7 @@ Not tried: Firefox, real phones, the street map's failures in WebKit, a page tha
 
 `14 places`, `49 places` and `Friday` ran before the repair for the silent storage was added. `site_check.js` stops early, with this patch and without it: it asks the page for something only the older page had. Not tested: Firefox, real phones, 49 places at phone size.
 
-## The street map first (`street_map_first.patch`, made on 714e386e)
+## The street map first (`street_map_first.patch`, made on 30e45236)
 
 On a first visit over a slow line, without a place in the address or from before, the page waits with all countries until the first tiles of the street map are there, for 20 seconds at most. A tap or a new place does not wait. Four changes:
 
@@ -106,4 +106,22 @@ The grey tiles without a tap: at 10 Mbit/s after 11.6 and 11.7 instead of 6.1 an
 | The one step that failed: "before any place the tiles are grey" | With the slow way forced it has to fail, as the grey comes later by design. Without, it failed once while other tests kept the machine busy, and passed 2 of 2 times when nothing else ran |
 | WebKit, phone size, slow way forced, against Chromium | first and return visit with three places 2 of 2, 14 places 1 of 1, no value different |
 
-Not measured: memory with the patch. The page opened with an example (6 MB) from b76d6155 on and no longer does since 7eed0417; the two together were not measured either. The patch applies on 7eed0417, but was not run there.
+**Together with the start map, 24 December.** The page now opens with the start map instead of the example. It asks for its file (0.36 MB) only after the first tiles, so the order becomes street map, tiles, start map, and neither had to be changed. Measured on 7eed0417 with the start map added, phone size, processor slowed four times, two rounds in turn, nothing else running:
+
+| Line | Street map, before | with | Own colours, early tap, before | with | Own colours, late tap, before | with |
+|---|---|---|---|---|---|---|
+| 10 Mbit/s | 20.0, 21.9 | 9.7, 10.9 | 25.4, 29.5 | 15.4, 15.8 | 33.4, 37.3 | 21.2, 23.0 |
+| 25 Mbit/s | 15.4, 16.9 | 7.7, 8.1 | 18.7, 21.3 | 13.7, 14.1 | 24.2, 25.0 | 18.3, 20.1 |
+| 4 Mbit/s | 24.0, 25.3 | 16.5, 16.9 | 30.0, 30.4 | 26.7, 27.1 | 39.1, 39.6 | 32.9, 33.8 |
+
+The start map's colours if nobody taps, one visit each with the patch, two before: at 10 Mbit/s after 13.2 seconds (before 12.4 and 13.3), at 4 after 22.8 (22.0 and 21.7), at 25 after 11.7 (9.1 and 7.1). So on a middling line they come 3 to 4 seconds later; that is the price.
+
+The same patch on 30e45236, which has the start map built in: `region_page_check.js` at phone size passes 40 of 43. The three failures come with the same numbers on 30e45236 without the patch:
+
+| Step that fails | Why |
+|---|---|
+| "before any place the tiles are grey" | the start map colours them now; the check does not know it yet |
+| "now" | the page works out the trips that leave now, the check still expects the average of the weekday |
+| "Clear" leaves grey tiles | the start map comes back, as it should |
+
+Memory at rest without a place, phone size, in Chromium's own books: the page 112.0 MB of buffers with and without the patch, each of the two tile workers 68. No difference. In them stand three times 32 MB, the working memory of the hexagon library in the page and in each tile worker. That looks like 96 MB to gain and is not: it is reserved, not used. Loading the library in Node adds 32 MB in the books and 3.5 MB in fact (three runs). Memory while calculating was not measured with the patch.
