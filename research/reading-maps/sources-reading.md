@@ -163,3 +163,9 @@ Web search (some queries shortened here, marked ...):
 - Not read in full although relevant: Chen 2025 (closed), Ullah 2016 (open, download failed), Wilke 2013.
 - No reader study with several origins, on 24-hour means, or on phones with hexagon travel-time maps.
 - Searched on 24 December 2026 in OpenAlex: the 21 works on maps that cite [Plumlee and Ware 2006](https://vislab-ccom.unh.edu/pdfs/PlumleeWareZoom.pdf) (the 15 newest looked at); user studies of travel-time maps from 2025 on; comparing two spots on a phone map. Still no reader study of a travel-time map with several origins.
+
+## Searched again, 24 December 2026: when everything is coloured
+
+OpenAlex, by meaning, in English, the first 15 results each: (1) user studies of travel-time maps and variability, from 2025; (2) maps coloured everywhere against maps that show only the reachable area. No study compares the two kinds of travel-time map. One older find touches it, **abstract only**:
+
+- Yeh and Wickens 2001, [Attentional filtering in the design of electronic map displays](https://doi.org/10.1518/001872001775870359). Several experiments with military maps; the abstract gives no number of people. Colour and brightness helped to tell kinds of things apart. Letting people hide things by a key press cost more time than the emptier map saved. For our page (my own judgement): it speaks for a picture that can be read without touching "Show tiles", which is so today. It is no reason to remove the slider, whose question is another one: "where within an hour?"

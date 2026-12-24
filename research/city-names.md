@@ -54,7 +54,7 @@ Counted with the timetables of `19bdc606`. Romania has railway stations only so 
 
 ## What speaks against it
 
-- **26,385 stops stay without their city:** at the edges, and in large municipalities of the north and Great Britain (County Durham 1,600, Leeds 800).
+- **26,385 stops stay without their city:** at the edges, and in large municipalities of the north and Great Britain (Durham 1,661, Leeds 817).
 - "None wrong" is measured with the same boundaries the outlines come from. The number says that rounding and cutting do no harm, not that every boundary in OpenStreetMap is right.
 - Names get longer. Beside places in other cities they are cut off earlier on a phone.
 - The search does not find "München Marienplatz" by the added city.
