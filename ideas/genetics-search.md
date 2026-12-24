@@ -1029,12 +1029,12 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 |---|---|---|
 | `48.1372, 11.5755`, also with commas, N/E, degrees and minutes | sent outside | the spot, nothing sent |
 | Link from Google Maps, Apple Maps, Bing or OpenStreetMap that holds a spot | the whole link sent outside | the spot, with its name if the link has one; nothing sent |
-| Link that holds only words ("Rathaus Leipzig") | the whole link sent outside | only the words are searched |
+| Link that holds only words ("Rathaus Leipzig") | the whole link sent outside | "This link holds a name but no spot. Search for: Rathaus Leipzig". Nothing sent |
 | Short link (`maps.app.goo.gl/…`), route, any other page | the whole link sent outside | "This link does not say where it leads. Copy the address instead, or the coordinates." Nothing sent |
 | A spot outside the map (New York) | sent outside | "Nothing found in the countries on this map." |
 
-**Checked:** 35 of 35 examples right (`check_pasted.mjs`; addresses made by hand after the forms I know, no link copied from the real maps); none of the 353,106 stop names of the German timetable is taken for a spot; six of the cases in the browser (`browser.mjs`), with no script error.
+**Checked:** 43 of 43 examples right, and none of the 33 with links or coordinates causes a request; the search of before fails the same check (`checks/pasted_links.mjs`, in the patch; addresses made by hand after the forms I know, no link copied from the real maps); none of the 353,106 stop names of the German timetable is taken for a spot; six of the cases in the browser (`browser.mjs`), with no script error.
 
-**Suggestion for the owner:** take it in. The patch `trials/pasted-places/pasted_places.patch` fits `web/` of the interface session (56b66084), alone or with `trials/town-names/town_names.patch` in either order; with both, `search_order` and `station_order` pass (the station files were those of the packing before). Without it, at least links should not be sent outside.
+**Accepted** as a repair for everybody, for the step of the second builder. The patch `trials/pasted-places/pasted_places.patch` fits `web/` of the interface session (56b66084), alone or with `trials/town-names/town_names.patch` in either order; with both, `pasted_links`, `search_order` and `station_order` pass (the station files were those of the packing before).
 
 **Limits.** Short links are what phones share most, probably, and they cannot be read without asking the other company. The other maps can change the form of their links at any time; then the sentence appears instead of a wrong place. Not tried: Safari, Firefox, a phone.

@@ -1,5 +1,31 @@
+diff --git a/checks/pasted_links.mjs b/checks/pasted_links.mjs
+new file mode 100644
+index 0000000..2cd5fd8
+--- /dev/null
++++ b/checks/pasted_links.mjs
+@@ -0,0 +1,20 @@
++//   node checks/pasted_links.mjs [web folder]
++// what the search field makes of coordinates and links (addresses made by hand after the forms the maps use, no real shared links).
++import path from "node:path"; import { pathToFileURL } from "node:url";
++const web = process.argv[2] || new URL("../web", import.meta.url).pathname; globalThis.location ||= new URL("http://localhost/");
++const { pastedPlace } = await import(pathToFileURL(path.resolve(web, "pasted.js")).href);
++const at = (la, lo, name = "") => ({ latitude: la, longitude: lo, name }), ask = (words) => ({ unread: true, words }), unread = { unread: true, words: "" };
++const cases = [["48.1372, 11.5755", at(48.1372, 11.5755)], ["48.1372 11.5755", at(48.1372, 11.5755)], ["48,1372 11,5755", at(48.1372, 11.5755)], ["48,1372, 11,5755", at(48.1372, 11.5755)], ["(48.1372, 11.5755)", at(48.1372, 11.5755)], ["48.1372° N, 11.5755° E", at(48.1372, 11.5755)], ["51.5007, -0.1246", at(51.5007, -0.1246)], ["51.5007 N 0.1246 W", at(51.5007, -0.1246)],
++  ["48°08'14\"N 11°34'32\"E", at(48.13722, 11.57556)], ["48° 8′ 14″ N, 11° 34′ 32″ O", at(48.13722, 11.57556)], ["geo:48.1372,11.5755?z=15", at(48.1372, 11.5755)],
++  ["https://www.google.com/maps/place/Marienplatz+1,+80331+M%C3%BCnchen/@48.1300,11.5000,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d48.1372!4d11.5755", at(48.1372, 11.5755, "Marienplatz 1, 80331 München")], ["https://www.google.de/maps/@48.1372,11.5755,15z", at(48.1372, 11.5755)], ["https://www.google.com/maps?q=48.1372,11.5755", at(48.1372, 11.5755)],
++  ["https://www.google.com/maps/search/?api=1&query=Marienplatz+M%C3%BCnchen", ask("Marienplatz München")], ["https://www.google.com/maps/place/Rathaus+Leipzig/@51.3300,12.3700,15z", ask("Rathaus Leipzig")], ["https://maps.app.goo.gl/AbCdEf123", unread], ["Rathaus https://maps.app.goo.gl/AbCdEf123", unread], ["https://www.google.com/maps/dir/Berlin/Leipzig/@51.9,12.8,9z", unread],
++  ["https://maps.apple.com/?ll=48.1372,11.5755&q=Marienplatz", at(48.1372, 11.5755, "Marienplatz")], ["https://maps.apple.com/?address=Marienplatz%201,%20M%C3%BCnchen", ask("Marienplatz 1, München")], ["https://www.openstreetmap.org/?mlat=48.1372&mlon=11.5755#map=17/48.1000/11.5000", at(48.1372, 11.5755)], ["https://www.openstreetmap.org/#map=17/48.1372/11.5755", at(48.1372, 11.5755)], ["https://www.bing.com/maps?cp=48.1372~11.5755&lvl=16", at(48.1372, 11.5755)], ["https://example.org/flat/123", unread], ["maps.app.goo.gl/AbCdEf123", unread], ["Rathaus maps.app.goo.gl/AbCdEf123", unread], ["google.com/maps/dir/Berlin/Leipzig", unread], ["www.google.com/maps/@48.1372,11.5755,15z", at(48.1372, 11.5755)], ["https://osm.org/go/0JAf", unread], ["https://", unread], ["https://www.google.com/maps/place/X/@0,0,3z/data=!3d95.5000!4d11.5000", unread], ["http://localhost/#spot=48.1372,11.5755", at(48.1372, 11.5755)],
++  ["Straße des 17. Juni 135", null], ["Marienplatz 1, 80331 München", null], ["80331", null], ["10, 12", null], ["Platz 5 3.10", null], ["München Hbf", null], ["Q7, 24", null], ["91.5000, 11.5755", null], ["S+U Pankow", null], ["Hauptstr. 12.14", null]];
++let wrong = 0; for (const [text, wanted] of cases) { const got = pastedPlace(text), same = !wanted || !got ? got === wanted : wanted.unread ? got.unread === true && (got.words || "") === wanted.words : got.latitude !== undefined && Math.abs(got.latitude - wanted.latitude) < 2e-5 && Math.abs(got.longitude - wanted.longitude) < 2e-5 && got.name === wanted.name; if (!same) { wrong++; console.log("WRONG", text, JSON.stringify(got)); } }
++// The page's own search: none of these may ask the address search, or anybody else. A plain name must, or this check would see nothing.
++const asked = []; globalThis.fetch = async (address) => { asked.push(String(address)); return new Response('{"features":[]}'); };
++const { search } = await import(pathToFileURL(path.resolve(web, "search.js")).href), noNames = async () => { throw new Error("no names"); };
++const run = (text) => Promise.race([search(text, { latitude: 48, longitude: 11 }, noNames, () => true, { countryCodes: ["DE"], box: "5,47,15,55" }, async () => {}).catch(() => null), new Promise((done) => setTimeout(done, 2500))]);
++for (const [text, wanted] of cases) if (wanted) { asked.length = 0; const answer = await run(text), right = answer && (wanted.unread ? answer.source === "unread" : answer.source === "pasted" && answer.results.length === 1); if (asked.length || !right) { wrong++; console.log("WRONG", text, asked.length ? "asked " + asked[0] : JSON.stringify(answer)); } }
++asked.length = 0; await run("Leipzig"); if (!asked.some((address) => address.includes("photon") && address.includes("Leipzig"))) { wrong++; console.log("WRONG: a plain name is not searched, this check sees nothing"); }
++console.log(cases.length + " texts, " + cases.filter(([, wanted]) => wanted).length + " of them links or coordinates: " + (wrong ? wrong + " wrong" : "all right, nothing sent for these")); process.exit(wrong ? 1 : 0);
 diff --git a/web/main.js b/web/main.js
-index 7fb7d94..cd0ae79 100644
+index 7fb7d94..96cae22 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -1172,7 +1172,7 @@ function setUpSearch() {
@@ -7,19 +33,19 @@ index 7fb7d94..cd0ae79 100644
      show(answer.results, question); box.dataset.source = answer.source; box.dataset.question = question;
      if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
 -    showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
-+    showFinderNote(answer.source === "unread" ? "This link does not say where it leads. Copy the address instead, or the coordinates." : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
++    showFinderNote(answer.source === "unread" ? (answer.words ? "This link holds a name but no spot. Search for: " + answer.words : "This link does not say where it leads. Copy the address instead, or the coordinates.") : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
        : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
      if (pickFirst && answer.results.length) pick(answer.results[0]);
      pickFirst = false;
 diff --git a/web/pasted.js b/web/pasted.js
 new file mode 100644
-index 0000000..1fba898
+index 0000000..267a287
 --- /dev/null
 +++ b/web/pasted.js
 @@ -0,0 +1,33 @@
 +// What is typed or pasted into the search field when it is no name: coordinates, or a link from another map. Read here, asked of nobody.
 +// pastedPlace(text) gives null (a name or an address: search as usual), { latitude, longitude, name } (name may be ""),
-+// { question } (a link that holds only words: search for these) or { unread: true } (a link that does not say where).
++// or { unread: true, words } (a link that does not say where; words: the name it holds, or ""). No link is ever searched for outside.
 +const NUMBER = String.raw`[+-]?\d{1,3}[.,]\d{2,}`, PAIR = new RegExp(`^\\(?\\s*(${NUMBER})\\s*°?\\s*([NS]?)\\s*[,;/ ]\\s*(${NUMBER})\\s*°?\\s*([EOW]?)\\s*\\)?$`, "i");
 +const DEGREES = /^(\d{1,2})\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|''|′′)\s*)?([NS])[\s,;/]*(\d{1,3})\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|''|′′)\s*)?([EOW])$/i;
 +const toNumber = (text) => Number(String(text || 0).replace(",", "."));
@@ -36,22 +62,22 @@ index 0000000..1fba898
 +  const plain = String(text || "").trim(), direct = coordinates(plain);
 +  if (direct) return direct;
 +  if (/^geo:/i.test(plain)) return coordinates(plain.slice(4).split(/[?;]/)[0]) || { unread: true };
-+  const inside = /https?:\/\/\S+/i.exec(plain) || /^(?:www\.|maps\.|goo\.gl\/)\S+$/i.exec(plain);      // "Share" on a phone puts a name before the link
++  const inside = /\bhttps?:\/\/\S*/i.exec(plain) || /(?:^|\s)((?:[\w-]+\.)+(?:com|org|net|gl|de|eu|at|ch|fr|nl|be|uk|it|es|dk|no|se|cz|me|io|app)[/?#]\S*|www\.\S+)/.exec(plain);      // "Share" on a phone puts a name before the link
 +  if (!inside) return null;
-+  let link; try { link = new URL(/^http/i.test(inside[0]) ? inside[0] : "https://" + inside[0]); } catch (error) { return { unread: true }; }
++  const written = inside[1] || inside[0]; let link; try { link = new URL(/^http/i.test(written) ? written : "https://" + written); } catch (error) { return { unread: true }; }
 +  const value = (key) => link.searchParams.get(key) || "", path = link.pathname, hash = link.hash.slice(1), named = words((/\/place\/([^/@]+)/.exec(path) || [])[1] || "");
 +  const name = coordinates(named) ? "" : named, pin = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(path), isRoute = /\/dir\//.test(path) && !value("destination");
 +  if (isRoute) return { unread: true };      // two or more places: which one is meant?
-+  if (pin) return place(Number(pin[1]), Number(pin[2]), name);
++  if (pin) return place(Number(pin[1]), Number(pin[2]), name) || { unread: true };
 +  if (value("mlat") && value("mlon")) return place(Number(value("mlat")), Number(value("mlon"))) || { unread: true };
 +  let question = name;
 +  for (const key of ["ll", "coordinate", "destination", "daddr", "query", "q", "address"]) { const found = coordinates(value(key), key === "ll" && !coordinates(value("q")) ? value("q") : ""); if (found) return found; if (key !== "ll" && key !== "coordinate") question = question || value(key); }
 +  const middle = /\/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(path) || /(?:^|&)map=[\d.]+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/.exec(hash) || /(?:^|&)spot=(-?\d+\.\d+),(-?\d+\.\d+)/.exec(hash) || /^(-?\d+\.\d+)~(-?\d+\.\d+)$/.exec(value("cp")) || /^(-?\d+\.\d+),(-?\d+\.\d+)/.exec(value("map"));
-+  if (question) return { question };      // the words are the place, the middle only the view
++  if (question) return { unread: true, words: question };      // the words are the place, the middle only the view
 +  return (middle && place(Number(middle[1]), Number(middle[2]))) || { unread: true };
 +}
 diff --git a/web/search.js b/web/search.js
-index 1c4cfef..0eae060 100644
+index 1c4cfef..c0fd165 100644
 --- a/web/search.js
 +++ b/web/search.js
 @@ -268,6 +268,7 @@ export function belowShown(shown, results) {
@@ -62,15 +88,14 @@ index 1c4cfef..0eae060 100644
  // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
  // area: { countryCodes, box }: where to search. loadNames(): the station names.
  // prepare(results): loads what isOnMap needs to judge these results.
-@@ -275,6 +276,15 @@ export function belowShown(shown, results) {
+@@ -275,6 +276,14 @@ export function belowShown(shown, results) {
  // stay the first entries of the full answer.
  export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
    const ticket = (runningRequest = {});
 +  // Coordinates and links from other maps are read here and never sent to the address search.
 +  const pasted = pastedPlace(question);
-+  if (pasted && pasted.unread) return { source: "unread", results: [] };
-+  if (pasted && pasted.question) question = pasted.question;
-+  else if (pasted) {
++  if (pasted && pasted.unread) return { source: "unread", words: pasted.words || "", results: [] };
++  if (pasted) {
 +    const { latitude, longitude } = pasted, label = pasted.name || latitude.toFixed(4) + ", " + longitude.toFixed(4);
 +    await prepare([pasted]);
 +    return ticket === runningRequest ? { source: "pasted", results: isOnMap(latitude, longitude) ? [{ label, detail: "", latitude, longitude }] : [] } : null;
