@@ -191,3 +191,5 @@ node $OLDPWD/ideas/medical-imaging/notes_seen.js $PAGE $REPOSITORY
 for k in 1500 60000; do for s in 1 4; do node $OLDPWD/ideas/medical-imaging/second_place.js $PAGE $REPOSITORY $k 20000 $s; done; done
 # idea 5zzf: other hours for each place of a list; the same together with the golden order
 for f in wf wt; do python3 $OLDPWD/ideas/medical-imaging/different_hours.py $W $f; python3 $OLDPWD/ideas/medical-imaging/golden_and_hours.py $W $f; done
+# section 6: a few places searched to the end, the others only near
+for f in wf wt; do python3 $OLDPWD/ideas/medical-imaging/near_and_far.py $W $f; done
