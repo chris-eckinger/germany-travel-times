@@ -10,39 +10,19 @@ const TOWNS = {
 // places: names from TOWNS, none for a trial about the empty page; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
-// limits: the longest trip of each place in minutes (trial "limits"); press: a button that is pressed at the end; slide: the step of the slider "Leaving"; leaving: first hour and number of hours of the trip picker, which opens;
+// press: a button that is pressed at the end; slide: the step of the slider "Leaving"; leaving: first hour and number of hours of the trip picker, which opens;
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
   night: { places: ["Praha"], tap: [[15.77, 50.03]], point: CARD },
-  slide: { places: ["Odense"], needs: { least: 1, on: "phone" } },
-  firsttap: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
-  tapped: { places: ["Leipzig"], tap: [[12.3, 51.95]], point: CARD, needs: { on: "phone" } },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
   level: { places: [], now: "Your places are kept.", point: "#placesSection", needs: { most: 0 } },
-  shortcard: { places: ["Tübingen"], tap: [[9.21, 48.49]], point: CARD, needs: { least: 1 } },
-  cardnow: { places: ["Lyon"], centre: [3.5, 46.8], zoom: 6, tap: [[3.08, 45.78]], point: CARD, needs: { least: 1 } },
   tidy: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
-  card: { places: ["Aarhus"], tap: [[9.4, 56.45]], point: CARD, needs: { on: "laptop" } },
   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
   resultmaps: { places: ["Köln"], point: "#searchInput" },
-  opening: { places: ["Tübingen"], isAdded: true },
-  legendunits: { places: ["Dijon"], point: "#legendScale" },
-  limits: { places: THREE, limits: [180, 90, 180], tap: [[5.6909, 50.8503]], point: "#selectionValues", needs: { least: 1 } },
-  townlist: { places: THREE, set: { filterMinutes: 180 }, press: "#townListButton", point: "#townListText", needs: { least: 1 } },
-  lasttrip: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#tripLines", needs: { least: 1 } },
-  meet: { places: THREE, tap: [[5.6909, 50.8503]], press: "#meetButton", point: "#meetLine", needs: { least: 2, most: 12, mostOnPhone: 6 } },
-  hours: { places: ["Lyon"], tap: [[3.08, 45.78]], point: ".hoursChart", needs: { least: 1 } },
-  rhythm: { places: ["Lyon"], tap: [[5.72, 45.19]], point: "#tripLines", needs: { least: 1, most: 1 } },
-  nearest: { places: THREE, set: { across: "quickest" }, point: "#acrossSwitch", needs: { least: 2, most: 12, mostOnPhone: 6 } },
-  whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], press: "#compareButton", point: "#compareLoses", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   when: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1 } },
   whenplace: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1, on: "laptop" } },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
-  overview: { places: TWO, centre: [9.4896, 51.3183], zoom: 10.5, point: "#overviewButton", needs: { least: 1 } },
-  week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
-  back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
-  ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 

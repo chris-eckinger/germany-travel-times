@@ -17,8 +17,8 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
   const said = (text) => (text === "the same" ? 0 : (/ less$/.test(text) ? -1 : / more$/.test(text) ? 1 : NaN) * minutesOf(text)), all = (one) => one.average + ": " + (one.line || "no line") + " " + one.names.map((name, at) => name + " " + one.changes[at]).join(", ");
   // Rostock lies outside the view here, where no visitor can tap: its name can come later than its times.
   const isRight = (now, before) => {
-    const difference = minutesOf(now.average) - minutesOf(before.average), start = now.line.replace(/^(On average|Longest trip) /, "");
-    return !/\d° N/.test(now.line) && (/\d° N/.test(before.name) || now.line.includes(before.name)) && (Math.abs(difference) <= 5 ? /^about equal to /.test(start) : said(start.split(" than ")[0]) === difference) && now.changes.length === now.names.length && now.names.every((name, at) => said(now.changes[at]) === minutesOf(now.times[at]) - minutesOf(before.times[before.names.indexOf(name)]));
+    const difference = minutesOf(now.average) - minutesOf(before.average), start = now.line;
+    return !/\d° N/.test(now.line) && (/\d° N/.test(before.name) || now.line.includes(before.name)) && (Math.abs(difference) <= 5 ? /^About equal to /.test(start) : said(start.split(" than ")[0]) === difference) && now.changes.length === now.names.length && now.names.every((name, at) => said(now.changes[at]) === minutesOf(now.times[at]) - minutesOf(before.times[before.names.indexOf(name)]));
   };
   const open = async (fragment, screen, places) => {
     const tab = await (await browser.newContext(screen)).newPage(); tab.on("pageerror", (error) => check("no script errors", false, error.message)); await tab.goto(address + page + fragment);
@@ -36,7 +36,7 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
     await tap(tab, NUREMBERG); const second = await card(tab); check(size + ": the second spot", isRight(second, first), all(second)); check(size + ": it fits into the card", !second.isTooWide);
     if (pictures) await tab.screenshot({ path: pictures + "/changes-" + size + ".png" });
     await tab.evaluate(() => document.getElementById("selectionClose").click()); await tap(tab, ROSTOCK); const third = await card(tab); check(size + ": the third against the second, after the card was closed", isRight(third, second), all(third));
-    await show(tab, "Longest trip"); const longest = await card(tab); check(size + ": \"Longest trip\" has its own first words", /^Longest trip /.test(longest.line), all(longest)); await show(tab, "On average");
+    await show(tab, "Longest trip"); const longest = await card(tab); check(size + ": the line is as short with \"Longest trip\"", /^(\d.* (less|more) than |About equal to )/.test(longest.line), all(longest)); await show(tab, "On average");
     await tab.evaluate(() => document.querySelector("#directionSwitch button[data-value=to]").click()); await tab.waitForTimeout(1500); await tab.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 120000 }); await tab.waitForTimeout(4000);
     const other = await card(tab); await tap(tab, NUREMBERG); const back = await card(tab); check(size + ": the other direction: the times of that direction", isRight(back, other) && other.average !== third.average, all(back));
     await tab.evaluate(() => document.getElementById("compareButton").click()); await tap(tab, FULDA); check(size + ": no line while the map compares with one spot", !(await card(tab)).line); await tab.context().close();

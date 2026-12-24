@@ -12,7 +12,7 @@ export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target
 export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
-// handlers: { onSelect(latitude, longitude, byRestingFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
+// handlers: { onSelect(latitude, longitude, byRestingFinger, byFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
 // A colour as the four bytes of a pixel; 0: tiles of this colour are left out.
 function inkOf(colour) {
   if (!colour) return 0;
@@ -71,7 +71,7 @@ export function createMapView(container, handlers) {
     map.addSource("cover", { type: "geojson", data: coveredShapes });
     map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, aboveColours);
   }
-  // ON TRIAL (dots): a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
+  // The mark of a place while the map is zoomed out: a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
   // middle: the colour of the place's own tile, painted as the land shows it, so that ring and number agree; without one the ring is open.
   function dotPicture(colour, middle) {
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
@@ -142,13 +142,16 @@ export function createMapView(container, handlers) {
     // The visitor's own name for the place stands beside its dot. Symbols of the last layer are placed first, and the room kept
     // around the dot hides the background map's name of the same town, so that "Köln Hbf" does not stand beside "Cologne".
     addPlaceDotPictures();
-    map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots", maxzoom: settings.placeDotZoom + 0.5,
+    map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots",
       layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
-        "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": 0.8, "text-optional": true },
-      paint: { "icon-opacity": fadingOut, "text-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+        "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": ["interpolate", ["linear"], ["zoom"], 10.5, 0.8, 12, 1.7, 13, 2.9, 14, 5.2], "text-optional": true },
+      paint: { "icon-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+    // Nothing to see: placed before the names, it keeps the room of every ring, so that no name covers the ring of another place.
+    map.addLayer({ id: "place-dots-room", type: "symbol", source: "place-dots", layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": 0 }, paint: { "icon-opacity": 0 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
-    addOverview(below);
-    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
+    const underOurs = below || "place-outlines";      // without the background map there is no name to stay under: rings, names and outlines still lie on the colours
+    addOverview(underOurs);
+    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, underOurs);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
@@ -195,7 +198,7 @@ export function createMapView(container, handlers) {
     const [found] = map.queryRenderedFeatures(point, { layers: ["summit-minutes"] });
     return found ? found.properties : null;
   }
-  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng, performance.now() - touchedAt < 1000 && !fingerMoved); });
+  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng, performance.now() - touchedAt < 1000 && !fingerMoved, performance.now() - touchedAt < 1000); });
   // An unsteady tap stays a tap as long as the browser reports no movement (Chromium: up to 15 pixels, the map then stands still). Reported movement
   // from 3 pixels on moves the map, and two fingers pinch it: neither may choose a tile it did not hit.
   let fingerMoved = false, fingerFrom = null;
@@ -355,6 +358,16 @@ export function createMapView(container, handlers) {
       for (let at = 0; at < pixels.length; at++) pixels[at] = inkOfTile[tiles[at]];
       context.putImageData(image, 0, 0); this.showPicture(box);
     },
+    // The same with two of them: the pixels of `own` say which of the tiles pass (passing[number]), those of `base` what colour they have then. A tile of `base` with the
+    // number `waiting` keeps its colour, one that does not pass gets that of the number `rest`.
+    recolourBoth(base, own, colourList, passing, rest, waiting) {
+      const { box, width, height, numbers } = base, context = hexagonCanvas.getContext("2d"), table = new Uint32Array(256), others = new Uint32Array(256);
+      colourList.forEach((colour, number) => { if (colour) { table[number] = inkOf(colour); others[number] = number === waiting ? table[number] : inkOf(colourList[rest]); } });
+      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const image = base.image || (base.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer), ownNumbers = own.numbers;
+      for (let at = 0; at < pixels.length; at++) pixels[at] = (passing[ownNumbers[at]] ? table : others)[numbers[at]];
+      context.putImageData(image, 0, 0); this.showPicture(box);
+    },
     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
     // of which one marked withoutLines gets no outlines.
@@ -463,7 +476,7 @@ export function createMapView(container, handlers) {
       const layers = map.getStyle().layers, order = layers.map((layer) => layer.id), at = order.indexOf("summit-minutes");
       const country = layers.find((layer) => layer.type === "symbol" && /"country"/.test(JSON.stringify(layer.filter || "")) && !/"match"/.test(JSON.stringify(layer.filter)));
       if (isFirst ? at < order.length - 2 : country && order[at + 1] !== country.id) map.moveLayer("summit-minutes", isFirst ? undefined : country.id);
-      if (isFirst && map.getStyle().layers.at(-1).id !== "place-dots") map.moveLayer("place-dots");          // the visitor's own places before the towns: one of them can be the best of all
+      if (isFirst && map.getStyle().layers.at(-1).id !== "place-dots-room") { map.moveLayer("place-dots"); map.moveLayer("place-dots-room"); }          // the visitor's own places before the towns: one of them can be the best of all
     },
     setHere(spot) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
@@ -496,12 +509,14 @@ export function createMapView(container, handlers) {
       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
     },
-    // ON TRIAL: a dot with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
-    setPlaceDots(places) {
+    // A ring with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
+    // isAwaited: a promise that says whether they stand on the drawn map, for a picture of it.
+    setPlaceDots(places, isAwaited) {
       const isMany = places.length > 12;
-      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
-        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
+      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "", beside = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
+        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: beside ? " " + beside.replaceAll(" ", "\u00a0") : time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
       const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
+      if (isAwaited) return !source ? Promise.resolve(false) : new Promise((resolve) => { const done = () => { clearTimeout(timer); resolve(true); }, timer = setTimeout(() => { map.off("idle", done); resolve(false); }, 8000); map.once("idle", done); map.triggerRepaint(); });
     },
     // The colour of ring, stem, badge and traced outline.
     setMarkerColour(colour) {
