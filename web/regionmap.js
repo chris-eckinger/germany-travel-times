@@ -333,6 +333,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const partsFor = (chunk) => { if (!chunk.parts && knowsStops(chunk) && partOfStation) { const found = new Uint8Array(256); for (const station of chunk.geometry.reached) found[partOfStation[order[station]]] = 1; chunk.parts = []; for (let part = 0; part < 256; part++) if (found[part]) chunk.parts.push(part); } return chunk.parts || waitsFor && waitsFor[chunk.region]; };
   const isAtHand = (one, chunk) => { if (!one || !one.position) return false; if (one.isPacking) return true; const parts = partsFor(chunk); return Boolean(parts) && parts.every((part) => one.raw[part]); };
   // The arrival times of a place at the stations of one region: put together from what the search regions handed over, or packed.
+  // For tracing the trips between a place and a tile (trace.js): what starts the search, the place's stations and the quickest trips through the day, or null.
+  async function tracingOf(key, tile) {
+    const found = endWalksAt(key, tile), one = searches.get(key), regions = await stationsReady(); if (!found || !one) return null;
+    const { yesterday = one.job.kindOfDay, tomorrow = one.job.kindOfDay } = settings.daysAround[one.job.kindOfDay] || {}, needs = index.regions[regionOf(tile)].needs.map((need) => index.regions[need]);
+    const pageNumber = (station) => { let at = 0; while (station >= needs[at].stations) station -= needs[at++].stations; return order[needs[at].firstStation + station]; };
+    return { start: { regions, countries: regions.countries || null, canonical, tiles: null, ticketMode: one.job.ticketMode, tableKinds: [yesterday, one.job.kindOfDay, tomorrow], helperCount: 1, usualSpeed: usualSpeed() },
+      direction: one.job.direction, stations: one.access.stations.map((station) => order[station]), seconds: Array.from(one.access.seconds), found, entries: found.stations.map(pageNumber) };
+  }
   // list: the stations that are meant, in their order; the others are left empty. Without it all are.
   function profileOf(one, region, list) {
     if (one.packed[region]) return { region, packed: one.packed[region] };
@@ -1052,7 +1060,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
     keepOneTime(parts) { oneTimeFor = parts; },
-    waitsAt, endWalksAt,
+    waitsAt, endWalksAt, tracingOf,
     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },

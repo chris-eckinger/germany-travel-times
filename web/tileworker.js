@@ -289,22 +289,22 @@ async function endWalks({ place: name, region, classes: [own], at, tile, profile
   const rides = walks.map((walk, entry) => {
     let station = block.stations[begin + entry], piece = 0, from = 0; while (station >= pieces[piece].counts.length) station -= pieces[piece++].counts.length;
     const { counts, pairs } = pieces[piece]; for (let before = 0; before < station; before++) from += 2 * (counts[before] + (counts[before] & 1));
-    const until = [], arrival = [];
+    const until = [], arrival = [], leaves = [];          // leaves: the moment to set out of the ride that has this arrival
     for (let at = 0; at < counts[station]; at++) { const leave = pairs[from + 2 * at], packed = pairs[from + 2 * at + 1]; until.push(isFrom ? -(packed >> CHANGE_BITS) : leave - walk + takenOff(packed)); arrival.push(isFrom ? -leave - takenOff(packed) + walk : packed >> CHANGE_BITS); }
     if (!isFrom) { until.reverse(); arrival.reverse(); }
     // A later ride may arrive earlier all the same: then that arrival counts.
-    if (isFrom) for (let at = arrival.length - 2; at >= 0; at--) arrival[at] = Math.min(arrival[at], arrival[at + 1]);
-    return { until, arrival, next: 0 };
+    if (isFrom) { leaves.push(...until); for (let at = arrival.length - 2; at >= 0; at--) if (arrival[at + 1] < arrival[at]) { arrival[at] = arrival[at + 1]; leaves[at] = leaves[at + 1]; } }
+    return { until, arrival, leaves: isFrom ? leaves : until, next: 0 };
   });
-  const limit = Math.min(directWalk[0], DAY_SECONDS), counts = new Uint16Array(24 * walks.length), sums = new Float64Array(24);
+  const limit = Math.min(directWalk[0], DAY_SECONDS), counts = new Uint16Array(24 * walks.length), sums = new Float64Array(24), trips = [];      // trips: five numbers each, the seconds of the day from and to which it is the quickest, its entry, when it sets out and when it arrives
   for (let second = 0; second < DAY_SECONDS;) {
     const hour = Math.floor(second / 3600); let best = -1, arrival = NEVER, through = -1;
     rides.forEach((ride, entry) => { while (ride.next < ride.until.length && ride.until[ride.next] < second) ride.next++; if (ride.next === ride.until.length) return; const own = ride.arrival[ride.next], until = ride.until[ride.next]; if (own < arrival || (own === arrival && until > through)) { best = entry; arrival = own; through = until; } });
     const last = Math.min(best >= 0 ? through : NEVER, 3600 * hour + 3599), from = best >= 0 ? Math.max(second, arrival - limit) : last + 1, ridden = Math.max(0, last - from + 1), others = last - second + 1 - ridden;
-    if (ridden) { counts[24 * best + hour] += ridden; sums[hour] += ridden * arrival - ridden * (from + last) / 2; }
+    if (ridden) { trips.push(from, last, best, rides[best].leaves[rides[best].next], arrival); counts[24 * best + hour] += ridden; sums[hour] += ridden * arrival - ridden * (from + last) / 2; }
     sums[hour] += others * limit; second = last + 1;
   }
-  postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums } });
+  postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums, trips, onFoot: limit, stations: Array.from(block.stations.subarray(begin, begin + walks.length)) } });
 }
 const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
 let earlier = h3Ready;

@@ -45,7 +45,8 @@ onLoading((bytes) => report({ type: "arrived", bytes }));
 // passes that large, so a helper that has grown beyond FRESH_ABOVE gets a new worker once the times of such a region are handed over. Ended workers give
 // their memory back at once; an engine merely let go of stays in WebKit for many seconds.
 const FRESH_ABOVE = 100e6;                                               // bytes
-function startHelper() {
+let startHelper = startHelperWorker;
+function startHelperWorker() {
   const waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
   let next = 1, worker = null;
   const failAll = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
@@ -533,3 +534,6 @@ async function handle(message) {
   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "rest") { for (const helper of helpers) helper.end(); helpers = []; } else if (message.type === "forgetList") lists.delete(message.list); else if (message.type === "calculate") { await wakeHelpers(); await calculate(message); } else if (message.type === "search") { await wakeHelpers(); await (message.places || message.list ? searchList(message) : searchProfiles(message)); } }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
 }
+// For tracesearch.js, which goes through the same steps for single trips, with one helper in its own worker.
+export { start, accessByRegion, partOf, sharedPart, afterTable, unpacked };
+export const useHelper = (make) => { startHelper = make; }, known = () => ({ regions, joins, unitOf, regionOfStation, numberInRegion, helpers, regionsOfPairs: regionsOfPairs || regions.pairs });

@@ -299,6 +299,10 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
 /* Trial "shortcard": "More" stands beside the second button. */
 #moreButton { border: 0; background: none; color: var(--ink2); font-size: 13px; text-decoration: underline; padding: 4px 6px; min-height: 32px; margin-left: auto; align-self: center; }
 #moreButton[hidden] { display: none; }
+/* Trial "slow": what the time is made of */
+.spentButton { border: 0; background: none; color: var(--ink2); font: inherit; text-decoration: underline; padding: 6px 0; min-height: 32px; } .spentButton:disabled { opacity: 0.5; }
+.spentParts + br { display: none; } .spentParts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; margin: 4px 0; } .spentParts > :nth-child(even) { text-align: right; } .spentOf { padding-left: 12px; }
+@media (max-width: 700px) { .spentButton { min-height: 44px; } }
 body.shortCard #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } body.shortCard :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; }
 body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsWindow #addPlaceButton { width: auto; } body.shortCard.showsWindow #moreButton { order: 2; }
 @media (max-width: 700px) { #moreButton { min-height: 38px; } }
