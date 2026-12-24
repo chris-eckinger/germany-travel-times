@@ -1904,7 +1904,7 @@ function prepareFilterTrack() {
     if (both[0].disabled || event.button || held) return;
     const x = event.clientX, input = Math.abs(x - middleOf(both[0])) < Math.abs(x - middleOf(both[1])) ? both[0] : both[1], beside = x - middleOf(input);
     held = { input, pointer: event.pointerId, beside: Math.abs(beside) <= knob() / 2 + 6 ? beside : 0, startedAt: x, isMoving: event.pointerType === "mouse" };
-    event.preventDefault(); track.setPointerCapture(event.pointerId); track.classList.add("byPointer"); input.focus({ preventScroll: true }); if (held.isMoving) moveTo(x);
+    event.preventDefault(); track.setPointerCapture(event.pointerId); input.focus({ preventScroll: true }); track.classList.add("byPointer"); if (held.isMoving) moveTo(x);
   });
   // A finger that scrolls the page over the track changes nothing: it has to move sideways, or tap.
   track.addEventListener("pointermove", (event) => { if (!held || event.pointerId !== held.pointer) return; if (!held.isMoving && Math.abs(event.clientX - held.startedAt) > 3) held.isMoving = true; if (held.isMoving) moveTo(event.clientX); });
