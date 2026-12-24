@@ -1,0 +1,26 @@
+// node hand_new.cjs <docs> <pictures> <phone|laptop>: the thirteen new trials used by hand with places of one's own, and their figures compared
+const path=require("path"),fs=require("fs"),{chromium}=require("playwright"),{serve,address}=require("./serve.js"),[folder,out,size]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
+const T={Hannover:[9.7417,52.3766],Bremen:[8.8137,53.0831],Kassel:[9.4896,51.3183],Minden:[8.934,52.2905],Hameln:[9.3795,52.1005],Verden:[9.2349,52.9217],Soltau:[9.8433,52.9862],Celle:[10.0629,52.6212]};
+(async()=>{const server=await serve(path.resolve(folder)),b=await chromium.launch(),C=size==="phone"?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:768}};
+const run=async(key,places,f)=>{const c=await b.newContext(C),p=await c.newPage();p.on("pageerror",e=>console.log("  ERR",e.message.slice(0,140)));
+ await p.route(u=>u.hostname==="photon.komoot.io",r=>{const q=new URL(r.request().url()).searchParams.get("q").trim();return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify({type:"FeatureCollection",features:(T[q]?[q]:[]).map(n=>({type:"Feature",geometry:{type:"Point",coordinates:T[n]},properties:{name:n,country:"Germany",countrycode:"DE",osm_key:"place",osm_value:"town",type:"city"}}))})})});
+ const h={p,wait:ms=>p.waitForTimeout(ms),
+  done:async()=>{await p.waitForTimeout(500);await p.waitForFunction(()=>germanyTravelTimes.isComplete(),null,{timeout:90000}).catch(()=>console.log("  not complete"));await p.waitForTimeout(900)},
+  find:async n=>{await p.fill("#searchInput","");await p.waitForTimeout(400);await p.fill("#searchInput",n);await p.locator("#searchResults .searchResult",{hasText:n}).first().click({timeout:15000});await p.waitForTimeout(1200)},
+  tap:async n=>{await p.evaluate(()=>{const e=document.getElementById("selectionClose");if(e&&e.offsetParent)e.click()});await h.find(n);await p.waitForTimeout(2500)},
+  card:()=>p.evaluate(()=>selectionCard.hidden?"-":selectionCard.innerText.replace(/\s+/g," ").replace(/ on average about.*?timetable| Where is it quicker.*?(More|around it)/g,"").slice(0,430)),
+  text:s=>p.evaluate(q=>{const e=document.querySelector(q);return e&&!e.hidden?(e.value??e.innerText).replace(/\s+/g," "):"-"},s),
+  panel:async open=>{if(size==="phone"&&(await p.evaluate(()=>panel.classList.contains("collapsed")))===open){await p.click("#panelHeader");await p.waitForTimeout(500)}},
+  btn:async t=>p.locator("button:visible",{hasText:t}).first().click({timeout:8000}),shot:n=>p.screenshot({path:`${out}/${size}-${key}-${n}.png`})};
+ try{await p.goto(address+"#trials=1&"+key+"=on");await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000});
+  for(const n of places){await h.find(n);await p.click("#addPlaceButton");await h.done()}
+  console.log("##",key,places.join("+"));await f(h)}catch(e){console.log("  FAILED",key,e.message.split("\n").slice(0,3).join(" ").slice(0,260));await h.shot("fail")}await c.close()};
+const leave=async(h,from)=>{const r=await h.p.evaluate(v=>{const e=document.getElementById("daySlider");return[e.min,e.max,e.value]},0);return r};
+
+await run("rhythm",["Hannover"],async h=>{for(const n of["Minden","Hameln","Celle"]){await h.tap(n);await h.wait(2500);console.log(" ",n,"|",(await h.card()).slice(0,30),"|",await h.text("#tripLines"))}});
+await run("lasttrip",["Hannover"],async h=>{for(const n of["Hameln","Celle"]){await h.tap(n);await h.wait(2500);console.log(" ",n,"|",(await h.card()).slice(0,30),"|",await h.text("#tripLines"))}});
+await run("ticket",["Hannover"],async h=>{for(const n of["Minden","Soltau"]){await h.tap(n);await h.done();await h.wait(6000);console.log(" ",n,"|",await h.card())}});
+await run("limits",["Hannover","Bremen"],async h=>{await h.tap("Verden");await h.panel(true);for(const[i,v]of[[0,"60"],[1,"45"]]){await h.p.locator("#placesList .limitRow select").nth(i).selectOption(v);await h.wait(700)}await h.panel(false);await h.wait(700);console.log("  ",await h.card());await h.shot("hand")});
+await run("whom",["Hannover","Bremen"],async h=>{await h.tap("Verden");console.log("  ",await h.card());await h.btn("Where is it quicker than here");await h.done();await h.p.evaluate(()=>germanyTravelTimes.map.jumpTo({center:[9.2,52.85],zoom:7.6}));await h.wait(3000);await h.shot("hand");await h.tap("Bremen");console.log("   Bremen |",await h.card());await h.shot("bremen")});
+await run("townlist",["Hannover"],async h=>{await h.p.evaluate(()=>{germanyTravelTimes.map.jumpTo({center:[9.8,52.4],zoom:8.2})});await h.wait(2500);await h.p.evaluate(()=>{const e=filterSlider;e.value=Math.round(e.max*.46);e.dispatchEvent(new Event("input",{bubbles:true}))});await h.wait(900);await h.panel(true);await h.p.click("#townListButton");await h.wait(3000);const t=(await h.p.evaluate(()=>townListText.value)).split("\n");console.log("  ",await h.text("#filterValue"),t.length,"names:",t.join(", ").slice(0,900));await h.shot("hand");await h.panel(false);for(const n of["Celle","Hameln","Minden","Verden","Soltau"]){await h.tap(n);console.log("  ",n,"in list:",t.some(x=>x.startsWith(n)),"|",(await h.card()).slice(0,40))}});
+await b.close();server.kill();process.exit(0)})().catch(e=>{console.log("BROKEN",e.message.slice(0,300));process.exit(1)});
