@@ -1691,6 +1691,30 @@ An alarm from 3% on for the ride times and from 15% more calls on would have sta
 
 **Verdict.** Worth adding: about 20 lines. Not built into `prep/`, that is for whoever looks after the check.
 
+**Now a patch (24 December).** `check_update.patch` adds both rules to `prep/check_update.py` (state of `c9abb456`; `git apply ideas/astro-physics/check_update.patch`). They print "look at this" with country, place and figure; they never change the result 0 or 1. The timetable files do not name the company, so squares of 25 km stand in for it.
+
+| What is named | From |
+|---|---|
+| many more stop calls, whole country | +15% |
+| many more stop calls in a square, hardly any new connection | +25%, 97% served before |
+| other ride times between the same stops, whole country | 3% either way |
+| other ride times in a square | 30% of at least 100 pairs over a tenth quicker (or slower) |
+
+| Trial | Named |
+|---|---|
+| Friday against Monday to Thursday, 22 countries (nothing wrong) | 0 |
+| the live page's edition against the next one, 21 countries | 2 places, both right (below) |
+| an older edition of 13 countries against the next one | 1: France, Saturday, buses +16% |
+| Great Britain backwards: the old edition with its extra buses as the new one | 13, among them squares around Bath, Bristol and the West Midlands |
+| Ireland, Denmark: every bus twice, 5 minutes apart; every ride a fifth quicker or slower | all |
+| Ireland, Denmark, Czechia: all bus lines around a town a fifth quicker or slower | 58 of 60 |
+| the same for half of the lines there | 52 of 60 |
+| the same for a quarter of the lines there | 1 of 60 |
+
+**The two places are Žďár nad Sázavou and Kladno**, +28% bus calls each. No trip near Žďár has a twin within five minutes: the town lines were put back on purpose on 23 December (`countries/czechia.md`). So the line asks "Something in twice, or lines added?".
+
+**Limits.** A small company among many others stays unseen. Exact copies (same minute) are not seen, but the search is not misled by them either. A Saturday held against a weekday names 16 of 22 countries: the rule supposes the same sort of day. The check takes longer; how much was not measured cleanly.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1883,7 +1907,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `slow_search.js` | Idea 50: first place by search or tap on a slow line, station files held back or not |
 | `daylight.py` | Idea 51: daylight left on arrival |
 | `list_record.js` | Idea 52: size of what is kept per place of a long list |
-| `injections.py`, `new_rules.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
+| `injections.py`, `new_rules.py`, `check_update.patch`, `check_test.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
