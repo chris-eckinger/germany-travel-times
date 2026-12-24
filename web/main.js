@@ -1301,6 +1301,7 @@ function renderMarkers() {
   renderStrip();
   document.body.classList.toggle("cardOnMap", trialChoice("card") === "map"); document.body.classList.toggle("shortCard", isShortCard());
   document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
+  renderOverview();
 }
 function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
 
@@ -1802,6 +1803,36 @@ function addSelectionAsPlace() {
 // Trial "opening": a single place is shown closer, in the middle. In the wide view the land around a small town is nearly all one colour.
 const opensCloser = (places) => trialChoice("opening") === "closer" && places.length === 1, zoomOfOnePlace = () => (narrowScreen.matches ? settings.zoomOfOnePlaceOnPhones : settings.zoomOfOnePlace);
 const showPlaces = (padding, duration) => mapView.map.fitBounds(placesBounds(), { padding, maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration });
+// Trial "overview": a button under + and − shows all places while one of them is out of view; the next tap brings back exactly the view from before. That way back ends
+// as soon as the map is moved in any other way.
+let viewBefore = null, overviewButton = null, isOverviewMove = false;
+const OVERVIEW_SIGNS = { all: '<path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/><circle cx="6.5" cy="7" r="1" fill="currentColor"/><circle cx="11.5" cy="11" r="1" fill="currentColor"/>', back: '<path d="M7 3 3 7l4 4"/><path d="M3 7h7a4 4 0 0 1 0 8H7"/>' };
+// The part of the map that is free of the card and the colours, as room to its edges: { top, bottom, left, right }.
+function roomAround() {
+  const frame = mapView.map.getContainer().getBoundingClientRect(), room = { top: 40, bottom: 40, left: 40, right: 60 }; if (!narrowScreen.matches) return room;
+  const covers = [element("finder"), element("selectionCard")].filter((one) => one.checkVisibility()).map((one) => one.getBoundingClientRect().bottom - frame.top), top = Math.max(0, ...covers) + 24, bottom = frame.bottom - element("legend").getBoundingClientRect().top + 24;
+  return frame.height - top - bottom > 90 ? { top, bottom, left: 30, right: 60 } : room;
+}
+function toOverviewAndBack() {
+  const { map } = mapView, duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
+  if (viewBefore) { const view = viewBefore; viewBefore = null; map.easeTo({ ...view, duration }); return; }
+  const view = { center: map.getCenter(), zoom: map.getZoom() };
+  isOverviewMove = true; showPlaces(roomAround(), duration); isOverviewMove = false; viewBefore = view; renderOverview();
+}
+function renderOverview() {
+  if (!mapView) return;
+  if (!overviewButton) {
+    if (trialChoice("overview") !== "on") return;
+    const { map } = mapView, box = document.createElement("div"); overviewButton = document.createElement("button"); overviewButton.type = "button"; overviewButton.id = "overviewButton"; overviewButton.onclick = toOverviewAndBack;
+    box.className = "maplibregl-ctrl maplibregl-ctrl-group"; box.append(overviewButton); map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
+    map.on("movestart", () => { if (!isOverviewMove) viewBefore = null; }); map.on("moveend", renderOverview);
+  }
+  const { map } = mapView, { clientWidth, clientHeight } = map.getContainer(); if (!state.places.length || trialChoice("overview") !== "on") viewBefore = null;
+  const isOut = state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile), { x, y } = map.project([longitude / 1e7, latitude / 1e7]); return x < 0 || y < 0 || x > clientWidth || y > clientHeight; });
+  overviewButton.hidden = overviewButton.parentElement.hidden = trialChoice("overview") !== "on" || (!viewBefore && !isOut);
+  const label = viewBefore ? "Back to where you were" : state.places.length === 1 ? "Show your place" : "Show all your places"; if (overviewButton.title === label) return;
+  overviewButton.title = label; overviewButton.setAttribute("aria-label", label); overviewButton.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + OVERVIEW_SIGNS[viewBefore ? "back" : "all"] + "</svg>";
+}
 function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
 
 let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there

@@ -423,3 +423,6 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 #dayRow:not([hidden]) { display: flex; }
 #dayRow[hidden] { display: none; }
 #daySlider { --track: linear-gradient(to right, #fff 0 4%, #c9c8c3 4% 10%, #ececea 14% 74%, #b5b4af 80%, #5d5c58 84% 100%); }
+/* ON TRIAL (overview) */
+#overviewButton { display: grid; place-items: center; color: #333; }
+html.night #overviewButton { color: #e8e7e3; }
