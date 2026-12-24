@@ -49,6 +49,9 @@ export const settings = {
   // zoom at least this share of the tile's area stays free of it.
   markerOutlineVisibleShare: 0.6,
   markerOutlineLargestPixels: 3,
+  tappedRoom: 58,                                    // ON TRIAL: pixels between the card and the tapped spot on a phone: room for its name and time
+  tappedPause: 180,                                  // ON TRIAL: milliseconds the card must keep its height before the map moves
+  tappedPatience: 1500,                              // ON TRIAL: milliseconds after which the map moves although the time is not there yet
   placeDotZoom: 10,                                  // ON TRIAL: from this zoom outwards a dot marks each place, its traced tile being too small to see there
   countriesInViewZoom: 7,                                            // ON TRIAL (legendwords): below this zoom whole countries are in view, and the legend says what no colour means
   farGroundColour: "#e9e8e4",                        // ON TRIAL (ground): land without tiles below that zoom
@@ -70,6 +73,7 @@ export const settings = {
   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
   resultsNumber: 2,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
+  nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
@@ -156,6 +160,10 @@ export const settings = {
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
+  // Trial "window": in so many regions, those with the shortest coarse tiles, every tile is looked at for the best time.
+  regionsLookedAtForBest: 4,
+  // ... and it is looked for around the places, with this much room: so many degrees and this share of their extent.
+  roomAroundPlacesForBest: { degrees: 0.5, share: 0.15 },
   // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
   millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
@@ -190,11 +198,15 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
 export const TRIALS = [
+  { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press Now: is it clear which trips the map then shows?" },
+  { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "In a dark room: is the page easier on the eyes, and can you still tell the colours apart?" },
+  { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },
   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
   { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },
+  { key: "tapped", label: "The tapped spot on the phone", options: [{ key: "covered", label: "As now" }, { key: "visible", label: "Stays in view" }], default: "covered", look: "On a phone, tap a town in the upper half of the map. Can you still see it beside its card?" },
   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are clearly quicker to reach than the land around them carry their time. Zoom in for more of them." },
   { key: "waiting", label: "While another direction or day is calculated", options: [{ key: "grey", label: "Grey" }, { key: "faded", label: "Old colours, faded" }], default: "grey", look: "Switch the direction or the day and watch the map until it is finished." },
   { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
@@ -202,6 +214,10 @@ export const TRIALS = [
   { key: "legendcolours", label: "Colours of the legend", options: [{ key: "full", label: "Full strength" }, { key: "map", label: "As on the map" }], default: "full", look: "Pick a spot on the map and find its colour in the legend: which step is it? Tap the spot to check." },
   { key: "undo", label: "After a place is removed", options: [{ key: "off", label: "As today" }, { key: "on", label: "Offer Undo" }], default: "off", look: "Remove a place with its cross. Does Undo bring it back?" },
   { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
+  { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "With two or more places, a second view under “Show”." },
+  { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+  { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
+  { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

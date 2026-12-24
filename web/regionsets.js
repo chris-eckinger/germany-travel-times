@@ -40,7 +40,7 @@ export async function startWithoutSets(countryIndex, keys, view) {
 }
 
 // Adds the summits (summits.json) to the index, in the page and in every worker alike: a class "s" of the regions that have any.
-export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: "s.bin", summits: list }); index.summitsOfSets = found.sets; }
+export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: found.file, summits: list }); index.summitsOfSets = found.sets; }
 
 // Adds the sets to the index, in the page and in every worker alike.
 export function joinSets(index, tileSets) {

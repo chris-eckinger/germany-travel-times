@@ -26,7 +26,7 @@
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data.js";
 import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
 import { gapsAround } from "./directwalk.js";
 
@@ -40,10 +40,12 @@ const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryByt
 
 async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
 
+onLoading((bytes) => report({ type: "arrived", bytes }));
 function startHelper() {
   const worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }), waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
   let next = 1;
   worker.onmessage = ({ data }) => {
+    if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
     if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
     const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
     if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }

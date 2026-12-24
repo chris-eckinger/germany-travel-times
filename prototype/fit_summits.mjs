@@ -1,9 +1,9 @@
 // Fits the list of summits (trial "minutes on the map", prototype/summits/points.json) to the region files of this version. Run after build_regions.mjs and
 // build_set_regions.mjs, before pack_trial.py; takes seconds.
-//     node prototype/fit_summits.mjs <region folder>      writes s.bin, s-set-<key>.bin and summits.json there
+//     node prototype/fit_summits.mjs <region folder>      writes s.<content>.bin, s-set-<key>.<content>.bin and summits.json there
 // points.json: { cell of the region: [[position * 2 + small, zoom, name], ...] }; how it was chosen: build_summits.mjs on claude/ideas-astro-physics. s.bin: a stream
 // per region in the layout of a, b and c, its walks copied from those.
-import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
+import crypto from "node:crypto"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
 const folder = process.argv[2], points = JSON.parse(fs.readFileSync(new URL("summits/points.json", import.meta.url))), index = JSON.parse(fs.readFileSync(path.join(folder, "index.json")));
 const open = (file) => { const b = fs.readFileSync(path.join(folder, file)), found = new Map(); for (let e = 0; e < b.readUInt32LE(12); e++) { const at = 64 + 40 * e; found.set(b.toString("latin1", at, at + 24).replace(/\0+$/, ""), [b.readUInt32LE(at + 32), b.readUInt32LE(at + 36)]); } return (name) => found.has(name) ? zlib.inflateSync(b.subarray(found.get(name)[0], found.get(name)[0] + found.get(name)[1])) : null; };
 const planes = (values, bytes) => { const out = Buffer.alloc(values.length * bytes); for (let plane = 0; plane < bytes; plane++) for (let at = 0; at < values.length; at++) out[plane * values.length + at] = (values[at] >>> (8 * plane)) & 255; return out; };
@@ -12,7 +12,9 @@ function write(file, streams) {
   const names = Object.keys(streams), blobs = [], directory = []; let offset = 64 + 40 * names.length;
   for (const name of names) { const raw = streams[name], stored = zlib.deflateSync(raw, { level: 9 }), entry = Buffer.alloc(40), padding = (8 - offset % 8) % 8; offset += padding; entry.write(name, 0, "latin1"); entry.writeUInt8(1, 24); entry.writeUInt32LE(raw.length, 28); entry.writeUInt32LE(offset, 32); entry.writeUInt32LE(stored.length, 36); directory.push(entry); blobs.push(Buffer.alloc(padding), stored); offset += stored.length; }
   const header = Buffer.alloc(64); header.write("GTTDATA1", 0, "latin1"); header.writeUInt32LE(64 + 40 * names.length, 8); header.writeUInt32LE(names.length, 12); header.writeUInt32LE(1, 16); header.write("tile regions", 20, "latin1");
-  fs.writeFileSync(path.join(folder, file), Buffer.concat([header, ...directory, ...blobs])); console.log(file, offset, "bytes");
+  // Named after its content: browsers keep data files for good, and the choice of towns can change while the tiles stay the same.
+  const bytes = Buffer.concat([header, ...directory, ...blobs]), named = file.replace(/bin$/, crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 10) + ".bin");
+  fs.writeFileSync(path.join(folder, named), bytes); console.log(named, offset, "bytes"); return named;
 }
 // The walks of the wanted rows of a block: row -> { residents, walks: [[station, seconds], ...] }
 function pick(bytes, wanted) {
@@ -53,6 +55,6 @@ for (const [cell, all] of Object.entries(points)) {
     if (!own.length) continue; own.sort((one, other) => one[0] - other[0]); const flat = own.flatMap((one) => one[1]);
     set.streams[info.cell] = Buffer.concat([planes([own.length, flat.length], 4), planes(own.map(([at], n) => at - (n ? own[n - 1][0] : 0)), 3), planes(own.map((one) => one[1].length), 1), planes(flat.map((one) => one[0]), 3), planes(flat.map((one) => one[1]), 3)]); }
 }
-write("s.bin", streams); const ofSets = {};
-for (const set of sets) { write(`s-set-${set.key}.bin`, set.streams); ofSets[set.coarse] = { file: `s-set-${set.key}.bin`, cells: Object.keys(set.streams) }; }
-fs.writeFileSync(path.join(folder, "summits.json"), JSON.stringify({ regions: list, sets: ofSets })); console.log(total, "summits,", gone, "of the list have no tile any more,", fs.statSync(path.join(folder, "summits.json")).size, "bytes of list,", zlib.gzipSync(fs.readFileSync(path.join(folder, "summits.json"))).length, "packed");
+const ofTowns = write("s.bin", streams), ofSets = {};
+for (const set of sets) { ofSets[set.coarse] = { file: write(`s-set-${set.key}.bin`, set.streams), cells: Object.keys(set.streams) }; }
+fs.writeFileSync(path.join(folder, "summits.json"), JSON.stringify({ file: ofTowns, regions: list, sets: ofSets })); console.log(total, "summits,", gone, "of the list have no tile any more,", fs.statSync(path.join(folder, "summits.json")).size, "bytes of list,", zlib.gzipSync(fs.readFileSync(path.join(folder, "summits.json"))).length, "packed");

@@ -3,8 +3,11 @@
 Run by pack_trial.py at every update, for Germany, all countries and all additional sets in the same way.
 Writes trains.json, and trains-set-<key>.json for every additional set: those have a licence of their own and stay in files of their own. Each is a JSON file:
 { "<stations file>": "<base64>" }, one byte for each train station of that file, in its order: 8 * log2(trains + 1), rounded, at most 255.
-Because the name of a stations file changes with its content, the numbers can never be used for another list. Trains: arrivals of everything but buses and trams."""
-import base64, json, pathlib, sys
+Because the name of a stations file changes with its content, the numbers can never be used for another list. Trains: arrivals of everything but buses and trams.
+Also writes the train stations themselves for the page's first search, which then does not wait for the stations files of all countries: trainstations.json and
+trainstations-<key>.json, one for every source whose licence asks that what is made from it stays under the same licence (and for every additional set). Each:
+{ "names": one per line, "latitudes", "longitudes": degrees * 10,000, "trains": base64 as above }; trainstations.json also names the "others"."""
+import base64, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "prep"))
 import numpy as np
 from container import read_container
@@ -17,6 +20,30 @@ def write_trains(site, target):
         table = dict(marks_of(site, part) for part in parts)
         (target / name).write_text(json.dumps(table, separators=(",", ":")) + "\n")
         print(f"{name}: {len(table)} stations files, {sum(len(base64.b64decode(text)) for text in table.values())} train stations")
+    write_stations(site, target, manifest, countries)
+
+
+STAYS_APART = re.compile(r"\bSA\b|share.?alike|ODbL|Mobilit", re.I)
+
+
+def write_stations(site, target, manifest, countries):
+    common, apart = [manifest], {f"set-{one['key']}": one for one in countries.get("sets", [])}
+    for key, one in countries["countries"].items():
+        if STAYS_APART.search(one["timetable"]["licence"]): apart[key] = one
+        else: common.append(one)
+    others = {f"trainstations-{key}.json": [one] for key, one in apart.items()}
+    for name, parts in {"trainstations.json": common, **others}.items():
+        kept = {}                                 # a station that stands in several lists under one name: once, with the most trains
+        for part in parts:
+            stations = read_container(site / part["stations"]["file"]["file"])[1]; at, text = stations["name_offsets"], stations["names_utf8"].tobytes()
+            for station, mark in zip(np.flatnonzero(stations["train_station"]), base64.b64decode(marks_of(site, part)[1])):
+                key = (text[at[station]:at[station + 1]].decode().replace("\n", " "), round(int(stations["latitude_e7"][station]) / 1e3), round(int(stations["longitude_e7"][station]) / 1e3))
+                kept[key] = max(mark, kept.get(key, 0))
+        rows = sorted(kept)                       # alike names side by side pack better
+        found = {"names": "\n".join(row[0] for row in rows), "latitudes": [row[1] for row in rows], "longitudes": [row[2] for row in rows], "trains": base64.b64encode(bytes(kept[row] for row in rows)).decode()}
+        if name == "trainstations.json": found["others"] = list(others)
+        (target / name).write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")) + "\n")
+        print(f"{name}: {len(rows)} train stations")
 
 
 def marks_of(site, part):
