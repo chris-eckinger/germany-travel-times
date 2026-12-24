@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
 const WORDS = { fairness: ["#selectionValues", /fair/i], where: ["#selectionValues", /km .* of|in or near/], changes: ["#selectionValues", /tapped before.*(less|more|same)/], before: ["#legendBefore", /Mon–Thu, within 1 h/],
-  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/] };
+  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/] };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), isPhone = size === "phone", errors = [];
   const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));

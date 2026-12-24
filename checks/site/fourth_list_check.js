@@ -1,7 +1,7 @@
 // The five links of the fourth list of trials, each with all its switches: no error, nothing too wide, the card within the screen:   node checks/site/fourth_list_check.js <site folder> <page> [picture folder] [only this width]
 const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, pictures] = process.argv;
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
-const LINKS = [["shortcard=on&cardnow=on"], ["times=results&resultmaps=on"], ["slide=on&legendmark=on"], ["changes=on"], ["gaps=near&copy=on"], ["shortcard=on&cardnow=on&times=results&resultmaps=on&slide=on&legendmark=on&changes=on&gaps=near&copy=on&longwalk=on&marks=on"]], WIDTHS = [[390, 844], [320, 640], [1280, 800]].filter(([width]) => !process.argv[5] || width === Number(process.argv[5]));
+const LINKS = [["shortcard=on&cardnow=on"], ["resultmaps=on"], ["slide=on&legendmark=on"], ["changes=on"], ["shortcard=on&cardnow=on&resultmaps=on&slide=on&legendmark=on&changes=on&longwalk=on"]], WIDTHS = [[390, 844], [320, 640], [1280, 800]].filter(([width]) => !process.argv[5] || width === Number(process.argv[5]));
 const PLACES = [[13.3695, 52.525], [11.558, 48.1402], [8.663, 50.107]], SPOTS = [[9.684, 50.5547], [8.6060, 53.0350], [10.45, 51.05]];
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch();

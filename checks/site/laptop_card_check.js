@@ -4,7 +4,7 @@ const { chromium } = require("playwright"), path = require("path"), { address, s
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch();
-  for (const [wide, high] of [[1366, 768], [1024, 640]]) for (const more of ["", "&window=on&where=on&cardtime=large"]) {
+  for (const [wide, high] of [[1366, 768], [1024, 640]]) for (const more of ["", "&where=on"]) {
     const tab = await (await browser.newContext({ viewport: { width: wide, height: high } })).newPage(), errors = [], name = wide + " x " + high + (more ? ", more trials: " : ": "); tab.on("pageerror", (error) => errors.push(error.message)); await tab.goto(address + start + "#trials=1&card=map" + more);
     const settled = async (number) => { await tab.waitForTimeout(500); await tab.waitForFunction((number) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === number && germanyTravelTimes.isComplete(), number, { timeout: 120000 }); await tab.waitForTimeout(600); };
     await settled(0);

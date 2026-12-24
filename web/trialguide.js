@@ -16,16 +16,11 @@ export const GUIDES = {
   now: { places: ["Aarhus"], point: "#kindOfDaySwitch" },
   night: { places: ["Praha"], tap: [[15.77, 50.03]], point: CARD },
   where: { places: ["Lyon"], tap: [[4.05, 46.35]], point: "#selectionValues" },
-  spread: { places: ["Göttingen"], point: "#playSpread", needs: { least: 1 } },
   changes: { places: THREE, centre: [5.59, 51.15], zoom: 8.4, tap: [[5.4814, 51.4433], [5.6909, 50.8503]], point: "#selectionValues", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   slide: { places: ["Odense"], needs: { least: 1, on: "phone" } },
   firsttap: { places: [], needs: { most: 0 } },
-  look: { places: ["Göttingen"], tap: [[9.4896, 51.3183]], point: "#spotButton" },
   tapped: { places: ["Leipzig"], tap: [[12.3, 51.95]], point: CARD, needs: { on: "phone" } },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
-  dots: { places: TWO, centre: [10.5, 51.3], zoom: 5, needs: { least: 1 } },
-  legendwords: { places: THREE, point: "#legend", needs: { least: 1 } },
-  window: { places: THREE, point: "#windowSwitch", needs: { least: 2 } },
   before: { places: ["Göttingen"], set: { filterMinutes: 60, kindOfDay: "weekday" }, centre: [9.93, 51.54], zoom: 8.4, then: { kindOfDay: "sunday" }, point: "#legendBefore", needs: { least: 1 } },
   level: { places: [], point: "#placesSection", needs: { most: 0 } },
   shortcard: { places: ["Tübingen"], tap: [[9.21, 48.49]], point: CARD, needs: { least: 1 } },
@@ -40,8 +35,6 @@ export const GUIDES = {
   opening: { places: ["Tübingen"], isAdded: true },
   legendunits: { places: ["Dijon"], point: "#legendScale" },
   longwalk: { places: ["Göttingen"], set: { daypart: "Night" }, tap: [[10.62, 51.8]], point: "#selectionValues", needs: { least: 1 } },
-  sights: { places: ["Lyon"], centre: [4.6, 45.6], zoom: 6.2, needs: { least: 1 } },
-  example: { places: [], point: "#exampleButton", needs: { most: 0 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 

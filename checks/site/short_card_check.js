@@ -1,5 +1,5 @@
 // Trial "shortcard=on":   node checks/site/short_card_check.js <site folder> <page, such as trial/> <phone|laptop> [folder for pictures]
-// The short card is compared with the full one of the same tiles: nothing gets lost, only what stands out stays, "More" brings the rest.
+// The short card is compared with the full one of the same tiles: nothing gets lost, only what stands out stays, "More" brings the rest. On a phone the full card folds too, so it is opened first.
 const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, size, pictures] = process.argv, isPhone = size === "phone";
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
 const PLACES = [[13.3695, 52.525], [8.663, 50.107], [11.558, 48.14]], SPOTS = { Fulda: [9.684, 50.554], Potsdam: [13.066, 52.391], Paris: [2.373, 48.845], Rhoen: [10.05, 50.42], Uckermark: [13.75, 53.2], Husum: [9.053, 54.473] };
@@ -19,7 +19,7 @@ const minutesOf = (text) => { const [, hours, rest] = /(?:(\d+) h ?)?(\d+)?/.exe
       const what = name + ", " + (number + 1) + " place" + (number ? "s" : "") + ": ";
       await tap(tab, spot, number + 1); const brief = await look(tab); if (pictures) await tab.screenshot({ path: path.join(pictures, "sc-" + size + "-" + name + "-" + (number + 1) + ".png") });
       await press("moreButton"); await tab.waitForTimeout(200); const opened = await look(tab); await press("moreButton"); await tab.waitForTimeout(200); const closed = await look(tab);
-      await choose(full); await tab.waitForTimeout(700); const whole = await look(tab); await choose(short); await tab.waitForTimeout(700);
+      await choose(full); await tab.waitForTimeout(700); if (isPhone) { await press("moreButton"); await tab.waitForTimeout(200); } const whole = await look(tab); if (isPhone) await press("moreButton"); await choose(short); await tab.waitForTimeout(700);
       const usual = minutesOf(brief.main), expected = whole.parts.filter((one) => !one.startsWith("Night")).filter((one) => { const time = minutesOf(one.replace(/^\D+/, "")); return Math.abs(time - usual) > 0.15 * usual && Math.abs(time - usual) >= 10; });
       const isEdge = (one) => Math.abs(Math.abs(minutesOf(one.replace(/^\D+/, "")) - usual) - 0.15 * usual) <= 1.5;      // the card shows whole minutes, the page counts exactly
       check(what + "only the parts of the day that stand out", JSON.stringify(brief.parts.filter((one) => !isEdge(one))) === JSON.stringify(expected.filter((one) => !isEdge(one))), brief.main + ": " + (brief.parts.join(", ") || "none") + (brief.parts.length === expected.length ? "" : " / expected " + expected.join(", ")));
@@ -31,6 +31,6 @@ const minutesOf = (text) => { const [, hours, rest] = /(?:(\d+) h ?)?(\d+)?/.exe
   await press("moreButton"); await tap(tab, SPOTS.Fulda, 3); now = await look(tab); check("“More” stays open for the next tile", now.more === "Less" && now.parts.length > 2); await press("moreButton");
   await press("compareButton"); await tap(tab, SPOTS.Potsdam, 3); now = await look(tab); check("comparing: both cards still say the difference", /quicker|slower|longer|shorter|than/.test(now.text), now.text.slice(0, 120));
   await tab.evaluate(() => { const end = document.getElementById("compareEnd"); if (end) end.click(); }); await tab.waitForTimeout(500);
-  await tab.evaluate(() => document.getElementById("trialReset").click()); await tab.waitForTimeout(1000); now = await look(tab); check("“Reset trials”: the full card", now.more === "" && /residents/.test(now.text), now.text.slice(0, 60));
+  await tab.evaluate(() => document.getElementById("trialReset").click()); await tab.waitForTimeout(1000); now = await look(tab); if (isPhone) { await press("moreButton"); await tab.waitForTimeout(200); now = await look(tab); } check("“Reset trials”: the full card", now.more === (isPhone ? "Less" : "") && /residents/.test(now.text), now.text.slice(0, 60));
   check("no script errors", !errors.length, errors.join(" / ")); console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });

@@ -45,8 +45,8 @@ export const settings = {
     { name: "veryFar", label: "6\u201324 h", upTo: 1440, borders: [480, 720, 1080], palest: "#dcc6f7", strongest: "#2c0a58" },
   ],
   // The step after the scale: tiles that cannot be reached within 24 hours ("no connection" in the code).
-  noConnectionColour: "#8a6d5b",
-  noConnectionLabel: "> 24 h",
+  noConnectionColour: "#886078",
+  noConnectionLabel: "over 24 h",
   // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
   // zoom at least this share of the tile's area stays free of it.
   markerOutlineVisibleShare: 0.6,
@@ -73,6 +73,7 @@ export const settings = {
   filterFineSteps: [{ upTo: 60, every: 1 }, { upTo: 180, every: 5 }, { upTo: 360, every: 15 }, { upTo: 1440, every: 60 }],
   oldColourShare: 0.4,                               // how much of its colour a tile keeps while another direction or day is calculated; the rest is grey
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
+  notYetWithFilterColour: "#a9adb5",                 // the same while a filter is on
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
@@ -128,7 +129,7 @@ export const settings = {
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
   // has looked at.
-  examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8 },      // trial "example": the main station
+  examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8 },      // the main station
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
   recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
@@ -172,12 +173,11 @@ export const settings = {
   regionsLookedAtForBest: 4,
   // ... and it is looked for around the places, with this much room: so many degrees and this share of their extent.
   hardlyAnyTiles: 0.005,           // up to this part of the ground in view within the time of "Show tiles", the page says so beside the slider
-  widestAreaForColours: 150,       // kilometres: "Colours for this area" is offered up to this width of the view (trial window=area)
-  roomAroundPlacesForBest: { degrees: 0.5, share: 0.15 },
   // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
   millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
+  searchedKept: 20, searchedShown: 5,                     // so many places chosen from the search are remembered in this browser, so many of them are offered
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
   downloadMillisecondsWithoutBytes: 9000,
   downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
@@ -212,16 +212,11 @@ export const TRIALS = [
   { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press “Now”: the map shows the trips that leave in the coming hour." },
   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "Dark panels and a dimmed map, for the evening." },
   { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap a spot in a country you know little: the line under the name says which town is near." },
-  { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }], look: "Press ▶ beside “Show tiles”: the map fills up as time passes." },
   { key: "changes", label: "What changes from the spot before", options: [{ key: "off", label: "Not said" }, { key: "on", label: "Who travels less, who more" }], default: "off", look: "Tap one town, then another: the card says who travels less there, and who more." },
   { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }, { key: "buzz", label: "The same, with a tick at a new colour" }], default: "off", look: "Rest a finger on the map until the time appears, then slide it around." },
   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Choose your town only by tapping the map: the first tap comes closer." },
-  { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a spot and copy its link: whoever opens it sees their own time to it." },
   { key: "tapped", label: "The tapped spot on the phone", options: [{ key: "covered", label: "As now" }, { key: "visible", label: "Stays in view" }], default: "covered", look: "Tap a spot in the upper half of the map: it stays in view beside its card." },
   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are quicker to reach than the land around them carry their minutes. Zoom in for more." },
-  { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom far out: a dot shows where your places are." },
-  { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Read the legend: it says whose time the colours show." },
-  { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }, { key: "area", label: "On, also for one area" }], default: "off", look: "Choose the second view under “Show”: the colours start at the shortest time around." },
   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set “Show tiles” to 1 hour and change the day: a line shows how far you got before." },
   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Open the panel without any place: it only holds what already works." },
   { key: "shortcard", label: "What the card says", options: [{ key: "off", label: "Everything, as now" }, { key: "on", label: "Only what is unusual" }], default: "off", look: "Tap a few spots: the card only says what is unusual, the rest is behind “More”." },
@@ -237,8 +232,6 @@ export const TRIALS = [
   { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Add your first place: the map stays closer to it." },
   { key: "legendunits", label: "Numbers in the legend", options: [{ key: "off", label: "As now" }, { key: "one", label: "Same unit as above them" }], default: "off", look: "Read the numbers under the colours: they have the same unit as the words above them." },
   { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot at night: the card says when most of the trip is a long walk." },
-  { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }], look: "World Heritage sites carry their travel time. Zoom in to see more." },
-  { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Without any place, one button shows an example." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
