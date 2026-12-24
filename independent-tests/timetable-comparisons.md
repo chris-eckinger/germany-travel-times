@@ -86,3 +86,18 @@ No official timetable open to automated access was found for these, so nothing h
 | Spain alone against Germany, France and Spain together, six pairs of places in Spain | no connection later with France than without |
 | Friday and Sunday, six pairs each in France and Spain | plausible; Mende–Florac has no bus on Sunday |
 | Le Mans, 2,551 trips Mon–Thu and 4,357 on Friday | explained: 1,794 of the Friday trips are the evening buses "Flex Soir" |
+
+## Romania (published timetables of 24 December 2026)
+
+Source: the printed timetable book of the Romanian railway for 13 December 2026 to 11 December 2027 (312 pages, made on 6 November 2026), and the website of the company Softrans. The planner of the railway asks for a robot check and was not used. The scripts are in `romania/`.
+
+| Compared | Result |
+|---|---|
+| Times, all 1,807 trips Monday to Thursday (a window of 25 hours) | 1,484 have at least 95% of their stations in the book to the minute, 187 at least 80%; the others are mostly a few minutes off, see the next line |
+| Oltenița line and Bârlad–Galați (Transferoviar) | whole lines 3 to 36 minutes unlike the book; the source file has newer times than the book, probably a revision |
+| Softrans București–Brașov 08:22–10:57, București–Craiova 08:30–11:55 | the same on the company's website |
+| Clock | right |
+| **Kind of day** | **wrong for trains that do not run Monday to Friday or daily.** The source file has every weekday two days early. The repair mirrors the week (Mon and Wed, Thu and Sun, Fri and Sat change places) instead of moving it by two days. Both give the same for Monday to Friday, not for the rest |
+| Example | Arad 06:07–Brad 10:57 and Brad 14:20–Arad 19:05: the book says not on Saturdays; the map has them on Saturday and not on Sunday |
+| How many | about 110 train numbers have Saturday and Sunday exchanged; 159 of 361 that are not daily differ from the source moved by two days, a few of these through dates stored correctly |
+| Ferotrafic-TFI | missing on purpose, 20 trips on 7 January |
