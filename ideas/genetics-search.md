@@ -1109,3 +1109,28 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 **Limits.** Simulated line, one town here (Göttingen gave the same with an earlier form). Safari, Firefox and real phones not tried, nor `pack_all.sh` as a whole: the pieces were cut from the packed page. Zooming out later loads the other pieces one by one. New visitors gain nothing: links carry only a ready-made list, never a place of one's own, and the page opens them with the whole map (read in `web/main.js`, not measured).
 
 **Looked at and left:** places of the same name (in the literature the other places in a text tell which one is meant; abstracts only). The address search already favours what lies near the middle of the map, and `namesakes.patch` of the perception session does the rest.
+
+## The answer already in the list of results (web search: good abandonment; 24 December)
+
+**Principle.** A search that ends without a click is often a success: the result list itself held the answer. Read as abstract only: "Good abandonment in mobile and PC internet search" ([10.1145/1571941.1571951](https://doi.org/10.1145/1571941.1571951)).
+
+**Here.** Whoever has a place on the map and types a town mostly wants to know how long it takes to get there. Today they choose the result, the map moves, and the card tells the time. The list could tell it at once, in the colour of the map. It also helps to tell several places of the same name apart.
+
+**Trial** (`trials/times-in-results/`, picture `phone.jpg`), one place (Göttingen), four names typed one after the other, up to seven results each, fast local server, one run:
+
+| | List as now | With all times | More to load for the times (phone / laptop size) |
+|---|---|---|---|
+| Kassel | 0.6 to 0.7 s | 2.4 to 2.8 s | 0.7 / 0.2 MB |
+| Neustadt (all over Germany) | 1.5 s | 1.5 to 1.6 s | 3.7 / 2.5 MB |
+| Paris | 0.5 to 0.6 s | 2.0 to 2.1 s | 1.8 / 1.8 MB |
+| Hamburg | 0.5 s | 1.0 s | 0.8 / 1.0 MB |
+
+The list itself is not held up by design; the times are filled in when they are there. For the first result of each name the time was the same as on the card, on both sizes.
+
+**The price** is the data: every region with a result has to be loaded and worked out. On a slow or metered line one search can cost several megabytes. A gentler form would show only times the map already has, or load for the first three results only; neither was tried.
+
+**What follows.** A suggestion for the owner, behind a switch. The patch fits the newest state, also after `outlines_in_pieces.patch`.
+
+**Limits.** Stops from the timetable only, because the outside address search was switched off in the trial. Slow lines, several places, long lists, Safari, Firefox and real phones not tried. On a phone only about four results fit instead of more, as each entry gets a third line.
+
+**Looked at and left:** the copying model for haplotypes (a new genome as a patchwork of known ones), which would mean building a new place's map from its neighbours' maps. According to PubMed: "A spatial haplotype copying model with applications to genotype imputation" ([10.1089/cmb.2014.0151](https://doi.org/10.1089/cmb.2014.0151), abstract). The astronomy and medical imaging sessions have measured such estimates already. Whether a neighbour's result could shorten an exact search was not tested.

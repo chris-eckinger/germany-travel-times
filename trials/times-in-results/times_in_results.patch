@@ -1,0 +1,94 @@
+diff --git a/web/main.js b/web/main.js
+index 7d185350..54bab514 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -276,7 +276,7 @@ function showValues(quietly) {
+   regionMap.setShown(shown);
+   if (markInForce !== areaMark) { markInForce = areaMark; if (areaHeld && regionMap.isComplete()) { showValues(quietly); return; } }      // only now does the region map have the values of this choice
+   if (wantsSummits()) loadSummits();
+-  regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
++  regionMap.time([...(timesOwnPlaces() ? state.places.map((place) => place.tile) : []), ...timedResults.map((one) => one.tile)]);
+   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1, ...state.places.filter((place) => isCoordinates(place.name)).map((place) => place.tile)]);
+   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
+   if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
+@@ -293,7 +293,7 @@ function showValues(quietly) {
+     return numbers;
+   };
+   coloursNow = shown.coloursOf;
+-  drawHexagons(!quietly); renderSelection(); renderSummits();
++  drawHexagons(!quietly); renderSelection(); renderSummits(); renderResultTimes();
+   if (!quietly && !isPainted && regionMap.state.isDone) { isPainted = true; renderStatus(); }
+ }
+ // Trial "summits": the minutes of the view, average or longest trip as chosen, at places that stand out. None while the map shows a comparison or
+@@ -1201,17 +1201,30 @@ function searchCanStart() {
+   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
+   if (run) { showFinderNote(""); run(); }
+ }
++// Trial "results": the time the map shows for a search result stands beside it, in its colour, so that nobody has to choose it to see the time.
++let timedResults = [];                                   // [{ tile, element }], the entries on the screen
++function timeResults(found) {
++  const next = trialChoice("results") === "time" ? found : []; if (!next.length && !timedResults.length) return;
++  timedResults = next; if (hasValues()) showValues(true);
++}
++function renderResultTimes() {
++  for (const { tile, element: line } of timedResults) {
++    const value = hasValues() && fairnessShown() !== "fairness" ? regionMap.finalValueAt(tile) : null, isOwn = state.places.some((place) => place.tile === tile), isKnown = value !== null && value === value && value < settings.noConnectionMinutes;
++    line.textContent = isOwn ? "your place" : value === null ? "" : isKnown ? minutesText(value) : regionMap.isApartAt(tile) ? "" : "no connection";
++    line.style.setProperty("--here", isKnown && !isOwn ? colourOnMap(value, NaN) : "transparent");
++  }
++}
+ function setUpSearch() {
+   const input = element("searchInput"), box = element("searchResults");
+   let typingTimer = null, pickFirst = false;
+   // isAsking: the question the list is waiting for. Closing the list ends it, so that a late answer does not open it again.
+   let isAsking = null, shownFor = "", shownCount = 0;
+-  const hide = () => { isAsking = null; box.hidden = true; box.textContent = ""; };
++  const timed = new Map(), hide = () => { isAsking = null; box.hidden = true; box.textContent = ""; timed.clear(); timeResults([]); };
+   const pick = (result) => { hide(); showFinderNote(""); input.blur(); selectPoint(result.latitude, result.longitude, result.label, true).then((isThere) => { if (isThere) element("addPlaceButton").focus({ preventScroll: true }); }); };
+   // Entries on the screen are never made anew or moved for the same question: a finger may be on its way to one.
+   function show(results, question, isWaiting) {
+     const more = box.querySelector(".searchMore"); if (more) more.remove();
+-    if (box.hidden || shownFor !== question || box.childElementCount !== shownCount) { box.textContent = ""; shownFor = question; shownCount = 0; }
++    if (box.hidden || shownFor !== question || box.childElementCount !== shownCount) { box.textContent = ""; shownFor = question; shownCount = 0; timed.clear(); }
+     for (const result of results.slice(shownCount)) {
+       const button = document.createElement("button"); button.type = "button"; button.className = "searchResult";
+       const label = document.createElement("span"); label.textContent = result.label;
+@@ -1221,10 +1234,12 @@ function setUpSearch() {
+       button.append(label, detail); button.onclick = () => pick(result);
+       const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
+       add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
+-      const row = document.createElement("div"); row.className = "resultRow"; row.append(button, add); box.append(row); shownCount++;
++      const row = document.createElement("div"), time = document.createElement("span"), tile = tiles.isKnownAt(result.latitude, result.longitude) ? tiles.at(result.latitude, result.longitude) : -1; time.className = "resultTime";
++      if (tile >= 0) { button.append(time); timed.set(time, tile); }
++      row.className = "resultRow"; row.append(button, add); box.append(row); shownCount++;
+     }
+     if (isWaiting) { const line = document.createElement("div"); line.className = "searchMore"; line.textContent = "Searching addresses…"; box.append(line); }
+-    box.hidden = !box.childElementCount;
++    box.hidden = !box.childElementCount; timeResults([...timed].map(([element, tile]) => ({ tile, element })));
+   }
+   async function run() {
+     const question = input.value.trim();
+diff --git a/web/settings.js b/web/settings.js
+index 85b9f501..ac8d6e89 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -222,6 +222,7 @@ export const TRIALS = [
+   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
+   { key: "card", label: "The card on a laptop", options: [{ key: "panel", label: "In the panel, as now" }, { key: "map", label: "On the map" }], default: "panel", look: "On a laptop: tap several tiles, then change the day with a card open. Do the controls stay where you expect them? Is the card in the way?" },
++  { key: "results", label: "Search results", options: [{ key: "off", label: "As now" }, { key: "time", label: "With their travel time" }], default: "off", look: "With a place on the map, search for a town you know. Is the time beside it what you wanted to know?" },
+   { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+diff --git a/web/style.css b/web/style.css
+index 32fad5f4..f980cd22 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -213,6 +213,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
+ .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
+ .resultRow:last-child { border-bottom: 0; }
+ .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
++.resultTime:not(:empty) { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border-left: 10px solid var(--here); padding-left: 6px; margin-top: 3px; align-self: flex-start; }
+ .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
+ .addResult:hover { background: var(--page); }
+ /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
