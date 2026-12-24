@@ -70,7 +70,7 @@ On phones, a place added before its name had arrived stayed "53.5532° N, 10.008
 
 [cities.patch](city-names/cities.patch), for `56b66084` of `claude/equal-countries-ui`, for everybody, no trial. (The trial "earlier" is dropped, see [its note](earlier-spot.md).)
 
-**When joining it to a page from `099ef3f8` on:** leave out the hunk with `regionMap.watch` in `showValues`. The page already has that repair for places added quickly on phones, with the same line of code. The rest of the patch has not been tried on that page yet.
+**When joining it to a page from `099ef3f8` on:** leave out the hunk with `regionMap.watch` in `showValues`. The page already has that repair for places added quickly on phones, with the same line of code. One more hunk of `web/main.js` no longer fits by itself, because its lines have changed: in `valueLines`, both rows with `class="eachName"` have to call `rowNameOf` instead of `nameOfJob`. The other hunks for `web/` still fit (tried without writing); those for `prototype/` and `checks/` were not tried, and the joined page was not run.
 
 - `checks/site/cities_check.js`: 59 of 59, phone and laptop: ten cities abroad, stops far out and just beyond a city, the search with and without the city, a kept place with its old name, places in one city, names that come late.
 - `station_order` 37 passed with this state. `tapped_check` 10, `second_list_check` 26 and 25 and `failed_files_check` 10 passed just before the search learned the added city; that step changes `search.js` alone. The page's other checks have not been run with it.
