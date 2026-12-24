@@ -1,0 +1,151 @@
+diff --git a/checks/site/region_page_check.js b/checks/site/region_page_check.js
+index 925901ca..fc87fc38 100644
+--- a/checks/site/region_page_check.js
++++ b/checks/site/region_page_check.js
+@@ -58,7 +58,7 @@ async function checkFiles() {
+   if (isTrial) say("note    files named in countries.json, those of the older page included: " + text(whole, all)); else check("every file named in countries.json answers", !whole.wrong.length, text(whole, all));
+   check("stations and outline of every country answer", !needed.wrong.length, text(needed, own));
+   const cut = named(readJson(path.join(pageRoot, "regions.json"))), ofCut = await answers(cut); check("every timetable file named in regions.json answers", cut.size > 1 && !ofCut.wrong.length, text(ofCut, cut));
+-  const code = fs.readFileSync(path.join(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", index.shapes || "shapes.bin", index.stationsMap || "stations-map.bin", ...index.regions.flatMap(({ a, b, c, names }) => [a, b, c, names].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
++  const code = fs.readFileSync(path.join(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", index.shapes || "shapes.bin", index.stationsMap || "stations-map.bin", ...index.regions.flatMap(({ shape, a, b, c, names }) => [shape, a, b, c, names].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
+   check("every tile file named in the index of the regions answers", tiles.size > 10 && !ofTiles.wrong.length, text(ofTiles, tiles));
+ }
+ 
+diff --git a/prototype/README.md b/prototype/README.md
+index 2094676e..bfb28b4a 100644
+--- a/prototype/README.md
++++ b/prototype/README.md
+@@ -33,7 +33,7 @@ A cell drawn for a small zoom has exactly the value of one real tile in it (the
+ All in the container layout of the other data files, each stream compressed.
+ 
+ - `index.json`: per region its cell, number of tiles, first station and number of stations, its files, and `needs`: the regions whose stations its tiles use.
+-- `shapes.bin`: per region which tiles there are: a byte per tile (bit 0: resolution 9, bit 1: German) and the steps from one tile to the next (3 byte planes). Coordinates are not stored: they are exactly the middle of the H3 cell.
++- `shapes.bin`: per region which tiles there are: a byte per tile (bit 0: resolution 9, bit 1: German) and the steps from one tile to the next (3 byte planes). Coordinates are not stored: they are exactly the middle of the H3 cell. The page loads it in pieces: `split_shapes.mjs` cuts it into one file per H3 cell of resolution 1 (`shapes-*.bin`), named in `index.json` as `shape` of each region.
+ - `a-*.bin`: class a, a stream per region, a file per H3 cell of resolution 1. `b-*.bin` and `c-*.bin`: one file per region.
+ - A stream holds: three numbers (tiles, entries, newly named stations; as byte planes), residents (3 planes), entries per tile (1), stations (1: the position in a list in which the station used last stands first; 255: a new one, whose number follows as a step in 3 planes), walking seconds (3 planes, as steps within the tile's list).
+ 
+diff --git a/prototype/pack_all.sh b/prototype/pack_all.sh
+index 60f8c390..4c051186 100755
+--- a/prototype/pack_all.sh
++++ b/prototype/pack_all.sh
+@@ -12,6 +12,7 @@ node --max-old-space-size=9000 "$here/prototype/build_regions.mjs" "$site" "$reg
+ for key in $(python3 -Ic 'import json, sys; print(*(one["key"] for one in json.load(open(sys.argv[1])).get("sets", [])))' "$site/countries.json"); do
+   node --max-old-space-size=9000 "$here/prototype/build_set_regions.mjs" "$site" "$regions" "$regions" "$key"      # the walks to its stops: needs index.json of the step before
+ done
++node "$here/prototype/split_shapes.mjs" "$regions"                                                           # which tiles there are, one file per large area
+ node "$here/prototype/names_by_region.mjs" "$site" "$regions" "$here/web"                                    # the names of the stops, one file per region
+ node "$here/prototype/fit_summits.mjs" "$regions"                                                            # trial "minutes on the map": needs the files of the sets
+ python3 "$here/prototype/pack_trial.py" "$site" "$regions" "$packed" --other-days                            # also writes trains*.json for the station search
+diff --git a/prototype/pack_trial.py b/prototype/pack_trial.py
+index dd7ee8c3..7e18eab4 100644
+--- a/prototype/pack_trial.py
++++ b/prototype/pack_trial.py
+@@ -15,6 +15,7 @@ if target.exists() and any(target.iterdir()): sys.exit("The target folder is not
+ 
+ manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
+ if not (regions / "summits.json").exists(): sys.exit("The points of the trial \"minutes on the map\" are missing: node prototype/fit_summits.mjs <region folder>")
++if any(one["tiles"] and not one.get("shape") for one in index["regions"]): sys.exit("The shapes by region are missing: node prototype/split_shapes.mjs <region folder>")
+ if not index.get("names"): sys.exit("The names by region are missing: node prototype/names_by_region.mjs <site folder> <region folder> web")
+ # Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
+ sets = {one["key"]: (json.loads((regions / f"set-{one['key']}.json").read_text()), json.loads((site / f"regions-set-{one['key']}.json").read_text())) for one in countries.get("sets", []) if (regions / f"set-{one['key']}.json").exists()}
+diff --git a/prototype/split_shapes.mjs b/prototype/split_shapes.mjs
+new file mode 100644
+index 00000000..65911c1d
+--- /dev/null
++++ b/prototype/split_shapes.mjs
+@@ -0,0 +1,20 @@
++// Cuts shapes.bin (which tiles there are, one stream per region) into one file per H3 cell of resolution 1, like the files of class a:
++//     node prototype/split_shapes.mjs <region folder>          after build_regions.mjs, or in a packed page (its folder regions-...)
++// A map of one city needs a few of these files instead of the whole. Every region of index.json gets "shape", the name of its file, named after its content.
++// shapes.bin stays: the programs that prepare the tiles read it, and a page from before.
++import { createHash } from "node:crypto"; import fs from "node:fs"; import path from "node:path";
++const folder = process.argv[2], index = JSON.parse(fs.readFileSync(path.join(folder, "index.json"))), inFolder = path.dirname(index.shapes), whole = fs.readFileSync(path.join(folder, index.shapes)), groups = new Map();
++if (whole.toString("latin1", 0, 8) !== "GTTDATA1") throw new Error("shapes.bin is not in the expected format");
++for (let entry = 0; entry < whole.readUInt32LE(12); entry++) {
++  const at = 64 + 40 * entry, number = Number(whole.toString("latin1", at, at + 24).replace(/\0.*/s, "")), coarse = /a-([0-9a-f]{6})\./.exec(index.regions[number].a)[1];
++  if (!groups.has(coarse)) groups.set(coarse, []); groups.get(coarse).push({ at, number, offset: whole.readUInt32LE(at + 32), length: whole.readUInt32LE(at + 36) });
++}
++let bytes = 0;
++for (const [coarse, list] of groups) {
++  const start = 64 + 40 * list.length, file = Buffer.alloc(start + list.reduce((sum, { length }) => sum + length, 0)); whole.copy(file, 0, 0, 64); file.writeUInt32LE(list.length, 12);
++  list.reduce((position, { at, offset, length }, entry) => { const own = 64 + 40 * entry; whole.copy(file, own, at, at + 40); file.writeUInt32LE(position, own + 32); whole.copy(file, position, offset, offset + length); return position + length; }, start);
++  const name = path.join(inFolder, `shapes-${coarse}.${createHash("sha256").update(file).digest("hex").slice(0, 10)}.bin`).replace(/\\/g, "/");
++  fs.writeFileSync(path.join(folder, name), file); bytes += file.length; for (const { number } of list) index.regions[number].shape = name;
++}
++fs.writeFileSync(path.join(folder, "index.json"), JSON.stringify(index));
++console.log(`${groups.size} files with the shapes of ${[...groups.values()].flat().length} regions, ${(bytes / 1e6).toFixed(1)} MB`);
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 3e13331d..c782c0fa 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -36,7 +36,7 @@ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
+ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", kindNow = () => "weekday", folder = "regions/" }) {
+   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
+     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
+-  const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), shapesLoading = fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory), index = await downloadJson(folder + "index.json");
++  const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
+   const placeRegion = (region) => {
+     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
+     region.box = [Math.min(...ring.map((one) => one[0])) - 0.1, Math.min(...ring.map((one) => one[1])) - 0.15, Math.max(...ring.map((one) => one[0])) + 0.1, Math.max(...ring.map((one) => one[1])) + 0.15];
+@@ -54,10 +54,21 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
+ 
+   // ---- tiles by number -----------------------------------------------------------------------------------------------
++  // Which tiles there are: with the whole map in view one file for all, as it is painted once then; with a city in view the few files of its large areas
++  // (split_shapes.mjs). The first of some size tells the speed of the line.
++  const ownShapeFiles = index.regions.map((region) => region.shape).filter(Boolean); if (isWide) for (const region of index.regions) delete region.shape;     // the workers get the index too
++  let tellSpeed = null; const shapeFiles = new Map(wholeShapes ? [[index.shapes || "shapes.bin", wholeShapes]] : []), speedTold = new Promise((resolve) => { tellSpeed = resolve; });
++  const toldBy = (loading) => loading.then(() => (usualSpeed() ? null : Promise.all(shapeFiles.values()))).then(tellSpeed).catch(() => {});
++  if (wholeShapes) toldBy(wholeShapes);
++  function shapeFileOf(region) {
++    const file = index.regions[region].shape || index.shapes || "shapes.bin";
++    if (!shapeFiles.has(file)) { const loading = fetchDataFile(folder + file).then(readContainerDirectory); shapeFiles.set(file, loading); toldBy(loading); }
++    return shapeFiles.get(file);
++  }
+   const shapes = new Map();                          // region -> { positions, kinds } (kinds: bit 0 small, bit 1 in Germany), or the promise of it
+   function loadShape(region) {
+     if (!shapes.has(region)) shapes.set(region, (async () => {
+-      const bytes = await unpackStream(await shapesLoading, String(region)), count = bytes.length / 4, positions = new Uint32Array(count);
++      const bytes = await unpackStream(await shapeFileOf(region), String(region)), count = bytes.length / 4, positions = new Uint32Array(count);
+       for (let tile = 0, position = 0; tile < count; tile++) positions[tile] = position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16);
+       const shape = { positions, kinds: bytes.slice(0, count) }; release(bytes); shapes.set(region, shape); return shape;
+     })());
+@@ -205,7 +216,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // On a slow line every file that is not needed yet stands in the way of those a new place needs. So there the walks of the view come one file
+   // at a time while nothing is searched, and with a place the finer ones wait until its times for their region are there.
+   // The first large file tells the speed. Until it is there, the rule holds.
+-  let isSpeedKnown = false; shapesLoading.then(() => { isSpeedKnown = true; look(); }).catch(() => {});
++  let isSpeedKnown = false; speedTold.then(() => { isSpeedKnown = true; look(); });
+   const isSlowLine = () => { const speed = usualSpeed(); return speed > 0 && speed < settings.slowLineBytesPerSecond; };
+   function mayLoad(region, name, isQuiet) {
+     if (isSpeedKnown && !isSlowLine()) return true;
+@@ -911,6 +922,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
+       for (const set of regions.tileSets || []) found.push(folder + set.order);
+       for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
++      found.push(...new Set(ownShapeFiles.map((file) => folder + file)));
+       return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
+     },
+     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
+diff --git a/web/tileworker.js b/web/tileworker.js
+index dc988a67..89831439 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -50,7 +50,7 @@ async function shapeOf(region) {
+   const loading = (async () => {
+     await h3Ready; await myTurn();
+     try {
+-      const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
++      const bytes = await unpackStream(await containerOf(index.regions[region].shape || index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+       let position = 0, last7 = -1, last8 = -1;
+       for (let tile = 0; tile < count; tile++) {
+         position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
+@@ -143,7 +143,7 @@ function nearestOf({ count, offsets, stations }, needs) {
+   for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]], needs);
+   return firstStation;
+ }
+-// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
++// Where the tiles of a class lie and which size they have needs only the file with its shapes: the page can draw them long before their walks are here.
+ async function sendOutline(region, name) {
+   const shape = await shapeOf(region); if (sent.has(region + name)) return;
+   const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
