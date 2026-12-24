@@ -1,30 +1,26 @@
-# Example, sentences and small rules on the page
+# Sentences and small rules on the page
 
-A patch for `web/` against commit 0db21335 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`. Tried on the packed trial page, phone and laptop, with `checks/site/words_check.js`.
+A patch for `web/` against commit 30e45236 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`.
 
 ## What is in it
 
 | Point | Where |
 |---|---|
-| **Example (Berlin) at the start**, no button. Marked in the note, the legend and the panel. Gone with the first own place; never with own places, a list link, a spot link, data saving, or when the last visit ended with another direction, day or ticket. Never kept | `main.js`: `wantsExample`, `showExampleView`, `showExample`, `endExample`; `regionmap.js`: `bringExample`, `isExample` |
-| **Sentences:** "by timetable" (legend, laptop); main station first (first step under Places); "Give them 0.5" (beside the weights, from two places on); trip you know (card, behind "More", where the wait is named); cancelled trips and missing neighbours (explanations) | `main.js`, `coverage.js` |
+| **Sentences:** "by timetable" (legend, laptop); main station first (first step under Places); "Give them 0.5" (beside the weights, from two places on); trip you know (short card, behind "More", where the wait is named); cancelled trips and missing neighbours (explanations) | `main.js`, `coverage.js` |
 | **Holidays:** one sentence under the kinds of day, the same everywhere, once there is an own place | `index.html`: `holidayNote` |
 | **"Hamburg has the longest trip at all good places."** under "On average / Longest trip", from three places on | `main.js`: `renderLongestAtGood`; `regionmap.js`: `longestNearBest` |
 | **"15 more minutes for each change"**, a box under "Show", off at first | see below |
-| **The strip of the trials:** the example does not count as a place; "Show me" switches a trial that is on by default on, not off; whoever had no place sees the example again afterwards | `main.js`: `showGuide`, `endGuide` |
-| **Only the most unusual line** on the card, the others behind "More" | `main.js`: `sortedOut`; `settings.js`: `unusualFrom`, `mostUnusualLines` |
+| **Only the most unusual line** on the short card, the others behind "More" | `main.js`: `sortedOut`; `settings.js`: `unusualFrom` |
 
-The trial switches `example` and `shortcard` stay, now on by default.
+Whether the short card is the standard is left as it is.
 
-**A new line for the card** is an object `{ key, html, unusual }` in the list given to `sortedOut`. `unusual` is 1 minus the share of tiles where the line stands. From 0.8 on it may stay on the card, 1 is for "the time itself may be wrong".
+**A new line for the short card** is an object `{ key, html, unusual }` in the list given to `sortedOut`. `unusual` is 1 minus the share of tiles where the line stands. From 0.8 on it may stay on the card, 1 is for "the time itself may be wrong".
 
-**Checks that begin with an empty page** need `&example=off` in the address. Done in all ten. Run on this patch packed on 0db21335 by the script of this trial, not by `pack_trial.py`: all pass, after three repairs in the checks and one on the page. `laptop_card` and `second_list` first close the strip of the trials, which lay where they tap; `fairness_page` waits for the times themselves, not for the room kept for them. On the page, the line of the trial "wait" stands on the short card again. `fairness_page` on the phone takes 6 minutes.
+## Checks
 
-## The example's file
+`checks/site/words_check.js` (laptop and phone), `laptop_card_check.js` and `week_check.js` pass. `example=off` is no longer needed in the older checks, because `serve.js` takes the example out. `laptop_card_check.js` first closes the strip of the trials, which lay where it taps.
 
-`node prototype/make_example.mjs <site folder> trial/` after every packing. It writes one file (6.1 MB) into `tiles/` and names it in the regions' `index.json`. The file only counts for the timetables and tiles it was made with; without a fitting one the page starts empty, as before.
-
-Loaded until about 6 seconds after the map is complete, on the phone: 27 MB with the example, 53 MB with a first place today; on the laptop 29 instead of 60 MB (a server on the same machine; the example alone is 6.1 MB, and no region's timetable is loaded).
+These fail in the same way with and without this patch, so they are not touched here: `card_steady` (the town now stands above the time), `trial_guide` for `week`, `back` and `ticket`; and, tried one state earlier, `short_card`, `changes` (six places on the phone), `link` and `way_back`.
 
 ## Limits
 
