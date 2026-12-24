@@ -41,6 +41,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 34 | **The note nobody plays:** does the map show times no trip takes (section 32) | inspiration, a check | up to 8 h at most 4% of points have hardly any departure near the time shown; over 8 h 12 to 17% | nothing to build |
 | 35 | **The walk nobody sees:** the card says when a trip ends with hours on foot (section 33) | asked for by the lead | the walks found give the map's times in 1,440 of 1,440 hours; no new data; with the limit chosen, 1½ h, the line shows at 31% of spots by area | built as a trial |
 | 36 | **The card answers at once:** "about 2 h 05" from the large tile, then the exact time (section 34) | method, from what draws the eye | first number after 0.03 s instead of 0.6 to 1.2 s; "Add as place" slides 18 instead of 73 pixels | built as a trial |
+| 37 | **The view first for every place,** then the rest (section 35) | method, found through the pace of the bar | with several places the view is finished a quarter to two fifths sooner (2 places on phone size 12.9 instead of 21.7 s); more memory on phones | built as a trial, full check still running |
+| 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -894,6 +896,36 @@ The last row is calculated, assuming 0.4 s from looking to touching; nobody was 
 **Two things met on the way.**
 - On 56b66084 at phone size the map did not finish in 2 of 4 tries when a spot was tapped within 0.3 s after adding a second place. On bf719b06 it finished in all 4; that page needs nothing.
 - On bf719b06 there is now and then a script error (`regionmap.js`, `searchNext`: "stop" is sent to a search that has already ended). It came in 4 longer runs, around changes of day or places. The maps in those runs still finished, and 14 quick double changes of the day did not bring it out. Asking first whether `search` is there, as two other places in the file do, should avoid it; not proven, as the error could not be brought about at will.
+
+## 35. The conductor and the bar: why several places take so long (works; built as a trial, a real gain in time)
+
+**The principle.** A bar that stops makes a wait feel longer than one that moves evenly (Amer and Johnson 2016, 10.4018/ijthi.2016100101, abstract; see also Harrison and others 2007, 10.1145/1294211.1294231, abstract). One study at a railway station found no shorter wait, only less uncertainty (Ziehm 2018, thesis, abstract).
+
+**Found first** (`measure/pace.mjs`, interface page 2f23ef95, 20 Mbit/s and 40 ms). With 2, 3 and 6 places the bar stands still for 9 to 11 seconds, then jumps. The page has a better measure at hand: how much of the view already has its times. **Trial `evenbar=on`** shows that. It is a count, not a guess.
+
+**Found with it.** The new bar stopped too, at exactly 50% with two places, for 5 to 9 seconds. That was no fault of the bar. The view was complete for the first place, and the page went on calculating it far out of view before the second place got its turn. (The notes on regions name this order and say it was not timed.)
+
+**Trial `viewsfirst=on`** (`patches/views-first.patch`, both trials, off by default): first the view for every place, then the rest for all of them. As soon as a search has given the view all it can, it is parked and the next place begins. Nothing is calculated twice.
+
+**Measured** (`measure/viewsfirst.mjs`, 2f23ef95, middle of 3 runs each, taking turns, in seconds until the whole view is finished)
+
+| | Phone size, today | with the trial | Laptop size, today | with the trial |
+|---|---|---|---|---|
+| 1 place, zoom 9 | 10.7 | 10.5 | 10.4 | 10.4 |
+| 2 places, zoom 9 | 21.7 | **12.9** | 18.6 | **12.3** |
+| 2 places, zoom 6 | 18.6 | **12.5** | 17.0 | **12.1** |
+| 3 places, zoom 9 | 26.3 | **15.7** | 22.1 | **14.5** |
+| 6 places, zoom 6 | 37.5 | **22.2** | 32.1 | **24.0** |
+
+First colours come as early as before (0.4 s later at most). Everything, also out of view, is finished 0.1 to 2.3 s later. A first visit, on this computer; no real phone.
+
+**The price: memory.** A parked search is not packed yet. Highest memory of the page at phone size: 25 to 84 MB more with two or three places, 212 MB more with six (1,323 to 1,535 MB). At laptop size between 131 MB less and 51 MB more, so no clear direction. On phones the page so far packs one place before it begins the next, in order to save memory on iPhones; the trial gives that up. For phones the sensible limit may be two or three places; to be decided after a test on a real iPhone.
+
+**Same values?** `measure/viewsfirst_same.mjs` compares about 580 tiles in eight views, each place by itself (about 3,300 values), with and without the trial after 14 kinds of disturbance (map moved, day, direction or ticket changed in the middle, places added and taken away). **The check is still running; until it is through, the patch is not ready to be used.**
+
+**Two faults of my own on the way.** Wrong times: the search program numbers the searches of the joined regions (Paris, Lyon) in one list for all searches. A parked search that went on found another one's number there and was handed that place's times: Rostock got Munich's, 7 of 589 values, without any error message. Now each search has a list of its own. Whoever lets two searches overlap in `regionsearch.js` meets the same trap. And in the first form the map hung when the day was changed there and back in the middle of the calculation. The place's times in view were there from before, so nothing new arrived that would have started the next place. Repaired; the check covers it.
+
+**Where it breaks down.** With one place there is no gain. Long lists have their own way and are untouched. Other speeds of line, a second visit, mobile data, Safari and Firefox were not tested, nor the site's own checks.
 
 ## Reading map
 
