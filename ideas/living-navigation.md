@@ -2292,7 +2292,7 @@ The six in memory come on top; for three places those are two views, which the s
 | kept searches | full after 8 or 9 | 200 MB | section 71 |
 
 - **Nothing was thrown away on the whole tour**, with one and with three places. With much more room three places were no quicker (first visits 0.4 to 3.7 s instead of 0.4 to 3.8). The limits are right today.
-- **Next to be reached: the largest tiles.** They grow with every country; the number of places does not matter. About a quarter more tiles than now and the limit is reached. Played through with one place by lowering it to 32 MB: 116 pieces were thrown away right after the first map, and wide views took longer: Germany 2.4 instead of 0.8 s, Spain 0.8 instead of 0.3, Norway 1.0 instead of 0.4. No errors, no loop, only slower.
+- **Next to be reached: the largest tiles.** They grow with every country; the number of places does not matter. About a quarter more tiles than now and the limit is reached. Played through with one place by lowering it to 32 MB: 116 pieces were thrown away right after the first map, and wide views took longer: Germany 2.4 instead of 0.8 s, Spain 0.8 instead of 0.3, Norway 1.0 instead of 0.4. Every view still became complete, only later.
 
 **What to do:** nothing now. When the next countries come, run `tour.js` with the counters again, and raise `coarseMegabytes` by what the new tiles need, if a phone's memory allows it.
 
