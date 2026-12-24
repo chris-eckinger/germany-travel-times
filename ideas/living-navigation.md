@@ -2324,7 +2324,9 @@ The six in memory come on top; for three places those are two views, which the s
 - Brain cells that answer to edges and sudden steps ([Wang and Bicanski 2026](https://doi.org/10.1016/j.cub.2026.10.063)): lines where neighbours differ are in the notes of the genetics session ("hidden borders").
 - A group finds its way better than one animal ([Berdahl 2018](https://doi.org/10.1098/rstb.2017.0009)): a large tile could show more than the time of one spot in it. The closest form, starting where the residents are, was dropped by the owner.
 
-**Is the field worked out?** Nearly. Of the last four sections two came from measuring the page, and the other two led to things that exist. A neighbouring field: how signs are planned in airports and hospitals, that is, which piece of information belongs at which decision and what is left out.
+- Judging from a few samples, as animals do with a patch of food: a first map from a few hours of the day. The session on astronomy has measured it (its idea 2: 4 hours instead of 16, search 38% shorter, 92% right for one place).
+
+**Is the field worked out?** For this page, yes, as far as I can see. The neighbouring field, signs, is in `signs.md`. Of the last four sections two came from measuring the page, and the other two led to things that exist.
 
 # Check of the conversion factor (24 December)
 
