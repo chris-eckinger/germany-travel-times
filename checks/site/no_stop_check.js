@@ -10,6 +10,7 @@ const SENTENCE = "No stop within reach on foot.", check = (name, passed, detail)
   await settled();
   // Goes there, taps the tile in the middle of the map and reads the card.
   const cardAt = async (latitude, longitude) => {
+    await page.evaluate(() => { const close = document.getElementById("selectionClose"); if (close.offsetParent) close.click(); }); await page.waitForTimeout(300);      // on a phone the open card can lie over the next spot
     await page.evaluate(([latitude, longitude]) => { germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 11 }); }, [latitude, longitude]); await page.waitForTimeout(600); await settled(); await page.waitForTimeout(600);
     const spot = await page.evaluate(([latitude, longitude]) => { const { left, top } = document.getElementById("map").getBoundingClientRect(), { x, y } = germanyTravelTimes.map.project([longitude, latitude]); return [left + x, top + y]; }, [latitude, longitude]);
     if (size === "phone") await page.touchscreen.tap(...spot); else await page.mouse.click(...spot); await page.waitForTimeout(1500); await settled(); await page.waitForTimeout(700);
