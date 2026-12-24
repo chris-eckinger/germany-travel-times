@@ -1272,9 +1272,13 @@ async function showGuide(key, asked = null) {
   if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
   strip.isBusy = true; renderStrip(); showFinderNote("");
   if (trialChoice(key) === entry.default) chooseTrials({ [key]: entry.options.find((option) => option.key !== entry.default).key });
-  const examples = guide.list ? (listOfLinkName(guide.list) || { places: [] }).places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
+  const choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
   const finished = async () => { for (let turn = 0; turn < 300 && !isOver(); turn++) { await pause(200); if (!state.places.length || (countedJobs.length === state.places.length && regionMap.state.isDone && !refreshWaits)) return; } };
   try {
+    // The ready-made lists come after the page: a link that shows the example at once is quicker than they are.
+    if (guide.list && !listOfLinkName(guide.list)) { await loadPrestoredLists(); if (isOver()) return; }
+    const list = guide.list && listOfLinkName(guide.list); if (guide.list && !list) throw new Error("There is no list " + guide.list);
+    const examples = list ? list.places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide);
     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
     endNow(); endWhen(); state.when = null; pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
@@ -1653,7 +1657,8 @@ function tripLinesOf(tile) {
   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
   const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
-  return [wantsLeaveBy ? leaveByLine(places, LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", wantsMore && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
+  const last = wantsMore && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : "";
+  return [wantsLeaveBy ? leaveByLine(places, LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly && !/^Only trip/.test(last) ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", last].filter(Boolean);
 }
 function renderTripLines() {
   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
@@ -1680,7 +1685,7 @@ const NO_LINE = { html: "", unusual: 0 };
 const dayMean = (hours) => (hours ? hours.slice(6, 22).reduce((sum, one) => sum + one, 0) / 16 : NaN);
 function usualOf(tile) {
   const counted = jobsAt(tile);
-  if (trialChoice("usual") !== "on" || !shares || isComparing() || state.kindOfDay !== "weekday" || state.ticketMode !== "all" || state.activeDaypart >= 0 || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return null;
+  if (trialChoice("usual") !== "on" || state.changeTime !== CHANGE_TIMES[0].key || !shares || isComparing() || state.kindOfDay !== "weekday" || state.ticketMode !== "all" || state.activeDaypart >= 0 || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return null;
   const country = keyOfTile(tile), [latitude, longitude] = tiles.point(tile).map((one) => one / 1e7); if (!country) return null;
   const found = counted.map((job) => {
     if (keyOfTile(job.tile) !== country) return null;
@@ -2689,7 +2694,7 @@ async function pressOpenUp() {
 function renderOpenUp() {
   const [job] = wantedJobs(); if (!openUp || !showsOpenUp || !job || element("openUpRow").hidden) return;
   const found = regionMap.residentsWithin(EVERYWHERE, openUp.CURVE), country = keyOfTile(job.tile); if (!found) return;
-  const isUsual = state.direction === "from" && state.kindOfDay === "weekday" && state.ticketMode === "all" && state.activeDaypart < 0 && !hoursAreOwn();
+  const isUsual = state.direction === "from" && state.kindOfDay === "weekday" && state.ticketMode === "all" && state.changeTime === CHANGE_TIMES[0].key && state.activeDaypart < 0 && !hoursAreOwn();
   if (!found.isDone) setTimeout(openUpSoon, 600);       // the page tells of nothing it works out outside the view
   openUpNow = { ...found, country: isUsual ? country : "", name: shortNameOf(nameOfJob(job)), inCountry: country === HOME_KEY ? "Germany" : country ? countryNames([country]) : "", isUsual }; drawOpenUp();
 }
@@ -2699,7 +2704,7 @@ function drawOpenUp() {
   if (isWaiting) { writeText(element("openUpText"), "Still counting the residents: " + now.ready + " of " + now.regions + " areas…"); writeText(element("openUpNote"), "The page works out the ground outside your view last. Zooming out speeds it up."); return; }
   const words = openUp.openUpWords(now.people, openUpMinutes, now.country, now.name, now.inCountry, state.direction === "from"); writeText(element("openUpText"), words); element("openUpSlider").setAttribute("aria-valuetext", words);
   writeHtml(element("openUpPicture"), openUp.openUpPicture(now.people, openUpMinutes, hasRange ? now.country : ""));
-  writeText(element("openUpNote"), (hasRange ? "Blue: " + now.name + ". Grey: the middle half of two dozen homes drawn by lot in " + now.inCountry + (now.country === "france" ? ", without the city networks of Paris and Lyon" : "") + ". " : now.isUsual ? "" : "The usual range is known only for trips from a place, Mon–Thu, all hours, every ticket. ") + "Counted from one tile in seven, so it can be a fifth off. Each line is ten times the one below. Only the countries on this map count.");
+  writeText(element("openUpNote"), (hasRange ? "Blue: " + now.name + ". Grey: the middle half of two dozen homes drawn by lot in " + now.inCountry + (now.country === "france" ? ", without the city networks of Paris and Lyon" : "") + ". " : now.isUsual ? "" : "The usual range is known only for trips from a place, Mon–Thu, all hours, every ticket, usual change times. ") + "Counted from one tile in seven, so it can be a fifth off. Each line is ten times the one below. Only the countries on this map count.");
 }
 // The list of towns (townlist.js): each town whose tile is coloured on the map in view, whatever greys the others out. It follows the map, the filters and the choices above it.
 let townList = null, showsTownList = false;           // { module, towns, table, rows } once it was opened for the first time

@@ -159,7 +159,7 @@ export const settings = {
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
-  arrivingMostPlaces: 6, arrivingMostPlacesOnPhones: 3,      // "Arrive by" takes much memory while it calculates: measured 1.2 GB with 3 places on a phone, 2.6 GB with 6 and over 4 GB with 12 on a laptop
+  arrivingMostPlaces: 3, arrivingMostPlacesOnPhones: 3,      // "Arrive by" takes much memory while it calculates. Highest measured: 3 places 1.2 GB on a phone and 1.6 on a laptop (leaving: 1.0 and 1.3), 6 places 2.2 and 2.6, 12 on a laptop over 4
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
