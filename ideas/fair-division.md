@@ -64,6 +64,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 53 | **Everybody sets out at once, until all meet** | method, with a film | the reach of every place grows at the same pace; darker where two or three have arrived; it stops where all are together. Hamburg, Berlin, Köln, München: 3 h 49, Fulda | suggestion: what the play button of two other sessions could do with several places |
 | 54 | **Times without names** | tried, dropped | two good areas side by side, times sorted, nobody knows whose is whose: still no clear winner in 94 to 100% of the groups | nothing to build; it does show that the choice is about "less in total or more equal", not only about persons |
 | 55 | **One place more than people, everybody crosses one out** | method without the map, continues 35 | places taken from the map: nobody ever gets their own worst place, for 5 to 9 min more on average; voting for the favourite hits somebody's worst place in 54 to 68% (4 to 6 people) | a tip for a text at most, no function; in a poll, one minus vote per person does nearly the same (worst place 9 to 16% instead of 49 to 63%) |
+| 56 | **What does an hour less for the longest trip cost the others?** | finding, a reason to show the difference per person | possible in 36 to 39% of the groups; the average rises by only 15 to 22 min, but each of the others loses 44 to 91 min | nothing new to build; supports the "difference per person" of the session on living navigation |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1863,6 +1864,34 @@ Limits: students, an imagined trip, ten well-known capitals, no travel times sho
 
 **Would a visitor notice it?** Only as a sentence in the help: "Several good areas? Pick one more than you are people, and let everybody cross one out." A suggestion, no function.
 
+## 56. What does an hour less for the longest trip cost the others?
+
+**Principle.** In a negotiation a concession counts when the others see that it is one; how it is explained changes how content they are ([Kwon and Weingart 2004](https://doi.org/10.1037/0021-9010.89.2.263), abstract: timing and reasons of concessions). On the map somebody gives way whenever the group moves from the best average to a more equal place. How much, and does one see it?
+
+**Test** (`relief.py`): 400 random groups per size from 18 German cities, places with 1,000 residents or more. Start: the best average. Then the best average among the places where the longest trip of the group is at least 60 minutes shorter.
+
+| People | Possible in | The average rises by | Each of the others loses, middle / worst tenth |
+|---|---|---|---|
+| 3 | 39% | 22 min | 91 / 126 min |
+| 4 | 39% | 19 | 60 / 103 |
+| 5 | 36% | 15 | 50 / 83 |
+| 6 | 38% | 15 | 44 / 88 |
+
+(Net for the others together, divided by their number: some of them may gain. With only 30 minutes less for the longest trip it is possible in about 60%, and each of the others loses 38 to 59 minutes.)
+
+**Example.** Nürnberg, Münster, Rostock and Stuttgart. Best average: Nürnberg itself, with 0:06, 5:46, 6:51 and 3:01. With at least an hour less for the longest: Hannover, with 3:44, 2:27, 5:10 and 4:50. Rostock saves 1 h 41, Münster 3 h 19; Nürnberg gives 3 h 38 and Stuttgart 1 h 49.
+
+**What it says.** "Only 19 minutes more on average" sounds like nothing, and yet two of four friends may give hours. The average hides who gives, just as it hides who suffers. For every minute that the person with the longest trip saves, the others together lose 1.5 to 1.9. (Starting from the best average it can never be less than one; otherwise that place would have had the better average.)
+
+**What it means here: nothing new to build.** It is one more reason for the difference per person against the tile tapped before (living navigation, section 14): that is where the giving becomes visible. In texts about "Short and fair" one should not write that it costs "only a few minutes".
+
+**Limits.** Large cities of one country; averages of the day. Where the best average is one person's home, as in the example, moving away costs that person the most. No people asked what they find fair.
+
+**Also looked for, with little result:**
+- Japanese: one new paper lets a language model suggest a meeting place from the chat of a group, by playing the roles of its members ([Hamasaki and others 2026](https://doi.org/10.9746/sicetr.62.249), abstract). It names the gap on our page as well: wishes that are no travel time. Reading other people's chats is nothing for this page.
+- German: on mediation only textbooks and overviews, nothing on places or maps.
+- Thinking of fairness beforehand made people in a sales talk give more and agree sooner ([Maxwell and others 1999](https://doi.org/10.1002/(SICI)1520-6793(199910)16:7%3C545::AID-MAR1%3E3.0.CO;2-I), abstract). The word "fair" on a button may do a little of that by itself; not tested.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1982,3 +2011,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 47. The place before the date (section 52): `wrong_day.py <folder of night.py> ../../docs/lists.json` (5 minutes).
 48. The film (section 53): `all_meet.py <numbers> all_meet.gif all_meet.png`.
 49. Times without names (section 54): `names_hidden.py <numbers>`; crossing out (section 55): `cross_out.py <numbers>` (each under a minute).
+50. The price of a shorter longest trip (section 56): `relief.py <numbers>` (under a minute).
