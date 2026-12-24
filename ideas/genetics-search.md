@@ -853,3 +853,5 @@ Program: `trials/home-by-hour/`.
 - Sources that ask for the same licence have files of their own: Slovenia, France, Paris and Lyon. The question about licences above is settled that way.
 - With the names by region of step B, a visitor for whom the address search answers no longer needs the 13 MB for searching or tapping.
 - Not tested: a real phone, Safari, Firefox, a complete run of `pack_all.sh`.
+
+**Is there a second such wait in the search? No.** Before it shows results, the page also makes sure that the map around every result is known. With eight places named Neustadt all over Germany and beyond this costs only two borders of countries, 64 kB: the results stand after 0.8 s at 8 and at 50 Mbit/s, after 1.9 s at 2 Mbit/s (live page with the small file, address search as a stand-in). Nothing to repair. What the map itself waits for is the subject of other sessions and was not looked at again.
