@@ -60,6 +60,8 @@ Looked at with `looks.js` in Chromium at 844 x 390 and 667 x 375 with a notch of
 | `search_rows_check` | eabdeb21 | 18 passed |
 | `printing_check` | eabdeb21 | 44 passed |
 | `slider_note_check` | eabdeb21 | 27 passed |
-| `fairness_page_check`, phone | eabdeb21 | stopped by my limit of 4 minutes after 5 passed; being repeated |
+| `fairness_page_check`, phone | 0db21335 | 15 passed; the same 15 without the patches |
+| `short_card_check`, phone | 0db21335 | 53 passed |
+| `compare_check` | 0db21335 | cannot run: it asks the page for `allValues`, which the page has not had since it works by region. Not caused by the patches. `translated.js` opens the comparison and reads its texts |
 
 All in Chromium. Not run in WebKit yet.
