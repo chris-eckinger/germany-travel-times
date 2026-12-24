@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
 const WORDS = { 
-  limits: ["#selectionValues", /limits? kept|Within/], townlist: ["#townListRow", /Copy the names/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetLine", /\S/], hours: ["#selectionValues", /Good hours to leave/], day: ["#dayRow", /from 23:00/], whom: ["#compareLoses", /longer for/], rhythm: ["#tripLines", /every (hour|two hours)/], nearest: ["#legend", /the quickest of/], day: ["#dayRow", /Leaving/], week: ["#weekBox", /Sat.*\d h|Sat.*\d min/], back: ["#backBox", /Back: (\d|about)/], ticket: ["#ticketLine", /D-Ticket.*(enough|longer)/] };
+  limits: ["#selectionValues", /limits? kept|Within/], townlist: ["#townListRow", /Copy the names/], day: ["#dayRow", /Leaving/] };
 // The same for what is no words: run in the page once the example stands.
 const SEEN = {};
 (async () => {
@@ -21,17 +21,17 @@ const SEEN = {};
   const { TRIALS, GUIDES } = await tab.evaluate(async (folder) => { const [settings, guide] = await Promise.all([import(folder + "settings.js"), import(folder + "trialguide.js")]); return { TRIALS: settings.TRIALS, GUIDES: guide.GUIDES }; }, address + start);
   const bare = TRIALS.filter((entry) => !entry.look || entry.look.length > 130 || !GUIDES[entry.key]).map((entry) => entry.key); check("every trial has a sentence and an example", !bare.length, bare.join() || TRIALS.length + " trials");
   if (!only) {
-    await tab.evaluate(() => { location.hash = "#trials=1&lasttrip=on"; history.replaceState(null, "", location.pathname); }); await tab.waitForTimeout(800); check("a link the page writes over at once is not lost", /Last trip/.test(await strip()), await strip());
-    await go("#trials=1&meet=on&nearest=on"); let now = await strip(); check("a link with two trials: the first, and Next", /Everybody on the way/.test(now) && /Next \(1 of 2\)/.test(now) && !/Needs/.test(now), now || await tab.evaluate(() => "no strip at " + location.hash + ", " + germanyTravelTimes.trialChoice("meet")));
-    await tab.click("#trialStripNext"); now = await strip(); check("Next shows the second", /Quickest place/.test(now) && /Next \(2 of 2\)/.test(now), now);
-    await go("#trials=1&whom=on"); const chosen = () => tab.evaluate(() => ["meet", "nearest", "whom", "lasttrip"].map((key) => germanyTravelTimes.trialChoice(key)).join()); check("another link switches the earlier ones off", (await chosen()) === "off,off,on,off", await chosen());
-    await tab.evaluate(() => document.querySelector("[data-trial=lasttrip] button:last-child").click()); await go("#trials=1&nearest=on"); check("what was chosen by hand stays", (await chosen()) === "off,on,off,on", await chosen());
-    await tab.evaluate(() => { const own = JSON.parse(localStorage.getItem("travel-times-trial-v1")); own.places.push({ ...own.places[0], name: "Third", point: [571000000, 249000000] }); localStorage.setItem("travel-times-trial-v1", JSON.stringify(own)); }); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&rhythm=on"); await ready(); await tab.waitForTimeout(800);
-    now = await strip(); check("it says what is missing", /Needs one place. You have 3\./.test(now), now);
+    await tab.evaluate(() => { location.hash = "#trials=1&limits=on"; history.replaceState(null, "", location.pathname); }); await tab.waitForTimeout(800); check("a link the page writes over at once is not lost", /At most/.test(await strip()), await strip());
+    await go("#trials=1&limits=on&townlist=on"); let now = await strip(); check("a link with two trials: the first, and Next", /At most/.test(now) && /Next \(1 of 2\)/.test(now) && !/Needs/.test(now), now || await tab.evaluate(() => "no strip at " + location.hash + ", " + germanyTravelTimes.trialChoice("limits")));
+    await tab.click("#trialStripNext"); now = await strip(); check("Next shows the second", /Town names/.test(now) && /Next \(2 of 2\)/.test(now), now);
+    await go("#trials=1&legendmark=on"); const chosen = () => tab.evaluate(() => ["limits", "townlist", "legendmark", "resultmaps"].map((key) => germanyTravelTimes.trialChoice(key)).join()); check("another link switches the earlier ones off", (await chosen()) === "off,off,on,off", await chosen());
+    await tab.evaluate(() => document.querySelector("[data-trial=resultmaps] button:last-child").click()); await go("#trials=1&townlist=on"); check("what was chosen by hand stays", (await chosen()) === "off,on,off,on", await chosen());
+    await tab.evaluate(() => { const own = JSON.parse(localStorage.getItem("travel-times-trial-v1")); own.places.push({ ...own.places[0], name: "Third", point: [571000000, 249000000] }); localStorage.setItem("travel-times-trial-v1", JSON.stringify(own)); }); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&level=first"); await ready(); await tab.waitForTimeout(800);
+    now = await strip(); check("it says what is missing", /Works without places. You have 3\./.test(now), now);
     await tab.click("#trialStripClose"); check("the cross closes it", !(await strip())); await tab.evaluate(() => document.getElementById("trialReset").click()); await tab.evaluate((own) => { localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places: own, direction: "to", kindOfDay: "friday" })); }, OWN); await tab.goto("about:blank"); await tab.goto(address + start); await ready();
   }
   // The packed page keeps its choices under names of its own (prototype/pack_trial.py), apart from those of the older page on the same address.
-  await go("#trials=1&" + (only === "lasttrip" ? "meet" : "lasttrip") + "=on"); const names = await tab.evaluate(() => Object.keys(localStorage).filter((name) => /trials$/.test(name)).join()); check("the choices of trials are kept under the packed page's own name", names === KEY + "-trials", names); await tab.click("#trialStripClose");
+  await go("#trials=1&" + (only === "limits" ? "townlist" : "limits") + "=on"); const names = await tab.evaluate(() => Object.keys(localStorage).filter((name) => /trials$/.test(name)).join()); check("the choices of trials are kept under the packed page's own name", names === KEY + "-trials", names); await tab.click("#trialStripClose");
   const before = await kept();
   for (const entry of TRIALS) {
     if (only && entry.key !== only) continue;

@@ -14,6 +14,7 @@ export const KNOWN_GAPS = {
   latvia: "City transport is missing in eight cities, Daugavpils and Liepāja among them.",
   lithuania: "Trains still follow the timetable from before 13 December 2026.",
   norway: "Ferries from Norway to Denmark, Germany and Sweden are missing.",
+  romania: "Only the trains are in: city transport and country buses are missing, so trips there can be quicker in reality.",
   slovakia: "Regional buses are missing, and city transport outside Bratislava and Prešov.",
   slovenia: "City buses of Ljubljana, Maribor and some other towns are missing; trips there can be quicker in reality.",
   "south-tyrol-trentino": "Frecciarossa and Italo trains and some trains in Trentino are missing.",

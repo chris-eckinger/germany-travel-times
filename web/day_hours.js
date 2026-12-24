@@ -1,4 +1,4 @@
-// Trial "hours": how long the trip takes for each hour of leaving, as 24 small bars in the map's colours, and the hours in which it takes no longer than usual. Observers plan a
+// How long the trip takes for each hour of leaving, as 24 small bars in the map's colours, and the hours in which it takes no longer than usual. Observers plan a
 // night like this: how high a star stands, hour by hour. Loaded when a card needs it.
 const HOURS = 24, clock = (hour) => (hour % HOURS) + ":00";
 
