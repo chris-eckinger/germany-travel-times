@@ -61,6 +61,7 @@
 | 5zw | Letter by letter only among what fitted before | literal | **works, small:** when the address search does not answer, each further letter costs 0 instead of about 500 ms (computer slowed four times), 1,388 answers the same. When it answers, typing was already free |
 | 5zx | A wait announced too short annoys: does "about 2 min left" come true? | check | yes, as far as seen: the rule was never more than a second or two short. Nothing to change |
 | 5zy | Short forms: "Göttingen Bf" led to Hattingen. From abbreviations in patient records | method, small repair | 60 short forms typed while the address search is silent; four that led to the wrong town or nowhere now find their station |
+| 5zz | The name alert: two places of one name in the list both say where they are. From patients with the same name | method, trial ready | "Bahnhofstraße 5" twice becomes "Kassel, Bahnhofstraße 5" and "Göttingen, Bahnhofstraße 5"; unique names stay as they are |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1818,6 +1819,26 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Limits.** The forms are my own list, not what visitors really type. The address search could not be reached from here. When it answers, it may know these forms itself; when it answers with nothing, the page falls back on its own names, and then the wrong town appears too (read in the code, not tried).
 
+### 5zz. The name alert: two places of one name in the list
+
+**The principle.** When two patients on a ward have the same name, a "name alert" goes on both files. Nobody is marked as long as a name is unique.
+
+**Read.** From PubMed, abstracts only. In a ward for newborns, not one day of a year was free of patients who could be confused; on average half of them were at risk ([2006](https://doi.org/10.1542/peds.2005-0291)). Of 132 mix-ups before the laboratory test, 31 came from picking the wrong file in a menu of similar names ([2010](https://doi.org/10.5858/134.2.244)). An eye clinic checks its daily list for equal and similar names ([2017](https://doi.org/10.1016/j.jcjo.2017.05.004)). A hospital in Brazil had patients with the same first and last name on at least one day a week ([2018](https://doi.org/10.1590/0034-7167-2017-0134)).
+
+**What it means here.** The search tells places of one name apart (the perception session's "exchanged card"). The list of places does not: the page forgets the town at the moment of choosing. Whoever adds friends' addresses can get this (state c5d0fa03, `namesakes_in_list.js`, address search simulated):
+
+| Chosen in the search | In the list today | With the trial |
+|---|---|---|
+| Bahnhofstraße 5 (34117 Kassel) | Bahnhofstraße 5 | Kassel, Bahnhofstraße 5 |
+| Bahnhofstraße 5 (37073 Göttingen) | Bahnhofstraße 5 | Göttingen, Bahnhofstraße 5 |
+| Neustadt (Rhineland-Palatinate) | Neustadt | Neustadt (Rhineland-Palatinate) |
+| Neustadt (Thuringia) | Neustadt | Neustadt (Thuringia) |
+| Bahnhofstraße 7 (Kassel) | Bahnhofstraße 7 | Bahnhofstraße 7 |
+
+**The trial** (`name_alert.patch`, fits `web/` and `docs/trial/` of c5d0fa03, `#trials=1&namealert=on`, off by default). Only when a name appears a second time do both say where they are. The town stands in front of a street, because the field cuts off the end. A third place of the name is told apart too. The names stay after loading the page again, and both ways of adding a place work.
+
+**Limits.** After loading the page again, a place added earlier no longer knows its town; then only the new one gets it. Names that are merely similar are left alone. The saved picture leaves out house numbers, so number 5 in one town and number 7 in another both read "Bahnhofstraße" there. For the page's own stations of one name ("near ...") the code is written but was not tried. The answers of the address search were made up in its format. How often it happens to visitors is not known.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2038,7 +2059,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Abbreviations in patient records | PubMed: three searches, one full text, two abstracts; one search each in Japanese and German | 5zy |
 | Prostheses that are not used; robots that help only as much as needed | PubMed: one search each, one abstract each ([2024](https://doi.org/10.1097/PXR.0000000000000223), [2024](https://doi.org/10.1001/jamanetworkopen.2024.22625)) | cost was a reason for giving up; children walked a little better after training with a robot that only assists. Nothing to carry over yet |
 | Checklists nobody reads any more | PubMed: two searches, one abstract of a review ([2018](https://doi.org/10.1213/ANE.0000000000002286)) | lists fail when they repeat other checks or do not fit the work; the review also plans for retiring a list. Idea, not tried: do the hints on the page have an end? |
-| Genetic counselling: how a risk is said | PubMed: one search, one abstract, off the subject | open |
+| Patients with the same name, wristbands | PubMed: two searches, six abstracts ([scanning the wristband](https://doi.org/10.1111/trf.15102), 2018: about a fifth of the mix-ups) | 5zz |
+| How a risk is said: numbers or words | PubMed: three searches, two abstracts; one search in Japanese (nothing fitting) | Of about 600 doctors, pharmacists and lawyers hardly any gave "common" and "rare" the official meaning ([2013](https://doi.org/10.3238/arztebl.2013.0669)). In the words of the page I found one such word: "often" on the card, trial "longwalk", stands for 50 to 90% of the trips; left as it is |
+| Getting used to a hearing aid | PubMed: one search, one abstract ([2015](https://doi.org/10.3109/14992027.2015.1072773)) | nothing to carry over yet |
+| Dose units | PubMed: three searches, no hit | open, needs other words |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
