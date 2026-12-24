@@ -173,6 +173,19 @@ if isNewGermany:
     write("legal-notice.html", replaced((target / "legal-notice.html").read_text(), line, lambda found: ours[0], 1)); allowed.add("legal-notice.html")
     print("new German timetable, the MVV is credited on the map and in the legal notice")
 
+# The notice names the sources of the new page, from page/countries.json: classic/ has fewer countries, and their sources are all among these. Licence texts lie beside that file.
+if update:
+    text = (target / "legal-notice.html").read_text()
+    if f'fetch("{PAGE}/countries.json")' not in text:
+        text = replaced(text, r'fetch\("countries\.json"\)', f'fetch("{PAGE}/countries.json")', 1); text = replaced(text, r'href="countries\.json"', f'href="{PAGE}/countries.json"', 2)
+        text = replaced(text, r"linkTo\(licenceAddress, licence\)", "linkTo(new URL(licenceAddress, answer.url), licence)", 1); write("legal-notice.html", text); allowed.add("legal-notice.html")
+    known = json.loads((target / PAGE / "countries.json").read_text())["countries"]
+    lost = [name for name in json.loads((published / "countries.json").read_text())["countries"] if name not in known]
+    if lost: sys.exit(f"classic/ has countries whose sources the notice would not name: {lost}")
+    for country in known.values():
+        for source in (country["timetable"], country["residents_source"]):
+            if ":" not in source["licence_url"] and not (target / PAGE / source["licence_url"]).exists(): sys.exit(f"A licence is missing: {source['licence_url']}")
+
 ticketPage = re.search(r'TICKET_PAGE = "([^"]*)"', scripts["settings.js"])
 if not ticketPage: sys.exit("The page has changed: TICKET_PAGE")
 isMissing = bool(ticketPage[1])                    # "D-Ticket only" is still on the previous version alone
