@@ -12,7 +12,7 @@ import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { timetableMark } from "./regions.js";
 import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
-import { search, loadStations, loadTrainStations, placeNameOf } from "./search.js";
+import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
 import { followRestingFinger } from "./slide.js";
 import { KNOWN_GAPS, TOWNS_WITHOUT_BUSES, TOWNS_PERHAPS_WITHOUT_BUSES, townWithoutBuses, TICKET_COUNTRIES } from "./coverage.js";
 import { setUpPrinting } from "./printing.js";
@@ -1276,7 +1276,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
   if (!tiles.isKnownAt(latitude, longitude)) await tiles.bring(around);
   if (point !== latestPoint) return false;
   const tile = tiles.at(latitude, longitude);
-  if (tile < 0) { showFinderNote("That point is outside this map."); return false; }
+  if (tile < 0) { showFinderNote("No travel times here: this spot is on water, or in an area this page has no timetables for."); return false; }
   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude }; noteTapped(state.selection);
   if (moveMap) showTile(tile);
   showValues(true); bringNameOf(tile);
@@ -1770,8 +1770,12 @@ function setUpSearch() {
     if (!answer || isAsking !== asking || input.value.trim() !== question) return;
     show(answer.results, question); box.dataset.source = answer.source; box.dataset.question = question;
     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
+    // Italy is in the search for the sake of South Tyrol: Milan is then a town without a tile, and not among the results.
+    const meant = townMeant(question); if (meant && !meant.isElsewhere && !tiles.isKnownAt(meant.latitude, meant.longitude)) await tiles.bring([[meant.latitude, meant.longitude]]).catch(() => {});
+    if (isAsking !== asking) return;
+    const missing = meant && (meant.isElsewhere || (tiles.isKnownAt(meant.latitude, meant.longitude) && tiles.at(meant.latitude, meant.longitude) < 0 && !answer.results.some((result) => result.label === meant.town))) ? meant : null;
     showFinderNote(answer.source === "unread" ? (answer.words ? "This link holds a name but no spot. Search for: " + answer.words : "This link does not say where it leads. Copy the address instead, or the coordinates.") : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
-      : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
+      : missing ? missing.town + " (" + missing.country + ") can’t be chosen: this page has no timetables for that area." : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
     if (pickFirst && answer.results.length) pick(answer.results[0]);
     pickFirst = false;
   }
@@ -1918,7 +1922,9 @@ function renderPictureButton() {
 const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?=\D)/i, "").replace(/(\p{L}[^,]*?)\s+\d+\s?[a-z]?(\s?[-\u2013\/+]\s?\d+\s?[a-z]?)*(?=\s*(,|$))/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
 // For an address or a street its town stands there; for two in the same town the district goes with it. A name the visitor has typed stays.
 // Needs the towns where a spot was tapped (townsToShare); without them such a spot stays "a chosen point".
-const townsToShare = async (places) => { if (!towns && places.some((place) => place.near && place.near.isTapped)) { loadTowns(); await townsLoading; } };
+// "My location" says nothing to others, and tells them where the visitor was: treated like a tapped spot.
+const isSpot = (place) => Boolean(place.near && place.near.isTapped) || [place.name, place.apart && place.apart.name].includes("My location");
+const townsToShare = async (places) => { if (!towns && places.some(isSpot)) { loadTowns(); await townsLoading; } };
 // The list knows the middle of a town, not its edge: within 3 km (large cities: 5 km) a spot counts as in it.
 function nearestTownTo(tile) {
   if (!towns) return "a chosen point";
@@ -1932,7 +1938,7 @@ const namesForTitle = (names) => names.map((name, number) => (names.indexOf(name
 function namesToShare(places) {
   const asFound = ({ name, apart }) => (apart && apart.name && name === toldApart({ name: apart.name, apart }).slice(0, 80) ? apart.name : name);
   const names = places.map((place) => {
-    if (place.near && place.near.isTapped) return nearestTownTo(place.tile);
+    if (isSpot(place)) return nearestTownTo(place.tile);
     if (!place.near) return place.name ? nameToShare(asFound(place)) : "Place " + (state.places.indexOf(place) + 1);
     const { town, district } = place.near, isShared = places.some((other) => other !== place && other.near && other.near.town === town && other.near.district !== district);
     return isShared && district ? district + " (" + town + ")" : town;

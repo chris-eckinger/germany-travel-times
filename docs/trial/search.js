@@ -54,6 +54,15 @@ function mainStationFirst(results, wanted) {
 }
 const isNear = (one, other) => Math.abs(one.latitude - other.latitude) < 0.005 && Math.abs(one.longitude - other.longitude) < 0.008;      // about 500 m
 
+// The town somebody most likely means, the first hit of all, if that is a town. The page says so when it has no timetables there. Without a word about it
+// "Zürich" would bring a hamlet in Sweden, and nobody learns that Switzerland is missing. Question -> { town, country, latitude, longitude, isElsewhere }: elsewhere is a country without any.
+const townsMeant = new Map();
+export const townMeant = (question) => townsMeant.get(simplified(settings.searchOtherNames[simplified(question)] || question)) || null;
+function noteTownMeant(answer, countryCodes, question) {
+  const first = ((answer && answer.features) || [])[0], { name, country, countrycode, osm_key: key, osm_value: value } = (first && first.properties) || {};
+  if (name && country && countrycode && first.geometry && key === "place" && ["city", "town"].includes(value)) townsMeant.set(simplified(question), { town: name, country, longitude: first.geometry.coordinates[0], latitude: first.geometry.coordinates[1], isElsewhere: !countryCodes.includes(countrycode.toUpperCase()) });
+}
+
 // Returns the results, or undefined when the question was replaced by a newer one while it waited for its turn.
 async function askPhoton(asked, mapCentre, isStillWanted, area) {
   const question = settings.searchOtherNames[simplified(asked)] || asked;
@@ -72,7 +81,8 @@ async function askPhoton(asked, mapCentre, isStillWanted, area) {
     // No cookies, no referrer: the search service learns the question and nothing about the page the visitor is on.
     const response = await fetch(address, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
     if (!response.ok) throw new Error("status " + response.status);
-    const results = resultsOfPhotonAnswer(await response.json(), area.countryCodes, question);
+    const found = await response.json(), results = resultsOfPhotonAnswer(found, area.countryCodes, question);
+    noteTownMeant(found, area.countryCodes, question);
     earlierAnswers.set(key, results);
     return results;
   } finally { clearTimeout(timer); }
