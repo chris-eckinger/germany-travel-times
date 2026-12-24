@@ -35,6 +35,17 @@ Hardly anyone would notice it, and nobody would miss the minute on a long trip. 
 - **Not found:** a test of rounded against exact lengths of trips, on a map or in a travel app. The step from the studies to our page is my inference.
 - Not tested on readers: language models remember numbers differently from people, so our usual helpers cannot answer this.
 
+## Do the colour steps make small differences look large?
+
+Added on 24 December 2026. Two places at 2 h 58 and 3 h 02 get different colours, two at 3 h 02 and 3 h 58 the same one. **No change proposed; the scale is decided, and this reading speaks for it.**
+
+- **The effect is real.** People tell two colours apart faster and with fewer mistakes when the colours have different names, even if they are equally far apart for the eye ([Witzel & Gegenfurtner 2016](https://doi.org/10.1037/xhp0000154), red and brown, laboratory; [2015](https://doi.org/10.1167/15.8.22), five of six colours, but not with practised viewers. English, abstracts only). So the borders between our colour ranges (30 min, 1 h, 2 h, 6 h) stand out more than those inside a range. That fits: these are the round times people plan with.
+- **Smooth colours would not get rid of groups.** Asked to mark high, middle and low areas on a map shaded without steps, readers made nearly the same three groups as a calculation did ([Muller 1979](https://doi.org/10.1111/j.1467-8306.1979.tb01254.x), English, abstract only).
+- **The width of our steps grows with the trip,** as people's judgement does: 10 minutes just below 1 h, 30 minutes from 1 to 2 h, an hour from 2 to 6 h. That is roughly a sixth to a half of the trip, around the 31% in the table above. My own comparison; that study was about routes in a city.
+- **The exact time is one tap away** for anybody who compares two places at a border.
+
+Searched for this part: OpenAlex by meaning, English (steps against smooth colours, false edges on maps). A German report on small gains in travel time (ETH Zurich 2014) turned up in the web search and was not read. **Not found:** a test of how readers judge two places just left and right of a colour border on a travel-time map.
+
 ## Searched
 
 OpenAlex by meaning, four searches in English: smallest difference that matters; exact against round numbers; round clock times; rounded times in travel apps. Web, one search each: Chinese (出行时间 感知阈值 无差异阈值 最小可觉差), German (kleine Reisezeitgewinne, Schwellenwert), Dutch (kleine reistijdwinsten, drempelwaarde). The last three gave no figure in minutes that could be used here.
