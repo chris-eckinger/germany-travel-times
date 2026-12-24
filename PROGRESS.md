@@ -6,7 +6,9 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 01:42 UTC (80b7da03):** new timetables for 22 countries, Romania for the first time (trains only), and thinned walks; the site is 849 MB.
+**Live since 24 December 2026, 02:31 UTC (f625adf7):** the second list of trials, light station names and repairs; the site is 661 MB.
+
+**Before that, live from 24 December 2026, 01:42 UTC (80b7da03):** new timetables for 22 countries, Romania for the first time (trains only), and thinned walks.
 
 **Before that, live from 23 December 2026, 23:27 UTC (e5c1713f):** the new page at the root with "D-Ticket only", for Safari and iPhones too, with a net that leads to the previous version at `classic/` if the page stops there; long lists that finish after To/From and are kept between visits; first colours after a change of direction or day in 1.1 to 1.4 s instead of 2.1 to 2.8.
 
