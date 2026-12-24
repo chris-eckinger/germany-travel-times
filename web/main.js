@@ -421,7 +421,8 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
 const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
 const OLD_COLOURS_TEXT = " Faded: as before the change.";
 // While a list is being calculated, the heading says of how many places the map already shows the average.
-const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
+// Two places on one tile share a search: the picture is whole when all searches are in, not when they are as many as the places.
+const placesSoFar = () => { const wanted = wantedJobs().length, searches = new Set(wantedJobs().map(keyOf)).size, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < searches ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
 function renderLegend() {
   renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
