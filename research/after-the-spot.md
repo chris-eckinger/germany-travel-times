@@ -2,6 +2,16 @@
 
 Research note, 24 December 2026. What do people do right after the map has shown them a good area, and does the page leave them stuck? Nothing was built.
 
+## Rules for everything that is shared
+
+Agreed with the lead session on 24 December 2026. Hold every new feature against these five lines; the reasons are in [How much do times to several spots give away?](#how-much-do-times-to-several-spots-give-away) and [What does a saved picture give away?](#what-does-a-saved-picture-give-away).
+
+1. **Never one person's times**, not even rounded.
+2. **A number only as the average** of at least two people, in steps of 30 minutes, and only in a message about one spot.
+3. **Several spots: names and links, no times.** Everybody sees their own time on their own device.
+4. **A visitor's own places never go along exactly:** none in a link, no coordinates, no house numbers.
+5. **Named exception, the saved picture:** with one place it shows where that is, almost to the street, and the page says so before saving. Whatever is shared, the visitor sees it first and sends it; the page sends nothing by itself.
+
 **In short, two proposals:**
 
 1. **Living: "Names of these places".** Today I see a blue area but have to collect the names of its towns one by one. Then I could copy them all and go on in a flat search.
@@ -51,7 +61,7 @@ Tried on the published page, laptop and phone size, with Frankfurt main station 
 - Joins two trials that exist, "Mark this spot" and "Show this spot to others". The visitor chooses the spots; the page proposes none and does not sort them. Seen and editable before copying; the page sends nothing.
 - It also serves two people looking for a home: three areas, one message.
 - **Effort: small**, if both trials are kept.
-- **Against it:** each person has to put in their own place once. And the message no longer says whether a spot is fair to all; that stays on the map of the person who organises.
+- **Against it:** each person has to put in their own place once. And the message no longer says how long the others travel; two phrases could say whether it is [about the same for everyone](#can-the-message-still-say-whether-a-spot-is-fair).
 
 **Would a visitor notice, and miss it?** Proposal 1: yes for people looking for a home who do not know the region; those who know it need no list. Proposal 2: only the person who organises the meeting.
 
@@ -87,6 +97,25 @@ What would be enough? My yardstick, not a standard: at least 1,000 residents lef
 1. Several spots: names and links, no times. Everybody sees their own time on their own device.
 2. If a number has to be in it: only the average, in steps of 30 minutes, for at most three spots and at least two people. With one person the average is that person's time.
 3. "Copy as text" for one spot: the same, only the average in steps of 30 minutes, because nobody can know how many such messages somebody sends.
+
+### Can the message still say whether a spot is fair?
+
+**Yes, with one of two phrases for each spot and nothing else:** "about the same for everyone" when the longest and the shortest trip are at most 30 minutes apart, otherwise "some travel clearly longer". Without saying who.
+
+Residents left in the worst-off tenth of the homes in the country, when the reader knows all the others' homes (the lower value of spots within 20 and within 40 km):
+
+| In the message | 3 spots | 5 spots | 10 spots |
+|---|---|---|---|
+| Two phrases, two people | 27,000 | 10,000 | 1,000 |
+| Two phrases, three people | 75,000 | 45,000 | 11,000 |
+| Three phrases (up to 30, up to 90 minutes, more), two people | 11,000 | 4,100 | 260 |
+
+- So two phrases stay above the yardstick of 1,000, for up to ten spots; for two people and ten spots only just. At most five spots leaves room. Three phrases do not hold for ten.
+- **Never together with an average:** the two were not calculated together.
+- **Would a visitor miss it?** Somewhat. Each person sees only their own time and cannot know that another one travels twice as long. But across Germany, with three people, nearly every spot drawn at random gets the second phrase, and then it says little.
+- **Advice:** not needed for a first version. If the message with several spots is built and people ask "and for the others?", this is the safe way. The wording was not tried on anybody.
+
+200 homes per group, otherwise as below. Script: [`words_left.py`](after-the-spot/words_left.py).
 
 **How it was worked out.** The page's own engine and timetable, Monday to Thursday, usual parts of the day: times from all 785,379 inhabited tiles in Germany to 1,594 spots. Homes drawn by residents, 300 per group; city means at least 200,000 residents within 5 km, country fewer than 20,000. The tables show spots drawn from the towns within 40 km. With large cities within 300 km as spots, about 6,700 residents are left in the country after three spots and 980 after five (as the text is now); with spots within 20 km, 2,600 and 770. The rows with an average assume two people, and a reader who knows the other one's home exactly.
 
