@@ -43,6 +43,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 35 | **Deer still stop at the Iron Curtain:** is the former border in the timetable too? | story, picture | yes: about 9 minutes longer across it, and nowhere else when the line is moved |
 | 36 | **Honest signals:** an advert says "only 30 minutes" | check | the average with waiting is about 41 minutes; adverts still put homes in the right order |
 | 37 | **A safe detour:** 8 or 12 minutes for every change | check | 7 and 11 minutes more on trips of 60 to 90; the map stays the same |
+| 38 | **A map in the head has few drawers:** how many colours does a visitor see at once, and what if there is only one? | improvement of the trial "Best areas in detail" | with several places a region often shows a single hue; counting from the shortest time *in view* tells nearly twice as many tiles apart there. Passed on |
+| 39 | **Few landmarks are enough?** Do printed times ("Erfurt 2:03") help to judge the land around? | check of the trial "minutes at the summits" | no: the land around takes 25 to 45 minutes longer than the number; the colours say it better |
 
 ## 1. A map in the head
 
@@ -574,6 +576,9 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Learned routes and old barriers (deer, sheep, moose) | one abstract, press reports | idea 35 |
 | Honest signals; whether bees believe a dance | one abstract, search excerpts | idea 36 |
 | Stopover of migrating birds | one abstract | idea 37 |
+| Drawers and details in spatial memory | two abstracts | idea 38 |
+| How many landmarks, how many colours at once | one paper in large parts, search excerpts | ideas 38 and 39 |
+| Learning walks of desert ants | two abstracts | see the end of idea 39 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1274,3 +1279,62 @@ Programs: `measure/words/border_prep.py`, `honest.c` (last number 73), `border.p
 - **Borders in the head** (people place cities by their state, [Stevens and Coupe 1978](https://cindy.informatik.uni-bremen.de/www3/www.sfbtr8.spatial-cognition.de/aigaion/index.php/publications/show/2203.html), search excerpt): a guessing game across state borders. "Guess first" is on the games branch already.
 
 Programs: `measure/words/honest.c` (last numbers 180, 480 or 720 and 145), `honest.py`.
+
+## 38. A map in the head has few drawers
+
+**What brains do.** We remember a place twice: in which drawer it lies (quarter of the picture) and roughly where inside. The drawer stays, the detail blurs towards its middle (found through PubMed: [Huttenlocher 1991](https://doi.org/10.1037/0033-295x.98.3.352), [Haun 2005](https://doi.org/10.1016/j.actpsy.2004.10.011), abstracts). Only about four things are held at once. On maps of one colour with four shades 92% of the answers were right, with eight 68% ([source](https://core.ac.uk/download/149235946.pdf), search excerpt only, the paper refused the download).
+
+**Here.** The page has 15 shades in five hues. The hues are the drawers, and that is a good fit: with one place 7 to 9 shades are in view, but only 4 hues. **With several places it breaks down:** the average of a group lies between two and six hours nearly everywhere, and that is one hue.
+
+**How often two tiles in view that are 15 to 30 minutes apart have different colours** (Mon-Thu, 8:00 to 20:00; views around random residents, not around the best place; steps of the trial as built: 15, 30, 45, 60, 120 minutes):
+
+| Places | Width of the view | one hue covers over 90% | usual colours | trial today: from the shortest time anywhere | from the shortest time in view |
+|---|---|---|---|---|---|
+| 2 | 60 km | in 67% of the views | 38% | 25% | **62%** |
+| 3 | 60 km | 76% | 37% | 30% | **64%** |
+| 5 | 60 km | 82% | 36% | 38% | **65%** |
+| 2 | 150 km | 60% | 37% | 28% | **41%** |
+| 3 | 150 km | 68% | 38% | 33% | **43%** |
+| 5 | 150 km | 75% | 37% | 35% | **46%** |
+| 2 | 400 km | 37% | **37%** | 16% | 16% |
+
+![Around Stuttgart: usual colours, the trial today, and counted from the view](living-navigation/window_view.png)
+
+(Drawn by a script with the page's colours. The pale violet spots on the left have no trip in the evening in this trial.)
+
+**Suggestion for the trial "Best areas in detail".** Whoever looks for a home knows the region. There the trial today shows one dark colour, less than the usual map, because the shortest time lies elsewhere. So:
+- **Zoomed in to about 150 km or less, count from the shortest time in view.** Zoomed out, as it is today; there it would be worse than the usual colours.
+- **The colours must not swim while the map is moved.** For example a button "Colours for this area" that holds until it is pressed again. The legend shows real times already, so it stays true.
+- No new calculation: the values in view are there.
+
+**Limits.** Different colours are not yet colours a person tells apart; nobody was asked. Only views in which nearly every tile has a trip at all hours were counted (few with 5 places: 40 and 24). Germany only. The changing start is what the medical-imaging session warned of (5p), hence the button.
+
+Programs: `measure/words/hues.py`, `window2.py`, `window_picture.py`.
+
+## 39. Are a few landmarks enough?
+
+**What people do.** We hang a region on a few known points. In a walk through a virtual town people learned more with five landmarks on the map than with three, and no more with seven ([Cheng 2022](https://doi.org/10.3389/frvir.2022.981625), main parts read).
+
+**Here.** The astrophysics session has a trial that prints times beside towns (its idea 16). Can a visitor judge the land around by such numbers? Trial: 35 starts, views 60, 150 and 400 km wide; a reader takes the number of the nearest town for a random resident.
+
+| View | colour alone: error | nearest of 5 numbers | nearest of 10 | the land takes longer than the number by (10 numbers) |
+|---|---|---|---|---|
+| 60 km | 4 min | 20 | 15 | 13 |
+| 150 km | 7 | 36 | 27 | 25 |
+| 400 km | 13 | 62 | 45 | 44 |
+
+(Middle values. "Colour alone" is the middle of the colour's range, read without a mistake.)
+
+- **No number of landmarks makes up for the colours.** Even 20 numbers leave 13 to 37 minutes.
+- **The error has a direction:** the number is that of the station, nearly everybody around needs longer. Numbers of the town's most populous tile instead of the station: 4, 16 and 36 minutes instead of 13, 25 and 44.
+- **For the trial:** the numbers are right for the town and good for that. They must not push back the colours, and few are enough. The colour in the dot, which it has already, helps against the mistake.
+
+**Limits.** Far tiles without a late trip are left out, so real errors are larger. My towns are the largest ones with some distance between them, not the list of that session.
+
+**Thought of and not tried**
+- **Learning walks:** young desert ants walk small loops at first and look back to the nest again and again (found through PubMed: [Fleischmann 2017](https://doi.org/10.1242/jeb.158147), [Grob 2017](https://doi.org/10.3389/fnbeh.2017.00226), abstracts). For us: learn the colours on trips one knows. The medical-imaging session has it (5x).
+- **Tiles with many residents first:** the tiles take a small part of the waiting time, the search before them the rest. No gain.
+- **When to stop looking:** idea 32.
+- **A legend that dims the hues not in view:** with one place 4 of 5 are in view, so little to dim.
+
+Program: `measure/words/marks.py`.
