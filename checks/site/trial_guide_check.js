@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
 const WORDS = { goodfor: ["#selectionValues", /for a day out|Good for|evening/], daylight: ["#selectionValues", /before sunset|does not rise/], overnight: ["#selectionValues", /if you leave by/], usual: ["#selectionValues", /than usual/], slow: ["#selectionValues", /Riding .*Waiting to depart/], without: ["#selectionValues", /Without the|Searching without/], openup: ["#openUpRow", /Within 2 h of Praha|Still counting/], 
-  day: ["#dayRow", /Leaving/] };
+  day: ["#dayRow", /Leaving/], company: ["#companyLine", /Looking who|half an hour/] };
 // The same for what is no words: run in the page once the example stands.
 const SEEN = {};
 (async () => {

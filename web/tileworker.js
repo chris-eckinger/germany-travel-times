@@ -100,8 +100,9 @@ async function wholeBlockOf(region, name, isQuiet) {
   await setsKnown;
   const block = await blockOf(region, name, isQuiet); if (!index.regions[region].setWalks) return block;
   if (!block.joining) block.joining = withSetWalks(index, region, name, block, index.regions[region].needs, containerOf).then((joined) => {
-    if (!joined) return;
-    release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) });
+    if (joined) { release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) }); }
+    else if (block.offsets.length !== block.count + 1) return;         // let go of meanwhile
+    block.knowsSets = true;                                           // goes along when the tiles are sent only after this
     if (sent.has(region + name)) { const { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs); postMessage({ type: "nearest", region, name, firstStation, reached }, [firstStation.buffer, reached.buffer]); }
   });
   try { await block.joining; } catch (error) { block.joining = null; throw error; }                 // "Try again" asks for it afresh
@@ -163,7 +164,7 @@ function outlineOf(name, shape, { count, positions, small, latitudeE7, longitude
 }
 function sendTiles(region, name, block) {
   const population = smallest(block.population), { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs), outline = outlineOf(name, block.frame, block);
-  postMessage({ type: "tiles", region, name, count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
+  postMessage({ type: "tiles", region, name, knowsSets: Boolean(block.knowsSets), count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
 }
 
 // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
@@ -223,6 +224,11 @@ async function unpack(packed) {
   const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2);
   release(packed);                                                   // a copy of the page's, made for this message
   return read({ stations, numbers, bytes: new Uint8Array(buffer, 8) });
+}
+// The times at single stations of a packed region (trial "share").
+async function pick({ request, packed, numbers }) {
+  const { counts, pairs } = await unpack(packed), from = new Uint32Array(counts.length + 1); for (let station = 0; station < counts.length; station++) from[station + 1] = from[station] + 2 * (counts[station] + (counts[station] & 1));
+  postMessage({ type: "picked", request, found: numbers.map((station) => pairs.slice(from[station], from[station] + 2 * counts[station])) }); release(counts, pairs);
 }
 const read = (short) => { const times = readTimes(short); release(short.bytes); return times; };
 // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
@@ -349,6 +355,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
+  if (type === "pick") { const { request, numbers } = event.data; pick(event.data).catch(() => postMessage({ type: "picked", request, found: numbers.map(() => new Int32Array(0)) })); return; }
   if (type === "unpackPart") { const { place } = event.data; unpackPart(event.data).catch(() => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }

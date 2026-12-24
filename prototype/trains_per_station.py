@@ -6,7 +6,9 @@ Writes trains.json, and trains-set-<key>.json for every additional set: those ha
 Because the name of a stations file changes with its content, the numbers can never be used for another list. Trains: arrivals of everything but buses and trams.
 Also writes the train stations themselves for the page's first search, which then does not wait for the stations files of all countries: trainstations.json and
 trainstations-<key>.json, one for every source whose licence asks that what is made from it stays under the same licence (and for every additional set). Each:
-{ "names": one per line, "latitudes", "longitudes": degrees * 10,000, "trains": base64 as above }; trainstations.json also names the "others"."""
+{ "names": one per line, "latitudes", "longitudes": degrees * 10,000, "trains": base64 as above }; trainstations.json also names the "others".
+Beside each of these trainstops....json, for the trial "share" (web/share.js), row by row: { "files": the stations files, "of": base64, one byte a row, the file by its place in "files",
+"stations": the number of the station in that file, each as the step from the row before }."""
 import base64, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "prep"))
 import numpy as np
@@ -33,16 +35,20 @@ def write_stations(site, target, manifest, countries):
         else: common.append(one)
     others = {f"trainstations-{key}.json": [one] for key, one in apart.items()}
     for name, parts in {"trainstations.json": common, **others}.items():
-        kept = {}                                 # a station that stands in several lists under one name: once, with the most trains
-        for part in parts:
+        kept, numbers = {}, {}                                 # a station that stands in several lists under one name: once, with the most trains
+        for place, part in enumerate(parts):
             stations = read_container(site / part["stations"]["file"]["file"])[1]; at, text = stations["name_offsets"], stations["names_utf8"].tobytes()
             for station, mark in zip(np.flatnonzero(stations["train_station"]), base64.b64decode(marks_of(site, part)[1])):
                 key = (text[at[station]:at[station + 1]].decode().replace("\n", " "), round(int(stations["latitude_e7"][station]) / 1e3), round(int(stations["longitude_e7"][station]) / 1e3))
+                if mark > kept.get(key, -1): numbers[key] = (place, int(station))
                 kept[key] = max(mark, kept.get(key, 0))
         rows = sorted(kept)                       # alike names side by side pack better
         found = {"names": "\n".join(row[0] for row in rows), "latitudes": [row[1] for row in rows], "longitudes": [row[2] for row in rows], "trains": base64.b64encode(bytes(kept[row] for row in rows)).decode()}
         if name == "trainstations.json": found["others"] = list(others)
         (target / name).write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")) + "\n")
+        steps = np.diff([numbers[row][1] for row in rows], prepend=0).tolist()
+        stops = {"files": [part["stations"]["file"]["file"] for part in parts], "of": base64.b64encode(bytes(numbers[row][0] for row in rows)).decode(), "stations": steps}
+        (target / name.replace("trainstations", "trainstops")).write_text(json.dumps(stops, separators=(",", ":")) + "\n")
         print(f"{name}: {len(rows)} train stations")
 
 
