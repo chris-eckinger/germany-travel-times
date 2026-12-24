@@ -1,0 +1,17 @@
+diff --git a/web/newpicker.js b/web/newpicker.js
+index 59d967e6..e219c96e 100644
+--- a/web/newpicker.js
++++ b/web/newpicker.js
+@@ -43,9 +43,9 @@ function hourDial({ turned, rested, picked, turning }) {
+   const REST = "onscrollend" in window ? 1000 : 160;       // where the browser does not say when a swing has ended
+   function restSoon(wait) {
+     clearTimeout(timer); const stood = roll.scrollLeft;
+-    timer = setTimeout(() => { if (isHeld || drag) return; if (Math.abs(roll.scrollLeft - stood) >= 1) { restSoon(160); return; }
+-      // Between two hours nothing rests: on a page that stood still for a second Safari has more of the swing to come. Asked again for about 8 seconds at most.
+-      if (isBetween() && between++ < 50) { restSoon(160); return; }
++    timer = setTimeout(() => { if (isHeld || drag) return; if (Math.abs(roll.scrollLeft - stood) >= 1) { between = 0; restSoon(160); return; }
++      // Between two hours nothing rests: on a page that stood still for a second Safari has more of the swing to come. Asked again four times: each question waits for the page, so a page that stands still gets more time by itself. A finger that lets go without a swing can leave the row there for good.
++      if (isBetween() && between++ < 4) { restSoon(160); return; }
+       between = 0; follow(); isMoving = false; turning(false); rested(); }, wait);
+   }
+   roll.addEventListener("scroll", () => {

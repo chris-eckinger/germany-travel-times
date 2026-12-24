@@ -34,3 +34,28 @@ Touches were handed to the window as GTK does it for a touch screen, so WebKit s
 Memory, all of the browser's page process, phone size, one place: 1,436 and 1,443 MB before opening, 1,472 and 1,501 with a finger on the wheel, at most 1,538 after six swings, 1,346 and 1,291 at rest after 24. It does not grow with turning. The window has one pixel per point; a phone with three has nine times as many, so 8 bytes for each are about 24 MB there, by calculation.
 
 Not tested: a real phone, the trackpad of a Mac.
+
+# The new row of hours in WebKit
+
+24 December 2026, `web/newpicker.js`, same WebKit, software graphics. `row_rest.patch` is made on 53246d4d and also applies to c39ada76 and d0bd0084.
+
+## What was found
+
+1. **A page that stands still for more than a second can leave the row at a wrong hour** (4e8904d8). The page takes the standstill for the end of the swing, draws, sees the row between two hours and puts it on the nearest one. That ends the swing. Only in WebKit; Chromium had none in 30 swings.
+2. **The first cure had a price.** It said that a row between two hours is not at rest, and asked again for up to 8 seconds. If a finger holds the row and lets go without a swing, WebKit for Linux leaves the row between two hours for good, so the panel came back only after 8.4 seconds. This is in c39ada76, d0bd0084 and 53246d4d. Whether an iPhone leaves the row there too is not known.
+
+## The patch
+
+It asks four times instead of fifty, and starts counting anew after every movement. A timer cannot fire while the page stands still, so on a page that stands still the four questions take longer by themselves; on a free page they take 0.64 seconds.
+
+| WebKit | Without a cure | First cure | With the patch |
+|---|---|---|---|
+| Wrong hours in 60 swings, page standing still for 1.3 s at a time, phone size | 4 | 0 | 0 |
+| The same, laptop size | 21 | 0 | 0 |
+| Panel back after a held finger has let go, free page | not measured | about 8.4 s | about 1 s |
+
+The first two columns are from c39ada76 with and without the line, the panel's 8.4 s and the last column from 53246d4d.
+
+A finger that takes hold again 0 to 0.8 seconds after letting go keeps the row: in 60 rounds (free page, busy page, page standing still for 1.3 s at a time) the page wrote nothing and the row did not move under the finger.
+
+Not tested: a real iPhone, the trackpad of a Mac, how often a real phone stands still for a second.
