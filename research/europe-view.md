@@ -194,3 +194,29 @@ Searched: web search in English, Chinese (数值注记, 分级设色, 注记密�
 ### Do the three trials slow the start?
 
 Hardly, if at all. Phone size, trials switched off, eight loads each with and without the patch, in alternation, on an otherwise idle machine without a graphics card, files from the same machine: first complete picture after 2.13 s (median) without and 2.31 s with; everything at rest after 2.34 and 2.31 s. The 0.6 to 0.7 s seen in the page check came from a single run each on a busy machine.
+
+## Over 24 hours, and land without colour (24 December 2026)
+
+Seen on the packed trial page with 22 countries, from Berlin Hbf alone, Mon–Thu, laptop size. "> 24 h" is no rare case there: Spain, Finland, Romania, Ireland, most of Norway and northern Scotland are brown.
+
+**The brown is hard to tell from "3 to 4 h" for red-green colour-blind readers.** Colour difference (CIEDE2000, as mixed on the map with one pale ground; colour blindness simulated in its full form):
+
+| Colour for "> 24 h" | usual vision | red-blind | green-blind | nearest step |
+|---|---|---|---|---|
+| now, `#8a6d5b` | 12.3 | **5.6** | **6.0** | 3 to 4 h |
+| mauve, `#886078` | 10.2 | 10.3 | 11.5 | 4 to 5 h, 40 to 50 min |
+| grey-violet, `#706878` | 13.7 | 10.9 | 11.7 | differs |
+| dark brown, `#602000` | 14.1 | 13.6 | 11.9 | 4 to 6 h |
+
+For comparison: two neighbouring steps of the scale are never closer than 10.7. [Picture](europe-view/over-24h.jpg): left now, right mauve; below as a green-blind reader would see it. There Finland and the land around Berlin nearly share a colour.
+
+**What readers said** (two fresh language-model helpers for each new colour, **not people**, one still picture each; the brown of today was not tested again in this round):
+- Grey-violet: both took it for "no data" at first. That is what the owner wanted to avoid with a colour of its own. Dropped.
+- Dark brown: both read "very far" at once, but both could mix it up with the dark reds around Berlin, and it drew the eye before Germany did. Dropped.
+- Mauve: calm, but both were unsure between "far" and "little data", both could mix it up with the reds around Berlin, and both noted that it is lighter than the step before. All read it rightly after the legend.
+
+**So:** mauve helps red-green colour-blind readers and is no clear gain for anybody else. A small proposal: one value in `web/settings.js` (`noConnectionColour`). About 8% of men and 0.5% of women of European descent see red and green differently, most of them more mildly than simulated here. A tap on a tile always says "more than 24 h" in words.
+
+**Land without colour is the larger stumbling block.** All six helpers found Poland odd, blank beside Berlin, and could not match its pale green with the grey square "not connected yet". They guessed the meaning from the missing colour. That speaks for the two trials above, clearer legend words and grey land, on the new page as well.
+
+**Studies:** none found that tests how readers take blank or grey areas on a map. A [review of 61 papers](https://doi.org/10.5194/ica-abs-12-115-2026) (2026, English, two pages, read) finds no agreed way to show missing data and says that tests with users are still needed. In an [online experiment with 1,723 people](https://arxiv.org/abs/2309.00131) (2023, English, passages read) dark meant "more" in general, and a "hole" showing the background did not change that in the way expected. Searched on the web in English, German, French and Chinese; the database OpenAlex did not answer on that morning.
