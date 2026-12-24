@@ -204,7 +204,7 @@ for c in netherlands norway france; do python3 $OLDPWD/ideas/medical-imaging/kno
 (cd $OLDPWD && gcc -O2 -o $W/walks_between_homes ideas/medical-imaging/walks_between_homes.c); python3 $OLDPWD/ideas/medical-imaging/walks_between_homes.py $F $G/nl-be $W/walks_between_homes 200 netherlands,belgium
 # the patch in a page: apply known_walks.patch to web/ and engine/, and its web part to docs/trial (git apply --directory=docs/trial -p2); P = that working copy
 (cd $P && node $OLDPWD/ideas/medical-imaging/known_walks_page.js docs . $W/same to && node --max-old-space-size=11000 checks/site/full_search.mjs docs $W/same/questions.json $W/same/answers.json && node $OLDPWD/ideas/medical-imaging/known_walks_same.mjs $W/same/page.json $W/same/answers.json && node $OLDPWD/ideas/medical-imaging/known_walks_list.js docs . && node $OLDPWD/ideas/medical-imaging/known_walks_cost.js docs . 7)
-# the trial "company" of 5h: P = a working copy of claude/equal-countries-ui 62c673a5 with card_trials_62c673a5.patch and company.patch, their web part also in docs/trial (git apply --directory=docs/trial -p2)
+# the trial "company" of 5h: P = a working copy of claude/equal-countries-ui c44c3b41 with card_trials_c44c3b41.patch and company.patch, their web part also in docs/trial (git apply --directory=docs/trial -p2)
 # X = export_fine.mjs of the days and tiles of that page's docs, with a link "in" to itself
 (cd $P && python3 -I prototype/trains_per_station.py docs docs/trial && node checks/site/company_page_check.js docs trial/ laptop 5,12,49 out=$X/company.json)
 gcc -O2 -o $X/company_recount $OLDPWD/ideas/medical-imaging/company_recount.c; python3 $OLDPWD/ideas/medical-imaging/company_recount.py $X $X/company_recount $X/company.json

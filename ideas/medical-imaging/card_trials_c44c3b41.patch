@@ -170,7 +170,7 @@ index 8923afec..2200a61e 100644
    function rest() { current = null; clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); }
    async function search(one, parts) {
 diff --git a/web/main.js b/web/main.js
-index a97c66be..089c4ae5 100644
+index d925368d..326676d6 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -2,6 +2,8 @@
@@ -182,7 +182,7 @@ index a97c66be..089c4ae5 100644
  import { borderOfPicture } from "./beforeline.js";
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
  import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
-@@ -1688,8 +1690,10 @@ function meanHours(jobs, hoursOf) {
+@@ -1760,8 +1762,10 @@ function meanHours(jobs, hoursOf) {
  function renderBesideMap() {
    if (!regionMap) return;
    const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
@@ -195,9 +195,9 @@ index a97c66be..089c4ae5 100644
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -1721,6 +1725,75 @@ function renderBack(jobs) {
+@@ -1793,6 +1797,75 @@ function renderBack(jobs) {
    const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
-   if (element("backLine").textContent !== text) element("backLine").textContent = text;
+   writeText(element("backLine"), text);
  }
 +const pairsOf = (found) => found && found.trips;
 +// Trial "share": who shares the ride to the chosen spot. A button, then a sentence for one hour of arrival (or of the start of the way back), and two arrows for the hour.
@@ -306,7 +306,7 @@ index 00000000..3cfb50bd
 +  return "End at " + clockText(best.end) + " rather than " + clockText(asked) + ": " + way + " is " + lengthText(best.saved) + " shorter" + (isAlone ? "" : ", most for " + who + " (" + lengthText(most) + ")") + ".";
 +}
 diff --git a/web/regionmap.js b/web/regionmap.js
-index d5bd8da6..eb4dbb06 100644
+index 5eaeed52..d4e4593a 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -6,6 +6,7 @@
@@ -317,7 +317,7 @@ index d5bd8da6..eb4dbb06 100644
  import { settings } from "./settings.js";
  import { createAccumulator } from "./combine.js";
  import { createListMap } from "./listmap.js";
-@@ -404,6 +405,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -413,6 +414,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting()) && !isLong(),
      startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
    });
@@ -344,7 +344,7 @@ index d5bd8da6..eb4dbb06 100644
    const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
    function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
    // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
-@@ -1108,6 +1129,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1135,6 +1156,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
      } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange(message.type === "trips" ? "trips" : "waits");
      } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
@@ -352,7 +352,7 @@ index d5bd8da6..eb4dbb06 100644
      } else if (message.type === "hours" || message.type === "trips") { tileAnswers.set(message.type + "/" + message.place + "/" + message.tile, message.found); onChange("waits");
      } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
        const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
-@@ -1157,7 +1179,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1185,7 +1207,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
      keepOneTime(parts) { oneTimeFor = parts; },
      waitsAt, endWalksAt, bringExample,
@@ -362,10 +362,10 @@ index d5bd8da6..eb4dbb06 100644
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
 diff --git a/web/settings.js b/web/settings.js
-index 28d3ad92..54b90d7d 100644
+index e2a89370..eeee712d 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -225,6 +225,8 @@ export const TRIALS = [
+@@ -226,6 +226,8 @@ export const TRIALS = [
    { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
    // Third list, by theme (trials/interface/third-list.md).
    { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
@@ -466,10 +466,10 @@ index 00000000..ab303559
 +  return (first + (isJoinWorth ? (first ? " Or " + allOf(join.all) : allOf(join.all, true)) + " could share " + way(join) + ", if " + price + "." : "")) || "Nobody shares more than " + WORTH_SECONDS / 60 + " min of the way.";
 +}
 diff --git a/web/style.css b/web/style.css
-index 27694957..47680f41 100644
+index 26f0f23d..55aa5f41 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -460,3 +460,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -501,3 +501,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
  #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
  #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
  #backLine { color: var(--ink); }
@@ -478,7 +478,7 @@ index 27694957..47680f41 100644
 +.hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
 +#shareLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
 diff --git a/web/tileworker.js b/web/tileworker.js
-index d890c904..244df944 100644
+index f7de45dc..37b40619 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
 @@ -223,6 +223,11 @@ async function unpack(packed) {

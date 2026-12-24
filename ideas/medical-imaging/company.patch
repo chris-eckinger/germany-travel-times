@@ -208,7 +208,7 @@ index 03e1acc7..9dc2b7a3 100644
      // For the status line: { places, fraction } while tiles in view are being worked out.
      // For measuring and for finding faults.
 diff --git a/web/main.js b/web/main.js
-index 089c4ae5..40ba8f5c 100644
+index 326676d6..96ba5f2d 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -3,6 +3,7 @@ import { spotPicture } from "./spotpicture.js";
@@ -219,7 +219,7 @@ index 089c4ae5..40ba8f5c 100644
  import { commonWay, hubsBetween, isNearSpot, loadHubs, shareText } from "./share.js";
  import { borderOfPicture } from "./beforeline.js";
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
-@@ -1540,7 +1541,7 @@ function changesLineOf(tile) {
+@@ -1610,7 +1611,7 @@ function changesLineOf(tile) {
  // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
  let showsMore = false, moreFor = -1;
  // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
@@ -228,7 +228,7 @@ index 089c4ae5..40ba8f5c 100644
  function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
  const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
  // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
-@@ -1692,8 +1693,9 @@ function renderBesideMap() {
+@@ -1764,8 +1765,9 @@ function renderBesideMap() {
    const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
    const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [];
    const share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
@@ -240,16 +240,16 @@ index 089c4ae5..40ba8f5c 100644
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -1725,7 +1727,7 @@ function renderBack(jobs) {
+@@ -1797,7 +1799,7 @@ function renderBack(jobs) {
    const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
-   if (element("backLine").textContent !== text) element("backLine").textContent = text;
+   writeText(element("backLine"), text);
  }
 -const pairsOf = (found) => found && found.trips;
 +const pairsOf = (found) => found && Array.from({ length: found.trips.length / 2 }, (nothing, at) => [found.trips[2 * at], found.trips[2 * at + 1]]);
  // Trial "share": who shares the ride to the chosen spot. A button, then a sentence for one hour of arrival (or of the start of the way back), and two arrows for the hour.
  let shareFor = -1, shareHubs = null, shareTables = null; const shareHour = { from: 14, to: 18 };       // shareHubs: null, a promise, "failed" or the list
  const pointOfTile = (tile) => { const [latitude, longitude] = tiles.point(tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7 }; };
-@@ -1778,6 +1780,49 @@ function renderShare(share) {
+@@ -1850,6 +1852,49 @@ function renderShare(share) {
    const found = now[hour] !== undefined ? now[hour] : (now[hour] = commonWay({ people: people.map((person, at) => ({ name: names[at], trips: trips[at] })), tables: now.tables, spotTable: now.spotTable, hubs, limit: hour * 3600, isTowards }));
    say(found ? shareText(found, isTowards) : "Not all of you have a trip then.");
  }
@@ -299,7 +299,7 @@ index 089c4ae5..40ba8f5c 100644
  // Trial "end": when the meeting at the chosen spot should end. The way home is that "to the places", so with this direction on the map nothing more is searched.
  let endFor = -1; const endHour = { end: 14 };
  const isEndOn = () => trialChoice("end") === "on" && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 0;
-@@ -2684,7 +2729,7 @@ async function start() {
+@@ -2763,7 +2808,7 @@ async function start() {
    listsLoaded.then(() => renderLists());
    refreshValues();
    setUpPrinting({ mapView, wordsToShare, places: () => state.places.map((place) => ({ name: sharedName(place), latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
@@ -309,10 +309,10 @@ index 089c4ae5..40ba8f5c 100644
      isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
      tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds, apartNumber: NOT_YET_NUMBER,
 diff --git a/web/regionmap.js b/web/regionmap.js
-index eb4dbb06..f5f2502d 100644
+index d4e4593a..9050ed8d 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -412,7 +412,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -421,7 +421,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      const one = searches.get(key), found = new Map(), packed = new Map(); if (!one || !one.position || !order) return found;
      for (const station of stations) {
        const part = one.raw[partOfStation[station]], number = numberInPart[station];
@@ -321,7 +321,7 @@ index eb4dbb06..f5f2502d 100644
        if (!regionOfStation) { regionOfStation = new Map(); index.regions.forEach(({ firstStation, stations: many }, region) => { for (let at = 0; at < many; at++) regionOfStation.set(order[firstStation + at], [region, at]); }); }
        const place = regionOfStation.get(station); if (!place || !one.packed[place[0]]) continue;
        if (!packed.has(place[0])) packed.set(place[0], []); packed.get(place[0]).push([station, place[1]]);
-@@ -424,6 +424,32 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -433,6 +433,32 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      }));
      return found;
    }
@@ -354,7 +354,7 @@ index eb4dbb06..f5f2502d 100644
    const partsOfStations = (stations) => (partOfStation ? [...new Set(stations.map((station) => partOfStation[station]))].sort((one, other) => one - other) : null);
    const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
    function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
-@@ -600,6 +626,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -609,6 +635,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    // Only once the sets are known: a worker would wait for them, and everything behind it too.
    function askAccess(one) { const region = regionOf(one.job.tile); loadingRegions().then(() => workerFor(region).postMessage({ type: "accessOf", place: one.identifier, region, candidates: [[positionOf(one.job.tile), isSmallTile(one.job.tile) ? 9 : 8]] })).catch((error) => fail(error.message || error)); }
    async function accessArrived({ place, found }) {
@@ -362,7 +362,7 @@ index eb4dbb06..f5f2502d 100644
      const one = byIdentifier(place); if (!one || one.isKept) return;
      if (!found) { fail("There is no tile at " + one.job.name); return; }
      await stationsReady(); if (one.isKept) return;
-@@ -1179,7 +1206,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1207,7 +1234,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
      keepOneTime(parts) { oneTimeFor = parts; },
      waitsAt, endWalksAt, bringExample,
@@ -372,10 +372,10 @@ index eb4dbb06..f5f2502d 100644
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
 diff --git a/web/settings.js b/web/settings.js
-index 54b90d7d..55b8d993 100644
+index eeee712d..49c3757b 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -226,6 +226,7 @@ export const TRIALS = [
+@@ -227,6 +227,7 @@ export const TRIALS = [
    // Third list, by theme (trials/interface/third-list.md).
    { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
    { key: "share", label: "Who shares the ride?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you want to meet and press “Who shares the ride?”: who sits in the same train, and from where." },
@@ -466,10 +466,10 @@ index ab303559..ebd4a782 100644
    // The longest common way; where another station gives nearly as much to as many, the one with more trains: people meet at Frankfurt Hbf, not two stops before it.
    const bestOf = (ones) => ones.reduce((first, one) => (first && first.worth >= one.worth ? first : one), null), shared = bestOf(sharedOnes);
 diff --git a/web/style.css b/web/style.css
-index 47680f41..ecdab429 100644
+index 55aa5f41..102f6153 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -461,6 +461,6 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -502,6 +502,6 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
  #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
  #backLine { color: var(--ink); }
  /* ON TRIAL (share, end) */

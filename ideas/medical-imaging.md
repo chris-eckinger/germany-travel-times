@@ -17,7 +17,7 @@
 | 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
 | 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing. **Dropped by the owner**, who sees no gain in it |
 | 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 12 stretches carry half of all kilometres; 7 seconds for each departure minute here; not tried with visitors |
-| 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | **built as a trial** (`company.patch`), off by default | 20 people from 20 places share 61% of the riding time at the quickest meeting place, 5 people 21%; the card says "10 of 12 can travel at least half an hour with others", 7 to 29 seconds after a press; not tried with visitors |
+| 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | **built as a trial** (`company.patch`), off by default | 20 people from 20 places share 61% of the riding time at the quickest meeting place, 5 people 21%; the card says "10 of 12 can travel at least half an hour with others", 5 to 29 seconds after a press; not tried with visitors |
 | 5i | **The way home, minute by minute:** one row per person, across it the minute the meeting ends | method, suggestion | the right minute saves the group of 47 in Göttingen 14 to 21 minutes a head against ending on the full hour, for nothing; in six towns 0 to 41; not tried with visitors |
 | 5j | **"Half an hour less for this one":** a direct wish instead of a weight | method, suggestion | counting one person double changes nothing for them in 44% of groups of 5, 70% of 10, 91% of 20; the wish does what it says and names its price; not tried with visitors |
 | 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
@@ -535,7 +535,7 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 - Changes simplified to 2 minutes. One arrival hour only.
 - Whether travelling together is wanted is a question for people, not for the timetable.
 
-**Built as a trial** (`company.patch`, key "company", off by default; on claude/equal-countries-ui 62c673a5). It needs the trials "Who shares the ride?" and "When should it end?" of claude/additional-sets (f9222ba0) first; their patch no longer fits the newest page, so a fitted copy lies beside it: `card_trials_62c673a5.patch`, then `company.patch`. From 5 places on the card has a button "How many travel together?". After the press it counts in percent and then says one sentence, for a meeting at 14:00 on the chosen kind of day; in the direction "to the places" for the way back from 18:00.
+**Built as a trial** (`company.patch`, key "company", off by default; on claude/equal-countries-ui c44c3b41). It needs the trials "Who shares the ride?" and "When should it end?" of claude/additional-sets (f9222ba0) first; their patch no longer fits the newest page, so a fitted copy lies beside it: `card_trials_c44c3b41.patch`, then `company.patch`. From 5 places on the card has a button "How many travel together?". After the press it counts in percent and then says one sentence, for a meeting at 14:00 on the chosen kind of day; in the direction "to the places" for the way back from 18:00.
 
 ![The sentence on the card](medical-imaging/company.png)
 
@@ -545,9 +545,9 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 
 | Places | Laptop size | Phone size |
 |---|---|---|
-| 5 | 10 s | 7 s |
-| 12 | 19 s | 11 s |
-| 49 | 22 s | 29 s |
+| 5 | 8 to 10 s | 5 to 7 s |
+| 12 | 10 to 19 s | 10 to 11 s |
+| 49 | 19 to 23 s | 26 to 29 s |
 
 - For a long list the page keeps no times at the stations, so the list is searched once more in the background. The map always goes first; then the count begins again.
 
