@@ -72,6 +72,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **66. The mirror test** | null tests: a comparison whose result must be zero; turned round, the motions of the stars should look the same | **Passed: the timetables are sound.** Trains need the same time there and back, apart from reasons one can name. A bus that crawls one way only: about 0.1% of the trips in Germany, few in most countries. Four stops are worth a look |
 | **67. Farther, but sooner** | unknown distances are explained with known ones | **Promising; picture, not built.** The core is from the session on games and film (its section 14). One line on the card: "Mannheim, 3 times as far away, is quicker to reach: 2 h 11". Silent under an hour, true for about half of the homes at 1½ to 2 hours from Frankfurt or Bamberg |
 | **68. How deep does your home sit?** | gravity wells: leaving costs the same, wherever one goes afterwards | **Works as a picture and a rule of thumb; nothing to build.** A home adds much the same minutes to most far trips; the time to the main station tells roughly how many |
+| **69. The bus that comes on Tuesdays** | the hunt for the rarest decays | **Passed, nothing to repair.** One timetable for Monday to Thursday could hide villages with a bus on single days only. In Germany there are about two dozen such spots among 180,000 |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2296,6 +2297,29 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 
 **Where it breaks down.** Only trips towards the home, by day, six cities in Germany. Homes near another good station, such as Hanau or Darmstadt, do not go through the main station at all; the number still holds on average. A rocket pays for speed, a traveller for walking and waiting: only the picture is borrowed.
 
+## 69. The bus that comes on Tuesdays (passed, nothing to repair)
+
+**Principle.** Particle physicists look for decays that happen once in billions of times: what is rare is lost in an average or in too small a sample. (General knowledge of the field, no source read for it.)
+
+**Here.** The map uses one day for Monday to Thursday. A village whose bus comes only on Tuesdays and Fridays would be cut off if that day is a Thursday, or look well served if it is a Tuesday. How many such villages are there?
+
+**Trial** (`rare.py`, `rare_places.py`; Germany's timetable of 24 December, the week of 11 to 17 January 2027, the last full week in the file). For each square of 500 m with a stop: on how many days from Monday to Friday does anything leave within about 1 km?
+
+| Days with a departure | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|
+| squares | 179,580 | 30 | 146 | 21 | 37 | 103 |
+
+- **99.8% have something on all five days.** One day for Monday to Thursday is safe in this respect. It fits the count in `TECHNICAL-NOTES.md`, by which 99% of the trips are the same.
+- **140 of the 146 with three days are Wednesday to Friday**, most of the examples in northern Hesse. That looks like school holidays ending on the Tuesday, not like a timetable; not checked.
+- **Real rare buses, as far as the file tells:** Poratz in the Uckermark (line 515) and the camp site at Zaue (519) on Tuesday and Friday, Godau in Holstein (362) on Monday and Thursday, Mollnitz (947) on Tuesday and Thursday. None was checked with the operator.
+- Of the 37 with a single day, 21 have it on Friday and also at the weekend: night buses, shared taxis and the winter ICE to Tyrol, all outside the question.
+
+**Would a visitor notice it, and miss it?** Only the people of Poratz.
+
+**Where it breaks down.** One week only. The test asks whether anything leaves, not how often: a village with one school bus a day passes. On-demand services that are not in the file do not count. Germany only; in Scotland or on Nordic islands rare days are more common (ferries: `ideas/medical-imaging.md`, "Places cut off because the day is a Wednesday").
+
+Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2525,6 +2549,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `mirror.py`, `mirror_slow.py` | 66: ride times there and back; buses that crawl one way only |
 | `farther_sooner.js`, `farther_sooner.py`, `farther_sooner.jpg` | 67: how often a known city is much farther and still quicker |
 | `well.js`, `well.py`, `well_picture.py`, `well.png` | 68: the extra minutes of a home on far trips |
+| `rare.py`, `rare_places.py` | 69: places with a departure on some weekdays only |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
