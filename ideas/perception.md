@@ -37,6 +37,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 30 | **The exchanged choice:** a copied link silently drops changed parts of the day (section 28) | inspiration, found a fault | the receiver sees times that differ by an hour or more on half of the tiles, and nobody is told | two notes ready as a patch |
 | 31 | **Two tables, one order book:** a list saved in one tab vanishes when anything is pressed in another (section 29) | inspiration, found a fault | list lost for good, without a word; with the repair it stays | ready as a patch |
 | 32 | **The changed programme:** who comes back after an update is told once that times have changed (section 30) | inspiration | with the next update 24 to 31% of points in Germany change by ten minutes or more, without a word; the note is right in 12 of 12 cases | suggestion for the owner, built as a trial |
+| 33 | **A steady beat:** does the same press always take equally long (section 31) | inspiration, a check | laptop 3.6 to 4.4 s after the first place; coming back is quick, on a phone for up to nine places | nothing to build |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -800,6 +801,26 @@ Whoever has changed nothing sees nothing new. Checked in all four cases (`measur
 **Where it breaks down.** It does not say which times changed or by how much; the old values are gone by then. It comes with every update of the data, however small. It has to go live no later than the update it speaks of: visitors from before are all taken for visitors of the old data. The browser keeps one more short text for it (names of data files, nothing about the visitor). Whether visitors want to know it was not asked. Not run in Safari, Firefox or on real devices.
 
 **A trap in comparing two versions:** tiles must be matched by their position. Matched by their order in the files, the same comparison gave a middle difference of an hour, all of it false.
+
+## 31. A steady beat: does the same press always take equally long? (yes, after the first; nothing to build)
+
+**From the reading.** [Durrande-Moreau 1994](https://openalex.org/W135430286), a French thesis on waiting for city transport, 760 people asked, abstract: how long a wait seems depends on what one had expected. Read by the theory of assimilation and contrast: what lies close to the expectation is taken for it, what lies far off seems even farther. So an uneven wait should feel worse than its average. In music the ear forgives a slow beat, not a limping one.
+
+**Measured** (`measure/even.mjs`, page 9ecfc044, a line of 50 Mbit, whole Germany in view, one place after another, seconds until the map is complete; one run each):
+
+| Device | First place | The others, first time |
+|---|---|---|
+| Laptop size, 12 places | 6.6 | 3.6 to 4.4 |
+| Phone size, 8 places | 8.5 | 4.7 to 5.9 |
+| Phone size, page thread slowed four times, 8 places | 9.8 | 5.1 to 6.3 |
+
+After the first place the waits lie close together. The first is about 3 to 4 s longer: the search and its timetables are only loaded then.
+
+**Coming back to a place:** laptop 0.1 to 0.6 s; phone size with 8 places 1.3 to 2.3 s, slowed 1.7 to 2.5 s.
+
+**The edge.** With 12 places in turn, a slowed phone took the full 5.5 to 7 s every time. A phone keeps 200 MB, a place takes 21 MB: room for nine. What was used longest ago goes first, so in a round of twelve every place is thrown out just before its turn. Nothing to build: few people will go round ten or more places on a phone, and somebody who returns to a few favourites is served well by the rule.
+
+**Limits.** One computer, Chromium only; the slowing does not reach the helpers that calculate. That uneven waits feel worse is taken from the reading, not asked of visitors here.
 
 ## Reading map
 
