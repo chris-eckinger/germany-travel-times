@@ -5,7 +5,7 @@
 // A distance with too few towns stays empty, and the page then says nothing.
 import { readFileSync, writeFileSync } from "node:fs";
 
-const KILOMETRES = [10, 15, 25, 40, 60, 90, 130, 180, 250, 350, 500, 700, 900], WIDTH = 0.4, LEAST = 20;      // WIDTH: how far to either side counts, as a share of the distance; LEAST: towns
+const KILOMETRES = [10, 15, 25, 40, 60, 90, 130, 180, 250, 350, 500, 700, 900], WIDTH = 0.4, LEAST = 20, MOST_BACK = 0.1;      // WIDTH: how far to either side counts, as a share of the distance; LEAST: towns
 const SHARES = [0.01, 0.02, 0.05, 0.075, 0.1, 0.9, 0.925, 0.95, 0.98, 0.99];
 const RARE = [0.2, 0.15, 0.1, 0.05, 0.02], parts = new Map();                // parts: country → [value, weight] of how much is waiting, walking, and until when one gets there the same day
 const groups = new Map();                                                 // country → one list of [km, minutes] per measured file
@@ -27,7 +27,10 @@ for (const [key, lists] of [...groups].sort((one, other) => one[0].localeCompare
     return near.length >= LEAST && all.some(([km]) => km >= at) ? middle(near, 0.5) : null;
   });
   // A longer way never takes less time than a shorter one.
-  let last = 0; const minutes = pace.map((one, at) => (one === null ? null : (last = Math.max(last, Math.round(one * KILOMETRES[at])))));
+  // Where the measured times say otherwise by more than MOST_BACK, the starts differ too much to speak of anything usual in this country.
+  let last = 0, isUneven = false; for (const [at, one] of pace.entries()) if (one !== null) { const own = one * KILOMETRES[at]; if (own < (1 - MOST_BACK) * last) isUneven = true; last = Math.max(last, own); }
+  if (isUneven) { console.log(key, "left out, no steady rise with the distance:", pace.map((one, at) => (one === null ? "-" : Math.round(one * KILOMETRES[at]))).join(" ")); continue; }
+  last = 0; const minutes = pace.map((one, at) => (one === null ? null : (last = Math.max(last, Math.round(one * KILOMETRES[at])))));
   const usual = (km) => { let at = KILOMETRES.findIndex((one) => one >= km); if (at < 0) return NaN; if (KILOMETRES[at] === km) return minutes[at] ?? NaN; if (!at || minutes[at] === null || minutes[at - 1] === null) return NaN; const share = Math.log(km / KILOMETRES[at - 1]) / Math.log(KILOMETRES[at] / KILOMETRES[at - 1]); return Math.exp((1 - share) * Math.log(minutes[at - 1]) + share * Math.log(minutes[at])); };
   const ratios = all.map(([km, time, weight]) => [time / usual(km), weight]).filter(([ratio]) => ratio > 0);
   if (ratios.length < 2 * LEAST) { console.log(key, "too few towns:", ratios.length); continue; }

@@ -55,6 +55,7 @@ export const GUIDES = {
   legendunits: { places: ["Dijon"], point: "#legendScale" },
   backcloses: { places: ["Leipzig"], tap: [[12.98, 51.3]], point: CARD, needs: { on: "phone" } },
   longwalk: { places: ["Göttingen"], set: { daypart: "Night" }, tap: [[10.62, 51.8]], point: "#selectionValues", needs: { least: 1 } },
+  daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
   overnight: { places: ["Praha"], tap: [[17.5747, 50.1575]], point: ".overnightLine", needs: { least: 1 } },
   usual: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".usualLine", needs: { least: 1 } },
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },

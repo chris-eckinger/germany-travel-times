@@ -1,7 +1,7 @@
 // The trial "Quicker than usual": the line on the card against a calculation of its own, in several countries, and silence where nothing usual is known.
 //   node checks/site/usual_check.js <served folder> <page in it> [folder for pictures] [only=<scene>]
 const { chromium } = require("playwright"), { serve, address } = require("./serve.js");
-const [folder, page = "", pictures] = process.argv.slice(2), only = (process.argv.find((one) => one.startsWith("only=")) || "").slice(5);
+const [folder, page = "", pictures] = process.argv.slice(2).filter((one) => !one.startsWith("only=")), only = (process.argv.find((one) => one.startsWith("only=")) || "").slice(5);
 const SCENES = {
   romania: { size: "phone", places: [["București", 26.0747, 44.4465]], direction: "from", area: [25.4, 45.2, 7.2], country: "romania" },
   czechia: { size: "laptop", places: [["Praha", 14.4357, 50.0833]], direction: "to", area: [15.6, 49.7, 7.6], country: "czechia" },

@@ -48,12 +48,12 @@ const [folder, page, result, part = 0, of = 1] = process.argv.slice(2);
         const country = countryOf(north, east), isNear = (one) => { const key = countryAt(countryIndex(), one.latitude, one.longitude); return country === "germany" ? !key || key === "germany" : key === country; };
         towns = towns.filter(isNear).map((one) => [Math.sin(one.latitude * 9999 + one.longitude * 7777), one]).sort((one, other) => one[0] - other[0]).slice(0, 300).map((one) => one[1]);
         await tiles.bring(points(towns)); towns = towns.filter((one) => tiles.at(one.latitude, one.longitude) >= 0 && countryOf(one.latitude, one.longitude) === country).slice(0, 250);
-        const [{ key }] = wantedNow(), shares = Array.from({ length: 24 }, (_, hour) => (hour >= 6 && hour < 22 ? 1 / 16 : 0)), rows = [];
+        const [{ key, tile: own }] = wantedNow(), shares = Array.from({ length: 24 }, (_, hour) => (hour >= 6 && hour < 22 ? 1 / 16 : 0)), rows = [];
         for (const town of towns) {
           const tile = tiles.at(town.latitude, town.longitude); regionMap.watch([tile]); let waits, walks, hours;
           for (let tries = 0; tries < 40; tries++) { waits = regionMap.waitsAt(key, tile); walks = regionMap.endWalksAt(key, tile); hours = regionMap.hoursAt(key, tile); if (waits && walks && hours) break; await new Promise((done) => setTimeout(done, 50)); }
           if (!waits || !walks || !hours) continue;
-          const { wait, walk, byStop } = slowPartsOf(waits, walks, shares), last = lastSameDay(walks.trips, walks.onFoot);
+          const { wait, walk, byStop } = slowPartsOf(waits, walks, shares), last = lastSameDay(walks.trips, walks.onFoot, germanyTravelTimes.aheadAt(own), germanyTravelTimes.aheadAt(tile));
           rows.push([town.name, +kilometres(town).toFixed(1), hours.reduce((sum, minutes, hour) => sum + shares[hour] * minutes, 0), wait / 60, walk / 60, byStop, 0, last && Math.round(last.leave / 60)]);
         }
         return { country, rows };
