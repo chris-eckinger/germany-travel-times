@@ -63,7 +63,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **57. Under the shadow by train** | total eclipse of 2 August 2027 | **Works as a story, not as a switch on the page.** From Madrid the last Renfe train of the morning leaves at 7:20 and gives 1:53 minutes of darkness in Málaga; from Seville 8:27 for 2:56 in Cádiz; where it stays dark for over 4 minutes, no train in our data arrives in time. January timetable as a stand-in, other operators missing |
 | **58. Europe's trains keep the same beat** | folding: laying all rounds of a pulsar over each other | **Works as a story, nothing for the page.** In 13 of 16 countries the trains of both directions mirror each other just before the full and the half hour, from France to Finland; in Great Britain, Spain and Ireland there is no clear common minute. Values known from the literature come out right |
 | **59. Where the trains wait for each other** | conjunction: several planets close together at one time | **Works as a picture and a story; a suggestion for a post.** In Husum a change takes 9 minutes on average, in any direction, where chance would give 34; in Herzberg am Harz 8. At the typical German station changing is only 7% better than chance |
-| **60. Fine colours for a far city** | stretching the brightness of a picture until faint things show | **Promising, shown as a picture, not built; a suggestion for the owner.** From Berlin, Cologne is one single colour today (98% of its tiles). With steps fitted to the view one sees which parts are quicker. No gain in one's own city |
+| **60. Fine colours for a far city** | stretching the brightness of a picture until faint things show | **A real gap, shown as a picture; not built, because the colour scale stays.** From Berlin, Cologne is one single colour today (98% of its tiles). With steps fitted to the view one sees which parts are quicker. No gain in one's own city. Idea 16 (minutes at the quickest spots) answers part of it without new colours |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1950,6 +1950,16 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 
 **Where it breaks down.** Every pair of directions counts the same, also those hardly anybody uses; that makes large stations look worse than they are for most travellers. A direction is the next stop, so two lines to different stops may lead to the same city. No delays: a change of 5 minutes in Husum is also easily missed. "Large" was set by the number of trains, not by the map's own list. One weekday.
 
+**Building works, looked up on 24 December 2026.**
+
+- **Güstrow:** diversions past the station are announced from 5 January, but in the evening from 21:00 ([ODEG](https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen), read by a helper), outside the hours counted. **From 6 February to 9 July 2027 the line Rostock to Neustrelitz is closed** ([Ostseebote](https://ostseebote.de/ostseeurlaub-2027-monatelange-bahnsperrungen-erschweren-die-anreise-nach-ruegen-und-rostock/), read by the same helper), so Güstrow's figure does not hold then; Bergen's connections suffer from 3 April to 14 May.
+- **Hanover** is touched by the rebuilding of the line to Berlin until December 2027 (section 55). Its figure is no picture of a normal year.
+- Husum, Herzberg, Korbach, Fröttstädt: searches found no closure for early January 2027. That is "not found", not "none"; Husum had works in November and December 2026. Wittenberge was not found either; Osterburken and Mehltheuer were not looked up.
+- **All directions have trains in the timetable** at the nine named stations, and on Friday the waits are the same within 2 minutes.
+- Only timetables of the countries already on the map are used, nothing downloaded for this.
+
+For a post the safest examples are Husum and Herzberg.
+
 **For the map.** Nothing to build: its travel times contain all this already. **Suggestion:** a picture for a post, perhaps together with 58. A search found no list of such stations in Germany to compare with.
 
 ## 60. Fine colours for a far city (promising; picture, not built)
@@ -1985,9 +1995,11 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 
 **Not tested:** several places at once, which is the main use; how it looks on a phone; whether people read the changed legend. The colours below were not checked for colour-blind people here, though the scale is modelled on one made for that. A gentler way without a second scale: tapping a tile already gives the exact minutes.
 
+**Is it not answered by tapping two spots?** (asked by the lead) Half. A tap gives the exact minutes, so two hotels one already knows are compared at once, and better than by any colour. It does not show *where* to tap: which quarters are quick remains invisible in a field of one colour. For that there is a way that leaves the colours alone: **the minutes written at the quickest spots (idea 16, trial ready)**.
+
 **Looked up before:** no other note has steps fitted to the view.
 
-**Verdict.** The most useful one of the last ten for a visitor, I think. A suggestion for the owner; a trial in the page would be the next step.
+**Verdict.** The gap is real, but the owner has decided that the colour scale stays (passed on by the lead on 24 December), so this is not built. Idea 16 is the better first step; a second scale would be the owner's decision.
 
 ## What did not help
 
