@@ -456,8 +456,11 @@ async function searchProfiles(message) {
   // The helpers of the sets stay free for the table's questions, except for what the middle of the view needs (the first message.foremost regions).
   async function aroundSets() {
     const late = new Set(message.lateRegions || []), inOrder = (regions) => new Set(regionsInOrder({ firstRegions: regions, onlyRegions: true }, [])), inView = inOrder(message.firstRegions || []), foremost = inOrder((message.firstRegions || []).slice(0, message.foremost || 0)), viewWaits = [...inView].some((region) => joins.has(region) || late.has(region)), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
-    const owners = new Set(helpers.length > 1 ? [...joins.keys()].map(helperOfUnit) : []); let isLast = false, failure = null;
-    const isNow = (helper, region) => (isLast ? !owners.has(helper) : !late.has(region) && (foremost.has(region) || !owners.has(helper) && (!viewWaits || inView.has(region))));
+    const owners = new Set(helpers.length > 1 ? [...joins.keys()].map(helperOfUnit) : []); let failure = null;
+    // An object and not a variable: WebKit (Safari, every browser on an iPhone) at times went on with the former value of a variable here once it had
+    // compiled isNow, so that half of the regions were never asked for. See also the end of this function.
+    const table = { isAnswered: false };
+    const isNow = (helper, region) => (table.isAnswered ? !owners.has(helper) : !late.has(region) && (foremost.has(region) || !owners.has(helper) && (!viewWaits || inView.has(region))));
     const next = (helper) => {
       const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && isNow(helper, region)); if (at < 0) return;
       const [region] = waiting.splice(at, 1), values = ofRegion.get(region); running.add(region);
@@ -473,13 +476,14 @@ async function searchProfiles(message) {
     };
     try {
       const last = await afterTable(direction, access, given, { onTable }); if (!ofRegion) ofRegion = last;             // no station near the place: nothing was asked
-      isLast = true;
+      table.isAnswered = true;
       const own = order.filter((region) => joins.has(region)), ofHelper = (helper) => own.filter((region) => helperOfUnit(region) === helper).map((region) => doRegion(helper, region)); fill();
       await Promise.all([...new Set(own.map(helperOfUnit))].map(async (helper) => { await Promise.all(ofHelper(helper)); owners.delete(helper); fill(); }));
     } catch (error) { failure = failure || error; }
-    isLast = true; owners.clear(); fill();
+    table.isAnswered = true; owners.clear(); fill();
     while (working.size) await Promise.all(working.values());
     if (failure) throw failure;
+    if (waiting.length) await spread(waiting.splice(0), doRegion);        // nothing should be left; if it is, the page must still get every region
     if (improved.size) report({ type: "improved", identifier, regions: [...improved].filter(([, count]) => count >= 5).map(([region]) => region) });
   }
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
