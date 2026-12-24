@@ -892,3 +892,25 @@ About one trip in eight takes more than 12 hours, all hours of the day and night
 **Limits.** One visit, one browser, no map background: with it, more of the map library runs, so even less could go.
 
 **Also read, nothing to try:** "A Universal Scheme for Dynamic Partitioned Shortest Path Index" ([2310.08213](https://arxiv.org/abs/2310.08213), summary and the beginning): cutting a network into parts with a common table of the borders, and keeping it right when roads change. Our regions with their shared table are built that way already.
+
+## One gene, many names (genetics; 24 December)
+
+**Principle.** The same gene has carried many names in different laboratories. Databases therefore keep one valid name and a list of the others, and a search finds it by any of them (textbook knowledge, no paper read for it). Towns are the same: Strasbourg, Straßburg, Estrasburgo.
+
+**Trial.** 1,105 towns with more than 40,000 people in 22 countries whose station the page's own search finds; their names in ten languages from [GeoNames](https://www.geonames.org/) (CC BY 4.0), 1,647 in all. Is the town among the first three answers?
+
+| | Today | With the table |
+|---|---|---|
+| Not found | 623 | 59 |
+| of them in English | 47 | 15 |
+| of them in German | 122 | 19 |
+
+Not found today: "The Hague", "Seville", "Straßburg", "Nizza", "Londres", and the German towns' full names "Esslingen am Neckar" and "Ludwigshafen am Rhein". What is left with the table is mostly no name anybody types ("Croydon Grants").
+
+**Does it spoil anything?** Of 2,258 names typed, 1,669 give the same answer as before, 538 found nothing before, 20 gain a second town below the first. 31 have another first answer; I read them all. Nearly all are better ("Hambourg": Hamburg, no longer Chambourg). Not good: "Vorst" now gives Forest Hill in London first. "Bergen" still gives three stations of that name first; Mons, which is Bergen in Dutch, comes after them. The two checks of the search pass.
+
+**Limits.** Only the page's own search was tested. The address search answers a little later and knows some of these names; which ones was not asked, as no series of questions is sent to it. So the gain is a quicker answer, and one at all when the address search is silent. First letters of another name ("Nizz") count only when nothing else is found. In Chromium, on the trial page of step B with a silent address search: "Straßburg" gave three bus stops in Germany before, now Strasbourg; "Nizza" gave Pianizza, now Nice; "The Hague" gave bus stops, now the central station. Safari and Firefox are not tried, nor the complete packing.
+
+**Built as a patch:** `trials/town-names/`.
+
+**Also searched:** Japanese and Spanish studies of travel times by public transport, by title and summary only (OpenAlex). Mostly single cities; nothing to try. "Compact Answers to Temporal Path Queries" ([2507.22143](https://arxiv.org/abs/2507.22143), main parts read): answers over time kept as intervals. Pure theory for databases, no measurement; our 24 values per tile are small already.
