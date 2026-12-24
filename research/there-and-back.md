@@ -45,6 +45,7 @@ A quiet button on the card of a tapped spot: **"And the way back?"** It answers 
 
 - **Effort:** one calculation from the tapped spot, however many places there are, as one search gives the times to everywhere. About 3 s here, longer on a phone; that is why it waits for a tap. Speed on a phone not measured.
 - **Against it:** the card is already long, its wording is with the owner, and a line that only helps country homes is one more thing for everybody else. A button is easy to overlook, too.
+- **One feature, not two:** "last trip", an idea already put aside, answers part of the same question. If either is built, it should cover both. The proposal goes to the owner after the card's wording is settled; nothing is built now.
 - **Not to be shared:** it names one person's time ([rules](after-the-spot.md#rules-for-everything-that-is-shared)).
 - **Not proposed:** a map of there and back together. It would hardly change which spot is best.
 
