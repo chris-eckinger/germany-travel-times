@@ -66,6 +66,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 55 | **One place more than people, everybody crosses one out** | method without the map, continues 35 | places taken from the map: nobody ever gets their own worst place, for 5 to 9 min more on average; voting for the favourite hits somebody's worst place in 54 to 68% (4 to 6 people) | a tip for a text at most, no function; in a poll, one minus vote per person does nearly the same (worst place 9 to 16% instead of 49 to 63%) |
 | 56 | **What does an hour less for the longest trip cost the others?** | finding, a reason to show the difference per person | possible in 36 to 39% of the groups; the average rises by only 15 to 22 min, but each of the others loses 44 to 91 min | nothing new to build; supports the "difference per person" of the session on living navigation |
 | 57 | **What if the cup final were not in Berlin?** | picture for the launch, a story | for the clubs of the 42 finals since 1985, Berlin is the longest trip of 12 large cities: 4 h 50 on average, Frankfurt 3 h 07; in Kassel both sides would have been quicker in 34 of 42 finals | a picture, nothing to build; belongs to 42 and 44 |
+| 58 | **Are the five ESN regions drawn well?** | finding, a small story | yes: a search from random splits ends at exactly today's regions; only Greifswald is quicker in the other region, and it is already in both | in the note, no function |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1930,6 +1931,30 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **For another country: France, tried and not finished.** The French cup final has been played at Saint-Denis near Paris since 1998, only in 2024 in Lille ([table of all finals](https://www.footballstats.fr/palmares-coupe-france.htm), read). The files used in section 48 leave out metro, RER and buses of Paris: under their own licence these are a set of their own that only the visitor's browser joins to the rest. Without them whoever changes stations in Paris has to walk across the city. That makes every other French city look too far for the many who travel through Paris, and Paris too good. The result would be wrong in just the direction one expects, so nothing was calculated. It needs the page itself with the Paris set switched on. Until then this story exists for Germany only.
 
+## 58. Are the five ESN regions drawn well?
+
+**Principle.** Sports leagues ask whether their divisions keep trips short. For the American football league the split chosen in 2002 was close to the shortest possible, but not the shortest ([Mitchell 2003](https://doi.org/10.1002/nav.10084), abstract). The study of forming groups adds a second question: would any member rather be in another group?
+
+**Test** (`regions.py`). The page's lists hold 49 sections in five regions; Greifswald is in two of them, North and East. Mon-Thu average, both directions. For each section: the average trip to the others of its own region, and to those of every other region. Then the split from scratch: five groups of the same sizes, starting from 12 random splits and from today's, exchanging two sections as long as that shortens the trips.
+
+| Region | Average trip between two of its sections |
+|---|---|
+| West | 2 h 00 |
+| South-East | 2 h 04 |
+| South-West | 2 h 26 |
+| East | 3 h 14 |
+| North | 3 h 32 |
+
+- **48 of 49 sections reach their own region quicker than any other.** The exception is Greifswald: 6 h 14 to the North, 5 h 11 to the East. It is already listed in both.
+- **The search from random splits ends at exactly today's five regions**, whether Greifswald counts as North or as East. No exchange of two sections makes the trips shorter on average.
+- Moving Greifswald to the East alone would make the trips of the other northern sections 22 minutes shorter and those of the eastern ones 17 minutes longer.
+
+**Where the comparison breaks.** Regions are also friendships, shared history and habits; trips are only one reason. Sections travel to events, not evenly to each other.
+
+**Limits.** Same sizes only: other sizes or another number of regions were not tried. Twelve starts do not prove that no better split exists. One tile per section.
+
+**Would a visitor notice it, and miss it?** No function for the page. It is a small story for the sections themselves: "Your regions are drawn just as the trains would draw them."
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2051,3 +2076,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 49. Times without names (section 54): `names_hidden.py <numbers>`; crossing out (section 55): `cross_out.py <numbers>` (each under a minute).
 50. The price of a shorter longest trip (section 56): `relief.py <numbers>` (under a minute).
 51. The cup final (section 57): `EXTRA=cup_cities.json DAY=saturday DIRECTION=from node collect_times.js ../../docs <folder> <the 25 cities>` (2.5 minutes with three at a time), then `cup_final.py <folder> <name>` and `cup_picture.py <name>.npz cup_final.png`.
+52. Regions (section 58): `regions.py <numbers with list.f32> ../../docs/lists.json 12`, 22 seconds.
