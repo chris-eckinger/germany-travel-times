@@ -10,7 +10,7 @@ use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex};
 use std::time::Instant;
 use walking::{distance_centimetres, write_array, MISSING_COORDINATE};
 
@@ -19,20 +19,24 @@ const WALKABLE_HIGHWAY: [&str; 20] = [
     "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing", "platform", "corridor",
 ];
 
+/// MAIN_ROADS=1: also roads of the class "trunk", if they are not for motor traffic only. In Norway, Iceland or Romania that is often the only road of a valley.
+static MAIN_ROADS: LazyLock<bool> = LazyLock::new(|| std::env::var("MAIN_ROADS").is_ok_and(|value| value == "1"));
+
 /// Ends one way in the flat list of node references.
 const WAY_END: i64 = i64::MIN;
 
 fn is_walkable<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
-    let mut walkable_highway = false;
+    let (mut walkable_highway, mut motor_only) = (false, false);
     for (key, value) in tags {
         match key {
-            "highway" => walkable_highway |= WALKABLE_HIGHWAY.contains(&value),
+            "highway" => walkable_highway |= WALKABLE_HIGHWAY.contains(&value) || *MAIN_ROADS && matches!(value, "trunk" | "trunk_link"),
+            "motorroad" if value == "yes" => motor_only = true,
             "railway" | "public_transport" if value == "platform" => walkable_highway = true, // without them a station hangs on whatever path lies nearest, often beyond a fence
             "foot" | "access" if value == "no" || value == "private" => return false,
             _ => {}
         }
     }
-    walkable_highway
+    walkable_highway && !(*MAIN_ROADS && motor_only)
 }
 
 /// A building in which people may live. Most carry only building=yes.
