@@ -123,3 +123,6 @@ python3 $OLDPWD/ideas/medical-imaging/grain.py $W grain.png
 python3 $OLDPWD/ideas/medical-imaging/right_section.py $W
 # idea 5zj, all places at once: SITE is a folder with the page in trial/, REPOSITORY a checkout of the page's branch
 for MOST in "" 1; do MOST=$MOST node $OLDPWD/ideas/medical-imaging/all_at_once_check.js $SITE $REPOSITORY laptop 3 5 8; done
+# idea 5zk, one limit changed at a time (here: three search helpers on phones, all places at once); idle.js: the next step after 5 s of rest
+NAME=three EDITS='[["regionmap.js","helpers: 2","helpers: 3"],["settings.js","severalMostPlaces: 12, severalMostPlacesOnPhones: 6","severalMostPlaces: 1, severalMostPlacesOnPhones: 1"]]' node $OLDPWD/ideas/medical-imaging/limits.js $SITE $REPOSITORY phone 1 5
+NAME=kept EDITS='[["regionmap.js","idleMilliseconds: 1500","idleMilliseconds: 60000"]]' node $OLDPWD/ideas/medical-imaging/idle.js $SITE $REPOSITORY phone

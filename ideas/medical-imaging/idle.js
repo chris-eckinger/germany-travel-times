@@ -1,0 +1,17 @@
+// node idle.js SITE REPOSITORY laptop|phone   the next step after REST milliseconds of rest: is the search still warm? EDITS as in limits.js
+const path=require('path'),{chromium}=require('playwright'),[,,site,repo,size]=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));
+const rss=()=>Math.round(Math.max(...require('child_process').execSync('ps -eo rss,args').toString().split('\n').filter(l=>l.includes('--type=renderer')).map(l=>parseInt(l)))/1024);
+(async()=>{const s=await serve(site);try{const b=await chromium.launch(),c=await b.newContext(size==='phone'?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1366,height:800}}),p=await c.newPage();p.on('pageerror',e=>console.log('err',e.message));
+let found=[52.525,13.369,'Berlin'];await c.route(u=>u.hostname!=='localhost',r=>r.request().url().includes('photon')?r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[found[1],found[0]]},properties:{name:found[2],countrycode:'DE'}}]})}):r.abort());
+let hits=new Set();for(const [file] of JSON.parse(process.env.EDITS||'[]'))await c.route('**/trial/'+file+'*',async r=>{const a=await r.fetch();let t=await a.text();for(const [f,o,n] of JSON.parse(process.env.EDITS))if(f===file){if(!t.includes(o))throw new Error('not found '+o);t=t.replace(o,n);hits.add(o)}r.fulfill({response:a,body:t})});
+await c.addInitScript(()=>{if(location.protocol!=='about:'&&!localStorage.getItem('germany-travel-times-v1'))localStorage.setItem('germany-travel-times-v1',JSON.stringify({places:[{identifierText:'',name:'A',weight:1,point:[515300000,99300000]}]}))});
+const rest=+(process.env.REST||5000),out=[];const done=()=>p.waitForFunction(()=>germanyTravelTimes.isComplete(),null,{timeout:200000,polling:30});
+await p.goto(address+'trial/');await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.state.places.length,null,{timeout:120000});await done();
+const step=async(name,act)=>{await p.waitForTimeout(rest);const mb=rss(),t=Date.now();await act();await p.waitForTimeout(80);await done();out.push(name+' '+(Date.now()-t)+' (MB before '+mb+') '+(await p.evaluate(()=>germanyTravelTimes.pictureMark())).split('-')[1])};
+const add=(la,lo,name)=>async()=>{const n=await p.evaluate(()=>germanyTravelTimes.state.places.length);await p.evaluate(()=>{const all=[...document.querySelectorAll('#searchResults button')];(all.find(b=>/^[+＋]$/.test(b.textContent.trim()))||all[0]).click()});await p.waitForFunction(n=>germanyTravelTimes.state.places.length>n,n,{timeout:60000})};
+const type=async(la,lo,name)=>{found=[la,lo,name];await p.fill('#searchInput',name);await p.waitForSelector('#searchResults button')};
+await type(52.525,13.369,'Berlin');await step('second place',add());
+await type(48.14,11.56,'Muenchen');await step('third place',add());
+await step('other direction',()=>p.evaluate(()=>[...document.querySelectorAll('#directionSwitch button')].find(x=>x.getAttribute('aria-pressed')!=='true').click()));
+await step('Friday',()=>p.evaluate(()=>[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Friday').click()));
+await p.waitForTimeout(rest);console.log(process.env.NAME||'now',hits.size,size,'rest',rest,out.join(' | '),'| MB at the end',rss());await b.close()}finally{s.kill()}})()

@@ -46,6 +46,7 @@
 | 5zh | **The grain of the country:** which way is it quick from here? Little dashes over the map point along the quicker direction. From pictures of nerve paths in the brain | method, works as a picture, suggestion | from 2,801 starts in Germany: along is 13% quicker than across in the middle case, 27% in every tenth; two halves of the data agree to 6 degrees. The Upper Rhine, the Lower Elbe and the star around Berlin appear by themselves |
 | 5zi | **The right section of the map:** show a single place closer than now. From setting the length of a CT scan by the patient | method, clearer picture; **trial built, off:** `opening=closer` | places whose view is over 80% one colour range: phone 42% -> 6%, laptop 43% -> 22%. No slower |
 | 5zj | **All places at once, not one after the other:** the page's quick way for long lists already from 3 places on. From ultrasound that lights up the whole picture in one go | method, speed, measured in the page | the same picture. Laptop, 8 places: complete after 14 to 15 instead of 30 to 31 s; phone size, 6 places: 14 instead of 33 s; less memory. Price: a changed weight takes 2 to 4 s instead of 0.2 to 0.4 |
+| 5zk | **The machine's settings measured again:** six limits of the page that were set once. From CT, where the dose differs up to fourfold because of settings | check, measured in the page | the other limits are well set. Left over: a third search helper on phones, 5 places 9.8 instead of 11.8 s for 130 to 170 MB more; only with 5zj and after a try on a real phone |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1457,6 +1458,31 @@ On the phone 9.5 and not 10: nearly the same gain, and more of the land around s
 
 **Where it breaks down.** In ultrasound one broad wave blurs and costs sharpness. Here nothing is lost, it is the same sum in another order.
 
+## 5zk. The machine's settings, measured again
+
+**Principle.** The same CT examination gives a patient up to four times the dose from one country to the next. Most of that comes neither from the patient nor from the machine but from settings somebody once chose. So hospitals compare their settings and try them again.
+
+**Sources.** From PubMed, abstracts only: [2 million examinations in seven countries, 2019](https://doi.org/10.1136/bmj.k4931) (fourfold for the abdomen, put down to how the machines are used); [908,000 examinations, 1,767 ways of setting the machine, 2025](https://doi.org/10.1007/s00330-025-12131-w) (threefold; groups of similar settings, the frugal ones as a model).
+
+**Here** (`limits.js`, `idle.js`). After the odd limit of 5zj: which other limits of the page were set once? One changed at a time, page of 4ab0d4b7, Chromium, 4 cores, all places at once as in 5zj. Every changed setting painted the same map in `limits.js` (checksums). In `idle.js` the map right after the third place differed from run to run, with today's setting too; the later steps were the same. Probably the view was still moving; not looked into.
+
+| Limit today | Tried | 5 places complete | Verdict |
+|---|---|---|---|
+| Laptop: 3 search helpers | 1, 2, 4, 5 | 18.2, 14.3, 11.0, 11.3 s; today 11.4 s (one run each) | well set |
+| Laptop: up to 4 tile workers, here 3 | 1, 2, 4 | 11.7, 10.9, 11.3 s; today 11.4 s (one run each) | makes no difference here; 1 takes 160 MB less |
+| Phone size: 2 tile workers | 1, 3 | 11.9, 13.3 s; today 11.3 to 12.2 s (one run each) | well set |
+| Phone size: the search is let go after 1.5 s of rest | 60 s | second place 3.4 to 3.8 instead of 3.8 to 3.9 s; other direction and Friday no quicker (two runs) | well set: keeping it costs 220 to 440 MB |
+| Phone size: 2 search helpers | 1, 4 | 15.0, 9.9 s (one run each) | see next line |
+| | **3** | **9.5 to 10.2 instead of 11.3 to 12.2 s** (three runs) | small gain, 130 to 170 MB more |
+
+With one place the third helper gains nothing certain on the first map (4.3 to 6.0 against 4.8 to 5.4 s); Friday after it comes after 3.4 to 3.8 instead of 4.3 to 5.3 s.
+
+**Proposal.** The third helper on phones only together with 5zj, which frees 0.2 to 0.5 GB, and only after a try on a real phone: this computer has four equal cores, a phone has few fast ones and closes pages that take too much.
+
+**Not tried:** a computer with more than four cores, where the 3 helpers may be too few; places per bundle and results waiting (long lists only); downloads side by side (need a real line).
+
+**Where it breaks down.** Hospitals can learn from each other's settings. We have one page and one test computer.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1631,12 +1657,14 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Direction of water in the brain, as a picture | four searches, three abstracts | idea 5zh. Nerve *paths* are 5g and 5h |
 | Pictures with two energies; bones taken out of the X-ray | two searches, three abstracts from PubMed ([2021](https://doi.org/10.1148/rycan.2021200097), [2023](https://doi.org/10.1001/jamanetworkopen.2022.53820), [2013](https://doi.org/10.2214/AJR.12.8877)) | splitting a picture into what it is made of. For us riding, waiting, walking: already tried by the living-navigation and earth-weather sessions. Taking away what covers the rest (bones; for us the distance) is what 5zh does |
 | Rationing one's strength in long illness; nurses' rounds; how long a medicine lasts | five searches, two abstracts | nothing new: "how often" as a weight exists (`ideas/fair-division.md`, 14) |
-| **Open in the core of the field:** sharper pictures from several blurred ones, travelling through the body, texture | not yet read | next |
+| **Open in the core of the field:** travelling through the body, texture, laying two scans over each other, counting single photons | not yet read | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
 | Ultrasound from several angles laid together; one broad wave instead of line by line | three searches, four abstracts from PubMed (idea 5zj; [systems, 2011](https://doi.org/10.1098/rsfs.2011.0027), [2021](https://doi.org/10.1038/s41598-021-97717-2)) | idea 5zj |
 | Pictures from few slices (tomosynthesis): how thick should a slice be? | two searches, two abstracts from PubMed ([2023](https://doi.org/10.1259/bjr.20220967), [2019](https://doi.org/10.1007/s00330-018-5978-x)) | slices of 6 mm instead of 1 mm: read in 24 to 41% less time and as exact in one study, some cancers missed in the other. Our counterpart is parts of the day instead of 24 hours, which the page has |
 | How pictures are hung and the reading room | one search, one abstract ([2022](https://doi.org/10.1016/j.ejrad.2021.110131)) | the view one always wants opens by itself, keys instead of clicks. The page keeps the last view already |
+| Why the same scan is set differently everywhere | four searches, two abstracts from PubMed (idea 5zk) | idea 5zk |
+| Sharper pictures from several coarse ones (super-resolution) | two searches, three abstracts from PubMed ([three directions laid together, 2022](https://doi.org/10.1002/mrm.29377), [2017](https://doi.org/10.1109/TMI.2017.2656907), [bubbles in vessels, 2020](https://doi.org/10.1016/j.ultrasmedbio.2019.11.013)) | nothing to carry over: it undoes the blur of thick slices, and our coarse map takes single exact tiles, which have no blur |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
