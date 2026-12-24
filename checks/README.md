@@ -65,6 +65,7 @@ sh engine/build.sh
 | `site/slow_storage_check.js` | The browser's storage slow or silent: the map is finished all the same, also with a place taken out and put back meanwhile. `<site folder> [page] [browser]` |
 | `site/laptop_card_check.js` | Trial `card=map`: the controls stay in place, a spot under the card comes out in one move, elsewhere the map stays. `<site folder> <page>` |
 | `site/slider_note_check.js` | "Show tiles": the note when hardly any tile is left, on one line at 390, 320 and 1366 pixels; a reload, a new visit; the word of trial `before` when the area is too small for a line. `<site folder> <page> [folder for pictures]` |
+| `site/example_check.js` | The Berlin example at the start: marked as one, never kept, gone with the first own place, not with own places, a list link or data saving. The other checks start without it (`serve.js`). `<site folder> <page> <phone or laptop>` |
 | `site/come_back_check.js` | The view and the card after a reload; places searched before, with times, and "Forget"; "changed" beside a list; the legend's labels whole; nothing left of the trials taken out. `<site folder> <page> <phone or laptop>` |
 | `site/remembered_check.js` | Names of places added quickly on a phone; "Longest trip" and "Short and fair" on the next visit. `<site folder> <page>` |
 | `site/short_card_check.js` | Trial `shortcard=on`: what the card keeps, what stands behind "More", the wait in the first line, the height. `<site folder> <page> phone|laptop` |
