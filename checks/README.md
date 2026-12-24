@@ -73,6 +73,7 @@ sh engine/build.sh
 | `site/link_check.js` | "Copy link" carries the measure, the part of the day and the slider; somebody else sees the same; old and broken links open as before; the legend names the open list. `<site folder> <page>` |
 | `site/own_hours_check.js` | Whoever changes the parts of the day sees it said in the legend, on the card, in "Copy as text", at the link and in a saved picture. `<site folder> <page> [folder for pictures]` |
 | `site/share_check.js` | The copied text holds no single person's time and none of the visitor's places, its link opens the spot, and the picture's words are honest. `<site folder> <page>` |
+| `site/trial_guide_check.js` | The strip of a trial: every trial has a sentence and an example, "Show me" shows what it promises, the own places come back, a new link switches earlier ones off, what is missing is said. `<site folder> <page> phone\|laptop [folder for pictures] [only=<key>]` |
 | `site/tidy_check.js` | Trial "tidy": each thing appears at the step that needs it, and without the trial nothing changes; laptop and phone. `<site folder> <page>` |
 | `site/other_letters_check.js` | Towns typed in Greek or Cyrillic letters are found; the table for it is loaded only then. `<site folder> <page>` |
 | `site/picture_words_check.js` | A saved picture says whose average it shows, its scale is as strong as the tiles, its address stands there once. `<site folder> <page> [folder for pictures]` |

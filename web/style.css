@@ -388,3 +388,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 /* Trial "limits": "at most" under every place. */
 .limitRow { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px 28px; font-size: 13px; color: var(--ink2); } .limitRow select { height: 32px; padding: 0 6px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
 @media (max-width: 700px) { .limitRow select { height: 40px; font-size: 16px; } }
+/* The strip of a trial: under the search on a phone, at the top of the map on a laptop. */
+#trialStrip { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--accent, #1f5fae); border-radius: 8px; padding: 8px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); font-size: 13px; line-height: 1.35; }
+#trialStrip[hidden] { display: none; }
+.trialStripHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+#trialStripClose { border: 0; background: none; color: inherit; font-size: 15px; min-width: 32px; min-height: 32px; margin: -6px -6px -6px 0; }
+.trialStripSay { margin: 3px 0 7px; } .trialStripRow { display: flex; flex-wrap: wrap; gap: 8px; } #trialStrip .trialStripRow button { width: auto; min-height: 34px; padding: 5px 12px; font-size: 13px; margin: 0; }
+.pointedAt { outline: 3px solid #e0007a !important; outline-offset: 3px; border-radius: 6px; }
+@media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
