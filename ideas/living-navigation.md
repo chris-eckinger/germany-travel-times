@@ -70,6 +70,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 62 | **"I always take the same way"** | finding, a sentence for the page | the map shows no ways, but other goals for the same time: set the slider to your usual trip |
 | 63 | **"We move together, and each has a different idea"** | finding, a sentence for the page | two places more than about 75 minutes apart: no home within 45 minutes of both. One tap shows it |
 | 64 | **"Which number should I tell somebody else?"** | finding, a sentence for the page | not the average: for three people in four it is more than 30 minutes off their own time |
+| 65 | **When the map in the head is wrong** (sailors, birds, taxi drivers) | finding, a sentence for the page | people test a map with a trip they know; ours then says 6 to 15 minutes more, because it counts the wait. Say so first |
+| 66 | **Two maps joined into one** (grid cells, taxi drivers, the wall in the head) | finding, a sentence for a story | the border is in the timetable too: at about the same distance the way across takes 8 to 28 minutes longer; seven comparisons |
 
 ## 1. A map in the head
 
@@ -637,6 +639,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Commuters after the strike in London 2014 | search excerpts, university pages | idea 62 |
 | Baboons between two directions | search excerpts of the paper and a press release | idea 63 |
 | Messages retold from person to person | search excerpts | idea 64 |
+| Noticing one's own error: ships' crews, warblers | search excerpt; one abstract | idea 65 |
+| Joining maps: grid cells, London taxi drivers, distances across the former border | three abstracts; more from search excerpts | idea 66 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1981,3 +1985,78 @@ Numbers: Germany, Mon-Thu, by day. Literature as search excerpts. Nobody was ask
 **Limits.** Groups from all over the country; in one region the gaps are smaller. Whether listeners really take the average for their own time was not tested.
 
 Program: `measure/words/four_c.py` (with `felt.c`).
+
+# Two batches from the field
+
+## 65. When the map in the head is wrong
+
+**How do they notice, how do they repair it?**
+- **Ships' crews measure one thing too many.** Two bearings give a position, but nobody would see a mistake. So they take a third. If one is wrong, the small triangle on the chart grows, and the error shows by itself (Hutchins, about a navy ship; [search excerpt](https://escholarship.org/content/qt1g5440tv/qt1g5440tv.pdf?t=sgq33s)).
+- **Birds need experience for it.** Reed warblers were made to believe, by a turned magnetic field, that they were in Scotland. Adults changed course by 151 degrees, which would have been right. Young ones on their first migration lost all direction: they had no map yet to compare with (found through PubMed: [Chernetsov and others 2017](https://doi.org/10.1016/j.cub.2017.07.024), abstract).
+- **Taxi drivers** find it hard to change a map they know well: see 66.
+
+**The common point:** an error is noticed only by somebody with a second source. For our visitors that is a trip they know by heart. It is the first thing many will try.
+
+**Calculated: what happens then?** 80 stations, 20,000 homes, Mon-Thu, 8:00 to 20:00. The map's average against the usual trip, as one knows it from the timetable (the middle one of the day, without the wait before leaving):
+
+| The map says | more than the usual trip: middle (eight of ten) | more than the quickest of the day |
+|---|---|---|
+| 15 to 30 min | 3 (1 to 7) | 5 |
+| 30 to 45 | 6 (2 to 12) | 9 |
+| 45 to 60 | 8 (4 to 15) | 13 |
+| 60 to 90 | 12 (6 to 20) | 18 |
+| 90 to 120 | 15 (9 to 25) | 23 |
+
+**So the map fails the very test by which people decide whether to trust it,** although it is right.
+
+**Transfer,** one sentence, near the first result or in the help: **"Try a trip you know. The map says a little more, because it counts the wait for the next departure: about 10 minutes on a trip of an hour."**
+
+- The trial "Waiting for the departure" (games and film) shows both times on the card. This is one more reason for it.
+- Whoever is new in a region cannot notice errors at all, like the young warblers. For them the card must name known gaps, and it does ("Town buses are missing in some towns").
+
+**Would a visitor notice it?** Yes, at the first tap on their own way to work. **Would they miss it?** Yes: without it they think the map is wrong and leave.
+
+**Limits.** Nobody was watched doing it; that people test with a known trip is my assumption. The table counts trips to large stations.
+
+Program: `measure/words/known_trip.py`.
+
+## 66. How two maps become one
+
+**What is known** (all found through PubMed, abstracts)
+- **Rats** in two equal rooms joined by a corridor: at first the grid cells drew the same map twice, one for each room. With long experience one map across both came about ([Carpenter and others 2015](https://doi.org/10.1016/j.cub.2015.02.037)).
+- **London taxi drivers** learnt an unknown town better than other people. But a new district that had to be fitted into their London they learnt clearly worse than that town ([Woollett and Maguire 2010](https://doi.org/10.1016/j.jenvp.2010.03.003)).
+- **Germans** overestimate distances between a city in the east and one in the west, 15 years after reunification, more so if they dislike it ([Carbon and Leder 2005](https://doi.org/10.3758/bf03196767)).
+
+**So:** maps join slowly, through going back and forth, and a border stays in the head for long.
+
+**Is the border only in the head?** Six towns near a border, on the trial page (56b66084), average by day, straight-line distances rounded:
+
+| From | across the border | same side, about as far |
+|---|---|---|
+| Aachen | Maastricht 29 km: 1 h 19; Verviers 26 km: 1 h 09 | Düren 28 km: 51 min |
+| Saarbrücken | Forbach 9 km: 37 min | Völklingen 10 km: 29 min |
+| Saarbrücken | Metz 61 km: 1 h 38 | Kaiserslautern 61 km: 1 h 11 |
+| Trier | Luxembourg 41 km: 1 h 30 | Wittlich 32 km: 50 min |
+| Freiburg | Colmar 38 km: 1 h 50 | Offenburg 54 km: 1 h 00 |
+| Flensburg | Kolding 80 km: 2 h 20 | Kiel 68 km: 2 h 08 |
+| Kehl | Strasbourg 6 km: 35 min | Offenburg 15 km: 50 min |
+
+- **Mostly it is in the timetable too.** Where the distance is about equal (the first three rows), the way across takes 8 to 28 minutes longer. From Freiburg the nearer town across the Rhine takes 50 minutes more.
+- **Flensburg and Kehl show hardly any border.**
+- Section 35 found about 9 minutes for the former border inside Germany.
+
+**Transfer,** for a story and not for the page: **"Is the border only in your head? Tap a town on the other side, then one as far away on yours."** With the trial `changes` the card says the difference by itself. It works because the map does what a brain needs years for: both countries in one picture with one scale.
+
+**Would a visitor notice it?** Those who live near a border, yes; for journalists it is a ready story. **Would they miss it?** No.
+
+**City and region: nothing to build.** What joins the two is the corridor, here the main station, and section 49 says to enter it. The trial "Your places when zoomed out: a dot" keeps one known point in view while zooming; that fits what is known, without proof that it helps.
+
+**Limits.** Seven comparisons, chosen by me, no sample. A missing cross-border bus in our data would look like a border.
+
+# Check of the conversion factor (24 December)
+
+The fault in section 57 came from comparing two sources with different factors: positions stored with 111.32 km per degree, my own towns with 111.2. All programs in `living-navigation/measure` were searched for it.
+
+- **Only `third_place.py` and `four_c.py` compared positions from both.** Both are repaired, and everything printed from them comes from the repaired runs.
+- All others use one source and one factor for each comparison, often 111.2, or 70 km per degree of longitude for the whole country. Distances are then off by about 0.1% north to south, and by up to 9% east to west in the far north and south. That moves no place and only blurs the edges of distance classes such as "within 60 km".
+- Checked by reading the code, not by running everything again.
