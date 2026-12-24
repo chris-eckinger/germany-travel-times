@@ -446,7 +446,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // ---- searches kept from earlier visits (keptsearches.js) ---------------------------------------------------------------
   // Whatever a search depends on is in the two marks: tiles, stations and walks in the one, timetables and change times in the other.
   let kept = null, keptOpening = null, clears = 0;
-  let keptVersion = ""; const waitingForKept = new Map(), findInStore = (name) => new Promise((resolve) => { waitingForKept.set(name, resolve); workers[0].postMessage({ type: "findKept", name, version: keptVersion }); });
+  // The same place may be asked for again before the first answer (taken out and put back while the storage is slow): every question gets its answer.
+  let keptVersion = ""; const waitingForKept = new Map(), findInStore = (name) => new Promise((resolve) => { if (!waitingForKept.has(name)) waitingForKept.set(name, []); waitingForKept.get(name).push(resolve); workers[0].postMessage({ type: "findKept", name, version: keptVersion }); });
   const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length, "r" + settings.resultsNumber].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(namesInUse()); keeper = openKeptPicture(kept); return kept; }));
   // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
   // view and places it was made of; given up once everything is there.
@@ -471,13 +472,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   let lookingUp = 0;
   const lookedUp = () => { if (!lookingUp) { look(); searchNext(); onChange("search"); } };
   async function lookUp(one) {
-    lookingUp++; await findKept(one); lookingUp--; lookedUp();
+    let isWaitedFor = true; const letGo = () => { if (isWaitedFor) lookingUp--; isWaitedFor = false; lookedUp(); };
+    lookingUp++; await findKept(one, letGo); letGo();
   }
-  async function findKept(one) {
+  // letGo: a store that is slow, or never answers, holds up nothing any more.
+  async function findKept(one, letGo) {
     const goOn = () => { if (one.isLookedUp || searches.get(one.key) !== one) return; one.isLookedUp = true; askAccess(one); if (target.has(one.key)) prepareSearch(); };
     let timer = 0;
     try {
-      await openKept(); timer = setTimeout(goOn, 800);
+      await openKept(); timer = setTimeout(() => { goOn(); letGo(); }, 800);
       // A worker reads the storage: on the page's thread every step of it would wait for the map.
       const found = await findInStore(one.key);
       if (found && found.pieces.length === index.regions.length && found.pieces.every(Boolean) && found.about && found.about.access && searches.get(one.key) === one && !one.isSearched) takeKept(one, found);
@@ -946,7 +949,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type.startsWith("list")) lists.fromWorker(message, number);
     else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
     else if (message.type === "picture") pictureArrived(message.found);
-    else if (message.type === "kept") { const resolve = waitingForKept.get(message.name); waitingForKept.delete(message.name); if (resolve) resolve(message.found); }
+    else if (message.type === "kept") { const waiting = waitingForKept.get(message.name); if (waiting) waiting.shift()(message.found); if (waiting && !waiting.length) waitingForKept.delete(message.name); }
     else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
     else if (message.isPart || message.type === "unpackedPart") partArrived(message);
     else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { releaseRaw(one); keepSearch(one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
