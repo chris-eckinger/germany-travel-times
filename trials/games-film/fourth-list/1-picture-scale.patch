@@ -1,0 +1,53 @@
+diff --git a/web/main.js b/web/main.js
+index 6c6dd4c..1a8ca2d 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1611,17 +1611,17 @@ async function savePicture() {
+   if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
+   button.disabled = true;
+   try {
+-    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
++    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : state.places, names = shown.map((place) => (place.name ? nameToShare(place.name) : "Place " + (state.places.indexOf(place) + 1))), last = names[names.length - 1];
+     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
+     const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
+     const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
+-    if (names.length > 1 && !longestShown()) lines.push(new Set(state.places.map((place) => place.weight)).size > 1 ? "Average of all places, some count more than others." : "Average of all places.");
++    if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Average of all places, some count more than others." : "Average of all places.");
+     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
+     if (filterInForce()) lines.push("Only tiles within " + timeText(filterInForce()) + ".");
+     if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
+-    const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+-    const blob = await makePicture({ map: mapView.map, places: state.places.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), title, lines, ranges,
++    const shortest = Math.round(bestTime()), ranges = showsWindow() ? [{ label: longestShown() ? "From the best place in this area (left) to worse ones (right)" : "From the shortest time in this area (left) to longer ones (right)", colours: WINDOW_COLOURS, widths: WINDOW_COLOURS.map((colour, number) => windowWidth(number)), opacity: settings.hexagonOpacity, times: WINDOW_LABELS.map((above) => ({ at: above / WINDOW_SPAN, text: minutesText(shortest + above) })) }] : [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
++    const blob = await makePicture({ map: mapView.map, places: shown.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), title, lines, ranges,
+       credits: ["Estimates from published timetables; made on " + made + " with " + location.host + location.pathname, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles. Timetables: for Germany DELFI e.V. via gtfs.de (CC BY 4.0), changed for this map. Sources of all countries: " + new URL("legal-notice.html", location.href).href.replace(/^https?:\/\//, "")] });
+     await handOver(blob, "travel-times.png");
+   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
+diff --git a/web/picture.js b/web/picture.js
+index 8e0e1f2..52da06f 100644
+--- a/web/picture.js
++++ b/web/picture.js
+@@ -15,7 +15,7 @@ async function copyOfMap(map) {
+ function linesOf(context, text, width) {
+   const lines = [""]; for (const word of text.split(" ")) { const longer = lines[lines.length - 1] ? lines[lines.length - 1] + " " + word : word; if (lines[lines.length - 1] && context.measureText(longer).width > width) lines.push(word); else lines[lines.length - 1] = longer; } return lines;
+ }
+-// places: [{ latitude, longitude, name }]; ranges: [{ label, colours, borders }]; title, lines (under the title) and credits: text.
++// places: [{ latitude, longitude, name }]; ranges: [{ label, colours, borders }], or one scale like that of "Best areas in detail": { label, colours, widths, times: [{ at, text }], opacity }, at: share of its length; title, lines (under the title) and credits: text.
+ export async function makePicture({ map, places, title, lines, ranges, credits }) {
+   const picture = await copyOfMap(map), width = map.getCanvas().clientWidth, height = map.getCanvas().clientHeight, scale = picture.width / width, edge = 14, inner = width - 2 * edge;
+   const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+@@ -44,6 +44,13 @@ export async function makePicture({ map, places, title, lines, ranges, credits }
+   // the scale
+   const gap = 6, fields = ranges.reduce((sum, range) => sum + Math.max(2, range.colours.length), 0), field = Math.min(26, (inner - gap * (ranges.length - 1)) / fields); let x = edge; const top = head + height + 12;
+   for (const range of ranges) {
++    if (range.widths) {
++      const long = Math.min(inner, 380), all = range.widths.reduce((sum, one) => sum + one, 0); let from = x;
++      context.fillStyle = "#1c1c1c"; context.font = FONT(400, 10.5); context.textAlign = "left"; context.fillText(range.label, x, top + 9, inner);
++      context.fillStyle = "#e8e7e3"; context.fillRect(x, top + 14, long, 12); context.globalAlpha = range.opacity;                        // as the colours look on the map
++      range.colours.forEach((colour, number) => { const wide = long * range.widths[number] / all; context.fillStyle = colour; context.fillRect(from, top + 14, wide, 12); from += wide; });
++      context.globalAlpha = 1; context.fillStyle = "#555"; range.times.forEach(({ at, text }) => { context.textAlign = at ? "center" : "left"; context.fillText(text, x + at * long, top + 38); }); continue;
++    }
+     const wide = field * Math.max(2, range.colours.length), step = wide / range.colours.length; context.fillStyle = "#1c1c1c"; context.font = FONT(400, 10.5); context.textAlign = "left"; context.fillText(range.label, x, top + 9, wide + 1);
+     range.colours.forEach((colour, number) => { context.fillStyle = colour; context.fillRect(x + number * step, top + 14, step, 12); });
+     context.fillStyle = "#555"; context.textAlign = "center"; range.borders.forEach((border, number) => context.fillText(String(border < 60 ? border : border / 60), x + (number + 1) * step, top + 38)); x += wide + gap;

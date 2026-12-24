@@ -1,0 +1,90 @@
+diff --git a/web/index.html b/web/index.html
+index b78ad71..5184a4c 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -42,6 +42,8 @@
+       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
+       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
+       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
++      <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
++      <div id="textBox" hidden><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
+     </div>
+   </div>
+ 
+diff --git a/web/main.js b/web/main.js
+index 4438c83..bb443de 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -940,6 +940,31 @@ async function showSpot() {
+   const isNarrow = narrowScreen.matches, height = mapView.map.getContainer().clientHeight;
+   mapView.map.fitBounds(boundsAround([...points, spot]), { padding: isNarrow ? { top: Math.min(400, height * 0.5), bottom: Math.min(210, height * 0.27), left: 40, right: 40 } : { top: 80, bottom: 80, left: 420, right: 80 }, maxZoom: settings.zoomAfterAdding, duration: 0 });
+ }
++// Trial "copy": what the card says as a message for the others. Every time is in steps of 15 minutes: whoever gets the exact minutes of one person to three
++// spots can narrow the home down to a few hundred people, and nobody can know how many such messages somebody sends. House numbers are left out.
++// The text is seen, and can be changed, before it is copied; nothing leaves the page by itself.
++const roughText = (minutes) => (minutes !== minutes ? "no connection" : minutes < 7.5 ? "under 15 min" : "about " + timeText(Math.round(minutes / 15) * 15));
++function textOfCard(tile) {
++  const jobs = jobsAt(tile), parts = partsThatCount(), value = valueAt(tile); if (!shares || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
++  const day = kindLabel(state.kindOfDay) + ", " + (nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name : nightIsApart() ? "average by day" : "average of all hours");
++  const times = jobs.length === 1 ? [value] : placeTimesReady() && jobs.length <= settings.placesNamedPerTile ? jobs.map((job) => regionMap.timeAt(keyOf(job), tile, parts)) : null;
++  const lines = [element("selectionName").textContent + " (" + day + ")"];
++  if (times) jobs.forEach((job, at) => lines.push((job.direction === "to" ? "to " : "from ") + nameToShare(nameOfJob(job)) + ": " + roughText(times[at])));
++  if (jobs.length > 1 && !(times && longestShown())) { const all = jobs.reduce((sum, job) => sum + job.weight, 0), average = times ? jobs.reduce((sum, job, at) => sum + job.weight * times[at], 0) / all : fairnessShown() || longestShown() ? null : value; if (average !== null) lines.push("Average of " + jobs.length + ": " + roughText(average)); }
++  if (lines.length < 2) return "";
++  return lines.concat("Public transport, door to door: " + location.host + location.pathname).join("\n");
++}
++let textFor = "";                                     // what the text in the open box was made for; what the visitor has changed in it stays until then
++function renderText() {
++  const button = element("textButton"), box = element("textBox"), selection = state.selection, text = trialChoice("copy") === "on" && selection && !state.places.some((place) => place.tile === selection.tile) ? textOfCard(selection.tile) : "";
++  button.hidden = !text; if (!text) { box.hidden = true; textFor = ""; }
++  button.setAttribute("aria-expanded", String(!box.hidden)); if (!box.hidden && textFor !== text) { textFor = text; element("textToCopy").value = text; element("textToCopy").rows = Math.min(8, text.split("\n").length + 1); }
++}
++async function copyText() {
++  const field = element("textToCopy"), button = element("textCopy");
++  try { await navigator.clipboard.writeText(field.value); } catch (error) { field.focus(); field.select(); button.textContent = "Now copy the marked text"; return; }
++  button.textContent = "Copied"; clearTimeout(copyText.timer); copyText.timer = setTimeout(() => { button.textContent = "Copy"; }, 2500);
++}
+ async function copyLink() {
+   const link = linkToShownList(), button = element("listLink");
+   let isCopied = false;
+@@ -1283,7 +1308,7 @@ function renderSelection() {
+   button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN;
+   compare.hidden = Boolean(fairnessShown()) || value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+-  renderAround();
++  renderText(); renderAround();
+   // The box beside the mouse stands on the same tile: it says the same as the card.
+   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
+   keepTappedInView();
+@@ -1885,6 +1910,7 @@ async function start() {
+   element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
+   element("spotButton").onclick = shareSpot;
+   element("markButton").onclick = toggleMark;
++  element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
+   // With the keyboard (detail 0) the next step after adding a place is the next search.
+   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
+   element("creditsButton").onclick = () => mapView.openCredits();
+diff --git a/web/settings.js b/web/settings.js
+index 52db6a7..4e164c2 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -211,6 +211,7 @@ export const TRIALS = [
+   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
+   { key: "changes", label: "What changes from the spot before", options: [{ key: "off", label: "Not said" }, { key: "on", label: "Who travels less, who more" }], default: "off", look: "Add two or more places. Tap one town, then another. Do you see whom each of them suits better?" },
++  { key: "copy", label: "Copy as text", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Add two or more places, tap a town, and copy the text into a message. Would your friends understand it?" },
+   { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }, { key: "buzz", label: "The same, with a tick at a new colour" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
+diff --git a/web/style.css b/web/style.css
+index aa3e22a..982ba26 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -298,3 +298,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ /* ON TRIAL (changes): what is different from the tile tapped before; in one quiet colour, as less for one is more for another. */
+ .changesLine { display: block; margin: 3px 0 4px; color: var(--ink2); }
+ .changesLine + br { display: none; }
++/* ON TRIAL (copy) */
++#textBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
++#textToCopy { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.35; padding: 6px 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; resize: vertical; }
++@media (pointer: fine) { #textToCopy { font-size: 13px; } }
