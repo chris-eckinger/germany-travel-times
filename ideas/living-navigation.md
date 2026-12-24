@@ -74,8 +74,10 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 66 | **Two maps joined into one** (grid cells, taxi drivers, the wall in the head) | finding, a sentence for a story | the border is in the timetable too: at about the same distance the way across takes 8 to 28 minutes longer; seven comparisons |
 | 67 | **When animals stop searching** (house-hunting ants, people under time pressure) | two sentences and a picture | look around before you must; two workplaces 15 to 60 km apart: ten more minutes each give five times the homes |
 | 68 | **How large is an hour?** (bees, ants, tides) | finding, one sentence for explaining | the first hour takes you about 20 km, the second 40 more, each later one about 60; the colour steps already grow with the time |
-| 69 | **Look ahead at the fork, for free** (rats, eyes and hands) | method | once a map stands, the other direction and the other days load **0 bytes**; guessed 2.5 s before the press, a switch is complete after 1.3 to 3.8 instead of 4 to 6 s in seven of eight runs | patch, needs a yes |
+| 69 | **Look ahead at the fork, for free** (rats, eyes and hands) | method | once a map stands, the other direction and the other days load **0 bytes**; panel opened 6 s before the press: complete after 1.3 instead of 5 to 7 s; an unused guess wastes 6 to 7 s of computing | patch for phones with one place, needs a yes |
 | 70 | **The right scouts first** (quorum in ants, bees and fish) | method | a list calculated in another order: halfway through, 56 instead of 34% of the map has the right hour, same values; for two places the best area comes 2 to 3 s sooner | two small patches |
+| 71 | **Forget the edges first** (what brains and jays keep) | finding, method | a phone's store is full after 8 or 9 searches, since each now holds 22 countries: with three places going back to an earlier view takes 11 to 18 s, with twice the room 4 to 6 s; half of each search is out of view | finding for the builders |
+| 72 | **Marks on visited flowers; searching near a find** (bumblebees, slime mould, hunters) | checked | the marks exist already (games and film, 41); zooming in on a find takes 0.2 s, on a slow line 2 s | nothing to build |
 
 ## 1. A map in the head
 
@@ -649,6 +651,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Distance or time: ants on stilts, bees' own scale, grid cells on a treadmill, springtails and the tide | five abstracts; travel time in Italian cities as search excerpt | idea 68 |
 | Looking ahead: rats at a fork, eyes and hands | [Redish 2016](https://doi.org/10.1038/nrn.2015.30), [Land and Hayhoe 2001](https://doi.org/10.1016/s0042-6989(01)00102-x), [Huynh 2021](https://doi.org/10.3389/fnbeh.2021.586159), abstracts | idea 69 |
 | Quorum: fish, ants, theory | [Ward 2008](https://doi.org/10.1073/pnas.0710344105), [Sumpter and Pratt 2009](https://doi.org/10.1098/rstb.2008.0204), [Franks 2009](https://doi.org/10.1098/rstb.2008.0224), [Pratt and Sumpter 2006](https://doi.org/10.1073/pnas.0604801103), [Marshall 2019](https://doi.org/10.7554/eLife.40368), abstracts | idea 70 |
+| What to remember, what to forget | [Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z), [Richards and Frankland 2017](https://doi.org/10.1016/j.neuron.2017.04.037), abstracts | idea 71 |
+| Marks on visited places; searching near a find | [Goulson 1998](https://doi.org/10.1006/anbe.1997.0570), [Reid 2012](https://doi.org/10.1073/pnas.1215037109), [Li 2023](https://doi.org/10.3758/s13414-022-02605-0), [Dorfman 2022](https://doi.org/10.1111/brv.12883), abstracts | idea 72 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -2221,6 +2225,55 @@ Nine of ten lists were better at half time, one worse (26 instead of 34%). The b
 **Where it breaks down.** Only for lists that arrive as a whole (a link, a kept list, another day or direction), not for places added one by one. Long lists (above 12, on phones 6) are calculated in another way. The order does not yet consider which places are finished already. Only Germany, only chance lists; a group that lives in one town gains nothing. The half-finished picture stays half-finished: the heading must go on saying how many places count.
 
 **To build:** `patches/list-order.patch` (one function in `web/main.js`) and `patches/best-part-first.patch` (six lines in `web/regionmap.js`, contains the "own area first" of the other session for one place). Both apply to bf719b06 and were tried on 56b66084.
+
+## 71. Forget the edges first
+
+**What brains do.** A theory of replay says: memories are called up in the order of their use, that is how likely they are needed and how much they then help ([Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z)). And forgetting is not a fault: letting go of outdated and of single details makes decisions better ([Richards and Frankland 2017](https://doi.org/10.1016/j.neuron.2017.04.037)). (PubMed, abstracts only.)
+
+**Question.** What does the page forget, and does somebody need it right afterwards?
+
+**Found.** Finished searches are put into the browser's store so that going back is quick. On a phone it may hold 200 MB. That was plenty for one country. With 22 countries one place in one direction on one day takes 22 to 27 MB, so the store is full after **8 or 9 searches**. In memory a phone keeps six. With three places that is two to three views; there are eight (two directions, four kinds of day).
+
+**Trial** (`measure/next-press/back.js`; page a9e27331, phone size, three places, whole Germany, no limit on the line, one run each, the first row two):
+
+| Going back to a view calculated before | store 200 MB, as now | store 400 MB |
+|---|---|---|
+| straight back | 0.4 s | 0.4 s |
+| after one other view | 4.7 and 4.8 s | 3.7 s |
+| "to", Saturday, four presses later | **10.9 and 11.4 s** | 4.1 s |
+| "to", Mon-Thu, five presses later | **17.9 and 18.2 s** | 5.6 s |
+| for comparison: a view never seen before | 15 to 18 s | 16 to 18 s |
+
+So after a few presses the page has forgotten everything but the last views and calculates them from the start.
+
+**How often?** Simulated: ten presses, half on the direction, half on a day, chosen at random. Of the returns to a view seen before, this many are still in the store, with 23 MB for each search:
+
+| Places | store as now | twice the room, or searches half as large |
+|---|---|---|
+| 1 | 100% | 100% |
+| 2 | 85% | 100% |
+| 3 | 60% | 94% |
+| 4 | 60% | 86% |
+| 5 | none | 72% |
+
+The six in memory come on top; for three places those are two views, which the store holds too. Nobody knows how visitors really press.
+
+**What to forget?** Of the 23 to 27 MB only **11 to 13 MB** belong to regions the view of all Germany needs, and 6 to 7.5 MB for the Frankfurt region at zoom 9 (`share.js`). The rest is Spain, Norway and so on. **So the rule from the brain would be: when room is short, old searches first lose the regions far from the view, and only then go as a whole.**
+
+**How to build it.**
+1. Simplest: 400 instead of 200 MB (`keptMegabytes`, one number). It takes room on the visitor's phone; the page already never takes more than half of what the browser still allows. A decision for the owner.
+2. Better: shed the outer regions. The session on regions already has searches kept in part, and the page then searches only what the view lacks. This rule would use the same form. For several places that session still searches everything for all but the last, so the finding stays true there.
+
+**Would a visitor notice it, and miss it?** Yes: whoever compares "to" and "from" or weekday and Saturday with a few friends waits 18 s again for a map that was there a minute ago.
+
+**Where it breaks down.** Values are the same either way; only waiting is at stake. Chromium only; Safari gives and clears storage by its own rules. A shed region has to be calculated again when somebody zooms out. Computers have 600 MB and 40 searches in memory; there it does not show.
+
+## 72. Marks on visited flowers, and searching near a find: nothing new
+
+**From the field.** Bumblebees leave scent on flowers and pass by those just visited ([Goulson 1998](https://doi.org/10.1006/anbe.1997.0570)). A slime mould has no brain and finds its way out of a trap because it avoids where it has been ([Reid 2012](https://doi.org/10.1073/pnas.1215037109)). Human eyes return less readily to places already searched, most of all when the search is hard ([Li 2023](https://doi.org/10.3758/s13414-022-02605-0)). After a find, animals from worms to people search closely around it ([Dorfman 2022](https://doi.org/10.1111/brv.12883)). (PubMed, abstracts only.)
+
+- **Marks on tiles tapped before:** the session on games and film has exactly that, with a trial (its idea 41, "The trail"). The slime mould and the eyes are one more reason for it, nothing more.
+- **After a tap people zoom in there. Is the page ready?** Four places at zoom 10.3 (`zoom.js`): complete 0.2 to 0.3 s after landing, laptop and phone size; at 8 Mbit/s 1.8 to 2.1 s. Fetching the fine tiles at the tap would save those two seconds, and cost 1.2 to 2.7 MB of mobile data every time somebody taps and does not zoom. **Not worth it.**
 
 # Check of the conversion factor (24 December)
 
