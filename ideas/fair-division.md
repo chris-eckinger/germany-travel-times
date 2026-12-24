@@ -69,6 +69,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 58 | **Are the five ESN regions drawn well?** | finding, a small story | yes: a search from random splits ends at exactly today's regions; only Greifswald is quicker in the other region, and it is already in both | in the note, no function |
 | 59 | **What does the first suggestion cost?** | finding, a sentence for the launch and a tip for the help | a city suggested without thinking of the others makes the trips about a third longer (an hour across Germany, 20 to 28 minutes within one region); one suggestion from everybody, compared on the map, cuts that to a third or less | suggested as text, nothing to build |
 | 60 | **Whoever travels longest names the hour** | tried, hardly helps | saves the longest traveller 3 to 7 minutes; a fairer place saves about 30 | dropped; settle the place first, the hour later |
+| 61 | **Five, three, one: a rule for two** | tip for the help | with places named freely the second person is 3 h 31 worse off; with five places in the best colours of the map only 3 minutes | suggested as text, nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2002,6 +2003,33 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** No. Nothing to build.
 
+## 61. Five, three, one: a rule for two, and where the five come from
+
+**Principle.** A rule couples pass on for choosing a restaurant: one names five, the other keeps three, the first picks one (known to me from everyday life, no source looked up). Research on choosing an arbitrator has a close relative: one side proposes a short list, the other chooses from it; in theory and experiment that did better than striking out and ranking at the same time ([de Clippel, Eliaz and Knight 2014](https://doi.org/10.1257/aer.104.11.3434), abstract; [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401), abstract).
+
+**Test** (`five_three_one.py`, about 6,000 pairs from 46 cities, homes at least 45 minutes apart, Mon-Thu average). Everybody thinks only of themselves and also likes some places more than others, by about 20 minutes' worth, which no map can know.
+
+| Way of deciding | Average trip | Second person worse off by |
+|---|---|---|
+| one names the place | 2 h 43 | 4 h 54 |
+| five, three, one, places named freely | 2 h 42 | **3 h 31** |
+| one names five, the other picks | 2 h 42 | 1 h 53 |
+| strike out in turn (section 35) | 2 h 43 | 19 min |
+| **five, three, one, from the five best averages** | **2 h 37** | **3 min** |
+| the best average, no talking | 2 h 31 | 0 |
+
+- **Named freely, the rule is hardly fairer than letting one person decide:** all five places lie near the one who names them, and so do the three that are kept.
+- **From the best colours of the map the same rule is fair:** who begins makes 3 minutes. The trips are 6 minutes longer than at the very best average, and what each likes has a say. With stronger likings (40 minutes' worth) both are better off that way than with the best average alone; with 20 it is about even.
+- "Worse off" is the mean over many pairs. Within one pair the trips still differ by 1 h 43, against 2 h 21 at the best average.
+
+**What it means here.** The map finds the area, the two people find the place. That fits the wish that the page shall not point at one best tile. Possible tip for the help: "Two of you? One names five places in the best colours, the other keeps three, the first picks one."
+
+**Where the comparison breaks.** For restaurants in one town the five differ in taste, not in distance; that is why the rule works there without a map.
+
+**Limits.** Real people think of each other when they name five. Likings were drawn by lot. For three and more people section 55 has a rule (one place more than people, everybody crosses one out).
+
+**Would a visitor notice it, and miss it?** Not as a function. As a tip it costs one line.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2126,3 +2154,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 52. Regions (section 58): `regions.py <numbers with list.f32> ../../docs/lists.json 12`, 22 seconds.
 53. First suggestion (section 59): `first_suggestion.py <numbers with list.f32> ../../docs/lists.json`, 18 seconds.
 54. The hour (section 60): `name_the_hour.py <folder>` with the Saturday files of point 51, 45 seconds.
+55. Five, three, one (section 61): `five_three_one.py <numbers with list.f32> ../../docs/lists.json`, a few seconds.
