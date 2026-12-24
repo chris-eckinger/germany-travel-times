@@ -1,0 +1,11 @@
+// Which notes does somebody still see on the fifth visit? The same visitor comes back with a place kept, five times, opens the panel and taps a tile. Prints every visible text of the note kind, how often it was shown, and its height.
+// Usage: hints.js <site folder> <repository>
+const path=require('path'),{chromium}=require('playwright'),[,,site,repo]=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));
+(async()=>{const s=await serve(site),b=await chromium.launch(),all=new Map();try{const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await c.route(u=>u.hostname!=='localhost',r=>r.abort());
+for(let visit=1;visit<=5;visit++){const p=await c.newPage();await p.goto(address+'trial/#trials=1');await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000});await p.waitForTimeout(visit===1?800:5000);
+const read=async(when)=>{for(const n of await p.evaluate(()=>[...document.querySelectorAll('.note,[id$=Hint],[id$=Note],.quietText,.failure')].filter(e=>e.checkVisibility({visibilityProperty:true})&&e.offsetHeight>0&&!e.closest('details:not([open])')&&!e.closest('#trialsBody,#trialList')).map(e=>({id:e.id||e.parentElement.id+' > '+e.className,h:e.offsetHeight,t:e.innerText.replace(/\s+/g,' ').trim()})).filter(n=>n.t))){const k=n.id+'|'+when;const o=all.get(k)||{visits:new Set(),h:n.h,t:n.t};o.visits.add(visit);o.h=n.h;o.t=n.t;all.set(k,o)}};
+const tap=async(lng,lat)=>{await p.evaluate(([lng,lat])=>{const {map}=germanyTravelTimes,lngLat={lng,lat};map.fire('click',{lngLat,point:map.project(lngLat),originalEvent:new MouseEvent('click')})},[lng,lat]);await p.waitForTimeout(1800)};
+await read('map');if(visit===1){await tap(9.48,51.31);await p.evaluate(()=>document.getElementById('addPlaceButton').click());await p.waitForTimeout(5000);await read('map')}
+await tap(9.93,51.54);await read('card');await p.evaluate(()=>{document.getElementById('selectionClose').click();const h=document.getElementById('panelHeader');if(h.getAttribute('aria-expanded')!=='true')h.click()});await p.waitForTimeout(800);await read('panel');await p.close()}
+for(const [k,o] of all)console.log(k.padEnd(38)+' visits '+[...o.visits].join('')+'  '+o.h+' px  '+o.t.slice(0,230));
+}finally{await b.close();s.kill()}})()

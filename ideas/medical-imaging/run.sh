@@ -185,3 +185,5 @@ node $OLDPWD/ideas/medical-imaging/back_closes.js $PAGE $REPOSITORY
 node $OLDPWD/ideas/medical-imaging/button_sizes.js $PAGE $REPOSITORY 360 '#trials=1'
 # Which legend shade does a tile look like, with the street map shining through and other colours around it? (argument: a web folder)
 node $OLDPWD/ideas/medical-imaging/surroundings.mjs $REPOSITORY/web
+# Which notes does the same visitor see again on each of five visits?
+node $OLDPWD/ideas/medical-imaging/notes_seen.js $PAGE $REPOSITORY

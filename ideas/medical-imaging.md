@@ -66,6 +66,7 @@
 | 5zzb | "Back" closes the card instead of leaving the map | inspiration, trial ready | today "Back" with a card open leaves the map, and the zoom is lost; works with Esc, a real Android phone is still to be tried |
 | 5zzc | Buttons for an unsteady hand | checked, nothing to do | on a phone the important buttons are at least 32 points; only zoom and source links are smaller, and a miss there does no harm |
 | 5zzd | The same grey looks different beside other colours | calculation, confirms the trial `legendcolours=map` of the reading-maps session | today half of the colours on open land are nearest to a shorter time in the legend; with that trial none |
+| 5zze | The warning that comes every time (medicine warnings in hospitals) | support for the trial `gaps=near` of the astronomy ideas | the sentence about Delmenhorst takes a third of the card's text, in Göttingen too; a study with 112 doctors and nurses shows that repeated warnings are heeded less |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1913,6 +1914,18 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Where it breaks down.** Nearest colour in a formula is not what a person picks; people also use the order of the colours and the neighbouring tiles. The cases count all neighbours in the legend alike, not how often they occur on the map.
 
+### 5zze. The warning that comes every time
+
+**The principle.** Hospital computers warn doctors about medicines. The more often the same warning returns, the less it is heeded, also when it matters.
+
+**Read.** From PubMed, abstract only ([2017](https://doi.org/10.1186/s12911-017-0430-8), a correction was published in 2019 and not read): 112 doctors and nurses over three and a half years. With each further reminder in one visit the chance that it was accepted fell by 30%, and by 10% for every five points more of repeated ones. New warnings did not wear out over time by themselves; it was the repeating.
+
+**Measured** (`notes_seen.js`, c5d0fa03, phone size): one visitor comes five times, taps a tile near Göttingen and opens the panel. One note stands out. "Germany: Town buses are missing in some towns, for example Delmenhorst; trips there can be quicker in reality." is on every card tapped in Germany in the test, takes 51 of the 145 points of its text, and says nothing about the place tapped. The other notes that return stand inside the panel, which one has to open, and most are a line or two. The longest is the one about clocks (73 points).
+
+**Already built elsewhere.** The trial `gaps=near` of the astronomy ideas (their section 29) says the sentence only where the town's buses really are missing, for the same reason. The study above speaks for it; nothing built here.
+
+**Where the comparison breaks down.** A doctor must answer a warning, our reader only skips a sentence. And the sentence must not vanish without the town list being good: a town missing from the list would then be silent.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2154,6 +2167,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Detours when a vessel closes | PubMed: three searches, one abstract. [2021](https://doi.org/10.7554/eLife.60208), simulated in the brain of mice: how bad one closed capillary is depends on how many ways lead in and out there | the same question as 5e (one station closed); nothing new built. Open: papers on detours after a stroke (51 hits) |
 | Making pictures of different scanners and laboratories comparable | PubMed: two searches, two abstracts ([2018](https://doi.org/10.1016/j.neuroimage.2017.11.024), [2023](https://doi.org/10.1016/j.prp.2023.154694)): differences between devices are estimated and taken out | not for us: a real difference between countries would be smoothed away too. Comparing the same trains in two countries' files is done in the living-navigation notes |
 | Travel to dialysis | PubMed: one search, two abstracts. [2025](https://doi.org/10.1016/j.ekir.2024.12.028): New Zealand, 6,690 people, 14 minutes by car in the middle, 45 in the country, with maps to look at; from 30 minutes on fewer were treated in a centre | maps by car, nothing to take over |
+| Too many warnings, second look | PubMed: three searches, one abstract | 5zze |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
