@@ -1,0 +1,142 @@
+From 05a0738d22344d6474a9d5a766a268540101a2c5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:02:35 +0000
+Subject: [PATCH 3/8] Trial: the best hour to leave, 24 small bars and one
+ sentence on the card
+
+---
+ checks/site/trial_guide_check.js |  2 +-
+ web/day_hours.js                 | 25 +++++++++++++++++++++++++
+ web/main.js                      | 14 ++++++++++++--
+ web/settings.js                  |  1 +
+ web/style.css                    |  9 +++++++++
+ web/trialguide.js                |  1 +
+ 6 files changed, 49 insertions(+), 3 deletions(-)
+ create mode 100644 web/day_hours.js
+
+diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
+index 51805095..12ade3d7 100644
+--- a/checks/site/trial_guide_check.js
++++ b/checks/site/trial_guide_check.js
+@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
+ const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
+ // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
+ const WORDS = { fairness: ["#selectionValues", /fair/i], where: ["#selectionValues", /km .* of|in or near/], changes: ["#selectionValues", /tapped before.*(less|more|same)/], wait: ["#selectionValues", /if you check the timetable/], before: ["#legendBefore", /Mon–Thu, within 1 h/], front: ["#legendFront", /equally long/],
+-  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], picture: ["#pictureButton", /picture/] };
++  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], hours: [".hoursChart", /Good hours to leave/], picture: ["#pictureButton", /picture/] };
+ (async () => {
+   const server = await serve(path.resolve(site)), browser = await chromium.launch(), isPhone = size === "phone", errors = [];
+   const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));
+diff --git a/web/day_hours.js b/web/day_hours.js
+new file mode 100644
+index 00000000..1ed5cc41
+--- /dev/null
++++ b/web/day_hours.js
+@@ -0,0 +1,25 @@
++// Trial "hours": how long the trip takes for each hour of leaving, as 24 small bars in the map's colours, and the hours in which it takes no longer than usual. Observers plan a
++// night like this: how high a star stands, hour by hour. Loaded when a card needs it.
++const HOURS = 24, clock = (hour) => (hour % HOURS) + ":00";
++
++// The longest run of hours, also over midnight, that take at most 15% or 20 minutes longer than the middle one of the usual hours: { from, length }.
++export function goodHours(times, isUsual) {
++  const usual = times.filter((time, hour) => isUsual[hour]).map((time) => (time === time ? time : Infinity)).sort((one, other) => one - other); if (!usual.length) return { from: 0, length: 0 };
++  const middle = usual[Math.floor((usual.length - 1) / 2)], limit = Math.max(middle + 20, 1.15 * middle), isGood = (hour) => times[hour % HOURS] <= limit;
++  let from = 0, length = 0;
++  for (let start = 0; start < HOURS; start++) { let run = 0; while (run < HOURS && isGood(start + run)) run++; if (run > length) { from = start; length = run; } }
++  return { from, length };
++}
++// times: 24 minutes by the hour of leaving, NaN: no connection within 24 hours; isUsual: the hours of the day's average; isShown: those in the value the map shows, the others are
++// pale. shift: hours that the clock where one leaves is ahead of the page's; null: not one clock for all, then the page's own is named. start: "Köln", "your places", "here".
++export function hoursChart({ times, isUsual, isShown, shift, start, colourOf, noColour, minutesText, escapeText }) {
++  const local = (list) => list.map((_, hour) => list[(hour - (shift || 0) + HOURS) % HOURS]), own = local(times), usual = local(isUsual), shown = local(isShown), known = own.filter((time) => time === time);
++  if (!known.length) return "";
++  const most = Math.max(...known), { from, length } = goodHours(own, usual), isInside = (hour) => (hour - from + HOURS) % HOURS < length;
++  // Said only where it helps: some usual hour is not good, or another one costs an hour more.
++  const mean = own.reduce((sum, time, hour) => sum + (isInside(hour) ? time : 0), 0) / length, helps = length > 0 && length < HOURS && own.some((time, hour) => !isInside(hour) && (usual[hour] || !(time <= mean + 60)));
++  const named = shift === null ? " (Central European Time)" : "", text = helps ? "Good hours to leave " + escapeText(start) + ": <b>" + clock(from) + " to " + clock(from + length) + "</b>" + named : "";
++  const words = "Travel time by the hour of leaving " + start + named + ". " + own.map((time, hour) => clock(hour) + ": " + minutesText(time)).join(", ") + ".";
++  const bars = own.map((time, hour) => "<i title=\"" + clock(hour) + " to " + clock(hour + 1) + ": " + minutesText(time) + "\"" + (shown[hour] ? "" : " class=\"notCounted\"") + " style=\"height:" + (time === time ? Math.max(4, 100 * time / most) : 100).toFixed(0) + "%;background:" + (time === time ? colourOf(time) : noColour) + "\"></i>").join("");
++  return "<span class=\"hoursChart\"><span class=\"hoursBars\" role=\"img\" aria-label=\"" + escapeText(words) + "\">" + bars + "</span><span class=\"hoursAxis\" aria-hidden=\"true\"><i data-hour=\"0\"></i><i data-hour=\"6\"></i><i data-hour=\"12\"></i><i data-hour=\"18\"></i><i data-hour=\"24 h\"></i></span>" + text + "</span>";
++}
+diff --git a/web/main.js b/web/main.js
+index e5238b13..52238ff8 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1425,6 +1425,15 @@ function waitLineOf(tile) {
+   const time = "about " + minutesText(value - wait), isGroup = jobsAt(tile).length > 1 && state.direction === "from";
+   return wait >= 0.5 ? isGroup ? time + " if everyone checks the timetable" : "on average " + time + " if you check the timetable" : "";
+ }
++// Trial "hours": the time for each hour of leaving, in place of the parts of the day, once every place is in. "Longest trip" and "Fairness" are no time of one trip, so they have none.
++function hoursChartOf(tile) {
++  if (trialChoice("hours") !== "on" || !shares || longestShown() || fairnessShown() || isComparing() || valueAt(tile) === null || valueAt(tile) !== valueAt(tile) || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
++  const made = laterPart("day_hours", () => import("./day_hours.js")); if (!made) return "";
++  const usual = hourShares(state.dayparts.filter((daypart) => !daypart.isNow), -1) || shares, hours = Array.from({ length: 24 }, (_, hour) => hour), isTo = state.direction === "to", shifts = new Set(isTo ? [clockShiftAt(tile)] : countedJobs.map((job) => clockShiftAt(job.tile)));
++  const name = countedJobs.length === 1 ? nameOfJob(countedJobs[0]) : "";
++  return made.hoursChart({ times: hours.map((hour) => regionMap.valueForShares(tile, Float64Array.from(hours, (other) => (other === hour ? 1 : 0)))), isUsual: hours.map((hour) => usual[hour] > 0), isShown: hours.map((hour) => shares[hour] > 0),
++    shift: shifts.size === 1 ? [...shifts][0] : null, start: isTo ? "here" : name && name.length <= 24 ? name : name ? "your place" : "your places", colourOf, noColour: NO_CONNECTION_COLOUR, minutesText, escapeText });
++}
+ // Code that only some trials need comes when it is wanted for the first time; the card is drawn again with it.
+ const laterParts = {};
+ function laterPart(name, load) {
+@@ -1586,9 +1595,10 @@ function renderSelection() {
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+   const isAbout = hasValues() && answersAtOnce(selection.tile), lines = valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
+   const dayparts = placeNumber < 0 && lines.length && !isComparing() ? daypartLineOf(selection.tile, false, isAbout && "whole") : "", wait = waitLineOf(selection.tile) ? "<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>" : "", isShort = isShortCard() && lines.length > 0, walk = placeNumber < 0 && longWalkLineOf(selection.tile) ? "<span class=\"quietText\">" + escapeText(longWalkLineOf(selection.tile)) + "</span>" : "";
++  const chart = placeNumber < 0 && lines.length ? hoursChartOf(selection.tile) : "";
+   const changes = lines.length ? changesLineOf(selection.tile) : "";      // the heading of the "less" and "more" beside the places, so it stands right above them
+   if (isTidy() && !isShort && wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
+-  if (!isShort) { if (lines.length) lines[0] += dayparts; if (changes) lines.splice(1, 0, changes); if (walk) lines.push(walk); if (wait) lines.push(wait); }
++  if (!isShort) { if (lines.length) lines[0] += chart || dayparts; if (changes) lines.splice(1, 0, changes); if (walk) lines.push(walk); if (wait) lines.push(wait); }
+   // Trial "window": somebody looks for a place to meet there, so the residents come last, and the buttons change places (style.css).
+   const residents = tiles.residents(selection.tile) && !isTidy() ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
+   let hasMore = false;
+@@ -1603,7 +1613,7 @@ function renderSelection() {
+     if (start >= 0.5) lines[0] += "<span class=\"startWait\">, " + minutesText(start) + " of it waiting<span> to depart</span></span>";
+     // The room for the times of the places is kept from the start: nothing slides when they arrive.
+     if (placeTimesReady() && !isComparing() && !isTheOnlyPlace(selection.tile) && !regionMap.isApartAt(selection.tile) && !lines.some((line) => line.includes("eachTime"))) lines.push("<span class=\"eachTime isComing\" aria-hidden=\"true\">" + wantedJobs().map((job) => "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(job)) + "</span> <span class=\"eachBar\"></span> <span class=\"eachMinutes\">&nbsp;</span>").join(" ") + "</span>");
+-    lines[0] += kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes); if (showsMore) lines.push(...further);
++    lines[0] += chart + kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes); if (showsMore) lines.push(...further);
+   } else lines.push(...(showsWindow() ? [...gap, ...residents] : [...residents, ...gap]));
+   const more = element("moreButton"); more.hidden = !hasMore; more.textContent = showsMore ? "Less" : "More"; more.setAttribute("aria-expanded", String(showsMore));
+   const isSpot = Boolean(spot) && tiles.at(spot[0], spot[1]) === selection.tile;
+diff --git a/web/settings.js b/web/settings.js
+index 006650f1..c3774647 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -255,6 +255,7 @@ export const TRIALS = [
+   { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Without any place, one button shows an example." },
+   { key: "lasttrip", label: "Last trip", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the last line of its card says when the last trip of the evening leaves." },
+   { key: "meet", label: "Everybody on the way", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "A button on the card plays it" }], default: "off", look: "Tap a town and press “Watch everybody set off”: you see who has to leave first." },
++  { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "24 bars on the card" }], default: "off", look: "Tap a town far away: 24 small bars show how long the trip takes for each hour of leaving." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index 3cad901e..3a6d1fa8 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -398,3 +398,12 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ .meetDot.waits::before { background: #fff; }
+ .meetDot span { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #0b0b0b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+ .meetDot.waits span { background: #fff; color: #0b0b0b; }
++/* ON TRIAL (hours): 24 bars, one per hour of leaving; pale: hours that do not count in the value above. */
++.hoursChart { display: block; margin: 6px 0; }
++.hoursChart + br { display: none; }
++.hoursBars { display: flex; align-items: flex-end; gap: 1px; height: 44px; border-bottom: 1px solid var(--muted); }
++.hoursBars i { flex: 1; min-width: 0; box-shadow: inset 0 0 0 1px rgba(11, 11, 11, 0.25); forced-color-adjust: none; }
++.hoursBars i.notCounted { opacity: 0.35; }
++.hoursAxis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
++.hoursAxis i { font-style: normal; }
++.hoursAxis i::before { content: attr(data-hour); }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index b9bcdc69..e646b239 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -58,6 +58,7 @@ export const GUIDES = {
+   example: { places: [], point: "#exampleButton", needs: { most: 0 } },
+   lasttrip: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#tripLines", needs: { least: 1 } },
+   meet: { places: THREE, tap: [[5.6909, 50.8503]], point: "#meetButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
++  hours: { places: ["Lyon"], tap: [[7.262, 43.7045]], point: ".hoursChart", needs: { least: 1 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 

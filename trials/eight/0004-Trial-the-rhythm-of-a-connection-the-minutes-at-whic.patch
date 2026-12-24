@@ -1,0 +1,109 @@
+From af49ae3645a30324593d0be29e545f5d77118378 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:04:49 +0000
+Subject: [PATCH 4/8] Trial: the rhythm of a connection, the minutes at which
+ one leaves
+
+---
+ checks/site/trial_guide_check.js |  2 +-
+ web/main.js                      |  8 ++++----
+ web/settings.js                  |  1 +
+ web/trialguide.js                |  1 +
+ web/trips.js                     | 28 ++++++++++++++++++++++++++++
+ 5 files changed, 35 insertions(+), 5 deletions(-)
+
+diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
+index 12ade3d7..6b189779 100644
+--- a/checks/site/trial_guide_check.js
++++ b/checks/site/trial_guide_check.js
+@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
+ const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
+ // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
+ const WORDS = { fairness: ["#selectionValues", /fair/i], where: ["#selectionValues", /km .* of|in or near/], changes: ["#selectionValues", /tapped before.*(less|more|same)/], wait: ["#selectionValues", /if you check the timetable/], before: ["#legendBefore", /Mon–Thu, within 1 h/], front: ["#legendFront", /equally long/],
+-  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], hours: [".hoursChart", /Good hours to leave/], picture: ["#pictureButton", /picture/] };
++  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], hours: [".hoursChart", /Good hours to leave/], rhythm: ["#tripLines", /every (hour|two hours)/], picture: ["#pictureButton", /picture/] };
+ (async () => {
+   const server = await serve(path.resolve(site)), browser = await chromium.launch(), isPhone = size === "phone", errors = [];
+   const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));
+diff --git a/web/main.js b/web/main.js
+index 52238ff8..8f4e12f4 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1445,13 +1445,13 @@ function laterPart(name, load) {
+ const clockShiftAt = (tile) => { const key = keyOfTile(tile); return key && key !== HOME_KEY ? hoursAhead(key) : 0; };
+ const WALK_INSTEAD_MINUTES = 60;
+ function tripLinesOf(tile) {
+-  const counted = jobsAt(tile), wantsLast = trialChoice("lasttrip") === "on";
+-  if (!wantsLast || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.placesNamedPerTile || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
++  const counted = jobsAt(tile), wantsLast = trialChoice("lasttrip") === "on", wantsRhythm = trialChoice("rhythm") === "on" && counted.length === 1;      // with several places everybody has minutes of their own
++  if (!(wantsLast || wantsRhythm) || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.placesNamedPerTile || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
+   const found = counted.map((job) => regionMap.tripsAt(keyOf(job), tile)), hours = counted.map((job) => regionMap.hoursAt(keyOf(job), tile)), make = laterPart("trips", () => import("./trips.js"));
+   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
+-  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
++  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
+   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
+-  return [wantsLast && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
++  return [wantsRhythm ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", wantsLast && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
+ }
+ function renderTripLines() {
+   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
+diff --git a/web/settings.js b/web/settings.js
+index c3774647..0cd92ad0 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -256,6 +256,7 @@ export const TRIALS = [
+   { key: "lasttrip", label: "Last trip", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the last line of its card says when the last trip of the evening leaves." },
+   { key: "meet", label: "Everybody on the way", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "A button on the card plays it" }], default: "off", look: "Tap a town and press “Watch everybody set off”: you see who has to leave first." },
+   { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "24 bars on the card" }], default: "off", look: "Tap a town far away: 24 small bars show how long the trip takes for each hour of leaving." },
++  { key: "rhythm", label: "Rhythm of a connection", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the card says at which minutes one leaves, for example almost every hour at :43." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/trialguide.js b/web/trialguide.js
+index e646b239..ab99e173 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -59,6 +59,7 @@ export const GUIDES = {
+   lasttrip: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#tripLines", needs: { least: 1 } },
+   meet: { places: THREE, tap: [[5.6909, 50.8503]], point: "#meetButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+   hours: { places: ["Lyon"], tap: [[7.262, 43.7045]], point: ".hoursChart", needs: { least: 1 } },
++  rhythm: { places: ["Lyon"], tap: [[5.72, 45.19]], point: "#tripLines", needs: { least: 1, most: 1 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 
+diff --git a/web/trips.js b/web/trips.js
+index e06ee4c9..c86e1469 100644
+--- a/web/trips.js
++++ b/web/trips.js
+@@ -28,3 +28,31 @@ export function lastTripLine(places, isSeveral, direction, isLikeTomorrow) {
+   if (last.isLate) return "Last trip after midnight (timetable)";
+   return "Last trip " + clockText(last.leaves, place.start) + (isSeveral ? (direction === "from" ? " from " : " to ") + place.name : ", next arrives " + clockText(last.next, place.end)) + " (timetable)";
+ }
++
++// The rhythm of a connection: the departures between 6:00 and 20:00 laid over each other, hour by hour and two hours by two hours, as astronomers fold the light of a star.
++// A minute counts when a trip leaves within one minute of it in at least nine of ten rounds; the earlier minute is named, so that nobody comes too late.
++const RHYTHM_FROM = 6 * 60, RHYTHM_TO = 20 * 60, FEWEST_FOR_RHYTHM = 4, SHARE_OF_ROUNDS = 0.9;
++export function rhythmOf(leaving) {
++  const during = leaving.filter((minute) => minute >= RHYTHM_FROM && minute < RHYTHM_TO); if (during.length < FEWEST_FOR_RHYTHM) return { count: during.length };
++  for (const period of [60, 120]) {
++    const rounds = (RHYTHM_TO - RHYTHM_FROM) / period, kept = [], covered = new Set(), hits = [], said = []; let isWhole = true;
++    for (let phase = 0; phase < period; phase++) {
++      const near = during.filter((minute) => { const off = (minute - RHYTHM_FROM - phase + period) % period; return Math.min(off, period - off) <= 1; }), rows = new Set(near.map((minute) => Math.floor((minute - RHYTHM_FROM - phase + 1 + period) / period)));
++      hits.push({ phase, near, exact: near.filter((minute) => (minute - RHYTHM_FROM) % period === phase).length, rows: rows.size, safe: near.some((minute) => (minute - RHYTHM_FROM + 1) % period === phase) ? phase - 1 : phase });
++    }
++    hits.sort((first, second) => second.rows - first.rows || second.exact - first.exact);
++    for (const { phase, near, rows, safe } of hits) if (rows >= SHARE_OF_ROUNDS * rounds && !kept.some((other) => Math.min((phase - other + period) % period, (other - phase + period) % period) <= 2)) { kept.push(phase); said.push(safe); isWhole = isWhole && rows >= rounds; near.forEach((minute) => covered.add(minute)); }
++    if (kept.length) return { count: during.length, period, kept: said.map((phase) => (phase + period) % period).sort((first, second) => first - second), isWhole, others: during.length - covered.size };
++  }
++  return { count: during.length };
++}
++// place: { name, trips, directWalk, start }; from: whom one leaves, "Köln" or "here". Trips that take longer than walking all the way do not count.
++export function rhythmLine(place, from) {
++  const leaving = []; for (let at = 0; at < place.trips.length; at += 2) if (place.trips[at + 1] - place.trips[at] < place.directWalk) leaving.push(Math.floor(place.trips[at] / 60) + 60 * place.start);
++  const { count, period, kept, isWhole, others } = rhythmOf(leaving), two = (minute) => ":" + String(minute % 60).padStart(2, "0"), many = (list) => (list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0]), time = "6:00 to 20:00";
++  if (!count) return "";
++  if (!kept) return count + (count === 1 ? " trip" : " trips") + ", " + time + ", no fixed minutes";
++  if (period === 60 && kept.length > 4) return "Leave " + from + " about every " + Math.round((RHYTHM_TO - RHYTHM_FROM) / count) + " min, " + time;
++  const first = [0, 120].flatMap((more) => kept.map((minute) => minute + RHYTHM_FROM + more)).map((minute) => Math.floor(minute / 60) + two(minute));
++  return "Leave " + from + " " + (isWhole ? "" : "almost ") + (period === 60 ? "every hour at " + many(kept.map(two)) : (kept.length > 1 ? "at the same minutes every two hours: " : "every two hours: ") + first.join(", ") + ", …") + ", " + time + (others >= 3 ? "; " + others + " other trips" : "");
++}
