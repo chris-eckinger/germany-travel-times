@@ -33,6 +33,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 26 | **Did anything change?** What a press on "Sunday" leaves to be seen (section 24) | inspiration, became a measure | 22 to 42% of the tiles get another shade, nearly all slower | nothing to build; supports the outline from before |
 | 27 | **The long rest:** the bar stands still at 0% while a long list is prepared (section 25) | inspiration, found a fault | still for 27 of 58 s (46 places, laptop), 40 of 73 s (phone) | moving bar ready as a patch, one line |
 | 28 | **The silence in the middle of the phrase:** with one place the bar stands at 50% (section 26) | inspiration, found a fault | on a slow line 31 of 37 s, while the map fills steadily | moving bar ready as a patch, one line; a true share was dropped |
+| 29 | **The own area first:** with one place, the region around it comes before the middle of the view (section 27) | method | own area after 1.4 to 2.4 instead of 2.7 to 4.3 s, on a slow line 8 to 14 instead of 15 to 19 s; same values, same end | ready as a patch, three lines |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -695,6 +696,30 @@ Before: state fa0cb389. After: 1757ce92 with the five patches of this folder; th
 **The repair** (`patches/single-bar.patch`, one condition in `main.js`): with a single place the page's own moving bar for "not known" runs until the map is finished. Afterwards the bar stood still for 0 s in 8 runs. From two places on the bar counts places as before.
 
 **Where it breaks down.** With "reduced motion" the bar is pale and still, as elsewhere on the page. Nothing becomes quicker. Not tried with people, on Safari, Firefox or real devices.
+
+## 27. The visitor's own area first: in which order the map fills (works; a method)
+
+**From the psychology of looking.** When a picture appears, people look at its middle first ([Tatler 2007](https://doi.org/10.1167/7.14.4), abstract). But the task draws the eye: in a virtual walk, where people looked told which task they had ([Rothkopf and others 2008](https://doi.org/10.1167/7.14.16), abstract).
+
+**Here.** The map fills from the middle of the view outwards. That fits the first finding. But whoever has just chosen a place waits for the area around **it**, and that often lies at the side. In the Germany view, Rostock's area came 80th to 100th of 114 to 162 parts, shortly before the end.
+
+**Tried:** with a single place, the region around it comes first, then as before from the middle (`patches/own-first.patch`, three lines in `web/regionmap.js`). Whole Germany in view, first visit, seconds until the place's own area has colours, before / after:
+
+| Place | very quick line, laptop | very quick line, phone | 30 Mbit/s, laptop | 8 Mbit/s, phone |
+|---|---|---|---|---|
+| Freiburg | 4.3 / 1.9 | 3.3 / 2.4 | 6.2 / 4.4 | 16.4 / 10.0 |
+| Rostock | 4.0 / 1.7 | 3.7 / 1.4 | 7.1 / 3.6 | 18.9 / 7.9 |
+| Passau | 3.3 / 1.8 | 3.4 / 1.6 | 6.4 / 3.7 | 16.3 / 13.7 |
+| Kassel, near the middle | 2.7 / 2.0 | 2.9 / 2.1 | 4.4 / 3.8 | 15.1 / 10.4 |
+| runs each | 3 | 3 | 2 | 1 |
+
+- **It costs next to nothing.** On the quick lines the whole map was finished between 0.2 s sooner and 0.8 s later, about what two runs of the same page differ by; at 8 Mbit/s between 0.5 s sooner and 0.1 s later.
+- **The values are the same:** all 194,604 (laptop) and 264,206 (phone) values in view, four places, checked on the interface state e61d6e95 with the package. There the gain is the same (two runs each).
+- **With four places it brings nearly nothing** (own area of the first place 0.3 to 0.5 s sooner on a quick line, 0.6 s later on a slow one), so it is only for one place.
+
+**A trap on the way.** My first run on the slow line showed the opposite: everything 9 s later. The cause was the test: exchanging a file in the browser switched off its cache for one of the two versions. Repeated with the same conditions for both.
+
+**Where it breaks down.** When a place is added by the search the map moves there, and it lies in the middle anyway; the gain is for places tapped on the map, kept places and a changed day or direction. A place out of view changes nothing. If somebody asks "how do I get from here to there", the far end matters more, and it then comes a moment later. Not tested on real devices, Safari or Firefox.
 
 ## Reading map
 

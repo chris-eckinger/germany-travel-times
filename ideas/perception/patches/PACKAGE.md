@@ -19,3 +19,5 @@ On this state all tests above passed, in Chromium with every trial off: names 11
 Not tested: Safari, Firefox, real devices. `come-back.patch` is not in it.
 
 Afterwards, separately: `single-bar.patch`, one line, made to go on top of the package, after it. With a single place the bar moves instead of standing at 50% (`measure/silence.mjs`, section 26). Accepted, it belongs to the package.
+
+`own-first.patch`, three lines in `regionmap.js`, after the two above. With a single place the area around it gets its colours first (section 27). To see it: whole Germany in view, tap Rostock. Waits for a yes.

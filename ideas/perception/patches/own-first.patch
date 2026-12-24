@@ -1,0 +1,15 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 6b838779..40436c22 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -460,7 +460,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     const middle = [(around.south + around.north) / 2, (around.west + around.east) / 2], found = [];
+     for (let number = 0; number < index.regions.length; number++) if (liesIn(number, bounds)) found.push(number);
+     const distance = (number) => (index.regions[number].middle[0] - middle[0]) ** 2 + ((index.regions[number].middle[1] - middle[1]) * 0.6) ** 2;
+-    return found.sort((one, other) => distance(one) - distance(other));
++    // With a single place the region around it comes before all others: it is the one the visitor has just asked about.
++    const [only] = target.size === 1 ? target.values() : [], rank = (number) => (only && number === regionOf(only.tile) ? 0 : 1);
++    return found.sort((one, other) => rank(one) - rank(other) || distance(one) - distance(other));
+   }
+   // Every chunk that is needed now: those in view, coarse before fine and the middle before the edge, then those of the watched tiles.
+   // After the coarsest class a region comes whole: working out its other classes together costs little more than one of them.
