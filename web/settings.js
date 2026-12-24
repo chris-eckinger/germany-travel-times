@@ -159,7 +159,7 @@ export const settings = {
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
-  arrivingMostPlaces: 3, arrivingMostPlacesOnPhones: 3,      // "Arrive by" takes much memory while it calculates. Highest measured: 3 places 1.2 GB on a phone and 1.6 on a laptop (leaving: 1.0 and 1.3), 6 places 2.2 and 2.6, 12 on a laptop over 4
+  arrivingMostPlaces: 12, arrivingMostPlacesOnPhones: 3,      // "Arrive by" from Friday to Sunday holds two searches a place. Highest measured (leaving first): laptop, 12 places 2.2 and 2.9 GB; phone size, 6 places 1.6 and 2.0
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
@@ -173,7 +173,10 @@ export const settings = {
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
   // Which kinds of day stand before and after each: trips run past midnight.
-  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" } },
+  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" },
+    thursday: { yesterday: "weekday", timetable: "weekday", tomorrow: "friday" } },      // only searched as the day before a Friday
+  // "Arrive by": the day whose evening counts too, where it is not like the day itself.
+  dayBefore: { friday: "thursday", saturday: "friday", sunday: "saturday" },
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device

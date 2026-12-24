@@ -14,4 +14,4 @@ Where from? When? How? Which areas? Each line opens its setting; the map answers
 
 Not built yet, and left out of the page: "near a city of", night colours of its own.
 
-"Arrive by" counts from Monday to Thursday, with up to 12 places on a laptop and 6 on a phone (`web/arriveby.js`, `prototype/arrivals.c`; how it was checked stands in `trials/arrive-by/` of the branch it comes from). Otherwise the tab is grey and says why.
+"Arrive by" counts on all days, with up to 12 places on a laptop and 3 on a phone (`web/arriveby.js`, `prototype/arrivals.c`; how it was checked stands in `trials/arrive-by/` of the branch it comes from). Otherwise the tab is grey and says why.

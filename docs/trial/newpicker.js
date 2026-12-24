@@ -29,10 +29,10 @@ function hourDial({ turned, rested, picked, turning }) {
   function goTo(hour) {
     const from = cellNow(), day = Math.floor(from / HOURS), near = [day - 1, day, day + 1].map((one) => one * HOURS + hour).sort((one, other) => Math.abs(one - from) - Math.abs(other - from))[0];
     const cell = near > 2 * HOURS && near < (DAYS - 2) * HOURS ? near : (DAYS >> 1) * HOURS + hour;
-    clearTimeout(timer); const isInSwing = isMoving || goal >= 0; isMoving = false; if (Math.abs(roll.scrollLeft - (cell - HALF) * size) >= 1) roll.scrollLeft = (cell - HALF) * size; written = roll.scrollLeft; turning(false);
-    if (isInSwing) { goal = written; holdGoal(); }
+    clearTimeout(timer); isMoving = false; if (Math.abs(roll.scrollLeft - (cell - HALF) * size) >= 1) roll.scrollLeft = (cell - HALF) * size; written = roll.scrollLeft; turning(false);
+    goal = written; holdGoal();
   }
-  // An hour chosen in the middle of a swing: what is left of the swing still pushes the row for a moment, so it is held there until nothing pushes any more or a finger takes hold of it.
+  // An hour chosen in the middle of a swing, even one that has not been heard of yet: what is left of the swing still pushes the row for a moment, so it is held there until nothing pushes any more or a finger takes hold of it.
   function holdGoal() {
     if (Math.abs(roll.scrollLeft - goal) >= 1) roll.scrollLeft = goal;
     clearTimeout(goalTimer); goalTimer = setTimeout(() => { if (Math.abs(roll.scrollLeft - goal) >= 1) holdGoal(); else goal = -1; }, 250);
