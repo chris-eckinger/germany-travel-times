@@ -5,7 +5,7 @@ Research note, 24 December 2026. What do people do right after the map has shown
 **In short, two proposals:**
 
 1. **Living: "Names of these places".** Today I see a blue area but have to collect the names of its towns one by one. Then I could copy them all and go on in a flat search.
-2. **Meeting, or two people looking for a home: "Copy my marked spots".** Today I can send the others one spot at a time. Then I could send three in one message, numbered, and they answer "2".
+2. **Meeting, or two people looking for a home: "Copy my marked spots".** Today I can send the others one spot at a time. Then I could send three in one message, numbered, and they answer "2". **Worked out since: yes, but without anybody's times** ([below](#how-much-do-times-to-several-spots-give-away)).
 
 One single spot is *not* where people get stuck: in Germany the card names the town and the stop.
 
@@ -46,14 +46,51 @@ Tried on the published page, laptop and phone size, with Frankfurt main station 
 ## Proposal 2: copy my marked spots
 
 > **Today I'm stuck here:** I have three towns in mind for our meeting. I send three links or three texts; in the chat nobody knows any more which is which.
-> **Then I could go on:** one message: "1 Kassel, 2 Fulda, 3 Göttingen", under each the rough time of every person. They answer "2".
+> **Then I could go on:** one message: "1 Kassel, 2 Fulda, 3 Göttingen", each with a link. Everybody opens it, sees their own time, and answers "2".
 
-- Joins two trials that exist, "Mark this spot" and "Copy as text". The visitor chooses the spots; the page proposes none and does not sort them. Seen and editable before copying; the page sends nothing.
+- Joins two trials that exist, "Mark this spot" and "Show this spot to others". The visitor chooses the spots; the page proposes none and does not sort them. Seen and editable before copying; the page sends nothing.
 - It also serves two people looking for a home: three areas, one message.
 - **Effort: small**, if both trials are kept.
-- **Against it, and to be settled first:** times to several spots can give away where somebody lives. "Copy as text" rounds to 15 minutes for that reason. Several spots in one message reveal more than one, so this has to be worked out again. If it is too much, only the names and the average go in.
+- **Against it:** each person has to put in their own place once. And the message no longer says whether a spot is fair to all; that stays on the map of the person who organises.
 
 **Would a visitor notice, and miss it?** Proposal 1: yes for people looking for a home who do not know the region; those who know it need no list. Proposal 2: only the person who organises the meeting.
+
+## How much do times to several spots give away?
+
+**Rounding to 15 minutes is not enough outside cities, from three spots on.** Whoever has the message can look for all homes in Germany from which the times fit. How many residents live in what is left:
+
+| Times to each spot, as "Copy as text" writes them now (every person and the average, in steps of 15 minutes) | 1 spot | 3 spots | 5 spots | 10 spots |
+|---|---|---|---|---|
+| Home in a city | 611,000 | 51,000 | 16,000 | 3,600 |
+| Home in between | 349,000 | 9,800 | 2,500 | 800 |
+| Home in the country | 309,000 | **1,500** | **480** | **220** |
+
+These are medians. In the country, with three spots, fewer than 1,000 residents are left for 38% of the homes. With exact minutes it would be about 130.
+
+**Three messages with one spot each give away as much as one message with three.** So this also concerns the trial "Copy as text" as it is.
+
+**"Only the average" is no way out by itself.** Somebody who knows the other person's home can work back from it. With two people and three spots, country: exact average 185 residents, in steps of 15 minutes 9,400, of 30 minutes 73,000.
+
+What would be enough? My yardstick, not a standard: at least 1,000 residents left even for the worst-off tenth of the homes in the country. Residents left for that tenth:
+
+| In the message | 3 spots | 5 spots | 10 spots |
+|---|---|---|---|
+| Every person's time and the average, steps of 15 minutes (now) | 180 | 70 | 30 |
+| Every person's time, full hours, no average | 6,700 | 1,400 | 210 |
+| Average only, steps of 15 minutes | 1,600 | 320 | 80 |
+| Average only, steps of 30 minutes | 6,400 | 1,400 | 210 |
+| Average only, full hours | 22,000 | 5,700 | 1,100 |
+| **Names and links, no times** | **nothing from times** | **nothing from times** | **nothing from times** |
+
+**Advice:**
+
+1. Several spots: names and links, no times. Everybody sees their own time on their own device.
+2. If a number has to be in it: only the average, in steps of 30 minutes, for at most three spots and at least two people. With one person the average is that person's time.
+3. "Copy as text" for one spot: the same, only the average in steps of 30 minutes, because nobody can know how many such messages somebody sends.
+
+**How it was worked out.** The page's own engine and timetable, Monday to Thursday, usual parts of the day: times from all 785,379 inhabited tiles in Germany to 1,594 spots. Homes drawn by residents, 300 per group; city means at least 200,000 residents within 5 km, country fewer than 20,000. The tables show spots drawn from the towns within 40 km. With large cities within 300 km as spots, about 6,700 residents are left in the country after three spots and 980 after five (as the text is now); with spots within 20 km, 2,600 and 770. The rows with an average assume two people, and a reader who knows the other one's home exactly.
+
+**Limits.** This is the worst case: the reader knows the exact tile of the spots, the settings and the timetable, and takes the trouble to calculate. The page is public, so it can be done. The other person's home was drawn at random. Whoever puts in a station instead of the home gives away the station. The choice of spots itself hints at a region, with or without times. Germany only. Scripts: [`times_to_spots.mjs`](after-the-spot/times_to_spots.mjs), [`pick_spots.py`](after-the-spot/pick_spots.py), [`residents_left.py`](after-the-spot/residents_left.py).
 
 ## Dropped
 
