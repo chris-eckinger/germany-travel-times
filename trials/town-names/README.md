@@ -14,3 +14,5 @@ Belongs to `ideas/genetics-search.md`, "One gene, many names".
 `pack_trial.py` follows the imports, so nothing has to be added there.
 
 **The check.** `towns.py` (reads `gn/`, the files of GeoNames) writes `towns.json`; then `node synonyms.mjs <site folder> <web folder> towns.json missing.json`. About 30 s.
+
+**Complete packing.** Tried on `19bdc606` with both patches, first the light names, then this one: `pack_all.sh` runs through, all 37 questions of `station_order.mjs` good.
