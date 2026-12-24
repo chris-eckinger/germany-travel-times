@@ -1203,3 +1203,24 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 **Trial** (`trials/searched-before/`, switch `again=on`, off by default): works in Chromium at laptop and phone size, asks the address search nothing, "Forget" deletes the list. Together with the times beside results (`times=results`) it becomes a small comparison: the places looked at, each with its travel time.
 
 **Limits.** The figures are from 2005, from general web search and few people; how often visitors of a travel-time map search again is not known.
+
+## One train in two halves (genetics: split reads; 24 December) – error found, repair ready
+
+**Principle.** Machines read DNA in short pieces. If a piece fits the known genome only in two halves, that shows where something was cut out or joined. According to PubMed: "Pindel: a pattern growth approach to detect break points of large deletions and medium sized insertions from paired-end short reads" ([DOI](https://doi.org/10.1093/bioinformatics/btp394)) and "Next-generation sequencing as a tool for breakpoint analysis in rearrangements of the globin gene clusters" ([DOI](https://doi.org/10.1111/ijlh.12680)); of both only the abstract read.
+
+**Here.** Which trips end at a stop where a trip of the same line starts within minutes and goes on, instead of back? Then the timetable has probably cut one ride in two. We already mend that where nobody may get on or off (`cut_trips.py`), but not at ordinary stations. There our map asks for a change (train to train 5 minutes), misses the second half and waits for the next train.
+
+**Found (Germany, weekday).** All S5 trains between Stade or Buxtehude and Hamburg are cut at Neugraben, with 2 minutes in between; it is so in the source. In reality the line runs through ([station article](https://de.wikipedia.org/wiki/Bahnhof_Hamburg-Neugraben)). Joined, mean of 6 to 22 o'clock:
+
+| Way | Residents of the area with 1 minute or more too much | 3 or more | 5 or more | Most |
+|---|---|---|---|---|
+| to Hamburg main station (S5) | 239,000 | 140,000 | 40,000 | 9 min |
+| from Hamburg main station (S5) | 208,000 | 96,000 | 20,000 | 6 min |
+| from Leipzig main station to the Zwickau area (S5, cut at Gößnitz) | 362,000 | 338,000 | 281,000 | 20 min |
+| to Leipzig main station from there | 61,000 | 6,000 | 100 | 5 min |
+
+The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwickau 50.55–51.0° N, 12.1–12.75° E. Nobody got slower. Also cut: S31 and S32 at Ubstadt, RB2 at Zwickau, RE22 at Regensburg, and single trains elsewhere.
+
+**Repair.** `trials/cut-lines/cut_trips.patch`: trains only, one company, one numbered line, at most 5 minutes, not turning back. If it is wrong somewhere, a real change of at most 5 minutes counts as staying seated. Not run: a whole build, and other countries.
+
+**Buses.** There are far more such places, and most joins gain nothing. A few would gain a lot if the bus really goes on: line 500 Sigmaringen–Überlingen at Pfullendorf (1 minute in between), 691 in Solingen, 8 in Würzburg. The timetable does not say whether it does, so they are left out of the repair; the operator's own timetable would have to be looked at line by line.
