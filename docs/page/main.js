@@ -1,17 +1,17 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { borderOfPicture } from "./beforeline-aea619e5f4.js?v=aea619e5f4";
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-aea619e5f4.js?v=aea619e5f4";
-import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-aea619e5f4.js?v=aea619e5f4";
-import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window-aea619e5f4.js?v=aea619e5f4";
-import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data-aea619e5f4.js?v=aea619e5f4";
-import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-aea619e5f4.js?v=aea619e5f4";
-import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-aea619e5f4.js?v=aea619e5f4";
-import { createRegionMap, isPhoneDevice } from "./regionmap-aea619e5f4.js?v=aea619e5f4";
-import { timetableMark } from "./regions-aea619e5f4.js?v=aea619e5f4";
-import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-aea619e5f4.js?v=aea619e5f4";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-aea619e5f4.js?v=aea619e5f4";
-import { search, loadStations, loadTrainStations } from "./search-aea619e5f4.js?v=aea619e5f4";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-aea619e5f4.js?v=aea619e5f4";
+import { borderOfPicture } from "./beforeline-fd48bfa632.js?v=fd48bfa632";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-fd48bfa632.js?v=fd48bfa632";
+import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-fd48bfa632.js?v=fd48bfa632";
+import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window-fd48bfa632.js?v=fd48bfa632";
+import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data-fd48bfa632.js?v=fd48bfa632";
+import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-fd48bfa632.js?v=fd48bfa632";
+import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-fd48bfa632.js?v=fd48bfa632";
+import { createRegionMap, isPhoneDevice } from "./regionmap-fd48bfa632.js?v=fd48bfa632";
+import { timetableMark } from "./regions-fd48bfa632.js?v=fd48bfa632";
+import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-fd48bfa632.js?v=fd48bfa632";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-fd48bfa632.js?v=fd48bfa632";
+import { search, loadStations, loadTrainStations } from "./search-fd48bfa632.js?v=fd48bfa632";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-fd48bfa632.js?v=fd48bfa632";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -70,10 +70,21 @@ document.addEventListener("visibilitychange", () => {
   const { hour, kindOfDay } = momentNow();
   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
 });
+// The visitor's own lists are kept a second time by themselves: a tab that still shows the page from before an update writes the whole of its old knowledge over
+// the first place, without the mark listsApart. Then the lists kept apart count, and what that tab may have saved itself is added.
+const LISTS_KEPT = settings.storageKey + "-lists";
+function keptLists(kept) {
+  const first = kept && Array.isArray(kept.lists) ? kept.lists : []; let apart = null;
+  try { apart = JSON.parse(localStorage.getItem(LISTS_KEPT) || "null"); } catch (error) { /* only the first place */ }
+  if (!Array.isArray(apart) || kept && kept.listsApart) return first;
+  return [...apart, ...first.filter((list) => list && !apart.some((other) => other.name === list.name))];
+}
 function persist() {
   try {
+    const lists = tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists;
+    localStorage.setItem(LISTS_KEPT, JSON.stringify(lists));
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
-      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists, listsApart: true }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
   if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
   followAddress();
@@ -97,11 +108,30 @@ const placeOfKept = (kept, tile) => ({ identifierText: tiles.idText(tile), tile,
 function keptPlacePoints(onlyOnMap) {
   try {
     const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {};
-    return [kept.places, ...(!onlyOnMap && Array.isArray(kept.lists) ? kept.lists : []).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).map(pointOfKept).filter(Boolean);
+    return [kept.places, ...(onlyOnMap ? [] : keptLists(kept)).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).map(pointOfKept).filter(Boolean);
   } catch (error) { return []; }
 }
+function listsOfKept(kept) {
+  const lists = [];
+  for (const list of keptLists(kept)) {
+    // A list with places in a country that is not switched on stays as it was kept; loadList takes what it can.
+    if (list.name && Array.isArray(list.places) && list.places.some((place) => tileOfKept(place) < 0 && hasKeptPoint(place))) { lists.push({ name: String(list.name).slice(0, 60), places: list.places, isAway: true }); continue; }
+    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight } = placeOfKept(place, tile); return { identifierText, name, weight }; });
+    if (places.length && list.name) lists.push({ name: String(list.name).slice(0, 60), places });
+  }
+  return lists;
+}
+// The lists belong to the browser, not to one tab: what another tab has saved is taken over before this one keeps anything again. Its places and its view stay.
+let listsAreRead = false;
+async function takeListsOfOtherTabs() {
+  if (!listsAreRead) return;
+  const take = () => { try { const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); if (kept) { state.ownLists = listsOfKept(kept); renderLists(); } } catch (error) { /* no storage */ } };
+  take(); await tiles.bring(keptPlacePoints()).catch(() => {}); take();                     // at once, and again when the tiles of its places are known
+}
+addEventListener("storage", (event) => { if (event.key === settings.storageKey) takeListsOfOtherTabs(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") takeListsOfOtherTabs(); });      // a sleeping tab hears nothing
 function restore() {
-  let kept = null;
+  let kept = null; listsAreRead = true;
   try { kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); } catch (error) { /* nothing kept */ }
   if (!kept) return;
   for (const place of Array.isArray(kept.places) ? kept.places : []) {
@@ -109,12 +139,7 @@ function restore() {
     if (tile < 0 && hasKeptPoint(place)) state.awayPlaces.push(place);              // outside the countries of this map
     if (tile >= 0) state.places.push(placeOfKept(place, tile));
   }
-  for (const list of Array.isArray(kept.lists) ? kept.lists : []) {
-    // A list with places in a country that is not switched on stays as it was kept; loadList takes what it can.
-    if (list.name && Array.isArray(list.places) && list.places.some((place) => tileOfKept(place) < 0 && hasKeptPoint(place))) { state.ownLists.push({ name: String(list.name).slice(0, 60), places: list.places, isAway: true }); continue; }
-    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight } = placeOfKept(place, tile); return { identifierText, name, weight }; });
-    if (places.length && list.name) state.ownLists.push({ name: String(list.name).slice(0, 60), places });
-  }
+  state.ownLists = listsOfKept(kept);
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   takeChoice("kindOfDay", KINDS_OF_DAY, kept.kindOfDay); takeChoice("ticketMode", TICKET_MODES, kept.ticketMode);
   if (kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
@@ -1087,8 +1112,8 @@ function addSelectionAsPlace() {
   state.places.push(place);
   placesChanged();
   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
-  // Only when the page moved the map there and the visitor has not moved it since.
-  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
+  // Only when the page moved the map there and the visitor has not moved it since. Not asked: how close the map is now, it may still be on its way there.
+  if (mapView.isWhereThePageBroughtIt()) showSurroundings();
   if (spot) showSpot();                              // the question was how long it takes to there
 }
 function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
@@ -1275,6 +1300,7 @@ function renderFilter() {
   slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled && (heldBack || !wantedJobs().length));
   // Its knob waits where it was.
   if (!slider.disabled || !wantedJobs().length) {
+    slider.dataset.set = "";   // before that it has no knob: in the middle it would look like a filter
     slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
     slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
   }
@@ -1308,7 +1334,7 @@ async function savePicture() {
   if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
   button.disabled = true;
   try {
-    const { makePicture, handOver } = await import(new URL("picture-aea619e5f4.js?v=aea619e5f4", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
+    const { makePicture, handOver } = await import(new URL("picture-fd48bfa632.js?v=fd48bfa632", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
     const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
