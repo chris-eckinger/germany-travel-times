@@ -652,9 +652,20 @@ That was with one point per pixel. An iPhone has three, and then everything is h
 
 Drawing the map with two points instead of three saved 0 to 100 MB in two runs, too little for less sharp writing. So with three places the page stays above 1.5 GB at an iPhone's sharpness; the coarse tiles outside the view are the next thing to look at.
 
-- *A fault of WebKit found on the way:* now and then a search ended with 22 of 47 regions, without any error. `isNow` in `aroundSets` (regionsearch.js) returned false although every value it reads said true: WebKit had gone on with the former value of a variable. The page then never finished. Seen in about every third run on Linux, only in WebKit; the published state has the same lines and stood still the same way once in four runs. The variable is now a field of an object, and regions left at the end are asked for in any case: 42 searches in a row were whole.
+- *A fault of WebKit found on the way:* now and then a search ended with 22 of 47 regions, without any error. `isNow` in `aroundSets` (regionsearch.js) returned false although every value it reads said true: WebKit had gone on with the former value of a variable. The page then never finished. Seen in about every third run on Linux, only in WebKit; the state published until 23 December left 25 regions out in 2 of 6 runs. The variable is now a field of an object, and regions left at the end are asked for in any case: none missing in 20 runs of six searches each.
+- *Two or twelve at once:* all tables above are with two packed at once per worker. That made the first colours after a switch later (Chromium, phone size, three places, five rounds each, middle values; WebKit, three points per pixel, page process, three to six runs):
 
-- *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now two per worker, ordered by the parts of the timetable, and each part goes once everything in it is packed.
+| | Without this work | Two | Twelve |
+|---|---|---|---|
+| First colours after "from" | 0.88 s | 1.06 s | 0.92 s |
+| First colours after "to" | 1.13 s | 1.17 s | 1.12 s |
+| View complete after "to" | 15.2 s | 16.1 s | 15.3 s |
+| Highest memory, opening | 1,535 MB | 1,410 MB | 1,465 MB |
+| Highest memory, then "to" | 1,723 MB | 1,562 MB | 1,615 MB |
+
+So it is twelve: about two thirds of the saving, and no time lost.
+
+- *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now twelve per worker (see the last paragraph of this section), ordered by the parts of the timetable, and each part goes once everything in it is packed.
 - *An engine never shrinks.* London and around (region 30) needs 154 MB on a weekday and 201 MB on a Friday, region 37 78 and 115 MB, nearly all others 20 to 70. A helper above 100 MB is replaced after its region. Ending the worker gives the memory back at once; letting go of the engine alone did not in WebKit.
 - *Keeping a search* for later visits waits 1.5 seconds on a phone: before, it fell into the second in which the raw times were not given back yet.
 - *What it costs* (Chromium, phone size, three places, one round of four switches): first colours 1.1 instead of 1.0 s, everything done 17.4 instead of 15.8 s.
