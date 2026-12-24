@@ -11,7 +11,7 @@
 | "10 Downing Street, London"; "SW1A 1AA"; "M4 5BD" | right |
 | Two streets: "Kurfürstendamm / Joachimsthaler Straße, Berlin" | right, the station at that corner |
 | Address of two lines, pasted | becomes one line with a blank; no answer from the address search in two tries, so open |
-| "near Göttingen station", "Göttingen station" | **a weather station or an air rescue base first; the railway station is not among the first three** |
+| "near Göttingen station", "Göttingen station" | **an air rescue base or a "Wetterstein-Station" first; the railway station is not among the first three** |
 | **"37073"** (Göttingen), "10115" (Berlin), "75011" (Paris), "28013" (Madrid), while the address search is silent | **bus stops in Spain with a similar number in their name**: "Jaume I (36073)" |
 | "1012 AB" (Amsterdam), the same | "Elend Ab_So 012 P12" |
 
