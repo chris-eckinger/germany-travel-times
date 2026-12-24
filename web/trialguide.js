@@ -56,6 +56,7 @@ export const GUIDES = {
   backcloses: { places: ["Leipzig"], tap: [[12.98, 51.3]], point: CARD, needs: { on: "phone" } },
   longwalk: { places: ["Göttingen"], set: { daypart: "Night" }, tap: [[10.62, 51.8]], point: "#selectionValues", needs: { least: 1 } },
   without: { places: ["Praha"], tap: [[15.3593, 49.5415]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
+  openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
   daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
   overnight: { places: ["Praha"], tap: [[17.5747, 50.1575]], point: ".overnightLine", needs: { least: 1 } },
