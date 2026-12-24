@@ -1,18 +1,18 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { borderOfPicture } from "./beforeline-adc446dc80.js?v=adc446dc80";
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-adc446dc80.js?v=adc446dc80";
-import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-adc446dc80.js?v=adc446dc80";
-import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness-adc446dc80.js?v=adc446dc80";
-import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window-adc446dc80.js?v=adc446dc80";
-import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data-adc446dc80.js?v=adc446dc80";
-import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-adc446dc80.js?v=adc446dc80";
-import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-adc446dc80.js?v=adc446dc80";
-import { createRegionMap, isPhoneDevice } from "./regionmap-adc446dc80.js?v=adc446dc80";
-import { timetableMark } from "./regions-adc446dc80.js?v=adc446dc80";
-import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-adc446dc80.js?v=adc446dc80";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-adc446dc80.js?v=adc446dc80";
-import { search, loadStations, loadTrainStations } from "./search-adc446dc80.js?v=adc446dc80";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-adc446dc80.js?v=adc446dc80";
+import { borderOfPicture } from "./beforeline-a509edfc43.js?v=a509edfc43";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-a509edfc43.js?v=a509edfc43";
+import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-a509edfc43.js?v=a509edfc43";
+import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness-a509edfc43.js?v=a509edfc43";
+import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window-a509edfc43.js?v=a509edfc43";
+import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data-a509edfc43.js?v=a509edfc43";
+import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-a509edfc43.js?v=a509edfc43";
+import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-a509edfc43.js?v=a509edfc43";
+import { createRegionMap, isPhoneDevice } from "./regionmap-a509edfc43.js?v=a509edfc43";
+import { timetableMark } from "./regions-a509edfc43.js?v=a509edfc43";
+import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-a509edfc43.js?v=a509edfc43";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-a509edfc43.js?v=a509edfc43";
+import { search, loadStations, loadTrainStations } from "./search-a509edfc43.js?v=a509edfc43";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-a509edfc43.js?v=a509edfc43";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -1611,7 +1611,7 @@ async function savePicture() {
   if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
   button.disabled = true;
   try {
-    const { makePicture, handOver } = await import(new URL("picture-adc446dc80.js?v=adc446dc80", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
+    const { makePicture, handOver } = await import(new URL("picture-a509edfc43.js?v=a509edfc43", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
     const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
@@ -1641,7 +1641,7 @@ async function openBetween() {
   const jobs = countedJobs.slice(), tileOf = (north, east) => { const tile = tiles.at(north, east); return tile === undefined || tile === null || tile < 0 ? -1 : tile; };
   regionMap.keepTimes(true);
   try {
-    const { showTwoAxes } = await import("./two_axes-adc446dc80.js?v=adc446dc80");
+    const { showTwoAxes } = await import("./two_axes-a509edfc43.js?v=a509edfc43");
     await showTwoAxes({ map: mapView.map, places: jobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7); return { latitude, longitude }; }), names: jobs.map((job) => job.name), words: state.direction === "to" ? "to" : "from", timeText, onClose: () => regionMap.keepTimes(showsFront()), isReady: () => hasValues() && regionMap.state.isDone && placeTimesReady(),
       timesAt: (north, east) => { const tile = tileOf(north, east); if (tile < 0) return null; const average = valueAt(tile, true); if (average === null || average !== average) return average === null ? undefined : null; const times = jobs.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount(), true)); return times.every((time) => time === time) ? times : undefined; },
       colourAt: (north, east) => SHOWN_COLOURS[colourNumbersOf([valueAt(tileOf(north, east), true)])[0]],
@@ -1692,7 +1692,7 @@ async function openScale() {
   const inks = new Map(), colourOf = (value) => { const colour = SHOWN_COLOURS[colourNumbersOf([value])[0]]; if (!inks.has(colour)) inks.set(colour, colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number)); return inks.get(colour); };
   regionMap.keepTimes(true);
   try {
-    const { showToScale } = await import("./to_scale-adc446dc80.js?v=adc446dc80"), parts = partsThatCount();
+    const { showToScale } = await import("./to_scale-a509edfc43.js?v=a509edfc43"), parts = partsThatCount();
     await showToScale({ map: mapView.map, words: state.direction, colourOf, isReady: () => hasValues() && regionMap.state.isDone, onClose: () => regionMap.keepTimes(showsFront()),
       places: countedJobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7), key = keyOf(job); return { name: job.name, latitude, longitude,
         timeAt: (north, east) => { const tile = tiles.at(north, east); if (tile === null || tile === undefined || tile < 0) return NaN; const time = regionMap.timeAt(key, tile, parts, true); if (time === time) return time; return valueAt(tile, true) === null ? undefined : NaN; } }; }),
