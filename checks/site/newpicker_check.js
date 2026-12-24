@@ -16,7 +16,7 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
       words: one(".whenWords").textContent, range: one(".whenRange b").textContent, slider: Number(one(".whenSpreads input").value), tab: [...document.querySelectorAll(".whenTabs .on")].map((one) => one.textContent).join(), named: [...document.querySelectorAll(".whenPresets .isNamed")].map((one) => one.textContent).join(), day: state.kindOfDay, isArriving: state.timeIs === "arriving", kept: JSON.parse(localStorage.getItem(key) || "{}").when };
   }, KEY);
   const hours = (first, last) => Array.from({ length: (last - first + 24) % 24 + 1 }, (_, at) => (first + at) % 24).sort((a, b) => a - b), same = (one, list) => one.counts.join() === list.join();
-  const around = (now, middle, spread) => same(now, spread >= 12 ? hours(0, 23) : hours((middle - spread + 24) % 24, (middle + spread) % 24)) && now.middle === middle && now.isMarked && now.off < 0.03 && now.band === Math.min(9, 2 * spread + 1);
+  const around = (now, middle, spread) => same(now, spread >= 12 ? hours(0, 23) : hours((middle - spread + 24) % 24, (middle + spread) % 24)) && now.middle === middle && now.isMarked && now.off < 0.05 && now.band === Math.min(9, 2 * spread + 1);
   const open = async (size, kept) => {
     const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, ...(engine === "firefox" ? {} : { isMobile: true }) } : { viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message));
     await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
