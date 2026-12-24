@@ -18,17 +18,17 @@ The pictures contain data from many countries, France among them (Mobility Data 
 
 ## Checked (Chromium, laptop and phone size)
 
-The first two passed on this state at laptop size; the rest is running again on it, and this list is completed when it ends.
+Everything on `c44c3b41` with the four patches:
 
 - `together`: the line for six spots is that of a plain recount.
-- `suits`: 16,679 tiles in three examples, all in the colour of the recount.
-- "Show me" for the three trials, each alone.
-
-On the state before (`1b816bc2`), everything passed at both sizes, also `second`: with six places every tile compared, at most 0.002 minutes apart; with 49 places five tapped tiles, no difference.
+- `suits`: every tile compared is in the colour of the recount, 16,679 at laptop size and 19,630 at phone size.
+- `second`: with six places 970 and 751 tiles, in both directions, at most 0.002 minutes from the recount. With 49 places five tapped tiles, no difference.
+- "Show me" for all trials, `for_everyone`, `several_places`, `second_list`, `ranges_and_towns`, and the new `trial_names` (no private names on paper): all passed.
+- `translated` at laptop size, imitating Chrome's translation: the same as the page without the patches. The three trials were off in it.
 
 ## Not checked
 
-Firefox, Safari, a real phone; packing with `prototype/pack_trial.py`; `together` with 7 to 12 places, and its button on mobile data.
+Firefox, Safari, a real phone; packing with `prototype/pack_trial.py`; `together` with 7 to 12 places, and its button on mobile data; the three trials while the browser translates the page.
 
 ## To know
 
