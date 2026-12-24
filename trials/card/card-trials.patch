@@ -170,7 +170,7 @@ index 8923afec..2200a61e 100644
    function rest() { current = null; clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); }
    async function search(one, parts) {
 diff --git a/web/main.js b/web/main.js
-index b571994c..87f02b5d 100644
+index f0d3a302..92e1ae26 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -3,6 +3,8 @@ import { spotPicture } from "./spotpicture.js";
@@ -182,7 +182,7 @@ index b571994c..87f02b5d 100644
  import { borderOfPicture } from "./beforeline.js";
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
  import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS, ONE_LOSES_COLOUR, ONE_LOSES_MINUTES, isQuickerStep } from "./compare.js";
-@@ -1689,8 +1691,10 @@ function meanHours(jobs, hoursOf) {
+@@ -1694,8 +1696,10 @@ function meanHours(jobs, hoursOf) {
  function renderBesideMap() {
    if (!regionMap) return;
    const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [], ticket = isTicketOn() ? jobsOfView({ ticketMode: otherTicket() }) : [], isTicketHeld = ticket.length > 0 && regionMap.isMetered() && ticketFor !== state.selection.tile;
@@ -195,7 +195,7 @@ index b571994c..87f02b5d 100644
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -1734,6 +1738,74 @@ function renderTicket(jobs, isHeld) {
+@@ -1739,6 +1743,74 @@ function renderTicket(jobs, isHeld) {
    const waits = regionMap.asideNow() ? "calculating…" : "follows when the map is finished", text = hours && shown !== null ? (isTicketShown ? ticketSentence(other, shown, true, isAllInGermany) : ticketSentence(shown, other, false, isAllInGermany)) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "The D-Ticket could not be compared" : (isTicketShown ? "With all trains: " : "With the D-Ticket: ") + waits;
    if (line.textContent !== (text || "\u00a0")) line.textContent = text || "\u00a0";
  }
@@ -361,10 +361,10 @@ index 5b093a9a..be36c3bb 100644
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
 diff --git a/web/settings.js b/web/settings.js
-index 66624f48..7ebcb5f7 100644
+index 38357cf3..8297ba7b 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -247,6 +247,8 @@ export const TRIALS = [
+@@ -248,6 +248,8 @@ export const TRIALS = [
    { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
    { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
    { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
@@ -465,10 +465,10 @@ index 00000000..ab303559
 +  return (first + (isJoinWorth ? (first ? " Or " + allOf(join.all) : allOf(join.all, true)) + " could share " + way(join) + ", if " + price + "." : "")) || "Nobody shares more than " + WORTH_SECONDS / 60 + " min of the way.";
 +}
 diff --git a/web/style.css b/web/style.css
-index 3ef43dc7..2e2be334 100644
+index 9e59c7c8..0f23a77c 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -449,3 +449,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -454,3 +454,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
  #backLine { color: var(--ink); }
  /* ON TRIAL (ticket) */
  #ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }
@@ -501,7 +501,7 @@ index d890c904..244df944 100644
    if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
    if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
 diff --git a/web/trialguide.js b/web/trialguide.js
-index 38e4a9fa..878cd706 100644
+index 6a8fe4e0..87164f8e 100644
 --- a/web/trialguide.js
 +++ b/web/trialguide.js
 @@ -4,6 +4,8 @@
@@ -514,7 +514,7 @@ index 38e4a9fa..878cd706 100644
    Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
  };
 @@ -50,6 +52,8 @@ export const GUIDES = {
-   week: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#weekBox", needs: { least: 1 } },
+   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
    back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
    ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
 +  share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: "#shareButton", point: "#shareBox", needs: { least: 2, most: 6 } },

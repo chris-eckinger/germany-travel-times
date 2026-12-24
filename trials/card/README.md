@@ -1,6 +1,6 @@
 # Trials for the card of a tapped spot
 
-`card-trials.patch` holds the last two, "Who shares the ride?" and "When should the meeting end?", against `claude/equal-countries-ui`, commit d1a2c8c1. The first three are already in that branch. Each is a trial of its own, off by default, with a sentence in `web/settings.js` and an example for "Show me" in `web/trialguide.js`. The two together: `#trials=1&share=on&end=on`.
+`card-trials.patch` holds the last two, "Who shares the ride?" and "When should the meeting end?", against `claude/equal-countries-ui`, commit 7eed0417. The first three are already in that branch. Each is a trial of its own, off by default, with a sentence in `web/settings.js` and an example for "Show me" in `web/trialguide.js`. The two together: `#trials=1&share=on&end=on`.
 
 **When it is taken in, the page has to be packed anew:** "Who shares the ride?" reads small new files, `trainstops*.json`, which `prototype/trains_per_station.py` writes beside `trainstations*.json`. Without them it says "Could not be loaded." The file of the additional set stays a file of its own, like the others of that set.
 
