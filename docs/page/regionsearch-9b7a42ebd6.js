@@ -25,10 +25,10 @@
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
-import { settings } from "./settings-a59f125e80.js?v=a59f125e80";
-import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data-a59f125e80.js?v=a59f125e80";
-import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries-a59f125e80.js?v=a59f125e80";
-import { gapsAround } from "./directwalk-a59f125e80.js?v=a59f125e80";
+import { settings } from "./settings-9b7a42ebd6.js?v=9b7a42ebd6";
+import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data-9b7a42ebd6.js?v=9b7a42ebd6";
+import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries-9b7a42ebd6.js?v=9b7a42ebd6";
+import { gapsAround } from "./directwalk-9b7a42ebd6.js?v=9b7a42ebd6";
 
 const DAY_SECONDS = 86400, HOURS = 24, FROM_PLACE = 1, TO_PLACE = 0, KINDS = ["weekday", "friday", "saturday", "sunday"];
 let regions = null, countries = null, tiles = null, ticketMode = "all", days = null, regionOfStation = null, numberInRegion = null, groups = null, regionOfTile = null, helpers = [], endPause = null, canonicalStations = null;
@@ -50,7 +50,7 @@ function startHelper() {
   let next = 1, worker = null;
   const failAll = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
   const begin = () => {
-    worker = new Worker(new URL("regionhelper-a59f125e80.js?v=a59f125e80", import.meta.url), { type: "module" }); worker.onerror = failAll;
+    worker = new Worker(new URL("regionhelper-9b7a42ebd6.js?v=9b7a42ebd6", import.meta.url), { type: "module" }); worker.onerror = failAll;
     worker.onmessage = ({ data }) => {
       if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
       if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }

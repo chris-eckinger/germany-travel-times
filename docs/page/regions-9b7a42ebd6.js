@@ -1,6 +1,6 @@
 // The timetables cut into regions (prototype/always-on/README.md): which files there are, and whether they belong to the
 // timetables of this visit. regions.json: { format, mark, kinds, tickets, engine, partOfStation, shared: { all, deutschlandticket }, regions: [{ file, box }], pairs, rows }.
-import { downloadJson } from "./data-a59f125e80.js?v=a59f125e80";
+import { downloadJson } from "./data-9b7a42ebd6.js?v=9b7a42ebd6";
 
 // Names files. Every file name carries a content hash, so the same mark means the same data.
 function markOf(values) {

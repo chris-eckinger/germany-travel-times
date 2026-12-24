@@ -20,7 +20,7 @@ export const KNOWN_GAPS = {
   spain: "Only part of Spain is in: Renfe's trains, and buses in Catalonia, the Basque Country, Navarre, Valencia and Mallorca; Iryo, Ouigo, national coaches, most city transport and the country buses elsewhere are missing, so trips there can be quicker in reality. The metro of Valencia is missing.",
   sweden: "Ferries from Sweden to Denmark and Germany are missing, except Ystad to Rønne.",
 };
-// Trial "gaps where they are": the towns whose buses are missing, [name, latitude, longitude, km around the middle]. In the countries named here
+// The towns whose buses are missing, [name, latitude, longitude, km around the middle]. In the countries named here
 // the card speaks only of these towns; the sentences of the other countries are about more than towns and stay on every card. The last two numbers:
 // the railway station with the most trains (from our own timetables). Where there is none, there is no station to walk to and the sentence stands everywhere.
 export const TOWNS_WITHOUT_BUSES = {

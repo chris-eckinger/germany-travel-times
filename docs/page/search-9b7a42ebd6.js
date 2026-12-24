@@ -1,8 +1,9 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings-a59f125e80.js?v=a59f125e80";
-import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-a59f125e80.js?v=a59f125e80";
-import { TOWN_NAMES } from "./townnames-a59f125e80.js?v=a59f125e80";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data-a59f125e80.js?v=a59f125e80";
+import { settings } from "./settings-9b7a42ebd6.js?v=9b7a42ebd6";
+import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-9b7a42ebd6.js?v=9b7a42ebd6";
+import { TOWN_NAMES } from "./townnames-9b7a42ebd6.js?v=9b7a42ebd6";
+import { inLatinLetters } from "./scripts-9b7a42ebd6.js?v=9b7a42ebd6";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data-9b7a42ebd6.js?v=9b7a42ebd6";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
@@ -34,7 +35,10 @@ export function resultsOfPhotonAnswer(answer, countryCodes = ["DE"], question = 
     const kind = kindOf(properties), detail = [kind, place].filter(Boolean).join(" · "), mark = [label, detail, properties.countrycode].join("|");
     if (seen.has(mark)) continue;
     seen.add(mark);
-    results.push({ label, detail, country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
+    // An address or a street also says its town: a picture that is passed on names that instead.
+    const townName = properties.city || properties.town || properties.village || properties.county || "", isAddress = properties.type === "street" || (!properties.name && Boolean(street));
+    const city = properties.city || properties.town || properties.village || "";
+    results.push({ label, detail, apart: city && city !== label ? { town: city } : { region: properties.state || properties.country || "" }, ...(isAddress && townName ? { near: { town: townName, district: properties.district || "" } } : {}), country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
   }
   if (ASKS_FOR_MAIN.test(wanted)) return mainStationFirst(results, wanted);
   return results.sort((first, second) => Number(second.isTheCity) - Number(first.isTheCity));
@@ -49,6 +53,15 @@ function mainStationFirst(results, wanted) {
   return [...stations, ...results.filter((result) => !isMain(result) && !(/^(stop|station)\b/.test(result.detail) && alike(result.label).includes("hbf") && stations.some((station) => isNear(station, result))))];
 }
 const isNear = (one, other) => Math.abs(one.latitude - other.latitude) < 0.005 && Math.abs(one.longitude - other.longitude) < 0.008;      // about 500 m
+
+// The town somebody most likely means, the first hit of all, if that is a town. The page says so when it has no timetables there. Without a word about it
+// "Zürich" would bring a hamlet in Sweden, and nobody learns that Switzerland is missing. Question -> { town, country, latitude, longitude, isElsewhere }: elsewhere is a country without any.
+const townsMeant = new Map();
+export const townMeant = (question) => townsMeant.get(simplified(settings.searchOtherNames[simplified(question)] || question)) || null;
+function noteTownMeant(answer, countryCodes, question) {
+  const first = ((answer && answer.features) || [])[0], { name, country, countrycode, osm_key: key, osm_value: value } = (first && first.properties) || {};
+  if (name && country && countrycode && first.geometry && key === "place" && ["city", "town"].includes(value)) townsMeant.set(simplified(question), { town: name, country, longitude: first.geometry.coordinates[0], latitude: first.geometry.coordinates[1], isElsewhere: !countryCodes.includes(countrycode.toUpperCase()) });
+}
 
 // Returns the results, or undefined when the question was replaced by a newer one while it waited for its turn.
 async function askPhoton(asked, mapCentre, isStillWanted, area) {
@@ -68,7 +81,8 @@ async function askPhoton(asked, mapCentre, isStillWanted, area) {
     // No cookies, no referrer: the search service learns the question and nothing about the page the visitor is on.
     const response = await fetch(address, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
     if (!response.ok) throw new Error("status " + response.status);
-    const results = resultsOfPhotonAnswer(await response.json(), area.countryCodes, question);
+    const found = await response.json(), results = resultsOfPhotonAnswer(found, area.countryCodes, question);
+    noteTownMeant(found, area.countryCodes, question);
     earlierAnswers.set(key, results);
     return results;
   } finally { clearTimeout(timer); }
@@ -132,8 +146,16 @@ function prepareNames(stations) {
 }
 
 const BORDER_POINT = /\bgr$/;              // the points on a border line that some timetables carry as stations
+// The words for an airport and for a railway station in the languages of the map, as simplified() writes them.
+const AIRPORT_WORDS = ["airport", "flughafen", "aeroport", "aeroporto", "aeropuerto", "lufthavn", "flygplats", "luchthaven", "lentoasema", "lennujaam", "lidosta", "oro uostas", "letiste", "letisko", "letalisce", "aeroportul", "flugvollur"], ANY_AIRPORT = "anyairport";
+const AIRPORT = new RegExp("\\b(international )?(" + AIRPORT_WORDS.join("|") + ")( (de|du|di|d))?\\b");
+const STATION_IN_WORDS = new RegExp("\\b(" + ["((central|main) )?((railway|train|rail) )?station( (de|centraal|centrale))?", "(centraal|central) station", "treinstation", "hauptbahnhof", "bahnhof", "hbf", "bhf", "bf", "gare( (sncf|centrale))?( (de|du|des|d))?",
+  "stazione( (ferroviaria|centrale|fs))?( (di|d))?", "(estacion|estacio)( central)?( (de|del) (tren|trenes|ferrocarril))?( (de|del|d))?", "tren geltokia", "geltokia", "hovedbanegard(en)?", "banegard(en)?", "togstation(en)?", "sentralstasjon(en)?", "(jernbane|tog)?stasjon(en)?",
+  "(central|jarnvags|tag)station(en)?", "(paa)?rautatieasema", "juna asema", "asema", "(raudtee)?jaam", "(centrala |dzelzcela )?stacija", "(gelezinkelio )?stotis", "((hlavni|vlakove|zeleznicni) )?nadrazi", "zeleznicni stanice", "((hlavna|zeleznicna|vlakova) )?stanica", "hl (n|st)",
+  "(glavna )?(zelezniska )?postaja", "gara( (de|din|centrala))?( nord)?", "staisiun( (na|traenach))?"].join("|") + ")\\b");
 // The spellings of a word of the question: "Hbf" and "Hauptbahnhof", "Koeln" and "Köln", "Munich" and "München".
 function spellingsOf(word) {
+  if (word === ANY_AIRPORT) return Object.assign([...AIRPORT_WORDS], { isWritten: () => true });
   const spellings = new Set([word, simplified(settings.searchTownNames[word] || "")]);
   if (word === "saint" || word === "sainte") spellings.add(word === "saint" ? "st" : "ste"); if (word === "st" || word === "ste") spellings.add(word === "st" ? "saint" : "sainte");
   if (word === "hbf") spellings.add("hauptbahnhof"); if (word === "hauptbahnhof") spellings.add("hbf");
@@ -196,6 +218,38 @@ const loadCities = () => downloadJson("cities.json").then(readCities).catch(() =
 // The timetable may write a town without its small words: "Frankfurt am Main" is "Frankfurt (Main)" there. They are left out when nothing is found with them.
 const SMALL_WORDS = /\b(an der|ob der|vor der|in der|a d|am|an|in|im|bei)\b/g;
 export function searchStations(stations, question, isOnMap, onlyTrains = false) {
+  // Meant is a main station, a station of trains whose name holds the question as it was typed, or a stop of exactly this name.
+  // "London, Brent Cross West Station" only happens to have the words of "London station".
+  const asked = simplified(question), written = stationsSearched(stations, question, isOnMap, onlyTrains), isMeant = (station) => (station.isMain && station.begins)
+    || [station.label, station.stopName].map(simplified).some((name) => name === asked || (station.detail.startsWith("train") && (" " + name + " ").includes(" " + asked + " ")));
+  if (written.length && written.some(isMeant)) return written;
+  const guessed = stationsInOtherWords(stations, asked, isOnMap, onlyTrains), seen = new Set();
+  return guessed.length ? [...guessed, ...written].filter((station) => !seen.has(station.id) && seen.add(station.id)).slice(0, settings.searchResultCount) : written;
+}
+// Few stations have the word in their name: "Göttingen station" and "Göttingen Bf" are only "Göttingen", "Rīgas stacija" is "Rīga Pasažieru". If no
+// name holds the whole question, the words for a station in the languages of the map are left out, and the stations of trains are taken whose name begins with the rest as a
+// whole word: "Old Station" is not Oldenburg. An airport is looked for under the words of all these languages. isGuess: not the name that was typed.
+const JOINED_STATION = /\b(ost|west|nord|sud|stadt)bh?f\b/, NEAR = /^(near|at|bei|am) (the )?|^the /;
+const WITH_ENDINGS = /\b(asema|rautatieasema|juna asema|lentoasema|jaam|raudteejaam|lennujaam|stacija|lidosta|stotis|oro uostas)\b/;
+const ENDINGS = [[/iaus$/, "ius"], [/iu$/, "iai"], [/io$/, "ys"], [/os$/, "a"], [/o$/, "as"], [/gin$/, "ki"], [/den$/, "ti"], [/run$/, "rku"], [/en$/, ""], [/n$/, ""], [/s$/, ""], [/a$/, ""]];       // Vilniaus, Šiaulių, Klaipėdos, Kauno, Helsingin, Lahden, Turun, Tampereen, Oulun, Rīgas, Tallinna
+function stationsInOtherWords(stations, asked, isOnMap, onlyTrains) {
+  const plain = (text) => text.replace(/([aou])e/g, "$1"), guess = (found) => found.map((station) => ({ ...station, isGuess: true })), leftOf = (words) => asked.replace(words, " ").replace(NEAR, "").replace(/ +/g, " ").trim();
+  const begun = (place) => {
+    const names = [place, ownNameOf(place, false), simplified(settings.searchTownNames[place] || "")].filter(Boolean).map((name) => plain(name) + " ");
+    const begins = (text) => names.some((name) => (plain(simplified(text)) + " ").startsWith(name)), found = stationsSearched(stations, place, isOnMap, true).filter((station) => begins(station.stopName));
+    return [...found.filter((station) => begins(station.label)), ...found.filter((station) => !begins(station.label))];          // "Paris, Luxembourg" after Luxembourg
+  };
+  const joined = asked.replace(JOINED_STATION, "$1bahnhof"), whole = joined === asked ? [] : stationsSearched(stations, joined, isOnMap, true).filter((station) => station.begins);
+  if (whole.length) return whole;
+  const isAirport = AIRPORT.test(asked), town = /^gara (de )?nord$/.test(asked) ? "bucuresti nord" : leftOf(isAirport ? AIRPORT : STATION_IN_WORDS);
+  if (town.length < 3 || town === asked) return [];
+  const search = (place) => (isAirport ? stationsSearched(stations, place + " " + ANY_AIRPORT, isOnMap, onlyTrains) : begun(place));
+  const found = search(town);
+  if (found.length || !WITH_ENDINGS.test(asked)) return guess(found);
+  for (const [ending, own] of ENDINGS) if (ending.test(town)) { const other = search(town.replace(ending, own)); if (other.length) return guess(other); }
+  return [];
+}
+function stationsSearched(stations, question, isOnMap, onlyTrains) {
   const asked = simplified(question), found = stationsAsWritten(stations, asked, isOnMap, onlyTrains), own = ownNameOf(asked, !found.length);
   if (!own) return found;
   const isTyped = (result) => result.detail === "train station" && (simplified(result.label) + " ").startsWith(asked + " ");
@@ -332,19 +386,24 @@ function largeStationNear(stations, spot) {
 const ASKS_FOR_STATION = /\b(hbf|hauptbahnhof|bahnhof|bhf|bf|station|gare)\b/;
 export function withOwnStation(results, stations, question, isOnMap) {
   const asked = simplified(question).replace(/\b(central|main) (train )?station\b/, "hbf"), matching = searchStations(stations, asked, isOnMap, true).filter((station) => station.begins), own = [];
-  for (const station of ASKS_FOR_MAIN.test(asked) ? matching.filter((station) => station.isMain) : matching.slice(0, 1)) if (!own.some((other) => isNear(other, station))) own.push(station);
+  for (const station of ASKS_FOR_MAIN.test(asked) ? matching.filter((station, at) => station.isMain || (!at && station.isGuess)) : matching.slice(0, 1)) if (!own.some((other) => isNear(other, station))) own.push(station);
   if (!own.length) return results;
+  // A place that really has the typed name stays before a station that was only meant: one of exactly this name, or a first answer without any word for a station,
+  // which the address search then knows under another name: "Gare d'Orsay" is the "Museum of Orsay".
+  const isStop = (result) => /^(stop|station)/.test(result.detail), isRoadOrTown = (result) => /^(street|city|town|village|hamlet|suburb|island)/.test(result.detail);
+  const isNamed = (result, at) => (simplified(result.label) === simplified(question) ? !own.some((station) => (isStop(result) ? isSameTown : isNear)(station, result)) : !at && !isStop(result) && !isRoadOrTown(result) && !AIRPORT.test(simplified(result.label)) && !STATION_IN_WORDS.test(simplified(result.label)));
+  const named = own[0].isGuess ? results.filter(isNamed) : [];
   const isSame = (result) => /^(stop|station)\b/.test(result.detail) && own.some((station) => isNear(station, result) || (Math.abs(station.latitude - result.latitude) < 0.04 && Math.abs(station.longitude - result.longitude) < 0.06 && simplified(result.label).startsWith(simplified(station.stopName) + " ")));
   const others = results.filter((result) => !isSame(result));
-  const isTown = !ASKS_FOR_STATION.test(asked) && others.length && /^(city|town|village|hamlet|suburb|island)\b/.test(others[0].detail);
-  return isTown ? [others[0], ...own, ...others.slice(1)] : [...own, ...others];
+  const isTown = !ASKS_FOR_STATION.test(asked) && !own[0].isGuess && others.length && /^(city|town|village|hamlet|suburb|island)\b/.test(others[0].detail);
+  return isTown ? [others[0], ...own, ...others.slice(1)] : [...named, ...own, ...others.filter((result) => !named.includes(result))];
 }
 
 // What is on the screen already stays where it is; the rest of the full answer follows below it.
 // Nothing has this name: stations whose name is nearly that, for typing errors. Resolves to null when a newer search has begun.
 async function nearlyNamed(stations, question, isOnMap, isStillWanted) {
   const asked = simplified(question).replace(SMALL_WORDS, " ").replace(/ +/g, " ").trim();
-  if (!asked) return [];
+  if (!/[a-z]{3}/.test(asked)) return [];      // a postcode with another digit is another place, not a typing error
   const numbers = await tolerantSearchInSteps(stations.simplifiedNames, asked, (station) => (stations.trainStation[station] ? 0 : 3), isStillWanted, settings.searchResultCount);
   return numbers && entriesOf(stations, numbers.map((station) => [0, station, false, false]), isOnMap);
 }
@@ -353,7 +412,7 @@ export function belowShown(shown, results) {
   return [...shown, ...results.filter((result) => !isShown(result))];
 }
 
-import { pastedPlace } from "./pasted-a59f125e80.js?v=a59f125e80";
+import { pastedPlace } from "./pasted-9b7a42ebd6.js?v=9b7a42ebd6";
 // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
 // area: { countryCodes, box }: where to search. loadNames(): the station names.
 // prepare(results): loads what isOnMap needs to judge these results.
@@ -361,6 +420,7 @@ import { pastedPlace } from "./pasted-a59f125e80.js?v=a59f125e80";
 // stay the first entries of the full answer. showLate(results): called after the answer when the site's own stations came later: the same entries with more below them.
 export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}, showLate = () => {}) {
   const ticket = (runningRequest = {});
+  question = await inLatinLetters(question); if (ticket !== runningRequest) return null;
   // Coordinates and links from other maps are read here and never sent to the address search.
   const pasted = pastedPlace(question);
   if (pasted && pasted.unread) return { source: "unread", words: pasted.words || "", results: [] };
@@ -371,12 +431,12 @@ export async function search(question, mapCentre, loadNames, isOnMap, area, prep
   }
   let results = null;
   const names = loadTrainStations().catch(() => loadNames()).catch(() => null);
-  let shown = [], isAnswered = false;
+  let shown = [], isAnswered = false; const asWritten = (found) => (found.length && found[0].isGuess ? [] : found);      // a guess waits for the address search, which may know a place of that name
   (async () => {
     await wait(settings.searchOwnStationsAfterMilliseconds);
     if (isAnswered || ticket !== runningRequest) return;
     showEarly([]);
-    const stations = await names, matches = (test) => (stations ? searchStations(stations, question, test, true).filter((station) => station.begins).slice(0, ASKS_FOR_STATION.test(simplified(question)) ? settings.searchOwnStationsFirst : 1) : []);      // asked for a town: only its station, so that the town follows at once
+    const stations = await names, matches = (test) => (stations ? asWritten(searchStations(stations, question, test, true)).filter((station) => station.begins).slice(0, ASKS_FOR_STATION.test(simplified(question)) ? settings.searchOwnStationsFirst : 1) : []);      // asked for a town: only its station, so that the town follows at once
     await prepare(matches(() => true));
     if (isAnswered || ticket !== runningRequest) return;
     shown = matches(isOnMap);
