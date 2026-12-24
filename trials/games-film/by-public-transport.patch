@@ -14,3 +14,31 @@ index 2f104cb..d92f3e2 100644
    }
 +  // "By public transport": who opens the link of a list sees a coloured map at once, and nothing else on the screen says what it is about. The longer lines have no room for it.
    line.textContent = text;
+--- a/checks/site/compare_check.js
++++ b/checks/site/compare_check.js
+@@ -15,3 +15,3 @@
+   await page.addInitScript((places) => { const key = "germany-travel-times-v1"; if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ places: places.map(([name, latitude, longitude]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction: "from", prepareViews: false })); }, PLACES);
+-  const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^(From|To) \d+ places, /.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
++  const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^(From|To|By public transport from|By public transport to) \d+ places, /.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
+   const tap = async ([latitude, longitude]) => {
+--- a/checks/site/site_check.js
++++ b/checks/site/site_check.js
+@@ -798,3 +798,3 @@
+   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
+-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
++  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To|By public transport from|By public transport to) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
+     preparing.note + " [" + preparing.button + "] | " + preparing.status);
+@@ -839,6 +839,6 @@
+   const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
+-    if (!/^(From|To) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
++    if (!/^(From|To|By public transport from|By public transport to) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+     if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
+   const resumedAfter = await pageState();
+-  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
++  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To|By public transport from|By public transport to) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
+   // --- an edit of the list ends it; the edit itself is served at once ---
+@@ -936,3 +936,3 @@
+   const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
+-  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^From 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
++  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^(From|By public transport from) 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+     one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");

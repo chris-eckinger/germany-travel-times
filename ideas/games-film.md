@@ -1270,7 +1270,7 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 ![Left today, right with the three words, in the line at the bottom](../trials/games-film/by-public-transport.jpg)
 
-**Checked.** Chromium, phone (390 wide) and laptop, three links. The longer lines ("D-Ticket only", one place alone, "now", places with weight 0) would be cut, so they stay as they are; with "D-Ticket only" the phone therefore still does not say it. While the page calculates, the line shows the progress; the words come when it is done. The patch fits the branch the new page is built on.
+**Checked.** Chromium, phone (390 wide) and laptop, three links. The longer lines ("D-Ticket only", one place alone, "now", places with weight 0) would be cut, so they stay as they are; with "D-Ticket only" the phone therefore still does not say it. While the page calculates, the line shows the progress; the words come when it is done. The patch fits the branch the new page is built on (`research-walks-tiles`). Two checks there wait for a line that begins with "From" or "To" (`compare_check.js`, `site_check.js`); the patch lets them know the new wording too. Those changes are read for errors but not run: `compare_check.js` stops on the new page anyway, because it asks for a function (`allValues`) the new page no longer has.
 
 **Dropped:** the words in the heading above the colours. With "except nights" it becomes two lines and covers 14 more points of the map.
 
