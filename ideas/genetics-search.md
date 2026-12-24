@@ -989,3 +989,28 @@ Far towns do not suffer: 50 large towns typed over Munich, Berlin, Paris and the
 With a list loaded the tab puts the list's name first, as today. The link preview can keep the short name.
 
 **Limits.** Whether the page is listed at all, and for which words, was not checked; that needs the site owner's access to the search engines' tools. No gain is promised: the title helps to be understood, links decide whether one is found.
+
+## Twenty switches, a handful of testers (web search and plant breeding; 24 December)
+
+**Principle.** Search engines rarely compare two versions with two groups of visitors, because people differ too much. They let the same person meet both versions at once. "Harnessing the Power of Interleaving and Counterfactual Evaluation for Airbnb Search Ranking" ([2508.00751](https://arxiv.org/abs/2508.00751), main parts read): about 50 times fewer visitors were needed, and the direction agreed with the ordinary test in 82% of 29 comparisons. Plant breeders add a second trick (general knowledge, no source read): do not try one change per field, but give every field a random half of all changes. Each field then says something about every change.
+
+**Here.** The trial page has 20 switches waiting for a decision, all of which can be on together. So: every test person opens the page twice, first with a random half of the switches on, then with exactly the others.
+
+**Simulated**, no real test. Four of the switches matter: three make a task 20% quicker, one 20% slower. Everybody does six short tasks. Share of the four found with 95% certainty:
+
+| Test persons | One group per switch | Everybody tries one switch, with and without | **Everybody has half of all, then the other half** |
+|---|---|---|---|
+| 30, 20 switches | 8% | 15% | **53%** |
+| 50, 20 switches | 9% | 21% | **96%** |
+| 100, 20 switches | 12% | 39% | 100% |
+| 30, 12 switches | 8% | 22% | **82%** |
+
+In every way about one harmless switch in twenty is wrongly named, as 95% certainty means.
+
+**With fewer than 30 people** no way measures seconds well. Then ask "which is clearer, before or after?", one switch at a time, and look for clear majorities: of 10 people at least 9 must agree, of 15 at least 12, of 20 at least 15. If 8 in 10 of all people really prefer one version, 10 votes show it in 38% of the cases, 15 in 65%, 20 in 80%.
+
+**Ready to use:** `trials/few-testers/links.mjs` prints two links per person. Nothing on the page has to change. Tried in Chromium with the trial page of the 22 countries: every switch stood as the link said, the second time too.
+
+**Suggestion for the owner:** for a round among friends, send each person the two links with three small tasks, and ask what was easier.
+
+**Limits.** The spread between people (about 40%) and between tasks (35%) is assumed. Switches that disturb each other are not in the simulation. A switch counts only if the task touches it; several of the 20 are about understanding, not speed, and need the question instead of the clock. The page measures nothing and should not: people tell their times themselves.
