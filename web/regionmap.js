@@ -709,7 +709,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
 
   // ---- values and colours ---------------------------------------------------------------------------------------------
-  // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values) }.
+  // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values, beside) }.
+  // needsEachPlace: the value is not a sum, so every place's own times have to be there. across: { parts, valueOf(times, weights, count) } makes another value of the places' own times; beside: the same, for the colours only, while the
+  // values stay the average.
   function setShown(next) {
     const isOther = next.mark !== shown.mark, needsSummits = Boolean(next.summits && !shown.summits && summits); shown = next;
     if (needsSummits) { state.isDone = false; setTimeout(look, 0); }
@@ -721,7 +723,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const mark = shown.mark + "\n" + chunk.placesMark;
     if (chunk.valuesFor === mark) return chunk.values;
     const keys = chunk.sums.keys();
-    chunk.values = shown.longest && keys.every((key) => chunk.minutes.has(key)) ? timesOf(chunk, shown.longest.parts).longest(keys, shown.longest.parts) : chunk.sums.values(shown.shares);
+    const hasOwn = keys.every((key) => chunk.minutes.has(key)), across = ({ parts, valueOf }) => timesOf(chunk, parts).across(keys, keys.map((key) => chunk.sums.weightOf(key)), parts, valueOf);
+    chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts).longest(keys, shown.longest.parts) : shown.across && hasOwn ? across(shown.across) : chunk.sums.values(shown.shares);
+    chunk.beside = shown.beside && hasOwn ? across(shown.beside) : null;
     chunk.valuesFor = mark; chunk.coloursFor = ""; chunk.smallest = Infinity; chunk.largest = -Infinity; chunk.hasGaps = false;
     const { values } = chunk; for (let tile = 0; tile < values.length; tile++) { const value = values[tile]; if (value === value) { if (value < chunk.smallest) chunk.smallest = value; if (value > chunk.largest) chunk.largest = value; } else chunk.hasGaps = true; }
     return chunk.values;
@@ -737,7 +741,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (let tile = 0; tile < values.length; tile++) { if (firstStation[tile] >= 0) isNow = isApart(firstStation[tile]); if (isNow && values[tile] !== values[tile]) { chunk.colours[tile] = shown.apartNumber; chunk.hasApart = true; } }
   }
   function isApartAt(tile) { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return Boolean(station >= 0 && stationNames && shown.isApart && shown.isApart(shown.groupOf(stationNames[station]))); }
-  function coloursOf(chunk) { const values = valuesOf(chunk); if (!values) return null; chunk.oldColours = null; const mark = shown.coloursMark; if (chunk.coloursFor !== mark || !chunk.colours) { chunk.colours = shown.coloursOf(values); chunk.coloursFor = mark; chunk.hasApart = false; if (chunk.hasGaps && shown.isApart && stationNames) markApart(chunk, values); } return chunk.colours; }
+  function coloursOf(chunk) { const values = valuesOf(chunk); if (!values) return null; chunk.oldColours = null; const mark = shown.coloursMark; if (chunk.coloursFor !== mark || !chunk.colours) { chunk.colours = shown.coloursOf(values, chunk.beside); chunk.coloursFor = mark; chunk.hasApart = false; if (chunk.hasGaps && shown.isApart && stationNames) markApart(chunk, values); } return chunk.colours; }
   // The shortest and the longest time among the tiles seen since the places or the view changed, so that moving the map only
   // ever widens it. hasGaps: some tile has no connection.
   let seen = { mark: "" };

@@ -115,6 +115,12 @@ body.showsFairness #legendScale { display: none; }
 #acrossSentence[hidden], #fairnessScale[hidden] { display: none; }
 .fairnessSteps { flex: 1; min-width: 0; }
 .fairnessNone { flex: 0 0 34px; white-space: nowrap; }
+body.showsFairness #legendScale { display: none; }
+#acrossSentence { line-height: 1.35; margin-bottom: 5px; }
+#fairnessScale { display: flex; gap: 6px; }
+#acrossSentence[hidden], #fairnessScale[hidden] { display: none; }
+.fairnessSteps { flex: 1; min-width: 0; }
+.fairnessNone { flex: 0 0 34px; white-space: nowrap; }
 body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legendScale, body.showsWindow .filterRow { display: none; }
 #windowTimes { position: relative; height: 14px; margin-top: 1px; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #windowTimes span { position: absolute; transform: translateX(-50%); }
