@@ -55,3 +55,24 @@ Checked: its own check, 17 of 17, also that no line appears during "Where is it 
 ## Searched
 
 Web, one search each. English: comparing several places on a map and working memory; switching against side by side. Chinese: 产品比较 移动端 工作记忆 对比功能 并列 呈现 决策质量 用户实验 小屏幕. German: Orte vergleichen, interaktive Karte, Nutzerstudie, Wohnortwahl, Arbeitsgedächtnis. The Chinese and German searches gave no study on this question.
+
+## Memory, time and height of the card (24 December 2026)
+
+Asked for by the session that builds the page.
+
+**Memory and time: no difference found.** Page of phone size, five places, two taps, then four moves of the map to regions where the earlier spot is not in view. Four runs with the trial and four without, in alternating order; memory of the browser's page processes:
+
+| | without | with |
+|---|---|---|
+| at the end, MB | 1114, 1118, 1193, 1196 | 1154, 1158, 1168, 1171 |
+| highest, MB | 1591, 1630, 1750, 1805 | 1618, 1659, 1661, 1661 |
+| four moves together, seconds | 15.1, 17.3, 17.7, 19.2 | 15.5, 16.1, 16.6, 18.5 |
+
+Chromium on a server, not a real phone; a large download ran beside it, for both alike. A difference below some 50 MB would not show in so few runs.
+
+**Height: one line, 18 points.** Great Britain, three places, with its long note about missing buses: 386 instead of 368 points.
+
+![Great Britain on a phone of 390 x 844 without and with the line, and on a small one of 375 x 667 with it](earlier-spot/great-britain.jpg)
+
+- On the usual phone the card takes 46% of the height instead of 44%; both buttons stay in view, nothing has to be scrolled.
+- On the small phone card and legend together leave almost no map in between, with the line and without it. What takes the room there is the note: five lines, more than the times themselves.
