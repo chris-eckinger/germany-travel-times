@@ -1,4 +1,4 @@
-From d018d6cab6c4560733de0355a5133a7b51ee4cde Mon Sep 17 00:00:00 2001
+From efcd584b74d07080a26d60aa936484b437637971 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:40:31 +0000
 Subject: [PATCH 4/4] Trials: no private names on paper, and "Show me" starts
@@ -92,10 +92,10 @@ index 00000000..26314aba
 +  console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 +})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
 diff --git a/web/main.js b/web/main.js
-index 7542f77e..56a349fc 100644
+index c22d1e17..a75d4d48 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -361,7 +361,8 @@ function timesTo(tile, orShown) {
+@@ -365,7 +365,8 @@ function timesTo(tile, orShown) {
  }
  function averageOfFirst() { const known = firstPlace && timesTo(firstPlace.tile), jobs = wantedJobs(); if (!known) return null; return jobs.reduce((sum, job) => sum + job.weight * known.get(keyOf(job)), 0) / jobs.reduce((sum, job) => sum + job.weight, 0); }
  function askSecond(selection) {
@@ -105,7 +105,7 @@ index 7542f77e..56a349fc 100644
    mapView.setHere(firstPlace); showValues(); renderSwitches();
    announce(firstPlace ? "The map now shows the average with a second meeting place beside " + firstPlace.name + "." : "One meeting place again.");
  }
-@@ -1243,10 +1244,12 @@ function pointAt(selector) {
+@@ -1247,10 +1248,12 @@ function pointAt(selector) {
    if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: target.offsetHeight > 0.8 * element("panelBody").clientHeight ? "start" : "center" }); }
    target.classList.add("pointedAt");
  }
@@ -119,8 +119,8 @@ index 7542f77e..56a349fc 100644
    if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
    renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
  }
-@@ -1262,7 +1265,7 @@ async function showGuide(key) {
-   try {
+@@ -1270,7 +1273,7 @@ async function showGuide(key) {
+     const examples = list ? list.places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide);
      await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
      if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
 -    endNow(); pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
@@ -128,7 +128,7 @@ index 7542f77e..56a349fc 100644
      Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
      if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
      if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
-@@ -1642,7 +1645,7 @@ function renderHours() {
+@@ -1651,7 +1654,7 @@ function renderHours() {
  // Trial "slow" (slow.js): what the time is made of. For the longest trip only that one counts.
  function slowOf(tile) {
    const counted = jobsAt(tile), value = valueAt(tile);
@@ -137,7 +137,7 @@ index 7542f77e..56a349fc 100644
    const times = longestShown() ? counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())) : null, chosen = times ? [counted[times.indexOf(Math.max(...times))]] : counted;
    const parts = chosen.map((job) => { const waits = job && regionMap.waitsAt(keyOf(job), tile), walks = job && regionMap.endWalksAt(keyOf(job), tile); return waits && walks ? { ...slowPartsOf(waits, walks, shares), weight: job.weight } : null; });
    return parts.every(Boolean) ? slowMinutes(parts, value) : null;
-@@ -1705,6 +1708,7 @@ function overnightLineOf(tile) {
+@@ -1714,6 +1717,7 @@ function overnightLineOf(tile) {
  // The lines of these trials as { key, html, unusual }: html is "" when there is nothing to say; unusual is 1 minus the share of the country's towns where such a line stands, for the rule that only the most
  // unusual line stays on the card. What makes it slow counts either way, by waiting or by walking, hence twice.
  function furtherLinesOf(tile) {
@@ -145,7 +145,7 @@ index 7542f77e..56a349fc 100644
    const slow = slowOf(tile), country = keyOfTile(tile), rare = slow ? Math.max(rarity(country, "wait", slow.wait / slow.total), rarity(country, "walk", slow.walk / slow.total)) : 0;
    return [{ key: "goodfor", ...goodforLineOf(tile) }, { key: "daylight", ...daylightLineOf(tile) }, { key: "overnight", ...overnightLineOf(tile) }, { key: "usual", ...usualLineOf(tile) }, { key: "slow", html: slowLineOf(tile), unusual: Math.max(0, +(2 * rare - 1).toFixed(2)) }];
  }
-@@ -1755,7 +1759,7 @@ async function findWithout(tile) {
+@@ -1764,7 +1768,7 @@ async function findWithout(tile) {
  function dropWithout() { const tile = state.selection && state.selection.tile; if (!withoutFor || (state.selection && isCalculated() && shares && withoutFor.mark === markOfSpent(tile))) return; const isUnderWay = !withoutFor.isDone; withoutFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); }
  function stopWithout() { withoutFor = null; import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); renderSelection(); const button = document.getElementById("withoutButton"); if (button) button.focus({ preventScroll: true }); }
  function withoutHtmlOf(tile) {
@@ -154,7 +154,7 @@ index 7542f77e..56a349fc 100644
    if (!withoutFor) return "<button id=\"withoutButton\" class=\"spentButton\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">What if a line didn’t run?</button>";
    if (!withoutFor.isDone) return "<span class=\"quietText\" role=\"status\">Searching without the line used most here" + (withoutFor.count > 1 ? ", place " + (withoutFor.place + 1) + " of " + withoutFor.count : "") + " … <span class=\"withoutShare\" aria-hidden=\"true\">" + Math.round(100 * withoutFor.share) + "%</span></span> <button id=\"withoutStop\" class=\"spentButton\" type=\"button\">Stop</button>";
    if (!withoutFor.found.some(({ lines }) => lines)) return "<span class=\"quietText\">This could not be worked out for this spot.</span>";
-@@ -1812,7 +1816,7 @@ let longestAtGood = { mark: "", movedAt: -1, name: "" };
+@@ -1821,7 +1825,7 @@ let longestAtGood = { mark: "", movedAt: -1, name: "" };
  function renderLongestAtGood() {
    let note = document.getElementById("longestAtGood");
    if (!note) { note = document.createElement("div"); note.id = "longestAtGood"; note.className = "note"; element("acrossSwitch").after(note); }
@@ -163,7 +163,7 @@ index 7542f77e..56a349fc 100644
    if (longestAtGood.mark !== mark) longestAtGood = { mark, movedAt: -1, name: "" };
    const { isDone, marks } = regionMap.state;
    if (isAsked && !longestAtGood.name && isDone && countedJobs.length === jobs.length && longestAtGood.movedAt !== marks.movedAt) {
-@@ -1841,7 +1845,7 @@ function unusualPartOf(tile, orShown) {
+@@ -1850,7 +1854,7 @@ function unusualPartOf(tile, orShown) {
  function walkPartOf(tile) { const found = regionMap.endWalksAt(keyOf(jobsAt(tile)[0]), tile), long = found ? found.walks.filter((walk, entry) => walk >= LONG_WALK_SECONDS && found.counts.subarray(24 * entry, 24 * entry + 24).some(Boolean)) : []; return long.length ? Math.min(...long) / 60 / valueAt(tile) : 0; }
  // The tile's time in each part of the day, once every place is in. onlyUnusual: those that stand out; the night never does, it is nearly always longer.
  function daypartLineOf(tile, onlyUnusual = false, orShown = false) {
@@ -173,7 +173,7 @@ index 7542f77e..56a349fc 100644
    const nightNames = nightsApart().map((daypart) => daypart.name), parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).filter(([name, own]) => !onlyUnusual || (!nightNames.includes(name) && standsOut(regionMap.valueForShares(tile, own, orShown), valueAt(tile, orShown)))).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(regionMap.valueForShares(tile, own, orShown)) + "</b></span>");
    return parts.length > (onlyUnusual ? 0 : 1) ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 diff --git a/web/style.css b/web/style.css
-index f6e04858..6a1f6319 100644
+index e2cc4c85..2fe98113 100644
 --- a/web/style.css
 +++ b/web/style.css
 @@ -447,6 +447,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
