@@ -28,7 +28,7 @@ export function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 36
 const classesOfLevel = (level) => CLASSES.slice(0, Math.min(3, level - 6));
 
 // A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
-export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+export { isPhoneDevice } from "./device.js";
 
 // The two files the map needs first, asked for together with index.json, which names all others. pack_trial.py puts their names in.
 const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
