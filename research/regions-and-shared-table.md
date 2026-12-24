@@ -375,3 +375,55 @@ This is where the stored minutes are weakest, and what the 18-hour rule is for.
 
 **Not tested:** other days than weekday and the D-Ticket; single hours; large tiles learnt from places in all countries together, as a real file would be; fewer than 120 places to learn from (the astronomy session found 48 enough); anything in the browser. The time to the first whole view is an estimate: it could come as soon as the shared table has answered, on a phone at 4 Mbit/s after roughly 17 instead of 47 s.
 
+## Early colours in the browser: first stage
+
+One file per direction for a weekday, all 22 countries, stored minutes, only sure colours, only under 18 hours, tiles in Slovenia in files of their own. Behind the trial "First colours far away" (`early=on`, off by default), built on 79a5f44a. The programs and the change to the page: `trials/regions/early-colours/page/`.
+
+**How the page does it.** The shared table's first answer now also brings the 24 hourly times at its 38,955 stations (about 25 thousandths of a second more). A small file names one of these stations and a number of minutes for every large tile. The colour is painted where the usual error leaves it as it is and nothing exact is there yet. It never becomes a value: the card, the legend and the lists do not see it. Early colours come for one place, "All connections", Monday to Thursday, the average of the whole day. Tiles that the additional set of Paris and Lyon can reach stay blank, which is most of France.
+
+**Time from adding Frankfurt to the map**, seconds, middle of three runs (all runs lay within about 3 s, at 4 Mbit/s within 9), on a quiet machine, wide view with Germany in the middle:
+
+| | Quarter of the view | Third | Half | 80% | Whole view |
+|---|---|---|---|---|---|
+| Laptop, 4 Mbit/s, without / with | 30.7 / 9.7 | 31.6 / 9.7 | 36.9 / 19.1 | 44.0 / 38.4 | 57.4 / 59.2 |
+| Laptop, 10 | 11.2 / 4.3 | 11.2 / 5.5 | 13.2 / 6.4 | 15.8 / 14.1 | 21.0 / 21.6 |
+| Laptop, 25 | 5.7 / 4.1 | 6.3 / 4.1 | 6.7 / 5.2 | 8.2 / 7.7 | 10.0 / 10.7 |
+| Phone size, 4 | 31.6 / 10.4 | 33.7 / 10.4 | 37.2 / 33.7 | 51.5 / 53.4 | 55.0 / 56.2 |
+| Phone size, 10 | 11.8 / 4.8 | 12.7 / 6.4 | 14.1 / 11.7 | 17.5 / 17.4 | 18.5 / 18.4 |
+| Phone size, 25 | 8.3 / 3.6 | 8.8 / 5.7 | 9.7 / 8.6 | 11.1 / 11.4 | 11.8 / 12.4 |
+
+So a quarter to a third of the view comes much sooner, half of it on the laptop too, and the whole view not at all. The very first colour is no sooner on the phone at 10 and 25 Mbit/s (3.7 without, 4.7 with), but without early colours it is only the ground around the place. The reason for the limit: in these views 34% (phone size) and 49% (laptop) of the tiles get an early colour, the rest is not sure enough. Loading the files before the first place is chosen changed nothing at 10 Mbit/s (two runs).
+
+**Do colours change before the visitor's eyes?** Frankfurt: 1.4% of the early tiles on the laptop (1,714 of 125,158) and 0.6% at phone size get another colour later, nearly always the neighbouring one (4 and 5 tiles by two steps). Other places, laptop: a village in the Prignitz 0.5%, Berlin 0.7%, Ljubljana 0.1%, Paris 0.9%, Manchester 1.1%, Lyon 2.7%, Stockholm 5.9%. They lie along the edges between two colours, where the exact map is ragged as well. The final colours of the large tiles were the same with and without the switch at all seven of these places.
+
+**Right colours, all countries learnt together** (24 places per country; judged at places not learnt from; tiles outside the own region; share of the early colours that change later, to / from the place):
+
+| | Laptop view | Phone view | Coloured early, laptop |
+|---|---|---|---|
+| Germany (23 places) | 0.3 / 0.5% | 0.8 / 1.3% | 66 / 69% |
+| France (18) | 2.7 / 1.9% | 5.1 / 3.6% | 60 / 61% |
+| Norway (18) | 2.0 / 2.3% | 2.3 / 2.5% | 32 / 29% |
+| Sweden (18) | 3.2 / 3.9% | 3.4 / 3.6% | 25 / 26% |
+| Slovenia (6) | 0.3 / 0.3% | 0.4 / 0.2% | 24 / 23% |
+
+Single places are much worse: up to 26% in France, 40% in Norway and Sweden (phone view). One likely reason, not proven: the table's own answer at a station is often later than the true time there, because local rides are not in it (at 59 to 82% of the stations and hours at six places), and by how much depends on the place.
+
+**Size.** 1.03 MB (from) and 1.09 MB (to), 1.3 bytes a large tile. One kind of day for both directions is 2.1 MB; four days and two tickets would be about 17 MB, not 30.
+
+**Work per update.** 24 places per country are enough. Wrong among all tiles of the view, 18-hour rule, to / from, learnt on 24, 48 and 120 places: France 0.61 / 0.34, 1.08 / 0.60, 0.54 / 0.33%; Norway 0.33 / 0.24, 0.35 / 0.29, 0.24 / 0.18%; Germany 24 places 0.69 / 0.49, 48 places 1.05 / 0.71%. 528 places need about 4.3 hours of one core (a good hour on four), the times at the table's stations about a quarter of an hour, the learning about half an hour: roughly two hours for a weekday. This is added up from the parts, not measured in one go. Those comparisons were made country by country. With all countries learnt together, 12 places per country gave nearly the same as 24 in Germany, France and Slovenia, and slightly fewer wrong colours in Sweden, for half the search time; in Norway they coloured only 19 / 20% instead of 32 / 29% (laptop), with up to 5.4% wrong.
+
+**Do old minutes still hold after an update?** Minutes learnt on today's weekday, used on the weekday of e5c1713f (10 places per country, exact times on both sides, to / from; same number of tiles shown):
+
+| Another colour later | Today | e5c1713f | Friday | D-Ticket only |
+|---|---|---|---|---|
+| Germany | 1.3 / 0.6% | 2.7 / 4.9% | 1.4 / 1.3% | 4.3 / 2.6% |
+| France | 1.5 / 0.7% | 2.9 / 5.7% | 1.8 / 1.2% | 1.8 / 0.9% |
+| Norway | 2.8 / 0.8% | 5.9 / 5.1% | 3.9 / 2.7% | same as today |
+| Slovenia | 0.0 / 0.4% | 4.8 / 8.3% | 0.0 / 0.4% | 0.0 / 0.3% |
+| Sweden | 4.1 / 2.9% | 6.3 / 7.0% | 4.8 / 5.6% | same as today |
+
+Only 0 to 3% of the trips differ between the two states, but the journeys had become 12 to 30 minutes quicker on average. So the minutes have to be learnt again after such an update. Learning again only where something changed was not tried: the change was everywhere.
+
+**Friday can use the weekday minutes.** With one and a half times the usual error as the limit, Germany has 0.7 / 0.8% and France 1.0 / 0.7% wrong, and shows 70 / 79% and 64 / 78% instead of 80 / 85% and 74 / 84% of the tiles. **"D-Ticket only" cannot**, at least in Germany: even with twice the error 2.4 / 1.2% stay wrong.
+
+**Not tested:** a real phone (the phone size ran on the computer's processor), Firefox and WebKit, Saturday and Sunday, several places at once, single parts of the day, checks of the page beyond the final colours.

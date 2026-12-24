@@ -1,0 +1,54 @@
+ 12 germany   to   phone  places 23 | outside the own region 91% of the view, coloured early 50% of that | later another colour 0.88% (middle place 0.81, 9 of 10 under 1.28, worst 1.68), by two steps 0.006%
+ 12 germany   to   laptop places 23 | outside the own region 96% of the view, coloured early 66% of that | later another colour 0.35% (middle place 0.35, 9 of 10 under 0.63, worst 0.74), by two steps 0.002%
+ 12 germany   from phone  places 23 | outside the own region 91% of the view, coloured early 54% of that | later another colour 1.39% (middle place 1.33, 9 of 10 under 1.75, worst 2.20), by two steps 0.011%
+ 12 germany   from laptop places 23 | outside the own region 96% of the view, coloured early 69% of that | later another colour 0.54% (middle place 0.55, 9 of 10 under 0.93, worst 0.99), by two steps 0.003%
+ 12 france    to   phone  places 18 | outside the own region 79% of the view, coloured early 63% of that | later another colour 4.48% (middle place 4.29, 9 of 10 under 8.20, worst 24.10), by two steps 0.054%
+ 12 france    to   laptop places 18 | outside the own region 91% of the view, coloured early 59% of that | later another colour 2.39% (middle place 2.40, 9 of 10 under 7.06, worst 11.96), by two steps 0.023%
+ 12 france    from phone  places 18 | outside the own region 79% of the view, coloured early 66% of that | later another colour 3.22% (middle place 4.01, 9 of 10 under 6.68, worst 10.18), by two steps 0.067%
+ 12 france    from laptop places 18 | outside the own region 91% of the view, coloured early 61% of that | later another colour 1.74% (middle place 2.20, 9 of 10 under 5.46, worst 5.72), by two steps 0.028%
+ 12 norway    to   phone  places 18 | outside the own region 49% of the view, coloured early 16% of that | later another colour 1.89% (middle place 0.34, 9 of 10 under 7.16, worst 8.62), by two steps 0.017%
+ 12 norway    to   laptop places 18 | outside the own region 62% of the view, coloured early 19% of that | later another colour 2.06% (middle place 1.58, 9 of 10 under 15.89, worst 17.79), by two steps 0.186%
+ 12 norway    from phone  places 18 | outside the own region 49% of the view, coloured early 17% of that | later another colour 3.02% (middle place 1.23, 9 of 10 under 5.60, worst 14.20), by two steps 0.088%
+ 12 norway    from laptop places 18 | outside the own region 62% of the view, coloured early 20% of that | later another colour 5.42% (middle place 4.78, 9 of 10 under 17.20, worst 28.48), by two steps 0.162%
+ 12 sweden    to   phone  places 18 | outside the own region 54% of the view, coloured early 45% of that | later another colour 2.86% (middle place 1.42, 9 of 10 under 7.33, worst 15.39), by two steps 0.058%
+ 12 sweden    to   laptop places 18 | outside the own region 80% of the view, coloured early 21% of that | later another colour 2.32% (middle place 2.13, 9 of 10 under 4.96, worst 8.56), by two steps 0.045%
+ 12 sweden    from phone  places 18 | outside the own region 54% of the view, coloured early 45% of that | later another colour 2.84% (middle place 1.57, 9 of 10 under 8.70, worst 15.15), by two steps 0.050%
+ 12 sweden    from laptop places 18 | outside the own region 80% of the view, coloured early 22% of that | later another colour 1.87% (middle place 1.46, 9 of 10 under 4.81, worst 5.92), by two steps 0.022%
+ 12 slovenia  to   phone  places 6 | outside the own region 65% of the view, coloured early 59% of that | later another colour 0.50% (middle place 0.58, 9 of 10 under 1.40, worst 2.00), by two steps 0.000%
+ 12 slovenia  to   laptop places 6 | outside the own region 90% of the view, coloured early 24% of that | later another colour 0.47% (middle place 0.52, 9 of 10 under 1.00, worst 1.15), by two steps 0.000%
+ 12 slovenia  from phone  places 6 | outside the own region 65% of the view, coloured early 61% of that | later another colour 0.21% (middle place 0.22, 9 of 10 under 0.44, worst 0.63), by two steps 0.000%
+ 12 slovenia  from laptop places 6 | outside the own region 90% of the view, coloured early 23% of that | later another colour 0.32% (middle place 0.32, 9 of 10 under 0.47, worst 0.54), by two steps 0.000%
+ 24 germany   to   phone  places 23 | outside the own region 91% of the view, coloured early 50% of that | later another colour 0.80% (middle place 0.71, 9 of 10 under 1.36, worst 1.79), by two steps 0.003%
+ 24 germany   to   laptop places 23 | outside the own region 96% of the view, coloured early 66% of that | later another colour 0.32% (middle place 0.30, 9 of 10 under 0.68, worst 0.77), by two steps 0.001%
+ 24 germany   from phone  places 23 | outside the own region 91% of the view, coloured early 54% of that | later another colour 1.30% (middle place 1.31, 9 of 10 under 1.57, worst 2.31), by two steps 0.008%
+ 24 germany   from laptop places 23 | outside the own region 96% of the view, coloured early 69% of that | later another colour 0.50% (middle place 0.46, 9 of 10 under 0.92, worst 1.08), by two steps 0.002%
+ 24 france    to   phone  places 18 | outside the own region 79% of the view, coloured early 65% of that | later another colour 5.07% (middle place 4.74, 9 of 10 under 10.09, worst 26.02), by two steps 0.080%
+ 24 france    to   laptop places 18 | outside the own region 91% of the view, coloured early 60% of that | later another colour 2.70% (middle place 2.90, 9 of 10 under 8.61, worst 13.30), by two steps 0.034%
+ 24 france    from phone  places 18 | outside the own region 79% of the view, coloured early 67% of that | later another colour 3.62% (middle place 4.56, 9 of 10 under 8.07, worst 11.95), by two steps 0.070%
+ 24 france    from laptop places 18 | outside the own region 91% of the view, coloured early 61% of that | later another colour 1.93% (middle place 2.34, 9 of 10 under 6.45, worst 6.95), by two steps 0.030%
+ 24 norway    to   phone  places 18 | outside the own region 49% of the view, coloured early 39% of that | later another colour 2.29% (middle place 1.97, 9 of 10 under 8.66, worst 18.66), by two steps 0.376%
+ 24 norway    to   laptop places 18 | outside the own region 62% of the view, coloured early 32% of that | later another colour 1.96% (middle place 2.32, 9 of 10 under 9.60, worst 11.87), by two steps 0.256%
+ 24 norway    from phone  places 18 | outside the own region 49% of the view, coloured early 34% of that | later another colour 2.46% (middle place 1.68, 9 of 10 under 8.77, worst 40.25), by two steps 0.321%
+ 24 norway    from laptop places 18 | outside the own region 62% of the view, coloured early 29% of that | later another colour 2.25% (middle place 2.55, 9 of 10 under 8.03, worst 8.53), by two steps 0.231%
+ 24 sweden    to   phone  places 18 | outside the own region 54% of the view, coloured early 49% of that | later another colour 3.41% (middle place 0.96, 9 of 10 under 13.48, worst 38.37), by two steps 0.041%
+ 24 sweden    to   laptop places 18 | outside the own region 80% of the view, coloured early 25% of that | later another colour 3.15% (middle place 2.60, 9 of 10 under 8.15, worst 22.59), by two steps 0.022%
+ 24 sweden    from phone  places 18 | outside the own region 54% of the view, coloured early 49% of that | later another colour 3.60% (middle place 1.38, 9 of 10 under 9.20, worst 40.15), by two steps 0.043%
+ 24 sweden    from laptop places 18 | outside the own region 80% of the view, coloured early 26% of that | later another colour 3.93% (middle place 3.68, 9 of 10 under 7.88, worst 22.71), by two steps 0.118%
+ 24 slovenia  to   phone  places 6 | outside the own region 65% of the view, coloured early 59% of that | later another colour 0.36% (middle place 0.42, 9 of 10 under 1.04, worst 1.33), by two steps 0.000%
+ 24 slovenia  to   laptop places 6 | outside the own region 90% of the view, coloured early 24% of that | later another colour 0.34% (middle place 0.46, 9 of 10 under 0.60, worst 0.69), by two steps 0.000%
+ 24 slovenia  from phone  places 6 | outside the own region 65% of the view, coloured early 61% of that | later another colour 0.17% (middle place 0.18, 9 of 10 under 0.38, worst 0.57), by two steps 0.000%
+ 24 slovenia  from laptop places 6 | outside the own region 90% of the view, coloured early 23% of that | later another colour 0.27% (middle place 0.24, 9 of 10 under 0.40, worst 0.42), by two steps 0.000%
+
+device Mbit/s early | first 5% 10% 25% 33% 50% 80% all: middle (least-most)
+laptop  4  off  |  15.8 (15.5-16.6)  22.3 (19.8-23.2)  26.8 (24.9-27.7)  30.7 (29.4-31.6)  31.6 (30.7-33.5)  36.9 (33.3-37.9)  44.0 (43.9-44.7)  57.4 (57.2-58.1)
+laptop  4  on  |  9.7 (8.9-10.0)  9.7 (8.9-10.0)  9.7 (8.9-10.0)  9.7 (8.9-10.0)  9.7 (8.9-10.0)  19.1 (15.1-19.3)  38.4 (38.1-40.7)  59.2 (58.9-59.5)
+laptop  10  off  |  5.1 (5.0-5.3)  7.3 (7.2-8.1)  8.2 (8.1-9.1)  11.2 (10.5-11.4)  11.2 (10.6-11.9)  13.2 (12.9-13.4)  15.8 (15.4-16.0)  21.0 (20.6-21.2)
+laptop  10  on  |  4.3 (3.9-4.6)  4.3 (3.9-4.6)  4.3 (3.9-5.3)  4.3 (3.9-5.3)  5.5 (4.3-6.3)  6.4 (6.1-7.5)  14.1 (13.8-14.5)  21.6 (21.4-21.7)
+laptop  25  off  |  2.4 (2.3-4.2)  4.3 (4.2-6.9)  4.6 (4.2-7.1)  5.7 (5.6-8.3)  6.3 (5.9-8.3)  6.7 (6.6-9.1)  8.2 (7.7-10.1)  10.0 (9.7-12.5)
+laptop  25  on  |  2.7 (2.6-2.9)  4.1 (3.3-4.6)  4.1 (3.3-4.6)  4.1 (3.3-4.6)  4.1 (3.3-4.6)  5.2 (4.7-6.3)  7.7 (6.3-7.9)  10.7 (9.7-10.7)
+phone  4  off  |  16.5 (12.5-17.7)  23.6 (21.2-29.6)  29.3 (25.4-29.6)  31.6 (30.7-33.4)  33.7 (33.6-34.3)  37.2 (37.1-37.2)  51.5 (51.3-51.8)  55.0 (54.8-55.9)
+phone  4  on  |  10.4 (9.7-10.8)  10.4 (9.7-10.8)  10.4 (9.7-10.8)  10.4 (9.7-10.8)  10.4 (9.7-10.8)  33.7 (32.9-35.4)  53.4 (52.7-53.5)  56.2 (55.7-56.7)
+phone  10  off  |  3.7 (3.6-3.9)  7.1 (7.1-7.3)  8.4 (8.2-8.7)  11.8 (11.5-11.8)  12.7 (12.2-13.3)  14.1 (13.5-14.4)  17.5 (17.1-17.5)  18.5 (18.3-18.9)
+phone  10  on  |  4.7 (4.5-4.8)  4.7 (4.5-4.8)  4.7 (4.5-4.8)  4.8 (4.5-6.2)  6.4 (4.8-7.2)  11.7 (11.3-11.7)  17.4 (16.7-17.8)  18.4 (18.1-19.1)
+phone  25  off  |  3.3 (3.0-3.8)  5.2 (5.2-5.7)  6.3 (6.2-7.2)  8.3 (8.1-9.1)  8.8 (8.8-9.8)  9.7 (9.1-10.1)  11.1 (10.8-11.5)  11.8 (11.5-12.5)
+phone  25  on  |  3.6 (3.5-4.5)  3.6 (3.5-4.5)  3.6 (3.5-4.5)  3.6 (3.5-4.5)  5.7 (5.1-5.9)  8.6 (8.0-8.6)  11.4 (10.9-11.7)  12.4 (11.6-12.8)
