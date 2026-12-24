@@ -122,13 +122,22 @@ function settleWhen() {
   if (!whenAside) { endNow(true); whenAside = { dayparts: state.dayparts, activeDaypart: state.activeDaypart }; }
   const before = whenAside.dayparts[whenAside.activeDaypart], hours = state.when ? state.when.hours : before ? before.hours : START_HOURS, part = WHEN_DAYPARTS.findIndex((one) => sameHours(one.hours, hours));
   state.dayparts = structuredClone(WHEN_DAYPARTS); state.activeDaypart = sameHours(hours, START_HOURS) ? -1 : part;
-  if (state.activeDaypart < 0 && !sameHours(hours, START_HOURS)) { state.dayparts.push({ name: nameOfHours(hours), hours: [...hours], weight: 0 }); state.activeDaypart = state.dayparts.length - 1; }
+  if (state.timeIs === "arriving" || state.activeDaypart < 0 && !sameHours(hours, START_HOURS)) { state.dayparts.push({ name: nameOfHours(hours, state.timeIs === "arriving"), hours: [...hours], weight: 0 }); state.activeDaypart = state.dayparts.length - 1; }
 }
 let choicesOfTurn = null;                                 // what the slider "Show tiles" offers waits while the wheel turns: finding its ends costs half of each map with 49 places
-function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; persist(); renderDayparts(); refreshValues(); renderLists(); }
+function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; persist(); renderDayparts(); refreshValues(regionMap && regionMap.isComplete()); renderLists(); prepareNextHours(); }
+// The hours next to those chosen, two each way: worked out ahead while the picker is open and nothing else is to be done.
+let nextHoursTimer = 0, turnsTo = 1;                      // turnsTo: the way the wheel turned last, that hour comes first
+function prepareNextHours() {
+  clearTimeout(nextHoursTimer); if (!regionMap) return; const isWanted = whenAside && picker.isOpen() && !nowPart() && state.activeDaypart >= 0; if (isWanted && !regionMap.isComplete()) { nextHoursTimer = setTimeout(prepareNextHours, 150); return; }
+  const hours = isWanted ? state.dayparts[state.activeDaypart].hours : [];
+  regionMap.prepareHours(hours.length ? [1, -1, 2, -2].map((by) => by * turnsTo).map((by) => hourShares([{ hours: hours.map((hour) => (hour + by + 24) % 24), weight: 1 }], -1)) : []);
+}
 // While the wheel turns only the map, the legend and the picker follow; the searches are the same for every hour. The rest comes with setWhen when it stands.
 function passHours(hours) {
-  choicesHeld = choicesOfTurn = choicesOfTurn || filterChoices(); endNow(true); state.when = { hours }; settleWhen(); try { showValues(); renderWhen(); } finally { choicesHeld = null; }
+  const before = state.when && state.when.hours; if (before) turnsTo = sameHours(before, hours.map((hour) => (hour + 1) % 24)) ? -1 : 1;
+  choicesHeld = choicesOfTurn = choicesOfTurn || filterChoices(); endNow(true); state.when = { hours }; settleWhen(); try { showOtherHours(); renderWhen(); } finally { choicesHeld = null; }
+  prepareNextHours();
 }
 // Like the slider of "day": while a finger drags, the element follows at once, and the map takes the latest hours as soon as it has finished the ones before.
 function whenSoon() {
@@ -150,7 +159,7 @@ function prepareWhen() {
   picker = tripPicker(element("whenBox"), {
     move: (hours) => { whenWanted = { hours, at: whenWanted ? whenWanted.at : performance.now() }; renderWhen(); whenSoon(); }, rest: () => { if (whenWanted || state.when) setWhen(whenWanted ? { hours: whenWanted.hours } : state.when); },
     choose: (hours) => { if (sameHours(hours, START_HOURS)) state.timeIs = "leaving"; setWhen({ hours: cleanHours(hours) }); }, own: () => { state.timeIs = "leaving"; setWhen({ own: true }); }, arrive: (isOn, hours) => { state.timeIs = isOn && !arriveWhyNot() ? "arriving" : "leaving"; setWhen({ hours: cleanHours(hours) }); },
-    now: () => { state.timeIs = "leaving"; if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => renderSwitches(),
+    now: () => { state.timeIs = "leaving"; if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => { renderSwitches(); prepareNextHours(); },
     day: (key) => { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; switchesChanged(); } });
 }
 // Whoever comes back to the page later gets the hour that runs then.
@@ -550,12 +559,14 @@ function keepLineBefore() {
   const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [SHOWN_COLOURS[ALL_COLOURS.length], settings.notCalculatedYetColour, settings.notYetWithFilterColour]);
   setLineBefore(lines, lines.isTooSmall ? BEFORE_TOO_SMALL : !lines.length ? "" : "Line: " + changed.map(([key, options]) => options.find((option) => option.key === last[key]).label.replace(/^[←→] /, "")).join(", ") + ", " + filterWords());
 }
-function refreshValues() {
+// isOnlyHours: the same places and view with other hours; then the tiles need not be painted anew.
+function refreshValues(isOnlyHours) {
   if (!regionMap) return;
   keepLineBefore();
   regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
-  batchTotal = regionMap.searchesLeft(); showValues(); renderStatus(); renderSwitches();
+  batchTotal = regionMap.searchesLeft(); if (isOnlyHours === true) showOtherHours(); else showValues(); renderStatus(); renderSwitches();
 }
+function showOtherHours() { showValues(true); if (regionMap.repaintHours({ colours: SHOWN_COLOURS, waitingNumber: waitingNumber() })) renderLegend(); else drawHexagons(true); }
 // What was tapped is painted first, and the map is worked out after that frame. Several taps until then are worked out once.
 let refreshWaits = false;
 function refreshAfterThisFrame() {
