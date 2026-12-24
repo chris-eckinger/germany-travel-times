@@ -1,5 +1,7 @@
 # Times to the minute, or rounded?
 
+**Decided by the lead on 24 December 2026: the times stay to the minute** (hardly noticeable, and a card's rows would no longer add up). This note stays as a record.
+
 24 December 2026. The page writes "3 h 18". Does the minute help, and from what size on does a difference matter to people?
 
 **In short:** a small proposal, not built: from 1 h on, write times in steps of 5 minutes ("3 h 20"), below 1 h to the minute as today. Round times are easier to remember and compare, and our averages are not exact to the minute anyway. Colours, order and calculations stay exact. The 10 minutes in "Where is it quicker than here?" can stay.
