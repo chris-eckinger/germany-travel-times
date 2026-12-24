@@ -72,6 +72,22 @@ A button on the card, then a sentence for one hour, and two arrows for another h
 - The minutes run to the door of the meeting place, so the last walk is in them.
 - Not known: seats, tickets tied to one train, and whether two people really sit in the same carriage.
 
+### What is in `trainstops*.json`, and from which timetables
+
+Only numbers: for every train station in `trainstations*.json`, which stations file it is in and its place in that file. No names, times or trips. The files are split by the same rule, and by the same lines of the program, as `trainstations*.json`, which is on the page already:
+
+| File | Stations | From | Licence |
+|---|---|---|---|
+| `trainstops.json` | 21,140 | Germany and the 19 countries named below | none that asks for the same licence |
+| `trainstops-france.json` | 3,349 | France, transport.data.gouv.fr | ODbL 1.0 |
+| `trainstops-slovenia.json` | 266 | Slovenia, DUJPP (IJPP) | CC BY-SA 4.0 |
+| `trainstops-set-paris-lyon.json` | 471 | Île-de-France Mobilités and SYTRAL Mobilités | Licence Mobilités |
+
+- The 19: Luxembourg, Netherlands, Denmark, Belgium, Czechia, Slovakia, Ireland, Finland, Estonia, Latvia, Lithuania, Sweden, Norway, Cyprus, Iceland, South Tyrol and Trentino, Great Britain, Spain, Romania. Publisher and licence of each: `countries.json` of the page.
+- Compared row by row on 24 December 2026 with the page's packed stations files: all 25,226 rows lead to the station of the same name and latitude, and no stations file is used by two of the four.
+- They meet only in the visitor's browser. If the file of France, Slovenia or the set is missing, its stations are left out.
+- The program puts a country in a file of its own when its licence in `countries.json` contains SA, share alike, ODbL or Mobilités. A new licence of that kind under another name has to be added there (`STAYS_APART` in `prototype/trains_per_station.py`).
+
 ## 5. When should the meeting end?: `#trials=1&end=on`
 
 A button on the card, then for example "End at 13:45 rather than 14:00: the way home is 34 min shorter." Idea: `ideas/medical-imaging.md`, 5i. `web/meetingend.js`, checked by `checks/site/meeting_end_check.js`.
