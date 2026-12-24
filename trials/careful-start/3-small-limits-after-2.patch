@@ -71,7 +71,7 @@ index 00000000..a6471394
 +  return (isTouched && Math.min(screen.width, screen.height) <= 700) || (/^Apple/.test(vendor) && maxTouchPoints > 1) || Boolean(deviceMemory && deviceMemory <= 4);
 +};
 diff --git a/web/regionmap.js b/web/regionmap.js
-index dcd2f05c..e3bd73e2 100644
+index 3a114538..25cfd0bf 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -28,7 +28,7 @@ export function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 36

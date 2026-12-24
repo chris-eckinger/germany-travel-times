@@ -1,0 +1,281 @@
+diff --git a/checks/site/standstill_check.js b/checks/site/standstill_check.js
+new file mode 100644
+index 00000000..d09c31db
+--- /dev/null
++++ b/checks/site/standstill_check.js
+@@ -0,0 +1,43 @@
++// The last safety net (web/standstill.js): a worker is made to hang for good, and the page has to go on by itself, with the same places and all values.
++// A slow device and a slow line must not set it off.
++//     node checks/site/standstill_check.js <folder with the packed page, vendor/ in it> [laptop|phone]
++const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
++const [folder, size = "laptop"] = process.argv.slice(2); let wrong = 0;
++const check = (name, passed, detail) => { if (!passed) wrong++; console.log((passed ? "ok      " : "FAILED  ") + name + ": " + JSON.stringify(detail)); };
++// Where work is taken up, by file; the work at which it hangs. A helper is started by the search, where the browser's tool cannot change its program: the search loses its job instead. The worker asks the check whether to hang, so that it can be let off.
++const HANGS = { "tileworker.js": ["earlier = earlier.then(() => handle(event.data))", "type"], "regionsearch.js": ["earlier = earlier.then(() => handle(event.data))", "event.data.type"], "a helper": ["worker.postMessage(Object.assign({ id }, message))", "message.job"] };
++const SHORT = [["Berlin", 525250000, 133690000], ["Hamburg", 535530000, 99930000]];
++// More places than are held one by one: they are worked through as a list (listmap.js).
++const LONG = [["Berlin", 52.525, 13.369], ["Hamburg", 53.553, 9.993], ["Munich", 48.14, 11.56], ["Cologne", 50.943, 6.959], ["Frankfurt", 50.107, 8.663], ["Stuttgart", 48.784, 9.182], ["Leipzig", 51.345, 12.381], ["Dresden", 51.04, 13.732], ["Hanover", 52.377, 9.741], ["Nuremberg", 49.446, 11.082], ["Bremen", 53.083, 8.813], ["Erfurt", 50.972, 11.038], ["Kiel", 54.315, 10.132], ["Rostock", 54.078, 12.131], ["Mannheim", 49.479, 8.469], ["Freiburg", 47.997, 7.842], ["Kassel", 51.313, 9.446], ["Dortmund", 51.518, 7.459], ["Augsburg", 48.365, 10.886], ["Ulm", 48.399, 9.983], ["Mainz", 50.001, 8.259], ["Schwerin", 53.635, 11.407], ["Magdeburg", 52.13, 11.627], ["Potsdam", 52.392, 13.067]].map(([name, latitude, longitude]) => [name, Math.round(latitude * 1e7), Math.round(longitude * 1e7)]);
++(async () => {
++  const key = /storageKey: "([^"]+)"/.exec(fs.readFileSync(path.join(folder, "settings.js"), "utf8"))[1]; await serve(path.resolve(folder)); const browser = await chromium.launch();
++  async function visit({ file: name, at, times = 0, places = SHORT, slowness = 1, isSlowLine = false }) {
++    const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }); let left = times; const file = name === "a helper" ? "regionsearch.js" : name;
++    await context.route((url) => url.pathname === "/hangs", (route) => route.fulfill({ body: left-- > 0 ? "yes" : "no" }));
++    if (file) await context.route((url) => url.pathname.endsWith("/" + file), (route) => {
++      const text = fs.readFileSync(path.join(folder, file), "utf8"), [taken, kind] = HANGS[name]; if (text.split(taken).length !== 2) throw new Error(file + " has changed");
++      route.fulfill({ contentType: "text/javascript", body: text.replace(taken, () => name === "a helper" ? `(${kind} === "${at}" && hangsNow()) || ${taken}` : `(${kind} === "${at}" && hangsNow() ? earlier = new Promise(() => {}) : 0), ${taken}`) + '\nfunction hangsNow() { const asked = new XMLHttpRequest(); asked.open("GET", "/hangs?" + Math.random(), false); asked.send(); return asked.responseText === "yes"; }' });
++    });
++    if (isSlowLine) await context.route((url) => url.pathname.endsWith(".bin"), async (route) => { await new Promise((resolve) => setTimeout(resolve, 2000)); await route.continue().catch(() => {}); });
++    const page = await context.newPage(); const errors = []; page.on("pageerror", (error) => errors.push(error.message));
++    if (slowness > 1) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: slowness });
++    await page.goto(address + "lists.json"); await page.evaluate(([key, places]) => localStorage.setItem(key, JSON.stringify({ places: places.map(([name, a, o]) => ({ identifierText: "", name, weight: 1, point: [a, o] })) })), [key, places]);
++    const began = Date.now(); await page.goto(address);
++    await page.waitForFunction((count) => { const g = globalThis.germanyTravelTimes; return g && g.regionMap && (g.regionMap.state.failure || g.isReady() && g.isComplete() && g.countedPlaces() === count && !g.regionMap.searchesLeft()); }, places.length, { timeout: 150000, polling: 200 }).catch(() => {});
++    const seen = await page.evaluate(() => { const g = germanyTravelTimes, { regionMap } = g, tiles = [[52.5, 13.4], [53.55, 10], [51.3, 12.4], [48.1, 11.6]].map(([latitude, longitude]) => g.tileAtPoint(latitude, longitude)); return { restarts: regionMap.state.restarts || 0, failure: regionMap.state.failure, counted: g.countedPlaces(), isComplete: g.isComplete(), values: tiles.map((tile) => regionMap.valueAt(tile, true)), note: document.getElementById("startNote").textContent }; });
++    await context.close(); return { ...seen, seconds: Math.round((Date.now() - began) / 1000), errors };
++  }
++  const calm = await visit({}); check("undisturbed", calm.isComplete && !calm.restarts && !calm.errors.length, calm);
++  const isWhole = (seen) => seen.isComplete && seen.counted === 2 && !seen.failure && !seen.errors.length && JSON.stringify(seen.values) === JSON.stringify(calm.values);
++  for (const [name, file, at] of [["a tile worker hangs at its first work", "tileworker.js", "work"], ["a tile worker hangs at the question for the stations", "tileworker.js", "accessOf"], ["the search hangs", "regionsearch.js", "search"], ["a helper of the search hangs", "a helper", "profiles"]]) {
++    const seen = await visit({ file, at, times: 1 }); check(name + ": it goes on by itself, same values", seen.restarts === 1 && isWhole(seen), seen);
++  }
++  const calmList = await visit({ places: LONG }); check("a long list, undisturbed", calmList.isComplete && calmList.counted === LONG.length && !calmList.restarts, calmList);
++  for (const [name, file, at] of [["a tile worker hangs in a long list", "tileworker.js", "listProfiles"], ["the search hangs in a long list", "regionsearch.js", "search"]]) {
++    const seen = await visit({ places: LONG, file, at, times: 1 }); check(name + ": it goes on by itself, same values", seen.restarts === 1 && seen.isComplete && seen.counted === LONG.length && !seen.failure && JSON.stringify(seen.values) === JSON.stringify(calmList.values), seen);
++  }
++  const forGood = await visit({ file: "regionsearch.js", at: "search", times: 1000 }); check("it hangs every time: the visitor is told, with a button", forGood.failure && /Try again/.test(forGood.note), forGood);
++  const slow = await visit({ slowness: 6 }); check("a slow device does not set it off", isWhole(slow) && !slow.restarts, slow);
++  const line = await visit({ isSlowLine: true }); check("files that take 2 s to answer do not set it off", isWhole(line) && !line.restarts, line);
++  console.log(wrong ? wrong + " FAILED" : "PASSED"); process.exit(wrong ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/web/data.js b/web/data.js
+index cfe9ac6f..9637ab9e 100644
+--- a/web/data.js
++++ b/web/data.js
+@@ -128,7 +128,12 @@ async function inTurn(work) {
+ 
+ // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
+ // A file the site does not have (status 404 and the like) is not asked for twice.
+-export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
++// isLoading: whether a file is on its way in this thread, the pauses between the tries included (standstill.js).
++let filesUnderWay = 0;
++export const isLoading = () => filesUnderWay > 0;
++const counted = async (work) => { filesUnderWay++; try { return await work(); } finally { filesUnderWay--; } };
++export const download = (file, options) => counted(() => downloadInTries(file, options));
++async function downloadInTries(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
+   const address = new URL(file, import.meta.url).href, part = emptyPart(address);
+   for (let attempt = 0; ; attempt++) {
+     const before = part.length, result = await inTurn(() => downloadOnce(address, fetchOptions, part));
+@@ -164,7 +169,8 @@ async function openDataCache() {
+ // The file is handed over as soon as it is here; it is written into the storage meanwhile (beingKept: until that is done, a
+ // second request for it in the same thread gets the same bytes and does not download it again).
+ const beingKept = new Map();
+-export async function fetchDataFile(file) {
++export const fetchDataFile = (file) => counted(() => fetchOrFind(file));
++async function fetchOrFind(file) {
+   if (beingKept.has(file)) return beingKept.get(file);
+   const address = new URL(file, import.meta.url).href;
+   const cache = await openDataCache();
+diff --git a/web/keptlists.js b/web/keptlists.js
+index f10b84d0..40b3c58d 100644
+--- a/web/keptlists.js
++++ b/web/keptlists.js
+@@ -130,6 +130,8 @@ export function createKeptLists(page) {
+     isComing: (region, name) => Boolean(list && list.coming.has(idOf(region, name))),
+     names: () => (list && list.name ? [list.name] : []),
+     clear() { clearTimeout(quietTimer); if (list) { list.pieces.clear(); list.isChanged = false; } },
++    // The workers have been replaced: nothing they were asked is answered any more.
++    forgetRequests() { for (const resolve of requests.values()) resolve({ packed: null, sums: null, gaps: [] }); requests.clear(); },
+     fromWorker(message) { const resolve = requests.get(message.request); requests.delete(message.request); if (resolve) resolve(message); },
+   };
+ }
+diff --git a/web/regionhelper.js b/web/regionhelper.js
+index 992fa273..1e0d440a 100644
+--- a/web/regionhelper.js
++++ b/web/regionhelper.js
+@@ -2,7 +2,7 @@
+ // before it takes the next, so its memory stays that of the largest region.
+ // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
+ import { settings } from "./settings.js";
+-import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
++import { fetchDataFile, noteUsualSpeed, isLoading, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
+ import { ofFeed } from "./countries.js";
+ import { walkFrom } from "./directwalk.js";
+ import { withWalks } from "./regions.js";
+@@ -276,7 +276,7 @@ const jobs = {
+ // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
+ let earlier = Promise.resolve();
+ onLoading((loaded) => self.postMessage({ loaded }));
+-self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
++self.onmessage = ({ data }) => { if (data.job === "isBusy") self.postMessage({ id: data.id, memoryBytes: engine ? engine.memory_bytes() : 0, isBusy: isLoading() }); else if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
+ async function work(data) {
+   try {
+     const answer = await jobs[data.job](data), handed = [];
+diff --git a/web/regionmap.js b/web/regionmap.js
+index df019d63..80261565 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -11,7 +11,8 @@ import { createAccumulator } from "./combine.js";
+ import { createListMap } from "./listmap.js";
+ import { createPlaceTimes } from "./several.js";
+ import { joinSets, joinSummits } from "./regionsets.js";
+-import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, sendThrough, unpackStream, usualSpeed } from "./data.js";
++import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, sendThrough, unpackStream, usualSpeed, isLoading } from "./data.js";
++import { watchForStandstill } from "./standstill.js";
+ import { withCity } from "./search.js";
+ import { mercatorHeight } from "./tiles.js";
+ import { openKeptSearches } from "./keptsearches.js";
+@@ -136,7 +137,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+ 
+   // ---- chunks --------------------------------------------------------------------------------------------------------
+   const chunks = new Map();                            // region -> { worker, a, b, c }
+-  const workers = [], loadOfWorker = [];
++  const workers = [], loadOfWorker = []; let standstill = { heard() {} };
+   // The tiles of a chunk come twice: first where they lie (isOutline), then with their residents and what is known from their walks.
+   const hasWalks = ({ geometry }) => Boolean(geometry && !geometry.isOutline);
+   // Whether every stop its tiles walk to is known, those of additional sets included. They can come later than the tiles.
+@@ -285,6 +286,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     one.askedParts.push(...lacking); search.postMessage({ type: "theRest", identifier: one.identifier, regions: lacking });
+   }
+   function fromSearch(data) {
++    if (data.type === "busy") { answerBusy(data); return; } standstill.heard();
+     if (data.type === "failed") { fail(data.text); return; }
+     if (data.type === "canonical") { canonical = data.canonical; return; }
+     if (data.type === "arrived") { noteLoading(data.bytes); return; }
+@@ -508,6 +510,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // What was kept cannot be read any more: the place is searched as if nothing had been kept. Under a new number, so that nothing of the former is taken for it.
+   function searchAnew(one) {
+     if (!one || !one.isKept) { if (one) fail("The times of a place are missing"); return; }
++    replaceSearch(one);
++  }
++  function replaceSearch(one) {
+     dropSearch(one); state.isDone = false; if (!target.has(one.key)) return;
+     const next = { key: one.key, identifier: nextIdentifier++, job: one.job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: one.usedAt, isLookedUp: true, isAskedFor: true, clears };
+     searches.set(one.key, next); askAccess(next); if (!isLong()) prepareSearch(); look(); searchNext();
+@@ -779,7 +784,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
+   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
+   let restTimer = 0;
+-  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
++  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; restartsInARow = 0; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
+   // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
+   // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
+   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
+@@ -984,6 +989,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function idOf({ region, geometry }, tile) { const position = geometry.positions[tile], isSmall = geometry.small[tile]; return [(((position & 0x3FFF) << 18) | 0x3FFFF | (isSmall ? 0 : 7 << 18)) >>> 0, ((index.regions[region].high & 0x000FFFF0) | 0x08000000 | ((8 + isSmall) << 20) | (position >>> 14)) >>> 0]; }
+   const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
+   function receive(message, number) {
++    if (message.type === "busy") { answerBusy(message); return; } standstill.heard();
+     if (message.type === "failed") fail(message.text);
+     else if (message.type === "unreadable") searchAnew(byIdentifier(message.place));
+     else if (message.type.startsWith("sums")) keptLists.fromWorker(message);
+@@ -1026,12 +1032,39 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     return rowsOfRegions.get(region);
+   }
+   readPicture().catch(() => { /* told by the first search */ });
+-  for (let number = 0; number < limits.workers; number++) {
++  function startWorker(number) {
+     const worker = new Worker(new URL("tileworker.js", import.meta.url), { type: "module" }); worker.onmessage = (event) => receive(event.data, number); worker.onerror = (event) => fail(event.message || "a worker stopped");
+     worker.postMessage({ type: "start", index, folder, engineFile: "tiles.wasm", unpackedMost: limits.unpacked, widestGap: settings.widestGapOnFootMetres, walkingKilometresPerHour: settings.walkingKilometresPerHour, detourFactor: settings.directWalkDetourFactor, noConnection: settings.noConnectionMinutes });
+     if (tileSets) worker.postMessage({ type: "sets", tileSets });
+-    workers.push(worker); loadOfWorker.push(0);
++    if (summits) worker.postMessage({ type: "summits", found: summits });
++    workers[number] = worker;
++  }
++  for (let number = 0; number < limits.workers; number++) { startWorker(number); loadOfWorker.push(0); }
++
++  // ---- when nothing moves any more -----------------------------------------------------------------------------------
++  // The workers are asked whether they are busy (standstill.js). If all are idle although values are still to come, new ones take their place and what
++  // is open begins again; what is finished stays. The second time in a row without anything finished in between, the visitor is told, with "Try again".
++  const waitingForBusy = new Map(); let nextQuestion = 1, restartsInARow = 0;
++  function answerBusy({ question, isBusy }) { const resolve = waitingForBusy.get(question); waitingForBusy.delete(question); if (resolve) resolve(isBusy); }
++  const askWhetherBusy = (worker) => new Promise((resolve) => { const question = nextQuestion++; waitingForBusy.set(question, resolve); worker.postMessage({ type: "isBusy", question }); });
++  const isOpen = () => target.size > 0 && !state.isDone && !state.failure && !lead && !heading;
++  function startAgain() {
++    console.warn("The calculation stood still; it begins again"); state.restarts = (state.restarts || 0) + 1; waitingForBusy.clear();
++    if (++restartsInARow > 2) { restartsInARow = 0; fail("the calculation stood still"); return; }
++    endSearch(); lists.giveUp();
++    workers.forEach((worker, number) => { worker.terminate(); heldBy[number] = new Map(); startWorker(number); });
++    for (const resolves of waitingForKept.values()) for (const resolve of resolves) resolve(null); waitingForKept.clear();
++    for (const resolve of waitingForPart.values()) resolve({ counts: null, bytes: null }); waitingForPart.clear(); keptLists.forgetRequests();
++    for (const known of [waitsOfTiles, endWalksOfTiles]) for (const [name, found] of known) if (found === null) known.delete(name);
++    for (const chunk of everyChunk()) { chunk.asked.clear(); chunk.outdated.clear(); if (!hasWalks(chunk)) chunk.isAsked = chunk.isOutlineAsked = false; }
++    for (const one of [...searches.values()]) {
++      if (one.isSearched && one.open) { replaceSearch(one); continue; }                      // packing was under way: part of its times went with the workers
++      if (one.position) announcePlace(one);
++      if (!one.isSearched) { one.isBegun = one.isAccessAsked = false; if (!one.access && one.isLookedUp) askAccess(one); }
++    }
++    look(); searchNext(); onChange("search");
+   }
++  standstill = watchForStandstill({ isOpen, ask: () => [Promise.resolve(isLoading()), ...[...workers, search].filter(Boolean).map(askWhetherBusy)], onStandstill: startAgain });
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 7d5fcd66..1bede7f0 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -26,7 +26,7 @@
+ //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
+ // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
+ import { settings } from "./settings.js";
+-import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data.js";
++import { fetchDataFile, isLoading, onLoading, readContainerDirectory, unpackStream } from "./data.js";
+ import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
+ import { gapsAround } from "./directwalk.js";
+ 
+@@ -528,7 +528,7 @@ async function searchProfiles(message) {
+ }
+ 
+ let earlier = Promise.resolve();
+-self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
++self.onmessage = (event) => { if (event.data.type === "isBusy") Promise.all(helpers.map((helper) => helper.ask({ job: "isBusy" }))).then((answers) => report({ type: "busy", question: event.data.question, isBusy: isLoading() || answers.some((one) => one.isBusy) }), () => {}); else if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
+ async function handle(message) {
+   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "rest") { for (const helper of helpers) helper.end(); helpers = []; } else if (message.type === "forgetList") lists.delete(message.list); else if (message.type === "calculate") { await wakeHelpers(); await calculate(message); } else if (message.type === "search") { await wakeHelpers(); await (message.places || message.list ? searchList(message) : searchProfiles(message)); } }
+   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
+diff --git a/web/standstill.js b/web/standstill.js
+new file mode 100644
+index 00000000..a965e1f0
+--- /dev/null
++++ b/web/standstill.js
+@@ -0,0 +1,20 @@
++// The last safety net of the map: notices when a calculation is open and nobody works on it any more, whatever the cause.
++// isOpen(): something is still to come. ask(): one promise per worker, of whether it is busy or loading; a worker in the middle of a calculation
++// does not answer, and that counts as busy. So a slow device or a slow line never looks like a standstill. onStandstill(): starts the open work again.
++const LOOK_EVERY = 2000, SILENT_FOR = 8000, ANSWER_WITHIN = 1500;
++export function watchForStandstill({ isOpen, ask, onStandstill }) {
++  let heardAt = performance.now(), idleRounds = 0, isAsking = false;
++  const heard = () => { heardAt = performance.now(); idleRounds = 0; };
++  document.addEventListener("visibilitychange", heard);
++  setInterval(async () => {
++    if (document.hidden || !isOpen()) { heard(); return; }
++    if (isAsking || performance.now() - heardAt < SILENT_FOR) return;
++    isAsking = true; const since = heardAt;
++    const areBusy = await Promise.race([Promise.all(ask()).then((answers) => answers.some(Boolean), () => true), new Promise((resolve) => setTimeout(resolve, ANSWER_WITHIN, true))]);
++    isAsking = false; if (heardAt !== since || !isOpen()) return;
++    if (areBusy) { idleRounds = 0; return; }
++    if (++idleRounds < 2) return;                              // twice in a row: between two steps of its work a worker can look idle for a moment
++    heard(); onStandstill();
++  }, LOOK_EVERY);
++  return { heard };
++}
+diff --git a/web/tileworker.js b/web/tileworker.js
+index a58af97d..5ed8827c 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -14,7 +14,7 @@
+ //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
+ // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+ import { createListWork } from "./listwork.js";
+-import { download, fetchDataFile, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
++import { download, fetchDataFile, isLoading, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+ import { inflate, openKeptSearches } from "./keptsearches.js";
+ import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
+@@ -315,6 +315,7 @@ const walksKnown = new Map();
+ function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
+ onLoading((bytes) => postMessage({ type: "arrived", bytes }));
+ self.onmessage = (event) => { const { type, region, classes } = event.data;
++  if (type === "isBusy") { postMessage({ type: "busy", question: event.data.question, isBusy: isLoading() }); return; }                       // standstill.js
+   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
+   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
+   if (type === "outline") { for (const name of classes) sendOutline(region, name).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }

@@ -290,7 +290,7 @@ index 62064e26..a9812027 100644
      },
    });
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 39773548..dcd2f05c 100644
+index 8fd125a3..3a114538 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -34,9 +34,11 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(

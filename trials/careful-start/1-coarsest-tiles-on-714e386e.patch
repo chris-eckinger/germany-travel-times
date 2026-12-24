@@ -11,7 +11,7 @@ index db31db75..9ce2fd25 100644
  - *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now twelve per worker (see the last paragraph of this section), ordered by the parts of the timetable, and each part goes once everything in it is packed.
  - *An engine never shrinks.* London and around (region 30) needs 154 MB on a weekday and 201 MB on a Friday, region 37 78 and 115 MB, nearly all others 20 to 70. A helper above 100 MB is replaced after its region. Ending the worker gives the memory back at once; letting go of the engine alone did not in WebKit.
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 9f148b88..39773548 100644
+index df019d63..8fd125a3 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -35,8 +35,9 @@ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
