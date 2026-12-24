@@ -81,6 +81,7 @@ export const settings = {
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
   // The filter "Show tiles": tiles outside the chosen times turn grey. Which of these greys stands farthest from the colours at the edge of the range is chosen by restGreyFor
   // (combine.js) from "apart": per colour of the scale how far each grey stands from it. Made and explained by checks/rest_greys.mjs.
+  suitColours: [["#6d65fe", "#a8a3fc", "#d5d3fb"], ["#ada21e", "#cdc77b", "#e6e3c1"], ["#a80391", "#ca6abd", "#e5badf"], ["#1d9387", "#7abeb7", "#c0dfdc"]],      // trial "suits": one row a place, strong, middle, pale
   restGreys: { colours: ["#e2e2e2", "#a0a0a0", "#767676"], favour: 10, restsAfter: 300, apart: [[195,212,256], [303,235,206], [114,128,193], [221,133,108], [397,304,217], [170,204,258], [281,242,242], [137,162,218], [213,122,95], [319,237,189], [473,386,318], [107,131,200], [182,111,122], [305,204,138], [468,377,269], [252,171,67]] },
   // The stops of the filter slider: every "every" minutes up to "upTo" minutes.
   filterFineSteps: [{ upTo: 60, every: 1 }, { upTo: 180, every: 5 }, { upTo: 360, every: 15 }, { upTo: 1440, every: 60 }],

@@ -447,6 +447,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
   #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
   #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
   #printSheet #legendNote { display: block; }
+  #printSheet :is(#suitsButton, #secondEnd) { display: none; }
   #printSheet .sheetSmall { font-size: 8pt; color: #444; }
 }
 @media print and (orientation: landscape) {   /* the words beside the map */
