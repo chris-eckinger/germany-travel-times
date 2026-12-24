@@ -32,3 +32,26 @@ Not counted again, because the country's notes settle it: France, Czechia (buses
 
 Not checked: Flanders and Brussels buses, buses in Latvia and Spain, Slovenia's Sunday 3 January, Great Britain's buses on that Sunday. Their sources were not at hand, refuse automated access or end before.
 **A small open point:** the weekend trams of The Hague and Rotterdam are 5 to 6 % too few. Taking HTM, RET and EBS from 9 and 10 January would cure it; it needs a new build of the Netherlands.
+
+## Trains on Sunday evening, 16:00 to 22:00 (`evening.py <GTFS file>`)
+
+People travel back then, and a figure for the whole day would hide missing trains. 3 January against 10 January. **Stops made** tell more than trains, because works from 9 January on cut trains in two.
+
+| Country | Trains | Stops made | |
+|---|---|---|---|
+| Slovakia | 466 / 473 | **-1.0 %** | Missing on 3 January: Ex 651, R 855 (from Bratislava), R 925 (Zvolen - Košice), four local trains |
+| Spain, local | 1,076 / 1,081 | -0.5 % | |
+| Sweden | 925 / 935 | -0.4 % | SJ's fast trains 34 instead of 40, chiefly Stockholm - Gothenburg |
+| Romania | 469 / 470 | -0.3 % | uses 17 January now |
+| Estonia, Ireland, Latvia, Lithuania, South Tyrol | equal | 0.0 % | |
+| France (SNCF) | 2,160 / 2,173 | +0.1 % | |
+| Finland, Netherlands | 356 / 354, 1,704 / 1,689 | +0.2 % | |
+| Czechia | 2,202 / 2,195 | +0.4 % | |
+| Denmark | 755 / 750 | +0.9 % | |
+| Germany | 11,065 / 11,036 | +1.1 % | long-distance trains 247 / 237 |
+| Spain, long distance | 538 / 523 | +3.9 % | more trains than usual: the end of the holidays |
+| Belgium | 803 / 858 | +4.7 % | |
+| Norway | 372 / 394 | +5.5 % | |
+| Luxembourg | 186 / 179 | +29.7 % | works from 9 January |
+
+So 3 January stands for an ordinary Sunday evening, and is better than 10 January where works begin. Not counted: Great Britain, Slovenia. Cyprus and Iceland have no trains.
