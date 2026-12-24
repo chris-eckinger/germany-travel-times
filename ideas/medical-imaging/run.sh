@@ -121,3 +121,5 @@ mkdir -p $W/grain; for i in 0 1 2 3; do seq $((270 + 540 * i)) 2160 1619097 > $W
 python3 $OLDPWD/ideas/medical-imaging/grain.py $W grain.png
 # idea 5zi, the right section of the map (needs out/wf, out/wt); the pictures come from the page itself with the trial of opening.patch
 python3 $OLDPWD/ideas/medical-imaging/right_section.py $W
+# idea 5zj, all places at once: SITE is a folder with the page in trial/, REPOSITORY a checkout of the page's branch
+for MOST in "" 1; do MOST=$MOST node $OLDPWD/ideas/medical-imaging/all_at_once_check.js $SITE $REPOSITORY laptop 3 5 8; done

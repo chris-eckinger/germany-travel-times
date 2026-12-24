@@ -45,6 +45,7 @@
 | 5zg | **Say only what is unusual:** instead of many extra lines in a tile's card, one line, and only where something is out of the ordinary. From laboratory reports | rule for the card, suggestion | six possible lines, 260,000 pairs of home and place: 81% need none, 12% one, 7% more |
 | 5zh | **The grain of the country:** which way is it quick from here? Little dashes over the map point along the quicker direction. From pictures of nerve paths in the brain | method, works as a picture, suggestion | from 2,801 starts in Germany: along is 13% quicker than across in the middle case, 27% in every tenth; two halves of the data agree to 6 degrees. The Upper Rhine, the Lower Elbe and the star around Berlin appear by themselves |
 | 5zi | **The right section of the map:** show a single place closer than now. From setting the length of a CT scan by the patient | method, clearer picture; **trial built, off:** `opening=closer` | places whose view is over 80% one colour range: phone 42% -> 6%, laptop 43% -> 22%. No slower |
+| 5zj | **All places at once, not one after the other:** the page's quick way for long lists already from 3 places on. From ultrasound that lights up the whole picture in one go | method, speed, measured in the page | the same picture. Laptop, 8 places: complete after 14 to 15 instead of 30 to 31 s; phone size, 6 places: 14 instead of 33 s; less memory. Price: a changed weight takes 2 to 4 s instead of 0.2 to 0.4 |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1421,6 +1422,41 @@ On the phone 9.5 and not 10: nearly the same gain, and more of the land around s
 - For big cities the phone gains less: 21% -> 4%, and the middle of the city fills more of the view.
 - Computer with a phone's screen size, not a real phone. The table rests on every 81st tile, at zoom 9.5 on some 66 tiles per place, and on Germany only.
 
+## 5zj. All places at once, not one after the other
+
+**Principle.** Ordinary ultrasound draws its picture line by line, one sound beam for each. The quick kind sends one broad wave through everything and works out all lines from the one echo; a few waves from different angles laid together give back the sharpness.
+
+**Sources.** From PubMed, abstracts only: [laying together a few broad waves, 2009](https://doi.org/10.1109/TUFFC.2009.1067) (a tenth of the shots for a picture as good); [review, 2014](https://doi.org/10.1109/TUFFC.2014.6689779) (over 1,000 pictures a second).
+
+**Here.** The page has both ways already. Up to 12 places (6 on phones) it searches one place after the other and keeps each one's times. Above that it takes all places in one pass and keeps only the sums. The odd result on the page of 4ab0d4b7: **12 places are complete after 42 s, 13 after 19 s.**
+
+**Tried** (`all_at_once_check.js`): only the number in `web/settings.js` changed (`severalMostPlaces`, `severalMostPlacesOnPhones` to 1), so that every list goes the long lists' way. Places in Germany, whole list in view, Chromium, 4 cores. Laptop two rounds, phone size one.
+
+| Seconds: now -> all at once | First colours | Complete | Then Friday | Then a closer view | Then another weight | Most memory |
+|---|---|---|---|---|---|---|
+| Laptop, 3 places | 3.0 to 3.1 -> 6.0 to 6.5 | 12 -> 9 | 12 to 13 -> 6 to 7 | 3 -> 4 to 5 | 0.2 to 0.3 -> 2.1 to 2.3 | 2.0 -> 1.2 GB |
+| Laptop, 5 | 3.1 to 3.5 -> 7.1 to 7.6 | 19 to 20 -> 12 to 13 | 20 -> 9 | 5 -> 5 to 6 | 0.2 to 0.4 -> 3.2 to 3.5 | 2.2 -> 1.7 GB |
+| Laptop, 8 | 3.2 to 3.5 -> 8.0 to 9.2 | 30 to 31 -> 14 to 15 | 33 to 35 -> 11 | 10 -> 7 | 0.2 to 0.4 -> 3.5 to 3.6 | 2.5 -> 1.9 GB |
+| Phone size, 3 | 3.2 -> 3.7 | 17 -> 10 | 18 -> 7 | 4 -> 4 | 0.2 -> 3.1 | 1.5 -> 1.0 GB |
+| Phone size, 6 | 3.5 -> 4.2 | 33 -> 14 | 35 -> 10 | 8 -> 6 | 0.3 -> 4.2 | 1.7 -> 1.5 GB |
+
+**The picture was the same to the last pixel** in all steps of all lists (checksum of the map, 4 pictures per run).
+
+- "First colours" now are those of one place alone, not of the list. All at once, a region gets its colours from the pass over all places; that follows from how the pass is built (`web/listmap.js`), I did not look at it separately.
+- 2 places: complete after 7.5 instead of 9.1 s, first colours after 5.4 instead of 3.0 s (one run). Not worth it.
+- The session on perception has a trial that puts up to 3 places into one search ("together", its section 6b): 5 places 7.4 instead of 8.9 s, 12 places 16 instead of 22.6 s. It compared the long lists' way only from 25 places on.
+
+**Proposal.** The long lists' way from 3 places on, while the map shows the average. On phones first, where the gain is largest and the first colours hardly later.
+
+**What it costs, and has to be solved first**
+- A changed weight: 2 to 4 s instead of at once. Way out: once the map is complete, work out the single places in the quiet time behind it. Not built.
+- "Longest trip" needs the single places' times. It would have to go today's way when it is chosen.
+- The card of a tile names each place's time all the same, with the same numbers: with 5 places 1.6 instead of 1.0 s after the tap (one run).
+
+**Kind.** The ultrasound was the reminder to look; the method was in the page.
+
+**Where it breaks down.** In ultrasound one broad wave blurs and costs sharpness. Here nothing is lost, it is the same sum in another order.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1430,6 +1466,7 @@ On the phone 9.5 and not 10: nearly the same gain, and more of the land around s
 
 | Idea | Outcome |
 |---|---|
+| **For lists: work out other tiles for each place,** so that the errors do not add up, as ultrasound pictures from several angles are laid together (also on the untried list of `astro-physics.md`) | **Not worth building.** With 5 places in view of Germany the searches take about 16 of 19 s; the tiles are the small part. Looking for this led to idea 5zj |
 | **Do quicker maps lose the small spots?** Eye tests got quicker by asking less and using the neighbouring points. On average they stay good, but a comparison of 2,519 eyes ([2026](https://doi.org/10.1002/ovs2.70032), PubMed, abstract) found that the quicker test misses 46% of the known blind spots of one point, the slower one 26% | **No, not when hours are left out** (`small_spots.py`, 96 places, Germany, both directions). A small spot is a tile at least 25% and 10 minutes quicker or slower than its surroundings: 0.5% and 0.4% of the tiles. From two hours (8 and 17 h) instead of 14, 98% of the quick and 93% of the slow spots are still seen, from five hours 100 and 99%; hardly any appear that are none. The slow spots have the wrong colour more often (25% with two hours, all tiles 12%). Reason: every tile is still calculated by itself. The danger lies in methods that fill in tiles **from their neighbours**: they should be judged on the small spots separately, not by the average |
 | **Half a scan** (`half_scan.py`). In MRI one half of the measurement is nearly the mirror of the other, so many scanners measure little more than half and take the difference from the middle part ([2021](https://doi.org/10.1002/mrm.28417), from PubMed, abstract). So: "to" from the finished "from", another day from the finished Mon-Thu, corrected by the places of the list that are done | **Already there**, noticed too late: `astro-physics.md`, 14, and `earth-weather.md`, 3, with the same figures (one place 84%, lists 85 to 93% right without any work). Two additions. **Saturday:** 83% for one place (worst 63), 89% for the ESN list; with 5 of its 47 places finished 95%. **A careful start:** the correction from a single finished place makes the picture worse (ESN list, other direction: 84 instead of 88%, worst order 72). Taken only by the share k/(k+2) for k finished places it gives 90% (87), and it is as good as the full one later: 93% after 5, 95% after 11. Lists of 5 with one finished place gain nothing (89%, and a worst case of 74 instead of 82) |
 | **How long am I away for an hour's appointment?** (`appointment.c`, `appointment.py`). Cancer patients say that short visits turn into whole days, with the way and the waiting ([2024](https://doi.org/10.1001/jamanetworkopen.2024.47649), 47 interviews, from PubMed, abstract). So: from setting out until being home again, for an hour in one of 96 places in Germany, starting at 8, 10, ... 18 h, Monday to Thursday, 19,989 homes | **The map already gives the right answer.** Its two averages plus the hour, against the real absence at the six starting times: for 30 to 90 minutes each way, the middle home is away 3 to 6 minutes *less* than that sum; every tenth is over 11 to 15 minutes longer away, every tenth over 21 to 22 minutes shorter. The averages include waiting before setting out, which stands in for being early and for waiting afterwards. A figure of its own is not worth it. Weak only on long ways: from 2 to 3 hours each way, the worst of the six starting times costs 28 minutes more than the best (middle), every tenth home over 68. Sundays not tried. By the way: one such question for all homes at once takes 0.17 s |
@@ -1594,9 +1631,12 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Direction of water in the brain, as a picture | four searches, three abstracts | idea 5zh. Nerve *paths* are 5g and 5h |
 | Pictures with two energies; bones taken out of the X-ray | two searches, three abstracts from PubMed ([2021](https://doi.org/10.1148/rycan.2021200097), [2023](https://doi.org/10.1001/jamanetworkopen.2022.53820), [2013](https://doi.org/10.2214/AJR.12.8877)) | splitting a picture into what it is made of. For us riding, waiting, walking: already tried by the living-navigation and earth-weather sessions. Taking away what covers the rest (bones; for us the distance) is what 5zh does |
 | Rationing one's strength in long illness; nurses' rounds; how long a medicine lasts | five searches, two abstracts | nothing new: "how often" as a weight exists (`ideas/fair-division.md`, 14) |
-| **Open in the core of the field:** pictures from few slices (tomosynthesis), ultrasound from several angles laid together, sharper pictures from several blurred ones, travelling through the body, texture | not yet read | next |
+| **Open in the core of the field:** sharper pictures from several blurred ones, travelling through the body, texture | not yet read | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
+| Ultrasound from several angles laid together; one broad wave instead of line by line | three searches, four abstracts from PubMed (idea 5zj; [systems, 2011](https://doi.org/10.1098/rsfs.2011.0027), [2021](https://doi.org/10.1038/s41598-021-97717-2)) | idea 5zj |
+| Pictures from few slices (tomosynthesis): how thick should a slice be? | two searches, two abstracts from PubMed ([2023](https://doi.org/10.1259/bjr.20220967), [2019](https://doi.org/10.1007/s00330-018-5978-x)) | six thick slices instead of many thin ones: read in 24 to 41% less time, as exact in one study, some cancers missed in the other. Our counterpart is parts of the day instead of 24 hours, which the page has |
+| How pictures are hung and the reading room | one search, one abstract ([2022](https://doi.org/10.1016/j.ejrad.2021.110131)) | the view one always wants opens by itself, keys instead of clicks. The page keeps the last view already |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
