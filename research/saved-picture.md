@@ -1,8 +1,8 @@
 # A saved picture in the hands of somebody who has never seen the page
 
-Research note, 24 December 2026. "Save as picture" (trial) makes a picture that is sent on. Whoever gets it has no page, no card and no tap. Do they understand it? Nothing was built.
+Research note, 24 December 2026. "Save as picture" (trial) makes a picture that is sent on. Whoever gets it has no page, no card and no tap. Do they understand it?
 
-**In short:** yes, mostly. All eight readers knew within seconds what the picture is, and with one place nobody took the average for the 10:00 trip. Four small changes make it better:
+**In short:** yes, mostly. All eight readers knew within seconds what the picture is, and with one place nobody took the average for the 10:00 trip. Four small changes make it better. The lead session agreed; they are ready as a patch:
 
 1. **The legend in the colours as they look on the map** (68% over a light ground), instead of full strength.
 2. **"Each colour: the average of these 3 trips."** instead of "Average of all places."
@@ -10,6 +10,8 @@ Research note, 24 December 2026. "Save as picture" (trial) makes a picture that 
 4. **No "1" on the marker when there is only one place.**
 
 ![Before on the left, with changes 1 to 3 on the right](saved-picture/before-after.jpg)
+
+**Patch:** [`picture-words.patch`](saved-picture/picture-words.patch), for `c5d0fa03` (branch `claude/research-walks-tiles`) after [`town_and_name_alert_c5d0fa03.patch`](after-the-spot/town_and_name_alert_c5d0fa03.patch). With unequal weights the sentence is "Each colour: the average of these trips, some count more." Its check, `checks/site/picture_words_check.js`: all 7 passed, without the patch 5 of 7 fail. The check of the name patch still passes with it (all 14).
 
 Own pictures from the published page; map data © OpenStreetMap contributors. The names are invented.
 
@@ -44,4 +46,4 @@ Eight fresh language-model helpers, **not people**, each with one picture and no
 
 ## Limits
 
-Two readers per picture are few, and helpers read small print more patiently than people. Changes 1 to 3 were tried together, so which one helped is my inference from the answers. Change 4 was not tried; it comes from all four readers of the picture with one place asking what the "1" means. Phone view only.
+Two readers per picture are few, and helpers read small print more patiently than people. Changes 1 to 3 were tried together, so which one helped is my inference from the answers. Change 4 was not shown to readers; it comes from all four readers of the picture with one place asking what the "1" means. Phone view only.
