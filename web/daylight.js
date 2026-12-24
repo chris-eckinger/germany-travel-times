@@ -23,8 +23,8 @@ export function sunAt(year, month, day, latitude, longitude) {
 export function secondsIn(moment, timeZone) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(moment).map(({ type, value }) => [type, +value])); return 3600 * parts.hour + 60 * parts.minute;
 }
-// trips: as in overnight.js. When the last trip that is there by a second of the day sets out (seconds of the day), or null.
+// trips: as in overnight.js. The last trip that is there by a second of the day: { leave, arrive } in seconds of the day, or null.
 export function lastThereBy(trips, end) {
-  let leave = null; for (let at = 0; at < trips.length; at += 5) if (trips[at + 4] <= end && (leave === null || trips[at + 3] > leave)) leave = trips[at + 3];
-  return leave;
+  let last = null; for (let at = 0; at < trips.length; at += 5) if (trips[at + 4] <= end && (!last || trips[at + 3] > last.leave)) last = { leave: trips[at + 3], arrive: trips[at + 4] };
+  return last;
 }
