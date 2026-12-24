@@ -2,7 +2,7 @@
 // switches and old links. The old page is opened, used and closed; then the same address serves the new page, in the same browser.
 //     node checks/site/switch_check.js <old site folder> <new site folder>
 const fs = require("fs"), http = require("http"), path = require("path"), playwright = require("playwright");
-const [oldFolder, newFolder] = process.argv.slice(2).map((folder) => path.resolve(folder)), KEY = "germany-travel-times-v1";
+const [oldFolder, newFolder] = process.argv.slice(2).map((folder) => path.resolve(folder)), KEY = "travel-times-v1";
 if (!newFolder) { console.log("Two site folders are needed: the old page and the new one"); process.exit(2); }
 const KINDS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".wasm": "application/wasm", ".png": "image/png", ".svg": "image/svg+xml" };
 let folder = oldFolder, failed = 0, count = 0;

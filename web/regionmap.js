@@ -12,6 +12,7 @@ import { createListMap } from "./listmap.js";
 import { createPlaceTimes } from "./several.js";
 import { joinSets, joinSummits } from "./regionsets.js";
 import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, unpackStream, usualSpeed } from "./data.js";
+import { withCity } from "./search.js";
 import { mercatorHeight } from "./tiles.js";
 import { openKeptSearches } from "./keptsearches.js";
 import { createKeptLists } from "./keptlists.js";
@@ -113,7 +114,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (names.has(region)) { const list = names.get(region); names.delete(region); names.set(region, list); return list; }
     names.set(region, null); if (names.size > 30) names.delete(names.keys().next().value);
     const isHere = (list) => { names.set(region, list); onChange("names"); };
-    fetchDataFile(folder + (index.regions[region].names || "names-" + index.regions[region].cell.slice(0, 7) + ".bin")).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text()).then((text) => isHere(text.split("\n")), () => isHere(undefined));
+    const linesOf = (file) => fetchDataFile(folder + file).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text()).then((text) => text.split("\n"));
+    // The cities before the names come in a file of their own (names_by_region.mjs); without it the names stay as the timetables write them.
+    const { names: file, cities, cell } = index.regions[region], before = cities ? linesOf(cities).catch(() => []) : [];
+    Promise.all([linesOf(file || "names-" + cell.slice(0, 7) + ".bin"), before]).then(([list, cities]) => isHere(list.map((name, at) => { const [city, skip] = (cities[at] || "").split("\t"); return city ? withCity(name, { city, skip: Number(skip) }) : name; })), () => isHere(undefined));
     return null;
   }
   // A cell of resolution 9 can lie just outside the resolution 3 cell of its point's own parent: the regions around are loaded with it.
@@ -241,7 +245,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     }
     lists.giveUp();
     if (state.searching && target.has(state.searching.key)) { if ([...target.keys()].some((key) => searches.get(key) && !searches.get(key).isBegun)) askForTheRest(true); return; }
-    if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
+    if (state.searching) { if (search) search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
     const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun); state.waitingSearches = open.length;
     // On a phone the next search begins once the last place is packed (13 MB instead of 70). That lowers the peak in WebKit by about 100 MB; a change of direction or day takes 2 to 3 s longer, first colours do not.
     if (limits.packsAtOnce && [...searches.values()].filter((one) => one.isSearched && one.raw.length).length) return;       // goes on when it is packed
@@ -501,7 +505,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const middle = [(around.south + around.north) / 2, (around.west + around.east) / 2], found = [];
     for (let number = 0; number < index.regions.length; number++) if (liesIn(number, bounds)) found.push(number);
     const distance = (number) => (index.regions[number].middle[0] - middle[0]) ** 2 + ((index.regions[number].middle[1] - middle[1]) * 0.6) ** 2;
-    return found.sort((one, other) => distance(one) - distance(other));
+    // With a single place the region around it comes before all others: it is the one the visitor has just asked about.
+    const [only] = target.size === 1 ? target.values() : [], rank = (number) => (only && number === regionOf(only.tile) ? 0 : 1);
+    return found.sort((one, other) => rank(one) - rank(other) || distance(one) - distance(other));
   }
   // Every chunk that is needed now: those in view, coarse before fine and the middle before the edge, then those of the watched tiles.
   // After the coarsest class a region comes whole: working out its other classes together costs little more than one of them.
@@ -908,7 +914,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     async currentFiles() {
       const regions = await loadingRegions().catch(() => null); if (!regions) return null;
       const found = [], collect = (value) => { if (typeof value === "string") { if (value.startsWith("data/")) found.push(...value.split(" ")); } else if (value && typeof value === "object") Object.values(value).forEach(collect); }; collect(regions);
-      for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
+      for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, region.cities, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
       for (const set of regions.tileSets || []) found.push(folder + set.order);
       for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
       return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
