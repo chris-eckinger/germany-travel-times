@@ -102,6 +102,7 @@ PYTHON
     WALK_OPTIONS=$options ROUNDS=${ROUNDS:-${options:+10}} STATIONS=$work/walk/own_stations.bin walking/missing_stops.sh "$data/built" "$graph" "$tiles/tiles.bin" "$work/walk/own" "$tiles/population.bin" "$work/missing"
     pack_walks ;;
   main-roads)
+    (cd walking && cargo build --release)          # an older program would not know MAIN_ROADS
     second=$work/main_roads; mkdir -p "$second"
     [ -e "$second/slopes_done" ] || { MAIN_ROADS=1 walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$second/walk_graph" $(outline_relation)
       python3 -I walking/add_slopes.py "$second/walk_graph" "$data/raw/heights"; touch "$second/slopes_done"; }
