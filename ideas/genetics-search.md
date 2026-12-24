@@ -1038,3 +1038,25 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 **Accepted** as a repair for everybody, for the step of the second builder. The patch `trials/pasted-places/pasted_places.patch` fits `web/` of the interface session (56b66084), alone or with `trials/town-names/town_names.patch` in either order; with both, `pasted_links`, `search_order` and `station_order` pass (the station files were those of the packing before).
 
 **Limits.** Short links are what phones share most, probably, and they cannot be read without asking the other company. The other maps can change the form of their links at any time; then the sentence appears instead of a wrong place. Not tried: Safari, Firefox, a phone.
+
+## Slow on foot and slow at changing: does it add up? (genetics; 24 December)
+
+**Principle.** Two genes can do more, or less, together than the sum of what each does alone: epistasis. The test is simple: neither, one, the other, both. According to PubMed, the reviews are "Detecting epistasis in human complex traits" ([10.1038/nrg3747](https://doi.org/10.1038/nrg3747)) and "Epistasis and quantitative traits: using model organisms to study gene-gene interactions" ([10.1038/nrg3627](https://doi.org/10.1038/nrg3627)); abstracts only.
+
+**Here.** The map assumes 4.8 km/h on foot and fixed times for changing. Other sessions have changed one of the two at a time. But whoever walks slowly also changes slowly, and a missed connection could make the two worse together. According to PubMed, a meta-analysis of 23,111 people found mean walking speeds from 5.2 km/h (men of 40 to 49) down to 3.4 km/h (women of 80 to 99) ([10.1016/j.physio.2010.12.004](https://doi.org/10.1016/j.physio.2010.12.004), abstract).
+
+**Trial.** Germany, page engine, 48 places drawn by residents, all inhabited tiles from 1 to 40 km around, Mon-Thu, 6 to 22 h, one way to the place. Slow = 3.6 km/h and a third more time for changing, rounded to 15 s (`trials/slow-walker/slow.mjs`, results in `places.tsv`). Mean over residents for each place; the table shows the middle place and the range.
+
+| | More minutes per trip | Range over the places |
+|---|---|---|
+| Only slow on foot | 8.3 | 3.7 to 30 |
+| Only slow at changing | 2.7 | 1.1 to 8.7 |
+| Both | 12.8 (12% of the trip) | 6.6 to 32 |
+| Both, beyond the sum of the two | 0.3 | -1.3 to 1.7 |
+
+- **It adds up.** The two together cost what they cost alone. In the middle place, for 2% of the people the sum is wrong by 5 minutes or more; in the worst place for 13%.
+- **The good homes stay good.** Of the quickest tenth of the homes, 94% are also in the quickest tenth of the slow walker (87 to 100%).
+
+**What follows.** Nothing to build. Walking speed and change times can be checked one at a time; no trial needs all combinations. And the map's order holds for slower people, only its minutes do not. A sentence for the help, if wanted: "If you walk slowly, count about an eighth on top; the good places stay the same."
+
+**Limits.** One place at a time, up to 40 km. Stops that are too far to be in the walking lists are missing for all alike. Lifts, stairs and wheelchairs are another question. The third for changing is my assumption.
