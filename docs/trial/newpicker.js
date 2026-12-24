@@ -21,14 +21,21 @@ function hourDial({ turned, rested, picked, turning }) {
   Object.assign(input, { type: "range", min: "-1", max: "24", step: "1" }); input.dataset.set = "yes"; roll.setAttribute("aria-hidden", "true"); roll.tabIndex = -1;
   for (let at = 0; at < DAYS * HOURS; at++) { const cell = make("span", "", String(at % HOURS)); cell.dataset.hour = String(at % HOURS); cells.push(cell); roll.append(cell); }
   box.append(band, roll, input);
-  let size = 0, last = 0, timer = 0, isMoving = false, isHeld = false, drag = null, wheeled = 0, written = -1, looks = "";
+  let size = 0, last = 0, timer = 0, isMoving = false, isHeld = false, drag = null, wheeled = 0, written = -1, goal = -1, goalTimer = 0, looks = "";
   const cellNow = () => Math.min(cells.length - 1, Math.max(0, Math.round(roll.scrollLeft / size) + HALF)), measure = () => { size = roll.clientWidth / SEEN; return size > 0; };
   // To an hour, by the shortest way from where the row stands, and never near its ends.
   function goTo(hour) {
     const from = cellNow(), day = Math.floor(from / HOURS), near = [day - 1, day, day + 1].map((one) => one * HOURS + hour).sort((one, other) => Math.abs(one - from) - Math.abs(other - from))[0];
     const cell = near > 2 * HOURS && near < (DAYS - 2) * HOURS ? near : (DAYS >> 1) * HOURS + hour;
-    clearTimeout(timer); isMoving = false; if (Math.abs(roll.scrollLeft - (cell - HALF) * size) >= 1) roll.scrollLeft = (cell - HALF) * size; written = roll.scrollLeft; turning(false);
+    clearTimeout(timer); const isInSwing = isMoving || goal >= 0; isMoving = false; if (Math.abs(roll.scrollLeft - (cell - HALF) * size) >= 1) roll.scrollLeft = (cell - HALF) * size; written = roll.scrollLeft; turning(false);
+    if (isInSwing) { goal = written; holdGoal(); }
   }
+  // An hour chosen in the middle of a swing: what is left of the swing still pushes the row for a moment, so it is held there until nothing pushes any more or a finger takes hold of it.
+  function holdGoal() {
+    if (Math.abs(roll.scrollLeft - goal) >= 1) roll.scrollLeft = goal;
+    clearTimeout(goalTimer); goalTimer = setTimeout(() => { if (Math.abs(roll.scrollLeft - goal) >= 1) holdGoal(); else goal = -1; }, 250);
+  }
+  const letGo = () => { clearTimeout(goalTimer); goal = -1; };
   const follow = () => { const hour = cellNow() % HOURS; if (hour === last) return; last = hour; turned(hour); };
   const REST = "onscrollend" in window ? 1000 : 160;       // where the browser does not say when a swing has ended
   function restSoon(wait) {
@@ -36,14 +43,15 @@ function hourDial({ turned, rested, picked, turning }) {
     timer = setTimeout(() => { if (isHeld || drag) return; if (Math.abs(roll.scrollLeft - stood) >= 1) { restSoon(160); return; } follow(); isMoving = false; turning(false); rested(); }, wait);
   }
   roll.addEventListener("scroll", () => {
+    if (goal >= 0) { holdGoal(); return; }
     if (!size || !isMoving && Math.abs(roll.scrollLeft - written) < 1) return;
     written = -1; if (!isMoving) { isMoving = true; turning(true); } restSoon(REST); follow();
   }, { passive: true });
   roll.addEventListener("scrollend", () => { if (isMoving) restSoon(60); }, { passive: true });
-  roll.addEventListener("touchstart", () => { isHeld = true; }, { passive: true }); for (const end of ["touchend", "touchcancel"]) roll.addEventListener(end, () => { isHeld = false; if (isMoving) restSoon(300); }, { passive: true });
+  roll.addEventListener("touchstart", () => { isHeld = true; letGo(); }, { passive: true }); for (const end of ["touchend", "touchcancel"]) roll.addEventListener(end, () => { isHeld = false; if (isMoving) restSoon(300); }, { passive: true });
   roll.onclick = (event) => { const cell = event.target.closest("[data-hour]"); if (cell && !(drag && drag.isMoved)) picked(Number(cell.dataset.hour)); };
   // A mouse cannot push what scrolls, so it is done here; its wheel goes hour by hour.
-  roll.onpointerdown = (event) => { if (event.pointerType !== "mouse" || event.button) return; event.preventDefault(); input.focus({ preventScroll: true }); drag = { from: event.clientX, at: roll.scrollLeft, isMoved: false }; };
+  roll.onpointerdown = (event) => { if (event.pointerType !== "mouse" || event.button) return; event.preventDefault(); letGo(); input.focus({ preventScroll: true }); drag = { from: event.clientX, at: roll.scrollLeft, isMoved: false }; };
   roll.onpointermove = (event) => { if (!drag) return; const by = event.clientX - drag.from; if (!drag.isMoved) { if (Math.abs(by) < 5) return; drag.isMoved = true; roll.classList.add("isDragged"); try { roll.setPointerCapture(event.pointerId); } catch (error) { /* gone already */ } } roll.scrollLeft = drag.at - by; };
   roll.onpointerup = roll.onpointercancel = () => { if (!drag || !drag.isMoved) { drag = null; return; } const hour = cellNow() % HOURS; goTo(hour); roll.classList.remove("isDragged"); setTimeout(() => { drag = null; if (hour !== last) { last = hour; turned(hour); } rested(); }); };
   box.addEventListener("wheel", (event) => { if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; event.preventDefault(); wheeled += event.deltaMode ? 100 * Math.sign(event.deltaY) : event.deltaY; if (Math.abs(wheeled) < 40) return; picked((last + Math.sign(wheeled) + HOURS) % HOURS); wheeled = 0; }, { passive: false });
