@@ -65,6 +65,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 54 | **Times without names** | tried, dropped | two good areas side by side, times sorted, nobody knows whose is whose: still no clear winner in 94 to 100% of the groups | nothing to build; it does show that the choice is about "less in total or more equal", not only about persons |
 | 55 | **One place more than people, everybody crosses one out** | method without the map, continues 35 | places taken from the map: nobody ever gets their own worst place, for 5 to 9 min more on average; voting for the favourite hits somebody's worst place in 54 to 68% (4 to 6 people) | a tip for a text at most, no function; in a poll, one minus vote per person does nearly the same (worst place 9 to 16% instead of 49 to 63%) |
 | 56 | **What does an hour less for the longest trip cost the others?** | finding, a reason to show the difference per person | possible in 36 to 39% of the groups; the average rises by only 15 to 22 min, but each of the others loses 44 to 91 min | nothing new to build; supports the "difference per person" of the session on living navigation |
+| 57 | **What if the cup final were not in Berlin?** | picture for the launch, a story | for the clubs of the 42 finals since 1985, Berlin is the longest trip of 12 large cities: 4 h 50 on average, Frankfurt 3 h 07; in Kassel both sides would have been quicker in 34 of 42 finals | a picture, nothing to build; belongs to 42 and 44 |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1892,6 +1893,42 @@ Limits: students, an imagined trip, ten well-known capitals, no travel times sho
 - German: on mediation only textbooks and overviews, nothing on places or maps.
 - Thinking of fairness beforehand made people in a sales talk give more and agree sooner ([Maxwell and others 1999](https://doi.org/10.1002/(SICI)1520-6793(199910)16:7%3C545::AID-MAR1%3E3.0.CO;2-I), abstract). The word "fair" on a button may do a little of that by itself; not tested.
 
+## 57. What if the cup final were not in Berlin?
+
+**Principle.** Two sides that do not trust each other's home meet on neutral ground. In sport this is a fixed custom: the final of a cup is played at a third place. Neutral it is, but is it equally far?
+
+**The case.** The final of the German men's football cup has been played in Berlin since 1985 ([list of finals](https://de.wikipedia.org/wiki/Liste_der_DFB-Pokal-Endspiele)) and stays there until 2030 ([the association](https://www.dfb.de/news/dfb-pokalfinale-der-maenner-bleibt-bis-2030-in-berlin), search excerpt). Every final is a meeting of two groups whose homes are known: 42 real cases.
+
+![Map and bars: the average trip to the final if it were in another city](fair-division/cup_final.png)
+
+**Calculated** (`cup_final.py`): from the main stations of the 25 home cities to every inhabited tile, Saturday, average as on the page.
+
+| City | Average of both sides | The longer of the two trips | Difference between the two | Both sides quicker than to Berlin |
+|---|---|---|---|---|
+| Frankfurt | **3 h 07** | 4 h 01 | 109 min | 23 of 42 finals |
+| Köln | 3 h 12 | 4 h 28 | 153 | 8 |
+| Kassel | 3 h 37 | 4 h 11 | **67** | **34** |
+| Hannover | 3 h 39 | 4 h 32 | 105 | 17 |
+| München | 4 h 10 | 5 h 44 | 189 | 12 |
+| Berlin | 4 h 50 | 5 h 53 | 127 | |
+
+Of the twelve cities in the picture Berlin is last. The best tile in all of Germany is again the area of Frankfurt main station, as in section 42.
+
+**Does it only look like that because the others often play "at home"?** Leaving out, for each city, the finals with one of its own clubs or a Berlin club: Frankfurt 3 h 17 against 5 h 00 for Berlin, Kassel 3 h 35 against 4 h 55, Leipzig 5 h 00 against 5 h 04. Only München is then worse than Berlin (5 h 18 against 4 h 59).
+
+**Why it might be worth something.** Many people know the event, nobody needs an explanation, and everybody can ask at once: "and for my club?" The page answers that with two places entered. It is the page's own question, two groups and one place, with real cases.
+
+**Fair to Berlin.** The city was not chosen for its trains, and a final there is a festival and a tradition; Kassel has no stadium for 70,000. The heading should stay a question. The picture says nothing against Berlin, only how long the way is.
+
+**Limits.**
+- One Saturday of **today's** timetable, also for the finals of 1985. So it says how it would be now, not how it was.
+- City centres, not stadiums; clubs' home cities, not where the fans live (many supporters of the large clubs live far away).
+- An average of the day with waiting. Fans choose their train, use special trains or coaches; the way home at night is not in it.
+- The finals from 1985 to 2009 were read word for word in the list, those from 2010 on from a summary of the same page. Look at them once more before publishing.
+- Two finals had a Berlin club, with a trip of 0 minutes.
+
+**For another country.** France works in the same way with cleared data: the cup final is played near Paris. There the answer is probably the other way round, since most lines run to Paris (not calculated).
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2012,3 +2049,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 48. The film (section 53): `all_meet.py <numbers> all_meet.gif all_meet.png`.
 49. Times without names (section 54): `names_hidden.py <numbers>`; crossing out (section 55): `cross_out.py <numbers>` (each under a minute).
 50. The price of a shorter longest trip (section 56): `relief.py <numbers>` (under a minute).
+51. The cup final (section 57): `EXTRA=cup_cities.json DAY=saturday DIRECTION=from node collect_times.js ../../docs <folder> <the 25 cities>` (2.5 minutes with three at a time), then `cup_final.py <folder> <name>` and `cup_picture.py <name>.npz cup_final.png`.
