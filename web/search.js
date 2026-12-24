@@ -164,7 +164,7 @@ export function searchStations(stations, question, isOnMap, onlyTrains = false) 
   return found.length || without === asked || !without.includes(" ") ? found : stationsNamed(stations, without, isOnMap, onlyTrains);
 }
 function stationsNamed(stations, question, isOnMap, onlyTrains) {
-  const words = question.split(" ").filter(Boolean).map(spellingsOf);
+  const words = question.replace(/^the (?=hague\b)/, "").split(" ").filter(Boolean).map(spellingsOf);
   if (!words.length) return [];
   const names = stations.simplifiedNames || (stations.simplifiedNames = new Array(stations.count));       // filled as they are needed
   const found = [], startsWithWord = (name, word) => word.some((spelling) => name.startsWith(spelling));

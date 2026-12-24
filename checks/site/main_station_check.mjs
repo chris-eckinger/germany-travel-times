@@ -1,7 +1,7 @@
 // Asked for a large city, the page's own station list gives its main station, or the one with the most trains, first:   node checks/site/main_station_check.mjs <page folder with trainstations.json> [all]
 // Without the address search. Not in the list: Pärnu and Jūrmala, which have no train station of their name.
 // The right answers are written here by hand: [asked for, part of the right name (one of several, with |)]. "all": the answers that are right are shown too.
-import { readFileSync } from "node:fs"; import path from "node:path"; import { searchStations } from "../../web/search.js";
+import { readFileSync } from "node:fs"; import path from "node:path"; import { searchStations } from "../../web/search.js"; import { settings } from "../../web/settings.js";
 const [, , folder, showAll] = process.argv, read = (name) => JSON.parse(readFileSync(path.join(folder, name), "utf8"));
 const CITIES = {
   germany: [["Berlin", "Hbf|Hauptbahnhof"], ["Hamburg", "Hbf|Hauptbahnhof"], ["München", "Hbf|Hauptbahnhof"], ["Köln", "Hbf|Hauptbahnhof"], ["Frankfurt", "Hbf|Hauptbahnhof"]],
@@ -37,4 +37,10 @@ for (const [country, cities] of Object.entries(CITIES)) for (const [asked, right
   count++; if (!isRight) failed++;
   if (!isRight || showAll) console.log((isRight ? "ok      " : "FAILED  ") + country + ", " + asked + ": " + found.slice(0, 4).map((one) => one.label).join(" | "));
 }
-console.log((failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED") + (absent ? ", " + absent + " neighbouring cities without their station in the data" : "")); process.exitCode = failed ? 1 : 0;
+// Every second name of a town (Bucharest, Straßburg) leads to the same first station as the name the town has at home.
+const firstOf = (asked) => (searchStations(stations, asked, () => true, true)[0] || {}).label;
+for (const [asked, own] of [...Object.entries(settings.searchTownNames), ["the hague", "Den Haag"], ["Åbo", "Turku"], ["Straßburg", "Strasbourg"]]) {
+  const given = firstOf(asked), right = firstOf(own), isRight = given === right; if (!right) { absent++; continue; }
+  count++; if (!isRight) failed++; if (!isRight || showAll) console.log((isRight ? "ok      " : "FAILED  ") + "second name, " + asked + ": " + given + (isRight ? "" : "; " + own + ": " + right));
+}
+console.log((failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED") + (absent ? ", " + absent + " towns without a station in the data" : "")); process.exitCode = failed ? 1 : 0;

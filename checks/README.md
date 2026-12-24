@@ -69,7 +69,7 @@ sh engine/build.sh
 | `site/taps_check.js` | Every tap on the map opens the card of that spot; trial `gaps=near` speaks only where town buses are missing. `<site folder> <page> [rounds]` |
 | `site/changes_check.js` | Trial `changes=on`: the differences to the spot tapped before. `<site folder> <page> [folder for pictures]` |
 | `site/fourth_list_check.js` | The five links of the fourth list of trials and all of them together, at 390, 320 and 1280 pixels: no error, nothing sticks out. `<site folder> <page> [folder for pictures] [only this width]` |
-| `site/main_station_check.mjs` | The five largest cities of every country, cities just across the border and towns of the same name: the right station comes first without the address search. `<page folder> [all]` |
+| `site/main_station_check.mjs` | The five largest cities of every country, cities just across the border and towns of the same name: the right station comes first without the address search. Second names of towns (Bucharest) lead to the same station. `<page folder> [all]` |
 | `site/fairness_page_check.js` | Trial "fairness" on the new page: values and colours at seven spots against the hours of every place, two kinds of day, a weight; card, legend, "Reset trials". `<site folder> <page> <phone or laptop> [folder for pictures]` |
 | `site/second_list_check.js` | The five links of `trials/interface/second-list.md`, each once, then "Reset trials"; on a phone also a finger just beside the coast |
 | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
