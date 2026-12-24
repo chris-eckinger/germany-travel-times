@@ -1398,11 +1398,11 @@ Examples (tile beside the stop named, average of both directions):
 
 On the phone 9.5 and not 10: nearly the same gain, and more of the land around stays in view.
 
-**The trial** (`opening.patch`, on e61d6e95; off by default; `#trials=1&opening=closer`). Looked at in the page itself, Chromium, phone and laptop size:
+**The trial** (`opening.patch`, on e61d6e95; on 4ab0d4b7 with `git apply --3way`; off by default; `#trials=1&opening=closer`). Looked at in the page itself, Chromium, phone and laptop size:
 
 | Looked at | Result |
 |---|---|
-| Time until first colours and until done (Lüdenscheid, Berlin, Paris; 6 rounds each, middle) | the same within 0.4 s, except Lüdenscheid on the laptop: done after 3.2 instead of 3.9 s. Phone: first colours 2.2 / 1.8 / 5.4 s, now 2.5 / 1.6 / 5.5 s |
+| Time until first colours and until done (Lüdenscheid, Berlin, Paris; 6 rounds each, middle) | the same within 0.5 s, except Lüdenscheid on the laptop: done after 3.2 instead of 3.9 s. Phone: first colours 2.2 / 1.8 / 5.4 s, now 2.5 / 1.6 / 5.5 s |
 | Places abroad: Paris, Nässjö, Prague | as in Germany |
 | Added by tap | the visitor's own view does not move |
 | Added from the card of a found place | from street level back to the closer view |
