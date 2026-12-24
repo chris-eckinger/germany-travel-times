@@ -1,934 +1,581 @@
-diff --git a/checks/arrivals_compare.py b/checks/arrivals_compare.py
-new file mode 100644
-index 00000000..14d804cd
---- /dev/null
-+++ b/checks/arrivals_compare.py
-@@ -0,0 +1,12 @@
-+"""Compares the answers of checks/arrivals_recount.c with what the page said (checks/site/arrivals_check.js ask=<file>). Usage: python3 -I checks/arrivals_compare.py <file> <answers>"""
-+import collections, json, sys
-+page = json.load(open(sys.argv[1] + ".page.json")); differ = collections.Counter(); trips = hours = trains = before = none = 0; worst = []
-+for line in open(sys.argv[2]):
-+    asked, rest = line.split(" : "); minutes, counts = rest.split(" | "); way, place, tile, walk, *which = asked.split(); own = page[f"{way} {place} {tile}"]["hours"]; trips += 1
-+    for hour, minute in zip(map(int, which), map(int, minutes.split())):
-+        hours += 1; none += minute >= 1440; gap = own[hour] - minute; differ[gap] += 1
-+        if gap: worst.append((abs(gap), way, place, tile, hour, own[hour], minute))
-+    found, over = map(int, counts.split()); trains += found; before += over
-+print(f"{trips} trips, {hours} hourly values, {trains} journeys counted, {before} of them begun the day before, {none} hours without a connection"); print("page minus recount, in minutes:", dict(sorted(differ.items())))
-+for one in sorted(worst, reverse=True)[:25]: print(*one)
-+print("PASSED" if not worst else "FAILED")
+diff --git a/checks/README.md b/checks/README.md
+index c228eb61..702275be 100644
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -62,6 +62,7 @@ sh engine/build.sh
+ | `node checks/site/rest_grey_check.js <site folder> [chromium\|firefox\|webkit] [folder for pictures]` | Map, track and legend show the grey that belongs to the edge of the range, and it does not flash during a drag. |
+ | `node checks/site/residents_filter_check.js <site folder> [chromium\|firefox\|webkit]` | "Residents nearby": the tiles that pass against a count of its own, both filters together, links, the same tab, the keyboard, a file that cannot be loaded. |
+ | `node checks/site/kept_picture_check.js [chromium\|firefox\|webkit] [module]` | The colours of the last visit: shown before any value is there, the same pixels afterwards, never for another view, gone after "Delete them". |
++| `node checks/site/arrivals_check.js <site folder> trial/ [laptop or phone] [saturday]`, `node checks/site/arrivals_modes_check.js <site folder> trial/` | "Arrive by": hours of leaving and of arrival never stand under each other's name; average, longest trip, one place alone and fairness against a plain sum. With `ask=<file>` the first writes the questions for the recount: `arrivals_timetable.mjs`, then `arrivals_recount.c`, then `arrivals_compare.py`. |
+ | `node checks/site/failed_files_check.js <site folder>` | Files that do not arrive on the page by regions: told in plain words, and "Try again" finishes the work. |
+ | `node checks/site/region_expiry_check.js <site folder>` | The page by regions: a country whose last day (`shown_until`) has passed is covered, cannot be chosen, and its places wait. |
+ | `node checks/site/updated_site_check.js <site folder>` | The site is updated while the page by regions is open: it says so and offers to load afresh; a missing file or a failed connection is told as before. |
 diff --git a/checks/arrivals_recount.c b/checks/arrivals_recount.c
-new file mode 100644
-index 00000000..81cca4fd
---- /dev/null
+index 81cca4fd..5599776c 100644
+--- a/checks/arrivals_recount.c
 +++ b/checks/arrivals_recount.c
-@@ -0,0 +1,97 @@
-+// Recount of "Arrive by" (prototype/arrivals.c) from the bare timetable. It shares no code with the page: a plain search backwards finds the latest second of leaving
-+// that is there by a moment, a plain search forwards says how early that trip arrives; so the hour is gone through trip by trip, and every second of it is counted.
-+//     cc -O2 -o recount checks/arrivals_recount.c && ./recount <folder of arrivals_timetable.mjs> < questions
-+// questions, one per line: to|from  place  tile  seconds on foot all the way  hour hour ... -1       answer: the same line without -1, then : and the minutes of each hour
-+// Rules as in checks/plain_search.mjs: a change takes the parts of both kinds of vehicle; on the way to a neighbouring station the walk counts instead if it is longer than the
-+// trains' extras; the lists of both ends also hold the neighbours of their stations. Every day before and after is a Monday to Thursday too.
-+#include <stdint.h>
-+#include <stdio.h>
-+#include <stdlib.h>
-+#include <string.h>
-+enum { DAY = 86400, NEVER = 1 << 29, FIRST = -DAY, SECONDS = 2 * DAY };
-+typedef struct { int32_t trip, from, to, leaves, arrives; } Ride;
-+static Ride *rides, *file_rides; static uint8_t *kinds, *file_kinds, *rows; static int32_t *change, *path_at, *path_to, *path_walk, *back_at, *back_from, *back_walk, stations, trips; static long total, *first_of;
-+static void *whole(const char *folder, const char *name, long *bytes) {
-+    char path[4096]; snprintf(path, sizeof path, "%s/%s", folder, name); FILE *file = fopen(path, "rb"); if (!file) { perror(path); exit(2); }
-+    fseek(file, 0, SEEK_END); *bytes = ftell(file); rewind(file); void *data = malloc((size_t)*bytes + 8); if (fread(data, 1, (size_t)*bytes, file) != (size_t)*bytes) exit(2); fclose(file); return data;
-+}
-+typedef struct { char name[64]; int32_t count, *station, *walk; } Spot; static Spot spots[4096]; static int spot_count;
-+static const Spot *spot(const char *name) { for (int s = 0; s < spot_count; s++) if (!strcmp(spots[s].name, name)) return spots + s; fprintf(stderr, "no spot %s\n", name); exit(2); }
-+static int32_t part(int32_t station, int kind) { return change[4 * rows[station] + kind]; }
-+static int32_t extra(int32_t station, int kind) { return kind == 2 ? change[4 * rows[station] + 3] : 0; }
-+static int32_t change_here(int32_t station, int off, int on) { return part(station, off) + extra(station, off) + part(station, on) + extra(station, on); }
-+static int32_t change_on_foot(int32_t one, int off, int32_t other, int on, int32_t walk) { const int32_t extras = extra(one, off) + extra(other, on); return part(one, off) + part(other, on) + (walk > extras ? walk : extras); }
-+static int32_t *moment, *start_walk, *end_walk; static uint8_t *on_trip;
-+static int32_t latest_leaving(int32_t until) {
-+    int32_t best = -NEVER; for (long m = 0; m < 3L * stations; m++) moment[m] = -NEVER; memset(on_trip, 0, 6L * trips);
-+    if (until + 1 - FIRST < 1) return best;
-+    for (long h = first_of[(until + 1 < DAY ? until + 1 : DAY) - FIRST] - 1; h >= 0; h--) {
-+        const Ride *r = rides + h; if (r->leaves <= best || r->leaves < until - DAY - 3600) break;
-+        const int kind = kinds[h] >> 2;
-+        if (!on_trip[r->trip]) { if (!(kinds[h] & 2) || !(r->arrives + end_walk[r->to] <= until || r->arrives <= moment[3 * r->to + kind])) continue; on_trip[r->trip] = 1; }
-+        if (!(kinds[h] & 1)) continue;
-+        if (r->leaves - start_walk[r->from] > best) best = r->leaves - start_walk[r->from];
-+        for (int off = 0; off < 3; off++) { int32_t *known = moment + 3 * r->from + off; const int32_t own = r->leaves - change_here(r->from, off, kind); if (own > *known) *known = own; }
-+        for (int32_t p = back_at[r->from]; p < back_at[r->from + 1]; p++) for (int off = 0; off < 3; off++) { int32_t *known = moment + 3 * back_from[p] + off; const int32_t own = r->leaves - change_on_foot(back_from[p], off, r->from, kind, back_walk[p]); if (own > *known) *known = own; }
+@@ -1,16 +1,18 @@
+ // Recount of "Arrive by" (prototype/arrivals.c) from the bare timetable. It shares no code with the page: a plain search backwards finds the latest second of leaving
+ // that is there by a moment, a plain search forwards says how early that trip arrives; so the hour is gone through trip by trip, and every second of it is counted.
+-//     cc -O2 -o recount checks/arrivals_recount.c && ./recount <folder of arrivals_timetable.mjs> < questions
++//     cc -O2 -o recount checks/arrivals_recount.c && ./recount <folder of arrivals_timetable.mjs> [day] [day before] ... < questions
+ // questions, one per line: to|from  place  tile  seconds on foot all the way  hour hour ... -1       answer: the same line without -1, then : and the minutes of each hour
+ // Rules as in checks/plain_search.mjs: a change takes the parts of both kinds of vehicle; on the way to a neighbouring station the walk counts instead if it is longer than the
+-// trains' extras; the lists of both ends also hold the neighbours of their stations. Every day before and after is a Monday to Thursday too.
++// trains' extras; the lists of both ends also hold the neighbours of their stations. The last kind of day named (without any: weekday)
++// is that of every day before it too, for example: sunday saturday friday weekday.
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+ enum { DAY = 86400, NEVER = 1 << 29, FIRST = -DAY, SECONDS = 2 * DAY };
+ typedef struct { int32_t trip, from, to, leaves, arrives; } Ride;
+-static Ride *rides, *file_rides; static uint8_t *kinds, *file_kinds, *rows; static int32_t *change, *path_at, *path_to, *path_walk, *back_at, *back_from, *back_walk, stations, trips; static long total, *first_of;
++enum { DAYS = 6 };
++static Ride *rides, *file_rides[DAYS]; static uint8_t *kinds, *file_kinds[DAYS], *rows; static long file_count[DAYS]; static int32_t *change, *path_at, *path_to, *path_walk, *back_at, *back_from, *back_walk, stations, trips; static long total, *first_of;
+ static void *whole(const char *folder, const char *name, long *bytes) {
+     char path[4096]; snprintf(path, sizeof path, "%s/%s", folder, name); FILE *file = fopen(path, "rb"); if (!file) { perror(path); exit(2); }
+     fseek(file, 0, SEEK_END); *bytes = ftell(file); rewind(file); void *data = malloc((size_t)*bytes + 8); if (fread(data, 1, (size_t)*bytes, file) != (size_t)*bytes) exit(2); fclose(file); return data;
+@@ -57,7 +59,12 @@ static void put(int32_t *walks, const Spot *s) {
+ }
+ int main(int argc, char **argv) {
+     if (argc < 2) return 2;
+-    long bytes; const char *folder = argv[1]; file_rides = whole(folder, "rides", &bytes); const long count = bytes / (long)sizeof(Ride); file_kinds = whole(folder, "kinds", &bytes); rows = whole(folder, "station_rows", &bytes); change = whole(folder, "change_rows", &bytes);
++    long bytes; const char *folder = argv[1]; 
++    for (int day = 0; day < DAYS; day++) {
++        const int named = argc < 3 ? 0 : day < argc - 2 ? day : argc - 3; if (day && named < day) { file_rides[day] = file_rides[day - 1]; file_kinds[day] = file_kinds[day - 1]; file_count[day] = file_count[day - 1]; continue; }
++        char file[64]; const char *kind = argc < 3 ? "weekday" : argv[2 + named]; snprintf(file, sizeof file, "rides_%s", kind); file_rides[day] = whole(folder, file, &bytes); file_count[day] = bytes / (long)sizeof(Ride); snprintf(file, sizeof file, "kinds_%s", kind); file_kinds[day] = whole(folder, file, &bytes);
 +    }
-+    return best;                                                    // may lie up to an hour more than a day back: see main
-+}
-+static int32_t earliest_arrival(int32_t leaves) {
-+    int32_t best = NEVER; for (long m = 0; m < 3L * stations; m++) moment[m] = NEVER; memset(on_trip, 0, 6L * trips);
-+    if (leaves < FIRST) return best;
-+    for (long h = first_of[leaves - FIRST]; h < total; h++) {
-+        const Ride *r = rides + h; if (r->leaves >= best) break;
-+        const int kind = kinds[h] >> 2;
-+        if (!on_trip[r->trip]) { if (!(kinds[h] & 1) || !(leaves + start_walk[r->from] <= r->leaves || moment[3 * r->from + kind] <= r->leaves)) continue; on_trip[r->trip] = 1; }
-+        if (!(kinds[h] & 2)) continue;
-+        if (r->arrives + end_walk[r->to] < best) best = r->arrives + end_walk[r->to];
-+        for (int on = 0; on < 3; on++) { int32_t *known = moment + 3 * r->to + on; const int32_t own = r->arrives + change_here(r->to, kind, on); if (own < *known) *known = own; }
-+        for (int32_t p = path_at[r->to]; p < path_at[r->to + 1]; p++) for (int on = 0; on < 3; on++) { int32_t *known = moment + 3 * path_to[p] + on; const int32_t own = r->arrives + change_on_foot(r->to, kind, path_to[p], on, path_walk[p]); if (own < *known) *known = own; }
-+    }
-+    return best;
-+}
-+static void put(int32_t *walks, const Spot *s) {
-+    for (int32_t station = 0; station < stations; station++) walks[station] = NEVER;
-+    for (int32_t e = 0; e < s->count; e++) { const int32_t station = s->station[e], walk = s->walk[e]; if (walk < walks[station]) walks[station] = walk; }
-+    for (int32_t e = 0; e < s->count; e++) for (int32_t p = path_at[s->station[e]]; p < path_at[s->station[e] + 1]; p++) if (s->walk[e] + path_walk[p] < walks[path_to[p]]) walks[path_to[p]] = s->walk[e] + path_walk[p];
-+}
-+int main(int argc, char **argv) {
-+    if (argc < 2) return 2;
-+    long bytes; const char *folder = argv[1]; file_rides = whole(folder, "rides", &bytes); const long count = bytes / (long)sizeof(Ride); file_kinds = whole(folder, "kinds", &bytes); rows = whole(folder, "station_rows", &bytes); change = whole(folder, "change_rows", &bytes);
-+    path_at = whole(folder, "path_offsets", &bytes); stations = (int32_t)(bytes / 4) - 1; path_to = whole(folder, "path_targets", &bytes); path_walk = whole(folder, "path_seconds", &bytes);
-+    const long path_count = bytes / 4; back_at = calloc((size_t)stations + 2, 4); back_from = malloc((size_t)bytes + 4); back_walk = malloc((size_t)bytes + 4);
-+    for (long p = 0; p < path_count; p++) back_at[path_to[p] + 2]++;
-+    for (int32_t s = 0; s < stations; s++) back_at[s + 2] += back_at[s + 1];
-+    for (int32_t s = 0; s < stations; s++) for (int32_t p = path_at[s]; p < path_at[s + 1]; p++) { const int32_t at = back_at[path_to[p] + 1]++; back_from[at] = s; back_walk[at] = path_walk[p]; }
-+    char name[4096]; snprintf(name, sizeof name, "%s/access.txt", folder); FILE *file = fopen(name, "r"); if (!file) return 2;
-+    while (spot_count < 4096 && fscanf(file, "%63s %d", spots[spot_count].name, &spots[spot_count].count) == 2) { Spot *s = spots + spot_count++; s->station = malloc(4 * (size_t)s->count + 4); s->walk = malloc(4 * (size_t)s->count + 4); for (int32_t e = 0; e < s->count; e++) if (fscanf(file, "%d %d", s->station + e, s->walk + e) != 2) return 2; }
-+    fclose(file);
-+    // Every day is the same: the rides of six days, moved to the two days from yesterday 0:00 on, in the order of leaving.
-+    for (long h = 0; h < count; h++) if (file_rides[h].trip >= trips) trips = file_rides[h].trip + 1;
-+    first_of = calloc(SECONDS + 2, sizeof(long));
-+    for (int day = 0; day < 6; day++) for (long h = 0; h < count; h++) { const int32_t at = file_rides[h].leaves - day * DAY - FIRST; if (at >= 0 && at < SECONDS) first_of[at + 1]++; }
-+    for (int s = 0; s < SECONDS; s++) first_of[s + 1] += first_of[s];
-+    total = first_of[SECONDS]; rides = malloc((size_t)total * sizeof(Ride)); kinds = malloc((size_t)total); long *next = malloc((SECONDS + 1) * sizeof(long)); memcpy(next, first_of, (SECONDS + 1) * sizeof(long));
-+    for (int day = 0; day < 6; day++) for (long h = 0; h < count; h++) { const Ride *r = file_rides + h; const int32_t at = r->leaves - day * DAY - FIRST; if (at < 0 || at >= SECONDS) continue; const long to = next[at]++; rides[to] = (Ride){ r->trip + day * trips, r->from, r->to, r->leaves - day * DAY, r->arrives - day * DAY }; kinds[to] = file_kinds[h]; }
-+    free(file_rides); free(file_kinds); moment = malloc(12 * (size_t)stations); start_walk = malloc(4 * (size_t)stations); end_walk = malloc(4 * (size_t)stations); on_trip = malloc(6 * (size_t)trips);
-+    fprintf(stderr, "%ld rides in two days, %d stations\n", total, stations);
-+    char way[8], place[64], tile[64]; int32_t direct;
-+    while (scanf("%7s %63s %63s %d", way, place, tile, &direct) == 4) {
-+        const int is_to = !strcmp(way, "to"); put(is_to ? end_walk : start_walk, spot(place)); put(is_to ? start_walk : end_walk, spot(tile));
-+        const long limit = direct < DAY ? direct : DAY; int32_t hour, asked[24], minutes[24], hours = 0; long over = 0, found = 0;
-+        while (scanf("%d", &hour) == 1 && hour >= 0) {
-+            long sum = 0;
-+            for (int32_t t = 3600 * hour + 3599; t >= 3600 * hour;) {
-+                const int32_t leaves = latest_leaving(t);
-+                // More than 24 hours: no connection, until the same departure is less than a day away.
-+                if (leaves < t - DAY) { const int32_t stop = leaves + DAY > 3600 * hour - 1 ? leaves + DAY : 3600 * hour - 1; found++; sum += limit * (t - stop); t = stop; continue; }
-+                const int32_t arrives = earliest_arrival(leaves); if (arrives > t) { fprintf(stderr, "the two searches disagree\n"); return 1; }
-+                found++; if (leaves < 0) over++; if (getenv("SHOW")) fprintf(stderr, "%s %s: there by %.2f leave %.2f arrive %.2f\n", place, tile, t / 3600., leaves / 3600., arrives / 3600.);
-+                for (; t >= 3600 * hour && t >= arrives; t--) sum += (long)t - leaves < limit ? (long)t - leaves : limit;
-+            }
-+            asked[hours] = hour; minutes[hours++] = (int32_t)((sum / 3600 + 30) / 60);
-+        }
-+        printf("%s %s %s %d", way, place, tile, direct); for (int h = 0; h < hours; h++) printf(" %d", asked[h]); printf(" :"); for (int h = 0; h < hours; h++) printf(" %d", minutes[h]); printf(" | %ld %ld\n", found, over); fflush(stdout);
-+    }
-+    return 0;
-+}
-diff --git a/checks/arrivals_spots.json b/checks/arrivals_spots.json
-new file mode 100644
-index 00000000..514e2501
---- /dev/null
-+++ b/checks/arrivals_spots.json
-@@ -0,0 +1,122 @@
-+{
-+"places": {
-+"Frankfurt": [
-+50.1071,
-+8.6632
-+],
-+"Hamburg": [
-+53.55275,
-+10.00792
-+],
-+"Malmoe": [
-+55.6092,
-+13.0007
-+],
-+"Praha": [
-+50.0833,
-+14.4357
-+],
-+"Bruxelles": [
-+50.8357,
-+4.3364
-+],
-+"London": [
-+51.5303,
-+-0.1236
-+],
-+"Lyon": [
-+45.7606,
-+4.8594
-+],
-+"Paris": [
-+48.8443,
-+2.3744
-+],
-+"Bolzano": [
-+46.4969,
-+11.3581
-+],
-+"Utrecht": [
-+52.0893,
-+5.1097
-+],
-+"Bratislava": [
-+48.1586,
-+17.1067
-+],
-+"Oslo": [
-+59.9109,
-+10.753
-+]
-+},
-+"tiles": {
-+"Muenchen": [
-+48.1402,
-+11.5583
-+],
-+"Aachen": [
-+50.7678,
-+6.0913
-+],
-+"Strasbourg": [
-+48.5851,
-+7.7345
-+],
-+"Village_Altmark": [
-+52.715,
-+11.256
-+],
-+"Village_Eifel": [
-+50.248,
-+6.421
-+],
-+"Village_Bohemia": [
-+49.056,
-+13.779
-+],
-+"Village_Jutland": [
-+56.45,
-+8.35
-+],
-+"Village_Massif": [
-+45.45,
-+2.95
-+],
-+"Village_Alps": [
-+46.65,
-+10.58
-+],
-+"Aarhus": [
-+56.1503,
-+10.2045
-+],
-+"Stranraer": [
-+54.906,
-+-5.027
-+],
-+"Offenbach": [
-+50.0995,
-+8.761
-+],
-+"Odense": [
-+55.4018,
-+10.3862
-+],
-+"Versailles": [
-+48.8003,
-+2.1296
-+],
-+"Brno": [
-+49.1908,
-+16.6127
-+],
-+"Oostende": [
-+51.2283,
-+2.9253
-+],
-+"Goeteborg": [
-+57.7089,
-+11.9734
-+]
-+}
-+}
-\ No newline at end of file
++     rows = whole(folder, "station_rows", &bytes); change = whole(folder, "change_rows", &bytes);
+     path_at = whole(folder, "path_offsets", &bytes); stations = (int32_t)(bytes / 4) - 1; path_to = whole(folder, "path_targets", &bytes); path_walk = whole(folder, "path_seconds", &bytes);
+     const long path_count = bytes / 4; back_at = calloc((size_t)stations + 2, 4); back_from = malloc((size_t)bytes + 4); back_walk = malloc((size_t)bytes + 4);
+     for (long p = 0; p < path_count; p++) back_at[path_to[p] + 2]++;
+@@ -66,14 +73,14 @@ int main(int argc, char **argv) {
+     char name[4096]; snprintf(name, sizeof name, "%s/access.txt", folder); FILE *file = fopen(name, "r"); if (!file) return 2;
+     while (spot_count < 4096 && fscanf(file, "%63s %d", spots[spot_count].name, &spots[spot_count].count) == 2) { Spot *s = spots + spot_count++; s->station = malloc(4 * (size_t)s->count + 4); s->walk = malloc(4 * (size_t)s->count + 4); for (int32_t e = 0; e < s->count; e++) if (fscanf(file, "%d %d", s->station + e, s->walk + e) != 2) return 2; }
+     fclose(file);
+-    // Every day is the same: the rides of six days, moved to the two days from yesterday 0:00 on, in the order of leaving.
+-    for (long h = 0; h < count; h++) if (file_rides[h].trip >= trips) trips = file_rides[h].trip + 1;
++    // The rides of six days, moved to the two days from yesterday 0:00 on, in the order of leaving.
++    for (int day = 0; day < DAYS; day++) for (long h = 0; h < file_count[day]; h++) if (file_rides[day][h].trip >= trips) trips = file_rides[day][h].trip + 1;
+     first_of = calloc(SECONDS + 2, sizeof(long));
+-    for (int day = 0; day < 6; day++) for (long h = 0; h < count; h++) { const int32_t at = file_rides[h].leaves - day * DAY - FIRST; if (at >= 0 && at < SECONDS) first_of[at + 1]++; }
++    for (int day = 0; day < DAYS; day++) for (long h = 0; h < file_count[day]; h++) { const int32_t at = file_rides[day][h].leaves - day * DAY - FIRST; if (at >= 0 && at < SECONDS) first_of[at + 1]++; }
+     for (int s = 0; s < SECONDS; s++) first_of[s + 1] += first_of[s];
+     total = first_of[SECONDS]; rides = malloc((size_t)total * sizeof(Ride)); kinds = malloc((size_t)total); long *next = malloc((SECONDS + 1) * sizeof(long)); memcpy(next, first_of, (SECONDS + 1) * sizeof(long));
+-    for (int day = 0; day < 6; day++) for (long h = 0; h < count; h++) { const Ride *r = file_rides + h; const int32_t at = r->leaves - day * DAY - FIRST; if (at < 0 || at >= SECONDS) continue; const long to = next[at]++; rides[to] = (Ride){ r->trip + day * trips, r->from, r->to, r->leaves - day * DAY, r->arrives - day * DAY }; kinds[to] = file_kinds[h]; }
+-    free(file_rides); free(file_kinds); moment = malloc(12 * (size_t)stations); start_walk = malloc(4 * (size_t)stations); end_walk = malloc(4 * (size_t)stations); on_trip = malloc(6 * (size_t)trips);
++    for (int day = 0; day < DAYS; day++) for (long h = 0; h < file_count[day]; h++) { const Ride *r = file_rides[day] + h; const int32_t at = r->leaves - day * DAY - FIRST; if (at < 0 || at >= SECONDS) continue; const long to = next[at]++; rides[to] = (Ride){ r->trip + day * trips, r->from, r->to, r->leaves - day * DAY, r->arrives - day * DAY }; kinds[to] = file_kinds[day][h]; }
++    moment = malloc(12 * (size_t)stations); start_walk = malloc(4 * (size_t)stations); end_walk = malloc(4 * (size_t)stations); on_trip = malloc(6 * (size_t)trips);
+     fprintf(stderr, "%ld rides in two days, %d stations\n", total, stations);
+     char way[8], place[64], tile[64]; int32_t direct;
+     while (scanf("%7s %63s %63s %d", way, place, tile, &direct) == 4) {
 diff --git a/checks/arrivals_timetable.mjs b/checks/arrivals_timetable.mjs
-new file mode 100644
-index 00000000..04809189
---- /dev/null
+index 04809189..2f9c37b8 100644
+--- a/checks/arrivals_timetable.mjs
 +++ b/checks/arrivals_timetable.mjs
-@@ -0,0 +1,38 @@
-+// First step of checks/arrivals_recount.c: writes every ride of a Monday to Thursday, of all countries and additional sets, one by one, with the walks between
-+// stations, the change times and the walks of the chosen tiles. No result of the page's search is in it.
-+//     node --max-old-space-size=9000 checks/arrivals_timetable.mjs <site folder with the whole timetables> <spots.json> <folder for the files> all|deutschlandticket
-+// spots.json: { name: [latitude, longitude] }
-+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath, pathToFileURL } from "node:url";
-+const [site, spotsFile, out] = process.argv.slice(2, 5).map((one) => path.resolve(one)), ticketMode = process.argv[5], web = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web");
-+globalThis.h3 = createRequire(import.meta.url)(path.join(site, "vendor/h3-js.umd.js")); globalThis.location = { href: "http://localhost/" };
-+globalThis.fetch = async (address) => { const text = String(address), name = text.startsWith("file:") ? path.relative(web, fileURLToPath(text)) : text; return new Response(fs.readFileSync(path.resolve(site, name))); };
-+const own = (name) => import(pathToFileURL(path.join(web, name)).href);
-+const { loadTiles, addCountryTiles, tileAt } = await own("tiles.js"), join = await own("countries.js");
-+fs.mkdirSync(out, { recursive: true });
-+const manifest = JSON.parse(fs.readFileSync(path.join(site, "manifest.json"))), index = await join.loadCountryIndex(manifest), countries = join.describeCountries(index, Object.keys(index.countries), manifest, true), canonical = await join.loadCanonicalStations(countries);
-+const write = (name, array) => fs.writeFileSync(path.join(out, name), Buffer.from(array.buffer, array.byteOffset, array.byteLength));
-+{
-+  const tiles = await addCountryTiles(await loadTiles(manifest, () => {}, "mixed"), countries, canonical, () => {}); if (ticketMode === "deutschlandticket") await join.addTicketLists(tiles, countries, canonical);
-+  const spots = JSON.parse(fs.readFileSync(spotsFile)), found = {};
-+  for (const [name, point] of Object.entries(spots)) { const tile = tileAt(tiles, ...point); if (tile < 0) { console.log("no tile at " + name); continue; } const from = tiles.accessOffsets[tile], to = tiles.accessOffsets[tile + 1]; found[name] = Array.from({ length: to - from }, (_, at) => [canonical[tiles.accessStations[from + at]], tiles.accessSeconds[from + at]]); }
-+  fs.writeFileSync(path.join(out, "access.txt"), Object.entries(found).map(([name, list]) => name.replaceAll(" ", "_") + " " + list.length + " " + list.flat().join(" ")).join("\n") + "\n");
-+}
-+const paths = await join.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes = await join.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
-+write("path_offsets", paths.offsets); write("path_targets", paths.targets); write("path_seconds", paths.seconds); write("station_rows", changes.stationRows); write("change_rows", changes.rows);
-+const joined = await join.openJoinedTimetable(countries, manifest.days.weekday.file.file, "weekday", canonical, ticketMode), arrays = {}, lists = await joined.fill((name, type, count) => { arrays[name] = new type(count); return () => arrays[name]; });
-+const rides = new Int32Array(5 * joined.hopCount), kinds = new Uint8Array(joined.hopCount); let hop = 0, mismatch = 0, longRide = 0, longDwell = 0, kept = 0;     // trip, from, to, leaves, arrives; kind of vehicle * 4 + flags
-+for (let trip = 0; trip < joined.tripCount; trip++) {
-+  let station = arrays.trip_first_station[trip], clock = arrays.trip_start_time[trip];
-+  for (let step = 0; step < arrays.trip_hops[trip]; step++, hop++) {
-+    let ride = arrays.hop_ride[hop], dwell = arrays.hop_dwell[hop];
-+    if (lists.long_ride_hop[longRide] === hop) ride = lists.long_ride_seconds[longRide++];
-+    if (lists.long_dwell_hop[longDwell] === hop) dwell = lists.long_dwell_seconds[longDwell++];
-+    if (lists.mismatch_hop[mismatch] === hop) station = lists.mismatch_station[mismatch++];
-+    if (step) clock += dwell;
-+    if (arrays.hop_flags[hop]) { rides.set([trip, station, arrays.hop_arrival_station[hop], clock, clock + ride], 5 * kept); kinds[kept++] = arrays.trip_mode[trip] * 4 + (arrays.hop_flags[hop] & 3); }
-+    clock += ride; station = arrays.hop_arrival_station[hop];
-+  }
-+}
-+if (hop !== joined.hopCount) throw new Error("the streams do not fit together");
-+write("rides", rides.subarray(0, 5 * kept)); write("kinds", kinds.subarray(0, kept));
-+console.log(JSON.stringify({ countries: countries.parts.length + 1, sets: countries.sets.map((set) => set.key), trips: joined.tripCount, rides: kept }));
+@@ -1,9 +1,9 @@
+-// First step of checks/arrivals_recount.c: writes every ride of a Monday to Thursday, of all countries and additional sets, one by one, with the walks between
++// First step of checks/arrivals_recount.c: writes every ride of the kinds of day asked for, of all countries and additional sets, one by one, with the walks between
+ // stations, the change times and the walks of the chosen tiles. No result of the page's search is in it.
+-//     node --max-old-space-size=9000 checks/arrivals_timetable.mjs <site folder with the whole timetables> <spots.json> <folder for the files> all|deutschlandticket
++//     node --max-old-space-size=9000 checks/arrivals_timetable.mjs <site folder with the whole timetables> <spots.json> <folder for the files> all|deutschlandticket [weekday] [friday] [saturday] [sunday]
+ // spots.json: { name: [latitude, longitude] }
+ import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath, pathToFileURL } from "node:url";
+-const [site, spotsFile, out] = process.argv.slice(2, 5).map((one) => path.resolve(one)), ticketMode = process.argv[5], web = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web");
++const [site, spotsFile, out] = process.argv.slice(2, 5).map((one) => path.resolve(one)), ticketMode = process.argv[5], days = process.argv.length > 6 ? process.argv.slice(6) : ["weekday"], web = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web");
+ globalThis.h3 = createRequire(import.meta.url)(path.join(site, "vendor/h3-js.umd.js")); globalThis.location = { href: "http://localhost/" };
+ globalThis.fetch = async (address) => { const text = String(address), name = text.startsWith("file:") ? path.relative(web, fileURLToPath(text)) : text; return new Response(fs.readFileSync(path.resolve(site, name))); };
+ const own = (name) => import(pathToFileURL(path.join(web, name)).href);
+@@ -19,20 +19,22 @@ const write = (name, array) => fs.writeFileSync(path.join(out, name), Buffer.fro
+ }
+ const paths = await join.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes = await join.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
+ write("path_offsets", paths.offsets); write("path_targets", paths.targets); write("path_seconds", paths.seconds); write("station_rows", changes.stationRows); write("change_rows", changes.rows);
+-const joined = await join.openJoinedTimetable(countries, manifest.days.weekday.file.file, "weekday", canonical, ticketMode), arrays = {}, lists = await joined.fill((name, type, count) => { arrays[name] = new type(count); return () => arrays[name]; });
+-const rides = new Int32Array(5 * joined.hopCount), kinds = new Uint8Array(joined.hopCount); let hop = 0, mismatch = 0, longRide = 0, longDwell = 0, kept = 0;     // trip, from, to, leaves, arrives; kind of vehicle * 4 + flags
+-for (let trip = 0; trip < joined.tripCount; trip++) {
+-  let station = arrays.trip_first_station[trip], clock = arrays.trip_start_time[trip];
+-  for (let step = 0; step < arrays.trip_hops[trip]; step++, hop++) {
+-    let ride = arrays.hop_ride[hop], dwell = arrays.hop_dwell[hop];
+-    if (lists.long_ride_hop[longRide] === hop) ride = lists.long_ride_seconds[longRide++];
+-    if (lists.long_dwell_hop[longDwell] === hop) dwell = lists.long_dwell_seconds[longDwell++];
+-    if (lists.mismatch_hop[mismatch] === hop) station = lists.mismatch_station[mismatch++];
+-    if (step) clock += dwell;
+-    if (arrays.hop_flags[hop]) { rides.set([trip, station, arrays.hop_arrival_station[hop], clock, clock + ride], 5 * kept); kinds[kept++] = arrays.trip_mode[trip] * 4 + (arrays.hop_flags[hop] & 3); }
+-    clock += ride; station = arrays.hop_arrival_station[hop];
++for (const day of days) {
++  const joined = await join.openJoinedTimetable(countries, manifest.days[day].file.file, day, canonical, ticketMode), arrays = {}, lists = await joined.fill((name, type, count) => { arrays[name] = new type(count); return () => arrays[name]; });
++  const rides = new Int32Array(5 * joined.hopCount), kinds = new Uint8Array(joined.hopCount); let hop = 0, mismatch = 0, longRide = 0, longDwell = 0, kept = 0;     // trip, from, to, leaves, arrives; kind of vehicle * 4 + flags
++  for (let trip = 0; trip < joined.tripCount; trip++) {
++    let station = arrays.trip_first_station[trip], clock = arrays.trip_start_time[trip];
++    for (let step = 0; step < arrays.trip_hops[trip]; step++, hop++) {
++      let ride = arrays.hop_ride[hop], dwell = arrays.hop_dwell[hop];
++      if (lists.long_ride_hop[longRide] === hop) ride = lists.long_ride_seconds[longRide++];
++      if (lists.long_dwell_hop[longDwell] === hop) dwell = lists.long_dwell_seconds[longDwell++];
++      if (lists.mismatch_hop[mismatch] === hop) station = lists.mismatch_station[mismatch++];
++      if (step) clock += dwell;
++      if (arrays.hop_flags[hop]) { rides.set([trip, station, arrays.hop_arrival_station[hop], clock, clock + ride], 5 * kept); kinds[kept++] = arrays.trip_mode[trip] * 4 + (arrays.hop_flags[hop] & 3); }
++      clock += ride; station = arrays.hop_arrival_station[hop];
++    }
+   }
++  if (hop !== joined.hopCount) throw new Error("the streams do not fit together");
++  write("rides_" + day, rides.subarray(0, 5 * kept)); write("kinds_" + day, kinds.subarray(0, kept));
++  console.log(JSON.stringify({ day, countries: countries.parts.length + 1, sets: countries.sets.map((set) => set.key), trips: joined.tripCount, rides: kept }));
+ }
+-if (hop !== joined.hopCount) throw new Error("the streams do not fit together");
+-write("rides", rides.subarray(0, 5 * kept)); write("kinds", kinds.subarray(0, kept));
+-console.log(JSON.stringify({ countries: countries.parts.length + 1, sets: countries.sets.map((set) => set.key), trips: joined.tripCount, rides: kept }));
 diff --git a/checks/site/arrivals_check.js b/checks/site/arrivals_check.js
-new file mode 100644
-index 00000000..a57065a8
---- /dev/null
+index a57065a8..cbb00048 100644
+--- a/checks/site/arrivals_check.js
 +++ b/checks/site/arrivals_check.js
-@@ -0,0 +1,34 @@
-+// "Arrive by" in the page (web/regionmap.js: setTime): node checks/site/arrivals_check.js <served folder> <page in it> [laptop|phone] [deutschlandticket] [to|from] [ask=<file>] [answers=<file>]
-+// For the places and spots of checks/arrivals_spots.json, both directions, Monday to Thursday: the hours of leaving are the same before and after a look at the hours of
-+// arrival, and never stand under the other name. ask: writes the questions for checks/arrivals_recount.c; answers: compares its answers with the page, minute by minute.
-+const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, ...options] = process.argv.slice(2), value = (name) => (options.find((one) => one.startsWith(name + "=")) || "").slice(name.length + 1);
-+const isPhone = options.includes("phone"), ticket = options.includes("deutschlandticket") ? "deutschlandticket" : "all", spots = JSON.parse(fs.readFileSync(path.join(__dirname, "../arrivals_spots.json"))), places = Object.entries(spots.places).slice(0, isPhone ? 6 : 12), tiles = Object.entries(spots.tiles);
-+let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
-+(async () => {
-+  const server = await serve(path.resolve(folder)), browser = await chromium.launch(), found = {}, questions = [], errors = [];
-+  for (const direction of ["to", "from"].filter((one) => !options.includes("to") && !options.includes("from") || options.includes(one))) {
-+    const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message));
-+    await context.addInitScript(([places, direction, ticketMode]) => { if (location.protocol !== "about:") localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places, direction, ticketMode, kindOfDay: "weekday" })); }, [places.map(([name, [latitude, longitude]]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction, ticket]);
-+    await tab.goto(address + page); const done = () => tab.waitForFunction((count) => { const own = globalThis.germanyTravelTimes; return own && own.regionMap && own.drawn() && own.drawn().count > 0 && own.regionMap.state.isDone && !own.regionMap.searchesLeft() && own.regionMap.countedInView().size === count; }, places.length, { timeout: 400000 });
-+    await done();
-+    for (const [name, point] of tiles) {
-+      const one = await tab.evaluate(async ([[latitude, longitude], count]) => {
-+        const { regionMap, map } = germanyTravelTimes, settle = () => new Promise((resolve, reject) => { const began = Date.now(), look = () => (regionMap.state.isDone && regionMap.countedInView().size === count ? resolve() : Date.now() - began > 120000 ? reject(new Error("not finished: " + regionMap.state.failure)) : setTimeout(look, 60)); setTimeout(look, 250); });
-+        map.jumpTo({ center: [longitude, latitude], zoom: 11.5 }); await settle(); const tile = regionMap.tiles.at(latitude, longitude); if (!(tile >= 0)) return null;
-+        regionMap.watch([tile]); await settle(); const keys = [...regionMap.countedInView()], hours = () => keys.map((key) => { const own = regionMap.hoursAt(key, tile); return own ? [...own] : null; });
-+        const leaving = hours(); regionMap.setTime("arriving"); const atOnce = hours(); await settle(); const arriving = hours(), began = Date.now(); let walks = null; while ((walks = keys.map((key) => regionMap.tripsAt(key, tile))).some((one) => !one) && Date.now() - began < 30000) await new Promise((resolve) => setTimeout(resolve, 60));
-+        const beside = () => keys.map((key) => { const own = regionMap.hoursAsideAt(key, tile); return own && [...own]; }); let besideNow = beside(); while (besideNow.some((own) => !own) && Date.now() - began < 60000) { await new Promise((resolve) => setTimeout(resolve, 60)); besideNow = beside(); }
-+        regionMap.setTime("leaving"); await settle(); return { tile, keys, leaving, atOnce, arriving, besideNow, after: hours(), walks: walks.map((one) => one && one.directWalk) };
-+      }, [point, places.length]);
-+      if (!one) { check(`${direction}: ${name}: there is a tile`, false); continue; }
-+      const text = JSON.stringify, whole = one.arriving.every(Boolean) && one.leaving.every(Boolean);
-+      check(`${direction}: ${name}: leaving again as before, nothing of it under "arriving"`, whole && text(one.leaving) === text(one.after) && one.atOnce.every((own) => !own) && text(one.arriving) !== text(one.leaving) && text(one.besideNow) === text(one.arriving), whole ? [text(one.leaving) === text(one.after), one.atOnce.every((own) => !own), text(one.arriving) !== text(one.leaving), text(one.besideNow) === text(one.arriving)].join() : "hours missing");
-+      const names = await tab.evaluate(([keys, places]) => keys.map((key) => { const near = places.find(([, [latitude, longitude]]) => [8, 9].some((level) => key.includes(h3.latLngToCell(latitude, longitude, level)))); return near ? near[0] : key; }), [one.keys, places]);
-+      names.forEach((place, at) => { const seed = place.length * 7 + name.length * 5 + place.charCodeAt(0) + name.charCodeAt(1), hours = [...new Set([seed % 6, 6 + seed % 5, 11 + seed % 13])]; found[`${direction} ${place} ${name}`] = { hours: one.arriving[at], leaving: one.leaving[at] }; questions.push(`${direction} ${place} ${name} ${one.walks[at]} ${hours.join(" ")} -1`); });
-+    }
-+    await context.close();
-+  }
-+  check("no script errors", !errors.length, errors.slice(0, 2).join(" / ")); server.kill(); await browser.close();
-+  if (value("ask")) { fs.writeFileSync(value("ask"), questions.join("\n") + "\n"); fs.writeFileSync(value("ask") + ".page.json", JSON.stringify(found)); }
-+  console.log(`${questions.length} trips of ${places.length} places and ${tiles.length} spots`); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
-+})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
-diff --git a/checks/site/arrivals_modes_check.js b/checks/site/arrivals_modes_check.js
-new file mode 100644
-index 00000000..cee26865
---- /dev/null
-+++ b/checks/site/arrivals_modes_check.js
-@@ -0,0 +1,38 @@
-+// "Arrive by" feeds everything that is made of the hourly values: node checks/site/arrivals_modes_check.js <served folder> <page in it> [laptop|phone]
-+// The average, one place alone, the longest trip, the fairness and the share within a time, each against a plain sum over the hours of arrival of about 200 tiles in view;
-+// and after a turn to other hours and back to leaving nothing worked out for the other kind of time is left.
-+const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, size = "laptop"] = process.argv.slice(2);
-+let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
-+const PLACES = [["Frankfurt", 50.1071, 8.6632, 1], ["Amsterdam", 52.3791, 4.9003, 2], ["Praha", 50.0833, 14.4357, 1]].map(([name, latitude, longitude, weight]) => ({ identifierText: "", name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }));
-+(async () => {
-+  const server = await serve(path.resolve(folder)), browser = await chromium.launch(), tab = await (await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } })).newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
-+  const settled = async (count = 3) => { await tab.waitForTimeout(500); await tab.waitForFunction((count) => { const own = globalThis.germanyTravelTimes; return own && own.regionMap && own.regionMap.state.isDone && !own.regionMap.searchesLeft() && own.drawn() && own.drawn().count > 0 && own.regionMap.countedInView().size === count; }, count, { timeout: 200000 }); await tab.waitForTimeout(300); };
-+  // Every value of the page beside the plain sum of its own hours. hours: those that count.
-+  const compare = (hours, isLongest) => tab.evaluate(([hours, isLongest]) => {
-+    const { regionMap, map, state } = germanyTravelTimes, box = map.getBounds(), keys = [...regionMap.countedInView()], shown = keys.filter((key) => regionMap.hoursAt(key, regionMap.tiles.at(map.getCenter().lat, map.getCenter().lng))); let tiles = 0, apart = 0, within = 0; const seen = new Set(), sum = [];
-+    for (let row = 1; row < 16; row++) for (let column = 1; column < 16; column++) {
-+      const tile = regionMap.tiles.at(box.getSouth() + (box.getNorth() - box.getSouth()) * row / 16, box.getWest() + (box.getEast() - box.getWest()) * column / 16); if (!(tile >= 0) || seen.has(tile)) continue; seen.add(tile);
-+      const value = regionMap.valueAt(tile), means = shown.map((key) => { const own = regionMap.hoursAt(key, tile); return own && hours.reduce((all, hour) => all + own[hour], 0) / hours.length; }); if (value === null || value !== value || means.some((mean) => mean === null || mean === undefined)) continue;
-+      const weights = shown.map((key) => { const place = state.places.find((one) => key.includes(one.identifierText) || key.includes(regionMap.tiles.idText(one.tile))); return place ? place.weight : 1; }), all = weights.reduce((a, b) => a + b, 0);
-+      const expected = isLongest ? Math.max(...means) : means.reduce((total, mean, at) => total + mean * weights[at], 0) / all; tiles++; apart = Math.max(apart, Math.abs(expected - value)); sum.push(value);
-+    }
-+    return { tiles, apart, places: shown.length, mean: sum.reduce((a, b) => a + b, 0) / sum.length, time: regionMap.timeIs(), sum };
-+  }, [hours, isLongest]);
-+  const start = async (more, kept = {}) => { await tab.goto("about:blank"); await tab.goto(address + page); await tab.evaluate((all) => { localStorage.clear(); localStorage.setItem("travel-times-trial-v1", JSON.stringify(all)); }, { places: PLACES, direction: "from", when: { hours: [7, 8, 9] }, timeIs: "arriving", ...kept }); await tab.goto("about:blank"); await tab.goto(address + page + "#trials=1&when=on" + more); await settled(); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.0079, 53.5527], zoom: 9 })); await settled(); };
-+  const good = ({ tiles, apart, time }) => tiles > 60 && apart < 1.01 && time === "arriving", tell = ({ tiles, apart, mean }) => `${tiles} tiles, at most ${apart.toFixed(2)} min apart, mean ${mean.toFixed(0)}`;
-+  await start(""); const average = await compare([7, 8, 9]); check("average of three places, one counting twice", good(average) && average.places === 3, tell(average));
-+  await tab.evaluate(() => [...document.querySelectorAll("#aloneSwitch button")].find((button) => /Praha/.test(button.textContent)).click()); await settled(1); const alone = await tab.evaluate(() => { const { regionMap, map } = germanyTravelTimes, tile = regionMap.tiles.at(map.getCenter().lat, map.getCenter().lng), value = regionMap.valueAt(tile); return { value, all: [...regionMap.countedInView()].map((key) => { const own = regionMap.hoursAt(key, tile); return own ? (own[7] + own[8] + own[9]) / 3 : NaN; }), time: regionMap.timeIs() }; });
-+  check("one place alone", alone.time === "arriving" && alone.all.some((mean) => Math.abs(mean - alone.value) < 1.01) && Math.abs(alone.value - average.sum[0]) > 1, `${alone.value} of ${alone.all.map((one) => one.toFixed(0))}`);
-+  await start("", { across: "longest" }); const longest = await compare([7, 8, 9], true); check("longest trip", good(longest) && longest.mean > average.mean, tell(longest));
-+  await start("&within=560"); const share = await tab.evaluate(() => { const { regionMap, map } = germanyTravelTimes, box = map.getBounds(); return regionMap.shareBetween({ west: box.getWest(), east: box.getEast(), south: box.getSouth(), north: box.getNorth() }, { from: 0, to: 560 }); }), same = await compare([7, 8, 9]), expected = same.sum.filter((value) => value < 560).length / same.sum.length;
-+  check("share of the view within 9 h 20", good(same) && Math.abs(share - expected) < 0.08, `page ${(100 * share).toFixed(0)}%, of the tiles looked at ${(100 * expected).toFixed(0)}%`);
-+  // The picker is open: averages of the next hours are worked out ahead. None of them may show under the other kind of time.
-+  await start(""); await tab.evaluate(() => document.querySelector("#whenLine").click()); await tab.waitForTimeout(1500);
-+  const press = (text) => tab.evaluate((text) => [...document.querySelectorAll("#whenSheet button")].find((button) => button.textContent.trim() === text).click(), text), hoursNow = () => tab.evaluate(() => { const { state } = germanyTravelTimes; return state.when.hours; });
-+  for (const name of ["Leave at", "Arrive by", "Leave at"]) { await press(name); await settled(); await tab.waitForTimeout(1200); const hours = await hoursNow(), found = await compare(hours); check(`${name}, hours ${hours.join(" ")}`, found.tiles > 60 && found.apart < 1.01 && found.time === (name === "Arrive by" ? "arriving" : "leaving"), tell(found)); }
-+  // The shortest and longest time, which the slider "Show tiles" offers, are forgotten with the kind of time: they are those of the tiles as they are now.
-+  const ends = () => tab.evaluate(() => { const { regionMap } = germanyTravelTimes, found = regionMap.range(); return [found.smallest, found.largest].map((one) => Math.round(one)); });
-+  await press("Leave at"); await settled(); const leaveEnds = await ends(); await press("Arrive by"); await settled(); const arriveEnds = await ends(); await press("Leave at"); await settled(); const again = await ends();
-+  check("the ends of the slider belong to the kind of time", leaveEnds.join() === again.join() && leaveEnds.join() !== arriveEnds.join() && arriveEnds[0] > leaveEnds[0], `leaving ${leaveEnds}, arriving ${arriveEnds}, leaving ${again}`);
-+  check("no script errors", !errors.length, errors.slice(0, 2).join(" / ")); server.kill(); await browser.close(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
-+})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
-diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
-index c4365981..23de6823 100644
---- a/checks/site/trial_guide_check.js
-+++ b/checks/site/trial_guide_check.js
-@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
- const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
- // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
- const WORDS = { when: ["#whenSheet", /from 16:00 to 18:59/], whenplace: ["#whenSheet", /from 16:00 to 18:59/], 
--  day: ["#dayRow", /Leaving/] };
-+  leaveby: ["#tripLines", /All there by Friday 22:00: leave by \d/], day: ["#dayRow", /Leaving/] };
- // The same for what is no words: run in the page once the example stands.
- const SEEN = {};
+@@ -1,14 +1,14 @@
+-// "Arrive by" in the page (web/regionmap.js: setTime): node checks/site/arrivals_check.js <served folder> <page in it> [laptop|phone] [deutschlandticket] [to|from] [ask=<file>] [answers=<file>]
+-// For the places and spots of checks/arrivals_spots.json, both directions, Monday to Thursday: the hours of leaving are the same before and after a look at the hours of
++// "Arrive by" in the page (web/regionmap.js: setTime): node checks/site/arrivals_check.js <served folder> <page in it> [laptop|phone] [deutschlandticket] [friday|saturday|sunday] [to|from] [ask=<file>] [answers=<file>]
++// For the places and spots of checks/arrivals_spots.json, both directions, Monday to Thursday or the day named: the hours of leaving are the same before and after a look at the hours of
+ // arrival, and never stand under the other name. ask: writes the questions for checks/arrivals_recount.c; answers: compares its answers with the page, minute by minute.
+ const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, ...options] = process.argv.slice(2), value = (name) => (options.find((one) => one.startsWith(name + "=")) || "").slice(name.length + 1);
+-const isPhone = options.includes("phone"), ticket = options.includes("deutschlandticket") ? "deutschlandticket" : "all", spots = JSON.parse(fs.readFileSync(path.join(__dirname, "../arrivals_spots.json"))), places = Object.entries(spots.places).slice(0, isPhone ? 6 : 12), tiles = Object.entries(spots.tiles);
++const kindOfDay = ["friday", "saturday", "sunday"].find((one) => options.includes(one)) || "weekday", isPhone = options.includes("phone"), ticket = options.includes("deutschlandticket") ? "deutschlandticket" : "all", spots = JSON.parse(fs.readFileSync(path.join(__dirname, "../arrivals_spots.json"))), places = Object.entries(spots.places).slice(0, isPhone ? 6 : 12), tiles = Object.entries(spots.tiles);
+ let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
  (async () => {
+   const server = await serve(path.resolve(folder)), browser = await chromium.launch(), found = {}, questions = [], errors = [];
+   for (const direction of ["to", "from"].filter((one) => !options.includes("to") && !options.includes("from") || options.includes(one))) {
+     const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message));
+-    await context.addInitScript(([places, direction, ticketMode]) => { if (location.protocol !== "about:") localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places, direction, ticketMode, kindOfDay: "weekday" })); }, [places.map(([name, [latitude, longitude]]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction, ticket]);
++    await context.addInitScript(([places, direction, ticketMode, kindOfDay]) => { if (location.protocol !== "about:") localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places, direction, ticketMode, kindOfDay })); }, [places.map(([name, [latitude, longitude]]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction, ticket, kindOfDay]);
+     await tab.goto(address + page); const done = () => tab.waitForFunction((count) => { const own = globalThis.germanyTravelTimes; return own && own.regionMap && own.drawn() && own.drawn().count > 0 && own.regionMap.state.isDone && !own.regionMap.searchesLeft() && own.regionMap.countedInView().size === count; }, places.length, { timeout: 400000 });
+     await done();
+     for (const [name, point] of tiles) {
+diff --git a/checks/site/arrivals_modes_check.js b/checks/site/arrivals_modes_check.js
+index cee26865..8471b520 100644
+--- a/checks/site/arrivals_modes_check.js
++++ b/checks/site/arrivals_modes_check.js
+@@ -1,7 +1,7 @@
+-// "Arrive by" feeds everything that is made of the hourly values: node checks/site/arrivals_modes_check.js <served folder> <page in it> [laptop|phone]
++// "Arrive by" feeds everything that is made of the hourly values: node checks/site/arrivals_modes_check.js <served folder> <page in it> [laptop|phone] [friday|saturday|sunday]
+ // The average, one place alone, the longest trip, the fairness and the share within a time, each against a plain sum over the hours of arrival of about 200 tiles in view;
+ // and after a turn to other hours and back to leaving nothing worked out for the other kind of time is left.
+-const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, size = "laptop"] = process.argv.slice(2);
++const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, size = "laptop", kindOfDay = "weekday"] = process.argv.slice(2);
+ let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
+ const PLACES = [["Frankfurt", 50.1071, 8.6632, 1], ["Amsterdam", 52.3791, 4.9003, 2], ["Praha", 50.0833, 14.4357, 1]].map(([name, latitude, longitude, weight]) => ({ identifierText: "", name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }));
+ (async () => {
+@@ -18,7 +18,7 @@ const PLACES = [["Frankfurt", 50.1071, 8.6632, 1], ["Amsterdam", 52.3791, 4.9003
+     }
+     return { tiles, apart, places: shown.length, mean: sum.reduce((a, b) => a + b, 0) / sum.length, time: regionMap.timeIs(), sum };
+   }, [hours, isLongest]);
+-  const start = async (more, kept = {}) => { await tab.goto("about:blank"); await tab.goto(address + page); await tab.evaluate((all) => { localStorage.clear(); localStorage.setItem("travel-times-trial-v1", JSON.stringify(all)); }, { places: PLACES, direction: "from", when: { hours: [7, 8, 9] }, timeIs: "arriving", ...kept }); await tab.goto("about:blank"); await tab.goto(address + page + "#trials=1&when=on" + more); await settled(); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.0079, 53.5527], zoom: 9 })); await settled(); };
++  const start = async (more, kept = {}) => { await tab.goto("about:blank"); await tab.goto(address + page); await tab.evaluate((all) => { localStorage.clear(); localStorage.setItem("travel-times-trial-v1", JSON.stringify(all)); }, { places: PLACES, direction: "from", kindOfDay, when: { hours: [7, 8, 9] }, timeIs: "arriving", ...kept }); await tab.goto("about:blank"); await tab.goto(address + page + "#trials=1&when=on" + more); await settled(); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.0079, 53.5527], zoom: 9 })); await settled(); };
+   const good = ({ tiles, apart, time }) => tiles > 60 && apart < 1.01 && time === "arriving", tell = ({ tiles, apart, mean }) => `${tiles} tiles, at most ${apart.toFixed(2)} min apart, mean ${mean.toFixed(0)}`;
+   await start(""); const average = await compare([7, 8, 9]); check("average of three places, one counting twice", good(average) && average.places === 3, tell(average));
+   await tab.evaluate(() => [...document.querySelectorAll("#aloneSwitch button")].find((button) => /Praha/.test(button.textContent)).click()); await settled(1); const alone = await tab.evaluate(() => { const { regionMap, map } = germanyTravelTimes, tile = regionMap.tiles.at(map.getCenter().lat, map.getCenter().lng), value = regionMap.valueAt(tile); return { value, all: [...regionMap.countedInView()].map((key) => { const own = regionMap.hoursAt(key, tile); return own ? (own[7] + own[8] + own[9]) / 3 : NaN; }), time: regionMap.timeIs() }; });
 diff --git a/checks/site/when_check.js b/checks/site/when_check.js
-index f1162fd8..627c1171 100644
+index 9eead27c..5762ac7b 100644
 --- a/checks/site/when_check.js
 +++ b/checks/site/when_check.js
 @@ -41,7 +41,7 @@ const OWN = [{ name: "Shift", hours: [4, 5, 13], weight: 3 }, { name: "Late", ho
        check(name + "a screen reader hears hour and sentence", await tab.evaluate(() => document.getElementById("whenHour").getAttribute("aria-valuetext") === "2:00. " + document.getElementById("whenWords").textContent));
        if (size === "laptop") { const dial = await tab.locator("#whenRoll").boundingBox(), y = dial.y + dial.height / 2, x = dial.x + dial.width / 2, cell = dial.width / 9; await tab.mouse.move(x, y); await tab.mouse.down(); for (let at = 1; at <= 10; at++) { await tab.mouse.move(x + cell * 3 * at / 10, y); await tab.waitForTimeout(20); } await tab.mouse.up(); await tab.waitForTimeout(500); await settled(tab); now = await look(tab); check(name + "dragging with the mouse", around(now, 23, 3), now); await tab.mouse.wheel(0, 100); await settled(tab); now = await look(tab); check(name + "the wheel of the mouse", around(now, 0, 3), now); }
        now = await press(tab, "whenDays", "Saturday"); check(name + "another day keeps the hours", now.day === "saturday" && now.counts.length === 7 && / · Saturday$/.test(now.line), now);
--      const held = now.counts.join(); await tab.locator("#whenTabs button", { hasText: "Arrive by" }).click({ force: true }); await tab.waitForTimeout(200); now = await look(tab); check(name + "Arrive by says that it is not ready and changes nothing", /not ready/.test(now.soon) && now.tab === "Leave at" && now.counts.join() === held, now);
-+      const held = now.counts.join(); await tab.locator("#whenTabs button", { hasText: "Arrive by" }).click({ force: true }); await tab.waitForTimeout(200); now = await look(tab); check(name + "Arrive by says on a Saturday that it is only there from Monday to Thursday, and changes nothing", /so far/.test(now.soon) && now.tab === "Leave at" && now.counts.join() === held, now);
+-      const held = now.counts.join(); await tab.locator("#whenTabs button", { hasText: "Arrive by" }).click({ force: true }); await tab.waitForTimeout(200); now = await look(tab); check(name + "Arrive by says on a Saturday that it is only there from Monday to Thursday, and changes nothing", /so far/.test(now.soon) && now.tab === "Leave at" && now.counts.join() === held, now);
++      const held = now.counts.join(); now = await press(tab, "whenTabs", "Arrive by"); check(name + "Arrive by is there on a Saturday too", now.tab === "Arrive by" && !now.soon && /^Arrive .* · Saturday$/.test(now.line), now); now = await press(tab, "whenTabs", "Leave at"); check(name + "back to Leave at: the hours of before", now.tab === "Leave at" && now.counts.join() === held, now);
        await press(tab, "whenPresets", "Morning"); await press(tab, "whenPresets", "More"); for (const hour of ["17", "18"]) await tab.locator("#whenMore .hourButtons button", { hasText: hour }).click(); await settled(tab); now = await look(tab); check(name + "single hours with a gap", counts(now, 6, 7, 8, 9, 10, 17, 18) && now.line === "Leave 6:00–10:59, 17:00–18:59 · Saturday" && now.spread === "", now);
        await tab.keyboard.press("Escape"); await tab.waitForTimeout(150); now = await look(tab); check(name + "Escape closes it, the line has the focus", !now.sheet && now.focus === "whenLine", now);
        await tab.reload(); await ready(tab); await settled(tab); now = await look(tab); check(name + "the hours are there after a reload", counts(now, 6, 7, 8, 9, 10, 17, 18) && now.day === "saturday", now);
-diff --git a/prototype/arrivals.c b/prototype/arrivals.c
-new file mode 100644
-index 00000000..4442a782
---- /dev/null
-+++ b/prototype/arrivals.c
-@@ -0,0 +1,45 @@
-+// "Arrive by" (TECHNICAL-NOTES: not in engine.c, which stays as it is): for each tile and each hour of ARRIVAL the mean, over every second t of the hour, of t minus
-+// the latest departure that is there by t, at most 24 hours or the walk all the way. The mirror image of every_second_means. Whoever wants to be there in the morning
-+// may have to leave the evening before, so there are two lists of pairs per station: those of the day (use_profiles) and those of the search for the day before,
-+// each in the time of its own search. From Monday to Thursday both are the same list.
-+static const StationState *before_states;
-+EXPORT(use_profiles_before) void use_profiles_before(int32_t stations, const uint32_t *counts, const Pair *pairs, StationState *states) {
-+    size_t at = (size_t)pairs; before_states = states;
-+    for (int32_t s = 0; s < stations; s++) { states[s].count = counts[s]; states[s].block = (uint32_t)((at - block_base) >> 4); at += sizeof(Pair) * (size_t)((counts[s] + 1) & ~1u); }
-+}
-+// Seconds of arrival are gone through backwards; each cursor stands at the latest departure of its station that still arrives by then.
-+static inline __attribute__((always_inline)) void arrival_means(const int32_t to_place, int32_t entries, const int32_t *stations, const int32_t *walks, int32_t direct, uint16_t *minutes) {
-+    const Pair *at[CURSOR_LIMIT], *end[CURSOR_LIMIT]; int32_t arrival[CURSOR_LIMIT], departure[CURSOR_LIMIT], walk[CURSOR_LIMIT], shift[CURSOR_LIMIT], cursors = 0; const int32_t step = to_place ? 1 : -1;
-+#define SEEK(c, latest) ({ int32_t is_there = 0; for (; at[c] != end[c]; at[c] += step) { \
-+        const int32_t own = to_place ? arrival_of(at[c]->arrive) + shift[c] : -at[c]->leave - taken_off(at[c]->arrive) + walk[c] + shift[c]; if (own > (latest)) continue; \
-+        int32_t leave; if (to_place) { leave = at[c]->leave + taken_off(at[c]->arrive); for (const Pair *next = at[c] + 1; next != end[c] && next->leave + most_taken_off > leave; next++) { const int32_t other = next->leave + taken_off(next->arrive); if (other > leave) leave = other; } leave += shift[c] - walk[c]; } \
-+        else leave = -arrival_of(at[c]->arrive) + shift[c]; \
-+        arrival[c] = own; departure[c] = leave; is_there = 1; break; } is_there; })
-+    for (int32_t entry = 0; entry < entries; entry++) for (int32_t before = 0; before < 2 && cursors < CURSOR_LIMIT; before++) {
-+        const StationState *state = before ? &before_states[stations[entry]] : &station_states[stations[entry]]; const int32_t count = (int32_t)state->count; const Pair *pairs = pairs_of(state); if (!count) continue;
-+        walk[cursors] = walks[entry]; shift[cursors] = before ? -DAY_SECONDS : 0;
-+        // Halving instead of walking to the first that can arrive today.
-+        int32_t low = 0, high = count;
-+        if (to_place) { while (low < high) { const int32_t middle = (low + high) / 2; if (arrival_of(pairs[middle].arrive) + shift[cursors] >= DAY_SECONDS) low = middle + 1; else high = middle; } at[cursors] = pairs + low; end[cursors] = pairs + count; }
-+        else { while (low < high) { const int32_t middle = (low + high) / 2; if (-pairs[middle].leave - most_taken_off + walk[cursors] + shift[cursors] >= DAY_SECONDS) high = middle; else low = middle + 1; } at[cursors] = pairs + low - 1; end[cursors] = pairs - 1; }
-+        if (SEEK(cursors, DAY_SECONDS - 1)) cursors++;
-+    }
-+    const long long limit = direct < CEILING_SECONDS ? direct : CEILING_SECONDS; int32_t second = DAY_SECONDS - 1;
-+    for (int32_t hour = 23; hour >= 0; hour--) {
-+        const int32_t hour_start = hour * 3600; long long sum = 0;
-+        while (second >= hour_start) {
-+            int32_t leave = EXHAUSTED, until = EXHAUSTED;
-+            for (int32_t c = 0; c < cursors; c++) if (departure[c] > leave || (departure[c] == leave && arrival[c] < until)) { leave = departure[c]; until = arrival[c]; }
-+            const int32_t first = cursors && until > hour_start ? until : hour_start; const long long here = second - first + 1;
-+            long long line = cursors ? (long long)leave + limit : (long long)first - 1; if (line > second) line = second;       // up to here arrival - leave, later the limit
-+            if (line >= first) { const long long on = line - first + 1; sum += (first + line) * on / 2 - on * leave + (here - on) * limit; } else sum += here * limit;
-+            second = first - 1;
-+            for (int32_t c = 0; c < cursors; c++) if (arrival[c] > second && !SEEK(c, second)) { cursors--; at[c] = at[cursors]; end[c] = end[cursors]; walk[c] = walk[cursors]; shift[c] = shift[cursors]; arrival[c] = arrival[cursors]; departure[c] = departure[cursors]; c--; }
-+        }
-+        minutes[hour] = (uint16_t)((sum / 3600 + 30) / 60);
-+    }
-+}
-+EXPORT(evaluate_arrivals) void evaluate_arrivals(int32_t tiles, const int32_t *offsets, const int32_t *stations, const int32_t *seconds, const int32_t *direct, uint16_t *out) {
-+    for (int32_t t = 0; t < tiles; t++) { const int32_t first = offsets[t], count = offsets[t + 1] - first;
-+        if (scan_direction == DIRECTION_TO_PLACE) arrival_means(1, count, stations + first, seconds + first, direct[t], out + 24 * (size_t)t); else arrival_means(0, count, stations + first, seconds + first, direct[t], out + 24 * (size_t)t); }
-+}
-diff --git a/prototype/tiles.c b/prototype/tiles.c
-index 6d9d8018..96f262bf 100644
---- a/prototype/tiles.c
-+++ b/prototype/tiles.c
-@@ -39,3 +39,4 @@ EXPORT(waits_of_tile) void waits_of_tile(int32_t entries, const int32_t *station
-         seconds_out[hour] = (int32_t)(sum / 3600);
-     }
- }
-+#include "arrivals.c"
-diff --git a/prototype/tiles.wasm b/prototype/tiles.wasm
-index db8093b0518c49f96715b675f8ad951f9f206050..9ae72e91f8184fddf6ef8691e13bf6d231f38c2a 100755
-GIT binary patch
-delta 4183
-zcmcIn-D@0G6rVf0$t0cK%zn=9&TNx&Z~EnvJ{2u0orP*FenB6!ApH<hbP}!ksK%P+
-zZlOXEA6i!5j4k>iTA>>7p@{fkUyDyFO2H@p0!5_Q_&awd$>gI-p(gC^oiq2|bMEh)
-z^ZU*G@r}6ki*T*uGp`8Cvcy~7MfX)NukmLc%kg(k(#5kuzE~I>y0{qRzP9UMTq}$F
-ztEXnhkG?j2^2E!N<1<HJ96xb#dfW=i<F6l|Jav3_{OIxN>6bB{vBGVC{V1sSy?Ea{
-z_gVL>^;FS{EVB06=ay#e(;{oMVeI{#yS0Vw+1_(~Uv6oCssG(tW@Fxi-MBs3KeDvj
-zxzU$h<*<jz@<?yAcs*<9RZD*sPvo-3d@}iV)@CNYS-G}uVx1>;{2#It*|xO1F;K`F
-z&FV)-->8cZdS5+wQ!Mu0d+5CQu(y5RRk65qW8dYro)ba?pWI%%%g3<ylNE`vA}moe
-zmbu)15_@b*=5d{m$&T``@3nE0a<E3-?y)J#N6X72Q`5#A5!RR$QEoOGh@;o0$d08=
-z0;{FK-a1xR(Q;k)r!d#h19~B+N4xmLX5Wel)xX1Btc78`JCU`=zWNDf$pIc-KF`BJ
-z9-64-HhVu`{QfD9aDWpoT|}NIH?n7Aj=x~<$DRTP5vyWqRYRnm3FSrNX|twO5H619
-z;I?vNStgtCQ^9T}e5yI#q7*GV2LVr+s_C>Etb<g+R8?nC`etM0?6I2$7Ud%x?AYcg
-zqWr9EP=C~=82i9UGuBkY4b=jAaN$rtHRA}yY9V|F|9%|Vuc!b~Q;QlD09M|K2I7fm
-z`J=vrDh!oF0r`Z1kG#3Oe;3o6F*TyOSOuII2kWHIw=SDovdwrPaP1&GERUsw!^3II
-zT=4;{iRc!u%(Fw~M9bFHL^L%St1#+*+&5OV$>;rj_SxV-=dg)OZ9>soj3m7MYMDSn
-zj-kCWi!X5RTfV1pTKI5IO|Z3ubIOvt3i39(dqfjJIfewx?#<IYb|MU7*<zG4*y{fS
-zT&@VlwPvt{cLObqo59svpv!s1>J9MKwt_F_Q*FerV7r;rWY@VUTGW4)yvMl*sgJZ9
-zJun$dmkONJ<a;c<BDZsO$!64Gv^tg?M)XZ`R3*C5o>XNN8XLJIa06)@Qy%vnH}9Mb
-z(%%Noy)sOXlN2FRk6JGw8#-N)?!;xMLJFS5`F)JhE};y#m|#TA#)$YEgwL3&hCBf%
-zV-UEeR<W<oT;mfqk5$W@vxx;|{u~VPTSBKy0Ea7b#MT^ta77VqpC|uwB|CbaCn#!O
-zQKO`2^blXjL-38CGitOW=G6`!&o6XrO`{$CHqpX7jnIxWw0&V-N)C4fLn&Qs?ip(F
-z40)s}^^)FKXnl<%0ZaoU?k3%7cm!<?L(<8r&A0@QaaEwP8JLjof=808mg!v6v=qkK
-zzHO}aZIxYt(zt8E8Kwj@)yXhKo%dt+C5Fwglf#a<ciJnFtXfulr$MaQnRfa?h3U!~
-zPhb*Qwcy$`KBn<VXKs1$EImfAMpgD(H&l{LOn3y8mQaODVC`6WRASEKddJ!(NgAG)
-z!(hWQItXT$Dv_9tX}EKttvkc>orm=!!h#XA9jX*9?a~lNMRY)sEI@+halsKo05nfS
-zNR&Z)Crl+IQ@{kbyHdN_P0){eDwsev5e_#Ijsh>jr@2lzTxzD%z`>*ksldun24EYM
-zqp?9bS}E8jH?^2dO%#C>T(EG|65*hR^bNsfq{Ct6Nu-0-dQ~@k(!nO-z}Ao&%vJ#a
-z<~*!dj~XP=)T=`cZpjv_he=ytB*2`OjSz~2-8gBgYV->8D`ey#<P+aQ{ihY`frbJg
-z;*-O59^&c2F!cZ#Qt)GD1(7N3q_Dk7_T)3uQg9G7fM^G}zEg@z>kWqrsAxnctw>l<
-zWbmJeP9ewq!4d}IfNLB8kg<N6K0(wBMOK>bHf3I#vNA*3PoCj!y^_EG&f4{DsoL{l
-zH>y20UrSnTbJDz+B_9tICS`4tG|Vb!blZQW4UUnJb~bJIENgmW+G+{hY1(kCfXWj_
-zyA5m!o4{OMwWaxk=-oMgh@L^=-b4E~sh)U&{tX%ZtI$rPf9Ct&^sj96uf3K2t;(Ny
-z!~^MV)Vi&tPTxzdJ5aO>V7-khj8jAV`0=X^{cE$lg<I-h`2Xo&^6;Fto_TU^#;N{=
-zoAu8FH>}e?ehgH8R{vP>R-R1*@C&tKg=c|8;0yuyNsc}8xpF*a&&~R#jldc4W2w!`
-zlo8jIbJy&5D{z@TtE@Uz);BK^HV~Tz2jT&Ih078OOc{*Ni&Lfq$gOY(0`yo21MIqv
-z0Mqm1`7iC9RCfbFl^zT49{`qFarMbC)zfgDo}y|JJ*`lAD?KeIdRm6&(rz&5E;&TI
-zjGRJ)xs^qnyw|zk_1S}3EZ{B6j#XbYwY2cuu)uri;`3kN`<cV<;O+G1!=vKT((S{J
-goqd<(SLvnN3s2bMQt!x-`|y4K$ZyUfnhGWV4-?BXjsO4v
-
-delta 455
-zcmex;oAK*DMs9}0;#@`s1_s6wzKPs<j?DG-^$g7NazFtlW)@a9c4iJ%R!&A%pb{1?
-zPEKwfPEKAPE*4hC0!BtgR%S*9B{ojRdPc_yYg!n&*(WgxZ#*o>$jY^BH>2ESW~Qn9
-z4XYa(8GLye92pcC%$OQBFK4P^L>6QM3Qjg)`He*^U~(7hCamJK*?Q2$H=D74Vnr5Y
-z2N^tHP=0b4?@?rNkcFGI_|lk>1z8}9{~?Qk6|NE5g`!Xtq_9-%8nQx=*ybp44jyDd
-zu<k<Ta#6-vlV4igWt=_vxMc_9oXG)J8yIJAX0%=)v-wM^9wSg(IejCLyqewxlugJ`
-pW}LgZC4-#_*({J(HqXlPWMZ5<`ALo@kmSpK#y-2Dp@D&$8vrOrdXE4A
-
+@@ -57,7 +57,7 @@ const OWN = [{ name: "Shift", hours: [4, 5, 13], weight: 3 }, { name: "Late", ho
+     tab = await open("laptop", { places: [] }, "#list=esn-south-east&daypart=evening&trials=1&when=on"); now = await look(tab); check("an old link keeps its hours", counts(now, 16, 17, 18, 19) && now.line === "Leave 16:00–19:59 · Mon–Thu", now);
+     await openIt(tab); now = await turn(tab, 1); check("and can be turned on from there", now.counts.length === 3, now); await press(tab, "whenPresets", /^Night$/); await tab.waitForTimeout(500); now = await look(tab); check("the link names the hours", /leaving=23-5/.test(now.hash) && !/daypart=/.test(now.hash), now.hash);
+     const { hash } = now; await tab.context().close(); tab = await open("laptop", { places: [] }, hash); now = await look(tab); check("and somebody else sees the same", counts(now, ...hours(23, 5)) && now.line === "Leave 2:00 ± 3 h · Mon–Thu", now); await tab.context().close();
+-    tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&arriving=8-10"); now = await look(tab); check("a link by arrival is not shown as times of leaving", /^Any time/.test(now.line), now); await tab.context().close();
++    tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&arriving=8-10"); now = await look(tab); check("a link by arrival without a list is not taken for times of leaving", /^Any time/.test(now.line), now); await tab.context().close();
+     tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&day=on"); now = await look(tab); check("the slider “Leaving” of the trial “day” is not shown beside it", now.box && !now.leaving, now); await tab.context().close();
+     check("no script errors", !errors.length, errors);
+     // Somebody who has never been here: nothing kept, the start map, then the first place.
 diff --git a/web/arriveby.js b/web/arriveby.js
-new file mode 100644
-index 00000000..b4c1836c
---- /dev/null
+index b4c1836c..3a7176e3 100644
+--- a/web/arriveby.js
 +++ b/web/arriveby.js
-@@ -0,0 +1,26 @@
-+// "Arrive by": the time of being there is given, and what counts is how late one can leave. Idea of the line: ideas/fair-division.md, section 20.
-+// Which hours of arrival the page has so far: "" when it has them, else the sentence for the visitor. places: how many count; most: how many a short list has.
-+export function arrivingNotHere({ kindOfDay, places, most }) {
-+  if (kindOfDay !== "weekday") return "“Arrive by” works from Monday to Thursday so far.";
-+  return places > most ? "“Arrive by” works with up to " + most + " places so far." : "";
-+}
-+// ON TRIAL (leaveby): a line on the card, read from the trips of the tapped tile (tripsAt in regionmap.js), so it needs no search.
-+const HOUR = 3600, DAY = 86400;
-+const clockText = (seconds) => { const minutes = ((Math.floor(seconds / 60) % 1440) + 1440) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
-+// The latest second of leaving that is there by "until", both in the page's time from midnight of the day; -Infinity without one within 24 hours, NaN when that lies on
-+// the day before and is not known. trips: [leaving, arriving, ...]. isLikeBefore: the day before has the same timetable (Mon to Thu), so its evening is known.
-+export function latestLeaving({ trips, directWalk }, until, isLikeBefore) {
-+  let latest = until - directWalk;
-+  for (const shift of isLikeBefore ? [0, DAY] : [0]) for (let at = 0; at < trips.length; at += 2) if (trips[at + 1] - shift <= until && trips[at] - shift > latest) latest = trips[at] - shift;
-+  if (latest < 0 && !isLikeBefore) return NaN;
-+  return latest < until - DAY ? -Infinity : latest;
-+}
-+// places: [{ name, trips, directWalk, start, end }], start and end: hours that the clocks there are ahead of the page's; by: the hour of being there, by the clock there.
-+export function leaveByLine(places, by, kindOfDay, dayName) {
-+  const isLikeBefore = kindOfDay === "weekday", all = places.map((place) => ({ place, leaves: latestLeaving(place, (by - place.end) * HOUR, isLikeBefore) })), isAlone = places.length === 1;
-+  const when = (isAlone ? "There by " : "All there by ") + (isLikeBefore ? by + ":00 (" + dayName + ")" : dayName + " " + by + ":00") + ": ", never = all.find(({ leaves }) => leaves === -Infinity), before = all.filter(({ leaves }) => leaves !== leaves);
-+  if (never) return when + "not within 24 hours" + (isAlone ? "" : " for " + never.place.name);
-+  if (before.length) return when + (isAlone ? "leave the day before" : before.map(({ place }) => place.name).join(", ") + (before.length > 1 ? " have" : " has") + " to leave the day before");
-+  const { place, leaves } = all.reduce((first, other) => (other.leaves < first.leaves ? other : first)), local = leaves + place.start * HOUR;
-+  return when + "leave by " + clockText(local) + (local < 0 ? " the day before" : "") + " at the latest" + (isAlone ? "" : " (first: " + place.name + (new Set(places.map((one) => one.start)).size > 1 ? ", clock there" : "") + ")");
-+}
+@@ -1,7 +1,6 @@
+ // "Arrive by": the time of being there is given, and what counts is how late one can leave. Idea of the line: ideas/fair-division.md, section 20.
+ // Which hours of arrival the page has so far: "" when it has them, else the sentence for the visitor. places: how many count; most: how many a short list has.
+-export function arrivingNotHere({ kindOfDay, places, most }) {
+-  if (kindOfDay !== "weekday") return "“Arrive by” works from Monday to Thursday so far.";
++export function arrivingNotHere({ places, most }) {
+   return places > most ? "“Arrive by” works with up to " + most + " places so far." : "";
+ }
+ // ON TRIAL (leaveby): a line on the card, read from the trips of the tapped tile (tripsAt in regionmap.js), so it needs no search.
 diff --git a/web/main.js b/web/main.js
-index 06fe866e..e4e318f6 100644
+index ead4cc97..9517a94d 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -3,6 +3,7 @@ import { spotPicture } from "./spotpicture.js";
- import { renderWeek } from "./week.js";
- import { WHEN_DAYPARTS, START_HOURS, sameHours, cleanHours, hoursInAddress, hoursFromAddress, nameOfHours, hoursOf, tripPicker } from "./when.js";
- import { withoutNumber } from "./sharednames.js";
-+import { arrivingNotHere, leaveByLine } from "./arriveby.js";
- import { borderOfPicture } from "./beforeline.js";
- import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES, residentsAround } from "./settings.js";
- import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
-@@ -124,7 +125,7 @@ function settleWhen() {
-   if (state.timeIs === "arriving" || state.activeDaypart < 0 && !sameHours(hours, START_HOURS)) { state.dayparts.push({ name: nameOfHours(hours, state.timeIs === "arriving"), hours: [...hours], weight: 0 }); state.activeDaypart = state.dayparts.length - 1; }
- }
- let choicesOfTurn = null;                                 // what the slider "Show tiles" offers waits while the wheel turns: finding its ends costs half of each map with 49 places
--function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; persist(); renderDayparts(); refreshValues(regionMap && regionMap.isComplete()); renderLists(); prepareNextHours(); }
-+function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; persist(); renderDayparts(); refreshValues(regionMap && regionMap.isComplete() && regionMap.timeIs() === state.timeIs); renderLists(); prepareNextHours(); }
- // The hours next to those chosen, two each way: worked out ahead while the picker is open and nothing else is to be done.
- let nextHoursTimer = 0, turnsTo = 1;                      // turnsTo: the way the wheel turned last, that hour comes first
- function prepareNextHours() {
-@@ -145,7 +146,9 @@ function whenSoon() {
+@@ -155,9 +155,8 @@ function whenSoon() {
    whenTimer = setTimeout(whenSoon, 30);
  }
  // Where the page has times by hour of arrival, this says "", else why not. Times of leaving are never shown under "Arrive by".
--const arriveWhyNot = () => "“Arrive by” is not ready yet: so far the page only has times by the hour you leave.";
-+const arriveWhyNot = () => arrivingNotHere({ kindOfDay: state.kindOfDay, places: new Set(wantedJobs().map(keyOf)).size, most: regionMap && regionMap.limits.isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces });
-+const isArriving = () => state.timeIs === "arriving", inTime = (hours) => (isArriving() ? "arriving " + hours.replace(/^(leaving|arriving) /, "") : hours);
-+const dayHasArriving = () => !arrivingNotHere({ kindOfDay: state.kindOfDay, places: 0, most: 1 });      // while the places are not read yet; refreshValues looks at them too
+-const arriveWhyNot = () => arrivingNotHere({ kindOfDay: state.kindOfDay, places: new Set(wantedJobs().map(keyOf)).size, most: regionMap && regionMap.limits.isPhone ? settings.arrivingMostPlacesOnPhones : settings.arrivingMostPlaces });
++const arriveWhyNot = () => arrivingNotHere({ places: new Set(wantedJobs().map(keyOf)).size, most: regionMap && regionMap.limits.isPhone ? settings.arrivingMostPlacesOnPhones : settings.arrivingMostPlaces });
+ const isArriving = () => state.timeIs === "arriving", inTime = (hours) => (isArriving() ? "arriving " + hours.replace(/^(leaving|arriving) /, "") : hours);
+-const dayHasArriving = () => !arrivingNotHere({ kindOfDay: state.kindOfDay, places: 0, most: 1 });      // while the places are not read yet; refreshValues looks at them too
  function renderWhen() {
    const isOn = whenIsOn(), { notes, own } = picker; if (!isOn) picker.close(true); element("whenBox").hidden = !isOn; element("kindOfDaySwitch").hidden = isOn; element("hoursSection").hidden = Boolean(whenAside);
    const note = element("clockNote"), matters = state.places.some((place) => clockShiftAt(place.tile));      // open where a place has another clock, else under "More"
-@@ -270,7 +273,7 @@ function takeOwn(kept, withFilter) {
+@@ -283,13 +282,13 @@ function takeOwn(kept, withFilter) {
      state.dayparts = !kept.nightApart && sameDayparts(dayparts, EARLIER_DAYPARTS) ? structuredClone(DEFAULT_DAYPARTS) : dayparts;      // nightApart: kept since the night has weight 0
      if (Number.isInteger(kept.activeDaypart) && kept.activeDaypart >= -1 && kept.activeDaypart < dayparts.length) state.activeDaypart = kept.activeDaypart;
    }
--  state.when = kept.when && kept.when.own === true ? { own: true } : kept.when && Array.isArray(kept.when.hours) ? { hours: cleanHours(kept.when.hours) } : null; state.timeIs = kept.timeIs === "arriving" && !arriveWhyNot() ? "arriving" : "leaving"; settleWhen();
-+  state.when = kept.when && kept.when.own === true ? { own: true } : kept.when && Array.isArray(kept.when.hours) ? { hours: cleanHours(kept.when.hours) } : null; state.timeIs = kept.timeIs === "arriving" && dayHasArriving() ? "arriving" : "leaving"; settleWhen();
+-  state.when = kept.when && kept.when.own === true ? { own: true } : kept.when && Array.isArray(kept.when.hours) ? { hours: cleanHours(kept.when.hours) } : null; state.timeIs = kept.timeIs === "arriving" && dayHasArriving() ? "arriving" : "leaving"; settleWhen();
++  state.when = kept.when && kept.when.own === true ? { own: true } : kept.when && Array.isArray(kept.when.hours) ? { hours: cleanHours(kept.when.hours) } : null; state.timeIs = kept.timeIs === "arriving" ? "arriving" : "leaving"; settleWhen();
  }
  
  // ---------------------------------------------------------------------------------------------------------------------
-@@ -553,7 +556,7 @@ let viewShown = null, lineBeforeText = "";
- function setLineBefore(lines, text) { if (!text && !lineBeforeText) return; lineBeforeText = text; mapView.setLineBefore(lines); renderLineBefore(); }
- function renderLineBefore() { const line = element("legendBefore"); line.hidden = !lineBeforeText; line.innerHTML = '<span aria-hidden="true"></span> '; line.append(lineBeforeText); }
- function keepLineBefore() {
--  const now = { kindOfDay: state.kindOfDay, direction: state.direction, ticketMode: state.ticketMode, rest: JSON.stringify([state.places.map((place) => [place.tile, place.isOn, place.weight]), state.dayparts, state.activeDaypart, acrossPlaces]) }, last = viewShown;
-+  const now = { kindOfDay: state.kindOfDay, direction: state.direction, ticketMode: state.ticketMode, rest: JSON.stringify([state.places.map((place) => [place.tile, place.isOn, place.weight]), state.dayparts, state.activeDaypart, acrossPlaces, state.timeIs]) }, last = viewShown;
-   viewShown = now;
-   if (!last) return;
-   if (last.rest !== now.rest) { setLineBefore([], ""); return; }
-@@ -570,7 +573,7 @@ function keepLineBefore() {
- // isOnlyHours: the same places and view with other hours; then the tiles need not be painted anew.
- function refreshValues(isOnlyHours) {
-   if (!regionMap) return;
--  keepLineBefore();
-+  keepLineBefore(); if (isArriving() && arriveWhyNot()) { state.timeIs = "leaving"; settleWhen(); persist(); renderDayparts(); } regionMap.setTime(state.timeIs);
-   regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
-   batchTotal = regionMap.searchesLeft(); if (isOnlyHours === true) showOtherHours(); else showValues(); renderStatus(); renderSwitches();
- }
-@@ -729,7 +732,7 @@ function renderLegend() {
-   // One place by its name when that is short, several as what they are, an average.
-   const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
-   // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
--  const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
-+  const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + inTime(daypartText) + ticketText(state.ticketMode).replace(" · ", ", ");
-   const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && nameThatFits(title, listText, start, ending);
-   const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
-     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
-@@ -825,7 +828,7 @@ function renderStatus() {
-     else if (saysTapForTime()) text = ["By public transport · tap a spot for its time", "Public transport · tap for a time"].find((one, last) => last || fitsOnOneLine(line, one));
-     else if (example && isPlainPicture()) text = "Example: by public transport " + state.direction + " " + example.name;
-     else if (isPlainPicture()) text = plainPictureText(line);
--    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() && !slidPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && (!nowPart() || slidPart()) ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
-+    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() && !slidPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && (!nowPart() || slidPart()) ? ", " + inTime(nameInSentence(state.dayparts[state.activeDaypart].name)) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
-   }
-   // On a phone the open panel covers the legend: this line then is all that says what the map shows, the time filter too.
-   line.textContent = text + (!busy && regionMap && filterWords() ? ", " + filterWords() : "");
-@@ -1253,7 +1256,7 @@ function openLinkedList(linked) {
+ // Calculations wanted, values, colours
+ 
+-const kindLabel = (key) => KINDS_OF_DAY.find((kind) => kind.key === key).label;
++const kindLabel = (key) => (KINDS_OF_DAY.find((kind) => kind.key === key) || { label: "Thursday" }).label;      // Thursday alone is only searched, never chosen (settings.dayBefore)
+ const arrow = (direction) => (direction === "to" ? "→" : "←");
+ const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
+ const changesText = (changes) => (changes === "longer" ? " \u00b7 longer changes" : "");
+@@ -1352,7 +1351,7 @@ function openLinkedList(linked) {
    const daypartName = String(linked.get("daypart") || "").toLowerCase();
    state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
    if (!isOwnAddress() && (daypartName && state.activeDaypart < 0 || !hoursAreUsual())) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
--  const isArriving = linked.has("arriving") && !arriveWhyNot(), leaving = hoursFromAddress(linked.get(isArriving ? "arriving" : "leaving")); state.timeIs = isArriving && leaving ? "arriving" : "leaving"; state.when = leaving ? { hours: leaving } : state.activeDaypart >= 0 ? null : hoursAreUsual() ? null : state.when; settleWhen();
-+  const isArriving = linked.has("arriving") && dayHasArriving(), leaving = hoursFromAddress(linked.get(isArriving ? "arriving" : "leaving")); state.timeIs = isArriving && leaving ? "arriving" : "leaving"; state.when = leaving ? { hours: leaving } : state.activeDaypart >= 0 ? null : hoursAreUsual() ? null : state.when; settleWhen();
+-  const isArriving = linked.has("arriving") && dayHasArriving(), leaving = hoursFromAddress(linked.get(isArriving ? "arriving" : "leaving")); state.timeIs = isArriving && leaving ? "arriving" : "leaving"; state.when = leaving ? { hours: leaving } : state.activeDaypart >= 0 ? null : hoursAreUsual() ? null : state.when; settleWhen();
++  const isArriving = linked.has("arriving"), leaving = hoursFromAddress(linked.get(isArriving ? "arriving" : "leaving")); state.timeIs = isArriving && leaving ? "arriving" : "leaving"; state.when = leaving ? { hours: leaving } : state.activeDaypart >= 0 ? null : hoursAreUsual() ? null : state.when; settleWhen();
    // Whoever opens the link sees what the sender saw. A part left out means the page's standard, not what an earlier visit left behind.
    acrossPlaces = linked.get("trip") === "longest" ? "longest" : "average";
    const within = Math.round(Number(linked.get("within"))); state.filterMinutes = within > 0 && within <= 1440 ? within : 0;
-@@ -1278,7 +1281,7 @@ function textOfCard(tile) {
-     lines.push(...each.map((one) => one.name + ": " + minutesText(one.minutes)));
-     if (each.every((one) => one.minutes === one.minutes)) lines.push((isEqual ? "Average: " : "Average, some count more: ") + minutesText(averageOf(each.map((one) => one.minutes), each.map((one) => one.weight))));
-   } else lines.push((new Set(jobs.map((job) => job.weight)).size === 1 ? "Average" : "Average, some count more") + " of " + jobs.length + " places: " + minutesText(value));
--  return [...lines, "Average times " + (state.direction === "to" ? "from there" : "to get there") + " by public transport, door to door, " + kindLabel(state.kindOfDay) + ", " + hours].join("\n");
-+  return [...lines, "Average times " + (state.direction === "to" ? "from there" : "to get there") + " by public transport, door to door, " + kindLabel(state.kindOfDay) + ", " + inTime(hours)].join("\n");
- }
- let textFor = "";                                     // what the text in the open box was made for; what the visitor has changed in it stays until then
- function renderText() {
-@@ -1511,7 +1514,7 @@ function valueLines(tile, detailed, orShown = !detailed) {
- }
- // The time without what passes before setting out, for whoever goes just in time for a departure. Whichever way the journeys go, that is at their start: at the place or in this tile.
- function waitOf(tile) {
--  const counted = jobsAt(tile), value = valueAt(tile); if (!shares || !(value > 0) || isComparing() || !counted.length || counted.length < wantedJobs().length) return NaN;
-+  const counted = jobsAt(tile), value = valueAt(tile); if (isArriving() || !shares || !(value > 0) || isComparing() || !counted.length || counted.length < wantedJobs().length) return NaN;      // by hour of arrival nobody waits before setting out
-   const waits = counted.map((job) => { const seconds = regionMap.waitsAt(keyOf(job), tile); return seconds ? minutesOfTile(seconds, 0, shares) / 60 : NaN; });
-   let wait = 0, all = 0;
-   if (longestShown()) { const times = counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())); wait = waits[times.indexOf(Math.max(...times))]; }
-@@ -1525,7 +1528,7 @@ function waitLineOf(tile) {
- }
- // Behind "More": the time for each hour of leaving, once every place is in. "Longest trip" and "Fairness" are no time of one trip, so they have none.
- function hoursChartOf(tile) {
--  if (!showsMore || !shares || longestShown() || isComparing() || valueAt(tile) === null || valueAt(tile) !== valueAt(tile) || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-+  if (!showsMore || isArriving() || !shares || longestShown() || isComparing() || valueAt(tile) === null || valueAt(tile) !== valueAt(tile) || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-   const made = laterPart("day_hours", () => import("./day_hours.js")); if (!made) return "";
-   const usual = hourShares(state.dayparts.filter((daypart) => !daypart.isNow), -1) || shares, hours = Array.from({ length: 24 }, (_, hour) => hour), isTo = state.direction === "to";
-   const name = countedJobs.length === 1 ? nameOfJob(countedJobs[0]) : "";
-@@ -1541,15 +1544,16 @@ function laterPart(name, load) {
- // Behind "More": the rhythm and the last trip, lines made of the single trips of the tapped tile, with the clock of the place where one leaves or arrives. They stand at the end of
- // the card, below the buttons, so that nothing moves when they come.
- const clockShiftAt = (tile) => { const key = keyOfTile(tile); return key && key !== HOME_KEY ? hoursAhead(key) : 0; };
--const WALK_INSTEAD_MINUTES = 60;
-+const WALK_INSTEAD_MINUTES = 60, LEAVE_BY_HOUR = 22;
- function tripLinesOf(tile) {
-   const counted = jobsAt(tile), isOnly = wantedJobs().length === 1;      // with several places everybody has minutes of their own
--  if (!showsMore || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.placesNamedPerTile || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
-+  const wantsLeaveBy = isOnCard("leaveby") && state.direction === "from" && !placeAlone(), wantsMore = showsMore && counted.length <= settings.placesNamedPerTile;
-+  if (!(wantsMore || wantsLeaveBy) || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.severalMostPlaces || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
-   const found = counted.map((job) => regionMap.tripsAt(keyOf(job), tile)), hours = counted.map((job) => regionMap.hoursAt(keyOf(job), tile)), make = laterPart("trips", () => import("./trips.js"));
-   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
-   const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there }; });
-   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
--  return [isOnly ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
-+  return [wantsLeaveBy ? leaveByLine(places, LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", wantsMore && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : ""].filter(Boolean);
- }
- function renderTripLines() {
-   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
-@@ -1566,7 +1570,7 @@ function renderHours() {
- const LONG_WALK_SECONDS = 5400;
- function longWalkLineOf(tile) {
-   const counted = jobsAt(tile);
--  if (!shares || !(valueAt(tile) > 0) || isComparing() || longestShown() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-+  if (isArriving() || !shares || !(valueAt(tile) > 0) || isComparing() || longestShown() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-   const found = counted.map((job) => regionMap.endWalksAt(keyOf(job), tile)); if (found.some((one) => !one)) return "";
-   const { walks } = found[0], weights = counted.reduce((sum, job) => sum + job.weight, 0), isAlike = (one, other) => Math.abs(one - other) <= 0.2 * other;
-   const parts = state.activeDaypart >= 0 ? [["", shares]] : state.dayparts.map((daypart, index) => [daypart.name, daypart.weight > 0 && hourShares(state.dayparts, index)]).filter(([, own]) => own), groups = [];
-@@ -1603,7 +1607,7 @@ function changesLineOf(tile) {
- // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
- let showsMore = false, moreFor = -1;
- // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
--const CARD_TRIALS = [], MOST_ON_CARD = 2;
-+const CARD_TRIALS = ["leaveby"], MOST_ON_CARD = 2;
- function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
- const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
- // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
-@@ -1741,7 +1745,7 @@ function renderSelection() {
- }
- // Behind "More": the four kinds of day of the chosen spot. The day on the map is there at once; the others are searched for this spot alone (aside.js).
- let weekAsked = false;                               // on mobile data the other days are only loaded when asked for
--const isWeekOn = () => showsMore && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
-+const isWeekOn = () => showsMore && !isArriving() && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
- const jobsOfView = (view) => wantedJobs({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, ...view }).map((job) => ({ ...job, key: keyOf(job) }));
- // The mean over the places, hour by hour; null until all are there.
- function meanHours(jobs, hoursOf) {
-@@ -1773,7 +1777,7 @@ function weekOfSpot() {
- // Behind "More": a button, and in its place the answer once it is pressed. The same day and ticket, the other way round.
- let backFor = -1;
- const otherWay = () => (state.direction === "to" ? "from" : "to"), hasSpotTime = () => valueAt(state.selection.tile) !== null;
--const isBackOn = () => showsMore && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
-+const isBackOn = () => showsMore && !isArriving() && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
- function renderBack(jobs) {
-   let box = document.getElementById("backBox");
-   if (!box) {
-@@ -2352,7 +2356,7 @@ async function savePicture() {
-     const names = shown.map(sharedName), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
-     const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
-     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
--    const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
-+    const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + inTime(state.dayparts[state.activeDaypart].name) + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
-     const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
-     if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
-     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
+@@ -3017,6 +3016,7 @@ async function start() {
+   const mayBegin = places.length || linkInAddress() || !isLineSlow() ? null : Promise.race([mapView.streetsIn(), new Promise((resolve) => setTimeout(resolve, settings.streetMapFirstMilliseconds))]);
+   const made = await createRegionMap({
+     mapView, mayBegin, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
++    jobBefore: (job) => { const kindOfDay = settings.dayBefore[job.kindOfDay], other = { ...job, kindOfDay }; return kindOfDay ? { ...other, key: keyOf(other) } : null; },      // "Arrive by": the search for the day before
+     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
+     onChange(what) {
+       if (showsTownList && ["values", "done", "tiles"].includes(what)) townListSoon();
 diff --git a/web/regionmap.js b/web/regionmap.js
-index f14b9410..7d9ef5ab 100644
+index 49400746..66d340e1 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -333,6 +333,19 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-     if (chunk.valuesFor.includes(key)) chunk.valuesFor = "";
-     chunk.minutes.delete(key); chunk.times = null; if (chunk.one) chunk.one.of.delete(key);
+@@ -37,7 +37,7 @@ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
+ // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
+ // mayBegin: a promise; until then, or until there is a place, nothing of all the countries is loaded, as something else needs the line more.
+ // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
+-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions/" }) {
++export async function createRegionMap({ mapView, isPhone, getRegions, onChange, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", jobBefore = () => null, folder = "regions/" }) {
+   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
+     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, packing: 12, keepsAfter: 0, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
+   const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7 && !mayBegin, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
+@@ -190,6 +190,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isLong = () => target.size > (isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces);
+   let target = new Map(), watchedTiles = [], timedTiles = [], shown = { mark: "", valuesOf: null }, viewName = "";
+   const viewOf = (job) => job.kindOfDay + "|" + job.ticketMode + (job.changes === "longer" ? "|longer" : "");
++  // "Arrive by" from Friday to Sunday: whoever wants to be there in the morning may have left the evening before, so every place needs a second search, for the day
++  // before. jobBefore(job) of the page names it, with its key; from Monday to Thursday the day before is the same, and the answer is null.
++  const beforeOf = (one) => (timeIs === "arriving" && one && !isLong() ? jobBefore(one.job) : null);
++  const beforeSearch = (one) => { const job = beforeOf(one); return job ? searches.get(job.key) : null; };
++  // The searches the view needs: those of the places first, then those for the day before, so that the timetables change only once.
++  const neededKeys = () => { const keys = [...target.keys()]; return [...keys, ...keys.map((key) => beforeOf(searches.get(key))).filter(Boolean).map((job) => job.key)]; };
++  const isNeeded = (key) => target.has(key) || neededKeys().includes(key);
++  const isReadyFor = (one, chunk) => isAtHand(one, chunk) && (!beforeOf(one) || isAtHand(beforeSearch(one), chunk));
+   let regionsLoading = null, tileSets = null;
+   // Additional sets come behind all others (regionsets.js): in the index here and, before any work for a place, in that of every worker.
+   function useSets(found) { if (tileSets) return; tileSets = found; for (const worker of workers) worker.postMessage({ type: "sets", tileSets }); const before = index.regions.length; joinSets(index, tileSets); index.regions.slice(before).forEach(placeRegion); if (tileSets.length) allStations().then((numbers) => { stationNames = numbers; onChange("tiles"); }).catch(() => { stationsLoading = null; }); }
+@@ -269,8 +277,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     return worker;
    }
-+  // What the 24 hours of a value are: "leaving", or "arriving" (web/arriveby.js). Both come from the same searches, so only the last step to the tiles is done again.
-+  // Nothing worked out for the one may stand under the name of the other: all of it goes, also what the workers are still doing and the faded colours of before.
-+  let timeIs = "leaving";
-+  function setTime(next) {
-+    if (next === timeIs) return; timeIs = next; state.isDone = false; picture = null; keptAs = ""; clearTimeout(pictureTimer); clearTimeout(earlyTimer); turned = null;
-+    for (const chunk of everyChunk()) {
-+      chunk.early = null;                                 // the averages worked out ahead are those of the other time
-+      for (const key of chunk.asked) chunk.outdated.add(key);
-+      if (chunk.sums && chunk.sums.release) chunk.sums.release(); for (const own of chunk.minutes.values()) release(own);
-+      chunk.minutes.clear(); chunk.sums = chunk.values = chunk.colours = chunk.oldColours = chunk.times = null; chunk.placesMark = chunk.valuesFor = chunk.coloursFor = ""; if (chunk.one) chunk.one = null;
-+    }
-+    onChange("values"); look();
-+  }
+   function startMessageOf(job, regions) {
+-    const { yesterday = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
+-    return { type: "start", regions, countries: regions.countries || null, canonical, tiles: null, ticketMode: job.ticketMode, extraChangeSeconds: job.changes === "longer" ? settings.longerChangeSeconds : 0, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed(), isAhead: !target.size };
++    const { yesterday = job.kindOfDay, timetable = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
++    return { type: "start", regions, countries: regions.countries || null, canonical, tiles: null, ticketMode: job.ticketMode, extraChangeSeconds: job.changes === "longer" ? settings.longerChangeSeconds : 0, tableKinds: [yesterday, timetable, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed(), isAhead: !target.size };
+   }
+   function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
+   function searchNext() {
+@@ -279,12 +287,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       clearTimeout(idleTimer); state.waitingSearches = 0; lookAtList(); return;
+     }
+     lists.giveUp();
+-    if (state.searching && target.has(state.searching.key)) { if ([...target.keys()].some((key) => searches.get(key) && !searches.get(key).isBegun)) askForTheRest(true); return; }
++    if (state.searching && isNeeded(state.searching.key)) { if (neededKeys().some((key) => searches.get(key) && !searches.get(key).isBegun)) askForTheRest(true); return; }
+     if (state.searching) { if (search) search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
+-    const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun && !isEnough(one)); state.waitingSearches = open.length;
++    const open = neededKeys().map((key) => searches.get(key)).filter((one) => one && !one.isBegun && !isEnough(one)); state.waitingSearches = open.length;
+     // On a phone the next search begins once the last place is packed (13 MB instead of 70). That lowers the peak in WebKit by about 100 MB; a change of direction or day takes 2 to 3 s longer, first colours do not.
+     if (limits.packsAtOnce && [...searches.values()].filter((one) => one.isSearched && one.raw.length).length) return;       // goes on when it is packed
+-    const next = open.find((one) => one.access);
++    const next = open.find((one) => one.access && viewOf(one.job) === viewOf(open[0].job));
+     if (!next) { if (!open.length) goOnQuietly(); if (!open.length && search) { clearTimeout(idleTimer); idleTimer = setTimeout(endSearch, limits.idleMilliseconds); } return; }
+     next.isBegun = true; state.searching = next; state.waitingSearches--;
+     searchWorkerFor(next.job).then((worker) => {
+@@ -343,8 +351,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   // changed: the regions whose stations have other times of arrival than those the workers got.
+   function outdate(one, changed) {
++    const keys = [one.key, ...[...target.keys()].filter((key) => key !== one.key && beforeSearch(searches.get(key)) === one)];      // a day before counts in the values of its place
+     one.changedNeeds = new Set([...(one.changedNeeds || []), ...changed]); one.sentAgain = new Set(); waitsOfTiles.clear(); tileAnswers.clear(); state.isDone = false; keptAs = ""; seen = { mark: "" };
+-    for (const chunk of everyChunk()) if (index.regions[chunk.region].needs.some((need) => changed.has(need))) { if (chunk.asked.has(one.key)) chunk.outdated.add(one.key); forgetWork(chunk, one.key); }
++    for (const chunk of everyChunk()) if (index.regions[chunk.region].needs.some((need) => changed.has(need))) for (const key of keys) { if (chunk.asked.has(key)) chunk.outdated.add(key); forgetWork(chunk, key); }
+   }
+   function forgetWork(chunk, key) {
+     if (chunk.sums && chunk.sums.weightOf(key) > 0) { chunk.sums.release(); chunk.sums = null; chunk.placesMark = chunk.valuesFor = ""; }
+@@ -353,16 +362,20 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   // What the 24 hours of a value are: "leaving", or "arriving" (web/arriveby.js). Both come from the same searches, so only the last step to the tiles is done again.
+   // Nothing worked out for the one may stand under the name of the other: all of it goes, also what the workers are still doing and the faded colours of before.
+-  let timeIs = "leaving";
++  // All the searches are there already, so the whole view could be sent to the workers at once: with twelve places 3 GB of copies. isTurning: only some parts at a time.
++  let timeIs = "leaving", isTurning = false, turnTimer = 0;
++  const goesBySteps = () => isTurning || timeIs === "arriving";
++  const nextStep = () => { if (goesBySteps() && !state.isDone && !turnTimer) turnTimer = setTimeout(() => { turnTimer = 0; look(); }, 30); };
+   function setTime(next) {
+-    if (next === timeIs) return; timeIs = next; state.isDone = false; picture = null; keptAs = ""; clearTimeout(pictureTimer); clearTimeout(earlyTimer); turned = null;
++    if (next === timeIs) return; timeIs = next; isTurning = true; state.isDone = false; picture = null; keptAs = ""; clearTimeout(pictureTimer); clearTimeout(earlyTimer); turned = null;
+     for (const chunk of everyChunk()) {
+       chunk.early = null;                                 // the averages worked out ahead are those of the other time
+       for (const key of chunk.asked) chunk.outdated.add(key);
+       if (chunk.sums && chunk.sums.release) chunk.sums.release(); for (const own of chunk.minutes.values()) release(own);
+       chunk.minutes.clear(); chunk.sums = chunk.values = chunk.colours = chunk.oldColours = chunk.times = null; chunk.placesMark = chunk.valuesFor = chunk.coloursFor = ""; if (chunk.one) chunk.one = null;
+     }
+-    onChange("values"); look();
++    for (const key of target.keys()) { const job = beforeOf(searches.get(key)); if (job) bringSearch(job, performance.now()); }
++    onChange("values"); look(); if (target.size) searchNext();
+   }
    const forgetPlace = (one) => { for (const worker of workers) worker.postMessage({ type: "forget", place: one.identifier }); };
    // The search regions a chunk needs: those with a station its tiles walk to. Until its tiles are there: all of its region and the neighbours.
-   const partsFor = (chunk) => { if (!chunk.parts && knowsStops(chunk) && partOfStation) { const found = new Uint8Array(256); for (const station of chunk.geometry.reached) found[partOfStation[order[station]]] = 1; chunk.parts = []; for (let part = 0; part < 256; part++) if (found[part]) chunk.parts.push(part); } return chunk.parts || waitsFor && waitsFor[chunk.region]; };
-@@ -392,10 +405,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   const tileAnswers = new Map();
+@@ -396,7 +409,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // puts these in the place of what it had instead of adding them.
+   const heldBy = [];
+   function sendWork(one, region, classes, more = { type: "work" }) {
+-    const worker = workerFor(region), number = chunks.get(region).worker, held = heldBy[number] || (heldBy[number] = new Map()), buffers = [], geometries = classes.map((name) => chunkOf(region, name)).map((chunk) => knowsStops(chunk) && chunk.geometry);
++    const worker = workerFor(region), buffers = [], profiles = profilesFor(one, region, classes, buffers), other = more.timeIs === "arriving" && (more.type === "work" || more.type === "hours") ? beforeSearch(one) : null;
++    const before = other ? { place: other.identifier, profiles: profilesFor(other, region, classes, buffers) } : null;       // after those of the day itself, as the worker takes them
++    worker.postMessage({ place: one.identifier, region, classes, profiles, before, ...more }, buffers);
++  }
++  function profilesFor(one, region, classes, buffers) {
++    const number = chunks.get(region).worker, held = heldBy[number] || (heldBy[number] = new Map()), geometries = classes.map((name) => chunkOf(region, name)).map((chunk) => knowsStops(chunk) && chunk.geometry);
+     const profiles = index.regions[region].needs.map((need) => {
+       const key = one.identifier + "/" + need, again = number + "/" + need, isAnew = Boolean(one.sentAgain) && one.changedNeeds.has(need) && !one.sentAgain.has(again), { firstStation, stations } = index.regions[need], had = isAnew ? null : held.get(key), has = had || new Uint8Array(stations), missing = [], add = (station) => { if (!has[station]) { has[station] = 1; missing.push(station); } };
+       held.delete(key); held.set(key, has); if (isAnew) one.sentAgain.add(again);
+@@ -406,7 +424,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       const profile = profileOf(one, need, missing.sort((first, second) => first - second)); if (profile.bytes) buffers.push(profile.bytes.buffer); else has.fill(1); if (isAnew) profile.isAnew = true; return profile;
+     });
+     while (held.size > limits.unpacked) held.delete(held.keys().next().value);
+-    worker.postMessage({ place: one.identifier, region, classes, profiles, ...more }, buffers);
++    return profiles;
+   }
+   // The waiting before setting out at one tile (trial "wait"): 24 numbers of seconds per place, or null while they are not known. Not for long lists.
+   const waitsOfTiles = new Map();                                       // place and tile -> the numbers, or null once asked for
+@@ -432,7 +450,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    function askOfTile(type, key, tile) {
      const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
--    const name = type + "/" + one.identifier + "/" + tile; if (tileAnswers.has(name)) return tileAnswers.get(name);
-+    const name = type + "/" + one.identifier + "/" + tile + (type === "hours" ? "/" + timeIs : ""); if (tileAnswers.has(name)) return tileAnswers.get(name);
-     if (!knowsStops(place.chunk) || !isAtHand(one, place.chunk)) return null;
+     const name = type + "/" + one.identifier + "/" + tile + (type === "hours" ? "/" + timeIs : ""); if (tileAnswers.has(name)) return tileAnswers.get(name);
+-    if (!knowsStops(place.chunk) || !isAtHand(one, place.chunk)) return null;
++    if (!knowsStops(place.chunk) || !(type === "hours" ? isReadyFor : isAtHand)(one, place.chunk)) return null;
      if (tileAnswers.size > 500) tileAnswers.clear();
--    tileAnswers.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type, at: place.at, tile }); return null;
-+    tileAnswers.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type, at: place.at, tile, timeIs }); return null;
+     tileAnswers.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type, at: place.at, tile, timeIs }); return null;
    }
-   const newSearch = (job) => { const one = { key: job.key, identifier: nextIdentifier++, job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: performance.now(), isLookedUp: false, isAskedFor: true, isPart: false, clears }; searches.set(job.key, one); return one; };
-   const aside = createAside({
-@@ -486,7 +499,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
-   // view and places it was made of; given up once everything is there.
-   let keeper = null, picture = null, pictureTimer = 0, keptAs = "";
--  const pictureName = () => (shown.pictureMark && target.size ? [shown.pictureMark, shown.mark, ...[...target].map(([key, job]) => key + "*" + job.weight).sort()].join("\n") : "");
-+  const pictureName = () => (shown.pictureMark && target.size ? [shown.pictureMark, ...(timeIs === "arriving" ? [timeIs] : []), shown.mark, ...[...target].map(([key, job]) => key + "*" + job.weight).sort()].join("\n") : "");
-   const readPicture = async () => { await openKept(); if (!isPassing) workers[0].postMessage({ type: "findPicture", version: keptVersion }); };
-   function pictureArrived(found) { if (found && !(state.isDone && target.size)) { picture = pictureFrom(found); onChange("tiles"); } }
-   const pictureOf = (chunk) => (picture && chunk.geometry && !isUpToDate(chunk) && picture.name === pictureName() ? picture.coloursOf(chunk.region, chunk.name, chunk.geometry.count) : null);
-@@ -638,7 +651,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   let bestBox = null, bestFound = { mark: "", smallest: new Map(), stage: 0 };
-   function missingForBest() {                                // the chunks still to be looked at; [] when the best is known
-     if (!bestBox || !target.size) return [];
--    const mark = [viewName, shown.mark, markOfTarget(), Object.values(bestBox).join()].join("\n"); if (bestFound.mark !== mark) bestFound = { mark, smallest: new Map(), stage: 0 };
-+    const mark = [viewName, timeIs, shown.mark, markOfTarget(), Object.values(bestBox).join()].join("\n"); if (bestFound.mark !== mark) bestFound = { mark, smallest: new Map(), stage: 0 };
-     const { smallest } = bestFound, regions = regionsIn(bestBox).filter((region) => index.regions[region].a);
-     const lacks = (list) => list.filter(([region, name]) => {
-       if (smallest.has(region + name)) return false;
-@@ -706,7 +719,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   function askFor(wanted, now, most, isQuiet, withHours) {      // withHours: also for chunks that have only their values
-     let underWay = 0, group = null;                      // group: the work of one region that is sent together: key -> classes
-     if (most < Infinity) for (const chunk of everyChunk()) if (isUnderWay(chunk)) underWay++;
--    const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) sendWork(searches.get(key), group.region, classes); group = null; };
-+    const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) sendWork(searches.get(key), group.region, classes, { type: "work", timeIs }); group = null; };
-     for (const [region, name] of wanted) {
-       if (group && (group.region !== region || group.isCoarsest !== (name === "a"))) sendGroup();
-       const chunk = chunkOf(region, name); chunk.seenAt = now; if (!isQuiet) { if (!lead) chunk.wasInView = true; if (needsShapes() && !lead) loadShape(region); }
-@@ -929,7 +942,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   // The shortest and the longest trip of one place among the tiles seen, as in range().
-   const seenOfPlaces = new Map();
-   function rangeOfPlace(key, parts) {
--    const mark = viewName + "\n" + JSON.stringify(parts); let seen = seenOfPlaces.get(key); if (!seen || seen.mark !== mark) seenOfPlaces.set(key, seen = { mark, smallest: Infinity, largest: -Infinity });
-+    const mark = viewName + timeIs + "\n" + JSON.stringify(parts); let seen = seenOfPlaces.get(key); if (!seen || seen.mark !== mark) seenOfPlaces.set(key, seen = { mark, smallest: Infinity, largest: -Infinity });
-     for (const chunk of everyChunk()) if (chunk.name !== "s" && chunk.wasInView && isUpToDate(chunk)) {
-       const timeAt = timesOfPlace(chunk, key, parts); if (!timeAt) continue;
-       if (!chunk.ends || chunk.ends.mark !== mark) chunk.ends = { mark, of: new Map() };
-@@ -1004,7 +1017,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-     return Float64Array.from(seenValues).sort()[Math.floor(share * (seenValues.length - 1))];
+@@ -492,12 +510,18 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
+   function forgetOldSearches() {
+     // A place just taken out of a long list is still in the sums: with its stations known it is subtracted, without them all would be worked out anew.
+-    const inSums = isLong() ? countedInView() : new Set(), spare = [...searches.values()].filter((one) => !target.has(one.key) && !inSums.has(one.key) && !aside.isWanted(one.key) && !listWeek.isWanted(one.key)).sort((first, second) => first.usedAt - second.usedAt);
+-    while (spare.length && searches.size > Math.max(limits.searches, target.size)) dropSearch(spare.shift());
++    const inSums = isLong() ? countedInView() : new Set(), needed = new Set(neededKeys()), spare = [...searches.values()].filter((one) => !needed.has(one.key) && !inSums.has(one.key) && !aside.isWanted(one.key) && !listWeek.isWanted(one.key)).sort((first, second) => first.usedAt - second.usedAt);
++    while (spare.length && searches.size > Math.max(limits.searches, needed.size)) dropSearch(spare.shift());
    }
-   function range() {
--    const mark = viewName + "\n" + shown.mark + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
-+    const mark = viewName + timeIs + "\n" + shown.mark + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
-     if (seen.mark !== mark) seen = { mark, smallest: Infinity, largest: -Infinity, hasGaps: false };
-     for (const chunk of everyChunk()) if (chunk.name !== "s" && chunk.wasInView && isUpToDate(chunk) && valuesOf(chunk)) { seen.smallest = Math.min(seen.smallest, chunk.smallest); seen.largest = Math.max(seen.largest, chunk.largest); seen.hasGaps = seen.hasGaps || chunk.hasGaps; }
-     return seen;
-@@ -1171,7 +1184,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-     else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; partPacked(one, message.region); if (!--one.open) { releaseRaw(one); one.keptParts = null; setTimeout(keepSearch, limits.keepsAfter, one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
-     else if (message.type === "tiles" || message.type === "outline") {
-       const chunk = chunkOf(message.region, message.name), isOutline = message.type === "outline"; if (isOutline && chunk.geometry) return;     // a worker can send tiles before they are asked for: it reads those of a place by itself
--      if (chunk.geometry) { const { population, firstStation, reached } = message; Object.assign(chunk.geometry, { population, firstStation, reached, isOutline: false }); chunk.parts = null; chunk.coloursFor = ""; }
-+      if (chunk.geometry) { const { population, firstStation, reached, knowsSets } = message; Object.assign(chunk.geometry, { population, firstStation, reached, knowsSets, isOutline: false }); chunk.parts = null; chunk.coloursFor = ""; }
-       else {
-         if (isOutline) Object.assign(message, { isOutline, population: new Uint32Array(0), firstStation: new Int32Array(message.count).fill(-1), reached: new Uint32Array(0) });
-         chunk.geometry = message;
-@@ -1180,7 +1193,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-       if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
-     } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange(message.type === "trips" ? "trips" : "waits");
-     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
--    } else if (message.type === "hours" || message.type === "trips") { tileAnswers.set(message.type + "/" + message.place + "/" + message.tile, message.found); onChange("waits");
-+    } else if (message.type === "hours" || message.type === "trips") { tileAnswers.set(message.type + "/" + message.place + "/" + message.tile + (message.type === "hours" ? "/" + message.timeIs : ""), message.found); onChange("waits");
-     } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
-       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
-     } else if (message.type === "minutes") {
-@@ -1229,7 +1242,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
-     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
-     keepOneTime(parts) { oneTimeFor = parts; },
--    waitsAt, endWalksAt, bringExample,
-+    waitsAt, endWalksAt, bringExample, setTime, timeIs: () => timeIs,
-     hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
-     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
-     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
+   // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
+   // oldColours: with shown.keepsOld the colours of the direction or day before stay, faded, until those of the new one are there.
+   let placesBefore = "";
++  function bringSearch(job, now) {
++    let one = searches.get(job.key);
++    if (!one) { searches.set(job.key, one = { key: job.key, identifier: nextIdentifier++, job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: now, isLookedUp: false, isPart: false, clears }); }
++    if (!isLong() && !one.isLookedUp && !one.isAskedFor) { one.isAskedFor = true; lookUp(one); }
++    one.usedAt = now; return one;
++  }
+   function want(jobs) {
+     if (state.failure) {                               // a change of places or view tries again what had failed
+       state.failure = ""; endSearch(); restWorkers();         // what a worker kept when it failed is not known
+@@ -511,12 +535,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
+     if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { if (isSamePlaces && shown.keepsOld) chunk.oldColours = chunk.colours || chunk.oldColours; chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
+     if (!jobs.length) for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; chunk.sums = null; }
+-    for (const job of jobs) {
+-      let one = searches.get(job.key);
+-      if (!one) { searches.set(job.key, one = { key: job.key, identifier: nextIdentifier++, job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: now, isLookedUp: false, isPart: false, clears }); }
+-      if (!isLong() && !one.isLookedUp && !one.isAskedFor) { one.isAskedFor = true; lookUp(one); }
+-      one.usedAt = now;
+-    }
++    for (const one of jobs.map((job) => bringSearch(job, now))) { const job = beforeOf(one); if (job) bringSearch(job, now); }
+     if (isLong()) breakOff();
+     if (keptLists.want(isLong() ? jobs : null)) lists.stop(); if (kept) kept.setInUse(namesInUse());
+     prepareSearch(); forgetOldSearches(); look(); searchNext(); aside.step(); listWeek.step();
+@@ -548,7 +567,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       if (mark !== keptAs) { keptAs = mark; keeper.keep(name, parts); }
+     }, 1500);
+   }
+-  const namesInUse = () => [...target.keys(), ...keptLists.names()];
++  const namesInUse = () => [...neededKeys(), ...keptLists.names()];
+   // A new place: what was kept of it, or else a search. The store gets 0.8 s; if it answers later, whichever is there first is taken.
+   // Places asked for together are worked out together, tile by tile: so their first tiles are complete soon.
+   let lookingUp = 0;
+@@ -589,7 +608,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // What was kept cannot be read any more: the place is searched as if nothing had been kept. Under a new number, so that nothing of the former is taken for it.
+   function searchAnew(one) {
+     if (!one || !one.isKept) { if (one) fail("The times of a place are missing"); return; }
+-    dropSearch(one); state.isDone = false; if (!target.has(one.key)) return;
++    const keys = [...target.keys()].filter((key) => key !== one.key && beforeSearch(searches.get(key)) === one), isStillNeeded = isNeeded(one.key); dropSearch(one); state.isDone = false; if (!isStillNeeded) return;
++    for (const key of keys) for (const chunk of everyChunk()) { forgetWork(chunk, key); if (chunk.asked.has(key)) chunk.outdated.add(key); }
+     const next = { key: one.key, identifier: nextIdentifier++, job: one.job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: one.usedAt, isLookedUp: true, isAskedFor: true, clears };
+     searches.set(one.key, next); askAccess(next); if (!isLong()) prepareSearch(); look(); searchNext();
+   }
+@@ -794,8 +814,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     // While the map moves only a few regions are under way at a time, so that the workers always do what is needed now, not what was on the screen a second ago.
+     if (state.searching && partOfStation) askForTheRest(false);
+-    else if (partOfStation && [...target.keys()].some((key) => { const one = searches.get(key); return one && one.isPart && !one.isBegun && !isEnough(one); })) searchNext();
+-    const first = placesFirst(); isNarrowed = Boolean(first); askFor(first ? [...neededChunks()].filter(([region]) => first.has(region)) : neededChunks(), now, lead ? 5 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
++    else if (partOfStation && neededKeys().some((key) => { const one = searches.get(key); return one && one.isPart && !one.isBegun && !isEnough(one); })) searchNext();
++    const first = placesFirst(); isNarrowed = Boolean(first); askFor(first ? [...neededChunks()].filter(([region]) => first.has(region)) : neededChunks(), now, lead ? 5 * workers.length : goesBySteps() ? 12 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
+     forgetFarChunks(now); checkDone();
+   }
+   // The page's own list of a region's tiles is for naming a tile. A phone has no pointer: far out it waits for the tap, which asks for its list (tiles.bring).
+@@ -812,9 +832,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       if (!withHours && hasOnlyValues(chunk) && !isWatched(chunk)) continue;
+       const wasUnderWay = isUnderWay(chunk); if (!wasUnderWay && underWay >= most) { if (isUpToDate(chunk)) continue; sendGroup(); return false; }
+       askOutline(chunk);
+-      if (!hasWalks(chunk) && !chunk.isAsked && !([...target.keys()].some((key) => isAtHand(searches.get(key), chunk))) && mayLoad(region, name, isQuiet, files || (files = filesUnderWay()))) { chunk.isAsked = true; files.add(index.regions[region][name]); workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
++      if (!hasWalks(chunk) && !chunk.isAsked && !([...target.keys()].some((key) => isReadyFor(searches.get(key), chunk))) && mayLoad(region, name, isQuiet, files || (files = filesUnderWay()))) { chunk.isAsked = true; files.add(index.regions[region][name]); workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
+       for (const key of target.keys()) {
+-        const one = searches.get(key); if (chunk.asked.has(key) || !needsMinutes(chunk, key) || !isAtHand(one, chunk)) continue;
++        const one = searches.get(key); if (chunk.asked.has(key) || !needsMinutes(chunk, key) || !isReadyFor(one, chunk)) continue;
+         chunk.asked.add(key);
+         if (!group) group = { region, isCoarsest: name === "a", classesOf: new Map() };
+         if (group.classesOf.has(key)) group.classesOf.get(key).push(name); else group.classesOf.set(key, [name]);
+@@ -888,7 +908,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Returns whether anything changed.
+   function bringUpToDate(chunk) {
+     if (!chunk.geometry || !target.size) return false;
+-    const ready = [...target].filter(([key]) => isAtHand(searches.get(key), chunk) || !needsMinutes(chunk, key));
++    const ready = [...target].filter(([key]) => isReadyFor(searches.get(key), chunk) || !needsMinutes(chunk, key));
+     if (!ready.length || ready.some(([key]) => needsMinutes(chunk, key))) return false;
+     let { sums } = chunk; const mark = ready.map(([key, job]) => key + "*" + job.weight).join("\n");
+     if (chunk.placesMark === mark && sums) return false;
+@@ -918,7 +938,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
+   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
+   let restTimer = 0;
+-  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); aside.step(); listWeek.step(); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
++  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; isTurning = false; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); aside.step(); listWeek.step(); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
+   // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
+   // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
+   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
+@@ -1296,7 +1316,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
+       for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); chunk.ends = null; if (bringUpToDate(chunk) && isOnMap(message.region)) onChange(lead ? "tiles" : "values"); }
+       if (isNarrowed && !placesFirst()) look(); else checkDone();
+-      if (lead || state.isDone) goOnQuietly();
++      nextStep(); if (lead || state.isDone) goOnQuietly();
+     }
+   }
+   // The stations a region can reach, in the order of its tiles' lists: the part of the timetables each lies in, and its number there.
 diff --git a/web/settings.js b/web/settings.js
-index 3f6fe61e..dac0a4f6 100644
+index 739bc1e4..2f4ac6ed 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -224,6 +224,7 @@ export const TRIALS = [
-   { key: "legendmark", label: "The tapped tile on the colour scale", options: [{ key: "off", label: "As now" }, { key: "on", label: "Its field is framed" }], default: "off", look: "Tap a few spots: the legend frames the colour of each." },
-   { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
-   // Third list, by theme (trials/interface/third-list.md).
-+  { key: "leaveby", label: "All there by 22:00", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap where you want to meet: the card says when the first of you has to leave to be there by 22:00." },
-   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
-   { key: "when", label: "Trip picker", options: [{ key: "off", label: "As now" }, { key: "on", label: "One line that opens a picker" }], default: "off", look: "Turn the hours, or press “Evening”: the map shows the trips that set off then. The shaded hours count." },
-   { key: "whenplace", label: "Trip picker on a laptop", options: [{ key: "beside", label: "Beside the panel" }, { key: "inside", label: "In the panel" }], default: "beside", look: "The picker opens in the side panel, under its line, and the map stays free. Turn the hours with the mouse." },
+@@ -159,7 +159,7 @@ export const settings = {
+   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
+   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
+   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
+-  arrivingMostPlaces: 3, arrivingMostPlacesOnPhones: 3,      // "Arrive by" takes much memory while it calculates. Highest measured: 3 places 1.2 GB on a phone and 1.6 on a laptop (leaving: 1.0 and 1.3), 6 places 2.2 and 2.6, 12 on a laptop over 4
++  arrivingMostPlaces: 12, arrivingMostPlacesOnPhones: 3,      // "Arrive by" from Friday to Sunday holds two searches a place. Highest measured (leaving first): laptop, 12 places 2.2 and 2.9 GB; phone size, 6 places 1.6 and 2.0
+   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
+   prestoredListsFile: "lists.json",
+   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
+@@ -173,7 +173,10 @@ export const settings = {
+   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
+   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
+   // Which kinds of day stand before and after each: trips run past midnight.
+-  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" } },
++  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" },
++    thursday: { yesterday: "weekday", timetable: "weekday", tomorrow: "friday" } },      // only searched as the day before a Friday
++  // "Arrive by": the day whose evening counts too, where it is not like the day itself.
++  dayBefore: { friday: "thursday", saturday: "friday", sunday: "saturday" },
+   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
+   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
+   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
 diff --git a/web/tileworker.js b/web/tileworker.js
-index d890c904..2e95bb74 100644
+index 71cdde4c..a762ccea 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
-@@ -99,8 +99,9 @@ async function wholeBlockOf(region, name, isQuiet) {
-   await setsKnown;
-   const block = await blockOf(region, name, isQuiet); if (!index.regions[region].setWalks) return block;
-   if (!block.joining) block.joining = withSetWalks(index, region, name, block, index.regions[region].needs, containerOf).then((joined) => {
--    if (!joined) return;
--    release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) });
-+    if (joined) { release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) }); }
-+    else if (block.offsets.length !== block.count + 1) return;         // let go of meanwhile
-+    block.knowsSets = true;                                           // goes along when the tiles are sent only after this
-     if (sent.has(region + name)) { const { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs); postMessage({ type: "nearest", region, name, firstStation, reached }, [firstStation.buffer, reached.buffer]); }
-   });
-   try { await block.joining; } catch (error) { block.joining = null; throw error; }                 // "Try again" asks for it afresh
-@@ -162,7 +163,7 @@ function outlineOf(name, shape, { count, positions, small, latitudeE7, longitude
+@@ -229,9 +229,10 @@ const read = (short) => { const times = readTimes(short); release(short.bytes);
+ // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
+ // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
+ const unpacked = new Map();
+-async function joinProfiles(place, given) {
++// spared: pieces still needed that must not be let go of.
++async function joinProfiles(place, given, spared = []) {
+   const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed).catch((error) => { unpacked.delete(key); throw Object.assign(new Error(String(error && error.message || error)), { unreadable: place }); }); else if (one.bytes) { const own = read(one); piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, own); if (both !== had) release(had.counts, had.pairs); if (both !== own) release(own.counts, own.pairs); return both; }) : own; } else if (!piece) throw Object.assign(new Error("the times of a place are missing"), { unreadable: place }); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+-  while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
++  while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (![...pieces, ...spared].some((one) => one.pairs === pairs)) release(counts, pairs); }
+   return pieces;
  }
- function sendTiles(region, name, block) {
-   const population = smallest(block.population), { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs), outline = outlineOf(name, block.frame, block);
--  postMessage({ type: "tiles", region, name, count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
-+  postMessage({ type: "tiles", region, name, knowsSets: Boolean(block.knowsSets), count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
- }
- 
- // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
-@@ -242,7 +243,8 @@ function together(one, other) {
+ // Two pieces of one region with the times of different stations, as one.
+@@ -244,16 +245,24 @@ function together(one, other) {
    }
    return { counts, pairs };
  }
--async function work({ place: name, region, classes, profiles }) {
-+// timeIs: "arriving" for the hours of arrival (prototype/arrivals.c) instead of those of leaving.
-+async function work({ place: name, region, classes, profiles, timeIs }) {
++// Puts the profiles of a place into the engine's memory.
++function intoEngine(pieces) {
++  const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
++  const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount), memory = engine.memory.buffer; let countAt = 0, pairAt = 0;
++  for (const { counts, pairs } of pieces) { new Uint32Array(memory, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(memory, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
++  return [stationCount, countsAt, pairsAt, states];
++}
++// before, for "Arrive by": the search for the day before, as { place, profiles }; without it (Monday to Thursday) the day before is like the day itself.
++// Nothing may wait between here and the end of the calculation: blocks that arrive meanwhile are unpacked in the same memory of the engine.
++function useDays(place, pieces, piecesBefore, timeIs) {
++  engine.release_from(floor); const own = intoEngine(pieces); engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, ...own);
++  if (timeIs === "arriving") engine.use_profiles_before(...(piecesBefore ? intoEngine(piecesBefore) : own));
++}
++async function joinDays(name, profiles, before) { const pieces = await joinProfiles(name, profiles); return [pieces, before ? await joinProfiles(before.place, before.profiles, pieces) : null]; }
+ // timeIs: "arriving" for the hours of arrival (prototype/arrivals.c) instead of those of leaving.
+-async function work({ place: name, region, classes, profiles, timeIs }) {
++async function work({ place: name, region, classes, profiles, timeIs, before }) {
    const place = places.get(name), blocks = await Promise.all(classes.map((one) => wholeBlockOf(region, one))), walks = await walksOf(name).ready, parts = {};
-   const pieces = await joinProfiles(name, profiles), stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
-   engine.release_from(floor);
-@@ -250,19 +252,20 @@ async function work({ place: name, region, classes, profiles }) {
-   let countAt = 0, pairAt = 0;
-   for (const { counts, pairs } of pieces) { new Uint32Array(engine.memory.buffer, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(engine.memory.buffer, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
-   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
-+  if (timeIs === "arriving") engine.use_profiles_before(stationCount, countsAt, pairsAt, states);
+-  const pieces = await joinProfiles(name, profiles), stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
+-  engine.release_from(floor);
+-  const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount);
+-  let countAt = 0, pairAt = 0;
+-  for (const { counts, pairs } of pieces) { new Uint32Array(engine.memory.buffer, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(engine.memory.buffer, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
+-  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
+-  if (timeIs === "arriving") engine.use_profiles_before(stationCount, countsAt, pairsAt, states);
++  useDays(place, ...await joinDays(name, profiles, before), timeIs);
    const blocksFloor = room(16);
    blocks.forEach((block, position) => {
      engine.release_from(blocksFloor);
-     const { count } = block, offsets = room(4 * count + 4), stations = room(4 * block.stations.length), seconds = room(4 * block.seconds.length), directWalk = room(4 * count), minutes = room(48 * count), memory = engine.memory.buffer;
-     new Int32Array(memory, offsets, count + 1).set(block.offsets); new Int32Array(memory, stations, block.stations.length).set(block.stations); new Int32Array(memory, seconds, block.seconds.length).set(block.seconds);
-     fillDirectWalk(place, walks, block, null, new Int32Array(memory, directWalk, count));
--    engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
-+    if (timeIs === "arriving") engine.evaluate_arrivals(count, offsets, stations, seconds, directWalk, minutes); else engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
-     parts[classes[position]] = new Uint16Array(memory, minutes, 24 * count).slice();
-   });
+@@ -266,18 +275,14 @@ async function work({ place: name, region, classes, profiles, timeIs }) {
    postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
  }
  // The 24 hourly minutes of one tile (aside.js). at: its number in the block.
--async function hours({ place: name, region, classes: [own], at, tile, profiles }) {
-+async function hours({ place: name, region, classes: [own], at, tile, profiles, timeIs }) {
-   const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
-   const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0), begin = block.offsets[at], entries = block.offsets[at + 1] - begin;
-   engine.release_from(floor);
-@@ -273,8 +276,8 @@ async function hours({ place: name, region, classes: [own], at, tile, profiles }
-   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
+-async function hours({ place: name, region, classes: [own], at, tile, profiles, timeIs }) {
+-  const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
+-  const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0), begin = block.offsets[at], entries = block.offsets[at + 1] - begin;
+-  engine.release_from(floor);
+-  const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount), offsets = room(8), stations = room(4 * entries), seconds = room(4 * entries), directWalk = room(4), out = room(48), memory = engine.memory.buffer;
+-  let countAt = 0, pairAt = 0;
+-  for (const { counts, pairs } of pieces) { new Uint32Array(memory, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(memory, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
++async function hours({ place: name, region, classes: [own], at, tile, profiles, timeIs, before }) {
++  const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, begin = block.offsets[at], entries = block.offsets[at + 1] - begin;
++  useDays(place, ...await joinDays(name, profiles, before), timeIs);
++  const offsets = room(8), stations = room(4 * entries), seconds = room(4 * entries), directWalk = room(4), out = room(48), memory = engine.memory.buffer;
+   new Int32Array(memory, offsets, 2).set([0, entries]); new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
+-  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
    const one = (values) => values.subarray(at, at + 1);
    fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, new Int32Array(memory, directWalk, 1));
--  engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
--  postMessage({ type: "hours", place: name, tile, found: new Uint16Array(memory, out, 24).slice() });
-+  if (timeIs === "arriving") { engine.use_profiles_before(stationCount, countsAt, pairsAt, states); engine.evaluate_arrivals(1, offsets, stations, seconds, directWalk, out); } else engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
-+  postMessage({ type: "hours", place: name, tile, timeIs, found: new Uint16Array(memory, out, 24).slice() });
+-  if (timeIs === "arriving") { engine.use_profiles_before(stationCount, countsAt, pairsAt, states); engine.evaluate_arrivals(1, offsets, stations, seconds, directWalk, out); } else engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
++  if (timeIs === "arriving") engine.evaluate_arrivals(1, offsets, stations, seconds, directWalk, out); else engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
+   postMessage({ type: "hours", place: name, tile, timeIs, found: new Uint16Array(memory, out, 24).slice() });
  }
- // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
- async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
-diff --git a/web/trialguide.js b/web/trialguide.js
-index 3ae1de60..ce80d701 100644
---- a/web/trialguide.js
-+++ b/web/trialguide.js
-@@ -4,6 +4,7 @@
- 
- // Example places in several countries, none of them special: [longitude, latitude] of a main station.
- const TOWNS = {
-+  Frankfurt: [8.6632, 50.1071], Amsterdam: [4.9003, 52.3791], Malmö: [13.0007, 55.6092],
-   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
-   Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
- };
-@@ -22,6 +23,7 @@ export const GUIDES = {
-   resultmaps: { places: ["Köln"], point: "#searchInput" },
-   when: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1 } },
-   whenplace: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1, on: "laptop" } },
-+  leaveby: { places: ["Frankfurt", "Amsterdam", "Malmö"], set: { kindOfDay: "friday" }, tap: [[10.00792, 53.55275]], point: "#tripLines", needs: { least: 1, most: 12, mostOnPhone: 6 } },
-   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
- };
- export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ // The 24 hourly minutes between a spot and each place of a list (listweek.js). rows: the places, each with its stations by their numbers in profile.
