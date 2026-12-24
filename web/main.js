@@ -10,7 +10,7 @@ import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { timetableMark } from "./regions.js";
 import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
-import { search, loadStations, loadTrainStations } from "./search.js";
+import { search, loadStations, loadTrainStations, placeNameOf } from "./search.js";
 import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
 
 const element = (identifier) => document.getElementById(identifier);
@@ -258,7 +258,8 @@ function showValues(quietly) {
   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
   regionMap.setShown(shown); if (wantsSummits()) loadSummits();
   regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
-  regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
+  // A place without its name yet stays loaded: a phone lets go of what is out of view, and the name would never come.
+  regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1, ...state.places.filter((place) => isCoordinates(place.name)).map((place) => place.tile)]);
   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
   if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
   const comparedWith = hereValue(), within = filterInForce(), best = bestTime();
@@ -361,6 +362,12 @@ function refreshValues() {
   keepLineBefore();
   regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
   batchTotal = regionMap.searchesLeft(); showValues(); renderStatus(); renderSwitches();
+}
+// What was tapped is painted first, and the map is worked out after that frame. Several taps until then are worked out once.
+let refreshWaits = false;
+function refreshAfterThisFrame() {
+  if (refreshWaits) return;
+  refreshWaits = true; requestAnimationFrame(() => setTimeout(() => { refreshWaits = false; refreshValues(); }));
 }
 let refreshScheduled = false;
 function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
@@ -499,7 +506,7 @@ function renderCalculations() {
   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
   note.hidden = !failure; note.textContent = failure ? plainFailure(failure) + " " : "";
   if (failure) note.append(tryAgainButton());
-  element("calculationNow").textContent = searching ? "Running: " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
+  element("calculationNow").textContent = searching && regionMap.searchesLeft() ? "Running: " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
     : finished.length ? "" : "Nothing calculated yet. One search of the timetable covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\". The tiles are worked out from it as they come into view.";
   list.textContent = "";
   for (const { job, seconds } of finished) {
@@ -598,6 +605,8 @@ function standardDaypartName(daypart) {
   const standard = daypart && DEFAULT_DAYPARTS.find((candidate) => candidate.name === daypart.name);
   return standard && standard.weight === daypart.weight && standard.hours.join() === daypart.hours.join() ? standard.name.toLowerCase() : "";
 }
+// Whether everybody gets the times shown now from a link: hours or weights the visitor has changed stay in this browser.
+const hoursAreUsual = () => (state.activeDaypart >= 0 ? Boolean(standardDaypartName(state.dayparts[state.activeDaypart])) : sameDayparts(state.dayparts, DEFAULT_DAYPARTS));
 // The address part for what is shown now: "#list=…" while a ready-made list is loaded unchanged, else "".
 function linkFragment() {
   const current = tiles && prestoredLists.length ? currentList() : null;
@@ -783,6 +792,7 @@ function openLinkedList(linked) {
   endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
   const daypartName = String(linked.get("daypart") || "").toLowerCase();
   state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
+  if (daypartName && state.activeDaypart < 0 || !hoursAreUsual()) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight })); state.selection = null; }
   return true;
 }
@@ -808,6 +818,7 @@ async function showSpot() {
 }
 async function copyLink() {
   const link = linkToShownList(), button = element("listLink");
+  if (!hoursAreUsual()) showFinderNote("The link opens with the usual parts of the day, so others can see other times than you do now.", true);
   let isCopied = false;
   try { await navigator.clipboard.writeText(link); isCopied = true; } catch (error) { /* no clipboard: the link is shown to copy by hand */ }
   if (!isCopied) { prompt("Copy this link:", link); return; }
@@ -894,7 +905,7 @@ function renderMarkers() {
   document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
   renderPlaceDots();
 }
-function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Selecting a tile
@@ -902,18 +913,20 @@ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLi
 function nameOfTile(tile) {
   const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile), name = tiles.stationName(tile);
   if (name) return "Near " + name;
-  return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
+  return stations && station >= 0 ? "Near " + placeNameOf(stations, station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
 }
 // A place added before the names of the stations were there is called by its coordinates; it gets the name of its station when that is known.
 const isCoordinates = (name) => /^\d+\.\d{4}° N, -?\d+\.\d{4}° [EW]$/.test(name);
 function namePlaces() {
   let isChanged = false;
-  const rename = (place, tile) => { if (!isCoordinates(place.name) || tile < 0) return; bringNameOf(tile); const station = stations ? tiles.firstStation(tile) : -1, name = tiles.stationName(tile) || (station >= 0 ? stations.nameOf(station) : ""); if (name) { place.name = name.slice(0, 80); isChanged = true; } };
+  const rename = (place, tile) => { if (!isCoordinates(place.name) || tile < 0) return; bringNameOf(tile); const station = stations ? tiles.firstStation(tile) : -1, name = tiles.stationName(tile) || (station >= 0 ? placeNameOf(stations, station) : ""); if (name) { place.name = name.slice(0, 80); isChanged = true; } };
   for (const place of state.places) rename(place, place.tile);
   for (const list of state.ownLists) if (!list.isAway) for (const place of list.places) if (isCoordinates(place.name)) rename(place, tiles.ofIdText(place.identifierText));
   if (isChanged) { persist(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStatus(); renderLegend(); renderSelection(); }
 }
 const nameOfJob = (job) => { const place = state.places.find((one) => one.tile === job.tile); return place ? place.name : job.name; };
+// In the narrow rows of the card the city goes without saying where all places share it: "Hauptbahnhof Nord", "Zaunerstraße", not three times "München, H…".
+const rowNameOf = (job) => { const name = nameOfJob(job), city = /^[^,]+, (?=.)/.exec(name); return city && state.places.length > 1 && state.places.every((place) => place.name.startsWith(city[0])) ? name.slice(city[0].length) : name; };
 // Trial "whereabouts": where a tile lies, seen from a known town. A city within 40 km goes first, else the nearest town; beyond 100 km nothing is said.
 let towns = null, townsLoading = null;
 const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
@@ -1004,8 +1017,8 @@ function valueLines(tile, detailed) {
     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0));
     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
-      if (own === own) return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
-      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : showsWindow() ? "var(--muted)" : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
+      if (own === own) return "<span class=\"eachName\">" + escapeText(rowNameOf(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
+      return "<span class=\"eachName\">" + escapeText(rowNameOf(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : showsWindow() ? "var(--muted)" : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
   }
   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, !detailed));
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
@@ -1193,11 +1206,12 @@ function setUpSearch() {
     const asking = (isAsking = {});
     const answer = await search(question, mapView.centre(), () => loadStationNames().then(() => stations || Promise.reject(new Error("no names"))), isOnMap, searchArea(),
       (results) => { const points = results.map((result) => [result.latitude, result.longitude]); return Promise.all([tiles.bring(points), loadOutlinesAt(countryIndex, points)]); },
-      (early) => { if (input.value.trim() === question && isAsking === asking) { showFinderNote(""); show(early, question, true); } });
+      (early) => { if (input.value.trim() === question && isAsking === asking) { showFinderNote(""); show(early, question, true); } },
+      (late) => { if (input.value.trim() === question && isAsking === asking && !box.hidden && shownFor === question) show(late, question); });
     if (!answer || isAsking !== asking || input.value.trim() !== question) return;
     show(answer.results, question); box.dataset.source = answer.source; box.dataset.question = question;
     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
-    showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
+    showFinderNote(answer.source === "unread" ? (answer.words ? "This link holds a name but no spot. Search for: " + answer.words : "This link does not say where it leads. Copy the address instead, or the coordinates.") : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
       : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
     if (pickFirst && answer.results.length) pick(answer.results[0]);
     pickFirst = false;
@@ -1349,13 +1363,13 @@ async function savePicture() {
     await handOver(blob, "travel-times.png");
   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
 }
-function switchesChanged() { stopPlaying(); persist(); renderSwitches(); renderLists(); refreshValues(); }
+function switchesChanged() { stopPlaying(); persist(); renderSwitches(); renderLists(); refreshAfterThisFrame(); }
 
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";
   const chip = (label, index) => {
     const button = document.createElement("button"); button.type = "button"; button.className = "chip" + (index === state.activeDaypart ? " on" : ""); button.textContent = label; button.setAttribute("aria-pressed", String(index === state.activeDaypart));
-    button.onclick = () => { if (nowPart() && !(state.dayparts[index] || {}).isNow) { endNow(true); renderSwitches(); } state.activeDaypart = index; persist(); renderDayparts(); refreshValues(); focusAgain(bar, ".on"); };
+    button.onclick = () => { if (nowPart() && !(state.dayparts[index] || {}).isNow) { endNow(true); renderSwitches(); } state.activeDaypart = index; persist(); renderDayparts(); refreshAfterThisFrame(); focusAgain(bar, ".on"); };
     bar.append(button);
   };
   chip("Overall", -1);
@@ -1430,7 +1444,7 @@ function renderAbout() {
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
     "for example a tourist railway" + (isTicketFreeAbroad() ? " or a ferry" : ", a ferry or a stretch abroad that the ticket does not cover") + ".<br><br>") +
     "Everything is calculated on this device. Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
-  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · " + allCredits();
+  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · Names of towns in other languages: GeoNames (CC BY 4.0), a selection · " + allCredits();
 }
 
 function showStartNote(text, isFailure) {
@@ -1585,7 +1599,7 @@ async function start() {
   listsLoaded.then(() => renderLists());
   refreshValues();
   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
-    isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
+    isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
     tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + "-" + (mark >>> 0).toString(16); } };

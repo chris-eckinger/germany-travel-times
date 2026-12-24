@@ -50,7 +50,7 @@ async function shapeOf(region) {
   const loading = (async () => {
     await h3Ready; await myTurn();
     try {
-      const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+      const bytes = await unpackStream(await containerOf(index.regions[region].shape || index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
       let position = 0, last7 = -1, last8 = -1;
       for (let tile = 0; tile < count; tile++) {
         position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
@@ -143,7 +143,7 @@ function nearestOf({ count, offsets, stations }, needs) {
   for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]], needs);
   return firstStation;
 }
-// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
+// Where the tiles of a class lie and which size they have needs only the file with its shapes: the page can draw them long before their walks are here.
 async function sendOutline(region, name) {
   const shape = await shapeOf(region); if (sent.has(region + name)) return;
   const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
@@ -208,7 +208,7 @@ function fillDirectWalk(place, walks, block, kinds, directWalk) {
 let floor = 0;
 const room = (bytes) => { const pointer = engine.allocate(Math.max(16, bytes)); if (!pointer) throw new Error("too little memory"); return pointer; };
 // Short numbers: seven bits a byte. Both numbers of a pair fall along a list; the last seven bits of the arrival often stay the same.
-async function pack({ place, region, counts, pairs }) {
+async function pack({ place, region, counts, pairs, isPart }) {
   let bytes = new Uint8Array(1024 + 5 * counts.length + 12 * (pairs.length >> 1)), at = 0, pair = 0;
   const put = (number) => { while (number > 127) { bytes[at++] = (number & 127) | 128; number >>>= 7; } bytes[at++] = number; }, signed = (number) => ((number << 1) ^ (number >> 31)) >>> 0;
   for (const count of counts) {
@@ -223,7 +223,7 @@ async function pack({ place, region, counts, pairs }) {
   }
   const stream = new Blob([new Uint32Array([counts.length, pairs.length]), bytes.subarray(0, at)]).stream(); release(bytes, counts, pairs);      // the blob has a copy
   bytes = new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
-  postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+  postMessage({ type: "packed", place, region, bytes, isPart }, [bytes.buffer]);
 }
 async function unpack(packed) {
   const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
@@ -308,6 +308,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), (error) => postMessage({ type: "failed", text: String(error) })); return; }
+  if (type === "unpackPart") { const { place, packed } = event.data; unpack(packed).then(({ counts, pairs }) => postMessage({ type: "unpackedPart", place, region, counts, pairs }, [counts.buffer, pairs.buffer]), (error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
   if (type === "summits") { joinSummits(index, event.data.found); return; }
