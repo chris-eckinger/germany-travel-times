@@ -1,0 +1,68 @@
+diff --git a/web/main.js b/web/main.js
+index 62064e26..f740b10e 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -565,6 +565,8 @@ function renderLegend() {
+   if (showsWindow()) title.textContent = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
+   if (state.places.length && fairnessShown()) title.textContent = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (title.textContent[0].toLowerCase() + title.textContent.slice(1)).replace(/^average /, "");
+   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
++  // Trial "legendunits": the numbers under a range have the unit of the words above it: 40 and 50 stand under "30–60 min", not under "½–1 h"; "1½" as on a clock, not "1.5".
++  const units = trialChoice("legendunits"), isOneUnit = units === "one"; if (scale.dataset.units !== units) { scale.textContent = ""; scale.dataset.units = units; }
+   if (!scale.childElementCount) {
+     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
+       const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
+@@ -572,8 +574,13 @@ function renderLegend() {
+       for (const colour of range.colours) { const field = document.createElement("span"); field.style.background = colour; bar.append(field); }
+       const ends = document.createElement("div"); ends.className = "legendEnds";
+       // Only the borders between the fields; the label above already names the ends.
+-      ends.style.justifyContent = "space-evenly"; ends.innerHTML = range.borders.map((border) => "<span>" + (border < 60 ? border : border / 60) + "</span>").join("");
+-      const label = document.createElement("div"); label.className = "legendRangeLabel"; label.textContent = range.label;
++      ends.style.justifyContent = "space-evenly"; ends.innerHTML = range.borders.map((border) => "<span>" + (border < 60 ? border : isOneUnit && border % 60 === 30 ? Math.floor(border / 60) + "½" : border / 60) + "</span>").join("");
++      // Each number under a tick at the border it stands for, as on a syringe or a ruler. Of three the middle one has only its tick: "3 4 5" would run together to 345. The ranges get the room their numbers need.
++      if (isOneUnit) {
++        part.style.flex = ({ short: 46, easy: 54, medium: 30, far: 38, veryFar: 58, beyond: 34 })[range.name] + " 1 0px"; part.style.minWidth = "max-content"; ends.style.cssText = "position:relative;height:1.55em;margin-top:0";
++        [...ends.children].forEach((number, index, all) => { if (all.length === 3 && index === 1) { number.title = number.textContent + " h"; number.textContent = "\u00a0"; } number.style.cssText = "position:absolute;top:0;transform:translateX(-50%);padding-top:3px;line-height:1.2;background:linear-gradient(currentColor,currentColor) center top/1px 4px no-repeat;left:" + 100 * (index + 1) / range.colours.length + "%"; });
++      }
++      const label = document.createElement("div"); label.className = "legendRangeLabel"; label.textContent = isOneUnit && range.upTo === 60 ? "30–60 min" : range.label;
+       part.append(label, bar, ends); scale.append(part);
+     }
+   }
+@@ -1243,7 +1250,25 @@ function renderMarks() {
+   mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 || !regionMap || !countedJobs.length ? NaN : markTime(tile); return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
+     (number) => { const mark = marks[number]; selectTapped(mark.latitude, mark.longitude); });
+ }
++// Trial "backcloses": the Back key of an Android phone, or Esc, closes what is open instead of leaving the map. The browser has this built in ("CloseWatcher"); where it is missing (Safari) nothing changes. The address and the steps back stay as they are.
++let closer = null;
++const openLayer = () => document.querySelector("#toScale, #twoAxes");
++function watchClosing() {
++  if (trialChoice("backcloses") !== "on" || !("CloseWatcher" in window)) { if (closer) { closer.destroy(); closer = null; } return; }
++  if (!state.selection) { if (closer) { closer.destroy(); closer = null; } return; }
++  if (closer) return;
++  closer = new CloseWatcher();
++  closer.onclose = () => {
++    closer = null;
++    // A view lying over the map goes first; it listens for Esc itself.
++    if (openLayer()) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); watchClosing(); return; }
++    element("selectionClose").click();
++  };
++}
++// Esc belongs first to the search field and to a view lying over the map; then the card stays.
++addEventListener("keydown", (event) => { if (closer && event.key === "Escape" && event.isTrusted && (openLayer() || (event.target.closest && event.target.closest("input, select, .searchResult")))) event.preventDefault(); }, true);
+ function renderSelection() {
++  watchClosing();
+   renderMarks();
+   const card = element("selectionCard"), selection = state.selection;
+   card.hidden = !selection; renderExample();
+diff --git a/web/settings.js b/web/settings.js
+index 19ceedd9..3d6d4a10 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -232,6 +232,8 @@ export const TRIALS = [
+   { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "around", label: "The area around a spot", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "button in the card" }] },
+   { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Search for a small town and add it. Does the map say more about it at once, or do you miss the next city?" },
++  { key: "legendunits", label: "Numbers in the legend", options: [{ key: "off", label: "As now" }, { key: "one", label: "Same unit as above them" }], default: "off", look: "Without thinking: which colour stands for 45 minutes, and which for an hour and a half?" },
++  { key: "backcloses", label: "Back key of the phone", options: [{ key: "off", label: "Leaves the map" }, { key: "on", label: "Closes the card first" }], default: "off", look: "On an Android phone: tap a tile, then go back. Is the map still there, with the card gone?" },
+   { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
+   { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }] },
+   { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },

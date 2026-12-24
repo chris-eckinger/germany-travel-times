@@ -1874,7 +1874,9 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Checked** (`back_closes.js`, phone and laptop size, pressed with Esc, which works through the same part of the browser): the card closes and the map keeps its zoom; again after several cards and after the ✕; the number of steps in the history stays the same. Esc in the search field and Esc under a view lying over the map leave the card alone. That view was a stand-in, not the real one. No script errors.
 
-**Limits.** The Back key of a real Android phone was not pressed; that is the one thing to try. A view over the map without a card open still leaves with "Back", and so does an open settings part. iPhones are not helped if their browser lacks the part; not checked. The lost zoom after leaving and coming back is a matter of its own and is not repaired here.
+**Limits.** The Back key of a real Android phone was not pressed; that is the one thing to try. A view over the map without a card open still leaves with "Back", and so does an open settings part. iPhones are not helped if their browser lacks the part; not checked. The lost zoom after leaving and coming back is repaired by `come-back.patch` of the perception ideas, which came first.
+
+**Both trials in one patch:** `legend_and_back.patch` (5zza and 5zzb, for c5d0fa03; `name_alert.patch` fits on top). Both programs were run again on it, with the same results.
 
 ## 6. Tried and dropped
 
