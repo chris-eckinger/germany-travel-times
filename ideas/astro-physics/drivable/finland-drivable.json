@@ -1,11 +1,8 @@
 {
- "about": "Lines without trains whose times are too short to be driven (more than 60 km/h in straight lines, also between near stops), for prep/drivable_lines.py. \"whole\": every trip that is faster than a listed trip may be.",
+ "about": "Lines without trains whose times are too short to be driven, or that run on demand (ideas/astro-physics.md, section 56), for prep/drivable_lines.py.",
  "spread": [],
  "whole": [
-  "68B/Härmän Liikenne Oy / Waltti.",
-  "7039/Ihastjärven Linja Oy",
   "51/Mika K. Niskanen Oy",
-  "151A/Peuran liikenne Ky",
   "6001/Tilausliikenne Himanen"
  ]
 }

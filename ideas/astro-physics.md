@@ -1834,7 +1834,21 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 - The program stopped at trips with a wait on the way. `drivable/drivable_lines.patch` lets it use up the wait first. `country-data/germany/built/drivable-lines.json` has to be deleted before the run, else the program thinks it is done.
 - **Effect with all German lines:** 10 minutes or more too quick today from Parchim for 26% of the residents within 40 km, Hagenow 16%, Ludwigslust 15%, Schwerin 12%; Neunburg vorm Wald 2%; Salzwedel, Korbach, Landsberg, Nordhorn, Stade and Bad König below 1%. So it matters in one region.
 
-**Suggestion.** This repair, and `destripe.py` and `too_quick.py` once per new timetable.
+**How sure is each line? (24 December, after a question from the lead.)** The first 47 came only from comparing lines on the same stretches, on one weekday. The list adds the test of the rides between near stops and all four kinds of day; in Germany 272 of 320 named lines came in by that test alone. (320 counts four that are in today's list already.) Every trip that would change does more than 60 km/h in a straight line over its whole way. The lines are now marked in three groups:
+
+| Germany | Lines | Such trips on the four days |
+|---|---|---|
+| **Impossible:** at least half of these trips, even with a minute more, do over 80 km/h in a straight line, over the whole way or between near stops; a bus may not drive faster on a country road | 98 | 4,243 |
+| **On demand:** said by the operator or another source (`on_demand.json`), or by the name (AST, Ruf, Flex) | 91 | 8,708 |
+| **Only suspected:** 60 to 80 km/h; a real quick country bus is not excluded | 131 | 3,369 |
+
+- The operator of Ludwigslust-Parchim names its on-demand zones [on its list of timetables](https://www.vlp-lup.de/fahrplaene/) (link texts "Rufbuszone", read by a helper): nearly all lines from 800 to 850, 5504 and 5505. That corrects what is said above, that only few lines were confirmed.
+- **The files `<country>-drivable.json` now hold the first two groups only**; the third is in `<country>-suspected.json` and should be left alone until somebody has looked. In the third group are 12 lines that are also far quicker than others on the same stretches; these are the ones to look at first.
+- **Hardly anything is lost:** with the two sure groups (185 new lines, 11,608 trips) the share of residents shown 10 minutes or more too quick today, and put right, is 26% around Parchim, 16% Hagenow, 15% Ludwigslust, 11% Schwerin. Neunburg vorm Wald falls from 2% to below 1%, since its lines are only suspected.
+- Other countries, sure groups: France 4 lines (124 trips), Norway 1 (4), Finland 2 (3), Great Britain 2 (3), Sweden none. The dry run passes `checks/links_fit.py` again. 3,403 German trips take over 90 minutes, the longest 164.
+- Small vans may drive 100 km/h on country roads. So "impossible" is meant for a bus that keeps to the stops in its list.
+
+**Suggestion.** This repair with the two sure groups, and `destripe.py` and `too_quick.py` once per new timetable.
 
 **Limits.** The limits 0.67 and 1.67 and the way of averaging were set after a first run in which too many ordinary lines were named; the planted test ran on the same timetable. If all lines on a road have the same fault, nothing shows. Only Monday to Thursday, trains left out. The effect was worked out with a small search of its own, not with the engine: straight walks, 2 minutes for a change, only trips within 60 km. An attempt with the engine failed, because the prepared input at hand was older and mostly lacks these trips.
 

@@ -1,8 +1,0 @@
-{
- "about": "Lines without trains whose times are too short to be driven (more than 60 km/h in straight lines, also between near stops), for prep/drivable_lines.py. \"whole\": every trip that is faster than a listed trip may be.",
- "spread": [],
- "whole": [
-  "216/Länstrafiken Kronoberg",
-  "114A/Västmanlands Lokaltrafik"
- ]
-}

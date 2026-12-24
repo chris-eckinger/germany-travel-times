@@ -1,10 +1,8 @@
 {
- "about": "Lines without trains whose times are too short to be driven (more than 60 km/h in straight lines, also between near stops), for prep/drivable_lines.py. \"whole\": every trip that is faster than a listed trip may be.",
+ "about": "Lines without trains whose times are too short to be driven, or that run on demand (ideas/astro-physics.md, section 56), for prep/drivable_lines.py.",
  "spread": [],
  "whole": [
   "357/First South Yorkshire",
-  "960/FromeBus",
-  "W4/Peter MacLennan",
-  "W19/WMV Motor Hirer"
+  "960/FromeBus"
  ]
 }
