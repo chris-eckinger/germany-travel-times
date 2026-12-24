@@ -671,3 +671,10 @@ So it is twelve: about two thirds of the saving, and no time lost.
 - *Keeping a search* for later visits waits 1.5 seconds on a phone: before, it fell into the second in which the raw times were not given back yet.
 - *What it costs* (Chromium, phone size, three places, one round of four switches): first colours 1.1 instead of 1.0 s, everything done 17.4 instead of 15.8 s.
 - *Tried and left out:* one helper instead of two (1,271 and 1,366 MB, but everything done after 26 instead of 16 s); three instead of six searches in memory (about 100 MB less, but going back to the direction before takes 0.7 instead of 0.1 s to the first colours and 6 to 8 s instead of less than one to the end); packed times as Blobs (the memory only moves to the browser's network process).
+
+## Workers that never come, and a calculation that stands still
+
+- *Cause:* the search replaces its helpers when they have grown large or had a rest (8 to 12 times for two places) and loads `regionhelper.js` again each time. The browser tells nothing when that never arrives, and an error can come before the first question. The page then waited for good, without a word.
+- *Repair (web/sureworker.js):* every worker says `{ isHere: true }` once its program runs; what is sent to it waits until then. Otherwise it is started again after 8, 15 and 25 s, each time under an address of its own (Chromium lets a second request for the same address wait about 20 s for the first); then the visitor gets "Try again", which keeps places and colours.
+- *Last safety net (web/standstill.js):* a calculation is open, nothing heard for 8 s and every worker says twice that it is idle, or nobody has answered anything for 90 s: new workers, and what is open begins again.
+- *Not done:* keeping the helper's program in memory, so that no new helper needs the network. The modules name each other and find their data by their own address; as temporary addresses (Blobs) they would have to be rewritten.
