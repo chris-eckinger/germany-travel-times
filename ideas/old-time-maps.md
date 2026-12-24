@@ -106,7 +106,7 @@ Part II of the same British book gives timetables of the best expresses abroad. 
 
 ![How long to the sea?](old-time-maps/sea.png)
 
-**Find: the way to a coast, not to a town.** In 1885 the geographer F. G. Hahn proposed to start travel-time lines from the whole coast of a country instead of one city (told by Riedel, pages 8 and 74 to 76). Two small maps followed: Maenß 1890 for Germany from its northern ports, Friedrich for Asia Minor. Riedel in 1911: "eine äußerst dankbare Arbeit, die noch immer auf die allgemeine Anwendung harrt". A question everybody understands: *how long do I need to the sea?*
+**Find: the way to a coast, not to a town.** In 1885 the geographer F. G. Hahn proposed to start travel-time lines from the whole coast of a country instead of one city (told by Riedel, pages 10 and 74 to 76). Two small maps followed: Maenß 1890 for Germany from its northern ports, Friedrich for Asia Minor. Riedel in 1911: "eine äußerst dankbare Arbeit, die noch immer auf die allgemeine Anwendung harrt". A question everybody understands: *how long do I need to the sea?*
 
 **Trial** (`sea.py`, `to_the_sea.c`, `sea_picture.py`): Germany, France, Great Britain, Ireland, the Netherlands, Belgium, Denmark and Luxembourg in one calculation of 22 seconds. Every stop within half an hour's walk of the sea is a goal at once; each tile gets the average of a weekday, waiting included, as on the page.
 
@@ -126,7 +126,7 @@ Part II of the same British book gives timetables of the best expresses abroad. 
 - **Limits.** Winter timetable; summer trains to the beach are missing. Coasts of Italy, Croatia, Spain and Poland are not in it, so the south and east of the map may be nearer to the sea than shown. "The sea" is any shore, also a harbour or mud flat; river mouths are cut off about 3 km inland. Large orange areas in France and Scotland often mean: hardly any bus. Building works were not looked up, so do not tell a story about one slow town without doing so.
 - **Not to be told:** Maenß found about a third of Germany within 5 hours of the sea in 1890 (told by Riedel, second-hand), and today's figure is also about a third. But his Germany was larger, with a longer coast, and he counted no waiting as we do.
 
-**The other forgotten kinds** (Riedel's last chapter, pages 63 to 78, read in the text of the scan; Galton 1881 and Banse 1911 read in the original):
+**The other forgotten kinds** (Riedel's last chapter, pages 63 to 78, read in the text of the scan; Galton 1881 and Banse 1912 read in the original):
 
 | Kind of map | Who | Here |
 |---|---|---|
@@ -134,7 +134,7 @@ Part II of the same British book gives timetables of the best expresses abroad. 
 | faster or slower than usual for its distance ("Isochronanomalen") | Schjerning 1903 | found again as "Late for its distance", `medical-imaging.md` |
 | two cities, whose land is whose, shade = lead | Riedel, for Leipzig and Halle | "Quickest place" (`astro-physics.md`) has the border; the shade for the lead is new |
 | the parting line between two routes: round Cape Horn or round Africa; it lies elsewhere on the way home | Schott 1895, Paulus 1907 | near to "Which way out?" (`medical-imaging.md`); outward and homeward side by side: not drawn |
-| a basin: land reached equally late from all sides ("Isochronenkessel"), such as inner Iran from Cairo | [Banse 1911](https://www.zobodat.at/pdf/Mitt-Oesterr-Geograph-Ges_55_0127-0145.pdf) | the last places reached, `epidemics.md` |
+| a basin: land reached equally late from all sides ("Isochronenkessel"), such as inner Iran from Cairo | [Banse 1912](https://www.zobodat.at/pdf/Mitt-Oesterr-Geograph-Ges_55_0127-0145.pdf) | the last places reached, `epidemics.md` |
 | how many times better than on foot, one number for a district (Leipzig 1.7) | Schjerning, Riedel page 72 | not drawn; the reader has no use for it at once |
 | before and after a new canal | Riedel's "ideal task", Suez or Panama | what a new line changes; needs two timetables |
 | time for news: cable first, then the messenger on foot | Lorenz 1908 | nothing |
@@ -159,7 +159,7 @@ Read by a helper in the texts, not checked again unless marked above.
 
 ## Map of the reading
 
-- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 50 to 80), Galton 1881 (whole), Banse 1911 (parts), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain; pages 99 to 161 for the countries of section 3).
+- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 50 to 80), Galton 1881 (whole), Banse 1912 (parts), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain; pages 99 to 161 for the countries of section 3).
 - **Read by a helper:** Hassinger 1910, Paullin 1932 (scan CC BY-NC-SA, not to be shown), Bartholomew 1906 (the same), Jackman 1916.
 - **Open:** Penck 1887, Krauske 1901, Lorenz 1908 (Königsberg 1819, 1868, 1907), a Czech map of Bohemia 1904 (originals not found); Riedel's and Schjerning's own coloured maps (missing in the scans).
 - **Found nothing (single searches):** maps from Sweden, Finland, Russia, Italy; a national table for Norway, Denmark, Finland, the Netherlands or Belgium (single lines: section 3).
