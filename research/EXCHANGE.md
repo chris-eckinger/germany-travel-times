@@ -128,5 +128,7 @@ Learned: checks that read files by a fixed name or write under a fixed storage n
 | two fresh readers | "± 1 h" with "from 16:00 to 18:59" was read rightly by both; "1 h earlier" for arriving by neither. It now says "1 h early" and "between 16:00 and 17:00". |
 | redesign | Both of us had begun the reworked picker. Theirs is the base; from here come its row of hours and the one rule for leaving and arriving. "Arrive by" was joined by them. |
 | lead | For arriving, a range means the same as for leaving, both ways. That ends "1 h early" and the wording two readers stumbled over. |
+| redesign | An hour tapped in the middle of a swing was lost now and then in their run of my check. At varying moments it was 46 of 120; now none. |
+| browser session | A page that stands still for over a second ends a swing at a wrong hour in WebKit, and the cure for it. Joining it showed that my width of a cell was off by a little, which adds up over ten days of hours. |
 
 Learned: a check that relies on the page's first view breaks when that view changes. The checks of the slider and of the grey now set their own view.

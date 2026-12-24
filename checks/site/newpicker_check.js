@@ -34,6 +34,9 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
       check(say("it starts with 6 to 20, the icon says so"), same(now, hours(6, 20)) && now.named === "Except night" && now.tab === "Leave at" && now.middle === 13, now);
       now = await push(tab, 1, true); check(say("the slider: ± 1 h"), around(now, 13, 1) && now.range === "± 1 h · 12:00–14:59" && /^Setting off from 12:00 to 14:59/.test(now.words), now);
       // Swings to a known hour, on a free and on a busy page.
+      const waits = []; for (const by of [3, -3, 4, -4]) waits.push(await tab.evaluate((by) => new Promise((done) => { const roll = document.querySelector(".whenRoll"), sheet = document.querySelector(".whenSheet"); let last = roll.scrollLeft, moved = performance.now(), began = false; roll.scrollBy({ left: by * roll.clientWidth / 9, behavior: "smooth" });
+        const look = () => { if (roll.scrollLeft !== last) { last = roll.scrollLeft; moved = performance.now(); began = true; } if (began && !sheet.classList.contains("isTurning")) done(Math.round(performance.now() - moved)); else setTimeout(look, 15); }; look(); }), by)); await settled(tab);
+      check(say("the panel is back soon after a swing"), waits.every((one) => one < 1500), waits);
       let middle = 13; const wrong = [];
       for (const load of [0, 90, 1300]) { await busy(tab, load); for (let at = 0; at < Number(swings) / (load > 1000 ? 5 : 2); at++) { const by = (random(2) ? 1 : -1) * (1 + random(14)); await swing(tab, by); middle = (middle + by + 240) % 24; now = await finish(tab); if (!around(now, middle, 1)) wrong.push({ load, by, wanted: middle, got: now.middle, counts: now.counts.join(), off: now.off }); middle = now.middle; } }
       check(say(swings + " swings, half of them on a busy page, and a few while the page stands still for 1.3 s at a time: each ends at its hour"), !wrong.length, wrong);
