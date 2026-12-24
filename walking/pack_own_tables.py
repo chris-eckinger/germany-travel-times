@@ -115,11 +115,14 @@ if len(sys.argv) > 4:
 offsets = np.concatenate([[0], np.cumsum(real)])[offsets]
 own["access_station"], own["access_seconds"] = own["access_station"][real], own["access_seconds"][real]
 assert len(own["h3"]) == counts["coarse"] + counts["fine"] == len(population)
-summary = {"counts": counts, "least_residents": counts["least_residents"], "groups": {}}
+summary = {"counts": counts, **({"least_residents": counts["least_residents"]} if "least_residents" in counts else {}), "groups": {}}
+cut = json.load(open(f"{tiles_folder}/parts.json")) if os.path.exists(f"{tiles_folder}/parts.json") else {}          # as in the version before (unpack_country.py)
 for name, start, count in (("coarse", 0, counts["coarse"]), ("split", counts["coarse"], counts["fine"])):
     group = {"tiles": count, "access_entries": 0, "parts": []}
-    for low in range(start, start + count, TILES_PER_PART):
-        high = min(low + TILES_PER_PART, start + count)
+    cuts = cut[name] if name in cut else [min(TILES_PER_PART, count - low) for low in range(0, count, TILES_PER_PART)]
+    assert sum(cuts) == count
+    for low, high in zip(start + np.r_[0, np.cumsum(cuts)[:-1]].astype(int), start + np.cumsum(cuts).astype(int)) if count else ():
+        low, high = int(low), int(high)
         entries = slice(offsets[low], offsets[high])
         cells = own["h3"][low:high]
         file = f"{name}-{len(group['parts']):03d}.bin"

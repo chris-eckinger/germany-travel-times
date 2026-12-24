@@ -72,6 +72,8 @@ tiles.tofile(f"{work}/tiles_on_land/tiles.bin")
 tiles[:group_sizes[0]].tofile(f"{work}/tiles_coarse.bin")
 population.astype("<u4").tofile(f"{work}/tiles_on_land/population.bin")
 json.dump(summary["counts"], open(f"{work}/tiles_on_land/counts.json", "w"), indent=1)
+# the files a group is cut into: Germany has 60,000 large tiles in each, the others 400,000; the page expects the same cut again
+json.dump({name: [part["tiles"] for part in group["parts"]] for name, group in summary["groups"].items()}, open(f"{work}/tiles_on_land/parts.json", "w"))
 with open(f"{work}/walk/own/tiles-000.bin", "wb") as out:          # as build_walking_tables writes it; how the walks were found is not known here (0)
     out.write(struct.pack("<4sIII", b"WTIL", 1, len(tiles), len(stations)))
     for values, kind in ((tiles["h3"], "<u8"), (np.rint(tiles["latitude"] * 1e7), "<i4"), (np.rint(tiles["longitude"] * 1e7), "<i4"), (np.r_[0, np.cumsum(counts)], "<u4"),
