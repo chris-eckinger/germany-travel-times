@@ -1,5 +1,5 @@
 // The quickest trips through a day at one tile, put together from what its stops know. Used for the lines on the card (tileworker.js) and for a line taken out (tracesearch.js).
-const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15, DAY_SECONDS = 86400, NEVER = 0x3FFFFFFF;               // CHANGE_UNIT_... in engine.c
+export const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15, DAY_SECONDS = 86400, NEVER = 0x3FFFFFFF;               // CHANGE_UNIT_... in engine.c
 
 // walks: the seconds on foot to each stop; pairsAt(entry): { pairs, from, count }, its pairs as the engine keeps them, two numbers each, beginning at from; limit: seconds on foot all the way.
 // Returns { counts, sums, trips }: counts, per stop 24 numbers, the seconds of the hour in which it is the quickest; sums, 24 numbers, the travel seconds of all starting seconds of the hour together.

@@ -1,10 +1,10 @@
-// Trial "card=map" on a laptop:   node checks/site/laptop_card_check.js <site folder> <page, such as trial/>
+// The card on the map on a laptop:   node checks/site/laptop_card_check.js <site folder> <page, such as trial/>
 // The controls stay in place when a card opens, a spot under the card comes out from under it in one move, a spot elsewhere moves nothing.
 const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start] = process.argv;
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch();
-  for (const [wide, high] of [[1366, 768], [1024, 640]]) for (const more of ["", "&window=on&where=on&cardtime=large"]) {
+  for (const [wide, high] of [[1366, 768], [1024, 640]]) for (const more of ["", "&where=on"]) {
     const tab = await (await browser.newContext({ viewport: { width: wide, height: high } })).newPage(), errors = [], name = wide + " x " + high + (more ? ", more trials: " : ": "); tab.on("pageerror", (error) => errors.push(error.message)); await tab.goto(address + start + "#trials=1&card=map" + more);
     const settled = async (number) => { await tab.waitForTimeout(500); await tab.waitForFunction((number) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === number && germanyTravelTimes.isComplete(), number, { timeout: 120000 }); await tab.waitForTimeout(600); };
     await settled(0);
@@ -19,7 +19,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
       const moves = []; await tab.evaluate(() => { if (globalThis.moves === undefined) germanyTravelTimes.map.on("movestart", () => { globalThis.moves++; }); globalThis.moves = 0; }); now = await tap(x, y); const { spot, card } = now; moves.push(await tab.evaluate(() => globalThis.moves));
       check(name + "a spot under the card, " + where + ": comes out", spot.x > card.right + 10 || spot.y > card.bottom + 10, Math.round(spot.x) + "," + Math.round(spot.y) + " card to " + Math.round(card.right) + "," + Math.round(card.bottom) + ", moves " + moves); await tab.click("#selectionClose");
     }
-    await tap(before.legend.right + 250, high * 0.6); await tab.evaluate(() => document.getElementById("trialReset").click()); await tab.waitForTimeout(800); now = await look(); check(name + "“Reset trials”: the card is back in the panel", now.card.right < now.legend.left && now.panel.top > before.panel.top); check(name + "no script errors", !errors.length, errors.join(" / ")); await tab.context().close();
+    await tap(before.legend.right + 250, high * 0.6); check(name + "no script errors", !errors.length, errors.join(" / ")); await tab.context().close();
   }
   console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
 })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });

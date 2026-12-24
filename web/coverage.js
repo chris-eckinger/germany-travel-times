@@ -6,9 +6,9 @@ export const KNOWN_GAPS = {
   cyprus: "Buses in the northern part and private airport shuttles are missing.",
   estonia: "Some small ferries are missing.",
   finland: "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå.",
-  france: "Buses are missing in a few towns, among them Châtellerault and Saumur; trips there can be quicker in reality.",
-  germany: "Town buses are missing in some towns, for example Delmenhorst; trips there can be quicker in reality.",
-  "great-britain": "Some coaches and ships are missing, for example part of FlixBus and the ships to the Isle of Man.",
+  france: "City buses are missing in many towns, among them Nîmes, Valence, Valenciennes, Belfort, Montbéliard, Douai, Arras and Compiègne; trips there can be quicker in reality.",
+  germany: "Buses are missing in some areas, for example the Emsland, around Osterode am Harz and in Delmenhorst; trips there can be quicker in reality.",
+  "great-britain": "Some town buses are missing, for example in Telford, Tamworth and Ipswich, and in some cities, for example Leeds, too many buses are shown from Monday to Thursday. Both are being repaired.",
   iceland: "Only the buses of Strætó, Reykjanesbær and Akureyri are in; ferries, flights and other coaches are missing.",
   ireland: "Trains within Northern Ireland are missing.",
   latvia: "City transport is missing in eight cities, Daugavpils and Liepāja among them.",
@@ -20,7 +20,7 @@ export const KNOWN_GAPS = {
   spain: "Only part of Spain is in: Renfe's trains, and buses in Catalonia, the Basque Country, Navarre, Valencia and Mallorca; Iryo, Ouigo, national coaches, most city transport and the country buses elsewhere are missing, so trips there can be quicker in reality. The metro of Valencia is missing.",
   sweden: "Ferries from Sweden to Denmark and Germany are missing, except Ystad to Rønne.",
 };
-// Trial "gaps where they are": the towns whose buses are missing, [name, latitude, longitude, km around the middle]. In the countries named here
+// The towns whose buses are missing, [name, latitude, longitude, km around the middle]. In the countries named here
 // the card speaks only of these towns; the sentences of the other countries are about more than towns and stay on every card. The last two numbers:
 // the railway station with the most trains (from our own timetables). Where there is none, there is no station to walk to and the sentence stands everywhere.
 export const TOWNS_WITHOUT_BUSES = {
@@ -33,7 +33,7 @@ export const TOWNS_WITHOUT_BUSES = {
 // Hints: towns where lines drawn on the open map have no trip of ours; none is confirmed at the company, so the card only says "may". From the search
 // for missing lines (trials/lines-on-the-open-map/towns-for-the-card.txt, branch claude/ideas-genetics-search). Map data (c) OpenStreetMap contributors, ODbL.
 export const TOWNS_PERHAPS_WITHOUT_BUSES = {
-  germany: [["Nordhausen", 51.505, 10.793, 6, 51.493, 10.789], ["Edewecht", 53.128, 7.986, 7], ["Meppen", 52.695, 7.291, 9, 52.696, 7.298], ["Papenburg", 53.077, 7.411, 9, 53.09, 7.387], ["Anklam", 53.856, 13.688, 10, 53.856, 13.702], ["Nienburg/Weser", 52.639, 9.206, 5, 52.645, 9.218], ["Sömmerda", 51.162, 11.117, 10, 51.165, 11.128], ["Füssen", 47.568, 10.699, 8], ["Kölleda", 51.188, 11.244, 8, 51.18, 11.249], ["Sögel", 52.842, 7.52, 10], ["Haren (Ems)", 52.791, 7.24, 8, 52.785, 7.301], ["Herzberg am Harz", 51.657, 10.343, 3, 51.644, 10.33]],
+  germany: [["Nordhausen", 51.505, 10.793, 6, 51.493, 10.789], ["Edewecht", 53.128, 7.986, 7], ["Meppen", 52.695, 7.291, 9, 52.696, 7.298], ["Papenburg", 53.077, 7.411, 9, 53.09, 7.387], ["Anklam", 53.856, 13.688, 10, 53.856, 13.702], ["Nienburg/Weser", 52.639, 9.206, 5, 52.645, 9.218], ["Sömmerda", 51.162, 11.117, 10, 51.165, 11.128], ["Füssen", 47.568, 10.699, 8], ["Kölleda", 51.188, 11.244, 8, 51.18, 11.249], ["Sögel", 52.842, 7.52, 10], ["Haren (Ems)", 52.791, 7.24, 8, 52.785, 7.301], ["Herzberg am Harz", 51.657, 10.343, 3, 51.644, 10.33], ["Osterode am Harz", 51.73, 10.16, 7]],
   france: [["Châtellerault", 46.818, 0.546, 5, 46.819, 0.549], ["Saumur", 47.26, -0.079, 9, 47.269, -0.071], ["Senlis", 49.207, 2.585, 3], ["Lillebonne", 49.519, 0.534, 10], ["Châteaubriant", 47.719, -1.376, 3, 47.718, -1.372], ["Hazebrouck", 50.723, 2.536, 10, 50.725, 2.541], ["Martigues", 43.406, 5.055, 4, 43.393, 5.026], ["Fourmies", 50.017, 4.046, 10, 50.015, 4.054], ["Nyons", 44.361, 5.141, 3], ["Saint-Gervais-les-Bains", 45.893, 6.711, 4, 45.906, 6.701], ["Wormhout", 50.883, 2.469, 10], ["Lodève", 43.731, 3.319, 6], ["Le Mée-sur-Seine", 48.538, 2.634, 3, 48.54, 2.625], ["Gisors", 49.279, 1.778, 9, 49.285, 1.785], ["Pontarlier", 46.904, 6.355, 3, 46.901, 6.353], ["Templeuve-en-Pévèle", 50.533, 3.174, 6, 50.529, 3.176], ["Dinard", 48.632, -2.058, 3], ["Sisteron", 44.196, 5.944, 10, 44.19, 5.947], ["Saint-Sauveur", 46.706, -2.332, 3], ["Orchies", 50.474, 3.243, 8, 50.477, 3.249], ["Saint-Amand-les-Eaux", 50.449, 3.428, 7, 50.443, 3.419], ["Saint-Flour", 45.033, 3.093, 3, 45.035, 3.106], ["Clermont", 49.378, 2.414, 7, 49.385, 2.418], ["Gien", 47.692, 2.631, 3, 47.699, 2.636]],
   finland: [["Vammala", 61.345, 22.906, 3, 61.35, 22.888]],
 };

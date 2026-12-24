@@ -58,7 +58,7 @@ change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', ""); 
 change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
 (target / "index.html").write_text(page)
-for name in ("style.css", "overview.json", "lists.json", "listtowns.json", "cities.json", "heritage.json"): shutil.copyfile(web / name, target / name)
+for name in ("style.css", "overview.json", "lists.json", "listtowns.json", "cities.json"): shutil.copyfile(web / name, target / name)
 # The program for the tiles is named by its content: a page of before and a page of now never get each other's.
 engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
 text = (target / "regionmap.js").read_text()
