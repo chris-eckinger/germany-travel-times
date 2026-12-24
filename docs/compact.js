@@ -17,7 +17,7 @@
 // and the prediction goes on from the values as they will be read back, so the deviations do not add up.
 //
 // File: "GTTSUMS1", u32 length of the description, the description (JSON, UTF-8), then the coded stream.
-import { release } from "./data.js?v=673751c929";
+import { release } from "./data.js?v=e08dcb65c4";
 
 const HOURS = 24, DAY_MINUTES = 1440, MAGIC = "GTTSUMS1";
 const UNARY_LENGTH = 14, MODELS_PER_CONTEXT = UNARY_LENGTH + 2;       // "is zero", "is negative", then the unary steps

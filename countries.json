@@ -242,6 +242,7 @@
     "germany",
     "switzerland"
    ],
+   "regional_buses_missing": true,
    "notes": [
     "Regional buses are missing, and city transport is included only in Bratislava and Prešov, so many places look much farther away than they are."
    ],

@@ -406,7 +406,8 @@ def main():
         os.remove(outline_path)
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline_file, "residents": tiles["counts"]["residents"],
-                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
+                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": settings.get("residents_source", RESIDENTS_SOURCE), "notes": settings["notes"],
+                              **({"regional_buses_missing": True} if settings.get("regional_buses_missing") else {}), **files}
         for key in settings.get("additional_sets", []):
             sets.append(package_set(f"{folder}/set-{key}", key, country, {size: files["tiles"][size]["tiles"] for size in ("coarse", "split")},
                                     {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")} | {"stations": content_hash(f"{folder}/built/stations.bin")}, publish, files["stations"]["count"]))

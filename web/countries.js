@@ -22,9 +22,10 @@ const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbe
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
 // A country may carry shown_until, the last day its timetable may be shown (countries.json). Afterwards the page treats it as if the site
 // had never offered it: no files are loaded, its links and groups go, and a country that was joined through it alone stands by itself.
-// Returns the keys that were taken out; index.expired keeps their names and dates for the note.
+// The page by regions covers such a country instead (main.js: closeExpired). takeOutExpired returns the keys that were taken out; index.expired keeps their names and dates for the note.
+export const expiredCountries = (index, day = today()) => Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
 export function takeOutExpired(index, day = today()) {
-  const gone = Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
+  const gone = expiredCountries(index, day);
   index.expired = Object.assign({}, index.expired);
   for (const key of gone) { index.expired[key] = { name: index.countries[key].name, shownUntil: index.countries[key].shown_until }; delete index.countries[key]; }
   const isLeft = (joined) => !joined.countries.some((key) => gone.includes(key));
@@ -36,10 +37,11 @@ export function takeOutExpired(index, day = today()) {
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
 // country that is thereby cut off from Germany. A country that never had a chain of links to Germany is offered as it is.
-export async function loadCountryIndex(manifest) {
+// keepExpired: the page with region files, which are only good for all countries together, takes none out here.
+export async function loadCountryIndex(manifest, keepExpired = false) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
-    takeOutExpired(index);
+    if (!keepExpired) takeOutExpired(index);
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
     const meant = chainsFrom(index);
@@ -165,6 +167,13 @@ export function tileRangesApart(countries, homeCount, keys) {
   for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { const others = keys.filter((other) => !reachedFrom.get(other).has(key)); if (others.length) found.push({ key, from, to: from + count, others }); from += count; }
   return found;
 }
+// Which countries hang together, by station: a function that gives a station's group. Nothing in the timetables goes from one group to another.
+export function groupOfStations(countries) {
+  const groupOf = new Map([[HOME, 0], ...countries.parts.map((part, number) => [part.key, number + 1])]);
+  for (const { countries: joined } of [...countries.links, ...countries.groups]) { const [first, ...others] = joined.map((key) => groupOf.get(key)); for (const other of others) for (const [key, group] of groupOf) if (group === other) groupOf.set(key, first); }
+  const feeds = [{ offset: 0, group: groupOf.get(HOME) }, ...countries.feeds.map((feed) => ({ offset: feed.offset, group: groupOf.get(feed.country || feed.key) }))];
+  return (station) => { let at = feeds.length - 1; while (feeds[at].offset > station) at--; return feeds[at].group; };
+}
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;
   if (countries && tile >= end) for (const part of countries.parts) if (tile < (end += tileCountOf(part))) return part;
@@ -191,8 +200,10 @@ export async function loadCanonicalStations(countries) {
   const samePartner = (one, other) => one === other || (partners.get(one) || []).some((name) => (partners.get(other) || []).includes(name));
   countries.stationsKeptApart = 0;
   const inOrder = [...countries.links].sort((one, other) => Math.min(one.firstOffset, one.secondOffset) - Math.min(other.firstOffset, other.secondOffset) || Math.max(one.firstOffset, one.secondOffset) - Math.max(other.firstOffset, other.secondOffset));
+  // All small files at once: one after the other, each would wait for the line's answer, and a first place with them (regionsearch.js: joinSets).
+  const pairs = await Promise.all(inOrder.map(async (link) => { const container = await containerOf(link.stations); return Promise.all([unpackStream(container, "same_second"), unpackStream(container, "same_first")]); }));
   for (const [number, link] of inOrder.entries()) {
-    const container = await containerOf(link.stations), second = await unpackStream(container, "same_second"), first = await unpackStream(container, "same_first");
+    const [second, first] = pairs[number];
     for (let index = 0; index < second.length; index++) { const own = link.secondOffset + second[index]; if (!partners.has(own)) partners.set(own, []); partners.get(own).push(number + ":" + first[index]); }
     for (let index = 0; index < second.length; index++) {
       const one = canonical[link.firstOffset + first[index]], other = canonical[link.secondOffset + second[index]];

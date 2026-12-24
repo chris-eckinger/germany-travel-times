@@ -1,0 +1,79 @@
+diff --git a/web/main.js b/web/main.js
+index 6f10163..ce9fb1d 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -135,7 +135,21 @@ const arrow = (direction) => (direction === "to" ? "→" : "←");
+ const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
+ // A view: one direction, one kind of day and one ticket setting. The one on screen is in state.
+ const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode });
+-const wantedJobs = (view) => (heldBack ? [] : state.places.filter((place) => place.weight > 0).map((place) => jobOfPlace(place, view)));
++// ON TRIAL (alone): the map of one of the visitor's places alone, until "All" is pressed again. Only for looking: nothing of it is kept, and results prepared for other views stay those of all places.
++let alone = null;
++const MOST_FOR_ALONE = 6;
++const mayBeAlone = () => trialChoice("alone") === "on" && state.places.length > 1 && state.places.length <= MOST_FOR_ALONE;
++const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone) ? alone : null);
++function renderAlone() {
++  let row = element("aloneSwitch"); if (!row) { if (!mayBeAlone()) return; row = document.createElement("div"); row.id = "aloneSwitch"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Times of which place"); element("legendTitle").after(row); }
++  row.hidden = !mayBeAlone(); if (row.hidden) return;
++  const choices = [[null, "All", "All places"], ...state.places.map((place, index) => [place, shortNameOf(place.name) || String(index + 1), place.name])], now = placeAlone();
++  const mark = JSON.stringify(choices.map(([, label, title]) => [label, title]));
++  if (row.dataset.mark !== mark) { row.dataset.mark = mark; row.replaceChildren(...choices.map(([, label, title]) => { const button = document.createElement("button"); button.type = "button"; button.textContent = label; button.title = title; return button; })); }
++  choices.forEach(([place], number) => { const button = row.children[number]; button.classList.toggle("active", place === now); button.setAttribute("aria-pressed", String(place === now)); button.onclick = () => { if (placeAlone() === place) return; alone = place; refreshValues(); renderLegend(); }; });
++}
++const shortNameOf = (name) => name.replace(/^(S\+U|S|U) (?=\p{Lu})/u, "").replace(/,? *\b(Hauptbahnhof|Hbf|Bahnhof|Bf)\b.*$/u, "").trim();
++const wantedJobs = (view) => (heldBack ? [] : (!view && placeAlone() ? [placeAlone()] : state.places).filter((place) => place.weight > 0 || place === placeAlone()).map((place) => { const job = jobOfPlace(place, view); return !view && place === placeAlone() ? { ...job, weight: 1 } : job; }));
+ 
+ // The name of one calculation: a tile in one view.
+ const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode;
+@@ -387,14 +401,14 @@ const OLD_COLOURS_TEXT = " Faded: as before the change.";
+ // While a list is being calculated, the heading says of how many places the map already shows the average.
+ const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
+ function renderLegend() {
+-  renderFilter();
++  renderFilter(); renderAlone();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+   const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
+   renderCompareLegend(); renderWindowLegend();
+   // ON TRIAL (legendwords): one place by its name when that is short, several as what they are, an average.
+   const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
+   const placesText = placesSoFar() ? (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " " + placesSoFar() : isClearer && count > 1 ? (longestShown() ? "Longest trip " : "Average ") + way + " " + count + " places" : isClearer && onlyName && onlyName.length <= 20 ? (way === "to" ? "To " : "From ") + onlyName
+-    : (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " your places";
++    : (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + (placeAlone() ? " " + shortNameOf(alone.name) + " alone" : " your places");
+   // Before the first place the heading says what the map is about.
+   title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+   if (showsWindow()) title.textContent = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
+@@ -452,7 +466,7 @@ function renderStatus() {
+       fraction = (number - 0.5) / batchTotal; busy = true;
+     } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
+     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
+-    else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
++    else text = (state.direction === "to" ? "To " : "From ") + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
+   }
+   line.textContent = text;
+   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
+diff --git a/web/settings.js b/web/settings.js
+index 956085a..090b583 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -217,6 +217,7 @@ export const TRIALS = [
+   { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "With two or more places, a second view under “Show”." },
+   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
++  { key: "alone", label: "One place alone", options: [{ key: "off", label: "Off" }, { key: "on", label: "Buttons above the colours" }], default: "off", look: "With two to six places: press one of the names above the colours, then All. Is it clear whose times the map shows?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index 20bfa01..865b590 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -254,3 +254,9 @@ html.night .maplibregl-ctrl-attrib { background: rgba(29, 31, 34, 0.9); color: v
+ 
+ /* ON TRIAL (now): five buttons in the row. */
+ #kindOfDaySwitch:has(button:nth-child(5)) button { padding-left: 2px; padding-right: 2px; }
++/* ON TRIAL (alone): the map of all places or of one of them. */
++#aloneSwitch { display: flex; gap: 4px; margin: 2px 0 5px; }
++#aloneSwitch[hidden] { display: none; }
++#aloneSwitch button { flex: 1 1 auto; min-width: 0; height: 26px; min-height: 0; padding: 0 7px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--ink2); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++#aloneSwitch button:first-child { flex: none; }
++#aloneSwitch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }

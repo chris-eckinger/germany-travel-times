@@ -1,0 +1,27 @@
+// Trials "shortcard" and "cardnow" together:   node checks/site/card_steady_check.js <site folder> <page, such as trial/> [folder for pictures]
+// After a tap: the card answers at once, its buttons do not slide while the exact times come in, and the first line is one line on narrow phones.
+const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, pictures] = process.argv;
+let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
+const SPOTS = { Fulda: [9.684, 50.554], Paris: [2.373, 48.845], Uckermark: [13.75, 53.2], Husum: [9.053, 54.473] };
+(async () => {
+  const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
+  await tab.goto(address + start + "#trials=1&shortcard=on&cardnow=on");
+  const settled = async (number) => { await tab.waitForTimeout(400); await tab.waitForFunction((number) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === number && germanyTravelTimes.isComplete(), number, { timeout: 150000 }); await tab.waitForTimeout(500); };
+  const go = async (at, zoom, number) => { await tab.evaluate(([center, zoom]) => germanyTravelTimes.map.jumpTo({ center, zoom }), [at, zoom]); await settled(number); };
+  // Taps and writes down, picture by picture, what the card says and where its first button stands.
+  const follow = ([lng, lat]) => tab.evaluate(async ([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }, seen = [], begin = performance.now(); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") });
+    while (performance.now() - begin < 6000) { await new Promise((next) => requestAnimationFrame(next)); if (document.getElementById("selectionCard").hidden) continue; const values = document.getElementById("selectionValues"), card = document.getElementById("selectionCard").getBoundingClientRect(), one = { text: values.innerText.replace(/\s+/g, " ").trim(), at: Math.round(document.getElementById("addPlaceButton").getBoundingClientRect().top - card.top), high: Math.round(card.height), ms: Math.round(performance.now() - begin) }, last = seen[seen.length - 1]; if (!last || last.text !== one.text || last.at !== one.at || last.high !== one.high) seen.push(one); } return seen; }, [lng, lat]);
+  await settled(0);
+  for (const [number, place] of [[13.3695, 52.525], [8.663, 50.107], [11.558, 48.14]].entries()) {
+    await go(place, 9, number); await follow(place); await tab.evaluate(() => { document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); }); await settled(number + 1); if (number === 1) continue;
+    for (const [name, spot] of Object.entries(SPOTS)) {
+      await tab.evaluate(() => document.getElementById("selectionClose").click()); await go(spot, 6, number + 1); const seen = await follow(spot), what = name + ", " + (number + 1) + " place" + (number ? "s" : "") + ": ", last = seen[seen.length - 1], exactOne = last.text.match(/^\d+ h \d+|^\d+ min/), wrong = seen.filter((one) => /^\d/.test(one.text) && !(exactOne && one.text.startsWith(exactOne[0]))), slides = Math.max(...seen.map((one) => one.at)) - Math.min(...seen.map((one) => one.at)), first = seen.find((one) => /\d (h|min)/.test(one.text));
+      check(what + "a time stands there at once", first && first.ms < 400 && !/calculating/.test(seen[0].text), seen[0].ms + " ms: " + seen[0].text.slice(0, 40)); check(what + "the exact time follows", !/about/.test(last.text) && /\d (h|min)/.test(last.text), last.ms + " ms: " + last.text.slice(0, 70));
+      check(what + "no other number is given as exact", !wrong.length, wrong.map((one) => one.text.slice(0, 30)).join(" | "));
+      check(what + "the buttons slide by one line at most", slides <= 19, slides + " px: " + seen.map((one) => one.at + "/" + one.high).join(" "));
+    }
+    if (!number) for (const wide of [390, 360, 320]) { await tab.setViewportSize({ width: wide, height: 700 }); for (const [name, spot] of Object.entries({ Paris: SPOTS.Paris, Fulda: SPOTS.Fulda })) { await go(spot, 8, 1); await follow(spot); const line = await tab.evaluate(() => { const values = document.getElementById("selectionValues"), wait = values.querySelector(".startWait"); return { text: values.innerText.split("\n")[0], isOne: Boolean(wait) && wait.getBoundingClientRect().height < 24 }; }); check(name + " at " + wide + " pixels: the wait in the first line, in one line", line.isOne && /of it waiting/.test(line.text), line.text); if (pictures) await tab.screenshot({ path: path.join(pictures, "wait-" + wide + "-" + name + ".png"), clip: { x: 0, y: 0, width: wide, height: 300 } }); } }
+    await tab.setViewportSize({ width: 390, height: 844 });
+  }
+  check("no script errors", !errors.length, errors.join(" / ")); console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
+})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
