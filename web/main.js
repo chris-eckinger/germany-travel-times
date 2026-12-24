@@ -1369,7 +1369,8 @@ function dateText(yyyymmdd) {
   const text = String(yyyymmdd), date = new Date(Date.UTC(Number(text.slice(0, 4)), Number(text.slice(4, 6)) - 1, Number(text.slice(6, 8))));
   return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
-const linkText = (source) => "<a href=\"" + escapeText(source.url) + "\" target=\"_blank\" rel=\"noopener\">" + escapeText(source.publisher) + "</a>, <a href=\"" + escapeText(source.licence_url) + "\" target=\"_blank\" rel=\"noopener\">" + escapeText(source.licence) + "</a>";
+// A licence kept on this site lies beside the scripts (pack_trial.py), wherever index.html is.
+const linkText = (source) => "<a href=\"" + escapeText(source.url) + "\" target=\"_blank\" rel=\"noopener\">" + escapeText(source.publisher) + "</a>, <a href=\"" + escapeText(new URL(source.licence_url, import.meta.url).href) + "\" target=\"_blank\" rel=\"noopener\">" + escapeText(source.licence) + "</a>";
 // Additional sets: timetables of a country under a licence of their own (countries.js).
 const setsOf = (key) => (countries ? countries.sets.map((set) => countryIndex.sets.find((described) => described.key === set.key)).filter((set) => set.country === key) : []);
 // The sources of the additional sets of a country, each with its own licence, apart from the country's own.

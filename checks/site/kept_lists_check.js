@@ -3,12 +3,13 @@
 //     node checks/site/kept_lists_check.js [chromium|firefox|webkit] [phone] [days]
 // With "days": all kinds of day, both directions, all connections and the D-Ticket, each against a new calculation, while the others are kept too.
 // Uses the published trial's data (docs/trial) with the modules of web/ and the first ready-made list of docs/lists.json. Prints the times as well.
-const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address, linkRegionMap } = require("./serve.js");
 const engine = process.argv[2] || "chromium", isPhone = process.argv.includes("phone"), withDays = process.argv.includes("days"), root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-lists-"));
 for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js")) fs.symlinkSync(path.join(trial, name), path.join(folder, name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
 fs.symlinkSync(path.join(root, "prototype/tiles.wasm"), path.join(folder, "tiles.wasm"));      // packed under a name by its content
+linkRegionMap(web, trial, folder);
 // The trial names the folder of the regions after its mark.
 const regionFolder = fs.readdirSync(trial).find((name) => /^regions(-[0-9a-f]+)*$/.test(name)) + "/";
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
