@@ -1,0 +1,56 @@
+diff --git a/web/main.js b/web/main.js
+index 7fb7d94b..0f8b7872 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -70,10 +70,21 @@ document.addEventListener("visibilitychange", () => {
+   const { hour, kindOfDay } = momentNow();
+   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
+ });
++// ON TRIAL (since): which state of the data the visitor saw last. Whoever comes back after an update is told once that times have changed; nobody would find out alone.
++// It says "the map", not "the timetables": a new rule for walks changes times just as well.
++let dataSeen = null;                                 // null: first visit; "": a visitor from before this was kept
++const dataNow = () => [manifest.days.weekday.file.file, manifest.stations.identifier.slice(0, 8), manifest.footpaths.file.file, manifest.tiles.access_entries, ...Object.values(countryIndex.countries).map((country) => country.version)].join(" ");
++function tellOfUpdate() {
++  const seen = dataSeen, note = element("finderNote"); if (seen === dataNow()) return;
++  const isTold = seen !== null && trialChoice("since") === "on" && state.places.length + state.ownLists.length > 0;
++  if (isTold && !note.hidden && !note.textContent.startsWith("On trial: ")) return;                                          // another note is there: at the next visit
++  dataSeen = dataNow(); if (seen !== null) persist();
++  if (isTold) showFinderNote("The map has been updated since your last visit. Some travel times have changed.", true, { label: "OK", run: () => { note.hidden = true; } });
++}
+ function persist() {
+   try {
+     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
+-      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
++      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, dataSeen: dataSeen === null ? undefined : dataSeen, activeDaypart: (beforeNow || state).activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
+   if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
+   followAddress();
+@@ -104,6 +115,7 @@ function restore() {
+   let kept = null;
+   try { kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); } catch (error) { /* nothing kept */ }
+   if (!kept) return;
++  dataSeen = String(kept.dataSeen || "");
+   for (const place of Array.isArray(kept.places) ? kept.places : []) {
+     const tile = tileOfKept(place);
+     if (tile < 0 && hasKeptPoint(place)) state.awayPlaces.push(place);              // outside the countries of this map
+@@ -1571,7 +1583,7 @@ async function start() {
+   const lookAgain = () => closeExpired().catch(() => { /* at the next look */ });
+   document.addEventListener("visibilitychange", lookAgain); setInterval(lookAgain, settings.millisecondsBetweenExpiryLooks);
+   mapView.showCredits(allCredits()); renderAbout(); renderCountries(); renderPlaces(); renderSelection();
+-  searchCanStart();
++  searchCanStart(); tellOfUpdate();
+ }
+ // Once a visit, when the first picture is complete: files of an earlier version of the site leave this browser.
+ let isTidied = false;
+diff --git a/web/settings.js b/web/settings.js
+index 7d78163c..944e408d 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -198,6 +198,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+ export const TRIALS = [
++  { key: "since", label: "Updated map", options: [{ key: "off", label: "Off" }, { key: "on", label: "Say it once" }], default: "off", look: "Come back after an update: does the note help, or is it in the way?" },
+   { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press Now: is it clear which trips the map then shows?" },
+   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "In a dark room: is the page easier on the eyes, and can you still tell the colours apart?" },
+   { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },

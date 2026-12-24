@@ -36,6 +36,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 29 | **The own area first:** with one place, the region around it comes before the middle of the view (section 27) | method | own area after 1.4 to 2.4 instead of 2.7 to 4.3 s, on a slow line 8 to 14 instead of 15 to 19 s; same values, same end | ready as a patch, three lines |
 | 30 | **The exchanged choice:** a copied link silently drops changed parts of the day (section 28) | inspiration, found a fault | the receiver sees times that differ by an hour or more on half of the tiles, and nobody is told | two notes ready as a patch |
 | 31 | **Two tables, one order book:** a list saved in one tab vanishes when anything is pressed in another (section 29) | inspiration, found a fault | list lost for good, without a word; with the repair it stays | ready as a patch |
+| 32 | **The changed programme:** who comes back after an update is told once that times have changed (section 30) | inspiration | with the next update 24 to 31% of points in Germany change by ten minutes or more, without a word; the note is right in 12 of 12 cases | suggestion for the owner, built as a trial |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -776,6 +777,29 @@ Whoever has changed nothing sees nothing new. Checked in all four cases (`measur
 **Checked** (`measure/tabs.mjs`): saved in one tab, the list appears in the other, can be opened there, survives presses in both; a second list saved in the other tab joins it; a list deleted in one tab does not come back through the other; opened again, the page has the right lists.
 
 **Where it breaks down.** If a list is deleted in the new page while a tab with the old page is still used, it can come back; better than one lost. The places on the map and the view still are those of the tab that changed something last; that is a choice, two tabs may show two things. Changed parts of the day are overwritten the same way; left alone, because they are quickly set again. Not tried: Safari and Firefox, real phones, two tabs of which one has a country switched off.
+
+## 30. The changed programme: whoever comes back is not told that times have changed (a suggestion, built as a trial)
+
+**From the reading.** [Jacoby, Wahlheim and Kelley 2015](https://doi.org/10.1037/xlm0000123), abstract: people learned pairs, some of which changed later. Whoever noticed the change and remembered it afterwards knew both versions better; where the change was not remembered, old and new got in each other's way. [Levin and others 2002](https://doi.org/10.1348/000712602760146224), abstract: many people do not even notice that the person they are talking to has been swapped. A theatre puts a slip into the programme when a part is recast. The map does nothing of the kind.
+
+**How much changes with the next update** (`measure/update.mjs`; page 83b885b2 against 9ecfc044, laptop size, from one place, about 1,970 points spread evenly over Germany, not weighted by residents):
+
+| From | A minute or more | Ten minutes or more | Other shade | Slower |
+|---|---|---|---|---|
+| Frankfurt | 39% | 24% | 9% | 2% |
+| Rostock | 42% | 25% | 5% | 1% |
+| Meiningen | 47% | 28% | 7% | under 1% |
+| Bad Tölz | 49% | 31% | 6% | 2% |
+
+**Why.** The days of the timetables are the same in both. The lists of walks have grown: since the common update a tile also has walks to farther stops where other lines call (`walking/README.md`, "Walks chosen by line"). In five tiles looked at one by one, nearly all of the gain lies in the evening, up to 5 h 25 there: with a farther stop one still arrives the same evening instead of the next morning. That the walks are the whole reason is a conclusion from this, not tested by itself.
+
+**The idea** (`patches/updated-map.patch`, trial "Updated map", off by default): whoever has places or lists of their own and comes back after an update reads once: "The map has been updated since your last visit. Some travel times have changed." with "OK". My first wording was "New timetables"; that would have been untrue for this very update.
+
+**Checked** (`measure/update_note.mjs`, phone and laptop size, 12 of 12): not at the first visit, not without an update, not without anything of one's own, not with the trial off; once and not again after an update, also for visitors from before the note existed; the places stay. If another note is in its place, it waits for the next visit.
+
+**Where it breaks down.** It does not say which times changed or by how much; the old values are gone by then. It comes with every update of the data, however small. It has to go live no later than the update it speaks of: visitors from before are all taken for visitors of the old data. The browser keeps one more short text for it (names of data files, nothing about the visitor). Whether visitors want to know it was not asked. Not run in Safari, Firefox or on real devices.
+
+**A trap in comparing two versions:** tiles must be matched by their position. Matched by their order in the files, the same comparison gave a middle difference of an hour, all of it false.
 
 ## Reading map
 

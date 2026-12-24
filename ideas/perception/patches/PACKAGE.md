@@ -25,3 +25,5 @@ Afterwards, separately: `single-bar.patch`, one line, made to go on top of the p
 `link-hours.patch`, `main.js`, made for 9ecfc044 (`link-hours-interface.patch`: the same for the interface page 56b66084, where it also covers the trial "Now"; run there: all four cases and "Now" as they should be): a note when a copied link shows other times than the sender sees (section 28). To see it: load a ready-made list, change a part of the day, press "Copy link". Accepted, goes in together with `own-first.patch`.
 
 `two-tabs.patch`, `main.js`, made for 56b66084: a list saved in one tab no longer vanishes when something is pressed in another (section 29). To see it: open the page twice, save a list in the first tab, press To in the second, reload. Accepted, goes in with the two above. For 9ecfc044 without the interface page it needs fitting by hand.
+
+`updated-map.patch`, `main.js` and `settings.js`, made for 56b66084, trial "Updated map", off by default: visitors with places of their own are told once after an update that times have changed (section 30). A suggestion for the owner, not accepted yet. If wanted, it has to go live no later than the new data.
