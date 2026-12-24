@@ -67,6 +67,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 56 | **What does an hour less for the longest trip cost the others?** | finding, a reason to show the difference per person | possible in 36 to 39% of the groups; the average rises by only 15 to 22 min, but each of the others loses 44 to 91 min | nothing new to build; supports the "difference per person" of the session on living navigation |
 | 57 | **What if the cup final were not in Berlin?** | picture for the launch, a story | for the clubs of the 42 finals since 1985, Berlin is the longest trip of 12 large cities: 4 h 50 on average, Frankfurt 3 h 07; in Kassel both sides would have been quicker in 34 of 42 finals | a picture, nothing to build; belongs to 42 and 44 |
 | 58 | **Are the five ESN regions drawn well?** | finding, a small story | yes: a search from random splits ends at exactly today's regions; only Greifswald is quicker in the other region, and it is already in both | in the note, no function |
+| 59 | **What does the first suggestion cost?** | finding, a sentence for the launch and a tip for the help | a city suggested without thinking of the others costs everybody about an hour each way; one suggestion from everybody, compared on the map, leaves about 20 minutes | suggested as text, nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1955,6 +1956,31 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** No function for the page. It is a small story for the sections themselves: "Your regions are drawn just as the trains would draw them."
 
+## 59. What does the first suggestion cost?
+
+**Principle.** In a conversation the first suggestion often becomes the decision. Research on groups has a name for it, the first advocacy effect ([Weisband 1992](https://doi.org/10.1016/0749-5978(92)90070-n), title only, no abstract open). For their own important decisions people think of fewer than half of the options they would find worth considering, and the forgotten ones are on average as good as the ones they name ([Siebert and Keeney 2015](https://doi.org/10.1287/opre.2015.1411), abstract).
+
+**Test** (`first_suggestion.py`, 1,000 groups per size from the 46 different cities of the ESN list, Mon-Thu average). Everybody in turn, in random order, suggests a city within two hours of home. The group takes the best average of the suggestions made so far. Extra time per person and trip, against the best of the 46 cities:
+
+| People | First suggestion | Best of two | One from everybody |
+|---|---|---|---|
+| 3 | 55 min | 29 | 20 |
+| 4 | 62 | 34 | 18 |
+| 5 | 68 | 38 | 18 |
+
+- **The first suggestion costs everybody about an hour, each way. One suggestion from everybody, compared, leaves about 20 minutes.** The second suggestion alone halves the loss.
+- For 21 to 28% of the first suggestions there is another city that is quicker for every single person.
+- With everybody naming their own city the first costs 48 to 66 minutes.
+- The best city is only 2 to 3 minutes behind the best tile anywhere: naming cities is enough.
+
+**Where the comparison breaks.** Real suggestions are not drawn by lot: people name places they know and like, and sometimes think of the others already. The hour is the price of a suggestion made without thinking of the others, not a measured habit.
+
+**Limits.** People live in large university cities all over Germany. For groups within one region the minutes are smaller; not calculated. Only the average was compared.
+
+**Not new here:** the session on perception (its section 15) measured another first idea, the middle on the paper map: three quarters of an hour lost even at the best tile around it.
+
+**Would a visitor notice it, and miss it?** No new function: choosing a tile already shows everybody's trip. It is a sentence that says what the map is for: "Take the first suggestion, and everybody travels about an hour longer than needed." And a tip for the help: "Let everybody suggest one place, then look at each on the map."
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2077,3 +2103,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 50. The price of a shorter longest trip (section 56): `relief.py <numbers>` (under a minute).
 51. The cup final (section 57): `EXTRA=cup_cities.json DAY=saturday DIRECTION=from node collect_times.js ../../docs <folder> <the 25 cities>` (2.5 minutes with three at a time), then `cup_final.py <folder> <name>` and `cup_picture.py <name>.npz cup_final.png`.
 52. Regions (section 58): `regions.py <numbers with list.f32> ../../docs/lists.json 12`, 22 seconds.
+53. First suggestion (section 59): `first_suggestion.py <numbers with list.f32> ../../docs/lists.json`, 18 seconds.
