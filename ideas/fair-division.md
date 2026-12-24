@@ -1924,7 +1924,8 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 - One Saturday of **today's** timetable, also for the finals of 1985. So it says how it would be now, not how it was.
 - City centres, not stadiums; clubs' home cities, not where the fans live (many supporters of the large clubs live far away).
 - An average of the day with waiting. Fans choose their train, use special trains or coaches; the way home at night is not in it.
-- The finals from 1985 to 2009 were read word for word in the list, those from 2010 on from a summary of the same page. Look at them once more before publishing.
+- All 42 finals were checked word for word against the list.
+- The bars show the main station itself. Two to five kilometres further out the trip is already 15 to 30 minutes longer, so the map around the rings is a step paler; the rings are filled with the colour of the station.
 - Two finals had a Berlin club, with a trip of 0 minutes.
 
 **For another country.** France works in the same way with cleared data: the cup final is played near Paris. There the answer is probably the other way round, since most lines run to Paris (not calculated).
