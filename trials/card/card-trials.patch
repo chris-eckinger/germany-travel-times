@@ -170,42 +170,51 @@ index 8923afec..2200a61e 100644
    function rest() { current = null; clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); }
    async function search(one, parts) {
 diff --git a/web/main.js b/web/main.js
-index f0d3a302..92e1ae26 100644
+index d925368d..d5d42ed3 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -3,6 +3,8 @@ import { spotPicture } from "./spotpicture.js";
+@@ -2,6 +2,8 @@
+ import { spotPicture } from "./spotpicture.js";
  import { renderWeek } from "./week.js";
- import { wayBackText, meanOf } from "./wayback.js";
- import { ticketText as ticketSentence } from "./ticketline.js";
+ import { withoutNumber } from "./sharednames.js";
 +import { endText } from "./meetingend.js";
 +import { commonWay, hubsBetween, isNearSpot, loadHubs, shareText } from "./share.js";
  import { borderOfPicture } from "./beforeline.js";
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
- import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS, ONE_LOSES_COLOUR, ONE_LOSES_MINUTES, isQuickerStep } from "./compare.js";
-@@ -1694,8 +1696,10 @@ function meanHours(jobs, hoursOf) {
+ import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+@@ -1608,7 +1610,7 @@ function changesLineOf(tile) {
+ // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
+ let showsMore = false, moreFor = -1;
+ // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
+-const CARD_TRIALS = [], MOST_ON_CARD = 2;
++const CARD_TRIALS = ["share", "end"], MOST_ON_CARD = 2;
+ function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
+ const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
+ // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
+@@ -1760,8 +1762,9 @@ function meanHours(jobs, hoursOf) {
  function renderBesideMap() {
    if (!regionMap) return;
-   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [], ticket = isTicketOn() ? jobsOfView({ ticketMode: otherTicket() }) : [], isTicketHeld = ticket.length > 0 && regionMap.isMetered() && ticketFor !== state.selection.tile;
--  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
--  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld);
-+  const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [];
-+  const share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
-+  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
-+  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld); renderShare(share); renderEnd(home);
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
+-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back);
++  const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [], share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
++  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderShare(share); renderEnd(home);
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -1739,6 +1743,74 @@ function renderTicket(jobs, isHeld) {
-   const waits = regionMap.asideNow() ? "calculating…" : "follows when the map is finished", text = hours && shown !== null ? (isTicketShown ? ticketSentence(other, shown, true, isAllInGermany) : ticketSentence(shown, other, false, isAllInGermany)) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "The D-Ticket could not be compared" : (isTicketShown ? "With all trains: " : "With the D-Ticket: ") + waits;
-   if (line.textContent !== (text || "\u00a0")) line.textContent = text || "\u00a0";
+@@ -1793,6 +1796,78 @@ function renderBack(jobs) {
+   const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
+   writeText(element("backLine"), text);
  }
 +// Trial "share": who shares the ride to the chosen spot. A button, then a sentence for one hour of arrival (or of the start of the way back), and two arrows for the hour.
++const pairsOf = (found) => found && Array.from({ length: found.trips.length / 2 }, (nothing, at) => [found.trips[2 * at], found.trips[2 * at + 1]]);
 +let shareFor = -1, shareHubs = null, shareTables = null; const shareHour = { from: 14, to: 18 };       // shareHubs: null, a promise, "failed" or the list
 +const pointOfTile = (tile) => { const [latitude, longitude] = tiles.point(tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7 }; };
 +const sharePeople = () => { const spot = pointOfTile(state.selection.tile); return wantedJobs().filter((job) => !isNearSpot(pointOfTile(job.tile), spot)); };
 +// The towns of the places, and the full name where two are in one town.
 +const townsOf = (people) => { const towns = people.map(({ name }) => shortNameOf(name.split(/[,/]/)[0])); return towns.map((town, at) => (town && towns.indexOf(town) === towns.lastIndexOf(town) ? town : people[at].name)); };
-+const isShareOn = () => trialChoice("share") === "on" && state.selection && hasValues() && shares && !isComparing() && !fairnessShown() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 1;
++const isShareOn = () => isOnCard("share") && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 1;
 +function askForHubs() {
 +  if (shareHubs) return;
 +  shareHubs = (async () => {
@@ -248,12 +257,12 @@ index f0d3a302..92e1ae26 100644
 +    return;
 +  }
 +  const names = townsOf(people);
-+  const found = now[hour] !== undefined ? now[hour] : (now[hour] = commonWay({ people: people.map((person, at) => ({ name: names[at], trips: trips[at] })), tables: now.tables, spotTable: now.spotTable, hubs, limit: hour * 3600, isTowards }));
++  const found = now[hour] !== undefined ? now[hour] : (now[hour] = commonWay({ people: people.map((person, at) => ({ name: names[at], trips: trips[at] })), tables: now.tables, spotTable: now.spotTable, hubs, limit: (hour - clockShiftAt(tile)) * 3600, isTowards }));
 +  say(found ? shareText(found, isTowards) : "Not all of you have a trip then.");
 +}
 +// Trial "end": when the meeting at the chosen spot should end. The way home is that "to the places", so with this direction on the map nothing more is searched.
 +let endFor = -1; const endHour = { end: 14 };
-+const isEndOn = () => trialChoice("end") === "on" && state.selection && hasValues() && shares && !isComparing() && !fairnessShown() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 0;
++const isEndOn = () => isOnCard("end") && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 0;
 +const jobsHome = () => { const near = new Set(sharePeople().map((job) => job.tile)); return jobsOfView({ direction: "to" }).filter((job) => near.has(job.tile)); };
 +function renderEnd(jobs) {
 +  let box = document.getElementById("endBox");
@@ -264,18 +273,21 @@ index f0d3a302..92e1ae26 100644
 +  box.hidden = !isEndOn(); if (box.hidden) { if (!state.selection) endFor = -1; return; }
 +  element("endButton").hidden = jobs.length > 0; element("endAnswer").hidden = !jobs.length; if (!jobs.length) return;
 +  const { tile } = state.selection, found = jobs.map((job) => regionMap.tripsAt(job.key, tile)), trips = found.map(pairsOf); element("endHour").querySelector("span").textContent = "It ends at " + endHour.end + ":00";
-+  const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
++  const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600, clockShiftAt(tile)) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
 +  if (element("endLine").textContent !== text) element("endLine").textContent = text;
 +}
- // Trial "tapped": on a phone the card lies over the map. When it covers the spot that was tapped, the map moves down, just far enough that the
- // spot and the name above it stand under the card. The card grows while its times come in, so the map waits until the times are there and the
- // height has stayed the same for a moment: one move, not three. No move any more after the visitor has moved the map.
++// Trial "tapped": on a phone the card lies over the map. When it covers the spot that was tapped, the map moves down, just far enough that the
++// spot and the name above it stand under the card. The card grows while its times come in, so the map waits until the times are there and the
++// height has stayed the same for a moment: one move, not three. No move any more after the visitor has moved the map.
+ // On a laptop the card lies on the map. When it, or the strip of a trial, covers the spot that was clicked, the map moves the shorter way out from under it.
+ // The card grows while its times come in, so the map waits until the times are there and the height has stayed the same for a moment: one move, not three.
+ // No move any more after the visitor has moved the map.
 diff --git a/web/meetingend.js b/web/meetingend.js
 new file mode 100644
-index 00000000..3cfb50bd
+index 00000000..ed7e296e
 --- /dev/null
 +++ b/web/meetingend.js
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,29 @@
 +// ON TRIAL (end): "When should the meeting end?" A few minutes earlier or later can save half an hour on the way home, because the trains have a beat. Idea:
 +// ideas/medical-imaging.md, 5i. Read from the trips of the way home, which hold every departure of the day; so all minutes cost no more than one.
 +const AROUND = 30 * 60, STEP = 5 * 60, GOODBYE = 5 * 60, WORTH = 5 * 60, NEVER = 48 * 3600;                   // seconds; GOODBYE: from the end of the meeting to setting out
@@ -297,15 +309,16 @@ index 00000000..3cfb50bd
 +}
 +const clockText = (seconds) => { const minutes = Math.round(seconds / 60) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
 +const lengthText = (seconds) => { const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60); return hours ? hours + "\u00a0h" + (minutes % 60 ? "\u00a0" + String(minutes % 60).padStart(2, "0") : "") : minutes + "\u00a0min"; };
-+export function endText(people, asked) {
-+  const best = bestEnd(people, asked); if (!best) return "Not everybody gets home after " + clockText(asked) + " that day.";
++// asked: the second of the day by the clock of the spot, which is ahead of the page's by so many hours.
++export function endText(people, asked, ahead = 0) {
++  const best = bestEnd(people, asked - 3600 * ahead); if (!best) return "Not everybody gets home after " + clockText(asked) + " that day.";
 +  const isAlone = people.length === 1, way = isAlone ? "the way home" : "the way home on average";
 +  if (best.saved < WORTH) return clockText(asked) + " is a good time to end: " + lengthText(best.mean + best.saved) + " " + (isAlone ? "until home" : "until home on average") + ", and nothing within half an hour is much better.";
 +  const most = Math.max(...best.gains), who = people[best.gains.indexOf(most)].name;
-+  return "End at " + clockText(best.end) + " rather than " + clockText(asked) + ": " + way + " is " + lengthText(best.saved) + " shorter" + (isAlone ? "" : ", most for " + who + " (" + lengthText(most) + ")") + ".";
++  return "End at " + clockText(best.end + 3600 * ahead) + " rather than " + clockText(asked) + ": " + way + " is " + lengthText(best.saved) + " shorter" + (isAlone ? "" : ", most for " + who + " (" + lengthText(most) + ")") + ".";
 +}
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 5b093a9a..be36c3bb 100644
+index 5eaeed52..a2e6c28e 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -6,6 +6,7 @@
@@ -316,7 +329,7 @@ index 5b093a9a..be36c3bb 100644
  import { settings } from "./settings.js";
  import { createAccumulator } from "./combine.js";
  import { createListMap } from "./listmap.js";
-@@ -404,6 +405,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -413,6 +414,26 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting()) && !isLong(),
      startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
    });
@@ -343,7 +356,16 @@ index 5b093a9a..be36c3bb 100644
    const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
    function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
    // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
-@@ -1040,6 +1061,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1126,7 +1147,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     else if (message.type === "tiles" || message.type === "outline") {
+       if (message.type === "outline" && outlinesOpen) outlinesOpen--;
+       const chunk = chunkOf(message.region, message.name), isOutline = message.type === "outline"; if (isOutline && chunk.geometry) return;     // a worker can send tiles before they are asked for: it reads those of a place by itself
+-      if (chunk.geometry) { const { population, firstStation, reached } = message; Object.assign(chunk.geometry, { population, firstStation, reached, isOutline: false }); chunk.parts = null; chunk.coloursFor = ""; }
++      if (chunk.geometry) { const { population, firstStation, reached, knowsSets } = message; Object.assign(chunk.geometry, { population, firstStation, reached, knowsSets, isOutline: false }); chunk.parts = null; chunk.coloursFor = ""; }
+       else {
+         if (isOutline) Object.assign(message, { isOutline, population: new Uint32Array(0), firstStation: new Int32Array(message.count).fill(-1), reached: new Uint32Array(0) });
+         chunk.geometry = message;
+@@ -1135,6 +1156,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
      } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange(message.type === "trips" ? "trips" : "waits");
      } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
@@ -351,7 +373,7 @@ index 5b093a9a..be36c3bb 100644
      } else if (message.type === "hours" || message.type === "trips") { tileAnswers.set(message.type + "/" + message.place + "/" + message.tile, message.found); onChange("waits");
      } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
        const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
-@@ -1086,7 +1108,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1185,7 +1207,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
      keepOneTime(parts) { oneTimeFor = parts; },
      waitsAt, endWalksAt, bringExample,
@@ -361,13 +383,13 @@ index 5b093a9a..be36c3bb 100644
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
 diff --git a/web/settings.js b/web/settings.js
-index 38357cf3..8297ba7b 100644
+index e2a89370..eeee712d 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -248,6 +248,8 @@ export const TRIALS = [
-   { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
-   { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
-   { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
+@@ -226,6 +226,8 @@ export const TRIALS = [
+   { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
+   // Third list, by theme (trials/interface/third-list.md).
+   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
 +  { key: "share", label: "Who shares the ride?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you want to meet and press “Who shares the ride?”: who sits in the same train, and from where." },
 +  { key: "end", label: "When should the meeting end?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you meet and press “When should it end?”: a few minutes can save half an hour on the way home." },
  ];
@@ -465,22 +487,43 @@ index 00000000..ab303559
 +  return (first + (isJoinWorth ? (first ? " Or " + allOf(join.all) : allOf(join.all, true)) + " could share " + way(join) + ", if " + price + "." : "")) || "Nobody shares more than " + WORTH_SECONDS / 60 + " min of the way.";
 +}
 diff --git a/web/style.css b/web/style.css
-index 9e59c7c8..0f23a77c 100644
+index 26f0f23d..45a997c4 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -454,3 +454,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -501,3 +501,7 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
+ #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
  #backLine { color: var(--ink); }
- /* ON TRIAL (ticket) */
- #ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }
 +/* ON TRIAL (share, end) */
-+#selectionCard > :is(#shareBox, #endBox) { width: 100%; margin: 0 0 10px; } :is(#shareBox, #endBox)[hidden], :is(#shareBox, #endBox) [hidden] { display: none; }
++#selectionCard > :is(#shareBox, #endBox) { width: 100%; margin: 0 0 4px; order: 6; } :is(#shareBox, #endBox)[hidden], :is(#shareBox, #endBox) [hidden] { display: none; }
 +.hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
 +#shareLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
 diff --git a/web/tileworker.js b/web/tileworker.js
-index d890c904..244df944 100644
+index f7de45dc..a73f7a87 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
-@@ -223,6 +223,11 @@ async function unpack(packed) {
+@@ -99,8 +99,9 @@ async function wholeBlockOf(region, name, isQuiet) {
+   await setsKnown;
+   const block = await blockOf(region, name, isQuiet); if (!index.regions[region].setWalks) return block;
+   if (!block.joining) block.joining = withSetWalks(index, region, name, block, index.regions[region].needs, containerOf).then((joined) => {
+-    if (!joined) return;
+-    release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) });
++    if (joined) { release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) }); }
++    else if (block.offsets.length !== block.count + 1) return;         // let go of meanwhile
++    block.knowsSets = true;                                           // goes along when the tiles are sent only after this
+     if (sent.has(region + name)) { const { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs); postMessage({ type: "nearest", region, name, firstStation, reached }, [firstStation.buffer, reached.buffer]); }
+   });
+   try { await block.joining; } catch (error) { block.joining = null; throw error; }                 // "Try again" asks for it afresh
+@@ -162,7 +163,7 @@ function outlineOf(name, shape, { count, positions, small, latitudeE7, longitude
+ }
+ function sendTiles(region, name, block) {
+   const population = smallest(block.population), { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs), outline = outlineOf(name, block.frame, block);
+-  postMessage({ type: "tiles", region, name, count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
++  postMessage({ type: "tiles", region, name, knowsSets: Boolean(block.knowsSets), count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
+ }
+ 
+ // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
+@@ -223,6 +224,11 @@ async function unpack(packed) {
    release(packed);                                                   // a copy of the page's, made for this message
    return read({ stations, numbers, bytes: new Uint8Array(buffer, 8) });
  }
@@ -492,7 +535,7 @@ index d890c904..244df944 100644
  const read = (short) => { const times = readTimes(short); release(short.bytes); return times; };
  // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
  // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
-@@ -352,6 +357,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
+@@ -352,6 +358,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
    // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
    if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
    if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
@@ -501,7 +544,7 @@ index d890c904..244df944 100644
    if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
    if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
 diff --git a/web/trialguide.js b/web/trialguide.js
-index 6a8fe4e0..87164f8e 100644
+index ea85956d..edee9056 100644
 --- a/web/trialguide.js
 +++ b/web/trialguide.js
 @@ -4,6 +4,8 @@
@@ -513,10 +556,10 @@ index 6a8fe4e0..87164f8e 100644
    Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
    Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
  };
-@@ -50,6 +52,8 @@ export const GUIDES = {
-   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
-   back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
-   ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
+@@ -21,6 +23,8 @@ export const GUIDES = {
+   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
+   resultmaps: { places: ["Köln"], point: "#searchInput" },
+   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
 +  share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: "#shareButton", point: "#shareBox", needs: { least: 2, most: 6 } },
 +  end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: "#endButton", point: "#endBox", needs: { least: 1, most: 6 } },
  };

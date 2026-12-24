@@ -1,6 +1,15 @@
 # Trials for the card of a tapped spot
 
-`card-trials.patch` holds the last two, "Who shares the ride?" and "When should the meeting end?", against `claude/equal-countries-ui`, commit 7eed0417. The first three are already in that branch. Each is a trial of its own, off by default, with a sentence in `web/settings.js` and an example for "Show me" in `web/trialguide.js`. The two together: `#trials=1&share=on&end=on`.
+`card-trials.patch` holds the last two, "Who shares the ride?" and "When should the meeting end?", against `claude/equal-countries-ui`, commit c44c3b41. Of the first three, "week" and "back" are in that branch for everyone, and "ticket" is out. Each is a trial of its own, off by default, with a sentence in `web/settings.js` and an example for "Show me" in `web/trialguide.js`. The two together: `#trials=1&share=on&end=on`.
+
+New in the patch since 7eed0417:
+
+- **It works on the page of today.** That page dropped a function the two buttons asked for, so they stayed hidden.
+- **"There by 14:00" and "End at 13:50" go by the clock of the meeting place.** Before, both were Central European Time, an hour off in London. Tried with places in Paris and Bruxelles and a meeting in London. "Week" and "back" follow the same rule in that branch already.
+- Both count towards the two trials that fit on the card.
+- Some tiles around Paris and Lyon never answered the card (see `trials/arrive-by/README.md`).
+
+This patch and `trials/arrive-by/arrive-by.patch` touch some of the same lines, so whichever comes second needs `git apply --3way` and a few lines merged by hand: both entries of `CARD_TRIALS`, of the trials and of the examples stay; the fix for the tiles around Paris and Lyon is in both and is needed once.
 
 **When it is taken in, the page has to be packed anew:** "Who shares the ride?" reads small new files, `trainstops*.json`, which `prototype/trains_per_station.py` writes beside `trainstations*.json`. Without them it says "Could not be loaded." The file of the additional set stays a file of its own, like the others of that set.
 
