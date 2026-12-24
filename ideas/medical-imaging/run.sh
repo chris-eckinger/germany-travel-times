@@ -130,3 +130,5 @@ NAME=kept EDITS='[["regionmap.js","idleMilliseconds: 1500","idleMilliseconds: 60
 for NARROWEST in 1.9 3; do NARROWEST=$NARROWEST node $OLDPWD/ideas/medical-imaging/finer_than_the_screen.js $PAGE $REPOSITORY laptop 7 8.4; done
 # does a new day start from nothing?
 node $OLDPWD/ideas/medical-imaging/new_day.js $PAGE $REPOSITORY laptop 10
+# the slider's knob before the first result: the page needs first_knob.patch applied to docs/trial as well as to web
+for WORD in before after; do for FILTER in 0 120; do node $OLDPWD/ideas/medical-imaging/first_knob.js $PAGE $REPOSITORY $WORD $FILTER; done; done

@@ -47,6 +47,7 @@
 | 5zi | **The right section of the map:** show a single place closer than now. From setting the length of a CT scan by the patient | method, clearer picture; **trial built, off:** `opening=closer` | places whose view is over 80% one colour range: phone 42% -> 6%, laptop 43% -> 22%. No slower |
 | 5zj | **All places at once, not one after the other:** the page's quick way for long lists already from 3 places on. From ultrasound that lights up the whole picture in one go | method, speed, measured in the page | the same picture. Laptop, 8 places: complete after 14 to 15 instead of 30 to 31 s; phone size, 6 places: 14 instead of 33 s; less memory. Price: a changed weight takes 2 to 4 s instead of 0.2 to 0.4 |
 | 5zk | **The machine's settings measured again:** six limits of the page that were set once. From CT, where the dose differs up to fourfold because of settings | check, measured in the page | the other limits are well set. Left over: a third search helper on phones, 5 places 9.8 instead of 11.8 s for 130 to 170 MB more; only with 5zj and after a try on a real phone |
+| 5zl | **No reading, no needle:** the filter slider shows no knob before the first result. From the displays of measuring devices | small repair, checked in the page | today the knob stands in the middle while the first map is calculated, as if a filter were set, then jumps. With three lines it appears where it belongs |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1483,6 +1484,18 @@ With one place the third helper gains nothing certain on the first map (4.3 to 6
 
 **Where it breaks down.** Hospitals can learn from each other's settings. We have one page and one test computer.
 
+## 5zl. No reading, no needle (a literal method)
+
+**Principle.** A device that has not measured yet shows dashes, not some number in the middle of its scale. Otherwise the empty display is taken for a value. (General knowledge, no source read.)
+
+**Found** by using the page like a visitor, phone size, two and four places. While the first map is calculated, the slider "Show tiles" is grey, but its knob stands in the middle: the browser's own starting position. It looks as if half of the tiles were filtered out. When the map is ready, it jumps to "all", or to the filter kept from the last visit.
+
+**Repair** (`first_knob.patch`, one line in `main.js`, two in `style.css`; made for 56b66084). The slider has no knob until its true place is known. The later rule stays: when the day is changed, the knob waits where it was.
+
+![Left while calculating, right when ready. Rows: before and after without a filter, before and after with a kept filter](medical-imaging/first_knob.png)
+
+**Checked** (`first_knob.js`): with and without a kept filter, and after a change of day; no script errors. The finished legend looks the same. **Limits:** Chromium only; the rule for Firefox is in the patch, but was not tried.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1664,6 +1677,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Colour scales in medical pictures | one search, one abstract ([review, 2026](https://doi.org/10.1186/s13244-026-02414-1)) | scales without a common standard mislead. Ours is fixed and was measured, colour blindness included, in `research/reading-maps.md` |
 | Maps of the cornea: one fixed colour scale or one fitted to each eye | one search, one letter read ([2001](https://doi.org/10.1016/s0886-3350(00)00844-0)), one title ([2007](https://doi.org/10.1016/j.ophtha.2007.03.051)) | eye doctors have the same quarrel: a fixed scale can be compared, but shows little where all values lie close together. Our answer is 5p, the window, beside the fixed scale |
 | Pictures while the scan still runs, newest papers; reporting, in German | one search each, only titles and abstracts seen | earlier pictures and coarse first, both there already; German: no usable hit |
+| The page as a visitor sees it: phone, four places, first map, a tapped tile | done | 5zl |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
