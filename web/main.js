@@ -17,6 +17,7 @@ import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from 
 import { slowLine, slowMinutes, slowPartsOf, spentLines, spentMinutes } from "./slow.js";
 import { lastThereBy, secondsIn, sunAt } from "./daylight.js";
 import { clock, lastSameDay, overnightWords } from "./overnight.js";
+import { goodFor, goodForWords } from "./purpose.js";
 import { rarity, roundKilometres, unusualTime, usualWords } from "./usual.js";
 import { limitOf, limitRow, limitsLine, LIMITS_HINT } from "./limits.js";
 import { followRestingFinger } from "./slide.js";
@@ -1471,6 +1472,14 @@ function daylightLineOf(tile) {
   const words = sun === "dark" ? "the sun does not rise there these days" : leave === null || leave < 5 * 3600 ? "there before sunset, " + exact + ", only if you leave before 5:00" : "there before sunset, " + exact + ", if you leave by " + clock(leave);
   return { html: "<span class=\"quietText daylightLine\">" + (all.length === 1 || sun === "dark" ? words[0].toUpperCase() + words.slice(1) : (state.direction === "from" ? "From " : "To ") + "<span translate=\"no\">" + escapeText(shortNameOf(nameOfJob(job))) + "</span>: " + words) + "</span>", unusual: 0 };
 }
+// Trial "goodfor" (purpose.js): an evening, a day out, or better stay the night. With several places the one with the longest trip decides, because everybody has to get home.
+function goodforLineOf(tile) {
+  const counted = jobsAt(tile);
+  if (trialChoice("goodfor") !== "on" || isComparing() || fairnessShown() || isTheOnlyPlace(tile) || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return NO_LINE;
+  const all = counted.map((job) => { const walks = regionMap.endWalksAt(keyOf(job), tile); return walks && goodFor(walks.trips, walks.onFoot, clocksOf(job, tile)[0]); }); if (all.some((one) => !one)) return NO_LINE;
+  const order = ["evening", "day", "short", "night"], last = all.sort((one, other) => order.indexOf(other.kind) - order.indexOf(one.kind) || one.stay - other.stay)[0];
+  return { html: "<span class=\"quietText goodforLine\">" + goodForWords(last) + (all.length > 1 && last.kind !== "night" ? ", for everyone" : "") + "</span>", unusual: 0 };
+}
 // Trial "overnight" (overnight.js): until when one has to leave to arrive the same day. With several places the one where it is over first.
 function overnightLineOf(tile) {
   const counted = jobsAt(tile);
@@ -1484,7 +1493,7 @@ function overnightLineOf(tile) {
 // unusual line stays on the card. What makes it slow counts either way, by waiting or by walking, hence twice.
 function furtherLinesOf(tile) {
   const slow = slowOf(tile), country = keyOfTile(tile), rare = slow ? Math.max(rarity(country, "wait", slow.wait / slow.total), rarity(country, "walk", slow.walk / slow.total)) : 0;
-  return [{ key: "daylight", ...daylightLineOf(tile) }, { key: "overnight", ...overnightLineOf(tile) }, { key: "usual", ...usualLineOf(tile) }, { key: "slow", html: slowLineOf(tile), unusual: Math.max(0, +(2 * rare - 1).toFixed(2)) }];
+  return [{ key: "goodfor", ...goodforLineOf(tile) }, { key: "daylight", ...daylightLineOf(tile) }, { key: "overnight", ...overnightLineOf(tile) }, { key: "usual", ...usualLineOf(tile) }, { key: "slow", html: slowLineOf(tile), unusual: Math.max(0, +(2 * rare - 1).toFixed(2)) }];
 }
 // Its button "Where does the time go?" follows the trips of a day through the timetable (trace.js), one place after the other, and never beside a calculation.
 let spentFor = null;                                                    // { mark, place, count, minutes: what was found, or null; isDone }
@@ -1506,12 +1515,37 @@ async function findSpent(tile) {
   own.isDone = true; if (state.selection && state.selection.tile === tile) renderSelection();
 }
 // It ends when the card is closed, something else is chosen or the map is calculated again.
-function dropSpent() { const tile = state.selection && state.selection.tile; if (!spentFor || (state.selection && isCalculated() && shares && spentFor.mark === markOfSpent(tile))) return; const isUnderWay = !spentFor.isDone; spentFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!spentFor) stopTracing(); }).catch(() => {}); }
+function dropSpent() { const tile = state.selection && state.selection.tile; if (!spentFor || (state.selection && isCalculated() && shares && spentFor.mark === markOfSpent(tile))) return; const isUnderWay = !spentFor.isDone; spentFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); }
 function spentHtmlOf(tile) {
-  if (!spentFor) return "<button id=\"spentButton\" class=\"spentButton\" type=\"button\"" + (isCalculated() ? "" : " disabled") + ">Where does the time go?</button>";
+  if (!spentFor) return "<button id=\"spentButton\" class=\"spentButton\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">Where does the time go?</button>";
   if (!spentFor.isDone) return "<span class=\"quietText\" role=\"status\">Following the trips of the day" + (spentFor.count > 1 ? ", place " + (spentFor.place + 1) + " of " + spentFor.count : "") + " …<span class=\"spentShare\" aria-hidden=\"true\">" + (spentFor.share ? " " + Math.round(100 * spentFor.share) + "%" : "") + "</span></span>";
   if (!spentFor.minutes) return "<span class=\"quietText\">The trips to this spot could not be taken apart.</span>";
   return "<span class=\"spentParts\">" + spentLines(spentFor.minutes, minutesText).map(([name, time, isPart]) => (isPart ? "<span>" + name + "</span><b>" + time + "</b>" : "<span class=\"quietText spentOf\">" + name + "</span><span class=\"quietText\">" + time + "</span>")).join("") + "</span>";
+}
+// Trial "without" (without.js): the button "What if a line didn't run?" searches the surroundings of the spot again without the line used most there, one place after the other.
+let withoutFor = null;                                                  // { mark, place, count, found: per place { name, lines } or null; isDone }
+const isTracing = () => Boolean((spentFor && !spentFor.isDone) || (withoutFor && !withoutFor.isDone));      // one search at a time
+async function findWithout(tile) {
+  const mark = markOfSpent(tile), counted = jobsAt(tile), hours = shares.slice(), own = withoutFor = { mark, place: 0, count: counted.length, found: [], isDone: false }, isOver = () => withoutFor !== own, isFrom = state.direction === "from"; renderSelection();
+  try {
+    const [{ traceWithout }, { withoutLines, withoutMinutes }] = await Promise.all([import("./trace.js"), import("./without.js")]);
+    for (const job of counted) {
+      let tracing = null; for (let wait = 0; !tracing && wait < 40; wait++) { if (wait) await new Promise((resolve) => setTimeout(resolve, 250)); tracing = await regionMap.tracingOf(keyOf(job), tile); if (isOver()) return; }      // the trips at the spot are asked for only now
+      if (!tracing) throw new Error("the times are not at hand");
+      const value = regionMap.timeAt(keyOf(job), tile, partsThatCount()), found = withoutMinutes(await traceWithout(tracing, hours), value); if (isOver()) return;
+      const [stop, next, insteadStop, insteadNext] = found ? await Promise.all([found.line.stop, found.line.next, found.instead ? found.instead.stop : -1, found.instead ? found.instead.next : -1].map((station) => tiles.stopName(station))) : []; if (isOver()) return;
+      own.found.push({ name: shortNameOf(nameOfJob(job)), lines: found ? withoutLines(found, { stop, next, insteadStop, insteadNext }, isFrom, minutesText) : null }); own.place++; if (own.place < own.count) renderSelection();
+    }
+  } catch (error) { if (isOver()) return; console.error(error); own.found = []; }
+  own.isDone = true; if (state.selection && state.selection.tile === tile) renderSelection();
+}
+function dropWithout() { const tile = state.selection && state.selection.tile; if (!withoutFor || (state.selection && isCalculated() && shares && withoutFor.mark === markOfSpent(tile))) return; const isUnderWay = !withoutFor.isDone; withoutFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); }
+function withoutHtmlOf(tile) {
+  if (trialChoice("without") !== "on" || regionMap.isLong() || fairnessShown() || !shares || !(valueAt(tile) > 0) || isComparing() || isTheOnlyPlace(tile) || !jobsAt(tile).length || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+  if (!withoutFor) return "<button id=\"withoutButton\" class=\"spentButton\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">What if a line didn’t run?</button>";
+  if (!withoutFor.isDone) return "<span class=\"quietText\" role=\"status\">Searching without the line used most here" + (withoutFor.count > 1 ? ", place " + (withoutFor.place + 1) + " of " + withoutFor.count : "") + " …</span>";
+  if (!withoutFor.found.some(({ lines }) => lines)) return "<span class=\"quietText\">This could not be worked out for this spot.</span>";
+  return "<span class=\"withoutLines\">" + withoutFor.found.map(({ name, lines }) => (withoutFor.count > 1 ? "<b translate=\"no\">" + escapeText(name) + "</b><br>" : "") + (lines ? lines.map(escapeText).join("<br>") : "This could not be worked out.")).join("<br>") + "</span>";
 }
 // Trial "longwalk": says only what is unusual. In which parts of the day at least half of the quickest trips have a walk of an hour and a half or more between this
 // tile and its station, and how long the most used of these walks is: a real one, no average. Parts with about the same walk stand together.
@@ -1641,7 +1675,7 @@ function renderSelection() {
   const card = element("selectionCard"), selection = state.selection;
   if (card.hidden !== !selection) { card.hidden = !selection; if (!hasSeenTime) renderStatus(); }
   renderExample();
-  dropSpent();
+  dropSpent(); dropWithout();
   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
   if (!mapView) return;
   if (!selection) { mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
@@ -1652,10 +1686,10 @@ function renderSelection() {
   const isAbout = hasValues() && answersAtOnce(selection.tile), lines = valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
   const dayparts = placeNumber < 0 && lines.length && !isComparing() ? daypartLineOf(selection.tile, false, isAbout && "whole") : "", wait = waitLineOf(selection.tile) ? "<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>" : "", isShort = isShortCard() && lines.length > 0, walk = placeNumber < 0 && longWalkLineOf(selection.tile) ? "<span class=\"quietText\">" + escapeText(longWalkLineOf(selection.tile)) + "</span>" : "";
   const limits = lines.length ? limitsLineOf(selection.tile) : "";
-  const [daylight, overnight, usual, slow] = (lines.length ? furtherLinesOf(selection.tile) : [NO_LINE, NO_LINE, NO_LINE, NO_LINE]).map(({ html }) => html);
+  const [goodfor, daylight, overnight, usual, slow] = (lines.length ? furtherLinesOf(selection.tile) : [NO_LINE, NO_LINE, NO_LINE, NO_LINE, NO_LINE]).map(({ html }) => html);
   const changes = lines.length ? changesLineOf(selection.tile) : "";      // the heading of the "less" and "more" beside the places, so it stands right above them
   if (isTidy() && !isShort && wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
-  if (!isShort) { if (lines.length) lines[0] += dayparts; if (changes) lines.splice(1, 0, changes); if (daylight) lines.push(daylight); if (overnight) lines.push(overnight); if (usual) lines.push(usual); if (limits) lines.push(limits); if (slow) { const spent = spentHtmlOf(selection.tile); lines.push(...(spent.includes("spentParts") ? [spent] : [slow, spent])); } if (walk) lines.push(walk); if (wait) lines.push(wait); }
+  if (!isShort) { if (lines.length) lines[0] += dayparts; if (changes) lines.splice(1, 0, changes); if (goodfor) lines.push(goodfor); if (daylight) lines.push(daylight); if (overnight) lines.push(overnight); if (usual) lines.push(usual); if (limits) lines.push(limits); if (slow) { const spent = spentHtmlOf(selection.tile); lines.push(...(spent.includes("spentParts") ? [spent] : [slow, spent])); } const without = withoutHtmlOf(selection.tile); if (without) lines.push(without); if (walk) lines.push(walk); if (wait) lines.push(wait); }
   // Trial "window": somebody looks for a place to meet there, so the residents come last, and the buttons change places (style.css).
   const residents = tiles.residents(selection.tile) && !isTidy() ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
   let hasMore = false;
@@ -2056,7 +2090,7 @@ function renderFilterValue() {
 function renderFilter() {
   renderScaleButton();
   showSightsSoon();
-  renderBetweenButton(); renderTownListRow();
+  renderBetweenButton(); renderTownListRow(); renderOpenUpRow();
   renderPictureButton();
   const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
   slider.disabled = choices.length < 2;
@@ -2209,6 +2243,40 @@ async function copyTownList() {
   const field = element("townListText"), button = element("townListCopy");
   try { await navigator.clipboard.writeText(field.value); } catch (error) { field.focus(); field.select(); button.textContent = "Now copy the marked names"; return; }
   button.textContent = "Copied"; clearTimeout(copyTownList.timer); copyTownList.timer = setTimeout(() => { button.textContent = "Copy the names"; }, 2500);
+}
+// Trial "openup" (openup.js): how many residents are reached from the one place as time passes, beside what is usual for homes of its country. What is usual was counted for Mon–Thu from the home,
+// with every ticket and the page's own hours; any other view shows the line alone. It follows the map and is counted only while it is open.
+const EVERYWHERE = { south: 30, north: 75, west: -30, east: 45 };
+let openUp = null, openUpNow = null, openUpTimer = 0, showsOpenUp = false, openUpMinutes = 120;      // openUp: the module, once the button was pressed for the first time
+const openUpSoon = () => { if (!openUpTimer && showsOpenUp) openUpTimer = setTimeout(() => { openUpTimer = 0; renderOpenUp(); }, 400); };
+function renderOpenUpRow() {
+  let row = element("openUpRow"); const isOn = trialChoice("openup") === "on"; if (!row && !isOn) return;
+  if (!row) {
+    row = document.createElement("div"); row.id = "openUpRow"; row.innerHTML = '<button type="button" id="openUpButton" class="quiet" aria-expanded="false" aria-controls="openUpBox"></button><div id="openUpBox" hidden><div id="openUpText" role="status"></div><div id="openUpPicture"></div><input type="range" id="openUpSlider" min="30" max="360" step="15" aria-label="After how long"><div id="openUpNote" class="note"></div></div>';
+    element("showSection").append(row); element("openUpButton").onclick = pressOpenUp; element("openUpSlider").oninput = () => { openUpMinutes = Number(element("openUpSlider").value); drawOpenUp(); };
+    element("openUpPicture").onpointermove = element("openUpPicture").onpointerdown = (event) => { if (!openUp) return; const box = element("openUpPicture").getBoundingClientRect(), next = openUp.minutesAt((event.clientX - box.left) / box.width); if (next !== openUpMinutes) { openUpMinutes = next; drawOpenUp(); } };
+  }
+  const jobs = wantedJobs(); row.hidden = !isOn || jobs.length !== 1 || !hasValues() || isComparing() || showsWindow() || Boolean(fairnessShown()) || Boolean(playing); if (row.hidden) return;
+  element("openUpButton").textContent = "How quickly " + shortNameOf(nameOfJob(jobs[0])) + " opens up"; openUpSoon();
+}
+async function pressOpenUp() {
+  showsOpenUp = !showsOpenUp; element("openUpBox").hidden = !showsOpenUp; element("openUpButton").setAttribute("aria-expanded", String(showsOpenUp)); if (!showsOpenUp) return;
+  try { openUp = openUp || await import("./openup.js"); renderOpenUp(); } catch (error) { console.error(error); element("openUpText").textContent = "That did not load. Close it and open it again."; }
+}
+function renderOpenUp() {
+  const [job] = wantedJobs(); if (!openUp || !showsOpenUp || !job || element("openUpRow").hidden) return;
+  const found = regionMap.residentsWithin(EVERYWHERE, openUp.CURVE), country = keyOfTile(job.tile); if (!found) return;
+  const isUsual = state.direction === "from" && state.kindOfDay === "weekday" && state.ticketMode === "all" && state.activeDaypart < 0 && !hoursAreOwn();
+  if (!found.isDone) setTimeout(openUpSoon, 600);       // the page tells of nothing it works out outside the view
+  openUpNow = { ...found, country: isUsual ? country : "", name: shortNameOf(nameOfJob(job)), inCountry: country === HOME_KEY ? "Germany" : country ? countryNames([country]) : "", isUsual }; drawOpenUp();
+}
+function drawOpenUp() {
+  const now = openUpNow; if (!now) return; const isWaiting = !now.isDone, hasRange = Boolean(now.country && openUp.usualReach(now.country, openUpMinutes));
+  element("openUpPicture").hidden = element("openUpSlider").hidden = isWaiting; element("openUpSlider").value = openUpMinutes;
+  if (isWaiting) { element("openUpText").textContent = "Still counting the residents: " + now.ready + " of " + now.regions + " areas…"; element("openUpNote").textContent = "The page works out the ground outside your view last. Zooming out speeds it up."; return; }
+  const words = openUp.openUpWords(now.people, openUpMinutes, now.country, now.name, now.inCountry, state.direction === "from"); element("openUpText").textContent = words; element("openUpSlider").setAttribute("aria-valuetext", words);
+  element("openUpPicture").innerHTML = openUp.openUpPicture(now.people, openUpMinutes, hasRange ? now.country : "");
+  element("openUpNote").textContent = (hasRange ? "Blue: " + now.name + ". Grey: the middle half of " + openUp.homesMeasured + " homes drawn by lot in " + now.inCountry + (now.country === "france" ? ", without the city networks of Paris and Lyon" : "") + ". " : now.isUsual ? "" : "The usual range is known only for trips from a place, Mon–Thu, all hours, every ticket. ") + "Each line is ten times the one below. Only the countries on this map count.";
 }
 // Trial "sights": World Heritage sites (Wikidata, CC0) as stars with the time the map has there, about as exact as the map at this zoom.
 let sights = null, sightsLoading = null, sightsTimer = 0;
@@ -2440,7 +2508,7 @@ async function start() {
   element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
   element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
   element("spotButton").onclick = shareSpot;
-  element("selectionValues").addEventListener("click", (event) => { if (event.target.closest("#spentButton") && state.selection && isCalculated()) findSpent(state.selection.tile); });
+  element("selectionValues").addEventListener("click", (event) => { if (event.target.closest("#spentButton") && state.selection && isCalculated()) findSpent(state.selection.tile); if (event.target.closest("#withoutButton") && state.selection && isCalculated()) findWithout(state.selection.tile); });
   element("moreButton").onclick = () => { showsMore = !showsMore; renderSelection(); };
   element("markButton").onclick = toggleMark;
   element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
@@ -2509,7 +2577,7 @@ async function start() {
       if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "waits") { renderSelection(); return; }
-      if (what === "values" || what === "done") { showValuesSoon(); showSightsSoon(); }
+      if (what === "values" || what === "done") { showValuesSoon(); showSightsSoon(); openUpSoon(); }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
       if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
       renderStatus();

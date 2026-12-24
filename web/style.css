@@ -301,7 +301,7 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
 #moreButton[hidden] { display: none; }
 /* Trial "slow": what the time is made of */
 .spentButton { border: 0; background: none; color: var(--ink2); font: inherit; text-decoration: underline; padding: 6px 0; min-height: 32px; } .spentButton:disabled { opacity: 0.5; }
-.spentParts + br { display: none; } .spentParts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; margin: 4px 0; } .spentParts > :nth-child(even) { text-align: right; } .spentOf { padding-left: 12px; }
+.spentParts + br { display: none; } .withoutLines { display: block; margin: 4px 0; } .withoutLines + br { display: none; } .spentParts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; margin: 4px 0; } .spentParts > :nth-child(even) { text-align: right; } .spentOf { padding-left: 12px; }
 @media (max-width: 700px) { .spentButton { min-height: 44px; } }
 body.shortCard #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } body.shortCard :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; }
 body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsWindow #addPlaceButton { width: auto; } body.shortCard.showsWindow #moreButton { order: 2; }
@@ -389,6 +389,10 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 /* Trial "townlist": the names of the towns within the limit. */
 #townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #townListText { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); resize: vertical; }
 @media (pointer: fine) { #townListText { font-size: 13px; } }
+/* Trial "openup": residents reached as time passes. */
+#openUpRow { margin-top: 8px; } #openUpBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #openUpPicture { touch-action: pan-y; cursor: crosshair; } #openUpPicture svg { display: block; width: 100%; height: auto; }
+#openUpPicture text { font-size: 9px; fill: var(--muted); } #openUpPicture .grid { stroke: var(--grid); } #openUpPicture .usual { fill: var(--muted); fill-opacity: 0.22; } #openUpPicture polyline.own { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+#openUpPicture circle.own { fill: var(--accent); stroke: var(--surface); stroke-width: 2; } #openUpPicture .moment { stroke: var(--ink2); stroke-width: 1; } #openUpSlider { width: 100%; margin: 0; }
 /* Trial "limits": "at most" under every place. */
 .limitRow { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px 28px; font-size: 13px; color: var(--ink2); } .limitRow select { height: 32px; padding: 0 6px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
 @media (max-width: 700px) { .limitRow select { height: 40px; font-size: 16px; } }

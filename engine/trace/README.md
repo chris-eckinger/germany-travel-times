@@ -4,6 +4,7 @@ The map knows when one arrives, not how. This program finds the trips behind a t
 It stands beside the page's engine, which stays as it is, and is loaded only when somebody asks (trial `slow`, button "Where does the time go?").
 
 - `trace.c`: searches a region as the page does, then follows a trip from ride to ride by the arrival it must reach. Nothing is stored during the search.
+- `next_stop`, `take_out` in `trace.c`: for the trial `without`, which searches the region of the spot again without one line (`traceWithout` in `web/trace.js`).
 - `seeds.patch`, `packed.h`: copies from `prototype/always-on` on the branch `claude/always-on-timetables`. If the region files get a new format, take the new `packed.h`.
 - `build.sh`: makes `web/trace.wasm` from `engine/engine.c` and these files.
 - `web/tracesearch.js`: a worker for one question; it goes from the region of the spot through the shared table to the region of the place.

@@ -117,6 +117,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (index.regions[low].isOfSet) return undefined;
       const list = namesOf(low); return list && list[station - index.regions[low].firstStation];
     },
+    // The name of a stop by its number in the timetables (trial "without"): a promise of a text, "" where no file tells it.
+    async stopName(station) {
+      const at = station < 0 ? -1 : order.indexOf(station), region = at < 0 ? -1 : index.regions.findLastIndex((one) => one.firstStation <= at); if (region < 0 || !index.names || index.regions[region].isOfSet) return "";
+      for (let wait = 0; wait < 50; wait++) { const list = namesOf(region); if (list !== null) return (list && list[at - index.regions[region].firstStation]) || ""; await new Promise((resolve) => setTimeout(resolve, 100)); }
+      return "";
+    },
     firstStation: (tile) => { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return station < 0 || !stationNames ? -1 : stationNames[station] ?? -1; },
   };
   // The names of the stations of a region, in their order. The latest few regions are held; the files stay in the browser.
@@ -645,6 +651,17 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     }
     return all ? quicker / all : null;
   }
+  // Trial "openup": how many residents live within each of these minutes (rising), counted from the coarsest tiles of all regions within a box, which the page works out by and by anyway. Each stands for the
+  // 7 tiles of its group, a small one for 49. isDone: whether all of those regions are there; ready of regions so far. null for long lists.
+  function residentsWithin(bounds, minutes) {
+    if (!target.size || isLong()) return null;
+    const people = minutes.map(() => 0); let regions = 0, ready = 0;
+    for (const region of regionsIn(bounds)) {
+      if (!index.regions[region].a) continue; regions++; const held = chunks.get(region), chunk = held && held.a, values = chunk && hasWalks(chunk) && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue; ready++;
+      const { population, small } = chunk.geometry; for (let tile = 0; tile < values.length; tile++) { const own = population[tile] * (small[tile] ? 49 : 7); if (own) for (let at = minutes.length - 1; at >= 0 && values[tile] <= minutes[at]; at--) people[at] += own; }
+    }
+    return { people, isDone: ready === regions, regions, ready };
+  }
   // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
   function shortestIn(bounds) {
     if (!target.size || !isComplete()) return null;
@@ -1060,7 +1077,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
     keepOneTime(parts) { oneTimeFor = parts; },
-    waitsAt, endWalksAt, tracingOf,
+    waitsAt, endWalksAt, tracingOf, residentsWithin, isLong,
     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },

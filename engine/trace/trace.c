@@ -97,3 +97,31 @@ EXPORT(follow) int32_t follow(int32_t station, int32_t time, int32_t arrival, in
 }
 EXPORT(seeded) int32_t seeded(int32_t station, int32_t time, int32_t arrival) { return is_seeded(station, time, arrival); }
 EXPORT(walk_of) int32_t walk_of(int32_t station) { return walk_to_place[station]; }
+
+// ---- what if a line did not run (web/without.js) ---------------------------------------------------------------------
+// The stop after the one where this ride is boarded, or -1. kind: of vehicle.
+EXPORT(next_stop) int32_t next_stop(int32_t station, int32_t moment, int32_t kind) {
+    for (int32_t day = 0; day < 3; day++) {
+        const DayCopy *copy = &day_copies[day];
+        for (int32_t position = copy->first; position < copy->end; position++) {
+            const Ride ride = ride_at(copy, position);
+            if (ride.board_station == station && ride.board_time == moment && ride.may_board && copy->table->trip_modes[ride.trip] == kind) return ride.alight_station;
+        }
+    }
+    return -1;
+}
+// To be called before a search: nobody can get on or off a vehicle of this kind that goes from one station to the other next, on its whole way through this part of the
+// network. Stations as next_stop and follow name them for this direction. Returns how many trips of all days that are, or -1 when memory ran out. The next load brings them back.
+EXPORT(take_out) int32_t take_out(int32_t direction, int32_t board, int32_t next, int32_t kind) {
+    const uint32_t from = (uint32_t)(direction == DIRECTION_TO_PLACE ? board : next), to = (uint32_t)(direction == DIRECTION_TO_PLACE ? next : board); int32_t all = 0;
+    for (int32_t number = 0; number < table_count; number++) {
+        const Table *table = &tables[number]; uint8_t *is_out = allocate((size_t)table->trip_count + 1); if (!is_out) return -1;
+        for (int32_t trip = 0; trip < table->trip_count; trip++) is_out[trip] = 0;
+        for (int32_t round = 0; round < 2; round++) for (int32_t position = 0; position < table->hop_count; position++) {
+            uint32_t *hop = table->hops + 3 * (size_t)position; const int32_t trip = (int32_t)((hop[1] >> 22) | (((hop[2] >> 18) & 0x1FFF) << 10));
+            if (round) { if (is_out[trip]) hop[1] &= ~(3u << 20); }
+            else if (!is_out[trip] && (hop[0] & TWENTY_BITS) == from && (hop[1] & TWENTY_BITS) == to && table->trip_modes[trip] == kind) { is_out[trip] = 1; all++; }
+        }
+    }
+    return all;
+}
