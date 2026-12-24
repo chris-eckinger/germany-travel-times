@@ -29,6 +29,7 @@ def choice(arguments, count, usage):
 
 def time_walks(graph, options, starts, stations, start_of, station_of, cells=None):
     """Seconds per walk from starts[start_of] (degrees: latitude, longitude) to stations[station_of] (records STATION); TOO_LONG where there is no way or none under 18.2 hours.
+    SECOND_PATHS in the environment: a second graph, for the walks that have no way on the first (the same paths with main roads, step "main-roads" of rebuild_walks.sh).
     cells: the tiles' numbers (h3), where the starts are middles of tiles; without them a start is just a place."""
     if not len(start_of):
         return np.zeros(0, dtype=np.int64)
@@ -43,4 +44,9 @@ def time_walks(graph, options, starts, stations, start_of, station_of, cells=Non
         centimetres = np.fromfile(f"{folder}/walks_wanted.bin", dtype="<u4")
     assert len(centimetres) == len(start_of)
     seconds = np.ceil(centimetres / 100 / METRES_PER_SECOND).astype(np.int64)
-    return np.where(centimetres == NOT_ON_THE_NETWORK, TOO_LONG, np.minimum(seconds, TOO_LONG))
+    seconds = np.where(centimetres == NOT_ON_THE_NETWORK, TOO_LONG, np.minimum(seconds, TOO_LONG))
+    second, left = os.environ.get("SECOND_PATHS"), np.flatnonzero(seconds >= TOO_LONG)
+    if second and second != graph and len(left):
+        seconds[left] = time_walks(second, options, starts, stations, np.asarray(start_of)[left], np.asarray(station_of)[left], cells)
+        print(f"  {len(left):,} walks without a way, {int((seconds[left] < TOO_LONG).sum()):,} of them found along main roads")
+    return seconds
