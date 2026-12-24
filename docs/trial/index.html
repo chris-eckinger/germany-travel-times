@@ -148,8 +148,6 @@
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-        <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
-        <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
@@ -195,10 +193,14 @@
   </div>
 </div>
 
+<div id="emptyHint" role="status" hidden><span id="emptyHintText"></span> <button type="button" id="emptyHintButton">Show all</button></div>
+
 <div id="legend">
   <div id="legendTitle"></div>
   
   <div id="legendScale"></div>
+  <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
+  <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
   <div id="legendBefore" hidden></div>
   <div id="legendFront" hidden></div>
   <div id="compareLegend" hidden></div>

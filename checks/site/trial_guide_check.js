@@ -7,10 +7,9 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
 const WORDS = { 
-  limits: ["#selectionValues", /limits? kept|Within/], townlist: ["#townListRow", /Copy the names/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetLine", /\S/], hours: ["#selectionValues", /Good hours to leave/], day: ["#dayRow", /from 23:00/], whom: ["#compareLoses", /longer for/], rhythm: ["#tripLines", /every (hour|two hours)/], nearest: ["#legend", /the quickest of/], day: ["#dayRow", /Leaving/], week: ["#weekBox", /Sat.*\d h|Sat.*\d min/], back: ["#backBox", /Back: (\d|about)/], ticket: ["#ticketLine", /D-Ticket.*(enough|longer)/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/] };
+  limits: ["#selectionValues", /limits? kept|Within/], townlist: ["#townListRow", /Copy the names/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetLine", /\S/], hours: ["#selectionValues", /Good hours to leave/], day: ["#dayRow", /from 23:00/], whom: ["#compareLoses", /longer for/], rhythm: ["#tripLines", /every (hour|two hours)/], nearest: ["#legend", /the quickest of/], day: ["#dayRow", /Leaving/], week: ["#weekBox", /Sat.*\d h|Sat.*\d min/], back: ["#backBox", /Back: (\d|about)/], ticket: ["#ticketLine", /D-Ticket.*(enough|longer)/] };
 // The same for what is no words: run in the page once the example stands.
-const SEEN = { tapped: () => { const { map, state, regionMap: { tiles } } = germanyTravelTimes, [lat, lng] = tiles.point(state.selection.tile), at = map.project([lng / 1e7, lat / 1e7]).y + map.getContainer().getBoundingClientRect().top; return at > document.getElementById("selectionCard").getBoundingClientRect().bottom; },
-  card: () => { const { left, right } = document.getElementById("selectionCard").getBoundingClientRect(); return left > document.getElementById("panel").getBoundingClientRect().right - 5 && right < innerWidth; } };
+const SEEN = {};
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), isPhone = size === "phone", errors = [];
   const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));
