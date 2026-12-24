@@ -1045,6 +1045,115 @@ Programs: `earth-weather/snow/snow.c`, `look.py`, `friday.py`.
 
 Program: `earth-weather/snow/third.py`.
 
+## 26. Catchments: every home drains through one station (works: a first picture of Germany from a small table, without any search)
+
+**Would a visitor notice?** The speed yes: colours over all of Germany as soon as a place is chosen. **Would they miss it?** Only if nothing else gives a first picture as early. **Quicker than today?** By calculation yes; not measured in the page.
+
+**Principle.** Rain falls anywhere in a valley, but leaves it at one point, the outlet. Who knows the flow at the outlet knows the valley. For rivers without a gauge, hydrologists borrow from "donor" gauges nearby, and the mean of several donors is the steadier choice ([Austria 2020](https://doi.org/10.5194/hess-24-5149-2020), abstract).
+
+**Not new:** transit routing has long gone through a few important stations ([labels for public transport 2015](https://arxiv.org/abs/1505.01446), abstract). Living navigation has a table of 256 stations (its idea 7), and my own idea 1d gives a picture without a search from patterns. New is that station and minutes are *learnt* for every tile, by which station its times keep step with, not taken from the nearest one.
+
+**Step 1: time to a tile = time to one station + fixed minutes.** Germany, Monday to Thursday, from the place, average of 21 departures from 6 to 20 h, 24,000 tiles drawn at random, judged on 59 places not used for learning, only tiles over 60 km away. Stations chosen one after the other by how much they help:
+
+| Stations for all of Germany | Right colour | Worst place | Error in the middle |
+|---|---|---|---|
+| 50 | 88% | 83% | 8 min |
+| 200 | 92% | 89% | 5 min |
+| 400 | 94% | 92% | 3 min |
+| **800** | **96%** | **94%** | 2 min |
+
+- Steadier than the border stops of 19 (94%, worst place 85%), but the page does not know the times to these 800 stations. Limited to the border stops it does know, one station per tile gives only 90%.
+- 20 learning searches give nearly what 645 give (89 and 90%, border stops).
+
+**Step 2: a table instead of the search.** 800 searches beforehand, one from each station, give the minutes from every one to every other. The start is described by up to four of these stations with weights, and minutes. Then: start, its stations, table, station of the tile, minutes.
+
+| Table | Size | One place (worst) | 3 places | 10 places | 20 places |
+|---|---|---|---|---|---|
+| 400 stations | 70 KB | 92% (88) | 95% | 97% | 98% |
+| **800 stations** | **233 KB** | **93% (90)** | 96% | 98% | 98% |
+
+*One place: only tiles over 60 km away. Lists: the 60 km around each place taken as exact. Everything from the table, surroundings too: one place 92%, 10 places 97%.*
+
+![Left: from the table, without a search. Right: exact](earth-weather/catchment/table.png)
+
+*A place in Berlin, a middle case: 92% right colours with the surroundings included.*
+
+- Trips under 6 hours: 85% right, 99.8% at most one shade off.
+- To this comes one station and its minutes per tile: about 37 KB for the net of 24,000 tiles, 1.7 MB for all 1.6 million tiles (measured on a piece of 16,236 tiles and scaled up). The start needs a few bytes for the chosen place only.
+- Calculating takes under a millisecond for 24,000 tiles (here, not in a browser).
+- Best tenth of the tiles for a list of 10: 96% found.
+
+**Against 1d** (patterns): 1d has 88 to 90% (worst 68 to 69) for 1.7 to 2.2 MB in full detail and serves both directions; this has 93% (worst 90) for 1.9 MB in one direction. Other samples (1d by residents, here at random), so only roughly. The clear gain is the worst case.
+
+**Where it breaks down**
+- **Useless nearby:** 49% right within 30 km, 69% from 30 to 60 km. The surroundings must come from the exact search or be looked up (8).
+- One table per kind of day, direction and ticket. Weekday minutes on a Sunday were clearly worse (84 instead of 90%, tried with border stops).
+- Germany only. My own search with 3 minutes per change, not the page's times.
+- The mix at the start was fitted with exact times from the start to every second table station. That is preparation: 800 searches in the other direction would supply it for all starts; not done here.
+- An estimate must look like one and must not name a best place.
+
+**The picture on the way: which main station does a home hang on?** 140 stations called "Hauptbahnhof" or "Hbf"; each tile goes to the one its times keep step with best.
+
+![One colour field per main station](earth-weather/catchment/basins.png)
+
+- **Only 53% of the tiles hang on the nearest main station (66% by residents).** For a quarter of the tiles a second one is as good within a minute, so the borders are soft.
+- Colours only tell neighbours apart. A town without a station of that name has no field of its own.
+- A nice picture for a story ("Whose main station is yours?"), no use for the map itself. Medical imaging 5e shows something related for one starting place.
+
+**Proposal:** for the regions session, as one more candidate for the first picture: no search and no second timetable. The next step would be the page's own times.
+
+Programs: `earth-weather/catchment/` (`basins.py`, `gate.py`, `table.py`, `lists.py`, `picture.py`), searches with `border-stops/obs.c`.
+
+## 27. A first warning that says how sure it is (works per tile, fails per picture)
+
+**Principle.** An early warning goes out after the first few seconds with its own margin of error, and is corrected as more stations report ([2008](https://doi.org/10.1785/0120060159), abstract; the full text was refused by a robot check).
+
+**Here.** For each tile one stored number: how far the estimate of 19 is usually off, in percent. With the distance to the next change of colour this gives a promise: "this colour is right with 93%".
+
+| Promised | Truly right | Share of the tiles |
+|---|---|---|
+| 50 to 70% | 61% | 7% |
+| 70 to 80% | 76% | 4% |
+| 80 to 90% | 85% | 6% |
+| 90 to 95% | 91% | 5% |
+| 95 to 99% | 95% | 10% |
+| over 99% | 99% | 67% |
+
+- **The promise is kept, tile by tile.** Eight tiles in ten are over 90% sure, and right in 98% of cases. The doubt sits in the rest, mostly near a change of colour.
+- **It does not know its bad days:** for whole pictures, promise and truth have nothing to do with each other (correlation -0.1). The worst place promised 94% and had 85%.
+
+**Use: load the least sure regions first, and stop when the promise is good enough.** Files besides the place's own region:
+
+| Goal | Least sure first | Nearest first | Truly right (worst place) |
+|---|---|---|---|
+| 95% | **2 files** | 3 files | 96% (88%) |
+| 97% | **4** | 5 to 6 | 98% (91%) |
+| 98% | **5** | 7 | 98 to 99% (94%) |
+
+**Would a visitor notice?** Not the promise. They would notice that a finished-looking map needs 2 to 5 files instead of all. Since everything becomes exact in the end anyway, this only decides the order. In 20 the order hardly mattered; with a goal it saves 1 to 2 files. **Would they miss it?** No. Kept for the regions session.
+
+Program: `earth-weather/catchment/sure.py`.
+
+## 28. How lay people read maps of danger (reading, supports what is there)
+
+**Read:** recommendations from the European project on flood maps ([2012](https://doi.org/10.5194/nhess-12-1701-2012), the chapters on drawing; 20 maps tested with eye tracking), the Bavarian flood map ([2009](https://doi.org/10.5194/nhess-9-563-2009), parts on use), avalanche warnings in Norway ([2018](https://doi.org/10.5194/nhess-18-2537-2018), a third, rest as a summary), an overview ([2020](https://doi.org/10.3389/fcomp.2020.00027), a quarter, rest as a summary).
+
+| Finding | For the travel-time map |
+|---|---|
+| Lay people look at the middle of the map; the legend matters more to experts | Words in the map or on the tapped tile reach more people than a better legend. The card does that |
+| The general public: at most 3 classes, and words or signs in the map itself so that nobody needs the legend; planners 4 to 5 | Our 15 shades are five hues for the reader. Living navigation came to the same (its 38) |
+| Residents often cannot find their own home on such maps (no figure given) | Supports the first step "choose a place" instead of an empty map |
+| Forecast cone of a storm: many read "outside the line = safe" | Do not draw a hard edge around "good" areas; the shades fade, which is right |
+| Avalanche warning: 11 of 95 who named a misunderstood element meant the small round diagram, and could not tell whether dark or light is the dangerous side | Say which end of the scale is quick. Worth one look at the legend on a phone |
+| Private users used the functions half as often as professionals (Bavaria) | Few visitors will find extra switches; what matters must be there without a press |
+
+**Would a visitor notice?** Nothing new to notice. Nothing to build. These are maps of danger, not of travel; the transfer is mine.
+
+**Moving the last picture on (nowcasting): already done or not needed.** Rain radar moves the last picture on for the next hour ([2019](https://doi.org/10.5194/gmd-12-1387-2019), half read).
+- Another hour: the page keeps 24 values per tile, so a change of hours needs no search. Nothing to gain.
+- Place moved a little: medical imaging 5 and astrophysics 1 (98% at 1 km, 96 to 98% at 3 km).
+- Another day or direction: astrophysics 14.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1110,6 +1219,10 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Warnings that name the effect | 114 titles counted, 5 abstracts | **24**: one sentence instead of a switch |
 | Networks with cancelled trips, snow, strikes | 119 titles counted, 10 seen | **24**: 3, 10 and 30% |
 | Sharp borders (fronts, house prices at a border) | 309 titles counted, 10 seen | No new trial; answered in 25 |
+| River basins, rivers without a gauge | 76 titles counted, 14 seen, 3 abstracts | **26**: a home drains through one station |
+| Flood and avalanche maps for lay people | 73 titles counted, 10 seen, 4 read in part | **28**: supports what is there |
+| Early warning from the first seconds | 38 titles counted, 8 seen, 1 abstract; full text refused by a robot check | **27** |
+| Moving the last radar picture on | 247 titles counted, 8 seen, 2 read in part | **28**: done by others or not needed |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
