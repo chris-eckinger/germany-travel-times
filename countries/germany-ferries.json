@@ -1,0 +1,399 @@
+{
+ "licence": "facts from the operators' own pages, no file taken over",
+ "read": "2026-12-23",
+ "prefix": "ferry",
+ "dates": {
+  "weekday": "20270113",
+  "friday": "20270115",
+  "saturday": "20270116",
+  "sunday": "20270117"
+ },
+ "lines": [
+  "Glückstadt - Wischhafen/Fähren (Aushang)",
+  "Bleckede - Neu Bleckede/Fähren (Aushang)",
+  "Bingen - Rüdesheim/Fähren (Aushang)",
+  "Oestrich-Winkel - Ingelheim/Fähren (Aushang)",
+  "St. Goar - St. Goarshausen/Fähren (Aushang)",
+  "Bad Honnef - Rolandseck/Fähren (Aushang)",
+  "Walsum - Orsoy/Fähren (Aushang)",
+  "Brunsbüttel Kanalfähre/Fähren (Aushang)"
+ ],
+ "take": [
+  "Glückstadt - Wischhafen/Fähren (Aushang)",
+  "Bleckede - Neu Bleckede/Fähren (Aushang)",
+  "Bingen - Rüdesheim/Fähren (Aushang)",
+  "Oestrich-Winkel - Ingelheim/Fähren (Aushang)",
+  "St. Goar - St. Goarshausen/Fähren (Aushang)",
+  "Bad Honnef - Rolandseck/Fähren (Aushang)",
+  "Walsum - Orsoy/Fähren (Aushang)",
+  "Brunsbüttel Kanalfähre/Fähren (Aushang)"
+ ],
+ "no_ticket": [
+  "Glückstadt - Wischhafen/Fähren (Aushang)",
+  "Bleckede - Neu Bleckede/Fähren (Aushang)",
+  "Bingen - Rüdesheim/Fähren (Aushang)",
+  "Oestrich-Winkel - Ingelheim/Fähren (Aushang)",
+  "St. Goar - St. Goarshausen/Fähren (Aushang)",
+  "Bad Honnef - Rolandseck/Fähren (Aushang)",
+  "Walsum - Orsoy/Fähren (Aushang)"
+ ],
+ "stations": {
+  "Bleckede - Neu Bleckede:0": "5ae0",
+  "Bleckede - Neu Bleckede:1": "2uml",
+  "St. Goar - St. Goarshausen:0": "3zya",
+  "St. Goar - St. Goarshausen:1": "1xjb"
+ },
+ "ferries": [
+  {
+   "line": "Glückstadt - Wischhafen",
+   "source": "https://www.frs-elbfaehre.de/en/schedule",
+   "crossing": 20,
+   "landings": [
+    [
+     "Glückstadt, Fähranleger",
+     53.79477,
+     9.40301
+    ],
+    [
+     "Wischhafen, Fähranleger",
+     53.78788,
+     9.3451
+    ]
+   ],
+   "days": {
+    "weekday friday": [
+     [
+      "5:15",
+      "6:15",
+      "6:45-20:15/30",
+      "21:45",
+      "23:15"
+     ],
+     [
+      "4:30",
+      "5:30",
+      "6:00-19:30/30",
+      "21:00",
+      "22:30"
+     ]
+    ],
+    "saturday": [
+     [
+      "6:45-20:15/30",
+      "21:45",
+      "23:15"
+     ],
+     [
+      "6:00-19:30/30",
+      "21:00",
+      "22:30"
+     ]
+    ],
+    "sunday": [
+     [
+      "6:45",
+      "7:45-20:15/30",
+      "21:15",
+      "21:45",
+      "23:15"
+     ],
+     [
+      "6:00",
+      "7:00-19:30/30",
+      "20:30",
+      "21:00",
+      "22:30"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "Bleckede - Neu Bleckede",
+   "source": "https://faehrbetrieb-wilhelm.com/fahrzeiten",
+   "crossing": 10,
+   "landings": [
+    [
+     "Bleckede, Elbstraße (Fähre)",
+     53.29853,
+     10.73468
+    ],
+    [
+     "Neu Bleckede, Fähranleger",
+     53.30041,
+     10.74004
+    ]
+   ],
+   "guessed": "every 30 minutes, the two sides 15 apart; the page gives only the first and last hour. Crossing time from the street map",
+   "days": {
+    "weekday friday saturday": [
+     [
+      "5:00-22:30/30"
+     ],
+     [
+      "5:15-22:45/30"
+     ]
+    ],
+    "sunday": [
+     [
+      "9:00-20:30/30"
+     ],
+     [
+      "9:15-20:45/30"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "Bingen - Rüdesheim",
+   "source": "https://www.bingen-ruedesheimer.de/cms-data/file/Fahrplaene-Rheinfaehren.pdf",
+   "crossing": 10,
+   "landings": [
+    [
+     "Bingen, Autofähre",
+     49.97054,
+     7.91312
+    ],
+    [
+     "Rüdesheim (Rhein), Autofähre",
+     49.9762,
+     7.91172
+    ]
+   ],
+   "guessed": "every 20 minutes: the page says without a break, the two sides begin and end 10 minutes apart",
+   "days": {
+    "weekday friday saturday sunday": [
+     [
+      "5:30-21:50/20"
+     ],
+     [
+      "5:40-22:00/20"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "Oestrich-Winkel - Ingelheim",
+   "source": "https://www.frs-rheinfaehren.de/ingelheim-oestrich-winkel/fahrplan",
+   "crossing": 10,
+   "landings": [
+    [
+     "Oestrich-Winkel, Fähranleger",
+     50.00031,
+     8.01837
+    ],
+    [
+     "Ingelheim, Fähranleger",
+     49.99386,
+     8.01994
+    ]
+   ],
+   "days": {
+    "weekday friday": [
+     [
+      "5:50-8:30/20",
+      "9:00-15:30/30",
+      "16:00-17:40/20",
+      "18:00-20:00/30"
+     ],
+     [
+      "6:00-8:20/20",
+      "8:45-15:45/30",
+      "16:10-17:50/20",
+      "18:15-20:15/30"
+     ]
+    ],
+    "saturday sunday": [
+     [
+      "9:00-15:30/30",
+      "16:00-17:40/20",
+      "18:00-20:00/30"
+     ],
+     [
+      "9:15-15:45/30",
+      "16:10-17:50/20",
+      "18:15-20:15/30"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "St. Goar - St. Goarshausen",
+   "source": "https://www.frs-rheinfaehren.de/faehre-loreley/fahrplan",
+   "crossing": 10,
+   "landings": [
+    [
+     "St. Goar Bahnhof/Fähre",
+     50.15019,
+     7.71774
+    ],
+    [
+     "St. Goarshausen Rheinfähre",
+     50.15326,
+     7.71747
+    ]
+   ],
+   "days": {
+    "weekday friday": [
+     [
+      "5:35",
+      "6:05",
+      "6:30-8:50/20",
+      "9:10-12:30/20",
+      "12:54",
+      "13:14",
+      "13:30-20:50/20",
+      "21:05"
+     ],
+     [
+      "5:30",
+      "6:00",
+      "6:20-12:20/20",
+      "12:43",
+      "13:07",
+      "13:20-21:00/20"
+     ]
+    ],
+    "saturday": [
+     [
+      "6:30-8:50/20",
+      "9:10-12:30/20",
+      "12:54",
+      "13:14",
+      "13:30-20:50/20",
+      "21:05"
+     ],
+     [
+      "6:20-12:20/20",
+      "12:43",
+      "13:07",
+      "13:20-21:00/20"
+     ]
+    ],
+    "sunday": [
+     [
+      "7:30-8:50/20",
+      "9:10-12:30/20",
+      "12:54",
+      "13:14",
+      "13:30-20:50/20",
+      "21:05"
+     ],
+     [
+      "7:20-12:20/20",
+      "12:43",
+      "13:07",
+      "13:20-21:00/20"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "Bad Honnef - Rolandseck",
+   "source": "https://www.faehre-honnef.de",
+   "crossing": 3,
+   "landings": [
+    [
+     "Bad Honnef, Autofähre",
+     50.63189,
+     7.21388
+    ],
+    [
+     "Remagen Rolandseck, Autofähre",
+     50.63217,
+     7.20889
+    ]
+   ],
+   "guessed": "every 20 minutes, the two sides 10 apart: the page says only that the boat goes to and fro. Crossing time from the street map",
+   "days": {
+    "weekday friday saturday": [
+     [
+      "6:30-20:50/20"
+     ],
+     [
+      "6:40-21:00/20"
+     ]
+    ],
+    "sunday": [
+     [
+      "8:00-20:40/20"
+     ],
+     [
+      "8:10-20:50/20"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "Walsum - Orsoy",
+   "source": "https://www.rheinfaehre-walsum.de/",
+   "crossing": 5,
+   "landings": [
+    [
+     "Duisburg Walsum, Rheinfähre",
+     51.52632,
+     6.69997
+    ],
+    [
+     "Rheinberg Orsoy, Rheinfähre",
+     51.52343,
+     6.69707
+    ]
+   ],
+   "guessed": "every 20 minutes also after 8: the page says to and fro in 5 to 10 minutes, as needed",
+   "days": {
+    "weekday friday": [
+     [
+      "6:15-19:55/20"
+     ],
+     [
+      "6:25-19:45/20"
+     ]
+    ],
+    "saturday": [
+     [
+      "8:00-17:40/20"
+     ],
+     [
+      "8:10-17:50/20"
+     ]
+    ],
+    "sunday": [
+     [
+      "10:00-17:40/20"
+     ],
+     [
+      "10:10-17:50/20"
+     ]
+    ]
+   }
+  },
+  {
+   "line": "Brunsbüttel Kanalfähre",
+   "source": "https://www.wsa-nord-ostsee-kanal.wsv.de/Webs/WSA/WSA-Nord-Ostsee-Kanal/DE/1_Wasserstrasse/2_Tunnel-Bruecken-Faehren/3_Faehren/Faehren_node.html",
+   "crossing": 2,
+   "landings": [
+    [
+     "Brunsbüttel, Kanalfähre Nordseite",
+     53.89755,
+     9.14834
+    ],
+    [
+     "Brunsbüttel, Kanalfähre Südseite",
+     53.8969,
+     9.15622
+    ]
+   ],
+   "guessed": "every 10 minutes (the town's page and the street map); crossing time from the street map",
+   "days": {
+    "weekday friday saturday sunday": [
+     [
+      "0:00-23:50/10"
+     ],
+     [
+      "0:05-23:55/10"
+     ]
+    ]
+   }
+  }
+ ]
+}

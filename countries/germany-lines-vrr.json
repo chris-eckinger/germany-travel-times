@@ -1,0 +1,52 @@
+{
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "source_page": "https://www.opendata-oepnv.de/ht/de/organisation/bundeslaender/nrw/startseite (dataset Soll-Fahrplandaten NRW)",
+ "download": "https://gtfs.openvrr.de/google_transit.zip",
+ "feed_version": "20261222",
+ "credit": "AVV, NWL, VRR, VRS (Soll-Fahrplandaten NRW)",
+ "downloaded": "2026-12-23",
+ "prefix": "vrr",
+ "dates": {
+  "weekday": "20270113",
+  "friday": "20270115",
+  "saturday": "20270116",
+  "sunday": "20270117"
+ },
+ "leave_routes": [
+  "NL:",
+  "aac-45"
+ ],
+ "lines": [
+  "113/EVAG Bus",
+  "140/moBiel",
+  "290/Westerwaldbus",
+  "295/Westerwaldbus",
+  "298/Westerwaldbus",
+  "N71/Westerwaldbus",
+  "419/DB Ostwestfalen-Lippe-Bus",
+  "545/DB Ostwestfalen-Lippe-Bus",
+  "45/PaderSprinter",
+  "516/Verkehrsgesellschaft Breitenbach mbH & Co. KG",
+  "555/Stoffregen",
+  "D5/Stoffregen",
+  "567/Vlotho Bus GmbH",
+  "B11/Verkehrsgesellschaft Kreis Unna mbH",
+  "BBus Balve 1/MVG Bürgerbus",
+  "BBus Balve 2/MVG Bürgerbus",
+  "BBus Balve 4/MVG Bürgerbus",
+  "N1/Regionalverkehr Ruhr-Lippe GmbH",
+  "X52/VRR",
+  "Königswinter Fähre - Mehlem Fähre/VRR",
+  "Langel Fähre - Rheinfähre Hitdorf/VRR"
+ ],
+ "notes": {
+  "290, 295, 298, N71/Westerwaldbus": "lines in Rhineland-Palatinate; taken because the file is published as a whole under CC BY 4.0",
+  "Langel Fähre - Rheinfähre Hitdorf/VRR": "Deutschlandticket not valid: the operator's fares and conditions of 3 January 2025 name single tickets and value cards and list who travels free; no public transport ticket is among them. https://www.hgk.de/fileadmin/dokumente/Downloads/Faehre/Befoerderungsbedingungen/Befoerderungsbedingungen-und-Faehrpreise-20250103.pdf",
+  "Königswinter Fähre - Mehlem Fähre/VRR": "Deutschlandticket not valid: ASSUMED, no page of the operator or the VRS found. By an unofficial page it held as rail replacement from July to about 11 December 2026, while the railway on the right bank was closed; whether it still holds afterwards is not known"
+ },
+ "no_ticket": [
+  "Königswinter Fähre - Mehlem Fähre/VRR",
+  "Langel Fähre - Rheinfähre Hitdorf/VRR"
+ ]
+}
