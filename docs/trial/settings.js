@@ -218,6 +218,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
 export const TRIALS = [
+  { key: "newdesign", label: "New design", options: [{ key: "off", label: "Off" }, { key: "on", label: "One sentence in four lines" }], default: "off", restarts: true, look: "The page as one sentence: Where from? When? How? Which areas? Each line opens its setting." },
   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "Dark panels and a dimmed map, for the evening." },
   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are quicker to reach than the land around them carry their minutes. Zoom in for more." },
   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Open the panel without any place: it only holds what already works." },

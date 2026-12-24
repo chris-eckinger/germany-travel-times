@@ -109,7 +109,9 @@ function renderDaySlider() {
 // Trial "when": one element for day, part of the day, hours and "Now" (when.js). While it is on, its parts of the day stand in for the visitor's own, which wait in whenAside as they
 // were. state.when: what was chosen in it, { hours } or { own: true } for the visitor's own parts; null: what follows from the parts, else its start setting.
 let whenAside = null, whenWanted = null, whenTimer = 0, picker = null;
-const whenIsOn = () => trialChoice("when") === "on" || trialChoice("whenplace") === "inside";
+// Trial "newdesign": what lies around the map is put together by newdesign.js; it moves the elements of this page and uses what is handed over in designParts().
+let design = null;
+const whenIsOn = () => Boolean(design) || trialChoice("when") === "on" || trialChoice("whenplace") === "inside";
 const usualDayparts = () => (whenAside ? WHEN_DAYPARTS : DEFAULT_DAYPARTS), visitorsDayparts = () => (whenAside || state).dayparts.filter((daypart) => !daypart.isNow);
 function endWhen() {
   if (!whenAside) return;
@@ -156,10 +158,10 @@ function renderWhen() {
     hours: whenWanted ? whenWanted.hours : state.activeDaypart < 0 ? START_HOURS : state.dayparts[state.activeDaypart].hours });
 }
 function prepareWhen() {
-  picker = tripPicker(element("whenBox"), {
+  picker = (design ? design.tripPicker : tripPicker)(element("whenBox"), {
     move: (hours) => { whenWanted = { hours, at: whenWanted ? whenWanted.at : performance.now() }; renderWhen(); whenSoon(); }, rest: () => { if (whenWanted || state.when) setWhen(whenWanted ? { hours: whenWanted.hours } : state.when); },
     choose: (hours) => { if (sameHours(hours, START_HOURS)) state.timeIs = "leaving"; setWhen({ hours: cleanHours(hours) }); }, own: () => { state.timeIs = "leaving"; setWhen({ own: true }); }, arrive: (isOn, hours) => { state.timeIs = isOn && !arriveWhyNot() ? "arriving" : "leaving"; setWhen({ hours: cleanHours(hours) }); },
-    now: () => { state.timeIs = "leaving"; if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => { renderSwitches(); prepareNextHours(); },
+    now: () => { state.timeIs = "leaving"; if (design) { const { hour, kindOfDay } = momentNow(); delete setAside.kindOfDay; whenWanted = null; state.kindOfDay = kindOfDay; setWhen({ hours: [hour] }); renderSwitches(); return; } if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => { renderSwitches(); prepareNextHours(); },
     day: (key) => { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; switchesChanged(); } });
 }
 // Whoever comes back to the page later gets the hour that runs then.
@@ -837,6 +839,7 @@ function renderStatus() {
   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
   document.body.dataset.busy = busy ? "yes" : "no";
   if (!loadingText) announceStatus(text, busy, heard);
+  if (design) design.draw();
 }
 
 // The page's short forms as they should be heard: "← Kassel: 1 h 05" as "from Kassel: 1 hour 5 minutes".
@@ -955,6 +958,7 @@ function sourcesInView() {
 function renderSources() { const sources = sourcesInView(); if (sources && sources.length) writeSources(element("legendSources"), sources, element("creditsButton")); }
 const sourcesText = () => { const sources = sourcesInView(), notice = document.querySelector("a[href*=\"legal-notice\"]"); return (sources && sources.length ? sourcesInWords(sources) + " " : "") + "All sources: " + notice.href.replace(/^https?:\/\//, ""); };
 function showSources() {
+  if (design) { design.showSources(); return; }
   if (!isTidy()) { mapView.openCredits(); return; }
   element("panel").classList.remove("collapsed"); element("panelHeader").setAttribute("aria-expanded", "true"); element("aboutFold").open = true;
   element("creditsText").scrollIntoView({ block: "start" }); element("creditsText").focus({ preventScroll: true });
@@ -987,7 +991,7 @@ function renderPlaces() {
     : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile the travel time to your places, or from them.");
   element("weightsHint").hidden = !hasOwnPlaces() || state.places.length < (isTidy() ? 2 : 1);
   const held = element("heldBackNote"); held.hidden = !heldBack;
-  renderAwayNote();
+  renderAwayNote(); if (design) design.placesDrawn();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1232,7 +1236,7 @@ function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { 
 function pointAt(selector) {
   for (const one of document.querySelectorAll(".pointedAt")) one.classList.remove("pointedAt");
   const target = selector && document.querySelector(selector); if (!target) return;
-  if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: "center" }); }
+  if (design) design.reveal(target); else if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: "center" }); }
   target.classList.add("pointedAt");
 }
 function endGuide() {
@@ -1295,6 +1299,7 @@ function renderTrials() {
 // "Show tiles" stands under the colours it belongs to. On phones the switches also come first, so that they can be reached while the map stays in view.
 const narrowScreen = matchMedia("(max-width: 700px)");
 function placePanelParts() {
+  if (design) return;
   const show = element("showSection"), isNarrow = narrowScreen.matches;
   if (isNarrow !== (element("panelBody").firstElementChild === show)) { if (isNarrow) element("panelBody").prepend(show); else element("placesSection").after(show); }
 }
@@ -1388,6 +1393,13 @@ function loadList(list) {
   state.selection = null;
   placesChanged();
   if (state.places.length) showPlaces(40, 0);
+}
+// For the new design: no question before, but a way back after.
+function removeAllPlaces() {
+  const { places, awayPlaces, filterMinutes, filterFrom } = state, { length } = places; if (!length) return;
+  undoable = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0 }); placesChanged(); undoable = listsAndPlaces();
+  showFinderNote("Removed " + (length === 1 ? places[0].name : length + " places") + ".", true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); Object.assign(state, { places, awayPlaces, filterMinutes, filterFrom }); placesChanged(); } });
+  finderNoteTimer = setTimeout(() => { undoable = null; element("finderNote").hidden = true; }, 15000);
 }
 function setUpLists() {
   const select = element("listSelect");
@@ -1882,7 +1894,7 @@ function keepTappedInView() {
 function showChosenSpot() {
   const { selection } = state; if (!selection) return;
   const frame = element("map").getBoundingClientRect(), card = element("selectionCard").getBoundingClientRect(), legend = element("legend").getBoundingClientRect(), strip = element("trialStrip").getBoundingClientRect(), isNarrow = narrowScreen.matches;
-  const left = (isNarrow ? 0 : card.right - frame.left) + 40, right = frame.width - 60, top = (isNarrow ? card.bottom : strip.height ? strip.bottom : frame.top) - frame.top + 40, bottom = Math.max(top + 20, (isNarrow ? Math.min(legend.top, strip.height ? strip.top : Infinity) : frame.bottom) - frame.top - 30);
+  const left = (isNarrow ? 0 : card.right - frame.left) + 40, right = frame.width - 60, top = (isNarrow ? card.bottom : strip.height ? strip.bottom : frame.top) - frame.top + 40, bottom = Math.max(top + 20, (isNarrow ? Math.min(design ? design.freeUntil() : legend.top, strip.height ? strip.top : Infinity) : frame.bottom) - frame.top - 30);
   const [latitude, longitude] = tiles.point(selection.tile), { x, y } = mapView.map.project([longitude / 1e7, latitude / 1e7]); if (x >= left && x <= right && y >= top && y <= bottom) return;
   mapView.map.panBy([x - Math.min(right, Math.max(left, x)), y - Math.min(bottom, Math.max(top, y))], { duration: 300 });
 }
@@ -2002,7 +2014,7 @@ function addSelectionAsPlace() {
 }
 // A single place is shown closer, in the middle. In the wide view the land around a small town is nearly all one colour.
 const opensCloser = (places) => places.length === 1, zoomOfOnePlace = () => (narrowScreen.matches ? settings.zoomOfOnePlaceOnPhones : settings.zoomOfOnePlace);
-const showPlaces = (padding, duration) => mapView.map.fitBounds(placesBounds(), { padding, maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration });
+const showPlaces = (padding, duration) => mapView.map.fitBounds(placesBounds(), { padding: design ? design.padding(padding) : padding, maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration });
 // A button under + and − shows all places while one of them is out of view; the next tap brings back exactly the view from before. That way back ends
 // as soon as the map is moved in any other way.
 let viewBefore = null, overviewButton = null, isOverviewMove = false;
@@ -2010,7 +2022,7 @@ const OVERVIEW_SIGNS = { all: '<path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/
 // The part of the map that is free of the card and the colours, as room to its edges: { top, bottom, left, right }.
 function roomAround() {
   const frame = mapView.map.getContainer().getBoundingClientRect(), room = { top: 40, bottom: 40, left: 40, right: 60 }; if (!narrowScreen.matches) return room;
-  const covers = [element("finder"), element("selectionCard")].filter((one) => one.checkVisibility()).map((one) => one.getBoundingClientRect().bottom - frame.top), top = Math.max(0, ...covers) + 24, bottom = frame.bottom - element("legend").getBoundingClientRect().top + 24;
+  const covers = [element("finder"), element("selectionCard")].filter((one) => one.checkVisibility()).map((one) => one.getBoundingClientRect().bottom - frame.top), top = Math.max(0, ...covers) + 24, bottom = frame.bottom - (design ? design.freeUntil() : element("legend").getBoundingClientRect().top) + 24;
   return frame.height - top - bottom > 90 ? { top, bottom, left: 30, right: 60 } : room;
 }
 function toOverviewAndBack() {
@@ -2224,7 +2236,7 @@ function renderSwitch(container, options, current, choose) {
   });
 }
 function renderSwitches() {
-  renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
+  renderSwitch(element("directionSwitch"), design ? design.directions : DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderWhen();
   renderDaySlider();
   renderSwitch(element("kindOfDaySwitch"), [{ key: "now", label: "Now" }, ...KINDS_OF_DAY], nowPart() && !slidPart() ? "now" : state.kindOfDay, (key) => {
@@ -2235,11 +2247,11 @@ function renderSwitches() {
   if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("whenBox").after(note); }
   note.hidden = !nowPart() || Boolean(slidPart());
   note.textContent = nowPart() ? "Trips that set out between " + nowPart().hours[0] + ":00 and " + (nowPart().hours[0] + 1) + ":00 on an ordinary day (" + kindLabel(state.kindOfDay) + "). Delays, closures and holidays are not in it." : "";
-  renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { delete setAside.ticketMode; state.ticketMode = key; switchesChanged(); });
+  renderSwitch(element("ticketSwitch"), design ? design.ticketModes : TICKET_MODES, state.ticketMode, (key) => { delete setAside.ticketMode; state.ticketMode = key; switchesChanged(); });
   renderTicketSwitch();
   const across = element("acrossSwitch");
   across.hidden = !placeTimesReady() && !(acrossPlaces !== "average" && isSeveralOn(countedJobs.length));
-  if (!across.hidden) renderSwitch(across, ACROSS_PLACES, ACROSS_PLACES.some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; persist(); showValues(); renderSwitches(); });
+  if (!across.hidden) renderSwitch(across, design ? design.acrossPlaces : ACROSS_PLACES, ACROSS_PLACES.some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; persist(); showValues(); renderSwitches(); });
   renderFilter();
 }
 // The map and the legend with another filter time, nothing else changed. place: the one whose slider moved.
@@ -2346,7 +2358,7 @@ function rangeRowOf(place, index) {
   row.append(track, value); prepareTrack(track); rangeRows.set(place, { row, track, value }); return row;
 }
 function renderPlaceRanges() {
-  const button = element("placeRangesButton"), count = placeRangesInForce().length; button.hidden = !offersPlaceRanges(); button.setAttribute("aria-expanded", String(showsPlaceRanges)); writeText(button, "One slider for each place" + (count ? " · " + count + " set" : ""));
+  const button = element("placeRangesButton"), count = placeRangesInForce().length; button.hidden = !offersPlaceRanges(); button.setAttribute("aria-expanded", String(showsPlaceRanges)); writeText(button, (design ? "Limit each place separately" : "One slider for each place") + (count ? " · " + count + " set" : "") + (design ? showsPlaceRanges ? " ▲" : " ▼" : ""));
   button.onclick = () => { showsPlaceRanges = !showsPlaceRanges; renderPlaceRanges(); };
   for (const [place, { row, track, value }] of rangeRows) {
     if (!row.isConnected) { rangeRows.delete(place); continue; }
@@ -2673,9 +2685,15 @@ function tryAgainButton() {
 // Start
 
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
+// What newdesign.js needs of this page, read at the moment it asks.
+function designParts() {
+  return { state, element, narrowScreen, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
+    range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
+    countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
+}
 async function start() {
   globalThis.travelTimesRuns = true;                 // the loader in index.html looks for it: this file is there to its end
-  readTrials(); prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
+  readTrials(); if (trialChoice("newdesign") === "on") design = await (await import("./newdesign.js")).createDesign(designParts()); prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
@@ -2693,7 +2711,7 @@ async function start() {
   renderStatus();
 
   mapView = createMapView("map", {
-    onSelect: (latitude, longitude, byRestingFinger, byFinger) => { if (tiles && !(byFinger && comesCloser(latitude, longitude))) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
+    onSelect: (latitude, longitude, byRestingFinger, byFinger) => { if (design) design.mapTouched(true); if (tiles && !(byFinger && comesCloser(latitude, longitude))) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderFilterValue(); renderStatus(); renderSources(); keepView(); } },
@@ -2722,7 +2740,7 @@ async function start() {
   const places = keptPlacePoints(true);
   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
   else if (cameBack) mapView.map.jumpTo({ center: cameBack.center, zoom: cameBack.zoom });
-  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: 80, maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else if (wantsExample()) showExampleView(); else showAllCountries();
+  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: design ? design.padding(80) : 80, maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else if (wantsExample()) showExampleView(); else showAllCountries();
   // Until the tiles are there, the countries show as rough grey shapes.
   let shapes = null;
   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
@@ -2822,7 +2840,7 @@ function showAllCountries() {
   const isNarrow = innerWidth <= 700, side = element("side").getBoundingClientRect();
   mapView.map.fitBounds(settings.boundsOfAllCountries, { padding: isNarrow ? { top: 60, bottom: 10, left: 6, right: 6 } : { top: 10, bottom: 10, left: Math.max(10, Math.round(side.right - element("map").getBoundingClientRect().left) + 10), right: 50 }, duration: 0 });
   // On a phone the height is more than enough: the southern edge goes down to the legend, so that no other continent fills the rest.
-  if (isNarrow) mapView.map.panBy([0, mapView.map.project([settings.boundsOfAllCountries[0][0], settings.boundsOfAllCountries[0][1]]).y - (element("map").clientHeight - 125)], { duration: 0 });
+  if (isNarrow) mapView.map.panBy([0, mapView.map.project([settings.boundsOfAllCountries[0][0], settings.boundsOfAllCountries[0][1]]).y - (element("map").clientHeight - (design ? design.covered() : 125))], { duration: 0 });
 }
 const boundsOf = (points, east = 0, north = 0) => { const latitudes = points.map((point) => point[0]), longitudes = points.map((point) => point[1]); return [[Math.min(...longitudes) - east, Math.min(...latitudes) - north], [Math.max(...longitudes) + east, Math.max(...latitudes) + north]]; };
 const boundsAround = (points) => boundsOf(points, 0.6, 0.4);
