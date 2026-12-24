@@ -12,7 +12,7 @@
      "file": "coarse-000.bin",
      "tiles": 60000,
      "access_entries": 582455,
-     "bytes": 2282601
+     "bytes": 2282609
     },
     {
      "file": "coarse-001.bin",
@@ -24,7 +24,7 @@
      "file": "coarse-002.bin",
      "tiles": 60000,
      "access_entries": 679964,
-     "bytes": 2588449
+     "bytes": 2588441
     },
     {
      "file": "coarse-003.bin",
@@ -36,7 +36,7 @@
      "file": "coarse-004.bin",
      "tiles": 60000,
      "access_entries": 527359,
-     "bytes": 2079241
+     "bytes": 2079233
     },
     {
      "file": "coarse-005.bin",
@@ -48,19 +48,19 @@
      "file": "coarse-006.bin",
      "tiles": 60000,
      "access_entries": 717110,
-     "bytes": 2736793
+     "bytes": 2736801
     },
     {
      "file": "coarse-007.bin",
      "tiles": 60000,
      "access_entries": 654210,
-     "bytes": 2508617
+     "bytes": 2508625
     },
     {
      "file": "coarse-008.bin",
      "tiles": 55606,
      "access_entries": 577011,
-     "bytes": 2232021
+     "bytes": 2232029
     }
    ]
   },
@@ -72,13 +72,13 @@
      "file": "split-000.bin",
      "tiles": 400000,
      "access_entries": 4749525,
-     "bytes": 15511142
+     "bytes": 15511166
     },
     {
      "file": "split-001.bin",
      "tiles": 400000,
      "access_entries": 4425098,
-     "bytes": 14667902
+     "bytes": 14667942
     },
     {
      "file": "split-002.bin",
@@ -90,7 +90,7 @@
      "file": "split-003.bin",
      "tiles": 64074,
      "access_entries": 768941,
-     "bytes": 2540309
+     "bytes": 2540293
     }
    ]
   }
