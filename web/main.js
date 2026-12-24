@@ -248,12 +248,16 @@ function showValues(quietly) {
     if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
     return numbers;
   };
+  coloursNow = shown.coloursOf;
   drawHexagons(!quietly); renderSelection(); renderSummits();
   if (!quietly && !isPainted && regionMap.state.isDone) { isPainted = true; renderStatus(); }
 }
 // Trial "summits": the minutes of the view, average or longest trip as chosen, at places that stand out. None while the map shows a comparison or
 // for a time beyond the filter. "Best areas in detail" (trial "window") has them by itself, as soon as its colours are there.
 const wantsSummits = () => trialChoice("summits") === "on" || wantsWindow(), showsSummits = () => trialChoice("summits") === "on" || showsWindow();
+// The colour a tile with this time has on the map now: comparison, "Best areas in detail" and the filter included.
+let coloursNow = colourNumbersOf;
+const colourOnMap = (value) => SHOWN_COLOURS[coloursNow([value])[0]];
 const colourOfValue = (value) => (showsWindow() ? WINDOW_COLOURS[windowNumbersOf([value], bestTime(), 0)[0]] : SHOWN_COLOURS[colourNumbersOf([value])[0]]);
 let summitsLoading = null, summitsShown = "";
 // The files are fetched before anything asks for them: an addition that is missing must not stop the map. Another try after half a minute at the earliest.
@@ -449,7 +453,7 @@ function renderStatus() {
       batchTotal = Math.max(batchTotal, open);
       const number = batchTotal - open + 1, secondsLeft = searchSeconds.length ? open * searchSeconds.reduce((sum, seconds) => sum + seconds, 0) / searchSeconds.length : 0;
       text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) : "");
-      fraction = (number - 0.5) / batchTotal; busy = true;
+      fraction = batchTotal > 1 ? (number - 0.5) / batchTotal : null; busy = true;
     } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
     else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
@@ -861,6 +865,7 @@ function renderMarkers() {
   mapView.setMarkerColour(settings.markerColour);
   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
   mapView.setGroundIsGrey(trialChoice("ground") === "grey");
+  document.body.classList.toggle("loudMainTime", trialChoice("cardtime") === "large");
   document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
   renderPlaceDots();
 }
@@ -963,7 +968,7 @@ function valueLines(tile, detailed) {
   const counted = jobsAt(tile, !detailed), many = counted.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
   if (value !== value && regionMap.isApartAt(tile)) { lines.push("Not connected with " + (countedJobs.length > 1 ? "all your places" : "your place") + " yet."); return lines; }
-  lines.push((!detailed && value === value && regionMap.isStandIn(tile) ? "about " : "") + "<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nowPart() ? ", " + nowPart().name : nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
+  lines.push((!detailed && value === value && regionMap.isStandIn(tile) ? "about " : "") + (detailed ? "<b class=\"mainTime\" style=\"--here:" + colourOnMap(value) + "\">" : "<b>") + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nowPart() ? ", " + nowPart().name : nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
@@ -1266,9 +1271,13 @@ function renderFilter() {
   renderPictureButton();
   const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
   slider.disabled = choices.length < 2;
-  slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled);
-  slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
-  slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
+  // On a phone the row is hidden without places. While a new result is awaited it stays, grey, so that the legend does not shrink and grow again.
+  slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled && (heldBack || !wantedJobs().length));
+  // Its knob waits where it was.
+  if (!slider.disabled || !wantedJobs().length) {
+    slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
+    slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
+  }
   const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
