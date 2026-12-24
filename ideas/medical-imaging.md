@@ -52,6 +52,7 @@
 | 5zn | **Same setting, same map?** Random presses in the middle of calculations, then the same setting in a fresh browser. From the check of infusion pumps | check, in the page | 36 of 36 random sequences end in exactly the same map. On the way: one rare script error with two quick presses at the start, one-word repair |
 | 5zo | **Where on the scale am I?** A test result is understood better as a mark on a coloured scale than as a number alone. From letters with laboratory results | trial, in the page | the field of the tapped tile is framed in the legend; right in 14 of 14 tries; picture. Effect on people not tested |
 | 5zp | **Handed over completely?** Does whoever opens a link see what the sender saw? From handing over patients between shifts | check and repair, in the page | "Longest trip" and the time filter are lost without a word, and an old filter of the receiver changes the sent map; small repair, all cases right after it |
+| 5zq | **Does the count come out?** Counting to the end, as with the sponges before a wound is closed | check and repair, in the page | in three of the six ready-made lists the finished map keeps saying "at least 7 of your 8 places so far"; one line, right after it |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1590,6 +1591,27 @@ Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [lap
 
 **Limits.** One list, laptop size, Chromium. Opening a link now also ends a filter the receiver had set before; that is meant. The place and zoom on the map are still not carried: the whole list in view is a good start for others. Not tried: "Short and fair" and the other trials (a link does not carry them either; as long as they are trials that seems right). Hours the sender changed are not carried and the link opens the whole day; seen in the code, not tried.
 
+## 5zq. Does the count come out? (inspiration)
+
+**Principle.** Before a wound is closed, sponges and instruments are counted, and the count must come out. A count that does not is never waved through: mostly something really is in the wrong place.
+
+**Source.** From PubMed, abstract: [Greenberg and others 2008](https://doi.org/10.1097/SLA.0b013e318181c9a3), 148 operations: in one of eight the count did not come out at some point; 59% of these were a misplaced item, only 3% a miscount.
+
+**Here.** While places are worked in, the legend counts: "at least 5 of your 8 places so far". With the list "ESN East" it ends at 7 of 8 and stays there, although the map is finished and the line above says "From 8 places". Whoever reads it waits for something that never comes, or trusts a finished map less than it deserves. The map itself is right.
+
+**Why.** HTW Dresden and TU Dresden stand on the same tile and share one search. The legend compares the searches that are in (7) with the places (8).
+
+**Who sees it.** Three of the six ready-made lists: ESN Germany (HTW and TU Dresden; MESA and TUMi in Munich), ESN South-East, ESN East, and every own list with two places on one tile. Seen with ESN East at laptop size; the other lists follow from the shared stations and were not opened. On the phone, all eight were counted together and the line did not appear at all.
+
+**Repair** (`two_on_one_tile.patch`, for `web/`, one line): finished means that all different searches are in. Tried (`counted_to_the_end.js` writes down every change of the line for 95 seconds; state 422363ed):
+
+| After about 24 s, map finished | Legend |
+|---|---|
+| today | From at least 7 of your 8 places so far |
+| with the repair | From your places |
+
+**Where the comparison breaks down.** Nobody is hurt by a wrong line in a legend. **Limits.** While it is still counting, two places on one tile count as one; "at least" stays true.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1782,7 +1804,11 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Learning to read pictures | one search, one abstract, from PubMed [2021](https://doi.org/10.1002/aet2.10592); French: nothing with four words | normal bones and vessels were often taken for a disease: beginners need the normal things named, not only the finding. Nothing to try yet |
 | Handing over patients between shifts | five searches, seven abstracts (sources in 5zp) | 5zp |
 | Rounding of numbers for laypeople | one search, one abstract, from PubMed [2011](https://doi.org/10.2196/jmir.1656), 3,422 people | whole numbers are believed and remembered better than decimals. For our minutes already answered in the note on perception: no rounding up to two hours |
-| Hospital signs; waiting in radiology | one search each in PubMed with 4 to 5 words: nothing. To be repeated with fewer words | open |
+| Hospital signs | two searches, three abstracts, from PubMed, among them a [review 2020](https://doi.org/10.1016/j.jopan.2019.11.003). French and Chinese in OpenAlex (two words in the title): nothing | nothing for a map on a screen; many ask a person first |
+| Waiting, and being told how long | two searches, four abstracts, from PubMed: [survey 2021](https://doi.org/10.1155/2021/8883933), 240 patients, 91% want the waiting time shown in the waiting room; one [French study 2002](https://pubmed.ncbi.nlm.nih.gov/12467148/) with the same wish | the page already tells the time left; no new idea |
+| Medicines with look-alike names; labels | three searches, seven abstracts, from PubMed: capitals in the differing part, errors 5.3% to 0.7% in a [trial with 30 nurses](https://doi.org/10.1136/bmjqs-2021-014438), but [no change in 42 hospitals over 9 years](https://doi.org/10.1136/bmjqs-2015-004562); [labels: large letters, lists, headings, white space](https://doi.org/10.1345/aph.1H582) | for stops of the same name: the search already adds a town nearby, which says more than capitals. No trial. Seen on the way: "Frankfurt" offers Frankfurter Allee in Berlin before Frankfurt (Oder); that follows from the order by number of trains, which helps while typing, and belongs to the search session |
+| Counting in the operating theatre | one search, one abstract | 5zq |
+| Newest on test results for patients; first questions of telephone triage | one search each, only the titles' numbers seen, one abstract off the subject | open |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

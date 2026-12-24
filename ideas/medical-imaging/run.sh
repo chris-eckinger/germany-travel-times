@@ -142,3 +142,5 @@ for WORD in today repaired; do node $OLDPWD/ideas/medical-imaging/two_quick_pres
 mkdir -p legend_mark && node $OLDPWD/ideas/medical-imaging/legend_mark.js $PAGE $REPOSITORY legend_mark
 # does the receiver of a link see the sender's map? (before and after handed_over.patch in web/ and docs/trial/)
 node $OLDPWD/ideas/medical-imaging/handed_over.js $PAGE $REPOSITORY
+# does the legend count to the end? every change of the line while a list with two places on one tile is calculated
+node $OLDPWD/ideas/medical-imaging/counted_to_the_end.js $PAGE $REPOSITORY
