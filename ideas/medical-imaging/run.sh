@@ -136,6 +136,5 @@ for WORD in before after; do for FILTER in 0 120; do node $OLDPWD/ideas/medical-
 for SIZE in laptop phone; do for WORD in before after; do node $OLDPWD/ideas/medical-imaging/after_adding.js $PAGE $REPOSITORY trial/ $SIZE $WORD; done; done
 node $OLDPWD/ideas/medical-imaging/enter_key.js $PAGE $REPOSITORY trial/
 # same setting, same map: random presses while calculating; then two quick presses at the start
-node $OLDPWD/ideas/medical-imaging/same_setting_same_map.js $PAGE $REPOSITORY laptop 201 20
-node $OLDPWD/ideas/medical-imaging/same_setting_same_map.js $PAGE $REPOSITORY phone 301 16
+cp $OLDPWD/ideas/medical-imaging/same_setting_check.js $REPOSITORY/checks/site/ && node $REPOSITORY/checks/site/same_setting_check.js $PAGE both 18
 for WORD in today repaired; do node $OLDPWD/ideas/medical-imaging/two_quick_presses.js $PAGE $REPOSITORY $WORD 100; done

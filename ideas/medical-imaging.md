@@ -1527,7 +1527,7 @@ With one place the third helper gains nothing certain on the first map (4.3 to 6
 
 **Here.** The switches of the page are the display, the map is the result. A program presses 6 to 11 random things while the page is still calculating: day, direction, hours, average or longest trip, weights, taking a place out, the slider, moving the map. Then the same setting is opened in a fresh browser, and the two painted maps are compared point by point (by a checksum).
 
-**Result** (`same_setting_same_map.js`; 20 sequences at laptop size, 16 at phone size, state f2de36dd): **the map was the same in all 36**, so were the switches in view and the legend. In two phone runs the slider had one step more or fewer at its far end. Probably it depends on which far regions are calculated already; not followed up.
+**Result** (20 sequences at laptop size, 16 at phone size, state f2de36dd): **the map was the same in all 36**, so were the switches in view and the legend. In two phone runs the slider had one step more or fewer at its far end. Probably it depends on which far regions are calculated already; not followed up.
 
 **Found on the way: a script error with two quick presses.** When a place is there and the search is only just starting, there is a gap (some tens of milliseconds here, probably longer on slow devices) in which the page already believes a search is running, but its worker does not exist yet. A switch pressed in this gap ends in an error. With the gap made 600 ms long to hit it every time (`two_quick_presses.js`, "Saturday", then a second press):
 
@@ -1543,7 +1543,11 @@ One run each, two at a time, so the seconds are rough. The map was finished in a
 
 **Noticed, no judgement:** "Longest trip" is not remembered when the page is opened again, direction, day, ticket, hours and filter are.
 
-**Limits.** Chromium only; at most four places; compared at one view of Germany; loading a list, own hours and the comparison were not pressed. It could join the page's own checks: about half a minute per sequence.
+**Limits.** Chromium only; at most four places; compared at one view of Germany; loading a list, own hours and the comparison were not pressed. 
+
+**As a check of the page** (`same_setting_check.js`, tidied up from the program above, wanted by the lead): copy it to `checks/site/`, then `node checks/site/same_setting_check.js docs`. Four sequences each at laptop and phone size, about half a minute per sequence; exit code 1 if anything differs or a script error occurs. Tried on bf719b06: 4 of 4 the same. Tried on a page broken on purpose (the direction is not kept): 2 of 2 found. Which presses a number stands for is not the same as in the 36 above.
+
+Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [laptop\|phone\|both] [how many] [first number]` | Random presses while the page calculates, then the same setting in a fresh browser: the same map, legend and switches, no script error. |
 
 ## 6. Tried and dropped
 
