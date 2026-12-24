@@ -61,6 +61,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 50 | **"Less than if we visited each other in turn?"** A mark on every person's bar | method, with a picture | groups of 3 to 8 across Germany: a place where everybody stays under the own mark exists in 78 to 98%; the best average is one in only 33 to 76%, "Short and fair" in 60 to 90% | suggestion for the tile card, from three places on; not tried on readers |
 | 51 | **Same colour, not the same trip** (and: "whoever travels longest chooses") | finding; the rule was tried and dropped | among places at most 15 min above the best average, one person's trip differs by 85 to 114 min (middle values); letting the one with the longest trip choose there does worse than "Short and fair" | supports two suggestions of another session: say what changes between two tapped tiles, and copy the card as text |
 | 52 | **Agree on the place before the date?** | finding, nothing to build | groups from German cities: the place chosen with Mon-Thu is also right for Saturday or Sunday; over 10 min lost in 0 to 4% of the groups | one doubt less about the preset "Mon-Thu" |
+| 53 | **Everybody sets out at once, until all meet** | method, with a film | the reach of every place grows at the same pace; darker where two or three have arrived; it stops where all are together. Hamburg, Berlin, Köln, München: 3 h 49, Fulda | suggestion: what the play button of two other sessions could do with several places |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1756,6 +1757,44 @@ Sources of the data: timetables transport.data.gouv.fr, joined version under ODb
 
 **Looked for and not found:** studies on "systemic consensus" (Systemisches Konsensieren, from Austria: everybody gives each proposal 0 to 10 points of resistance, the least resistance wins). One search in the open catalogue gave nothing on it. On the map it would need a resistance for each travel time, which nobody gives us; own limits (section 27) are the simple form of it.
 
+## 53. Everybody sets out at once, until all meet
+
+**Principle.** In "fallback bargaining" everybody starts with their favourite and all give way at the same pace, step by step, until one solution suits everyone ([Brams and Kilgour 2001](https://doi.org/10.1023/A:1011252808608); only title and catalogue entry seen, the method from general knowledge). On the map: all friends leave home at the same moment. Where each could be by now is coloured, darker where two or three could be. The film stops at the first place where all are.
+
+![Hamburg, Berlin, Köln and München set out at once and meet in Fulda](fair-division/all_meet.gif)
+
+![The same in four pictures](fair-division/all_meet.png)
+
+**Example.** Hamburg, Berlin, Köln, München. First two of them meet after 1 h 47, three in Hannover after 3 h 29, all four in Fulda after 3 h 49. The best average would be Berlin (3 h 12), with 6 h 04 for Köln.
+
+**Not a new rule.** Where the film stops is the first place of the page's "Longest trip". New is that nobody has to explain that view: one sees it happen. And everybody sees their own area growing towards the others.
+
+**What else it shows** (`all_meet.py`, 200 random groups per size from 18 cities):
+
+| People | All but one meet after | All meet after | The last one adds |
+|---|---|---|---|
+| 3 | 117 min | 236 min | 105 min; over an hour in 84% of the groups |
+| 4 | 177 | 258 | 68; 60% |
+| 5 | 218 | 277 | 57; 45% |
+| 6 | 242 | 296 | 48; 42% |
+
+(Middle values, so the last column is not the difference of the two before.) The jump from "three" to "all" is what a group talks about: is it worth it, or does the fourth come another time?
+
+**Relation to what is there.** The sessions on games and film (their section 18) and on astronomy (their section 17) have a play button beside "Show tiles" that lets the reach grow from **one** place. The first says that with several places the area does not grow out of one point. This is the version for several places: count how many have arrived, instead of using their average.
+
+**What it would take.** The page already has the time from every place to every tile. For each step it counts per tile how many are below the limit; no new travel time. Not built and not timed in the page.
+
+**Does moving help?** Reviews are careful: films often explain no better than good still pictures ([Mayer and others 2005](https://doi.org/10.1037/1076-898X.11.4.256), abstract: paper was better in 4 of 8 comparisons, no difference in the others). So the four pictures in a row may do as well, for example in a help text. In the page only on request, stoppable, and never by itself for people who have asked for less movement.
+
+**Would a visitor notice it, and miss it?** Notice yes, and probably show it to friends. Miss it: no, it is an extra.
+
+**Where it breaks down.**
+- It is a film of averages with waiting, not of real journeys: nobody travels to all places at once.
+- It leads to the shortest longest trip, which costs extra time on average (here 3 h 25 against 3 h 12). The page should not suggest that this is *the* right place.
+- Weights have no meaning in it.
+- With more than five or six places the shades can no longer be told apart; then only "all but one" and "all".
+- The orange spot is tiny at first. The film therefore runs on for 30 minutes and draws a ring.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1873,3 +1912,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 45. The mark (section 50): `turn_mark_draw.py <numbers> <engine inputs> <folder>`, `workplaces` (9 minutes on 4 processors), `turn_mark.py <folder>`, `turn_mark_picture.py <numbers> turn_mark.png`.
 46. Same colour, not the same trip (section 51): `farthest_chooses.py <numbers with list.f32> ../../docs/lists.json` (7 minutes).
 47. The place before the date (section 52): `wrong_day.py <folder of night.py> ../../docs/lists.json` (5 minutes).
+48. The film (section 53): `all_meet.py <numbers> all_meet.gif all_meet.png`.
