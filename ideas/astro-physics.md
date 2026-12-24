@@ -70,7 +70,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **64. First light** | a new telescope is tried out in a fixed order before anybody observes with it | **Three faults found, repair ready.** An iPhone opened sideways gets a laptop's limits (200 instead of 8 MB kept, three helpers instead of two); its menu has 22 pixels left; with Windows' high contrast the legend has no colours. Translation and the back button are fine |
 | **65. The epoch** | every star catalogue says for which date its positions hold | **A pattern found, one line suggested.** In Germany 25 and 26 December and 1 January run like a Sunday; 24 and 31 December like a Saturday until about 15:00, then the buses thin out. The page does not say this near the map |
 | **66. The mirror test** | null tests: a comparison whose result must be zero; turned round, the motions of the stars should look the same | **Passed: the timetables are sound.** Trains need the same time there and back, apart from reasons one can name. A bus that crawls one way only: about 0.1% of the trips in Germany, few in most countries. Four stops are worth a look |
-| **67. Farther, but sooner** | unknown distances are explained with known ones | **Promising; picture, not built.** One line on the card: "Mannheim, 3 times as far away, is quicker to reach: 2 h 11". Silent under an hour, true for about half of the homes at 1½ to 2 hours from Frankfurt or Bamberg |
+| **67. Farther, but sooner** | unknown distances are explained with known ones | **Promising; picture, not built.** The core is from the session on games and film (its section 14). One line on the card: "Mannheim, 3 times as far away, is quicker to reach: 2 h 11". Silent under an hour, true for about half of the homes at 1½ to 2 hours from Frankfurt or Bamberg |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2232,6 +2232,8 @@ My reading: the bus waits at the main stop, and the file counts the wait as driv
 
 **Here.** "2 h 31" says little to somebody who does not know the area. "Mannheim, 3 times as far away, is quicker to reach" says at once that this is an awkward spot.
 
+**Not a new idea.** The session on games and film had it a day earlier (`ideas/games-film.md`, section 14, "Farther, but quicker"): as a guessing question between two cities, and in a smaller form as one line under a chosen place. I found that only after writing this section. New here are the comparison with the tapped spot itself instead of a second city, the count of how often it would appear for homes, and the picture of the card.
+
 **What is different from the first attempt.** "About as long as to Fulda" had been dropped here and in `ideas/living-navigation.md` (section 6), because a well-known town with the same time is rarely there under 2 hours. This line needs no equal time, only a city that is much farther and still quicker.
 
 **Trial** (`farther_sooner.js`, `farther_sooner.py`; page of c5d0fa03, Monday to Thursday, usual hours). 1,500 homes drawn by residents, 5 to 100 km from the place; 38 well-known cities in and around Germany, of which 32 or 33 had a time. How often is one of them at least twice as far away and at least 3 minutes quicker?
@@ -2326,6 +2328,8 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 | Bucur 2022, constellation line figures ([2110.12329](https://arxiv.org/abs/2110.12329)) | introduction and first results | no trial: pictures of this kind exist here and on other branches |
 | Bayer and Spergel 2026, null tests on many measurements ([2610.40167](https://arxiv.org/abs/2610.40167)) | main text in large parts | idea 66 |
 | Barrio and others 2016, Riederer and others 2018, comparisons beside numbers | abstracts and search excerpts; the full texts were not found | idea 67 |
+| Rector and others 2017, pictures of the sky for the public ([1703.00490](https://arxiv.org/abs/1703.00490)) | the pages on how people read pictures | no trial. Laypeople look at the beauty first and then want to understand; something familiar in the picture gives them a start; comparisons with everyday life and leading questions help. Supports 67 and the town names on the map |
+| Solen and others 2024, a museum screen on very long times ([2404.01488](https://arxiv.org/abs/2404.01488)) | design, results and discussion | no trial. Scales linked step by step, as in 37. Half of the visits in one museum lasted under 25 seconds by the logs; the buttons had to be made more visible |
 | How people understand sizes in science ([Tretter, Jones and Minogue 2006](https://doi.org/10.1002/tea.20155)) | search excerpt | a related abstract: relative sizes are judged better than absolute ones |
 | Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
