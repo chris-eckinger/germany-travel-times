@@ -1,6 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { spotPicture } from "./spotpicture.js";
 import { renderWeek } from "./week.js";
+import { WHEN_DAYPARTS, START_HOURS, sameHours, cleanHours, hoursInAddress, hoursFromAddress, nameOfHours, hoursOf, whenElement } from "./when.js";
 import { wayBackText, meanOf } from "./wayback.js";
 import { ticketText as ticketSentence } from "./ticketline.js";
 import { borderOfPicture } from "./beforeline.js";
@@ -31,7 +32,7 @@ const DEFAULT_DAYPARTS = [
 // The parts of the day as they were until 23 December 2026, with the night counted. Whoever never changed them gets those of today.
 const EARLIER_DAYPARTS = DEFAULT_DAYPARTS.map((daypart) => (daypart.name === "Night" ? Object.assign({}, daypart, { weight: 1 }) : daypart));
 const sameDayparts = (one, other) => one.length === other.length && one.every((daypart, index) => daypart.name === other[index].name && daypart.weight === other[index].weight && [...daypart.hours].sort().join() === [...other[index].hours].sort().join());
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, when: null, selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
 // regionMap: what works out the tiles in view (regionmap.js). tiles: its tiles by number, null until they can be named.
 let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
 let countedJobs = [], shares = null, drawn = null;
@@ -98,12 +99,52 @@ function slideSoon() {
   hourTimer = setTimeout(slideSoon, 30);
 }
 function renderDaySlider() {
-  const row = element("dayRow"), slider = element("daySlider"), isOn = trialChoice("day") === "on"; if (!isOn && slidPart()) { endNow(true); renderDayparts(); }
+  const row = element("dayRow"), slider = element("daySlider"), isOn = trialChoice("day") === "on" && trialChoice("when") !== "on"; if (!isOn && slidPart()) { endNow(true); renderDayparts(); }
   row.hidden = !isOn || !state.places.length || !regionMap; if (row.hidden) return;
   if (hourWanted === null) slider.value = String(slidPart() ? slidPart().step : 0);
   const step = Number(slider.value), local = (FIRST_HOUR_OF_SLIDER + step - 1) % 24, text = step ? "from " + local + ":00 to " + (local + 1) + ":00" : "all day";
   element("dayValue").textContent = text; slider.setAttribute("aria-valuetext", text);
   slider.oninput = () => { hourWanted = { step: Number(slider.value), at: performance.now() }; renderDaySlider(); slideSoon(); };
+}
+// Trial "when": one element for day, part of the day, hours and "Now" (when.js). While it is on, its parts of the day stand in for the visitor's own, which wait in whenAside as they
+// were. state.when: what was chosen in it, { hours } or { own: true } for the visitor's own parts; null: what follows from the parts, else its start setting.
+let whenAside = null, whenWanted = null, whenTimer = 0, drawWhen = null;
+const usualDayparts = () => (whenAside ? WHEN_DAYPARTS : DEFAULT_DAYPARTS), visitorsDayparts = () => (whenAside || state).dayparts.filter((daypart) => !daypart.isNow);
+function endWhen() {
+  if (!whenAside) return;
+  endNow(true); state.dayparts = whenAside.dayparts; state.activeDaypart = whenAside.activeDaypart; whenAside = null;
+}
+// Brings the parts of the day in line with the trial and with state.when. Called after both; doing it twice changes nothing.
+function settleWhen() {
+  if (trialChoice("when") !== "on" || (state.when ? state.when.own : !sameDayparts(visitorsDayparts(), DEFAULT_DAYPARTS))) { endWhen(); return; }
+  if (slidPart()) endNow(true); if (whenAside && nowPart()) return;
+  if (!whenAside) { endNow(true); whenAside = { dayparts: state.dayparts, activeDaypart: state.activeDaypart }; }
+  const before = whenAside.dayparts[whenAside.activeDaypart], hours = state.when ? state.when.hours : before ? before.hours : START_HOURS, part = WHEN_DAYPARTS.findIndex((one) => sameHours(one.hours, hours));
+  state.dayparts = structuredClone(WHEN_DAYPARTS); state.activeDaypart = sameHours(hours, START_HOURS) ? -1 : part;
+  if (state.activeDaypart < 0 && !sameHours(hours, START_HOURS)) { state.dayparts.push({ name: nameOfHours(hours), hours: [...hours], weight: 0 }); state.activeDaypart = state.dayparts.length - 1; }
+}
+function setWhen(when, isPassing) {
+  endNow(true); state.when = when; settleWhen(); if (!isPassing) { whenWanted = null; persist(); renderDayparts(); }
+  refreshValues(); if (!isPassing) renderLists();
+}
+// Like the slider of "day": while a finger drags, the element follows at once, and the map takes the latest hours as soon as it has finished the ones before.
+function whenSoon() {
+  clearTimeout(whenTimer); if (!whenWanted) return;
+  const { hours, at } = whenWanted; if (regionMap.isComplete() || performance.now() - at > 1000) { whenWanted = null; setWhen({ hours }, true); return; }
+  whenTimer = setTimeout(whenSoon, 30);
+}
+function renderWhen() {
+  const box = element("whenBox"), isOn = trialChoice("when") === "on"; box.hidden = !isOn; element("kindOfDaySwitch").hidden = isOn; element("hoursSection").hidden = Boolean(whenAside);
+  const note = element("clockNote"), matters = state.places.some((place) => clockShiftAt(place.tile)), home = !whenAside ? "overallHint" : matters ? "whenSingle" : "whenOwn"; if (note.nextElementSibling !== element(home)) element(home).before(note);      // open where a place has another clock, else in the fold
+  if (!isOn) return;
+  drawWhen({ days: KINDS_OF_DAY, kindOfDay: state.kindOfDay, isNow: Boolean(nowPart()) && !whenWanted, isOwn: !whenAside, hasOwn: !whenAside || !sameDayparts(visitorsDayparts(), DEFAULT_DAYPARTS),
+    hours: whenWanted ? whenWanted.hours : state.activeDaypart < 0 ? START_HOURS : state.dayparts[state.activeDaypart].hours });
+}
+function prepareWhen() {
+  drawWhen = whenElement(element("whenBox"), {
+    move: (hours) => { whenWanted = { hours, at: whenWanted ? whenWanted.at : performance.now() }; renderWhen(); whenSoon(); }, rest: () => { if (whenWanted) setWhen({ hours: whenWanted.hours }); else { persist(); renderDayparts(); renderLists(); } },
+    choose: (hours) => setWhen({ hours: cleanHours(hours) }), own: () => setWhen({ own: true }), now: () => { if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); },
+    day: (key) => { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; switchesChanged(); } });
 }
 // Whoever comes back to the page later gets the hour that runs then.
 document.addEventListener("visibilitychange", () => {
@@ -124,7 +165,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
 let example = null;                                      // the place shown as an example; it is never kept, and the first own place takes its seat
 // The visitor's own places and choices, as they are kept.
 const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
-  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart });
+  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when });
 let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
 function persist() {
   try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
@@ -213,6 +254,7 @@ function takeOwn(kept, withFilter) {
     state.dayparts = !kept.nightApart && sameDayparts(dayparts, EARLIER_DAYPARTS) ? structuredClone(DEFAULT_DAYPARTS) : dayparts;      // nightApart: kept since the night has weight 0
     if (Number.isInteger(kept.activeDaypart) && kept.activeDaypart >= -1 && kept.activeDaypart < dayparts.length) state.activeDaypart = kept.activeDaypart;
   }
+  state.when = kept.when && kept.when.own === true ? { own: true } : kept.when && Array.isArray(kept.when.hours) ? { hours: cleanHours(kept.when.hours) } : null; settleWhen();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -310,7 +352,7 @@ const partOfHours = (hours, share) => ({ text: [...new Set(hours)].sort((one, ot
 const isNightPart = (daypart) => daypart.hours.filter((hour) => hour === 23 || hour < 5).length > daypart.hours.length / 2;
 const nightsApart = () => state.dayparts.filter((daypart) => !(daypart.weight > 0) && isNightPart(daypart));
 // Hours or weights that are not the page's own: then "all hours" or "morning" would say something else than what is shown.
-const hoursAreOwn = () => { const part = state.dayparts[state.activeDaypart], usual = part && DEFAULT_DAYPARTS.find((daypart) => daypart.name === part.name), before = state.dayparts.filter((daypart) => !daypart.isNow); return part ? Boolean(usual) && !part.isNow && !sameDayparts([{ ...part, weight: 0 }], [{ ...usual, weight: 0 }]) : !sameDayparts(before, DEFAULT_DAYPARTS) && !sameDayparts(before, EARLIER_DAYPARTS); };
+const hoursAreOwn = () => { const part = state.dayparts[state.activeDaypart], usual = part && usualDayparts().find((daypart) => daypart.name === part.name), before = state.dayparts.filter((daypart) => !daypart.isNow); return part ? Boolean(usual) && !part.isNow && !sameDayparts([{ ...part, weight: 0 }], [{ ...usual, weight: 0 }]) : !sameDayparts(before, usualDayparts()) && !sameDayparts(before, EARLIER_DAYPARTS); };
 // The hours that count, when they follow each other and count alike: "18:00 to 23:00"; otherwise "".
 function hoursInWords() {
   const counted = shares ? [...shares.keys()].filter((hour) => shares[hour] > 0) : [], starts = counted.filter((hour) => !(shares[(hour + 23) % 24] > 0)), clock = (hour) => String(hour).padStart(2, "0") + ":00";
@@ -594,7 +636,7 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
 // Legend, status, calculation list
 
 // The page's own names of dayparts are written small within a line; a visitor's names stay as they are.
-const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
+const nameInSentence = (name) => (usualDayparts().some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
 // The sentence and the scale that belong to "Short and fair" and "Fairness %".
 function renderFairnessLegend() {
   const sentence = element("acrossSentence"), box = element("fairnessScale"), fair = fairnessShown(), isScale = fair === "fairness";
@@ -890,11 +932,11 @@ function linkNameOf(list) {
 const listOfLinkName = (linkName) => prestoredLists.find((list) => linkNameOf(list) === linkName || linkNameFromListName(list.name) === linkName) || null;
 // A daypart travels only when it is one of the page's standard ones, unchanged: its name then means the same hours to everyone.
 function standardDaypartName(daypart) {
-  const standard = daypart && DEFAULT_DAYPARTS.find((candidate) => candidate.name === daypart.name);
+  const standard = daypart && usualDayparts().find((candidate) => candidate.name === daypart.name);
   return standard && standard.weight === daypart.weight && standard.hours.join() === daypart.hours.join() ? standard.name.toLowerCase() : "";
 }
 // Whether everybody gets the times shown now from a link: hours or weights the visitor has changed stay in this browser.
-const hoursAreUsual = () => (state.activeDaypart >= 0 ? Boolean(standardDaypartName(state.dayparts[state.activeDaypart])) : sameDayparts(state.dayparts.filter((daypart) => !daypart.isNow), DEFAULT_DAYPARTS));
+const hoursAreUsual = () => Boolean(whenAside) || (state.activeDaypart >= 0 ? Boolean(standardDaypartName(state.dayparts[state.activeDaypart])) : sameDayparts(state.dayparts.filter((daypart) => !daypart.isNow), DEFAULT_DAYPARTS));
 // The address part for what is shown now: "#list=…" while a ready-made list is loaded unchanged, else "".
 function linkFragment() {
   const current = tiles && prestoredLists.length ? currentList() : null;
@@ -904,8 +946,8 @@ function linkFragment() {
   const kindOfDay = setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode = setAside.ticketMode || state.ticketMode;
   if (kindOfDay !== KINDS_OF_DAY[0].key) parts.push("day=" + kindOfDay);
   if (ticketMode !== TICKET_MODES[0].key) parts.push("ticket=" + ticketMode);
-  const daypart = standardDaypartName(state.dayparts[(beforeNow || state).activeDaypart]);
-  if (daypart) parts.push("daypart=" + daypart);
+  const part = state.dayparts[(beforeNow || state).activeDaypart], daypart = !whenAside && standardDaypartName(part);
+  if (daypart) parts.push("daypart=" + daypart); if (whenAside && part && part.hours.length) parts.push("leaving=" + hoursInAddress(part.hours));
   // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
   if ((!regionMap || isSeveralOn(wantedJobs().length)) && (acrossPlaces === "longest" || (acrossPlaces === "quickest" ? trialChoice("nearest") : acrossPlaces !== "average" && trialChoice("fairness")) === "on")) parts.push("trip=" + acrossPlaces);
   const within = state.filterMinutes; if (within) parts.push("within=" + within); if (state.filterFrom) parts.push("over=" + state.filterFrom); if (state.residentsFrom || state.residentsTo) parts.push("residents=" + (state.residentsFrom || "") + "-" + (state.residentsTo || ""));
@@ -1055,6 +1097,7 @@ function trialsChanged(before, byLink = false) {
   renderTrials(); showNight();
   if (!changed.length) return;
   if (changed.some((entry) => entry.key === "limits")) renderPlaces();
+  if (changed.some((entry) => entry.key === "when")) { settleWhen(); renderDayparts(); }
   renderLevel(); renderMarkers(); refreshValues(); renderSwitches(); renderLegend(); renderSelection();
 }
 function chooseTrials(choices) { for (const key of Object.keys(choices)) if (choices[key] === TRIALS.find((entry) => entry.key === key).default) trial.byHand.delete(key); else trial.byHand.add(key); const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
@@ -1080,7 +1123,7 @@ function pointAt(selector) {
 function endGuide() {
   guideRun = null; pointAt(""); if (strip) strip.isBusy = false; if (!guided) return;
   const { own, view } = guided; guided = null;
-  endNow(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
+  endNow(); endWhen(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
   if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
   renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
 }
@@ -1096,12 +1139,12 @@ async function showGuide(key) {
   try {
     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
-    endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average";
+    endNow(); endWhen(); state.when = null; pointAt(""); alone = null; state.selection = null; acrossPlaces = "average";
     Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
     if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
     if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
     else state.places = examples.map(({ name, latitude, longitude }, number) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1, ...(guide.limits ? { limit: guide.limits[number] } : {}) }; });
-    choose(guide.set); renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); renderStrip();
+    choose(guide.set); settleWhen(); renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); renderStrip();
     if (guide.centre) mapView.map.jumpTo({ center: guide.centre, zoom: guide.zoom }); else if (!examples.length) showAllCountries(); else if (!guide.isAdded) showPlaces(40, 0);
     await finished(); if (isOver()) return;
     // What compares with the view before needs that one finished and shown; if the map was still at work, once more from the start.
@@ -1110,6 +1153,7 @@ async function showGuide(key) {
       if (!guide.point || element(guide.point.slice(1)).checkVisibility()) break;
       choose(guide.set); renderDayparts(); switchesChanged(); await pause(300); await finished(); if (isOver()) return;
     }
+    if (guide.leaving) { setWhen({ hours: hoursOf(...guide.leaving) }); await pause(300); await finished(); if (isOver()) return; }
     if (guide.slide) { slideTo(guide.slide); await pause(300); await finished(); if (isOver()) return; }
     for (const [longitude, latitude] of guide.tap || []) { if (await selectPoint(latitude, longitude, null, false) && state.selection) { state.selection.isTapped = true; state.selection.tappedAt = performance.now(); keepTappedInView(); } await finished(); await pause(1500); if (isOver()) return; }
     await pause(400); if (!isOver() && guide.press && document.querySelector(guide.press)) { document.querySelector(guide.press).click(); await pause(1500); }
@@ -1162,10 +1206,11 @@ function openLinkedList(linked) {
     showFinderNote("The link was not opened; your places are as they were."); return false;
   }
   const chosen = (options, value) => (options.some((option) => option.key === value) ? value : options[0].key);
-  endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
+  endNow(); endWhen(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
   const daypartName = String(linked.get("daypart") || "").toLowerCase();
   state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
   if (!isOwnAddress() && (daypartName && state.activeDaypart < 0 || !hoursAreUsual())) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
+  const leaving = hoursFromAddress(linked.get("leaving")); state.when = leaving ? { hours: leaving } : state.activeDaypart >= 0 ? null : hoursAreUsual() ? null : state.when; settleWhen();
   // Whoever opens the link sees what the sender saw. A part left out means the page's standard, not what an earlier visit left behind.
   acrossPlaces = ["longest", "quickest", ...Object.keys(FAIRNESS_SENTENCES)].includes(linked.get("trip")) ? linked.get("trip") : "average";
   const within = Math.round(Number(linked.get("within"))); state.filterMinutes = within > 0 && within <= 1440 ? within : 0;
@@ -2101,7 +2146,7 @@ function renderSwitch(container, options, current, choose) {
 }
 function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
-  const isNowOffered = trialChoice("now") === "on";
+  const isNowOffered = trialChoice("now") === "on" || trialChoice("when") === "on"; renderWhen();
   if (!isNowOffered && nowPart() && !slidPart()) { endNow(); renderDayparts(); }
   renderDaySlider();
   renderSwitch(element("kindOfDaySwitch"), isNowOffered ? [{ key: "now", label: "Now" }, ...KINDS_OF_DAY] : KINDS_OF_DAY, nowPart() && !slidPart() ? "now" : state.kindOfDay, (key) => {
@@ -2109,7 +2154,7 @@ function renderSwitches() {
     renderDayparts(); switchesChanged();
   });
   let note = document.getElementById("nowNote");
-  if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("kindOfDaySwitch").after(note); }
+  if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("whenBox").after(note); }
   note.hidden = !nowPart() || Boolean(slidPart());
   note.textContent = nowPart() ? "Trips that set out between " + nowPart().hours[0] + ":00 and " + (nowPart().hours[0] + 1) + ":00 on an ordinary day (" + kindLabel(state.kindOfDay) + "). Delays, closures and holidays are not in it." : "";
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { delete setAside.ticketMode; state.ticketMode = key; switchesChanged(); });
@@ -2544,7 +2589,7 @@ function tryAgainButton() {
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 async function start() {
   globalThis.travelTimesRuns = true;                 // the loader in index.html looks for it: this file is there to its end
-  readTrials(); startedAgain = takeStartWithout(); const cameBack = keptView();
+  readTrials(); prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
