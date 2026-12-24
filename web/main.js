@@ -15,6 +15,8 @@ import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
 import { slowLine, slowMinutes, slowPartsOf, spentLines, spentMinutes } from "./slow.js";
+import { lastSameDay, overnightWords } from "./overnight.js";
+import { rarity, roundKilometres, unusualTime, usualWords } from "./usual.js";
 import { limitOf, limitRow, limitsLine, LIMITS_HINT } from "./limits.js";
 import { followRestingFinger } from "./slide.js";
 import { KNOWN_GAPS, TOWNS_WITHOUT_BUSES, TOWNS_PERHAPS_WITHOUT_BUSES, townWithoutBuses, TICKET_COUNTRIES } from "./coverage.js";
@@ -1431,6 +1433,41 @@ function slowOf(tile) {
   return parts.every(Boolean) ? slowMinutes(parts, value) : null;
 }
 function slowLineOf(tile) { const found = slowOf(tile), line = found ? slowLine(found, state.direction === "from", minutesText) : ""; return line ? "<span class=\"quietText slowLine\">" + escapeText(line) + "</span>" : ""; }
+// Trial "usual" (usual.js): the place whose trip lies farthest from what is usual for its distance. What is usual was counted for Mon–Thu with every ticket, between
+// towns of one country, so anything else says nothing. Both times are the plain average from 6 to 22 h, whatever hours the card counts.
+const NO_LINE = { html: "", unusual: 0 };
+const dayMean = (hours) => (hours ? hours.slice(6, 22).reduce((sum, one) => sum + one, 0) / 16 : NaN);
+function usualOf(tile) {
+  const counted = jobsAt(tile);
+  if (trialChoice("usual") !== "on" || !shares || isComparing() || fairnessShown() || state.kindOfDay !== "weekday" || state.ticketMode !== "all" || state.activeDaypart >= 0 || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return null;
+  const country = keyOfTile(tile), [latitude, longitude] = tiles.point(tile).map((one) => one / 1e7); if (!country) return null;
+  const found = counted.map((job) => {
+    if (keyOfTile(job.tile) !== country) return null;
+    const [north, east] = tiles.point(job.tile).map((one) => one / 1e7), km = 111.2 * Math.hypot(north - latitude, (east - longitude) * Math.cos((north + latitude) * Math.PI / 360)), own = unusualTime(country, km, dayMean(regionMap.hoursAt(keyOf(job), tile)));
+    return own ? { ...own, km, job, country } : null;
+  }).filter(Boolean);
+  return found.sort((one, other) => other.unusual - one.unusual || Math.abs(Math.log(other.ratio)) - Math.abs(Math.log(one.ratio)))[0] || null;
+}
+function usualLineOf(tile) {
+  const found = usualOf(tile); if (!found) return NO_LINE;
+  const words = usualWords(found.ratio) + " for " + roundKilometres(found.km) + " km in " + (found.country === HOME_KEY ? "Germany" : countryNames([found.country])), isOne = wantedJobs().length === 1;
+  return { html: "<span class=\"quietText usualLine\">" + (isOne ? words[0].toUpperCase() + words.slice(1) : "<span translate=\"no\">" + escapeText(shortNameOf(nameOfJob(found.job))) + "</span>: " + words) + "</span>", unusual: found.unusual };
+}
+// Trial "overnight" (overnight.js): until when one has to leave to arrive the same day. With several places the one where it is over first.
+function overnightLineOf(tile) {
+  const counted = jobsAt(tile);
+  if (trialChoice("overnight") !== "on" || isComparing() || fairnessShown() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return NO_LINE;
+  const all = counted.map((job) => { const walks = regionMap.endWalksAt(keyOf(job), tile); return walks && { job, found: lastSameDay(walks.trips, walks.onFoot) }; }); if (all.some((one) => !one)) return NO_LINE;
+  const first = all.filter((one) => one.found).sort((one, other) => one.found.leave - other.found.leave)[0], words = first ? overnightWords(first.found, minutesText) : ""; if (!words) return NO_LINE;
+  const name = "<span translate=\"no\">" + escapeText(shortNameOf(nameOfJob(first.job))) + "</span>";
+  return { html: "<span class=\"quietText overnightLine\">" + (all.length === 1 ? words[0].toUpperCase() + words.slice(1) : (state.direction === "from" ? "From " : "To ") + name + ": " + words) + "</span>", unusual: rarity(keyOfTile(tile), "leave", first.found.leave / 60) };
+}
+// The lines of these trials as { key, html, unusual }: html is "" when there is nothing to say; unusual is 1 minus the share of the country's towns where such a line stands, for the rule that only the most
+// unusual line stays on the card. What makes it slow counts either way, by waiting or by walking, hence twice.
+function furtherLinesOf(tile) {
+  const slow = slowOf(tile), country = keyOfTile(tile), rare = slow ? Math.max(rarity(country, "wait", slow.wait / slow.total), rarity(country, "walk", slow.walk / slow.total)) : 0;
+  return [{ key: "overnight", ...overnightLineOf(tile) }, { key: "usual", ...usualLineOf(tile) }, { key: "slow", html: slowLineOf(tile), unusual: Math.max(0, +(2 * rare - 1).toFixed(2)) }];
+}
 // Its button "Where does the time go?" follows the trips of a day through the timetable (trace.js), one place after the other, and never beside a calculation.
 let spentFor = null;                                                    // { mark, place, count, minutes: what was found, or null; isDone }
 const isCalculated = () => regionMap.state.isDone && !refreshWaits, markOfSpent = (tile) => [tile, longestShown(), ...shares, ...jobsAt(tile).map((job) => keyOf(job) + "=" + job.weight)].join("|");
@@ -1597,10 +1634,10 @@ function renderSelection() {
   const isAbout = hasValues() && answersAtOnce(selection.tile), lines = valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
   const dayparts = placeNumber < 0 && lines.length && !isComparing() ? daypartLineOf(selection.tile, false, isAbout && "whole") : "", wait = waitLineOf(selection.tile) ? "<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>" : "", isShort = isShortCard() && lines.length > 0, walk = placeNumber < 0 && longWalkLineOf(selection.tile) ? "<span class=\"quietText\">" + escapeText(longWalkLineOf(selection.tile)) + "</span>" : "";
   const limits = lines.length ? limitsLineOf(selection.tile) : "";
-  const slow = lines.length ? slowLineOf(selection.tile) : "";
+  const [overnight, usual, slow] = (lines.length ? furtherLinesOf(selection.tile) : [NO_LINE, NO_LINE, NO_LINE]).map(({ html }) => html);
   const changes = lines.length ? changesLineOf(selection.tile) : "";      // the heading of the "less" and "more" beside the places, so it stands right above them
   if (isTidy() && !isShort && wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
-  if (!isShort) { if (lines.length) lines[0] += dayparts; if (changes) lines.splice(1, 0, changes); if (limits) lines.push(limits); if (slow) { const spent = spentHtmlOf(selection.tile); lines.push(...(spent.includes("spentParts") ? [spent] : [slow, spent])); } if (walk) lines.push(walk); if (wait) lines.push(wait); }
+  if (!isShort) { if (lines.length) lines[0] += dayparts; if (changes) lines.splice(1, 0, changes); if (overnight) lines.push(overnight); if (usual) lines.push(usual); if (limits) lines.push(limits); if (slow) { const spent = spentHtmlOf(selection.tile); lines.push(...(spent.includes("spentParts") ? [spent] : [slow, spent])); } if (walk) lines.push(walk); if (wait) lines.push(wait); }
   // Trial "window": somebody looks for a place to meet there, so the residents come last, and the buttons change places (style.css).
   const residents = tiles.residents(selection.tile) && !isTidy() ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
   let hasMore = false;
