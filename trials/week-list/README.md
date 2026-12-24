@@ -45,3 +45,9 @@ The day on the map stands there within a second. About 3 to 5 s go by per day. L
 - **Best hour to leave:** stands on the card already for the day on the map (seen with 8 places). For the other days the hours are there, no search needed.
 - **"And the way back?":** one more search, about as long as one day.
 - **Last trip:** from the search of the way back, for each place. For a list the useful answer is the last hour at which everybody still gets home.
+
+## Repair: the example waits for the lists
+
+`example-waits.patch`, for `web/main.js` from commit 06dd562a of `claude/equal-countries-ui` on. A link with `show=1` started the example as soon as the search was ready, about a second before the ready-made lists were there. The example then had no places and tapped the empty map. Now it waits for the list. When the list cannot be loaded, the page says "The example could not be loaded. Try again."
+
+Tried on the public trial page with only `main.js` exchanged, each time with an empty cache: by the link on laptop and phone size, by pressing "Show me", on a slowed line (400 kB/s, the page's own files only, not those its workers load), and with `lists.json` missing or 15 seconds late (both end in the message).
