@@ -19,7 +19,7 @@
      "file": "coarse-000.bin",
      "tiles": 157435,
      "access_entries": 404376,
-     "bytes": 2160640
+     "bytes": 2160632
     }
    ]
   },
@@ -31,7 +31,7 @@
      "file": "split-000.bin",
      "tiles": 8365,
      "access_entries": 59927,
-     "bytes": 223302
+     "bytes": 223294
     }
    ]
   }
