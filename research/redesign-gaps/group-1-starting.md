@@ -24,7 +24,7 @@ Compared on 24 December 2026: the next update (`1b816bc2`) and the draft of the 
 
 | Today | In the draft | Advice |
 |---|---|---|
-| **New:** a ring and the bold name at each own place, at every zoom | Drawn | Keep |
+| **New:** a ring and the bold name at each own place | Drawn | Keep |
 | **New:** one unit in the legend: "30–60 min" over 40 and 50, "1½" instead of "1.5", small ticks at the numbers | Still "½–1 h" and "1.5", no ticks | **Change the draft** |
 | Search messages: nothing found, no timetables there, "The address search isn't answering … These are stops from the timetable" | Missing | **Add** under the field |
 | Places searched before, with "Forget" | Missing | **Fold:** only in the empty field |

@@ -1,5 +1,28 @@
 # What today's page has and the draft of the new page does not
 
+## Start here: six small groups
+
+Newer than the tables below: they compare the next update (`1b816bc2`) with the draft as changed on 24 December 2026. **Where they differ from the tables, the groups count.**
+
+1. [Starting](group-1-starting.md): empty page, search, first and second place, remove and undo
+2. [Long lists and saved lists](group-2-long-lists.md)
+3. [The card and "More"](group-3-card.md)
+4. [Calculating, no connection, problems](group-4-problems.md)
+5. [Own hours and weights](group-5-hours-weights.md)
+6. [Comparison, "⋯", laptop and small phones](group-6-comparison-more-sizes.md)
+
+**Settled since the first list, no longer open:**
+
+- Sources: behind the round "i", as the owner wishes. The advice below to leave out the "i" no longer counts.
+- "Without colour: …" and "Residents: census" in the legend: taken out by the owner. They do not come back.
+- "Door to door, with walking and waiting": stands with the sources.
+- One sentence in the legend for a country with gaps, missing town buses on the card, "How good are the times?" behind "⋯".
+- The D-Ticket sentence in "How?", holidays and delays in "When?".
+- Single hours and parts of the day in "When?"; D-Ticket in the legend title of the small view.
+- Calculating: drawn in the legend.
+
+## The first list
+
 24 December 2026. A proposal; the owner decides. Compared: the live page and the next update of this branch (packed in `docs/trial/`), against the draft of the redesign.
 
 **How it was checked:** in a browser at 390 × 844, 320 × 568, 844 × 390 (a phone held sideways) and 1280 × 800, and in the code of `web/`. Seen in the browser: first visit, search with and without results, one, two, 8, 10 and 49 places, card, comparison, own hours, saving a list, undo, lists by link, an unknown list, no connection and its return, a tap on water, location refused. Read in the code only: slow connection, page updated meanwhile, places held back after a crash, places outside the countries, Back key, screen reader texts, print. Not tried: a real phone, a real screen reader, a real printer.
@@ -38,8 +61,8 @@ Phone size, twice as sharp. The maps are real pictures of today's page; numbers 
 |---|---|---|
 | "My location" button | Missing | **Add** inside the search field at its right end: no extra room. Also on the first visit |
 | + and − | Missing | **Add** under "⋯" at the right edge. Two small buttons; without them nobody who cannot pinch can zoom out on a phone |
-| Sources on the map (OpenStreetMap, timetables, "all sources") | Missing in the drawn legend; "Sources" is named in "⋯" | **Add** as the last line of the legend, as today. Two small lines. Not optional: some licences ask that everyone who sees the map learns the source |
-| Round "i" button with the same sources | Missing | **Leave out.** Lost: nothing, "all sources" opens the same |
+| Sources on the map (OpenStreetMap, timetables, "all sources") | Missing in the drawn legend; "Sources" is named in "⋯" | **Settled:** behind the "i", open for the first five seconds |
+| ~~Round "i" button with the same sources~~ | Now drawn | **Settled:** the "i" stays, by the owner's wish |
 | Scale bar (laptop) | Missing | **Add** on the laptop, bottom right, as today. Not on the phone, where it is not shown today either |
 | Search result: place, kind, country, time from your places, "+" to add at once | Missing | **Add** as today, under the field |
 | Places searched before, "Forget" | Missing | **Fold**: appears only in the empty field |
@@ -47,7 +70,7 @@ Phone size, twice as sharp. The maps are real pictures of today's page; numbers 
 | Pasted coordinates or map links are understood | Missing | **Add**: invisible until used |
 | Arrow keys and Enter in the results | Missing | **Add**: invisible |
 | Tap on water: "No travel times here: …" | Missing | **Add** as a short dark message, like the ones the draft has |
-| "Without colour: no travel times here yet" | Missing | **Add** to the legend, only when such land is in view, as today |
+| "Without colour: no travel times here yet" | Taken out by the owner | **Settled:** does not come back |
 | Rings, bold names, line between places | Drawn | — |
 | Sentence for the line ("about equally long for both") | Missing | **Leave out** on the phone: the words along the line say it. Keep on the laptop. Lost: for two places, that the line means "equal" |
 | Animation of new colours, old colours faded while new ones come | Missing | **Add** the fading, as today: it shows that the picture is not the new one yet |
