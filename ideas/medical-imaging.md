@@ -1994,7 +1994,7 @@ So between homes about a quarter of the large errors go, not half as between sto
 
 **Uphill and downhill.** The walks with slopes store the mean of up and down for both directions, so the bounds stay right. If the two ever differ, the place's walk to the stop and the tile's walk from it must be taken in the direction of the trip.
 
-**If walks one day start at the houses** instead of the middle of a tile, the straight line must start at the same point.
+**When walks start at the houses** (planned) instead of the middle of a tile, the patch stays as it is. Both bounds are made of walks from the same starts, so they hold for the walk between those starts. The straight line still runs from middle to middle; it is only an estimate, and pulling an estimate into bounds that hold can never take it further from the truth. Widening the bounds for the shift would only lose accuracy. If the page ever knows the starts, the line itself gets a little better, also for tiles without a shared stop. Reasoned, not measured.
 
 **Where it breaks down**
 - Only tiles that share a listed stop with the home gain (listed are all stops within 800 m, the 3 nearest beyond, and the nearest train station). The others keep the line.
