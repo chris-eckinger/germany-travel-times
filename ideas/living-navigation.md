@@ -79,6 +79,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 71 | **Forget the edges first** (what brains and jays keep) | finding, method | a phone's store is full after 8 or 9 searches, since each now holds 22 countries: with three places going back to an earlier view takes 11 to 18 s, with twice the room 4 to 6 s; half of each search is out of view | finding for the builders |
 | 72 | **Marks on visited flowers; searching near a find** (bumblebees, slime mould, hunters) | checked | the marks exist already (games and film, 41); zooming in on a find takes 0.2 s, on a slow line 2 s | nothing to build |
 | 73 | **Has the page outgrown its other limits?** (body size) | checked, method | no: 7 views on a phone, nothing thrown away; the next to be reached is the one for the largest tiles, 40 of 50 MB; about a quarter more tiles and views take longer | to know before more countries come |
+| 74 | **Better than what I have** (bumblebees, starlings) | checked | the page has it: "Where is it quicker than here?"; the figures show why it is needed: half of the better homes nearby wear the same colour as the present one | nothing to build |
 
 ## 1. A map in the head
 
@@ -655,6 +656,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | What to remember, what to forget | [Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z), [Richards and Frankland 2017](https://doi.org/10.1016/j.neuron.2017.04.037), abstracts | idea 71 |
 | Marks on visited places; searching near a find | [Goulson 1998](https://doi.org/10.1006/anbe.1997.0570), [Reid 2012](https://doi.org/10.1073/pnas.1215037109), [Li 2023](https://doi.org/10.3758/s13414-022-02605-0), [Dorfman 2022](https://doi.org/10.1111/brv.12883), abstracts | idea 72 |
 | Body size, how much reserve an organ has | [Canals 2010](https://pubmed.ncbi.nlm.nih.gov/21157634/), [Weibel 1994](https://pubmed.ncbi.nlm.nih.gov/8134807/), abstracts | idea 73 |
+| Better or worse than what one has; planning by neighbourhoods; edges in the brain's map; finding the way together | [Solvi 2022](https://doi.org/10.7554/eLife.78525), [Griesbauer 2025](https://doi.org/10.1016/j.cognition.2024.106014), [Wang and Bicanski 2026](https://doi.org/10.1016/j.cub.2026.10.063), [Berdahl 2018](https://doi.org/10.1098/rstb.2017.0009), abstracts | idea 74 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -2297,6 +2299,32 @@ The six in memory come on top; for three places those are two views, which the s
 **What to do:** nothing now. When the next countries come, run `tour.js` with the counters again, and raise `coarseMegabytes` by what the new tiles need, if a phone's memory allows it.
 
 **Limits.** One run each, Chromium, no real phone. The rows of change times are counted for the sets loaded in this test (Germany's and Paris and Lyon).
+
+## 74. Better than what I have: the page can do it already
+
+**From the field.** Bumblebees remember of two flowers which was the better one, and forget within an hour how good each was. People and starlings remember both ([Solvi 2022](https://doi.org/10.7554/eLife.78525); PubMed, abstract only).
+
+**On the map.** Whoever thinks of moving does not ask "how many minutes?" but "is it less than from my home now?". The colours answer the first question. How well do they answer the second?
+
+**Trial** (`measure/words/refhome.py`). Trips of Germany, Mon-Thu, 39 goals, one to four of them drawn by lot; a present home drawn by lot among the residents; all inhabited places within 30 km. "Better" is at least 5 minutes shorter on average.
+
+| Goals | People living better, within 30 km | Of these, in the same colour as the present home |
+|---|---|---|
+| 1 | 48% | 54% |
+| 2 | 44% | 69% |
+| 3 | 40% | 70% |
+| 4 | 50% | 61% |
+
+(Middle of 212 to 329 draws. Most of these homes are far from the goals, 4 to 5 hours, where one colour covers an hour or more. For homes under 90 minutes from one goal it is 21%.)
+
+**So the colours alone hide about half of the better homes.** But the page has the answer: "Where is it quicker than here?" on every card. Nothing to build. The figures are a reason to keep that button easy to find.
+
+**Looked at in the same batch and left:**
+- Taxi drivers plan by neighbourhoods and hesitate at their borders ([Griesbauer 2025](https://doi.org/10.1016/j.cognition.2024.106014)): the search already works by regions.
+- Brain cells that answer to edges and sudden steps ([Wang and Bicanski 2026](https://doi.org/10.1016/j.cub.2026.10.063)): lines where neighbours differ are in the notes of the genetics session ("hidden borders").
+- A group finds its way better than one animal ([Berdahl 2018](https://doi.org/10.1098/rstb.2017.0009)): a large tile could show more than the time of one spot in it. The closest form, starting where the residents are, was dropped by the owner.
+
+**Is the field worked out?** Nearly. Of the last four sections two came from measuring the page, and the other two led to things that exist. A neighbouring field: how signs are planned in airports and hospitals, that is, which piece of information belongs at which decision and what is left out.
 
 # Check of the conversion factor (24 December)
 
