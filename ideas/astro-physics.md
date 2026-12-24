@@ -60,6 +60,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **54. Leave out what cannot matter** | Needless hits thrown away before the search for tracks | **Not worth it.** For one place 4 of 10 rides change nothing, and the neighbours' search tells which. Leaving them out saves only 14 to 21% of the search: those rides cost hardly anything already. |
 | **55. How many cities in one day?** | The Messier marathon: a hundred sky objects in one night | **Works, a story to share.** 7 state capitals between 6 and 22 o'clock with an hour in each, 6 with the D-Ticket; all 16 in 46 h 29 |
 | **56. Lines that drive too fast** | Removing the stripes from a telescope's scans | **Works, a real fault found.** 47 bus lines in Germany do 60 km/h or more in a straight line, 25 of them around Parchim, Ludwigslust and Hagenow; there 12 to 26% of the residents are shown 10 minutes or more too quick, all such lines together. A list for a repair in all live countries |
+| **57. Under the shadow by train** | total eclipse of 2 August 2027 | **Works as a story, not as a switch on the page.** From Madrid the last Renfe train of the morning leaves at 7:20 and gives 1:53 minutes of darkness in Málaga; from Seville 8:27 for 2:56 in Cádiz; where it stays dark for over 4 minutes, no train in our data arrives in time. January timetable as a stand-in, other operators missing |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1839,6 +1840,32 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 
 **Where the comparison breaks down.** The sky is the same for every sweep; an express bus really is quicker than the bus that stops everywhere. So a factor is a question, not a fault.
 
+## 57. Under the Moon's shadow by train (works as a story; picture `eclipse.jpg`)
+
+**Principle.** During a total eclipse the Moon's shadow draws a narrow path over the Earth. Whoever stands inside sees minutes of darkness; a few kilometres outside there is none, and nobody can come later.
+
+**Meaning here.** A travel question with a deadline to the minute. On **2 August 2027**, a Monday, the path crosses the south of Spain at about 10:45. Who gets there by train on the same morning, and how long is it dark at the end?
+
+![Picture](astro-physics/eclipse.jpg)
+
+**Trial.** `eclipse.py` calculates the shadow from the positions of Sun and Moon (planetary tables DE421); `eclipse_trains.py` searches backwards for the last departure from every stop, there 5 minutes before the darkness, 5 minutes for a change.
+
+| Darkness | Last departure from Madrid | Córdoba | Seville | Granada | Málaga |
+|---|---|---|---|---|---|
+| any | 7:20 (Málaga, 1:53) | 9:07 (Málaga) | 8:27 (Cádiz, 2:56) | 7:36 (Málaga) | is there |
+| 2:30 or more | none | 8:40 | 8:27 | 7:36 | 10:13 (Benalmádena) |
+| 3:00 or more | none | 7:09 | 8:27 | 7:36 | 9:53 (Fuengirola) |
+| 3:30 or more | none | none | 6:37 (tram from Cádiz) | none | none |
+| 4:00 or more | none | none | none | none | none |
+
+- **40 minutes on the suburban train from Málaga along the coast give over a minute more of darkness.** That is the useful find: the closest place in the shadow is not the best one.
+- Algeciras has 4:27, but no train in our data arrives there before the darkness. One has to sleep there.
+- **Check of the shadow:** Ceuta 4:49 (published 4:48), Cádiz 2:56 (2:54), Málaga 1:53 (1:48), starts the same to the minute ([Instituto Geográfico Nacional](https://astronomia.ign.es/en/web/guest/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027), read; its table of all municipalities did not load).
+
+**Where it breaks down.** The trains are those of Thursday, 7 January 2027, since the timetable for August is not out. **Only Renfe is in our data**; Iryo, Ouigo, coaches and Andalusia's country buses are missing, so more is possible than the table says. Extra trains, full trains and delays are not in it either. In the USA 20 million people are estimated to have travelled for the eclipse of 2017, and 31% more people per hour were in fatal crashes in the three days around it (95% interval 15 to 49%; [Redelmeier and Staples 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10964155), read, the figures only as captions). Whoever arrives at 10:26 for a darkness at 10:48 has no margin.
+
+**Method or inspiration.** A literal use of astronomy, a story for the map. As a switch on the page it would be used once. **Suggestion:** do it again when the timetable for August is out, then perhaps as a post with a link to the map with Málaga and Cádiz as places.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1903,6 +1930,8 @@ Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that
 | Rahab Lacroix and others 2026, telescope nights ([2603.18730](https://arxiv.org/abs/2603.18730)) | in full | idea 55 |
 | Bucur 2022, constellation line figures ([2110.12329](https://arxiv.org/abs/2110.12329)) | introduction and first results | no trial: pictures of this kind exist here and on other branches |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
+| Redelmeier, Staples 2024, fatal crashes around the eclipse of 2017 ([PMC10964155](https://pmc.ncbi.nlm.nih.gov/articles/PMC10964155)) | text in full, figures not | idea 57: leave a margin |
+| Instituto Geográfico Nacional, eclipse of 2 August 2027 ([page](https://astronomia.ign.es/en/web/guest/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | text in full, table of municipalities not | idea 57: check of the shadow |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -2040,6 +2069,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `marathon.py`, `marathon.c`, `marathon_picture.py`, `marathon_check.py` | 55: the most state capitals in a day (needs a run of `hits.py` first), the picture, and the check of its trains |
 | `too_quick.py`, `drivable/`, `drivable_check.py` | 56: the list for a repair, the files for it, and the check that nothing gets earlier |
 | `destripe.py`, `destripe_effect.py` | 56: names lines that are steadily too quick or too slow (any finished country, about 5 seconds for Germany), and what it does to travel times around five towns |
+| `eclipse.py`, `eclipse_trains.py`, `eclipse_picture.py` | 57: the shadow of an eclipse for any points, the last train into it, and the picture |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
