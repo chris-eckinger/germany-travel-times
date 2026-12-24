@@ -1,4 +1,4 @@
-// Trial "picture": the map as a picture that can be read on its own, like the finding charts of astronomers: what it shows, from where, for which day,
+// The map as a picture that can be read on its own, like the finding charts of astronomers: what it shows, from where, for which day,
 // the colours with their times, sources and address. It shows the places the way the map does, by number and name; nothing is hidden in the file.
 const FONT = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 // The map's own canvas, copied at the moment it has been drawn (its content is gone afterwards).

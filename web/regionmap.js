@@ -786,7 +786,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
   const hoursOf = (chunk) => [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && (chunk.sums.placeCount > 1 || isLong()) ? 96 * chunk.sums.tileCount : 0);
   // About 24 bytes a tile instead of 90 with one place and 250 with three. Returns whether it could be done.
-  // Trial "front": of every place one time a tile stays (in 1/40 minute), for the hours that count then.
+  // "Who travels longer?": of every place one time a tile stays (in 1/40 minute), for the hours that count then.
   let oneTimeFor = null, markedParts, partsMark = "";
   function noteOneTime(chunk) {
     if (!oneTimeFor || !chunk.minutes.size || target.size < 2 || target.size > 6) return;

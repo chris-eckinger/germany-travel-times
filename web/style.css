@@ -221,7 +221,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
 .resultRow:last-child { border-bottom: 0; }
 .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
-/* Trial "times": the travel time beside a search result, in a column of its own. */
+/* The travel time beside a search result, in a column of its own. */
 .searchResult.isTimed { position: relative; padding-right: 80px; }
 .resultTime { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 74px; box-sizing: border-box; border-left: 8px solid var(--here, transparent); padding-left: 6px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
@@ -242,9 +242,9 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 #legendApart, #legendBefore { font-size: 12px; margin-top: 4px; }
 #legendBefore span { display: inline-block; width: 18px; height: 2px; vertical-align: middle; background: #0b0b0b; box-shadow: 0 0 0 1px #fff; margin-right: 3px; }
 /* ON TRIAL (legendcolours): the legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
-body.legendAsOnMap .legendBar { background: #e8e7e3; }
-body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
-body.legendAsOnMap .filterRow input { background: linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
+.legendBar { background: #e8e7e3; }
+.legendBar span { opacity: var(--tileStrength); }
+.filterRow input { background: linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 #playSpread { width: 30px; height: 26px; padding: 0; font-size: 12px; line-height: 1; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
 /* ON TRIAL (level): what does nothing before the first place. */
@@ -279,10 +279,10 @@ html.night .maplibregl-ctrl-attrib { background: rgba(29, 31, 34, 0.9); color: v
 /* ON TRIAL (now): five buttons in the row. */
 #kindOfDaySwitch:has(button:nth-child(5)) button { padding-left: 2px; padding-right: 2px; }
 /* ON TRIAL (cardtime): one time speaks, with its colour from the map beside it; the times of the parts of the day are quiet. */
-body.loudMainTime .mainTime { font-size: 21px; line-height: 1.25; color: var(--ink); }
-body.loudMainTime .mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
-html.night body.loudMainTime .mainTime::before { filter: brightness(var(--dimmed)); }
-body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+.mainTime { font-size: 21px; line-height: 1.25; color: var(--ink); }
+.mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
+html.night .mainTime::before { filter: brightness(var(--dimmed)); }
+.daypartTime b { font-weight: 400; color: var(--ink); }
 /* On phones the words and numbers at the scales are as large as the rest of the legend. A range is as wide as its words need. */
 @media (max-width: 700px) {
   #legend { width: min(336px, calc(100vw - 56px)); }
@@ -299,7 +299,7 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
 /* Trial "shortcard": "More" stands beside the second button. */
 #moreButton { border: 0; background: none; color: var(--ink2); font-size: 13px; text-decoration: underline; padding: 4px 6px; min-height: 32px; margin-left: auto; align-self: center; }
 #moreButton[hidden] { display: none; }
-body.shortCard #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } body.shortCard :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; }
+body.shortCard #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } #selectionCard.showsLess :is(#markButton, #aroundBox) { display: none; } body.shortCard :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; }
 body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsWindow #addPlaceButton { width: auto; } body.shortCard.showsWindow #moreButton { order: 2; }
 @media (max-width: 700px) { #moreButton { min-height: 38px; } }
 /* Trial "cardnow": numbers of the large tile, until the exact ones are there */
@@ -309,12 +309,12 @@ body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsW
 .resultRow .searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
 .spotPicture { width: 34px; height: 40px; grid-row: 1 / span 2; align-self: center; }
 .hasPicture small { align-self: start; } .hasPicture span { align-self: end; }
-/* With trial "times" as well: the name has the whole width, the time stands in the line below it; so no row is higher than with the time alone. */
+/* With the time as well: the name has the whole width, the time stands in the line below it; so no row is higher than with the time alone. */
 .resultRow .searchResult.hasPicture.isTimed { grid-template-columns: 34px minmax(0, 1fr) 64px; column-gap: 7px; padding: 5px 4px 5px 10px; }
 .hasPicture.isTimed > span:not(.resultTime) { grid-column: 2 / span 2; }
 .hasPicture.isTimed .resultTime { position: static; transform: none; width: auto; align-self: start; padding-left: 5px; line-height: 16px; white-space: nowrap; }
 .hasPicture.isTimed .resultTime.isWord { border-left: 0; padding-left: 0; font-size: 12px; }
-/* ON TRIAL (marks): the visitor's own marks, with the time to them; the edge has the colour of the tile. */
+/* The visitor's own marks, with the time to them; the edge has the colour of the tile. */
 .markSign { height: auto; min-height: 0; padding: 1px 7px; border: 2px solid var(--muted); border-radius: 9px; background: #fff; color: #000; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
 /* ON TRIAL (alone): the map of all places or of one of them. */
 #aloneSwitch { display: flex; gap: 4px; margin: 2px 0 5px; }
@@ -390,3 +390,6 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 .trialStripSay { margin: 3px 0 7px; } .trialStripRow { display: flex; flex-wrap: wrap; gap: 8px; } #trialStrip .trialStripRow button { width: auto; min-height: 34px; padding: 5px 12px; font-size: 13px; margin: 0; }
 .pointedAt { outline: 3px solid #e0007a !important; outline-offset: 3px; border-radius: 6px; }
 @media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
+/* On a phone the card is short: "More" stands beside the second button, and what it opens below them. */
+@media (max-width: 700px) { #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox, #aroundBox) { width: 100%; } }
+@media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
