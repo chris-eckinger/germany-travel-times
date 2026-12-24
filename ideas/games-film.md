@@ -1331,13 +1331,19 @@ One walk each on the newest page, by somebody who knows it; phone size.
 
 Slow lines and typing were looked at by others (`perception.md`, `medical-imaging.md`, `genetics-search.md`).
 
-**Repair** (`not-here.patch`, `web/main.js` and `web/search.js`). Under the results: "Zurich (Switzerland) can't be chosen: this page has no timetables for that area." The results stay as they are. It comes only when the first hit of the address service is a city or town without timetables. After a tap: "No travel times here: this spot is on water, or in an area this page has no timetables for." No further request is sent.
+**Repair** (`not-here.patch` for 5fc7fe44: `web/main.js`, `web/search.js`, `web/style.css`; wording shortened by the lead):
 
-![Search for Zürich and Wien, tap on Zurich, with the repair; the pictures still say "country" instead of "area"](../trials/games-film/not-here.jpg)
+- **Search:** above the results "Zurich (Switzerland) isn't on this map." The results stay. When the list slides down because of it, it takes no tap for half a second. It comes when the first hit is a town without tiles, or, for a single word, when the first town among the hits is a city without tiles ("Mailand": first a German village, then Milan).
+- **Tap outside:** "No travel times here: this is water or a country that isn't on this map."
+- **Tap on a spot without a tile inside a covered country:** "Nothing to choose at this exact spot. Try right beside it." The other sentence would be wrong there.
 
-**Checked.** The sentence comes for Zürich, Wien, Innsbruck, Salzburg, Basel, Bern, Warschau, Istanbul, and for Venezia (Italy is in the search because of South Tyrol). It does not come for Prag, Frankfurt, Essen, London, Stockholm, Bozen, Kopenhagen.
+![The sentence above the results, phone and laptop](../trials/games-film/not-here.jpg)
 
-**Limits.** "Mailand" gets no sentence: the service puts a village in Germany first. "Milano" and "Rome" could not be tried: the address service often gave no answer during the trial, and the page then shows stops, without the sentence. Not tried: people, laptop size, the project's checks.
+**Checked.** `towns-not-here.js`, with a stand-in for the address service, phone and laptop size: 13 searches and 9 taps each, all as intended (Zürich, Wien, Mailand, Rom with the sentence; Bozen, Konstanz, Stockholm, Helsinki, a street "Mailänder Straße" and others without). `land.js`: 600 random spots in each of 21 countries, 6,000 in the middle of Germany, 12 remote villages, among them three each in Spain and Slovakia and four in Norway: 369 spots have no tile, **none gets the sentence about the missing country**. For the 21 countries the outline decides, so there it cannot be otherwise; the test says something new for Germany, which has no outline. In the middle of a large German lake (Müritz, Lake Constance) the first sentence comes: it is water.
+
+**Why the address service often gave no answer.** 13 of 16 single requests, 5 seconds apart, broke off after about 5 seconds, before the encrypted connection stood, and without any refusal. Whether the way there, or the service because of our trials, is not to be seen from here. No more questions were sent since; the stand-in is used. For visitors: after one request without an answer for 5 seconds the page asks nobody for 15 seconds and shows stops only, then without the new sentence.
+
+**Not tried:** people; real answers of the service for "Mailand" with the page's own request.
 
 ## Reading: what is read and what is open
 

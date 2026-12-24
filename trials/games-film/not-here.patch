@@ -5,38 +5,63 @@
 -import { search, loadStations, loadTrainStations, placeNameOf } from "./search.js";
 +import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
  import { followRestingFinger } from "./slide.js";
-@@ -1250,3 +1250,3 @@
+@@ -1273,2 +1273,8 @@
+ }
++// A spot without a tile: beside tiles or inside the outline of a country on this map it is a lake or a like gap, and the page must not say that the country is missing.
++async function isInCoveredCountry(latitude, longitude) {
++  const wide = 1 / Math.max(0.2, Math.cos(latitude * Math.PI / 180)), around = [0.01, 0.02].flatMap((far) => [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]].map(([north, east]) => [latitude + far * north, longitude + far * east * wide]));
++  await Promise.all([tiles.bring(around), loadOutlinesAt(countryIndex, [[latitude, longitude]])]).catch(() => { /* then by what is there */ });
++  return Boolean(countryAt(countryIndex, latitude, longitude)) || around.some(([north, east]) => tiles.at(north, east) >= 0);
++}
+ async function selectPoint(latitude, longitude, name, moveMap) {
+@@ -1278,3 +1284,3 @@
    const tile = tiles.at(latitude, longitude);
 -  if (tile < 0) { showFinderNote("That point is outside this map."); return false; }
-+  if (tile < 0) { showFinderNote("No travel times here: this spot is on water, or in an area this page has no timetables for."); return false; }
++  if (tile < 0) { const isCovered = await isInCoveredCountry(latitude, longitude); if (point === latestPoint) showFinderNote(isCovered ? "Nothing to choose at this exact spot. Try right beside it." : "No travel times here: this is water or a country that isn’t on this map."); return false; }
    state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude }; noteTapped(state.selection);
-@@ -1743,4 +1743,8 @@
+@@ -1681,3 +1687,3 @@
+ function showFinderNote(text, stay, action) {
+-  showNote(element("finderNote"), text, action);
++  showNote(element("finderNote"), text, action); element("finder").classList.remove("saysMissing");
+   clearTimeout(finderNoteTimer);
+@@ -1772,3 +1778,11 @@
      if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
+-    showFinderNote(answer.source === "unread" ? (answer.words ? "This link holds a name but no spot. Search for: " + answer.words : "This link does not say where it leads. Copy the address instead, or the coordinates.") : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
 +    // Italy is in the search for the sake of South Tyrol: Milan is then a town without a tile, and not among the results.
-+    const meant = townMeant(question); if (meant && !meant.isElsewhere && !tiles.isKnownAt(meant.latitude, meant.longitude)) await tiles.bring([[meant.latitude, meant.longitude]]).catch(() => {});
++    const meant = answer.source === "unread" || answer.source === "pasted" ? null : townMeant(question);
++    if (meant && !meant.isElsewhere && !tiles.isKnownAt(meant.latitude, meant.longitude)) await tiles.bring([[meant.latitude, meant.longitude]]).catch(() => {});
++    const isMissing = Boolean(meant) && (meant.isElsewhere || (tiles.isKnownAt(meant.latitude, meant.longitude) && tiles.at(meant.latitude, meant.longitude) < 0 && !(await isInCoveredCountry(meant.latitude, meant.longitude))));
 +    if (isAsking !== asking) return;
-+    const missing = meant && (meant.isElsewhere || (tiles.isKnownAt(meant.latitude, meant.longitude) && tiles.at(meant.latitude, meant.longitude) < 0 && !answer.results.some((result) => result.label === meant.town))) ? meant : null;
-     showFinderNote(answer.source === "unread" ? (answer.words ? "This link holds a name but no spot. Search for: " + answer.words : "This link does not say where it leads. Copy the address instead, or the coordinates.") : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
--      : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
-+      : missing ? missing.town + " (" + missing.country + ") can’t be chosen: this page has no timetables for that area." : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
-     if (pickFirst && answer.results.length) pick(answer.results[0]);
++    if (isMissing) {      // above the results; the list slides down, so for a moment it takes no tap that was meant for another line
++      showFinderNote(meant.town + " (" + meant.country + ") isn’t on this map.", true); element("finder").classList.add("saysMissing");
++      box.style.pointerEvents = "none"; setTimeout(() => { box.style.pointerEvents = ""; }, 500);
++    } else showFinderNote(answer.source === "unread" ? (answer.words ? "This link holds a name but no spot. Search for: " + answer.words : "This link does not say where it leads. Copy the address instead, or the coordinates.") : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
+       : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
 --- a/web/search.js
 +++ b/web/search.js
-@@ -56,2 +56,11 @@
+@@ -56,2 +56,13 @@
  
-+// The town somebody most likely means, the first hit of all, if that is a town. The page says so when it has no timetables there. Without a word about it
-+// "Zürich" would bring a hamlet in Sweden, and nobody learns that Switzerland is missing. Question -> { town, country, latitude, longitude, isElsewhere }: elsewhere is a country without any.
++// The town somebody most likely means, on this map or not: the first town of the answer, when it is the first hit of all, or a city and the question a single
++// word ("Mailand" is first a village in Germany). Without a word about it "Zürich" would bring a hamlet in Sweden, and nobody learns that Switzerland is missing.
 +const townsMeant = new Map();
 +export const townMeant = (question) => townsMeant.get(simplified(settings.searchOtherNames[simplified(question)] || question)) || null;
 +function noteTownMeant(answer, countryCodes, question) {
-+  const first = ((answer && answer.features) || [])[0], { name, country, countrycode, osm_key: key, osm_value: value } = (first && first.properties) || {};
-+  if (name && country && countrycode && first.geometry && key === "place" && ["city", "town"].includes(value)) townsMeant.set(simplified(question), { town: name, country, longitude: first.geometry.coordinates[0], latitude: first.geometry.coordinates[1], isElsewhere: !countryCodes.includes(countrycode.toUpperCase()) });
++  const hits = ((answer && answer.features) || []).filter((one) => one.properties && one.geometry), first = hits.find(({ properties: { osm_key: key, osm_value: value } }) => key === "place" && (value === "city" || value === "town"));
++  if (!first || (first !== hits[0] && (first.properties.osm_value !== "city" || /[\s\d]/.test(question.trim())))) return;
++  const { name, country, countrycode } = first.properties, [longitude, latitude] = first.geometry.coordinates;
++  if (name && country && countrycode) townsMeant.set(simplified(question), { town: name, country, latitude, longitude, isElsewhere: !countryCodes.includes(countrycode.toUpperCase()) });
 +}
 +
  // Returns the results, or undefined when the question was replaced by a newer one while it waited for its turn.
-@@ -74,3 +83,4 @@
+@@ -74,3 +85,4 @@
      if (!response.ok) throw new Error("status " + response.status);
 -    const results = resultsOfPhotonAnswer(await response.json(), area.countryCodes, question);
 +    const found = await response.json(), results = resultsOfPhotonAnswer(found, area.countryCodes, question);
 +    noteTownMeant(found, area.countryCodes, question);
      earlierAnswers.set(key, results);
+--- a/web/style.css
++++ b/web/style.css
+@@ -25,2 +25,3 @@
+ #locateButton { width: 42px; height: 42px; flex: none; display: grid; place-items: center; background: #fff; border: 1px solid var(--border); border-radius: 9px; color: var(--ink2); }
++#finder.saysMissing > #searchResults, #finder.saysMissing > #searchResults ~ :not(#finderNote) { order: 1; }      /* the note about a town that is not on the map stands above the results */
+ #searchResults { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 9px; overflow: hidden auto; max-height: 46vh; }
