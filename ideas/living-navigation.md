@@ -54,6 +54,10 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 46 | **Monkeys with several sleeping trees:** one holiday base or moving on? | finding, an example for the page | four towns in a region: about 8 hours on the way from one base, 4 when moving on |
 | 47 | **The spider's detour:** trips that start by going away from the goal | finding, a story | rare under an hour; at 2 to 4 hours about 1 departure in 11 begins with a ride that ends more than 5 km farther off |
 | 48 | **Birds visit before they settle:** does one trial trip tell which of two homes is nearer in time? | finding, a story | 10 to 15 minutes apart on the map: 19% wrong at a chance minute, 8% when leaving for the connection |
+| 49 | **A rat's home base:** "I don't know the region. How do I get a feeling for it?" | finding, a sentence for the page | enter the main station: that one map shows which homes are well connected to the whole region (rank agreement 0.96; a chance place 0.85) |
+| 50 | **The swarm's stop signal:** "We go back and forth between three places" | finding, a sentence for the page | the averages are mostly a tie, the people are not: between two such places one person gains or loses 22 minutes in a region, 34 to 93 across the country |
+| 51 | **"Does 48 minutes feel long?"** | finding, no feature | it depends on how often: daily to work 15 days a year, once a month less than one |
+| 52 | **"Which trips do I forget?"** | finding, a line of text | people leave out nearly half of what matters to them, and names of categories help; the rare trips move the best area little |
 
 ## 1. A map in the head
 
@@ -597,6 +601,10 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Looking before settling: birds, mammals, red kites | two abstracts | idea 48; "a place like home" was there already (10) |
 | Learning a new place in one go when it fits what is known (rats) | one abstract | nothing new: "as long as to X" (6) and "connected like" (10) already explain the new by the known |
 | Two sources of direction in ants; distance as bees judge it | five abstracts | nothing that helps, see "Read without a find" under 48 |
+| How rats explore a new place; swarms with equal nest sites; quorum in ants and bees | six abstracts | ideas 49, 50 |
+| People who cannot decide between nearly equal things | one abstract; a reply to it seen only in a search excerpt | idea 50 |
+| Ideal and bearable way to work; how drivers misjudge public transport | three abstracts, one press release (excerpt) | idea 51 |
+| Forgotten goals, forgotten spending | four abstracts | idea 52 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1533,3 +1541,91 @@ Examples: Arnstadt to Erlangen, 14 km farther at first; Bremen Borchsholt to Old
 - Bees judge distance by how much passes their eyes, so a narrow tunnel seems long to them ([Esch 2001](https://doi.org/10.1038/35079072), abstract). Several papers from this group have been under dispute since 2020 ([editorial 2025](https://doi.org/10.1007/s00359-025-01773-2), abstract), so I lean nothing on it. Minutes as they feel: idea 34.
 - Taxi drivers in London plan by districts, and turns cost them time to think ([Griesbauer 2025](https://doi.org/10.1016/j.cognition.2024.106014), abstract): idea 3 in newer clothes. Walkers head for the direction of the goal and take another way back ([Bongiorno 2021](https://doi.org/10.1038/s43588-021-00130-y), abstract).
 - Rats that know a place learn new things in it in one go ([Hasan 2019](https://doi.org/10.1096/fj.201900910R), abstract).
+
+# Four questions a visitor might have
+
+## 49. "I don't know the region at all. How do I get a feeling for it in two minutes?"
+
+**What animals do.** A rat in a new place soon picks one or two home bases. It explores in trips from there, with only a limited number of stops before it goes back ([Golani 1993](https://doi.org/10.1016/s0166-4328(05)80263-3), found through PubMed, abstract). The new place is learnt from one point outwards.
+
+**The idea.** The home base of a region is its main station. Is one map, from there, enough for a first feeling?
+
+**Calculated** (`measure/words/region.py`; 16 German cities, 87 to 350 homes within 30 km each; 11 to 23 chance places within 30 km stand for "everywhere I might want to go"; Mon-Thu, 8:00 to 20:00). How well does one map put the homes in the order of their average time to all those places?
+
+| One look at | rank agreement, middle of 16 cities | worst city |
+|---|---|---|
+| the map from the main station | 0.96 | 0.89 |
+| the map from a chance place | 0.85 | 0.48 |
+| only the distance to the main station | 0.91 | 0.70 |
+
+- **Yes: one place, one map.** From its colours one could tell a home's average to the whole region to within 4 minutes (middle), 8 in nine of ten.
+- **It says more than the distance** where valleys or borders shape the region: Freiburg 0.96 against 0.81, Erfurt 0.94 against 0.72, Saarbrücken 0.96 against 0.70. In Hanover or Leipzig distance alone does nearly as well.
+- **For the page,** one sentence: **"New to a region? Enter its main station first. That one map shows which parts are well connected."** No new function.
+
+**Would a visitor notice it, and miss it?** Notice: yes, if the sentence stands where the page is still empty. Miss: whoever knows no address there does not know what to type; that is where the sentence helps. My judgement, nobody was asked.
+
+**Where it breaks down.** Osnabrück is weakest for the minutes (12 off in the middle). Regions with two centres (the Ruhr, Frankfurt with Mainz and Wiesbaden) were not tried. Places hardly served by day fell out, so remote corners look better than they are. A feeling for a region is more than its trains.
+
+## 50. "We've been going back and forth between three places for a week"
+
+**What animals do.** Scouts of a bee swarm that favour one nest site butt the dancers for another until they stop. A model shows that this ends the standstill between equally good sites ([Seeley 2012](https://doi.org/10.1126/science.1210361)). Ants and bees move once enough scouts have gathered at one site, not once all agree ([Visscher 2006](https://doi.org/10.1146/annurev.ento.51.110104.151025)).
+
+**What people do.** They spend too much time on just those choices where little is at stake, because the options are nearly equal ([Oud 2016](https://doi.org/10.1098/rspb.2015.1439)). Others object that with small stakes this need not be unreasonable. (Abstracts; the objection only from a search excerpt.)
+
+**Question.** What is really at stake between three such places on our map?
+
+**Calculated** (`measure/words/three.py`; 400 chance groups per row; three places at least 5 km apart, all in the best colour):
+
+| Group | best and second: average apart | under 5 min | drawing lots costs, on average | but for the person who feels it most |
+|---|---|---|---|---|
+| 2 in a region | 2 min | 90% | 2 min | 27 min |
+| 3 in a region | 1 | 93% | 2 | 22 |
+| 2 across the country | 4 | 54% | 6 | 93 |
+| 3 across the country | 5 | 47% | 7 | 34 |
+| 5 across the country | 5 | 49% | 6 | 43 |
+
+- **The average is a tie, the people are not.** So the group argues about the wrong number. Nearly always somebody is more than 5 minutes better off at the second place (73 to 94%).
+- **How to get out of the circle:** 1. If the averages lie within 5 minutes, stop comparing them. 2. Look at the lines per person instead: who gains, who loses, and whose turn is it? The card has them. 3. If nobody minds, take the one with the nicer café, or draw lots; that costs 2 to 7 minutes on average.
+- **For the page,** one sentence in the explanation: **"Two places within 5 minutes of each other are equally good on average. Then look at who has the longer trip."** It names no place and makes no list. The "5 minutes" fits what the real delays gave (genetics-search, planned and real).
+
+**Would a visitor notice it, and miss it?** As a sentence, only those who read explanations. As a line in the card when two places are compared ("on average equal; for Anna 25 min less, for Ben 20 more") a group would notice it at once. Several sessions have trials that compare two places; this line could go there. For the owner to decide.
+
+**Where it breaks down.** All three places come from the best colour on purpose, so they are alike by design; a group may hold on to a worse one for good reasons. Time only. The person who feels it most is always the extreme one.
+
+## 51. "The map says 48 minutes. Is that long or short for me?"
+
+**What is known**
+- Hardly anybody wants a way of zero minutes. In a survey of 1,300 employed people around San Francisco the wish was 16 minutes on average ([press release](https://www.ucdavis.edu/index%2ephp/news/commuting-may-have-its-merits), search excerpt); 52% had a longer way than they liked, 7% a shorter one ([Redmond and Mokhtarian 2001](https://link.springer.com/article/10.1023/A:1010366321778), abstract).
+- People with a long way call a longer way ideal and bearable. Still, 97% of them had more than they wished for (Kunming, [He and Zhao 2016](https://doi.org/10.1016/j.iatssr.2016.08.001), abstract).
+- Car drivers around Amsterdam thought public transport took 2.3 times as long as their car. About half of the gap was wrong perception, and it was smaller for those who use it ([van Exel and Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), abstract).
+- In Germany 29% of employed people need 30 minutes or more to work ([bpb, 2024](https://www.bpb.de/themen/soziale-lage/demografischer-wandel/576748/pendelmobilitaet-in-deutschland-hintergruende-zahlen-und-folgen/), search excerpt; all means of travel).
+
+**So there is no number that is long for everybody.** Two answers are honest:
+- **Compare with a trip you know:** exists ("as long as to X", 6; trips you know on the time scale, medical imaging 5x).
+- **Count how often.** 48 minutes there and back:
+
+| How often | a year | in whole days |
+|---|---|---|
+| to work, 220 days | 352 h | 15 |
+| two days a week, 100 days | 160 h | 7 |
+| once a month | 19 h | 1 |
+| four times a year | 6 h | a quarter |
+
+**For the page:** nothing new. The table could serve as an example in an explanation of the weights ("how often?"). A line "that is 15 days a year" in the card would push: the same difference written on a larger scale counts for more (fair division, 15).
+
+**Would a visitor notice it, and miss it?** The yearly figure: noticed, yes, and hardly forgotten; missed, no. I would leave it out.
+
+## 52. "I'm moving. Which trips do I forget to think of?"
+
+**What is known**
+- People asked what matters to them in an important decision left out nearly half of what they later called important, and what was missing mattered almost as much ([Bond and others 2008](https://doi.org/10.1287/mnsc.1070.0754), abstract). **Names of categories helped,** and so did the warning that something is missing ([2010](https://doi.org/10.1287/deca.1100.0172), abstract by way of a search).
+- With money it is the unusual that is forgotten: people predict from a typical week. Asking "why might it be different from usual?" made the predictions better (ten studies, 6,044 people, [Howard and others 2022](https://doi.org/10.1177/00222437211068025), abstract; also [Sussman and Alter 2012](https://doi.org/10.1086/665833), abstract).
+- For trips I found no such study. The transfer is mine.
+
+**Does forgetting cost anything on our map?** Less than one fears; the session on fair division has measured it (its sections 14 and 40). If the weights say how often, a rare trip hardly moves the best area, and from four places on most sets hold one that changes nothing. What a forgotten trip costs is the surprise: the parents are four hours away, and the map was never asked.
+
+**For the page,** one line under the search field, for somebody with one place entered: **"Also think of: school or nursery, parents, friends, sports, doctor, airport."** Words, no buttons; nothing is entered for the visitor.
+
+**Would a visitor notice it, and miss it?** Notice: yes, it stands where one is typing. Miss: hardly, but whoever thinks "oh, the parents" has got more out of the map. For meeting friends the line would be wrong and in the way; so perhaps only in the explanation or an example for moving. For the owner to decide.
+
+**Where it breaks down.** Each added place dilutes the picture if the weights stay equal: with one friend entered the best home is mostly over an hour from work (fair division, 14). So the line belongs together with "how often", not without it.
