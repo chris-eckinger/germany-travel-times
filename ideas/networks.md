@@ -144,7 +144,7 @@ The time until the map is complete is not comparable here: the "before" run coul
 | The walks moved into files of their own | once | all 36 |
 | **Numbers of the crossings between regions** | **always, as soon as one crossing is new anywhere before them** | every region with crossings |
 
-- `build.cpp` numbers the crossings in the order in which it meets them (the map `pn`), over all regions together. One new line between two regions in Germany therefore renames the files in Britain too. These numbers are 49 KB of about 85 MB unpacked, but one changed number makes a new file.
+- `build.cpp` numbers the crossings in the order in which it meets them (the map `pn`), over all regions together. One new line between two regions in Germany therefore renames the files in Britain too. These numbers are 49 KB of about 83 MB unpacked, but one changed number makes a new file.
 - **Remedy for a later update:** read the crossings of the version before first and give new ones the numbers behind them. Not tried; to be checked is whether the page accepts numbers that are no longer in use.
 - **What it brings:** nothing for the coming version. Later it helps only where the timetable of a region stays exactly the same, for example when one country is exchanged; when all are fetched anew, nearly every file changes anyway. The cut has to stay the same too.
 
