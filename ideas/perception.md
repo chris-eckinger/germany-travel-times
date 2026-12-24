@@ -45,7 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 39 | **An uneven beat:** does the map stutter while the page calculates? (section 36) | inspiration, a check | no; the map also fills while it is dragged, 95% after 3.5 instead of 2.4 s | nothing to build |
 | 40 | **How much faster is noticeably faster?** (section 37) | method, from hearing tempo | under about a fifth hardly anybody notices; most trials here are far above | rule of thumb for choosing |
-| 41 | **Hear the map, as an instrument** (section 38) | built as a trial, three sounds to choose from | silent until pressed, no faults on laptop and phone size; not yet heard by a person | the owner chose the harp, for everyone; patches/hear-the-map.patch for 30e45236 |
+| 41 | **Hear the map, as an instrument** (section 38) | built, a harp | silent until pressed, no faults on laptop and phone size; the owner has heard the harp, not yet the low note | the owner chose the harp, for everyone; patches/hear-the-map.patch for 30e45236 |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
