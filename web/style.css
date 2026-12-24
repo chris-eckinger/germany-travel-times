@@ -285,3 +285,6 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
 body.shortCard #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } body.shortCard :is(.selectionHead, #selectionValues, #addPlaceButton) { width: 100%; }
 body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsWindow #addPlaceButton { width: auto; } body.shortCard.showsWindow #moreButton { order: 2; }
 @media (max-width: 700px) { #moreButton { min-height: 38px; } }
+/* Trial "cardnow": numbers of the large tile, until the exact ones are there */
+#selectionValues.isAbout, #selectionValues.isAbout b { color: var(--ink2); font-weight: 400; }
+.eachTime.isComing { visibility: hidden; }
