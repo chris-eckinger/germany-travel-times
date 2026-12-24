@@ -2020,6 +2020,17 @@ So between homes about a quarter of the large errors go, not half as between sto
 
 **When the bounds contradict each other** (the lower above the upper, from rounding or walks of different files): in 0.00 to 0.04% of the pairs between homes, 0.03 to 0.09% in the test with stops. Fixed rule: the way by the stop counts. In 1,194 such pairs its middle error was 0.4 (Netherlands), 0.6 (Norway) and 0.8 minutes (France), against 2.0, 1.7 and 3.9 for the straight line.
 
+**Old walks against the new ones** (tiles starting at their houses, claude/always-on-timetables 6eb590f9, `known_walks_new.py`, then `known_walks.py`). Share of direct walks that are off by more than 5 minutes, measured on walks from stops to tiles with at least one shared stop 4 minutes or more away:
+
+| Country | Old walks: straight line | with the known walks | New walks: straight line | with the known walks |
+|---|---|---|---|---|
+| Luxembourg | 13 % | 6 % | 16 % | 8 % |
+| Slovenia | 33 % | 18 % | 41 % | 22 % |
+| Belgium | 20 % | 10 % | 23 % | 11 % |
+
+- The known walks help as much as before: they about halve the large errors. The new walks do not contradict each other in any of the three countries (in Belgium 0.004 % of the old ones did).
+- The straight line fits the new walks a little worse. Part of it may be that the line still begins at the middle of the tile and the new walk at the houses; not separated here. The new tables also hold more walks (Slovenia 16 % more pairs), so the two columns are not exactly the same walks.
+
 **Built** (`known_walks.patch`, renewed on claude/always-on-tiles 008b718e; only two import lines had to be fitted. With the timetables of that page it was checked again against the search without regions, 8 places, 209,280 values: all equal). The first version of this note said it needs the engine. That holds only for the older page; the page of today has the walks at hand. No line of the engine changes, only the direct walks handed to it: in the map's worker, in long lists, in the search by regions, in the older page and in the native program for ready-made lists.
 - *Same values everywhere.* 8 places in the Netherlands, Belgium, Norway, France and Germany, four of them at a border, both directions, 8,720 tiles around them, 24 hours: the page and the search without regions agree in all 418,560 values. Six places as an ordinary and as a long list: the same in 2,520 tiles. The native program agrees at five of the eight places. At the other three (Ålesund, Halden, Flensburg) it differs where the straight line crosses open water: it never had the page's rule for that.
 - *Cost at phone size.* 6 to 25 ms more for all tiles of the picture together (90,000 to 198,000). First colours changed by -0.2 to +0.3 s, which is the usual spread of this measurement; memory is the same. Not measured on a real phone.

@@ -200,6 +200,8 @@ for a in 0 240; do python3 $OLDPWD/ideas/medical-imaging/known_walks.py $W $a; d
 (cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -w -I. -I$T/../.. -o $W/known_walks_map ideas/medical-imaging/known_walks_map.c -lm); $W/known_walks_map $W/in 0 $HOMES
 # the same in other countries: F from export_fine.mjs (tiles, then days weekday)
 for c in netherlands norway france; do python3 $OLDPWD/ideas/medical-imaging/known_walks.py $W 240 $F $c 12000; done
+# old and new walks of a delivered country: D/old/COUNTRY and D/new/COUNTRY with the files named in known_walks_new.py; PREP = folder prep of claude/always-on-timetables
+python3 -I $OLDPWD/ideas/medical-imaging/known_walks_new.py $D $PREP luxembourg slovenia belgium; for c in luxembourg slovenia belgium; do for v in old new; do python3 $OLDPWD/ideas/medical-imaging/known_walks.py $W 240 $D/$v/$c $c 12000; done; done
 # from home to home: G = border strips of claude/always-on-timetables and claude/always-on-tiles, unpacked with walking/border_strip.py, two countries joined with walking/merge_walk_graphs.py
 (cd $OLDPWD && gcc -O2 -o $W/walks_between_homes ideas/medical-imaging/walks_between_homes.c); python3 $OLDPWD/ideas/medical-imaging/walks_between_homes.py $F $G/nl-be $W/walks_between_homes 200 netherlands,belgium
 # the patch in a page: apply known_walks.patch to web/ and engine/, and its web part to docs/trial (git apply --directory=docs/trial -p2); P = that working copy
