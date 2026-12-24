@@ -1170,3 +1170,26 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 - Where regional buses are missing as well, the times on the edge of a town are half an hour out. There "can be quicker" says too little.
 
 **Limits.** An estimate from German towns; other countries may run more or fewer buses. Only trips at 6 to 22 o'clock, only two far cities. Whoever is left without a bus is taken to walk. The towns were picked by hand, and the station is not the middle of every town. No correction of the map's numbers is meant: the single home can differ a lot from the average.
+
+## Is all of tomorrow needed? (web search: personal PageRank; 24 December) – small gain, not recommended
+
+**Principle.** How near is every page to one given page? The methods for that differ in one thing: go through the whole web again and again, or work only where something still moves. The best do both, and leave out what can no longer change the answer. Read: "Efficient Algorithms for Personalized PageRank Computation: A Survey" ([2403.05198](https://arxiv.org/abs/2403.05198), a machine-made summary only); "Unifying the Global and Local Approaches: An Efficient Power Iteration with Forward Push" ([2101.03652](https://arxiv.org/abs/2101.03652), abstract and a few lines on the change from one to the other).
+
+**Here.** Our search goes through every departure of today and of all of tomorrow. Tomorrow counts only for those who left today and are still on the way. So: read tomorrow only up to some hour.
+
+**Trial** (`trials/tomorrow/`): Germany alone, weekday, 8 places drawn by residents, mean of 6 to 22 o'clock at 6,000 homes and 6,000 tiles drawn by area. Two runs side by side on one computer, so the times are rough:
+
+| Tomorrow read up to | Search "to" | Search "from" | Homes off by a minute or more (to / from) | Homes with another colour (to / from) |
+|---|---|---|---|---|
+| 24:00 (today) | 100% | 100% | none | none |
+| 20:00 | 90% | 93% | none | none |
+| 18:00 | 86% | 95% | 0.004% / none | none |
+| 16:00 | 77% | 94% | 0.06 / 0.015% | 0.004 / 0.002% |
+| 14:00 | 68% | 86% | 0.9 / 0.04% | 0.05 / 0.002% |
+
+**Why not.**
+- The page shows all of Europe. A trip of 20 hours that starts in the evening ends tomorrow evening; there the cut would give wrong times. That was not measured, but it follows from the method. In Germany almost no trip is that long.
+- Even within Germany it is not exact: at single stations (not tiles) with one departure in the afternoon, the time was up to 3 hours off with a cut at 20:00.
+- The gain is a tenth of the search, and the search is only a part of what the page does.
+
+**Where it could be used:** calculations for Germany alone that run for long, such as rankings over many places, if an error at a few remote stations does no harm.
