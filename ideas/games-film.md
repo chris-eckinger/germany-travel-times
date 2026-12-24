@@ -42,6 +42,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 35 | **Taught by the level, not by text:** which sentences could go? | method, no new trial needed | phone: 51 words on the first screen, nothing to cut; laptop: 201, a third of them in two notes on hours that say nothing yet. The trial of 26 already removes both |
 | 36 | **Own marks on the map:** find a spot again and see its time change | method (map pins in open-world games), suggestion, trial built | in a small test with simulated readers all ten looked for a way to remember a spot, and several would have made it a place by mistake, which changes every average |
 | 37 | **One place alone:** see the map through one of the group, and back | method (switching between the characters of a group), suggestion, trial built | today only by setting the weights of all others to 0; with the trial one tap, the new map stands after 0.5 to 1.0 s |
+| 38 | **"Why did I lose?"** One line that explains a surprisingly long time | method (the replay after a defeat), measured, dropped | 3 to 7% of inhabited spots take much longer than usual for their distance; the two reasons the page could name explain only 33 to 46% of these |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1100,6 +1101,29 @@ These seconds come from a slow test computer without a graphics chip; how long i
 **Next to it:** "Your places at the same scale" (`ideas/astro-physics.md`, 42) shows the places side by side in pictures of their own, to compare how far each reaches. This one stays on the map.
 
 **Limits.** Not tried with people. The legend gets 33 pixels higher on the phone. With five or six places the names are cut short. Not tried together with other trials, "Longest trip" or "Compare".
+
+## 38. "Why did I lose?" One line for a surprising time (games): dropped
+
+**The principle.** After a defeat some games show the decisive moment once more, with the reason. One then blames oneself and not the game. (General knowledge, no source read.)
+
+**Here.** Somebody taps a village 40 km away and reads 4 hours. Is the page wrong? One line with the reason would help. Two reasons lie in the page already:
+
+- **"Some hours are much quicker":** the average is spoiled by long waits.
+- **"Nearby it is much quicker":** only the last stretch is slow.
+
+**Measured** (`why.js`, page state 56b66084, up to about 90 km around three cities, on squares spread over the area, spots with 30 residents or more). "Surprising" is a time at least 1.5 times and 30 minutes longer than the middle of all spots at the same distance. "Explained" means that a reason accounts for half of the surplus.
+
+| From | Spots | Surprising | Explained by quicker hours | By a quicker spot within 5 km | By one of the two |
+|---|---|---|---|---|---|
+| Frankfurt | 553 | 30 (5%) | 7% | 27% | 33% |
+| Göttingen | 423 | 13 (3%) | 31% | 15% | 46% |
+| Rostock | 127 | 9 (7%) | 44% | 0% | 44% |
+
+**Dropped.** The line would stay silent in more than half of the cases in which it is wanted. Most often the whole surroundings are badly connected at every hour, and that the colours show already. For a full answer the page would have to know the journey itself, which it does not keep.
+
+**Limits.** Few surprising spots (52 in all), three cities, one direction and day. The limits "1.5 times" and "half" are my choice.
+
+**Next to it:** which places are surprisingly near or far for their distance is measured in `ideas/medical-imaging.md`, 5l.
 
 ## Reading: what is read and what is open
 
