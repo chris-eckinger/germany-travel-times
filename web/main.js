@@ -2822,13 +2822,13 @@ const setsOf = (key) => (countries ? countries.sets.map((set) => countryIndex.se
 // The sources of the additional sets of a country, each with its own licence, apart from the country's own.
 const setCredits = (key) => setsOf(key).map((set) => " · " + escapeText(set.name) + " (additional set): timetable " + set.sources.map(linkText).join("; ") + ", walks to its stops " + linkText(set.walks_source)).join("");
 // The credits: what holds for the whole map, then every country in use, Germany among them, in alphabetical order.
-// The additional sets that the averages of the start map were calculated with as well.
+// The additional sets: the averages of the start map were calculated without them.
 const startMapSets = () => [...new Set([HOME_KEY, ...(countries ? countries.keys : [])].flatMap((key) => setsOf(key).map((set) => escapeText(set.name))))].join(" and ");
 function allCredits() {
   const ofCountries = [["Germany", GERMAN_CREDITS], ...(countries ? countries.keys : []).map((key) => { const country = countryIndex.countries[key]; return [country.name.replace(/^the /, "The "), "timetable " + linkText(country.timetable) + ", residents " + linkText(country.residents_source) + setCredits(key)]; })];
   const sortName = ([name]) => name.replace(/^The /, "");
   ofCountries.sort((first, second) => sortName(first).localeCompare(sortName(second), "en"));
-  return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("") + (regionMap && regionMap.index.startMap ? "<br><b>Map before the first place</b>: averages calculated from all timetables, walking paths and residents named here" + (startMapSets() ? ", those of " + startMapSets() + " included" : "") + "." : "");
+  return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("") + (regionMap && regionMap.index.startMap ? "<br><b>Map before the first place</b>: averages calculated from all timetables, walking paths and residents named here" + (startMapSets() ? ", without those of " + startMapSets() : "") + "." : "");
 }
 const aboutSets = (key) => setsOf(key).map((set) => "<b>" + escapeText(set.name) + "</b>: an additional set under a licence of its own. It is kept in files of its own and brought together with the timetable of " + escapeText(countryNames([key])) + " only in this browser. " +
   set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + notesThatCount(set.notes).map(escapeText).join(" ") + "<br><br>").join("");

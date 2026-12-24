@@ -1,5 +1,10 @@
-# Saved picture and copied text: which trips they show
+# Small corrections for the published page
 
-With "D-Ticket only" chosen, the title of the map says so, but the saved picture and the copied text did not. `ticket-in-picture-and-text.patch` adds the words to both, on the published state: it applies to `web/main.js` of 1b816bc2 (`patch -p1`). The interface branch has the same change already, with "longer changes" as well.
+`live-words.patch` holds two corrections that the interface branch has already:
 
-Check: `node checks/site/shared_words_check.js <site folder> <page>`. Tried in Chromium on a copy of the published page, laptop size.
+1. With "D-Ticket only" chosen, the title of the map says so, but the saved picture and the copied text did not. Now both do.
+2. The credits and `start-map-sources.txt` said that the averages of the start map include the additional sets of Paris and Lyon. They were calculated without them. Now both say so.
+
+It applies with `patch -p1` to `web/main.js` of 1b816bc2, which the published page was packed from, and to `start-map-sources.txt` in the regions folder of the published page. `prototype/add_start_map.py`, which writes that file, is corrected on the interface branch.
+
+Check: `node checks/site/shared_words_check.js <site folder> <page>`. Tried in Chromium on a copy of the published page, laptop and phone size.

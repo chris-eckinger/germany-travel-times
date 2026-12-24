@@ -20,6 +20,7 @@ let failed = 0; const check = (what, isGood, detail = "") => { if (!isGood) fail
     if (size === "phone") { await tab.click("#selectionClose"); await tab.click("#panelHeader"); await tab.waitForTimeout(500); }
     await tab.evaluate(() => { painted.length = 0; }); const [file] = await Promise.all([tab.waitForEvent("download", { timeout: 60000 }).catch(() => null), tab.click("#pictureButton")]), said = plain((await tab.evaluate(() => painted)).join(" "));
     check(name + ": the saved picture", file && /By public transport/.test(said) && (words ? said.includes(", " + words + ".") : !/D-Ticket|longer/.test(said)), (/By public transport.*?\.[^.]*\./.exec(said) || [said.slice(0, 200)])[0]);
+    if (name === "usual") { const credits = await tab.evaluate(() => (/Map before the first place.*/.exec(document.getElementById("creditsText").textContent) || [""])[0]); check("the credits say that the start map was calculated without the additional sets", /without those of .*Paris.*Lyon.*\.$/.test(credits), credits); }
     check(name + ": no error on the page", !errors.length, errors.join("; ")); await context.close();
   }
   console.log(failed ? "FAILED: " + failed : "ALL PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
