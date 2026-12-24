@@ -56,6 +56,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 45 | **Parents move: near one child, or in the middle?** | example text with picture; the weights exist | the middle leaves nobody close by: with "Short and fair" a child within 30 minutes for only 2 to 8% of the families; near the right child the average is 7 to 21 minutes above the best; counting one child 3 times finds it for 95 to 98% | works in the trial; a suggestion for an example, and a limit of "Short and fair" |
 | 46 | **Two sides of a wedding:** does every guest count, or every family? | example text; the weights and views exist | sizes 3 to 2: with every guest counted the larger side travels 99 minutes, the smaller 308; both sides counted the same with "Short and fair": 201 and 202 | works in the trial; an example for groups with two camps |
 | 47 | **Is your district's main town in the right place?** | picture and table, local version of 44 | in 142 of 262 rural districts the main town is clearly the one its residents reach best, in 72 it is too close to call, in 48 another town is better, in 22 of them by over 10 minutes | a picture, nothing to build; a story for local readers |
+| 48 | **The same for France: is the prefecture in the right place?** | picture and table, twin of 47 | 85 départements: prefecture clearly best in 58, too close to call in 18, another town clearly better in 9, in 8 of them by over 10 minutes | a picture; shows that the story works outside Germany |
+| 49 | **On horseback to the district's main town** | picture, an old promise as a measure | a horse at 8 km/h, starting at once, beats public transport with its waiting for 23% of residents (Germany) and 30% (France), mostly close to town | catchy, but touchy: read "Where it breaks down" first |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1577,6 +1579,67 @@ All 262 are in [`districts.csv`](fair-division/districts.csv).
 
 Sources of the data: borders © BKG (2026), dl-de/by-2-0, VG2500; towns GeoNames, CC BY 4.0. **Kind:** picture.
 
+## 48. France: is the prefecture in the right place?
+
+**Principle.** In 1789 and 1790 France argued over exactly the question of section 47. The plan for the départements knew one rule for the main towns, the geometric middle; the towns answered that the place where trade, offices and people already are should count. The result was a compromise ([Ozouf-Marignier 1984](https://doi.org/10.3406/aru.1984.1137), abstract). Laon against Soissons, Saintes against La Rochelle, Saint-Flour against Aurillac were typical duels ([Ozouf-Marignier 2000](https://doi.org/10.3406/rnord.2000.3012), abstract).
+
+![Départements of France: prefecture best reached, too close to call, or another town better](fair-division/prefectures.png)
+
+**Test** (`prefectures_draw.py`, `workplaces.c`, `districts.py`). As in section 47: 120 residents per département (10,200), the prefecture and eight other large towns each (765 towns). A tile belongs to the département of the nearest commune. Left out: greater Paris and Lyon (their city transport is a set of its own) and Corsica (its trains are missing).
+
+| | Départements (85) | German districts (262) |
+|---|---|---|
+| main town clearly best | 58 (68%) | 142 (54%) |
+| too close to call | 18 (21%) | 72 (27%) |
+| another town clearly better | 9 (11%) | 48 (18%) |
+
+| Département | Prefecture | Better | Difference (90% range) |
+|---|---|---|---|
+| Saône-et-Loire | Mâcon 4 h 20 | Chalon-sur-Saône 3 h 19 | 61 min (50 to 71) |
+| Finistère | Quimper 4 h 07 | Brest 3 h 26 | 41 (13 to 71) |
+| Haut-Rhin | Colmar 1 h 55 | Mulhouse 1 h 27 | 28 (21 to 34) |
+| Oise | Beauvais 3 h 10 | Creil 2 h 43 | 27 (12 to 43) |
+| Marne | Châlons-en-Champagne 3 h 23 | Reims 2 h 58 | 24 (10 to 39) |
+
+All 85 are in [`prefectures.csv`](fair-division/prefectures.csv).
+
+- **The old duels are visible today:** Reims and Brest are larger than their prefectures and easier to reach. Laon is too close to call.
+- **Not new as a question:** a study of counties in Romania asks which town would be the better centre, by road distances weighted with residents ([Magyari-Sáska 2019](https://doi.org/10.21163/gt_2019.142.05), read in part). With timetables I found none.
+
+**Where it breaks down.** As section 47, and: the open timetables of France are less complete than the German ones, so times are upper limits. Few departures are in the data around Tulle, Guéret, Foix and Lons-le-Saunier; Tulle (Brive 22 minutes better) is therefore not named in the picture. The cause was not looked at. The two countries' shares should not be read as a contest: départements are larger.
+
+Sources of the data: timetables transport.data.gouv.fr, joined version under ODbL 1.0 (publishers in `countries/france.md` of the France branch), walks © OpenStreetMap contributors (ODbL); residents Kontur (CC BY 4.0); towns GeoNames (CC BY 4.0). **Kind:** picture.
+
+## 49. On horseback to the district's main town
+
+**Principle.** The départements are said to have been cut so that everybody could ride to the main town and back within a day (the French state archives give this rule; seen only as a search excerpt, the page itself did not open for me). An old promise is a measure everybody understands: is public transport quicker than the horse today?
+
+![Travel time to the main town by distance: horse, France, Germany](fair-division/horse.png)
+
+**Test** (`horse.py`, the residents of sections 47 and 48). Horse: 8 km/h, about the pace of a late 18th-century stagecoach ([Wikipedia](https://en.wikipedia.org/wiki/Stagecoach)) and close to the five Roman miles an hour once reckoned for the Roman post ([Eliot 1955](https://doi.org/10.2307/1086706), abstract; disputed there as too fast); way = 1.3 times the straight line; it starts at once. Public transport: Mon-Thu average, 6 to 20 h, waiting included. Every district counts the same.
+
+| Straight distance | Germany: minutes / horse quicker for | France: minutes / horse quicker for | Horse, minutes (Germany / France) |
+|---|---|---|---|
+| under 5 km | 25 / 82% | 31 / 78% | 19 / 24 |
+| 5-10 km | 55 / 19% | 65 / 39% | 75 / 71 |
+| 10-20 km | 77 / 5% | 113 / 30% | 140 / 147 |
+| 20-30 km | 105 / 1% | 171 / 24% | 231 / 242 |
+| 30-50 km | 124 / 0% | 238 / 18% | 346 / 383 |
+| **all** | **69 / 23%** | **150 / 30%** | 121 / 259 |
+
+- **Germany:** beyond 10 km the horse has almost no chance; its wins are close to town, where a bicycle wins as well.
+- **France:** at 20 to 30 km it still wins for one in four. In 5 départements it is quicker for most: Creuse, Lozère, Hautes-Pyrénées, Mayenne, Cantal.
+- **It hangs on the speed:** at 6 km/h 13% and 12%, at 12 km/h 45% and 59%.
+
+**Would a visitor notice it, and miss it?** As a headline yes, on the page no. It is the simplest way so far to say how good or bad a time is.
+
+**Where it breaks down.**
+- **Waiting decides.** The horse stands saddled, the bus runs perhaps three times a day. Whoever plans by the timetable waits less; then the horse wins much less often. That has to stand beside the picture.
+- Missing timetables make public transport look slower than it is, above all in France; on-call buses are mostly missing in both. **I would not publish the French share or the names of départements before their gaps are checked;** Guéret is one of the places with few departures in the data.
+- 8 km/h is a pace for a ride of a few hours; there and back over 50 km no horse does that in a day.
+
+**Kind:** picture for a story.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1689,3 +1752,5 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 40. Second home after a separation (section 45): `python3 second_home.py <folder of the workplaces>` (a minute).
 41. Two sides, and the rule for a place that must be close (sections 45 and 46): `python3 two_sides.py <folder of the workplaces>` (a few minutes).
 42. District seats (section 47): `districts_draw.py` (needs pyshp, pyproj, VG2500 of the BKG and DE.txt of GeoNames), `workplaces` with its two lists (a quarter of an hour on 4 processors), `districts.py <folder> districts.csv`, `districts_picture.py`; the usage is in the first lines.
+43. France (section 48): write the engine inputs with `export_inputs.mjs` for `france` from the site of the France branch, with two streams added to `tiles.bin`: `population` (residents per tile) and `first_foreign` (the number of Germany's tiles); give `canonical` as third argument to `loadJoinedChangeTimes`. Then `prefectures_draw.py`, `workplaces` (7 minutes on 4 processors), `districts.py <folder> prefectures.csv`, `prefectures_picture.py`.
+44. The horse (section 49): `horse.py <folder>` for both countries, then `horse_picture.py`.

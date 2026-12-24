@@ -1,0 +1,86 @@
+district,seat,minutes_seat,best_other_town,minutes_other,difference,low_90,high_90
+01,Bourg-en-Bresse,181,Ambérieu-en-Bugey,212,-31,-42,-22
+02,Laon,234,Tergnier,230,4,-9,18
+03,Moulins,241,Vichy,243,-1,-11,10
+04,Digne-les-Bains,224,Oraison,235,-11,-26,7
+05,Gap,193,Chorges,207,-13,-23,-4
+06,Nice,88,Saint-Laurent-du-Var,76,12,9,15
+07,Privas,229,Guilherand-Granges,229,0,-12,13
+08,Charleville-Mézières,182,Rethel,210,-28,-39,-18
+09,Foix,197,Varilhes,207,-11,-15,-6
+10,Troyes,134,Saint-André-les-Vergers,132,2,1,3
+11,Carcassonne,178,Lézignan-Corbières,201,-23,-32,-14
+12,Rodez,234,Sébazac-Concourès,260,-26,-29,-22
+13,Marseille,91,Marseille 13,94,-4,-5,-3
+14,Caen,136,Mondeville,142,-6,-7,-5
+15,Aurillac,250,Vic-sur-Cère,298,-48,-60,-36
+16,Angoulême,167,Soyaux,179,-11,-13,-10
+17,La Rochelle,216,Rochefort,205,11,2,21
+18,Bourges,229,Saint-Germain-du-Puy,239,-10,-13,-7
+19,Tulle,240,Brive-la-Gaillarde,218,22,9,35
+21,Dijon,120,Fontaine-lès-Dijon,129,-9,-10,-8
+22,Saint-Brieuc,231,Ploufragan,244,-13,-14,-12
+23,Guéret,277,Aubusson,274,3,-23,26
+24,Périgueux,249,Coulounieix-Chamiers,270,-21,-23,-19
+25,Besançon,188,Montbéliard,214,-27,-40,-10
+26,Valence,135,Romans-sur-Isère,147,-12,-16,-7
+27,Évreux,240,Louviers,252,-11,-24,0
+28,Chartres,145,Maintenon,189,-44,-48,-39
+29,Quimper,247,Brest,206,41,13,71
+30,Nîmes,161,Beaucaire,201,-40,-47,-33
+31,Toulouse,96,Ramonville-Saint-Agne,112,-15,-17,-14
+32,Auch,255,Gimont,315,-60,-72,-48
+33,Bordeaux,115,Talence,117,-3,-4,-1
+34,Montpellier,130,Sète,141,-11,-18,-4
+35,Rennes,124,Cesson-Sévigné,143,-19,-21,-17
+36,Châteauroux,197,Saint-Maur,213,-16,-18,-14
+37,Tours,130,Saint-Avertin,142,-11,-13,-10
+38,Grenoble,123,Voiron,136,-13,-19,-7
+39,Lons-le-Saunier,265,Poligny,278,-13,-22,-2
+40,Mont-de-Marsan,284,Dax,277,7,-14,28
+41,Blois,224,Vineuil,233,-9,-13,-6
+42,Saint-Étienne,135,Andrézieux-Bouthéon,147,-12,-17,-7
+43,Le Puy-en-Velay,209,Brives-Charensac,216,-6,-9,-4
+44,Nantes,142,Saint-Sébastien-sur-Loire,154,-11,-14,-9
+45,Orléans,193,Fleury-les-Aubrais,201,-9,-10,-7
+46,Cahors,244,Pradines,264,-20,-23,-17
+47,Agen,211,Villeneuve-sur-Lot,220,-8,-22,6
+48,Mende,294,Marvejols,322,-29,-47,-13
+49,Angers,178,Avrillé,196,-17,-19,-16
+50,Saint-Lô,281,Valognes,279,2,-20,23
+51,Châlons-en-Champagne,203,Reims,178,24,10,39
+52,Chaumont,246,Langres,279,-33,-49,-17
+53,Laval,224,Changé,239,-15,-17,-13
+54,Nancy,131,Maxéville,135,-4,-5,-3
+55,Bar-le-Duc,211,Verdun,225,-14,-32,6
+56,Vannes,193,Lorient,199,-6,-16,5
+57,Metz,121,Montigny-lès-Metz,126,-5,-6,-4
+58,Nevers,237,Varennes-Vauzelles,244,-6,-7,-5
+59,Lille,102,Roubaix,112,-9,-12,-7
+60,Beauvais,190,Creil,163,27,12,43
+61,Alençon,283,Argentan,278,4,-13,20
+62,Arras,208,Lens,209,-1,-8,6
+63,Clermont-Ferrand,155,Beaumont,159,-4,-4,-3
+64,Pau,190,Billère,190,0,-1,2
+65,Tarbes,141,Barbazan-Debat,177,-36,-40,-31
+66,Perpignan,104,Cabestany,120,-16,-18,-13
+67,Strasbourg,79,Lingolsheim,97,-17,-19,-15
+68,Colmar,115,Mulhouse,87,28,21,34
+70,Vesoul,244,Lure,254,-11,-23,3
+71,Mâcon,260,Chalon-sur-Saône,199,61,50,71
+72,Le Mans,147,Allonnes,162,-14,-17,-12
+73,Chambéry,137,La Motte-Servolex,150,-13,-15,-12
+74,Annecy,141,Annemasse,138,3,-8,15
+76,Rouen,135,Sotteville-lès-Rouen,140,-4,-5,-3
+79,Niort,240,Aiffres,269,-30,-33,-26
+80,Amiens,191,Abbeville,233,-42,-55,-27
+81,Albi,157,Castres,170,-13,-29,1
+82,Montauban,140,Castelsarrasin,181,-41,-50,-33
+83,Toulon,157,La Garde,162,-5,-7,-3
+84,Avignon,125,Le Pontet,133,-8,-9,-6
+85,La Roche-sur-Yon,241,Les Sables-d'Olonne,265,-23,-38,-8
+86,Poitiers,163,Saint-Benoît,190,-27,-30,-24
+87,Limoges,123,Isle,134,-12,-13,-10
+88,Épinal,190,Thaon-les-Vosges,215,-25,-28,-22
+89,Auxerre,211,Migennes,206,5,-5,14
+90,Belfort,65,Valdoie,69,-3,-5,-2
