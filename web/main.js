@@ -1419,7 +1419,25 @@ function markLegend(tile, orShown) {
   mark.style.cssText = "left:" + (inside.left - around.left - 2) + "px;top:" + (inside.top - around.top - 3) + "px;width:" + (inside.width + 4) + "px;height:" + (inside.height + 6) + "px;background:" + field.style.background;
   bar.parentElement.append(mark);
 }
+// Trial "backcloses": the Back key of an Android phone, or Esc, closes what is open instead of leaving the map. The browser has this built in ("CloseWatcher"); where it is missing (Safari) nothing changes. The address and the steps back stay as they are.
+let closer = null;
+const openLayer = () => document.querySelector("#toScale, #twoAxes");
+function watchClosing() {
+  if (trialChoice("backcloses") !== "on" || !("CloseWatcher" in window)) { if (closer) { closer.destroy(); closer = null; } return; }
+  if (!state.selection) { if (closer) { closer.destroy(); closer = null; } return; }
+  if (closer) return;
+  closer = new CloseWatcher();
+  closer.onclose = () => {
+    closer = null;
+    // A view lying over the map goes first; it listens for Esc itself.
+    if (openLayer()) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); watchClosing(); return; }
+    element("selectionClose").click();
+  };
+}
+// Esc belongs first to the search field and to a view lying over the map; then the card stays.
+addEventListener("keydown", (event) => { if (closer && event.key === "Escape" && event.isTrusted && (openLayer() || (event.target.closest && event.target.closest("input, select, .searchResult")))) event.preventDefault(); }, true);
 function renderSelection() {
+  watchClosing();
   renderMarks();
   const card = element("selectionCard"), selection = state.selection;
   card.hidden = !selection; renderExample();
@@ -1910,13 +1928,14 @@ async function savePicture() {
     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
     const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
     const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
-    if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Average of all places, some count more than others." : "Average of all places.");
+    if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
     if (filterInForce()) lines.push("Only tiles within " + timeText(filterInForce()) + ".");
     if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
     const best = bestTime(), shortest = names.length > 1 ? Math.round(best / 15) * 15 : Math.round(best), ranges = showsWindow() ? [{ label: longestShown() ? "From the best place in this area (left) to worse ones (right)" : "From the shortest time in this area (left) to longer ones (right)", colours: WINDOW_COLOURS, widths: WINDOW_COLOURS.map((colour, number) => windowWidth(number)), opacity: settings.hexagonOpacity, times: WINDOW_LABELS.map((above) => ({ at: above / WINDOW_SPAN, text: minutesText(shortest + above) })) }] : [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const blob = await makePicture({ map: mapView.map, places: shown.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), title, lines, ranges,
-      credits: ["Estimates from published timetables; made on " + made + " with " + location.host + location.pathname, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles. Timetables: for Germany DELFI e.V. via gtfs.de (CC BY 4.0), changed for this map. Sources of all countries: " + new URL("legal-notice.html", location.href).href.replace(/^https?:\/\//, "")] });
+      tileStrength: settings.hexagonOpacity,
+      credits: ["Make a map like this for your own " + (names.length > 1 ? "places" : "place") + ": " + (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), "Estimates from published timetables; made on " + made, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles. Timetables: for Germany DELFI e.V. via gtfs.de (CC BY 4.0), changed for this map. Sources of all countries: " + new URL("legal-notice.html", location.href).href.replace(/^https?:\/\//, "")] });
     await handOver(blob, "travel-times.png");
   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
 }
