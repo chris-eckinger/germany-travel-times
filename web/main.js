@@ -1463,7 +1463,7 @@ function renderSelection() {
   if (isTidy() && placeNumber >= 0 && state.places.length > 1) lines.push("<span class=\"quietText\">Place " + (placeNumber + 1) + " of your list</span>");
   element("selectionValues").innerHTML = lines.join("<br>");
   const start = element("selectionValues").querySelector(".startWait"); const rows = start ? [...start.getClientRects()].map((one) => one.top) : []; if (rows.length && Math.max(...rows) - Math.min(...rows) > 4) start.lastElementChild.remove();      // narrow phones: one line
-  if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
+  if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; element("side").scrollTop = 0; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));

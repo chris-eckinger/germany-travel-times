@@ -335,6 +335,29 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 @media (pointer: fine) { #textToCopy { font-size: 13px; } }
 /* Enlarged text on a phone: the ranges of the legend go on to a second row instead of running into each other. */
 @media (max-width: 700px) { #legendScale { flex-wrap: wrap; row-gap: 5px; } #legendScale .legendRange { min-width: max-content; } }
+/* High contrast (Windows): the system takes all backgrounds away. The colours of the map's scale are the information, so they stay, and what is chosen shows in the system's own colours. */
+@media (forced-colors: active) {
+  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #fairnessScale *, #compareLegend *, #windowLegend *, .filterRow input { forced-color-adjust: none; }
+  .legendRange, .legendRange * { color: CanvasText; }
+  .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  #progressFill { forced-color-adjust: none; background: Highlight; }
+}
+/* A phone held sideways: low, but wider than the phone size above. The left side scrolls as one, and the legend is short. */
+@media (max-height: 500px) and (min-width: 701px) {
+  #side { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #finder, #panel, #panelBody { flex: none; }
+  #panelBody { overflow: visible; }
+  #finder { padding: 8px 10px; }
+  #legend { padding: 6px 8px; bottom: 8px; left: calc(var(--side-width) + 8px); }
+  #legendNote { display: none; }
+}
+@media (max-height: 500px) and (max-width: 700px) {   /* small phones: card and legend side by side */
+  #selectionCard, #searchResults { width: min(100%, calc(100vw - 372px)); min-width: 250px; box-sizing: border-box; }
+  #selectionCard { max-height: calc(100vh - 116px); overflow-y: auto; }
+  #selectionCard > * { flex-shrink: 0; }
+  #panel { max-height: 78%; }
+  #legend { left: auto; right: 44px; width: 300px; box-sizing: border-box; }
+}
 /* On paper (printing.js) */
 #printSheet { display: none; }
 @media print {
