@@ -247,7 +247,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function restore() {
   let kept = null; listsAreRead = true;
   try { kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); } catch (error) { /* nothing kept */ }
-  if (!kept) return;
+  if (!kept) { settleWhen(); return; }
   state.ownLists = listsOfKept(kept); takeOwn(kept, isSameTab());
 }
 // Takes places and choices as ownNow() gives them. withFilter: the slider "Show tiles" too.

@@ -60,6 +60,12 @@ const OWN = [{ name: "Shift", hours: [4, 5, 13], weight: 3 }, { name: "Late", ho
     tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&arriving=8-10"); now = await look(tab); check("a link by arrival is not shown as times of leaving", /^Any time/.test(now.line), now); await tab.context().close();
     tab = await open("laptop", { places: [BERLIN] }, "#trials=1&when=on&day=on"); now = await look(tab); check("the slider “Leaving” of the trial “day” is not shown beside it", now.box && !now.leaving, now); await tab.context().close();
     check("no script errors", !errors.length, errors);
+    // Somebody who has never been here: nothing kept, the start map, then the first place.
+    {
+      const context = await browser.newContext({ viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message)); await context.route((url) => !address.includes(url.hostname), (route) => route.abort()); await tab.goto(address + ON); await ready(tab); await tab.waitForFunction(() => document.body.classList.contains("showsStartMap"), null, { timeout: 60000 });
+      await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); germanyTravelTimes.map.jumpTo({ center: [10.5, 51.5], zoom: 7 }); }); await tab.waitForTimeout(1500); const map = await tab.locator("#map").boundingBox(); await tab.mouse.click(map.x + map.width * 0.6, map.y + map.height * 0.4); await tab.locator("#addPlaceButton").click(); await settled(tab);
+      let now = await look(tab); check("a new visitor: any time except night after the first place", now.box && now.line === "Any time except night · Mon–Thu" && counts(now, ...hours(6, 20)), now); now = await openIt(tab); check("and it opens", now.sheet && now.tab === "Any time", now); await context.close();
+    }
     // "Arrive by" as it will be, with the page told that it is ready (the values are still those for leaving): moments, reaching only backwards.
     {
       const tab = await open("phone", { places: [BERLIN], when: { hours: [16, 17, 18] } }, ""); await tab.context().route((url) => address.includes(url.hostname) && /main\.js$/.test(url.pathname), async (route) => { const answer = await route.fetch(), text = await answer.text(); return route.fulfill({ response: answer, body: text.replace(/const arriveWhyNot = \(\) => "[^"]*"/, 'const arriveWhyNot = () => ""') }); });
