@@ -5,7 +5,7 @@ import { settings } from "./settings.js";
 import { lastTripLine } from "./trips.js";
 
 const WALK_INSTEAD_MINUTES = 60;
-// there, back: the mean minutes over the hours that count. each: one { name, direction, kindOfDay, hours, trips, start, end } per place, for the way back; start, end: how far the
+// there, back: the mean minutes over the hours that count. each: one { name, direction, kindOfDay, hours, trips, start, end, careful } per place, for the way back; start, end: how far the
 // clocks where one leaves and arrives are ahead of the page's. Returns { time, last }.
 export function wayBackText(there, back, each) {
   const difference = Math.round(back) - Math.round(there), isEqual = Math.abs(difference) <= (there < settings.shortAverage ? settings.equalMinutesWhenShort : settings.equalMinutes);

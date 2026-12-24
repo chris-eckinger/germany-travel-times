@@ -47,19 +47,32 @@ export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) 
   const later = known.filter((trip) => isSlow(trip) && trip[0] > last[0] && trip[0] < next[0] && trip[1] < next[1] && trip[1] + end * HOUR < MORNING);
   return { last, slower: later[0] || null, countSlower: later.length };
 }
+// Whether the last trip hangs on a tight change. careful: the trips of the same day with 15 more minutes for each change, as flat as the others. Nothing to say (null) where one of them
+// leaves as late and arrives in the same night, an hour later at most. Else { safer }: the last of them before it that arrives about as early, or null.
+const LATER_AT_MOST = HOUR, ALIKE_SECONDS = 60;
+export function tightnessOf([leaves, arrives], careful, direction, isLikeTomorrow, end = 0) {
+  let trips = []; for (let at = 0; at < careful.length; at += 2) trips.push([careful[at], careful[at + 1]]);
+  if (direction === "from") { trips = trips.filter(([from]) => from < MIDNIGHT); if (isLikeTomorrow) trips = trips.concat(trips.filter(([from]) => from >= 0).map(([from, to]) => [from + MIDNIGHT, to + MIDNIGHT])); }
+  if (trips.some(([from, to]) => from >= leaves - ALIKE_SECONDS && to <= arrives + LATER_AT_MOST && to + end * HOUR < MORNING)) return null;
+  return { safer: trips.filter(([from, to]) => from < leaves && to <= arrives + SLOWER_SECONDS).sort((one, other) => other[0] - one[0])[0] || null };
+}
 // "Last trip 19:38, arrives 20:45. Later only slow ones, the next 20:03, arrives 22:48." or "Later only a slow one: …". start, end: the shifts of the clocks. where: " from Köln" of several places, else "".
-export function lastTripText(found, start, end, where = "") {
+// tight: "Last trip 21:32, arrives 0:13, with a tight change. Safer: 20:52, arrives 0:13."
+export function lastTripText(found, start, end, where = "", tight = null) {
   if (!found) return ""; if (found.isLate) return "Trips go on after midnight."; if (found.isAllNight) return "Trips all night.";
   const said = ([leaves, arrives], place) => clockText(leaves, start) + place + ", arrives " + clockText(arrives, end) + (leaves + start * HOUR < MIDNIGHT && arrives + end * HOUR >= MORNING ? " next day" : "");
-  if (found.only) return "Only trip " + said(found.only, where) + ".";
+  const hint = tight ? ", with a tight change." + (tight.safer ? " Safer: " + said(tight.safer, "") + "." : "") : "";
+  if (found.only) return "Only trip " + said(found.only, where) + (hint || ".");
+  if (hint) return "Last trip " + said(found.last, where) + hint;
   return "Last trip " + said(found.last, where) + "." + (found.slower ? (found.countSlower > 1 ? " Later only slow ones, the next " : " Later only a slow one: ") + said(found.slower, "") + "." : "");
 }
-// places: [{ name, trips, start, end }], start and end the shifts of the clocks. Of several places (isSeveral) the one where it is over first is named.
+// places: [{ name, trips, start, end, careful }], careful(): the trips with longer changes, null while they are not there; asked for only where a last trip is named. start and end the shifts of the clocks. Of several places (isSeveral) the one where it is over first is named.
 export function lastTripLine(places, isSeveral, direction, isLikeTomorrow) {
   const lasts = places.map((place) => ({ place, found: lastTripOf(place.trips, direction, isLikeTomorrow, place.start, place.end) })); if (lasts.some(({ place, found }) => !found || !found.only && !leavesInTheEvening(place.trips))) return "";
   const leaves = ({ found }) => (found.only || found.last)[0], ending = lasts.filter(({ found }) => found.only || found.last); if (!ending.length) return lastTripText(lasts.find(({ found }) => found.isLate)?.found || lasts[0].found, 0, 0);
   const { place, found } = ending.reduce((one, other) => (leaves(other) < leaves(one) ? other : one));
-  return lastTripText(found, place.start, place.end, isSeveral ? (direction === "from" ? " from " : " to ") + place.name : "");
+  const careful = place.careful && place.careful(), tight = careful ? tightnessOf(found.only || found.last, careful, direction, isLikeTomorrow, place.end) : null;
+  return lastTripText(found, place.start, place.end, isSeveral ? (direction === "from" ? " from " : " to ") + place.name : "", tight);
 }
 
 // The rhythm of a connection: the departures between 6:00 and 20:00 laid over each other, hour by hour and two hours by two hours, as astronomers fold the light of a star.
