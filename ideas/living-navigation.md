@@ -74,6 +74,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 66 | **Two maps joined into one** (grid cells, taxi drivers, the wall in the head) | finding, a sentence for a story | the border is in the timetable too: at about the same distance the way across takes 8 to 28 minutes longer; seven comparisons |
 | 67 | **When animals stop searching** (house-hunting ants, people under time pressure) | two sentences and a picture | look around before you must; two workplaces 15 to 60 km apart: ten more minutes each give five times the homes |
 | 68 | **How large is an hour?** (bees, ants, tides) | finding, one sentence for explaining | the first hour takes you about 20 km, the second 40 more, each later one about 60; the colour steps already grow with the time |
+| 69 | **Look ahead at the fork, for free** (rats, eyes and hands) | method | once a map stands, the other direction and the other days load **0 bytes**; guessed 2.5 s before the press, a switch is complete after 1.3 to 3.8 instead of 4 to 6 s in seven of eight runs | patch, needs a yes |
+| 70 | **The right scouts first** (quorum in ants, bees and fish) | method | a list calculated in another order: halfway through, 56 instead of 34% of the map has the right hour, same values; for two places the best area comes 2 to 3 s sooner | two small patches |
 
 ## 1. A map in the head
 
@@ -148,7 +150,7 @@ An earlier round on other cells gave the same picture (2 people anywhere: 73 →
 
 **Source.** [Fernández Velasco and others 2025](https://doi.org/10.1073/pnas.2407814122), first half read: 43 drivers, 315 routes. **Weaker than the headlines:** it is inferred from pauses while speaking; the direct effect of a junction's complexity misses significance (p = 0.066); the comparisons that carry the claim have p = 0.02 and 0.005.
 
-**Trial.** Lists of 8, picture after one place: middle place first (as now) 49% right, random 45%, farthest first 34%. After four: 67, 75 and 71%. No order comes near what the estimate does. The present order can stay.
+**Trial.** Lists of 8, picture after one place: middle place first (as now) 49% right, random 45%, farthest first 34%. After four: 67, 75 and 71%. No order comes near what the estimate does. **Corrected in section 70:** an order that makes the finished places a fair sample of the list is clearly better.
 
 ## 4. Think ahead at the fork
 
@@ -645,6 +647,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Joining maps: grid cells, London taxi drivers, distances across the former border | three abstracts; more from search excerpts | idea 66 |
 | When to stop searching: ants moving house, people choosing one offer after another | three abstracts | idea 67 |
 | Distance or time: ants on stilts, bees' own scale, grid cells on a treadmill, springtails and the tide | five abstracts; travel time in Italian cities as search excerpt | idea 68 |
+| Looking ahead: rats at a fork, eyes and hands | [Redish 2016](https://doi.org/10.1038/nrn.2015.30), [Land and Hayhoe 2001](https://doi.org/10.1016/s0042-6989(01)00102-x), [Huynh 2021](https://doi.org/10.3389/fnbeh.2021.586159), abstracts | idea 69 |
+| Quorum: fish, ants, theory | [Ward 2008](https://doi.org/10.1073/pnas.0710344105), [Sumpter and Pratt 2009](https://doi.org/10.1098/rstb.2008.0204), [Franks 2009](https://doi.org/10.1098/rstb.2008.0224), [Pratt and Sumpter 2006](https://doi.org/10.1073/pnas.0604801103), [Marshall 2019](https://doi.org/10.7554/eLife.40368), abstracts | idea 70 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -2119,6 +2123,87 @@ Programs: `measure/words/hours.py`, `ten_more.py`.
 **No second transfer.** The bees' private scales support section 65: a minute on the map means something only beside a trip one knows.
 
 Program: `measure/words/hours.py`.
+
+## 69. Look ahead at the fork, for free
+
+**What animals do.** A rat at a fork looks back and forth, and its place cells run ahead along each of the few ways in front of it ([Redish 2016](https://doi.org/10.1038/nrn.2015.30)). People in a virtual maze pause and turn in the same way when a choice is hard ([Huynh 2021](https://doi.org/10.3389/fnbeh.2021.586159)). When people prepare food, the eyes usually reach the next object before the hand does anything with it ([Land and Hayhoe 2001](https://doi.org/10.1016/s0042-6989(01)00102-x)). (PubMed, abstracts only.)
+
+**What was there.** The session on music, magic and waiting has the other direction ready beforehand (its section 6), but not on phones, because of data, battery and memory. Section 4 here starts with the tapped tile. Open was: what does a guess cost on a phone, and when is the moment to guess?
+
+**1. What does the next press load?** Trial page, one place (Kassel), whole Germany, no limit on the line, one run each:
+
+| Press | loaded | complete, phone size | laptop size |
+|---|---|---|---|
+| first place | about 25 MB | 6 to 7 s | 6 s |
+| other direction | **0** | 7 s | 5 s |
+| Friday, Saturday, Sunday | **0** | 6 s | 4 to 5 s |
+| "D-Ticket only" | 1.3 MB | 6 s | 5 s |
+| back again | 0 | under 1 s | under 1 s |
+
+Every timetable file holds both directions and all four kinds of day. So guessing direction or day costs **no mobile data at all**, only battery and memory. "D-Ticket only" is the one press that should not be guessed on a mobile line.
+
+**2. When to guess?** Not at the last moment: from the pointer on a button to the click there is only a fraction of a second (search excerpts, no proper study found). On a phone the switches lie in the folded panel. **Opening the panel is the glance at the fork.** Trial: opening it starts the search for the other direction; on a computer, the pointer on a direction or a day starts that one. Only with up to three places, only when the map is complete, one at a time; whatever is really asked for goes first.
+
+One place, seconds from the press to the complete map (all runs):
+
+| | as now | guessed 0.5 s before | 1 s | 2.5 s | 5 s |
+|---|---|---|---|---|---|
+| direction, phone size | 6.0 / 5.6 | 4.9 / 4.5 | 4.7 / 4.2 | 6.2 / 2.2 | 2.1 / 1.6 |
+| day, phone size | 5.9 / 4.8 | 3.5 / 3.8 | 4.0 / 3.3 | 3.8 / 1.5 | 1.8 / 1.4 |
+| direction, laptop | 4.5 / 5.2 | 4.3 / 3.6 | 3.3 / 2.7 | 1.9 / 2.8 | 1.9 / 1.8 |
+| day, laptop | 4.2 / 4.7 | 3.2 / 2.8 | 2.8 / 3.3 | 1.3 / 1.5 | 1.7 / 1.6 |
+
+- **The gain is about as long as the guess is ahead,** at most 3 to 4 s. The rest is the step from stations to tiles. One phone run gained nothing (6.2 s).
+- **On a real phone only the row "direction" counts:** opening the panel guesses the other direction, never a day. The day row shows what a phone could do if it guessed on.
+- **Wrong guess** (the panel is opened, 1.5 s later Saturday is pressed): phone size 4.7 / 5.4 instead of 5.3 / 5.5 s; laptop 4.3 / 5.0 instead of 5.1 / 5.0 s. No slower.
+- **Three places,** 2.5 s before: direction, phone size 18.1 / 16.7 instead of 21.4 / 20.2 s; day 14.4 / 15.2 instead of 19.1 / 17.6 s; direction, laptop 11.2 / 12.4 instead of 13.2 / 15.8 s; day 9.6 / 11.3 instead of 12.9 / 14.7 s. Only the first of the three is ready by then.
+- **Same values** at 4,599 and 4,679 points. With three places 3 to 6 points still changed in the seconds after "complete"; that happens on the page as it is too, and in the end both agree.
+
+**Would a visitor notice it, and miss it?** Notice: probably, a few seconds less at a press many will try. Nobody would name the cause.
+
+**Where it breaks down.** Nobody knows how often a visitor who opens the panel presses "direction"; many open it to add a place. Then a phone has calculated some seconds for nothing. On a computer the pointer comes late, and there the other session's way (guess as soon as the map stands) is better. Memory was not measured; at most one search is held more than now, and a phone keeps up to six already. Phone size in Chromium, no real phone. Between opening and pressing I assume about 2.5 s.
+
+**To build:** `patches/look-ahead.patch` (about 25 lines, applies to bf719b06, tried on 56b66084). It would go well as an addition to the existing trial "ahead": this is its rule for phones. Program: `measure/next-press/`.
+
+## 70. The right scouts first: in which order a list is calculated
+
+**What animals do.** Sticklebacks in larger groups ignore one fish that sets off, but follow two ([Ward 2008](https://doi.org/10.1073/pnas.0710344105)). Rock ants carry the whole nest over once enough scouts have met in the new one, and too low a number brings errors and a slower move ([Franks 2009](https://doi.org/10.1098/rstb.2008.0224)). Such rules let a group trade speed against certainty ([Sumpter and Pratt 2009](https://doi.org/10.1098/rstb.2008.0204)). (PubMed, abstracts only.) They work because the first few are a fair sample of all.
+
+**Here.** A list is calculated place by place, and the map shows the average of those that are finished. The first few are the scouts. Now the place nearest the middle comes first, then the others as they stand in the list, which can be three in the north, one after the other. Section 3 had tried the outermost first and found nothing better; **that conclusion was too early.**
+
+**Another order:** always take next the place with which the finished ones, together, lie most like the whole list, weights included. (In statistics: the smallest energy distance. Known there; new only for this purpose.) It costs nothing: no data, no noticeable time.
+
+**Calculated** (`measure/words/quorum.py`; Germany, Mon-Thu, 42 places that reach at least half of the inhabited tiles; about 110 chance lists per row; tiles without a connection to all places left out, so remote corners are missing):
+
+| 8 places, finished | right hour on the map: now | new order | best tile of the picture is worse by, in 9 of 10 lists at most: now | new order |
+|---|---|---|---|---|
+| 2 | 40% | 50% | 63 min | 47 min |
+| 3 | 52% | **64%** | 26 | 11 |
+| 4 | 59% | **73%** | 34 | 16 |
+| 6 | 76% | 82% | 9 | 3 |
+| **with weights 1 to 5:** 3 | 47% | **69%** | 43 | 21 |
+| 4 | 57% | **75%** | 36 | 16 |
+
+**When is the first answer good enough?** With the new order after about half of the list: the best area hardly moves any more. Not before; after one place in eight the map still points to a tile 8 to 17 minutes worse than the best in the middle case, however one sorts.
+
+**In the page** (ten chance lists of large towns, whole Germany in view, one run each; lists of 8 at laptop size, of 5 at phone size; half of them with weights):
+
+| | now | new order |
+|---|---|---|
+| right hour when half the time is over | 34% (19 to 68) | **56% (26 to 75)** |
+| 70% of the map right after | 33 s | **26 s** |
+| best tile of the picture within 10 min of the true one, for good, after | 29 s | **19 s** |
+| finished after | 39 s | 39 s |
+
+Nine of ten lists were better at half time, one worse (26 instead of 34%). The best tile settled later in two of the ten. My measuring slows the page, so only the comparison counts, not the seconds. The final values are the same in all ten.
+
+**Second, smaller: which part of the map first?** The page starts in the middle of the view. For one place the session on waiting starts with the region around it. For several: the part where distance alone lets one expect the shortest average. With places all over Germany the best tile then lies in the 1st or 2nd of 185 parts of 50 km (middle case; 9 of 10 lists within 13), against the 17th to 20th from the middle of the places (`parts.py`). **In the page** that helps only two places: Rostock and Berlin, best area after 6.3 to 7.2 instead of 8.7 to 9.6 s (laptop), 10.4 to 11.5 instead of 13.4 to 14.2 s (phone size), four runs each; the end between 0.9 s sooner and 1.0 s later. With four places nothing is gained, because the last place decides and it comes last anyway. If the page ever calculates several places together, this order becomes worth more.
+
+**Would a visitor notice it, and miss it?** The order of the list: yes, whoever opens a link with eight places sees a map that changes less and points to the right area ten seconds sooner.
+
+**Where it breaks down.** Only for lists that arrive as a whole (a link, a kept list, another day or direction), not for places added one by one. Long lists (above 12, on phones 6) are calculated in another way. The order does not yet consider which places are finished already. Only Germany, only chance lists; a group that lives in one town gains nothing. The half-finished picture stays half-finished: the heading must go on saying how many places count.
+
+**To build:** `patches/list-order.patch` (one function in `web/main.js`) and `patches/best-part-first.patch` (six lines in `web/regionmap.js`, contains the "own area first" of the other session for one place). Both apply to bf719b06 and were tried on 56b66084.
 
 # Check of the conversion factor (24 December)
 

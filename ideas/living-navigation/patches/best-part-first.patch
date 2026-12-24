@@ -1,0 +1,18 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+index a14e3a66..568e819e 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -501,7 +501,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     const middle = [(around.south + around.north) / 2, (around.west + around.east) / 2], found = [];
+     for (let number = 0; number < index.regions.length; number++) if (liesIn(number, bounds)) found.push(number);
+     const distance = (number) => (index.regions[number].middle[0] - middle[0]) ** 2 + ((index.regions[number].middle[1] - middle[1]) * 0.6) ** 2;
+-    return found.sort((one, other) => distance(one) - distance(other));
++    if (!target.size || isLong()) return found.sort((one, other) => distance(one) - distance(other));
++    // With places the regions come first in which the shortest average is to be expected from the distance alone.
++    const KM = [0, 5, 10, 20, 50, 100, 200, 400, 900, 3000], MINUTES = [5, 29, 46, 69, 119, 187, 264, 389, 789, 2400], places = [...target.values()].map(({ tile, weight }) => [...tiles.point(tile).map((value) => value / 1e7), weight]);
++    const minutes = (km) => { let at = 1; while (at < KM.length - 1 && KM[at] < km) at++; return MINUTES[at - 1] + (MINUTES[at] - MINUTES[at - 1]) * (km - KM[at - 1]) / (KM[at] - KM[at - 1]); };
++    const expected = new Map(found.map((number) => { const [latitude, longitude] = index.regions[number].middle, narrowing = Math.cos(latitude * Math.PI / 180); return [number, places.reduce((sum, [north, east, weight]) => sum + weight * minutes(111.2 * Math.hypot(north - latitude, (east - longitude) * narrowing)), 0)]; }));
++    return found.sort((one, other) => expected.get(one) - expected.get(other));
+   }
+   // Every chunk that is needed now: those in view, coarse before fine and the middle before the edge, then those of the watched tiles.
+   // After the coarsest class a region comes whole: working out its other classes together costs little more than one of them.

@@ -1,0 +1,31 @@
+diff --git a/web/main.js b/web/main.js
+index 066e7191..1e739f36 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -341,13 +341,19 @@ function targetOfPlaces(view) {
+ // as they stand in the list. That place alone gives the best first picture of the whole list.
+ function middleFirst(entries) {
+   if (!settings.centralPlaceFirst || entries.length < 2) return entries;
+-  let weightSum = 0, latitude = 0, longitude = 0, nearest = 0, nearestDistance = Infinity;
+-  const points = entries.map(([, { job }]) => tiles.point(job.tile));
+-  entries.forEach(([, { weight }], number) => { weightSum += weight; latitude += weight * points[number][0]; longitude += weight * points[number][1]; });
+-  latitude /= weightSum; longitude /= weightSum;
+-  const narrowing = Math.cos(latitude / 1e7 * Math.PI / 180);                    // a degree of longitude is shorter than one of latitude
+-  points.forEach((point, number) => { const distance = Math.hypot(point[0] - latitude, (point[1] - longitude) * narrowing); if (distance < nearestDistance) { nearestDistance = distance; nearest = number; } });
+-  return [entries[nearest], ...entries.slice(0, nearest), ...entries.slice(nearest + 1)];
++  // Next comes the place with which the finished ones lie most like the whole list: the energy distance between the two is smallest.
++  const points = entries.map(([, { job }]) => tiles.point(job.tile).map((value) => value / 1e7)), whole = entries.reduce((sum, [, { weight }]) => sum + weight, 0), narrowing = Math.cos(points[0][0] * Math.PI / 180);
++  const apart = points.map((one) => points.map((other) => Math.hypot(one[0] - other[0], (one[1] - other[1]) * narrowing))), weights = entries.map(([, { weight }]) => weight / whole), toAll = apart.map((row) => row.reduce((sum, distance, at) => sum + distance * weights[at], 0));
++  const chosen = [], rest = entries.map((_, number) => number); let share = 0, toList = 0, among = 0;
++  while (rest.length) {
++    let best = 0, least = Infinity;
++    rest.forEach((number, at) => {
++      const own = weights[number], all = share + own, within = among + 2 * own * chosen.reduce((sum, other) => sum + weights[other] * apart[number][other], 0), energy = 2 * (toList + own * toAll[number]) / all - within / all ** 2;
++      if (energy < least) { least = energy; best = at; }
++    });
++    const [number] = rest.splice(best, 1); among += 2 * weights[number] * chosen.reduce((sum, other) => sum + weights[other] * apart[number][other], 0); share += weights[number]; toList += weights[number] * toAll[number]; chosen.push(number);
++  }
++  return chosen.map((number) => entries[number]);
+ }
+ // Asks for what the places that count need now; the map keeps its picture until the new values are there.
+ // Trial "before": the line around what was within the filter time before the day, the direction or the ticket changed.
