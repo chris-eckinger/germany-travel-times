@@ -427,3 +427,26 @@ Only 0 to 3% of the trips differ between the two states, but the journeys had be
 **Friday can use the weekday minutes.** With one and a half times the usual error as the limit, Germany has 0.7 / 0.8% and France 1.0 / 0.7% wrong, and shows 70 / 79% and 64 / 78% instead of 80 / 85% and 74 / 84% of the tiles. **"D-Ticket only" cannot**, at least in Germany: even with twice the error 2.4 / 1.2% stay wrong.
 
 **Not tested:** a real phone (the phone size ran on the computer's processor), Firefox and WebKit, Saturday and Sunday, several places at once, single parts of the day, checks of the page beyond the final colours.
+
+## What a first wide view downloads
+
+Page of 79a5f44a, weekday, one place just added, at 10 Mbit/s; Frankfurt, Lyon, Stockholm and Praha, each at laptop and phone size. No change to the page came out of this; the study was stopped on 24 December.
+
+**What is loaded.** From adding the place until the view is complete 7 to 27 MB, mostly the regions' timetables. 19 to 43% of all these bytes belong to regions that no tile on the screen needs: they are in the margin of a fifth that the page fills around the view, or only beside it. Another 4 to 18% are rides that do not run on a weekday, in regions that are needed.
+
+**One kind of day.** All 48 region files have 18.2 MB. With weekday rides only they have 12.3 MB, Friday 12.3, Saturday 7.9, Sunday 6.6. Weekday files plus files with all other rides would be 21.5 MB, so 3.4 MB more on the site; whoever looks at another day would load more than now. Leaving out rides that start between 1 and 4 o'clock saves 0.06 MB, so the night is not worth it.
+
+**Measured** with copies of the page (two runs each, mean of the eight views, against today; seconds from adding the place):
+
+| | Last timetable a visible tile needs | View complete, margin included where there is one | Bytes |
+|---|---|---|---|
+| Weekday files | 10% sooner (-1 to 24%) | 10% (2.2 s) | 15% less |
+| No margin | 8% (-2 to 27%) | 18% (3.7 s) | 25% less |
+| Both | 18% (8 to 31%) | 26% (5.3 s) | 37% less |
+
+The first column is what a visitor notices. With weekday files the final colours were the same at four places. So for the visible part the gain stays just under a fifth. The cheapest half of it is to load the margin only after the visible regions; without the margin at all, blank edges would show when the map is moved.
+
+**The direction not chosen** was not measured. Earlier counts in four regions say that 42 to 47% of the rides are needed when coming from outside. Judging by Saturday (40% of the rides, 7.9 MB), such files might have about 8 MB instead of 12.3, but the place's own region needs all rides, and the marks take hours to calculate.
+
+**Not tested:** 25 Mbit/s (only single runs), a real phone, other days, several places.
+
