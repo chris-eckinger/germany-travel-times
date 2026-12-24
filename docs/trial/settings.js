@@ -29,6 +29,9 @@ export const settings = {
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
   searchRetryAfterFailureMilliseconds: 15000,        // after two failures the stops of the timetable answer for so long
   searchResultCount: 7, searchAskCount: 20,          // shown, and asked for: places in countries that are not on the map fall away
+  // The other direction worked out in advance (ahead.js): pauses in milliseconds after the map is complete and after anything the visitor does, the most
+  // places, how often it is begun again for the same places, and below which battery and up to which memory not at all.
+  ahead: { pauseAfterView: 1000, pauseAfterAction: 2500, mostPlaces: 3, mostPlacesOnPhones: 1, mostTries: 5, lowestBatteryShare: 1 / 3, littleMemoryGigabytes: 4 },
   // Map drawing.
   // Tiles narrower than this many pixels of the picture are stamped into it instead of drawn as hexagons one by one.
   narrowestHexagonPixels: 9,
@@ -247,6 +250,8 @@ export const TRIALS = [
   { key: "together", label: "Hours together", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap a town: the card says how long all of you can be there together on one day. Tap the line for the reason." },
   { key: "suits", label: "Whom does it suit best?", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under the colours" }], default: "off", look: "With two to four places, press “Whom does it suit best?” under the colours: each place has a colour, pale where it is fair." },
   { key: "second", label: "A second meeting place", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button on the card" }], default: "off", look: "With five or more places, tap a town and ask for a second meeting place: the map shows where it helps most." },
+  { key: "hear", label: "Hear the map", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under Show" }], default: "off", look: "Press “Hear the map” and move over the map: short trips sound high, long ones low." },
+  { key: "ahead", label: "The other direction at once", options: [{ key: "off", label: "Worked out when asked" }, { key: "on", label: "Worked out in advance" }], default: "off", look: "Leave the finished map alone for a few seconds, then press “→ to the places”: that map is there at once." },
   // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
   { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
   { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
