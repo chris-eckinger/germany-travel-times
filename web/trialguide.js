@@ -7,7 +7,7 @@ const TOWNS = {
   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
   Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
 };
-// places: names from TOWNS, none for a trial about the empty page; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
+// places: names from TOWNS, none for a trial about the empty page; or list: a ready-made list by its name in links; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
 // press: a button that is pressed at the end; slide: the step of the slider "Leaving";
@@ -28,6 +28,10 @@ export const GUIDES = {
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
   without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
   openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
+  sliders: { places: THREE, press: "#placeRangesButton", point: "#placesList", needs: { least: 2 } },
+  towns: { places: ["Praha"], press: "#townListButton", point: "#townListRow", needs: { least: 1 } },
+  more: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#moreButton", point: "#tripLines", needs: { least: 1 } },
+  weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 
@@ -49,7 +53,7 @@ export function drawStrip(strip, shown, acts) {
   const button = (text, run, className = "quiet") => { const one = make("button", className, text); one.type = "button"; one.onclick = run; return one; };
   const { entry, number, count, lacking, isExample, isBusy } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
   close.id = "trialStripClose"; close.title = "Close"; close.setAttribute("aria-label", "Close this note");
-  head.append(make("span", "", "Trial: " + entry.label), close);
+  head.append(make("span", "", (entry.isShown ? "New: " : "Trial: ") + entry.label), close);
   const state = isBusy ? "Calculating the example…" : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
   if (state) say.append(" ", make("b", "", state));
   const show = button("Show me", acts.show, "primary"); show.id = "trialStripShow"; show.disabled = isBusy; if (!isExample || isBusy) row.append(show);
