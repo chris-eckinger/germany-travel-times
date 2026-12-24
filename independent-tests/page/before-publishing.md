@@ -68,3 +68,18 @@ Cause of the wrong "all night": with fewer than two trips of usual length from n
 
 The same 31 pairs. Calais to Dover: no sentence, as wanted. "Trips all night." for Lairg to Durness, Lairg to Tongue and Inari to Utsjoki, and "Later only a slow one" for Todtnauberg to Freiburg, are unchanged: still wrong.
 Price of the rule: silent now although nothing of usual length leaves for five to six hours: Kiel and Husum (22:28, then 3:48), Freiburg to Colmar (21:32, then 3:42).
+
+### 79a4c116
+
+The same 31 pairs, there and back, now looked at with the place as start and as destination. Both serious points are repaired.
+
+| Point | Result |
+|---|---|
+| Rare trips | "Only trip 16:16, arrives 18:13." for Lairg to Durness; Inari to Utsjoki names 14:03, the last of usual length; Lairg to Tongue says nothing |
+| "Trips all night." | only Dublin and Belfast, Copenhagen and Malmo, Croydon to London: right |
+| Slow ones | the next one is named (Todtnauberg to Freiburg 20:12, arrives 22:58); those that sit out the night are gone |
+| Kiel and Husum, Freiburg to Colmar | named again |
+| Start and destination swapped | the same sentences, the other way round |
+| "... trips a day" | agrees with my own count of one day's trips, both ways (up to two apart where clocks differ or walking is quicker) |
+
+Small: Soria to Pamplona names no last trip, though 22:12 is one (next 3:42). The day after is laid behind the night, and the gap from 3:42 to midday is longer than the one before 3:42. It only leads to silence.
