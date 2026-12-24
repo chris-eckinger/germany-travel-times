@@ -5,8 +5,10 @@
 Walking times are length / 4.8 km/h everywhere, so an edge that takes longer is written as a longer one. The graph has one length per edge
 for both directions, so it gets the mean of up and down by a curve fitted to 7,636 recorded walks (88,000 km on paved roads, arXiv 2303.16065), 1 on the flat:
 10 % slope 1.1 times, 20 % 1.4 times, 30 % 2.0 times as long; at most MOST times. (Tobler's rule, set to 1 on the flat, adds nearly twice as much.)
-The heights are those of the surface, forests and houses included, every 30 m. They are smoothed over SMOOTH_METRES, and a slope below
-IGNORED counts as flat. Bridges and tunnels (bridges_and_tunnels.bin) and edges without a height stay as they are.
+The heights are those of the surface, forests and houses included, every 30 m. Houses are taken out first: every point gets the lowest height
+within a square of HOUSE_METRES, then the highest of these within the same square; what is narrower than the square goes, hills stay (compared with the
+official ground heights of five Bavarian centres: Munich 0.3 % longer instead of 1.3, ground 0.2 %; Füssen 5.1 instead of 7.7, ground 6.3 %). Then the
+heights are smoothed over SMOOTH_METRES, and a slope below IGNORED counts as flat. Bridges and tunnels (bridges_and_tunnels.bin) and edges without a height stay as they are.
 The lengths as mapped are kept in edge_centimetres_flat.bin; a second run starts from them. Prints the mean factor around the given points (1 km).
 Needs rasterio.
 """
@@ -18,7 +20,7 @@ import sys
 import numpy as np
 import rasterio
 
-SMOOTH_METRES, IGNORED, MOST, MISSING, NODES_AT_ONCE = 90, 0.04, 4.0, -2_147_483_648, 5_000_000
+HOUSE_METRES, SMOOTH_METRES, IGNORED, MOST, MISSING, NODES_AT_ONCE = 150, 90, 0.04, 4.0, -2_147_483_648, 5_000_000
 folder, heights_folder = sys.argv[1:3]
 places = [tuple(map(float, text.split(","))) for text in sys.argv[3:]]
 flat_path = f"{folder}/edge_centimetres_flat.bin"
@@ -38,6 +40,21 @@ def averaged(grid, cells, axis):
     return ((np.take(widened, range(cells, size), axis) - np.take(widened, range(0, size - cells), axis)) / cells).astype(np.float32)
 
 
+def extreme(grid, cells, axis, which):
+    """Lowest (np.minimum) or highest (np.maximum) of an odd number of cells along one axis."""
+    reach = cells // 2
+    widened = np.pad(grid, [(reach, reach) if place == axis else (0, 0) for place in (0, 1)], mode="edge")
+    size = grid.shape[axis]
+    result = np.take(widened, range(size), axis)
+    for shift in range(1, cells):
+        which(result, np.take(widened, range(shift, shift + size), axis), out=result)
+    return result
+
+
+def odd_cells(metres, cell):
+    return max(1, 2 * round((metres / cell - 1) / 2) + 1)
+
+
 height = np.full(len(nodes), np.nan, dtype=np.float32)
 for path in sorted(glob.glob(f"{heights_folder}/*.tif")):
     with rasterio.open(path) as tile:
@@ -48,8 +65,11 @@ for path in sorted(glob.glob(f"{heights_folder}/*.tif")):
         grid = tile.read(1)
     down_metres = -transform.e * 111_195
     right_metres = transform.a * 111_195 * np.cos(np.radians((box.top + box.bottom) / 2))
+    for which in (np.minimum, np.maximum):
+        for axis, metres in ((0, down_metres), (1, right_metres)):
+            grid = extreme(grid, odd_cells(HOUSE_METRES, metres), axis, which)
     for axis, metres in ((0, down_metres), (1, right_metres)):
-        grid = averaged(grid, max(1, 2 * round((SMOOTH_METRES / metres - 1) / 2) + 1), axis)
+        grid = averaged(grid, odd_cells(SMOOTH_METRES, metres), axis)
     row = np.clip((transform.f - nodes[inside, 0] / 1e7) / -transform.e - 0.5, 0, grid.shape[0] - 1.001)
     column = np.clip((nodes[inside, 1] / 1e7 - transform.c) / transform.a - 0.5, 0, grid.shape[1] - 1.001)
     top, left = row.astype(int), column.astype(int)

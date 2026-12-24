@@ -3,7 +3,8 @@
   python3 -I checks/link_walks_lost.py <first> <second>
 
 A walk is the same when tile (or station) and station are: stations are found again by name and place, at most MOVED_METRES away, because numbers
-change with every timetable. Lost is a walk that neither the countries' own lists nor the new link have, up to SLOWER_SECONDS longer; walks to a
+change with every timetable. Lost is a walk that neither the countries' own lists nor the new link have; those that are there but more than
+SLOWER_SECONDS longer are counted apart (many after new paths or slopes); walks to a
 station that is gone, or where nobody may get on or off (border points such as "Bad Bentheim(Gr)"), are counted apart. The live files are those of docs/ in the last commit of this checkout. Exit code 0 always: a loss can
 have a reason (another end, a station without trips, the shorter walk to its twin), but it needs one.
 """
@@ -113,9 +114,13 @@ def shortest(*lists):
 def report(what, wanted, seconds, there, known, start_name):
     place = np.minimum(np.searchsorted(known[0], wanted), len(known[0]) - 1)
     unused = there & ~used(wanted["station"])
-    lost = there & ~unused & (seconds < LONGEST) & ~((known[0][place] == wanted) & (known[1][place] <= seconds.astype(np.int64) + SLOWER_SECONDS))
+    wanted_here, found = there & ~unused & (seconds < LONGEST), known[0][place] == wanted
+    lost, more = wanted_here & ~found, known[1][place] - seconds.astype(np.int64)
+    slower, much = wanted_here & found & (more > SLOWER_SECONDS), wanted_here & found & (more > 300) & (known[1][place] > 1.4 * seconds)
     count = int(lost.sum())
     print(f"{what}: {len(wanted):,} live, {int((~there).sum()):,} to a station that is gone, {int(unused.sum()):,} to one where nobody may get on or off, {count:,} LOST" + (f" at {len(np.unique(wanted['tile'][lost])):,} {start_name}" if count else ""))
+    if (wanted_here & found).any():
+        print(f"  there but over {SLOWER_SECONDS} s slower: {int(slower.sum()):,}; more than 1.4 times and 5 minutes slower: {int(much.sum()):,}; half of all take up to {np.median((known[1][place] / np.maximum(seconds, 1))[wanted_here & found]):.3f} times as long")
     if count:
         times = np.sort(seconds[lost])
         print(f"  their length: from {times[0] / 60:.0f} min, half of them up to {times[count // 2] / 60:.0f} min, the longest {times[-1] / 60:.0f} min; most often to: "
