@@ -1,0 +1,100 @@
+--- a/walking/src/bin/extract_walk_graph.rs
++++ b/walking/src/bin/extract_walk_graph.rs
+@@ -14,9 +14,9 @@
+ use std::time::Instant;
+ use walking::{distance_centimetres, write_array, MISSING_COORDINATE};
+ 
+-const WALKABLE_HIGHWAY: [&str; 18] = [
++const WALKABLE_HIGHWAY: [&str; 20] = [
+     "footway", "path", "pedestrian", "steps", "living_street", "residential", "service", "track", "unclassified",
+-    "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing",
++    "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing", "platform", "corridor",
+ ];
+ 
+ /// Ends one way in the flat list of node references.
+@@ -26,7 +26,8 @@
+     let mut walkable_highway = false;
+     for (key, value) in tags {
+         match key {
+-            "highway" => walkable_highway = WALKABLE_HIGHWAY.contains(&value),
++            "highway" => walkable_highway |= WALKABLE_HIGHWAY.contains(&value),
++            "railway" | "public_transport" if value == "platform" => walkable_highway = true, // without them a station hangs on whatever path lies nearest, often beyond a fence
+             "foot" | "access" if value == "no" || value == "private" => return false,
+             _ => {}
+         }
+@@ -34,6 +35,22 @@
+     walkable_highway
+ }
+ 
++/// A platform, and one that trains, S-Bahn or nothing named use: station_points.py reads those.
++fn platform<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> (bool, bool) {
++    let (mut platform, mut boarding, mut train, mut other, mut closed) = (false, false, false, false, false);
++    for (key, value) in tags {
++        match (key, value) {
++            ("railway", "platform") => platform = true,
++            ("public_transport", "platform") => boarding = true,
++            ("train" | "light_rail", "yes") => train = true,
++            ("tram" | "bus" | "subway" | "ferry", "yes") => other = true,
++            ("foot" | "access", "no" | "private") => closed = true,
++            _ => {}
++        }
++    }
++    ((platform || boarding) && !closed, !closed && (train && (platform || boarding) || platform && !other))
++}
++
+ /// Decodes every data block of the extract on all cores and hands it to `handle`.
+ fn for_each_block(extract_path: &Path, handle: impl Fn(&PrimitiveBlock) + Sync) {
+     let reader = BlobReader::from_path(extract_path).expect("cannot open the extract");
+@@ -52,9 +69,25 @@
+     std::fs::create_dir_all(output_folder).unwrap();
+     let start = Instant::now();
+ 
++    // Pass 0: the ways of platforms that are drawn as an area of several ways; the tags stand at the area. true: used by trains.
++    let platform_ways: Mutex<HashMap<i64, bool>> = Mutex::new(HashMap::new());
++    for_each_block(extract_path, |block| {
++        for relation in block.groups().flat_map(|group| group.relations()) {
++            let (open, trains) = platform(relation.tags());
++            if open {
++                let mut ways = platform_ways.lock().unwrap();
++                for member in relation.members().filter(|member| member.member_type == RelMemberType::Way) {
++                    *ways.entry(member.member_id).or_insert(false) |= trains;
++                }
++            }
++        }
++    });
++    let platform_ways = platform_ways.into_inner().unwrap();
++
+     // Pass 1: node references of walkable ways; member ways of the outline relations.
+     let way_references: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+     let raised_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // bridges and tunnels, for add_slopes.py: the ground says nothing about their height
++    let platform_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // per platform of trains: its nodes, WAY_END
+     let walkable_way_count = Mutex::new(0u64);
+     let relation_member_ways: Mutex<HashMap<i64, Vec<(i64, String)>>> = Mutex::new(HashMap::new());
+     let coastline_way_nodes: Mutex<HashMap<i64, Vec<i64>>> = Mutex::new(HashMap::new());
+@@ -63,9 +96,15 @@
+         let mut ways = 0u64;
+         for group in block.groups() {
+             for way in group.ways() {
+-                if is_walkable(way.tags()) {
++                let part_of_platform = platform_ways.get(&way.id());
++                if is_walkable(way.tags()) || part_of_platform.is_some() {
+                     references.extend(way.refs());
+                     references.push(WAY_END);
++                    if part_of_platform == Some(&true) || platform(way.tags()).1 {
++                        let mut platforms = platform_references.lock().unwrap();
++                        platforms.extend(way.refs());
++                        platforms.push(WAY_END);
++                    }
+                     if way.tags().any(|(key, value)| (key == "bridge" || key == "tunnel") && value != "no") {
+                         let mut raised = raised_references.lock().unwrap();
+                         raised.extend(way.refs());
+@@ -204,6 +243,9 @@
+     let raised_nodes: Vec<i32> = raised_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
+     let raised_bytes: Vec<u8> = raised_nodes.iter().flat_map(|node| node.to_le_bytes()).collect();
+     std::fs::write(output_folder.join("bridges_and_tunnels.bin"), raised_bytes).unwrap();
++    // platforms.bin: i32 per platform of trains its nodes, -1
++    let platform_nodes: Vec<i32> = platform_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
++    std::fs::write(output_folder.join("platforms.bin"), platform_nodes.iter().flat_map(|node| node.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
+     drop(node_ids);
+ 
+     // Undirected edges between consecutive nodes of a way, each once: (smaller node, larger node) packed into one number.

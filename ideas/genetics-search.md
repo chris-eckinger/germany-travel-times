@@ -1319,3 +1319,15 @@ The number of tiles explains the time only in part (correlation 0.86 and 0.62): 
 **What follows.** Leave the seven lines out. Patch and check are ready, tried on the whole step. The map changes only near these places, in Freiburg only in the evening. How many minutes was not calculated. Whenever new dates are chosen, run the check once and read its list, about 20 lines for Germany.
 
 **Seen on the way, nothing done:** Berlin's tram M17 is in our weekends, but not in our Mon-Thu. The trams there run differently until about 1 March 2027 because of track works (search summary of the operator's page). At weekends the M17 is filled in from 19 and 20 December, together with the replacement bus of those two days. Our Sunday also gets a replacement bus 27 (229 trips) beside the tram 27, whose own works were over by 4 January.
+
+## Train stations on the right side of the fence (genetics: reads that fit in several places; a real find)
+
+**There.** A short piece of DNA that has been read often fits in several places of the genome. Many programs pick one at random. A better way lets the neighbourhood decide: the place where many unambiguous pieces already lie is the likelier one. In simulated data it was right in at least 75% of such cases for the ambiguous pieces; the simple ways never got above 50%. According to PubMed: "Improved Placement of Multi-mapping Small RNAs", https://doi.org/10.1534/g3.116.030452 (full text read), and the overview "Handling multi-mapped reads in RNA-seq", https://doi.org/10.1016/j.csbj.2020.06.014 (abstract read).
+
+**Here.** Every station hangs on the one path nearest to its point. For a train station that is guesswork: the point lies on the tracks, and several paths are near, some behind a fence. The neighbourhood that should decide is the platforms.
+
+- **How it was found:** by a side road. Looking for train and bus stops of the same name side by side: 45 of 3,839 such pairs have a long detour between them, 49 no way on foot at all (some of them abroad).
+- **How bad:** 838,000 residents have a walk to their nearest train station that is over 2 minutes too long, 163,000 over 5 minutes. For 1.4 million it is over 2 minutes too short.
+- **Remedy, ready and tried on Germany:** platforms count as paths, and each train station moves to the point that suits all its platforms. The average difference falls from 49 to 8 seconds. Numbers, limits and programs: `trials/station-points/`.
+
+**Tried first, no gain:** stops that only some trips of a line skip (genetics: exons left out). 9,467 cases where the trip is not faster without the stop. The most frequent ones are mostly schools, a stadium and the like, so nothing is wrong there. One was a stop entered twice (Berlin, Zehlendorf Eiche), and that led to the find above.
