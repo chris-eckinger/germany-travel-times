@@ -1,8 +1,8 @@
 diff --git a/checks/README.md b/checks/README.md
-index cbc0c807..dc427a29 100644
+index d0692967..082fa075 100644
 --- a/checks/README.md
 +++ b/checks/README.md
-@@ -74,6 +74,7 @@ sh engine/build.sh
+@@ -78,6 +78,7 @@ sh engine/build.sh
  | `site/names_shared_check.js` | House numbers in the ways of writing of the countries on the map; none, and no "My location", in the saved picture, the printed sheet and the copied text. `<site folder> <page> [folder for pictures]` |
  | `site/for_everyone_check.js` | What became regular on 24 Dec 2026, by real finger and real mouse: first tap, ring and name, short card, card on the map, minutes under the finger, "Show tiles" under the colours, the hint when nothing lies in the range, "Clear". `<site folder> <page> phone\|small\|laptop [folder for pictures]` |
  | `site/slider_note_check.js` | "Show tiles": the hint on the map when no tile in view is left, at 390, 320 and 1366 pixels; a reload, a new visit; the word of trial `before` when the area is too small for a line. `<site folder> <page> [folder for pictures]` |
@@ -12,7 +12,7 @@ index cbc0c807..dc427a29 100644
  | `site/remembered_check.js` | Names of places added quickly on a phone; "Longest trip" and "Short and fair" on the next visit. `<site folder> <page>` |
 diff --git a/checks/site/hear_check.js b/checks/site/hear_check.js
 new file mode 100644
-index 00000000..af1b01d7
+index 00000000..aecc38bd
 --- /dev/null
 +++ b/checks/site/hear_check.js
 @@ -0,0 +1,51 @@
@@ -28,8 +28,8 @@ index 00000000..af1b01d7
 +  globalThis.AudioContext = class extends Real { constructor(...rest) { super(...rest); globalThis.opened++; globalThis.device = this; globalThis.ear = null; } };
 +  AudioNode.prototype.connect = function (to, ...rest) { if (to instanceof AudioDestinationNode && to.context === globalThis.device) { globalThis.ear = to.context.createAnalyser(); globalThis.ear.fftSize = 16384; globalThis.ear.smoothingTimeConstant = 0; connect.call(this, globalThis.ear); } return connect.call(this, to, ...rest); };
 +  globalThis.level = () => { if (!globalThis.ear || globalThis.device.state !== "running") return 0; const data = new Float32Array(16384); globalThis.ear.getFloatTimeDomainData(data); return Math.sqrt(data.reduce((sum, value) => sum + value * value, 0) / data.length); };
-+  // The strongest tone and the lowest one that is nearly as strong, in hertz.
-+  globalThis.tone = () => { const data = new Float32Array(8192); globalThis.ear.getFloatFrequencyData(data); const most = Math.max(...data); return Math.round(data.findIndex((value) => value > most - 9) * globalThis.device.sampleRate / 16384); };
++  // The notes themselves, in hertz: which overtone is the loudest changes from one moment to the next.
++  const start = OscillatorNode.prototype.start; globalThis.struck = []; OscillatorNode.prototype.start = function (...rest) { globalThis.struck.push(Math.round(this.frequency.value)); return start.apply(this, rest); };
 +}
 +(async () => {
 +  const server = await serve(path.resolve(folder)), browser = await chromium.launch({ args: ["--autoplay-policy=user-gesture-required"] });
@@ -53,12 +53,12 @@ index 00000000..af1b01d7
 +    await press(); check(`${size}: pressed, not moved: silent`, loaded.length === 1 && await level() < 1e-5, loaded.length + " file");
 +    const loud = await sweep(); check(`${size}: sound while moving`, loud > 0.004, "level " + loud.toFixed(3));
 +    await tab.waitForTimeout(6500); check(`${size}: at rest silent, the device let go`, await tab.evaluate(() => device.state) === "suspended");
-+    const tones = {}; for (const [name, minutes] of [["10 min", 10], ["100 min", 100], ["19 h", 1140], ["over 24 h", NaN]]) { await pretend(minutes); if (isPhone) { await touch("touchStart", 0.5, free); await tab.waitForTimeout(450); for (let step = 0; step < 8; step++) { await touch("touchMove", 0.5 + step / 500, free); await tab.waitForTimeout(30); } await touch("touchEnd"); } else for (let step = 0; step < 12; step++) { await tab.mouse.move(...at(0.5 + step / 500, free)); await tab.waitForTimeout(30); } await tab.waitForTimeout(150); tones[name] = await tab.evaluate(() => [tone(), level()]); await tab.waitForTimeout(6500); }
++    const tones = {}; for (const [name, minutes] of [["10 min", 10], ["100 min", 100], ["19 h", 1140], ["over 24 h", NaN]]) { await pretend(minutes); await tab.evaluate(() => { struck.length = 0; }); if (isPhone) { await touch("touchStart", 0.5, free); await tab.waitForTimeout(450); for (let step = 0; step < 8; step++) { await touch("touchMove", 0.5 + step / 500, free); await tab.waitForTimeout(30); } await touch("touchEnd"); } else for (let step = 0; step < 12; step++) { await tab.mouse.move(...at(0.5 + step / 500, free)); await tab.waitForTimeout(30); } await tab.waitForTimeout(150); tones[name] = await tab.evaluate(() => [Math.max(...struck), level()]); await tab.waitForTimeout(6500); }
 +    const pitches = Object.values(tones).map(([tone]) => tone); check(`${size}: the longer the lower, over 24 hours lowest of all, softly`, pitches.every((tone, index) => !index || tone < pitches[index - 1]) && pitches[3] < 70 && tones["over 24 h"][1] > 0.002, Object.entries(tones).map(([name, [tone, level]]) => `${name} ${tone} Hz ${level.toFixed(3)}`).join(", "));
 +    await pretend(null); check(`${size}: where there are no times it is silent`, await sweep() < 1e-4); await pretend(undefined);
 +    // With the map walked by keyboard (setUpWalk in main.js), once it is in the page: every step answers.
 +    if (await tab.evaluate(() => Boolean(document.getElementById("walkBox")))) { await tab.waitForTimeout(6500); await tab.focus("#map canvas"); let most = 0; const said = []; for (const key of ["ArrowRight", "ArrowRight", "ArrowDown"]) { await tab.keyboard.press(key); let here = 0; for (let time = 0; time < 1500; time += 50) { await tab.waitForTimeout(50); here = Math.max(here, await level()); } most = Math.max(most, here); said.push((await tab.evaluate(() => document.querySelector("#walkBox span").textContent)).split(",")[0] + " " + here.toFixed(3)); } check(`${size}: every step with the arrow keys has its note`, said.every((one) => Number(one.split(" ").pop()) > 0.004), said.join("; ")); }
-+    await tab.evaluate(() => { const slider = document.getElementById("hearVolume"); slider.value = 10; slider.dispatchEvent(new Event("input")); }); const low = await sweep(); check(`${size}: its own volume`, low > 0 && low < loud * 0.4, "at 10 of 100: " + low.toFixed(3));
++    await tab.evaluate(() => { const slider = document.getElementById("hearVolume"); slider.value = 10; slider.dispatchEvent(new Event("input")); }); await tab.waitForTimeout(800); const low = await sweep(); check(`${size}: its own volume`, low > 0 && low < loud * 0.4, "at 10 of 100: " + low.toFixed(3));
 +    await tab.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }); await tab.waitForTimeout(300); const hidden = await tab.evaluate(() => device.state); await tab.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); }); check(`${size}: stops with a hidden tab`, hidden === "suspended", hidden);
 +    await press(); check(`${size}: Stop closes the device`, await tab.evaluate(() => device.state) === "closed" && await tab.evaluate(() => document.getElementById("hearButton").textContent) === "Hear the map");
 +    await sweep(); check(`${size}: nothing after Stop`, await tab.evaluate(() => opened) === 1);
@@ -67,176 +67,6 @@ index 00000000..af1b01d7
 +  }
 +  await browser.close(); server.kill(); console.log(failures ? `FAILED: ${failures} of ${count}` : `PASSED: ${count} checks`); process.exit(failures ? 1 : 0);
 +})().catch((error) => { console.log("STOPPED " + error.message); process.exit(1); });
-diff --git a/docs/trial/hear.js b/docs/trial/hear.js
-new file mode 100644
-index 00000000..40356594
---- /dev/null
-+++ b/docs/trial/hear.js
-@@ -0,0 +1,92 @@
-+// "Hear the map": the time under the pointer or finger as a soft harp. Made in the browser: no sound files, no library, nothing is loaded or sent.
-+// One note per colour field of the legend, from high and close (short trips) to low and distant (long ones), all from one five-note scale, so that no
-+// two of them clash. Each of the five ranges has its own quiet chord, heard when one stays in it. Notes keep to a beat, thin out in a quick movement,
-+// and stop when the hand rests. More than 24 hours is one very low, soft note; where there are no times it is silent. The page loads this file only when
-+// the button has been pressed, and nothing sounds before that.
-+const BEAT = 0.15, AHEAD = 0.03, QUIET_AFTER = 1.1, STAY = 0.4, CHORDS_APART = 1.6, BASSES_APART = 0.6, MOST_VOICES = 18;                                  // seconds; voices at once
-+const NOTES = [78, 76, 74, 71, 69, 66, 64, 62, 59, 57, 54, 52, 50, 47, 45];                                                      // F sharp 5 down to A 2: D major without its two sharp-edged notes
-+const CHORDS = [[50, 57, 66], [47, 54, 62], [45, 52, 59], [40, 52, 59], [38, 50, 57]];                                           // per range, from notes of the same scale; the first is its bass
-+const DISTANCE = [{ open: 4200, near: 0.95, room: 0.16 }, { open: 3200, near: 0.85, room: 0.24 }, { open: 2300, near: 0.72, room: 0.36 }, { open: 1500, near: 0.56, room: 0.5 }, { open: 950, near: 0.42, room: 0.66 }];
-+const SOUND = { partials: [1, 0.42, 0.2, 0.1, 0.05, 0.03], attack: 0.008, fall: 1.5, bite: 1.6, loud: 2.1 };                              // partials: strength of the overtones; attack, fall: seconds; bite: how much brighter the first moment is
-+const FAR = 33, FAR_AFTER = 0.18;                                                                                                // more than 24 hours: A 1, below everything else; seconds one has to be there, so that a sweep across does not drum
-+const pitch = (note) => 440 * 2 ** ((note - 69) / 12);
-+
-+// context: a running AudioContext, or an OfflineAudioContext for a recording. ranges: COLOUR_RANGES of the page.
-+export function createInstrument(context, ranges, volume = 0.6) {
-+  const sound = SOUND, wave = context.createPeriodicWave(new Float32Array(sound.partials.length + 1), new Float32Array([0, ...sound.partials]));
-+  const out = context.createGain(), calm = context.createDynamicsCompressor(), near = context.createGain(), room = context.createGain(), echo = context.createConvolver();
-+  out.gain.value = volume; calm.threshold.value = -20; calm.ratio.value = 3; calm.attack.value = 0.01; calm.release.value = 0.3;
-+  echo.buffer = hall(context); near.connect(calm); room.connect(echo); echo.connect(calm); calm.connect(out); out.connect(context.destination);
-+  const firstOf = []; ranges.reduce((sum, range, index) => (firstOf[index] = sum) + range.colours.length, 0);
-+  // Where a time stands: its range, and its field among all fields of the legend.
-+  const placeOf = (minutes) => { let range = ranges.findIndex((one) => minutes < one.upTo); if (range < 0) return null; return { range, field: firstOf[range] + ranges[range].borders.filter((border) => minutes >= border).length }; };
-+  let wanted = null, side = 0, movedAt = -9, nextBeat = 0, last = -1, before = -1, lastAt = -9, busy = 0, rangeNow = -1, rangeSince = 0, isFar = false, farHeard = false, chordOf = -1, chordAt = -9, bassOf = -1, bassAt = -9, ends = [];
-+  const heard = [];                                        // for checks: [time, note, strength]
-+  function sing(note, at, strength, range, { slow = 1, pan = 0 } = {}) {
-+    ends = ends.filter((end) => end > at); if (ends.length >= MOST_VOICES) return;
-+    const far = DISTANCE[range], tone = context.createGain(), filter = context.createBiquadFilter(), place = context.createStereoPanner(), dry = context.createGain(), wet = context.createGain(), attack = sound.attack * slow, end = at + attack + sound.fall * slow * (1 + range * 0.12);
-+    filter.type = "lowpass"; filter.Q.value = 0.3; const open = Math.min(9000, Math.max(far.open, pitch(note) * 1.6));
-+    filter.frequency.setValueAtTime(open * sound.bite, at); filter.frequency.exponentialRampToValueAtTime(open, at + 0.12 * slow + attack); filter.frequency.exponentialRampToValueAtTime(Math.max(300, open * 0.45), end);
-+    // Low notes need more strength to seem equally loud, above all from a phone.
-+    const peak = strength * sound.loud * 0.2 * (1 + (78 - note) / 60) * (1 - range * 0.11);
-+    tone.gain.setValueAtTime(0.0001, at); tone.gain.linearRampToValueAtTime(peak, at + attack); tone.gain.setValueAtTime(peak, at + attack); tone.gain.exponentialRampToValueAtTime(0.0002, end); tone.gain.linearRampToValueAtTime(0, end + 0.03);
-+    dry.gain.value = far.near; wet.gain.value = far.room; place.pan.value = pan * 0.5;
-+    const string = context.createOscillator(); string.setPeriodicWave(wave); string.frequency.value = pitch(note); string.connect(tone); string.start(at); string.stop(end + 0.05); string.onended = () => place.disconnect(); ends.push(end);
-+    tone.connect(filter); filter.connect(place); place.connect(dry); place.connect(wet); dry.connect(near); wet.connect(room); heard.push([at, note, strength]);
-+  }
-+  return {
-+    heard, again() { last = before = -1; farHeard = false; },
-+    setVolume(value) { out.gain.setTargetAtTime(value, context.currentTime, 0.05); },
-+    // minutes: the time under the pointer (null: nothing there, NaN: more than 24 hours); across: -1 left to 1 right.
-+    move(minutes, across, now) {
-+      movedAt = now; side = across; if (minutes === null) { wanted = null; isFar = farHeard = false; rangeNow = -2; return; }
-+      wanted = minutes === minutes ? placeOf(minutes) : null; isFar = !wanted; const range = wanted ? wanted.range : -1;
-+      if (range !== rangeNow) { rangeNow = range; rangeSince = now; }
-+    },
-+    // To be called about every 15 to 30 ms while something moves. true: there is still something to come.
-+    tick(now) {
-+      if (now > movedAt + QUIET_AFTER) return false;
-+      if (now + AHEAD < nextBeat) return true;
-+      const at = Math.max(now + 0.005, nextBeat), isSlow = busy > 5; nextBeat = (nextBeat > now - 1 ? Math.max(nextBeat, at - BEAT) : at) + BEAT; busy = Math.max(0, busy - 0.45);
-+      // Once for each time one comes there, however long one stays.
-+      if (isFar) { if (!farHeard && now - rangeSince >= FAR_AFTER) { farHeard = true; last = before = -1; sing(FAR, at, 0.42, 4, { slow: 1.6, pan: side }); lastAt = at; } return true; }
-+      if (!wanted) return true;
-+      farHeard = false;
-+      if (rangeNow >= 0 && rangeNow !== chordOf && now - rangeSince >= STAY && now - chordAt >= CHORDS_APART) { const hadBass = bassOf === rangeNow && now - bassAt < 2; chordOf = bassOf = rangeNow; chordAt = now; if (!hadBass) bassAt = now; CHORDS[rangeNow].forEach((note, index) => (index || !hadBass) && sing(note, at + index * 0.05, 0.3, rangeNow, { slow: 2.2, pan: (index - 1) * 0.6 })); }
-+      if (wanted.field === last || at - lastAt < BEAT * (isSlow ? 1.9 : 0.9)) return true;
-+      if (wanted.field === before && at - lastAt < 0.6) return true;                       // to and fro at the border of two colours is no trill
-+      const isNearby = Math.abs(wanted.field - last) <= 1; before = last; last = wanted.field; busy += 1;
-+      if (wanted.range !== bassOf && at - bassAt >= BASSES_APART) { bassOf = wanted.range; bassAt = at; sing(CHORDS[bassOf][0], at, 0.5, bassOf, { slow: 1.3 }); }
-+      sing(NOTES[last], at, isSlow ? 0.5 : isNearby || lastAt < 0 ? 0.85 : 0.7, wanted.range, { pan: side }); lastAt = at;
-+      return true;
-+    },
-+  };
-+}
-+// A small hall: noise that dies away and loses its brightness, always the same.
-+function hall(context) {
-+  const seconds = 2.2, length = Math.round(seconds * context.sampleRate), buffer = context.createBuffer(2, length, context.sampleRate);
-+  for (let channel = 0, seed = 7; channel < 2; channel++) {
-+    const data = buffer.getChannelData(channel); let soft = 0;
-+    for (let at = 0; at < length; at++) { seed = (seed * 48271) % 2147483647; const age = at / length, noise = seed / 1073741824 - 1; soft += (noise - soft) * (0.5 * (1 - age) ** 2 + 0.03); data[at] = soft * (1 - age) ** 3 * Math.min(1, at / (0.012 * context.sampleRate)); }
-+  }
-+  return buffer;
-+}
-+// The live instrument. context: an AudioContext made in the press itself (main.js), because browsers allow no sound without one. The sound stops with the
-+// tab, and the sound device is let go when nothing has moved for a while.
-+export function createHearing({ context, ranges, volume }) {
-+  const instrument = createInstrument(context, ranges, volume); let timer = 0, idleSince = 0, isOver = false;
-+  const rest = () => { clearInterval(timer); timer = idleSince = 0; if (!isOver) context.suspend().catch(() => { /* already closed */ }); };
-+  const run = () => { if (!timer) timer = setInterval(() => { if (instrument.tick(context.currentTime)) idleSince = 0; else if (!idleSince) idleSince = performance.now(); else if (performance.now() - idleSince > 5000) rest(); }, 25); };
-+  const watchTab = () => { if (document.hidden) rest(); };
-+  document.addEventListener("visibilitychange", watchTab);
-+  return {
-+    setVolume: instrument.setVolume,
-+    stop() { rest(); isOver = true; document.removeEventListener("visibilitychange", watchTab); context.close().catch(() => { /* already closed */ }); },
-+    // minutes and across: as in createInstrument. isTap: a tap answers even when the colour is the same as before.
-+    point(minutes, across, isTap = false) {
-+      if (isOver || document.hidden) return;
-+      if (context.state !== "running") context.resume().catch(() => { /* the next move tries again */ });
-+      if (isTap) instrument.again(); instrument.move(minutes, across, context.currentTime); idleSince = 0; run();
-+    },
-+  };
-+}
-diff --git a/docs/trial/index.html b/docs/trial/index.html
-index baa0d67a..ce0b3496 100644
---- a/docs/trial/index.html
-+++ b/docs/trial/index.html
-@@ -147,6 +147,7 @@
-         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
-         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
-         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-+        <div id="hearRow"><button id="hearButton" type="button" class="quiet" aria-pressed="false">Hear the map</button> <label id="hearVolumeLabel" hidden>Volume <input type="range" id="hearVolume" min="0" max="100" value="60"></label><div id="hearHint" class="note" role="status"></div></div>
-         <div id="townListRow" hidden>
-           <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
-           <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
-diff --git a/docs/trial/main.js b/docs/trial/main.js
-index 743526e2..fe2522fd 100644
---- a/docs/trial/main.js
-+++ b/docs/trial/main.js
-@@ -839,6 +839,7 @@ async function tellMiddle(withWay) {
-     await pause(150);
-   }
-   if (round !== walkRound) return;
-+  hearTile(tile, element("map").clientWidth / 2, true);
-   const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
-   // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
-   let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
-@@ -1457,7 +1458,7 @@ let latestPoint = null;
- async function selectTapped(latitude, longitude) {
-   if (!(await selectPoint(latitude, longitude, "", false))) return;
-   const selection = state.selection; if (!selection) return;
--  selection.isFromMap = true; sawTimeOf(selection.tile);
-+  selection.isFromMap = true; sawTimeOf(selection.tile); hearTile(selection.tile, mapView.map.project([longitude, latitude]).x, true);
-   selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
-   for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
- }
-@@ -1971,12 +1972,28 @@ function renderOverview() {
- function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
- 
- let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
-+// "Hear the map" (hear.js): the time under the pointer or finger as a note of a harp. Off at every visit; nothing is loaded, and no sound made, before its button is pressed.
-+let hearing = null;
-+function hearTile(tile, x, isTap = false) { if (hearing && !isComparing()) hearing.point(tile >= 0 && hasValues() ? valueAt(tile, true) ?? null : null, 2 * x / Math.max(1, element("map").clientWidth) - 1, isTap); }
-+function renderHearing(failure = "") {
-+  writeText(element("hearButton"), hearing ? "Stop the sound" : "Hear the map"); element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
-+  writeText(element("hearHint"), failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map, or use the arrow keys on it.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : ""));
-+}
-+async function switchHearing() {
-+  if (hearing) { hearing.stop(); hearing = null; renderHearing(); return; }
-+  let context; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; context = new AudioContext(); context.resume().catch(() => { /* the first note tries again */ }); } catch { renderHearing("This browser cannot play it."); return; }      // "ambient": an iPhone's silent switch silences it, and music that is playing goes on
-+  const waiting = hearing = { point() {}, setVolume() {}, stop() { context.close().catch(() => { /* already closed */ }); } }; renderHearing();
-+  try { const { createHearing } = await import("./hear.js"); if (hearing === waiting) hearing = createHearing({ context, ranges: COLOUR_RANGES, volume: element("hearVolume").value / 100 }); }
-+  catch { if (hearing === waiting) { waiting.stop(); hearing = null; renderHearing("The sound could not be loaded. Try again."); } }
-+}
-+element("hearButton").addEventListener("click", switchHearing);
-+element("hearVolume").addEventListener("input", () => { if (hearing) hearing.setVolume(element("hearVolume").value / 100); });
- // aboveFinger: the box stands above the finger, which would cover it.
- function showTooltip(latitude, longitude, x, y, aboveFinger) {
-   tooltipAt = [latitude, longitude, x, y, aboveFinger];
-   const tooltip = element("tooltip");
-   if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
--  const index = tiles.at(latitude, longitude);
-+  const index = tiles.at(latitude, longitude); hearTile(index, x);
-   mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
-   if (index < 0) { tooltip.hidden = true; return; }
-   markLegend(index, true); sawTimeOf(index);
-diff --git a/docs/trial/style.css b/docs/trial/style.css
-index 26f0f23d..1174670b 100644
---- a/docs/trial/style.css
-+++ b/docs/trial/style.css
-@@ -501,3 +501,4 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
- #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
- #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
- #backLine { color: var(--ink); }
-+#hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
 diff --git a/web/hear.js b/web/hear.js
 new file mode 100644
 index 00000000..40356594
@@ -336,10 +166,10 @@ index 00000000..40356594
 +  };
 +}
 diff --git a/web/index.html b/web/index.html
-index 92491669..f26ced94 100644
+index 507e2780..2a0cf198 100644
 --- a/web/index.html
 +++ b/web/index.html
-@@ -154,6 +154,7 @@
+@@ -155,6 +155,7 @@
          <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
          <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
          <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
@@ -348,10 +178,10 @@ index 92491669..f26ced94 100644
            <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
            <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
 diff --git a/web/main.js b/web/main.js
-index 900c3f05..81f96e5f 100644
+index 56027616..d17fbda4 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -839,6 +839,7 @@ async function tellMiddle(withWay) {
+@@ -850,6 +850,7 @@ async function tellMiddle(withWay) {
      await pause(150);
    }
    if (round !== walkRound) return;
@@ -359,7 +189,7 @@ index 900c3f05..81f96e5f 100644
    const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
    // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
    let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
-@@ -1457,7 +1458,7 @@ let latestPoint = null;
+@@ -1475,7 +1476,7 @@ let latestPoint = null;
  async function selectTapped(latitude, longitude) {
    if (!(await selectPoint(latitude, longitude, "", false))) return;
    const selection = state.selection; if (!selection) return;
@@ -368,7 +198,7 @@ index 900c3f05..81f96e5f 100644
    selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
    for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
  }
-@@ -1971,12 +1972,28 @@ function renderOverview() {
+@@ -2290,12 +2291,28 @@ function renderOverview() {
  function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
  
  let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
@@ -399,11 +229,14 @@ index 900c3f05..81f96e5f 100644
    if (index < 0) { tooltip.hidden = true; return; }
    markLegend(index, true); sawTimeOf(index);
 diff --git a/web/style.css b/web/style.css
-index 26f0f23d..1174670b 100644
+index a758ce18..6231d0d9 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -501,3 +501,4 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
- #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
- #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
- #backLine { color: var(--ink); }
+@@ -98,6 +98,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
+ #hourGrid button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+ 
+ /* The list of towns. */
 +#hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
+ #townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+ #townListTable { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; }
+ #townListTable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
