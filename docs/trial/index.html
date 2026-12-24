@@ -155,6 +155,7 @@ try {
         <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
         <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
         <div id="whenBox" role="group" aria-label="When you set off" hidden></div>
+        <div id="holidayNote" class="note" hidden>On public holidays, times are often closer to Sunday’s.</div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
@@ -162,6 +163,8 @@ try {
           <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
           <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
         </div>
+        <label id="longerChangesRow" class="note" hidden><input type="checkbox" id="longerChanges"> 15 more minutes for each change</label>
+        <div id="longerChangesNote" class="note" hidden>Far trips can come out a little too long.</div>
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>

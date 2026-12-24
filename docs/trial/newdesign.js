@@ -45,7 +45,9 @@ export async function createDesign(page) {
   placeList.append(button("+ Add a place", () => { if (isPhone()) show(""); element("searchInput").focus(); }));
   const who = tool("who", element("directionSwitch"), ...["heldBackNote", "awayNote", "weightsHint", "placesList"].map(element), placeList, element("listsRow"), whoFoot.row);
   const removeAll = element("placesClear"); removeAll.textContent = "Remove all";
-  const when = tool("when", element("kindOfDaySwitch"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), howFoot.row);
+  // The box to tick of the present page, as a button.
+  const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
+  const when = tool("when", element("kindOfDaySwitch"), element("holidayNote"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
   areas.append(travel, element("dayRow"), element("residentsSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
 
@@ -86,7 +88,7 @@ export async function createDesign(page) {
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (key && key !== "more") openPart("");
+    const before = open; open = key; if (key && key !== "more") openPart(""); if (key) noteIsRead();
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
     more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open)); if (key === "gaps") writeGaps();
@@ -110,11 +112,13 @@ export async function createDesign(page) {
   // A card of a spot, from the map or the search, needs the room.
   new MutationObserver(() => { if (!open && !element("selectionCard").hidden) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
   let watchedMap = null; const watchMap = () => { const map = page.map(); if (!map || map === watchedMap) return; watchedMap = map; map.on("dragstart", () => mapTouched(false)); map.on("moveend", drawLand); };
-  function mapTouched() { standSources(false); if (!open) makeSmall(true); }
+  // On a phone the note of the trial goes once the visitor does something: it covers a third of the map.
+  const noteIsRead = () => { if (isPhone()) page.noteIsRead(); }; element("searchInput").addEventListener("input", noteIsRead);
+  function mapTouched() { noteIsRead(); standSources(false); if (!open) makeSmall(true); }
 
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
-  const whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? preset().inLine : hoursInLine(whenView.hours, whenView.isArriving));
+  const partWords = (part) => (part.name === "Except night" ? "except nights" : part.name.toLowerCase()), whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? partWords(preset()) : hoursInLine(whenView.hours, whenView.isArriving));
   function whoWords() {
     const all = places(), way = state.direction === "to" ? "To " : "From ", list = page.openList(); if (list) return way + list;
     const names = all.map(({ name }) => page.shortNameOf(String(name)) || String(name)), text = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
@@ -123,12 +127,12 @@ export async function createDesign(page) {
   const isTicket = () => state.ticketMode === "deutschlandticket", measureWords = () => { const count = page.counted(); return count < 2 ? "" : page.isLongest() ? count === 2 ? "longer trip of the two" : "longest of the " + count : count === 2 ? "average of both" : "average of all " + count; };
   const words = {
     who: whoWords, when: () => dayNow() + ", " + whenWords(),
-    how: () => [measureWords(), isTicket() ? "D-Ticket only" : "public transport"].filter(Boolean).join(", "), show: () => (page.filterWords() ? "showing only " + page.filterWords() : "whole map shown, no filters") };
+    how: () => [measureWords(), isTicket() ? "D-Ticket only" : "public transport", longer.checked && "longer changes"].filter(Boolean).join(", "), show: () => (page.filterWords() ? "showing only " + page.filterWords() : "whole map shown, no filters") };
   const briefWhen = () => { if (page.hoursAreOwn()) return "own hours"; const one = preset(); if (one) return one.brief || dayNow(); const text = whenView ? hoursInLine(whenView.hours, whenView.isArriving).replace(/^(leave|arrive) /, "") : ""; return text.length > 11 ? whenView.hours.length + " hours" : text; };
   const brief = { who: () => (one() ? page.shortNameOf(String(places()[0].name)) || places()[0].name : places().length + " places"), when: briefWhen, how: () => (isTicket() ? "D-Ticket only" : page.counted() < 2 ? "all trips" : page.isLongest() ? "longest trip" : "average trip"),
     show: () => { const range = page.range(), all = page.filterWords(); return !all ? "everything" : range && all === page.rangeText(range) ? all : "filtered"; } };
   // The legend's title while the four lines are small: only what the buttons below do not say.
-  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + (preset() === PRESETS[0] ? "except nights" : whenWords()) + (isTicket() ? ", D-Ticket only" : "");
+  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + whenWords() + (isTicket() ? ", D-Ticket only" : "") + (longer.checked ? ", longer changes" : "");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
     return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
@@ -140,7 +144,9 @@ export async function createDesign(page) {
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
     const plain = isSmallNow && page.isPlain(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
-    write(howFoot.said, isTicket() ? "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid." : "");
+    change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
+    write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
+    const opening = document.getElementById("openUpRow"); if (opening && !areas.contains(opening)) areas.append(opening);      // a trial of its own
     const text = page.hasTimes() && page.isPlain() ? greyWords() : ""; grey.hidden = !text; if (text) { write(greyText, "Grey: " + text + "."); greyField.style.background = page.restColour(); }
     // A calculation that takes no time says nothing: the legend would only jump.
     const isBusy = has && (document.body.dataset.busy === "yes" || page.isHeldBack()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);
@@ -175,7 +181,7 @@ export async function createDesign(page) {
       tools.when.querySelector(".nd-head span").replaceWith(picker.words); const note = make("div", "", "Timetables of January 2027, without holidays, delays and closures. Central European Time."); picker.notes.append(note);
       return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
     },
-    draw, placesDrawn, mapTouched, freeUntil,
+    draw, placesDrawn, mapTouched, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
     // The part of the map that panel and legend cover on a phone; before they are drawn, what they usually do. padding: room around places, given as one number, so that they come to stand in the free part.
     covered: usuallyCovered, padding: (all) => (typeof all !== "number" || !isPhone() ? all : { top: all + 50, bottom: usuallyCovered() + 30, left: Math.min(all, 40), right: Math.min(all, 56) }),
     showSources() { show("more"); openPart("about"); element("aboutFold").open = true; element("creditsText").scrollIntoView({ block: "start" }); element("creditsText").focus({ preventScroll: true }); },
