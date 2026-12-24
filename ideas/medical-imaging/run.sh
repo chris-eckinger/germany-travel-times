@@ -138,3 +138,5 @@ node $OLDPWD/ideas/medical-imaging/enter_key.js $PAGE $REPOSITORY trial/
 # same setting, same map: random presses while calculating; then two quick presses at the start
 cp $OLDPWD/ideas/medical-imaging/same_setting_check.js $REPOSITORY/checks/site/ && node $REPOSITORY/checks/site/same_setting_check.js $PAGE both 18
 for WORD in today repaired; do node $OLDPWD/ideas/medical-imaging/two_quick_presses.js $PAGE $REPOSITORY $WORD 100; done
+# the tapped tile on the colour scale (after legend_mark.patch in web/ and docs/trial/)
+mkdir -p legend_mark && node $OLDPWD/ideas/medical-imaging/legend_mark.js $PAGE $REPOSITORY legend_mark

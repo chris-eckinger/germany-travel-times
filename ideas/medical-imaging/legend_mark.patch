@@ -1,0 +1,72 @@
+diff --git a/web/main.js b/web/main.js
+index 066e7191..3c5095b5 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1071,12 +1071,24 @@ function residentsText(tile) {
+   const step = 10 ** Math.max(0, Math.floor(Math.log10(residents)) - 1);
+   return "about " + (Math.round(residents / step) * step).toLocaleString("en");
+ }
++// Trial "legendmark": the field of the legend's scale that the tile under the mouse, or else the tapped one, belongs to is lifted out: how good is that time?
++function markLegend(tile, orShown) {
++  const scale = element("legendScale"), value = tile >= 0 && !isComparing() && !fairnessShown() && !showsWindow() && !isTheOnlyPlace(tile) ? valueAt(tile, orShown) : null;
++  let mark = scale.querySelector(".legendMark"); if (mark) mark.remove();
++  if (trialChoice("legendmark") !== "on" || value === null || value !== value || regionMap.isApartAt(tile)) return;
++  const field = scale.querySelectorAll(".legendBar span")[colourNumbersOf([value])[0]]; if (!field) return;
++  const bar = field.parentElement, inside = field.getBoundingClientRect(), around = bar.parentElement.getBoundingClientRect();
++  mark = document.createElement("div"); mark.className = "legendMark"; mark.setAttribute("aria-hidden", "true");
++  mark.style.cssText = "left:" + (inside.left - around.left - 2) + "px;top:" + (inside.top - around.top - 3) + "px;width:" + (inside.width + 4) + "px;height:" + (inside.height + 6) + "px;background:" + field.style.background;
++  bar.parentElement.append(mark);
++}
+ function renderSelection() {
+   const card = element("selectionCard"), selection = state.selection;
+   card.hidden = !selection;
+   if (!mapView) return;
+-  if (!selection) { mapView.setSelection(null); return; }
++  if (!selection) { mapView.setSelection(null); markLegend(-1); return; }
+   mapView.setSelection(tiles.outline(selection.tile));
++  markLegend(selection.tile);
+   const placeNumber = state.places.findIndex((place) => place.tile === selection.tile);
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+   const lines = valueLines(selection.tile, true);
+@@ -1155,6 +1167,7 @@ function showTooltip(latitude, longitude, x, y) {
+   const index = tiles.at(latitude, longitude);
+   mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
+   if (index < 0) { tooltip.hidden = true; return; }
++  markLegend(index, true);
+   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
+   if (!hasValues()) lines.push(wantedJobs().length ? "calculating…" : "no travel times yet: add a place");
+   tooltip.innerHTML = lines.join("<br>"); tooltip.hidden = false;
+@@ -1545,7 +1558,7 @@ async function start() {
+   mapView = createMapView("map", {
+     onSelect: (latitude, longitude, byRestingFinger) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+-    onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
++    onPointLeft: () => { element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderAreaButtons(); renderStatus(); } },
+     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+diff --git a/web/settings.js b/web/settings.js
+index 537c0273..19a4cccf 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -219,6 +219,7 @@ export const TRIALS = [
+   { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }, { key: "area", label: "On, also for one area" }], default: "off", look: "With two or more places, a second view under “Show”. For one area: zoom in to a region you know and press “Colours for this area”. Do you see more differences there?" },
+   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
++  { key: "legendmark", label: "The tapped tile on the colour scale", options: [{ key: "off", label: "As now" }, { key: "on", label: "Its field is framed" }], default: "off", look: "Point at or tap several tiles. Do you notice the frame in the legend? Does it help you see how good a time is, or does it distract?" },
+   { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+diff --git a/web/style.css b/web/style.css
+index c42686ef..5f7e4440 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -105,6 +105,8 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
+ .legendRangeLabel { font-size: 10.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; }
+ .legendBar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+ .legendBar span { flex: 1; }
++.legendRange { position: relative; }
++.legendMark { position: absolute; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 4px; pointer-events: none; }
+ .legendEnds { display: flex; justify-content: space-between; font-size: 10.5px; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+ .savingButton { border: 0; padding: 4px 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+ #compareFramed { margin-top: 5px; line-height: 1.35; }

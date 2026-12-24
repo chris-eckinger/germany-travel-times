@@ -50,6 +50,7 @@
 | 5zl | **No reading, no needle:** the filter slider shows no knob before the first result. From the displays of measuring devices | small repair, checked in the page | today the knob stands in the middle while the first map is calculated, as if a filter were set, then jumps. With three lines it appears where it belongs |
 | 5zm | **Still moving:** after a place is added with Enter, the map stays at street level instead of showing the travel times. From an irradiation machine that did not notice changes while its magnets were moving | repair, checked in the page | one Enter: today 500 m on the scale bar, repaired 10 km (laptop) or 20 km (phone). Two lines. The published page has the fault too |
 | 5zn | **Same setting, same map?** Random presses in the middle of calculations, then the same setting in a fresh browser. From the check of infusion pumps | check, in the page | 36 of 36 random sequences end in exactly the same map. On the way: one rare script error with two quick presses at the start, one-word repair |
+| 5zo | **Where on the scale am I?** A test result is understood better as a mark on a coloured scale than as a number alone. From letters with laboratory results | trial, in the page | the field of the tapped tile is framed in the legend; right in 14 of 14 tries; picture. Effect on people not tested |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1549,6 +1550,20 @@ One run each, two at a time, so the seconds are rough. The map was finished in a
 
 Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [laptop\|phone\|both] [how many] [first number]` | Random presses while the page calculates, then the same setting in a fresh browser: the same map, legend and switches, no script error. |
 
+## 5zo. Where on the scale am I? (literal method)
+
+**Principle.** A patient reads "creatinine 1.3" and does not know whether that is bad. If the same number is a mark on a coloured scale, people see at once whether it is far out or only just beside the normal range.
+
+**Sources.** [Zikmund-Fisher and others 2016](https://doi.org/10.1093/jamia/ocw169) (abstract; 1,620 adults): results on a coloured line instead of in a table made people less alarmed about nearly normal values, and no less about extreme ones; the line with smooth colours made them most sensitive to differences. [2018](https://doi.org/10.2196/jmir.8889) (abstract; 1,618 adults): a second mark, "many doctors are not concerned until here", calmed further for two of three tests. [Scherer and others 2018](https://doi.org/10.2196/11027) (abstract; 6,776 people): the scale that fits the person should replace the general one, not stand beside it. From PubMed: [Trevena and others 2013](https://doi.org/10.1186/1472-6947-13-S2-S7) (the part on numbers in context read): unfamiliar numbers without help are hardly used in decisions; words like "poor" or "excellent" help, but are to be used with care. From PubMed: [Kunneman and others 2020](https://doi.org/10.1016/j.pec.2019.08.035) (abstract): people understand words like "often" very differently, so never words alone.
+
+**Here.** The page has the coloured scale (the legend) and the number (card, box beside the mouse), but nothing joins them: whoever reads "6 h 19" looks for the colour among 15 small fields. In the trial the field of the tile under the mouse, or else of the tapped one, is framed. No new words, no new place on the screen.
+
+**Result** (`legend_mark.js`, state bf719b06, trial `legendmark=on`): 14 points at phone and laptop size, the framed field had the colour of the shown time in all 14; no script error. Off by default nothing changes. `legend_mark.png`: left as now, right with the frame. `legend_mark.patch` is for `web/`; the same for `docs/trial/` (`git apply --directory=docs/trial -p2`).
+
+**Limits.** That it helps people is taken over from the studies, not tested here. In the other views (comparing, fairness, best areas) there is no frame. Under the narrow violet fields the "8" stands a little left of its border, because the numbers need more room than the fields; beside a frame that may be noticed more. Not looked at: the dark page, very narrow phones.
+
+**Not taken over.** Words such as "good" or "far": what is far is for the visitor to say.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1737,6 +1752,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Japanese: size and shrinking of pictures on the monitor | one search, two abstracts ([2007](https://doi.org/10.32287/td00000444), [thesis 2013](https://nagoya.repo.nii.ac.jp/record/16656/files/k10319_abstract.pdf)) | blobs are found as well in a small picture, and sooner; but shrinking a grid makes small signals vanish in a regular pattern. The second is like the railway arms that vanish with coarser tiles (dropped before); whether it is the same cause was not checked |
 | The page as a visitor sees it: laptop, first and second place by search, coming back | done | 5zm |
 | Infusion pumps: keys and displays | four searches, half a paper in full ([2013](https://doi.org/10.1007/s11334-013-0200-4)), two abstracts ([2013](https://doi.org/10.1109/ichi.2013.14); from PubMed [2004](https://doi.org/10.1016/s1549-3741(04)30068-7)) | 5zn. The 2004 paper: a defibrillator that does not say why it does nothing; for us: grey tiles always need their reason in words, which the legend has |
+| Test results explained to patients | four searches, one review in part, five abstracts (sources in 5zo) | 5zo. Open: the newest reviews, and rounding of numbers for laypeople |
+| Learning to read pictures | one search, one abstract, from PubMed [2021](https://doi.org/10.1002/aet2.10592); French: nothing with four words | normal bones and vessels were often taken for a disease: beginners need the normal things named, not only the finding. Nothing to try yet |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
