@@ -23,8 +23,13 @@ Collected findings; none is in the data yet.
 
 **Decided on 24 December:** one rebuild with everything in it. It starts only when the version of 24 December is live, the step for the train stations is handed over for all countries, and the lead has said go. Before it, in this order:
 
-- The exception for the two programs that put walks back (point 3), with a test: the known wrong walk at Berlin Südkreuz (20 minutes for 300 m) must stay gone.
-- What the heights of all countries cost. Slopes count in all countries alike or in none: above a few extra hours in total, or if one country has no usable heights, they stay out and the station repair goes ahead without them.
+- **Done:** walks that come back into new tables are timed on the new paths, so none is lost and no wrong time returns (`--network` in `keep_earlier_walks.py` and `keep_live_link_walks.py`, `KEEP=network ./link_pair.sh`; without a word about the paths they stop).
+  Test `checks/kept_walks_check.py`, on all of Germany's paths of 24 December: the walk to Berlin Südkreuz comes back with 407 seconds instead of 1,214, 3,785 others too. On the link Germany-Luxembourg with unchanged paths, 67 walks and 131 changes on foot got their old time to the second. Not run: links with other paths, a whole country.
+- **The step for the stations is handed over:** `trials/station-points/walks.patch` on `claude/ideas-genetics-search` (f6bb5eb5), applies to this branch. Extract every walking graph anew, then slopes, then `station_points.py`. Its warning not to use `keep_earlier_walks.py` holds only for `--same-paths`.
+- **Measured: the heights cost little.** All 814 height files (1 degree each, Copernicus GLO-30) exist, no country lacks any; 19.4 GB, 7 minutes to download at the speed measured. Slopes for all of Germany (70 files, 81 million points): 158 seconds, 4.6 GB of memory. For all countries together at most about half an hour on one machine (estimate, by the number of files).
+  Their weakness: they include houses. In flat, dense centres walks get 1 to 4 % too long (Hamburg 3.7, Leipzig 2.3, Cologne 2.0, Oldenburg 0.5); real hills add more over whole areas (Wuppertal 5.6, Füssen 7.6, all of Germany 3.8).
+  The credits need the line for the heights: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; read the exact wording in the licence first.
+- What the heights of all countries cost (rule). Slopes count in all countries alike or in none: above a few extra hours in total, or if one country has no usable heights, they stay out and the station repair goes ahead without them.
 - The page stays under 930 MB while the old and the new files lie there side by side.
 
 **Into the same rebuild**
