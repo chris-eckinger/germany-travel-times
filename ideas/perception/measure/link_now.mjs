@@ -1,0 +1,6 @@
+// "Now" (a trial) and Copy link: what is the sender told?
+import { createRequire } from "module"; const pw=createRequire(import.meta.url)("playwright");const b=await pw.chromium.launch({args:["--host-resolver-rules=MAP photon.komoot.io 127.0.0.1:9"]});
+const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,permissions:["clipboard-read","clipboard-write"]}),p=await c.newPage();p.on("pageerror",e=>console.log("ERROR",e.message));
+await p.goto(`http://localhost:${process.env.PORT}/trial/#list=esn-south-west&trials=1&now=on`);await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.countedPlaces()>0&&germanyTravelTimes.isComplete(),null,{timeout:120000});
+const copy=async what=>{await p.evaluate(()=>{document.getElementById("finderNote").hidden=true;document.getElementById("listLink").click();});await p.waitForTimeout(500);console.log(what,await p.evaluate(async()=>{const n=document.getElementById("finderNote");return [await navigator.clipboard.readText(),n.hidden?"no note":n.textContent];}));};
+await copy("before:");const n=await p.evaluate(()=>{const x=[...document.querySelectorAll("button")].find(x=>/^Now/.test(x.textContent.trim()));if(x)x.click();return x?x.textContent:"no Now button";});console.log(n);await p.waitForTimeout(1500);await copy("now:");await b.close();
