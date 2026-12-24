@@ -1,0 +1,47 @@
+// The sentence on the last trip under "More", there and back, for pairs of places over short and long distances, across borders and on rare lines, against the page's own single trips.
+// The rule is written here a second time, from the clock times on the card: the trip named exists; it is of about the usual length; nobody finds a trip of that length in the two hours
+// after it, unless none is known; the slower one exists, leaves later and is much slower. Usage: node last_trip_check.js <site folder> <page> [weekday|friday]
+const path = require("path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
+const [, , site, start = "trial/", kind = "weekday"] = process.argv;
+// name, latitude, longitude, name, latitude, longitude, how far their clocks are ahead of the page's, and what the card must not say or must say (there, back).
+const PAIRS = [["Freiburg", 47.9977, 7.8421, "Todtnauberg", 47.8519, 7.9416, 0, 0, /^Last trip 19:3/, /^Last trip 19:3/], ["Calais", 50.9535, 1.8506, "Dover", 51.1257, 1.3053, 0, -1, null, /^(?!.*13:18)/], ["Freiburg", 47.9977, 7.8421, "Colmar", 48.0728, 7.3469, 0, 0, /^(?!Last trip 23:07)/],
+  ["Rovaniemi", 66.5039, 25.7294, "Inari", 68.905, 27.03, 1, 1], ["Köln", 50.943, 6.9587, "Bonn", 50.732, 7.0971, 0, 0], ["London", 51.5308, -0.1238, "Croydon", 51.3755, -0.0928, -1, -1], ["London", 51.5308, -0.1238, "Stranraer", 54.902, -5.027, -1, -1], ["London", 51.5308, -0.1238, "Paris", 48.8809, 2.3553, -1, 0],
+  ["Helsinki", 60.1719, 24.9414, "Tampere", 61.4981, 23.773, 1, 1], ["Tallinn", 59.4401, 24.7374, "Tartu", 58.3737, 26.7067, 1, 1], ["Hannover", 52.3765, 9.741, "Hildesheim", 52.1505, 9.951, 0, 0], ["Hannover", 52.3765, 9.741, "Amsterdam", 52.3791, 4.9003, 0, 0], ["Berlin", 52.525, 13.3695, "Uckermark", 53.2, 13.75, 0, 0],
+  ["Berlin", 52.525, 13.3695, "München", 48.1402, 11.558, 0, 0], ["Praha", 50.0831, 14.4353, "Český Krumlov", 48.8127, 14.3175, 0, 0], ["Oslo", 59.9111, 10.7528, "Lillehammer", 61.1151, 10.4662, 0, 0], ["Stockholm", 59.33, 18.0586, "Uppsala", 59.8586, 17.6389, 0, 0], ["Wien", 48.185, 16.3747, "Bratislava", 48.1587, 17.1069, 0, 0],
+  ["Zürich", 47.3779, 8.5403, "Zermatt", 46.0207, 7.7491, 0, 0], ["Milano", 45.4861, 9.2042, "Bormio", 46.4689, 10.3706, 0, 0], ["Luxembourg", 49.6, 6.1342, "Trier", 49.7567, 6.652, 0, 0]];
+let failed = 0, count = 0, silent = 0; const check = (what, isTrue, more = "") => { count++; if (!isTrue) failed++; console.log((isTrue ? "ok   " : "FAIL ") + what + (more ? ": " + more : "")); };
+const clock = (seconds, ahead) => { const minutes = (Math.floor(seconds / 60) + 60 * ahead + 2880) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
+// Why a sentence is wrong, or "".
+function faultOf(sentence, flat, starts, ends) {
+  const trips = []; for (let at = 0; at < flat.length; at += 2) trips.push([flat[at], flat[at + 1]]);
+  const [, leaves, arrives, , slowLeaves, slowArrives] = /^Last trip (\d+:\d\d), arrives (\d+:\d\d)( next day)?\.(?: Later only .*?: (\d+:\d\d), arrives (\d+:\d\d))?/.exec(sentence) || []; if (!leaves) return "not understood";
+  const find = (one, other) => trips.find((trip) => trip[0] >= 43200 && clock(trip[0], starts) === one && clock(trip[1], ends) === other) || trips.map((trip) => trip.map((time) => time + 86400)).find((trip) => clock(trip[0], starts) === one && clock(trip[1], ends) === other);
+  const last = find(leaves, arrives); if (!last) return "no such trip";
+  const day = trips.filter(([one]) => one >= 21600 && one < 72000).map(([one, other]) => other - one).sort((one, other) => one - other), middle = day[Math.floor((day.length - 1) / 2)], longest = Math.max(1.5 * middle, middle + 1800);
+  if (last[1] - last[0] > longest) return "much slower than usual"; if (last[0] + 3600 * starts < 61200 && !trips.some(([one]) => one > last[0])) return "nothing known after it";
+  const next = trips.find(([one, other]) => one > last[0] && one < last[0] + 7200 && one < 86400 && other - one <= longest); if (next) return "one of usual length leaves soon after it: " + next.map((time) => clock(time, starts));
+  if (slowLeaves) { const slow = find(slowLeaves, slowArrives); if (!slow) return "no such slow trip"; if (slow[0] <= last[0] || slow[1] - slow[0] <= longest) return "the slow one is not slow or not later"; }
+  return "";
+}
+(async () => {
+  const server = await serve(path.resolve(site)), browser = await chromium.launch();
+  for (const [name, latitude, longitude, other, otherLatitude, otherLongitude, here, there, wantedThere, wantedBack] of PAIRS) {
+    const context = await browser.newContext({ viewport: { width: 1200, height: 850 } }), tab = await context.newPage(); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
+    try {
+      await tab.goto(address + "privacy.html"); await tab.evaluate(([key, place]) => localStorage.setItem(key, JSON.stringify({ places: [place], lists: [] })), [start === "trial/" ? "travel-times-trial-v1" : "travel-times-v1", { identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }]); await tab.goto(address + start);
+      const settled = async () => { await tab.waitForTimeout(500); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === 1 && germanyTravelTimes.isComplete(), null, { timeout: 240000 }); await tab.waitForTimeout(400); }; await settled();
+      if (kind !== "weekday") { await tab.evaluate((kind) => document.querySelector(`#kindOfDaySwitch [data-value="${kind}"]`).click(), kind); await settled(); }
+      await tab.evaluate(([lat, lng]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.jumpTo({ center: lngLat, zoom: 11 }); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [otherLatitude, otherLongitude]); await settled();
+      await tab.click("#moreButton"); await tab.waitForFunction(() => document.querySelector("#tripLines div"), null, { timeout: 60000 }); await tab.click("#backButton"); await tab.waitForFunction(() => /^Back: .*\d/.test(document.getElementById("backLine").textContent), null, { timeout: 120000 }); await tab.waitForTimeout(500);
+      const found = await tab.evaluate(async () => { const { regionMap, state, wantedNow } = germanyTravelTimes, key = wantedNow()[0].key, tile = state.selection.tile, lines = (id) => [...document.querySelectorAll(`#${id} div`)].map((one) => one.textContent.trim()).find((one) => /^(Last trip|Trips (all|go))/.test(one)) || "";
+        const back = [state.places[0].identifierText, "to", state.kindOfDay, state.ticketMode].join("|"); regionMap.tripsAt(back, tile); for (let turn = 0; turn < 40 && !regionMap.tripsAt(back, tile); turn++) await new Promise((resolve) => setTimeout(resolve, 250));
+        return [[lines("tripLines"), [...regionMap.tripsAt(key, tile).trips]], [lines("backLine"), [...regionMap.tripsAt(back, tile).trips]]]; });
+      for (const [at, [sentence, trips]] of found.entries()) {
+        const fault = /^Last/.test(sentence) ? faultOf(sentence, trips, at ? there : here, at ? here : there) : "", wanted = kind === "weekday" && (at ? wantedBack : wantedThere); if (!sentence) silent++;
+        check((at ? other + " > " + name : name + " > " + other), !fault && (!wanted || wanted.test(sentence)), (sentence || "no sentence") + (fault ? " | " + fault : ""));
+      }
+    } catch (error) { check(name + " and " + other, false, error.message.slice(0, 160)); }
+    await context.close();
+  }
+  console.log((failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED") + ", " + silent + " without a sentence"); await browser.close(); server.kill(); process.exit(failed ? 1 : 0);
+})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
