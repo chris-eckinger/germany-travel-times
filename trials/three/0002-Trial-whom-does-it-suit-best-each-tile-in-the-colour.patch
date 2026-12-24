@@ -1,0 +1,355 @@
+From 04aa6045c95a00397f3d8e635496ba8b98e6a896 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 12:32:11 +0000
+Subject: [PATCH 2/4] Trial: whom does it suit best, each tile in the colour of
+ the place with the shortest trip
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ checks/site/suits_check.js | 45 +++++++++++++++++++++++++++
+ web/main.js                | 63 ++++++++++++++++++++++++++------------
+ web/settings.js            |  1 +
+ web/style.css              |  3 ++
+ web/suits.js               | 15 +++++++++
+ web/trialguide.js          |  1 +
+ 6 files changed, 108 insertions(+), 20 deletions(-)
+ create mode 100644 checks/site/suits_check.js
+ create mode 100644 web/suits.js
+
+diff --git a/checks/site/suits_check.js b/checks/site/suits_check.js
+new file mode 100644
+index 00000000..47bd2b4b
+--- /dev/null
++++ b/checks/site/suits_check.js
+@@ -0,0 +1,45 @@
++// Browser check of the trial "suits" (web/suits.js):   node checks/site/suits_check.js <served folder> <page in it> [laptop|phone]     SHOTS=<folder> for pictures
++// The colour painted at many points is compared with a plain recount from the hourly minutes of each place.
++const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path"), [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.length || options.includes(one)), shots = process.env.SHOTS;
++let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
++const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }), KEY = "travel-times-trial-v1";
++const GROUPS = [
++  { name: "three cities", places: [place("Hamburg", 53.55275, 10.00792), place("Köln", 50.94303, 6.95873), place("Leipzig", 51.3453, 12.3822)], centre: [9.6, 51.4], direction: "from" },
++  { name: "four, close together", places: [place("Utrecht", 52.0893, 5.1097), place("Köln", 50.94303, 6.95873), place("Antwerpen", 51.2172, 4.4214), place("Eindhoven", 51.4433, 5.4814)], centre: [5.6, 51.4], direction: "to" },
++  { name: "two, one of them with weight 3", places: [place("Kassel", 51.3183, 9.4896), { ...place("Göttingen", 51.53672, 9.92588), weight: 3 }], centre: [9.75, 51.42], direction: "from" },
++];
++(async () => {
++  const server = await serve(path.resolve(folder)), browser = await chromium.launch();
++  for (const size of sizes) for (const group of GROUPS) {
++    const isPhone = size === "phone", context = await browser.newContext({ acceptDownloads: true, ...(isPhone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } }) }), tab = await context.newPage(), errors = [], name = `${size}: ${group.name}`; tab.on("pageerror", (error) => errors.push(error.message));
++    if (!shots) await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
++    const done = async () => { await tab.waitForTimeout(500); await tab.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.regionMap.searchesLeft(), null, { timeout: 280000 }); await tab.waitForTimeout(500); }, mark = () => tab.evaluate(() => germanyTravelTimes.pictureMark()), there = (what) => tab.evaluate((what) => { const one = document.querySelector(what); return Boolean(one && one.offsetParent); }, what);
++    await tab.goto(address + page); await tab.evaluate(([key, own]) => localStorage.setItem(key, JSON.stringify(own)), [KEY, { places: group.places, direction: group.direction, kindOfDay: "weekday" }]); await tab.reload(); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 200000 });
++    await tab.evaluate((centre) => germanyTravelTimes.map.jumpTo({ center: centre[0], zoom: centre[1] }), [group.centre, isPhone ? 8.6 : 9.8]); await done(); check(`${name}: nothing is there without the trial`, !(await there("#suitsRow"))); const plain = await mark();
++    await tab.evaluate(() => { location.hash = "#trials=1&suits=on"; }); await tab.waitForTimeout(800); await tab.evaluate(() => document.getElementById("trialStripClose").click()); await done(); check(`${name}: with the trial a button, and the same map until it is pressed`, (await there("#suitsButton")) && (await mark()) === plain);
++    const press = () => tab.evaluate(() => document.getElementById("suitsButton").click()); await press(); await done(); await tab.waitForTimeout(700);
++    const found = await tab.evaluate(async (folder) => {
++      const { SUIT_COLOURS } = await import(folder + "suits.js"), { regionMap, map, mapView, state, shares, wantedNow } = germanyTravelTimes, up = (degrees) => Math.log(Math.tan(Math.PI / 4 + degrees * Math.PI / 360)), { box } = germanyTravelTimes.drawn(), canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
++      const keys = state.places.map((place) => wantedNow().find((job) => job.tile === place.tile).key), share = shares(), bounds = map.getBounds(), counts = { all: 0, right: 0 }, wrong = [], seen = new Set(), done = new Set();
++      for (let row = 1; row < 90; row++) for (let column = 1; column < 90; column++) {
++        const lat = bounds.getSouth() + row / 90 * (bounds.getNorth() - bounds.getSouth()), lng = bounds.getWest() + column / 90 * (bounds.getEast() - bounds.getWest()), tile = regionMap.tiles.at(lat, lng); if (!(tile >= 0) || done.has(tile)) continue; done.add(tile);
++        const each = keys.map((key) => regionMap.hoursAt(key, tile)); if (each.some((one) => !one)) continue;
++        const times = each.map((hours) => hours.reduce((sum, minutes, hour) => sum + minutes * share[hour], 0)), order = times.map((time, at) => [time, at]).sort((one, other) => one[0] - other[0]), least = order[0][0], most = order[order.length - 1][0];
++        const near = (value) => Math.abs(value) < 0.1; if (near(order[1][0] - least) || near(most - least - 15) || near(least - 0.75 * most) || near(most - 2 * least)) continue;       // the page rounds to a sixteenth of a minute
++        const strength = most - least <= 15 || least >= 0.75 * most ? 2 : 2 * least < most ? 0 : 1, wanted = SUIT_COLOURS[order[0][1]][strength];
++        const [north, east] = regionMap.tiles.point(tile).map((one) => one / 1e7), x = Math.floor((east - box.west) / (box.east - box.west) * canvas.width), y = Math.floor((up(box.north) - up(north)) / (up(box.north) - up(box.south)) * canvas.height), at = 4 * (y * canvas.width + x), colour = "#" + [0, 1, 2].map((part) => pixels[at + part].toString(16).padStart(2, "0")).join("");
++        // In the middle of the tile, so that no neighbour is met; the lines between tiles are no colour of a tile.
++        const isPainted = SUIT_COLOURS.flat().includes(colour); if (!isPainted) continue; counts.all++; seen.add(wanted); if (colour === wanted) counts.right++; else wrong.push([lat.toFixed(4), lng.toFixed(4), colour, wanted].join(" "));
++      }
++      return { ...counts, wrong: wrong.slice(0, 3), seen: seen.size };
++    }, address + page);
++    check(`${name}: the painted colours are those of the recount`, found.all > 500 && found.right === found.all, `${found.right} of ${found.all} tiles, ${found.seen} different fields${found.wrong.length ? ", others: " + found.wrong.join("; ") : ""}`);
++    const words = await tab.evaluate(() => ({ title: document.getElementById("legendTitle").textContent, names: [...document.querySelectorAll(".suitWho")].map((one) => one.textContent).join(), scale: document.getElementById("legendScale").offsetParent, front: document.getElementById("legendFront").textContent.trim(), across: document.getElementById("acrossSwitch").innerText.replace(/\s+/g, " ") }));
++    check(`${name}: the legend shows the names instead of the minutes, the row of choices is as before`, words.names === group.places.map((one) => one.name).join() && !words.scale && !/suit/i.test(words.across), `${words.title} | ${words.names} | ${words.front} | ${words.across}`);
++    if (shots) { await tab.waitForTimeout(2500); await tab.screenshot({ path: `${shots}/suits-${size}-${GROUPS.indexOf(group)}.png` }); if (!isPhone && group === GROUPS[0]) { const [file] = await Promise.all([tab.waitForEvent("download", { timeout: 60000 }), tab.evaluate(() => document.getElementById("pictureButton").click())]); await file.saveAs(`${shots}/suits-saved.png`); } }
++    await press(); await done(); check(`${name}: one press leads back to the same map`, (await mark()) === plain && await tab.evaluate(() => Boolean(document.getElementById("legendScale").offsetParent)));
++    await press(); await done(); await tab.reload(); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 200000 }); await done(); check(`${name}: after loading again the page shows travel times`, await tab.evaluate(() => document.getElementById("suitsButton").textContent === "Whom does it suit best?"));
++    check(`${name}: no script errors`, !errors.length, errors.slice(0, 2).join(" / ")); await context.close();
++  }
++  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/web/main.js b/web/main.js
+index 333374bd..383222c0 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1,6 +1,7 @@
+ // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
+ import { spotPicture } from "./spotpicture.js";
+ import { renderWeek } from "./week.js";
++import { SUIT_COLOURS, MOST_SUITED, suitOf, suitLegend } from "./suits.js";
+ import { wayBackText, meanOf } from "./wayback.js";
+ import { ticketText as ticketSentence } from "./ticketline.js";
+ import { borderOfPicture } from "./beforeline.js";
+@@ -248,7 +249,7 @@ function frontNow() {
+   const map = mapView.map, frame = map.getContainer(), wide = Math.ceil(frame.clientWidth / FRONT_STEP) + 1, high = Math.ceil(frame.clientHeight / FRONT_STEP) + 1, jobs = countedJobs.slice(), parts = partsThatCount();
+   const times = jobs.map(() => new Float32Array(wide * high).fill(NaN)); let lacking = 0, known = 0;
+   for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const { lat, lng } = map.unproject([x * FRONT_STEP, y * FRONT_STEP]), tile = tiles.at(lat, lng); if (!(tile >= 0)) continue; jobs.forEach((job, index) => { const time = times[index][y * wide + x] = regionMap.timeAt(keyOf(job), tile, parts, true); if (time === time) known++; else if (valueAt(tile, true) > 0) lacking++; }); }
+-  const isQuickest = quickestShown(); if (isQuickest) for (const field of times) for (let at = 0; at < field.length; at++) field[at] = -field[at];          // the longest of these is the shortest
++  const isQuickest = quickestShown() || suitsShown(); if (isQuickest) for (const field of times) for (let at = 0; at < field.length; at++) field[at] = -field[at];          // the longest of these is the shortest
+   const even = times.map((field) => smoothed(field, wide, high)), lines = [], names = [], toMap = (x, y) => { const { lng, lat } = map.unproject([x * FRONT_STEP, y * FRONT_STEP]); return [lng, lat]; };
+   jobs.forEach((job, own) => {
+     // Above 0: this place travels longest. Two places share one line, so the second needs none of its own.
+@@ -275,7 +276,7 @@ function renderFront() {
+   // Of what the page makes small it keeps one time a tile and place, so that a view one comes back to needs nothing again.
+   regionMap.keepOneTime(showsFront() ? partsThatCount() : null);
+   if (!showsFront()) { clearTimeout(frontTimer); holdFrontTimes(false); frontPlaces = frontView = frontNext = ""; clear(); return; }
+-  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), frontName(job)]), partsThatCount(), quickestShown()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
++  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), frontName(job)]), partsThatCount(), quickestShown() || suitsShown()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
+   if (view === frontView || view === frontNext) return;                                                                 // done, or under way already
+   frontNext = view; clearTimeout(frontTimer);
+   if (places !== frontPlaces) clear();                                                                                  // a line of other places would be wrong
+@@ -284,7 +285,7 @@ function renderFront() {
+     if (!showsFront() || mapView.map.isMoving() || !regionMap.state.isDone) { renderFront(); return; }
+     const { lines, names, isLacking } = frontNow(); if (isLacking && !frontKeeps) { holdFrontTimes(true); renderFront(); return; }
+     mapView.setFront(lines, names); frontPlaces = places; frontView = view;
+-    frontText = quickestShown() ? (lines.length ? "Line: here another of your places is the quickest" : "Everywhere in view the same place is the quickest") : lines.length ? countedJobs.length === 2 ? "Line: about equally long for both" : "Line: the longest trip changes here" : "Everywhere in view the same place has the longest trip";
++    frontText = suitsShown() ? (lines.length ? "Line: the shortest trip changes here" : "Everywhere in view the same place has the shortest trip") : quickestShown() ? (lines.length ? "Line: here another of your places is the quickest" : "Everywhere in view the same place is the quickest") : lines.length ? countedJobs.length === 2 ? "Line: about equally long for both" : "Line: the longest trip changes here" : "Everywhere in view the same place has the longest trip";
+     line.hidden = false; line.classList.toggle("noLine", !lines.length); line.innerHTML = '<span aria-hidden="true"></span> '; line.append(frontText); holdFrontTimes(false);
+   }, 180);
+ }
+@@ -337,6 +338,23 @@ const jobsAt = (tile, orShown) => { const keys = new Set(regionMap.countedAt(til
+ const longestShown = () => acrossPlaces === "longest" && placeTimesReady();
+ // Trial "nearest": one of the places is enough (airports, offices, clinics), so each tile shows the time of the one that is quickest from there.
+ const quickestShown = () => acrossPlaces === "quickest" && trialChoice("nearest") === "on" && placeTimesReady(), oneTripShown = () => longestShown() || quickestShown();
++// Trial "suits": the map in the colour of the place with the shortest trip, from a button in the legend and only for this visit. The value of a tile stays the time.
++let wantsSuits = false;
++const maySuit = () => trialChoice("suits") === "on" && !isComparing() && placeTimesReady() && countedKeys().length >= 2 && state.places.length <= MOST_SUITED && countedJobs.length === wantedJobs().length;
++const suitsShown = () => wantsSuits && maySuit();
++const suitNumberOf = (key) => countedKeys().indexOf(key);
++const suitNames = () => countedKeys().map((key) => shortNameOf(nameOfJob(countedJobs.find((job) => keyOf(job) === key))).split(",")[0] || "Place " + (1 + suitNumberOf(key)));
++function suitAt(tile, orShown) { const keys = countedKeys(), parts = partsThatCount(), times = keys.map((key) => regionMap.timeAt(key, tile, parts, orShown)); return times.every((time) => time === time) ? suitOf(times, times.length, keys.map((key, number) => number)) : NaN; }
++function renderSuits() {
++  let row = element("suitsRow"); const may = maySuit(), isOn = suitsShown(); document.body.classList.toggle("showsSuits", isOn); if (trialChoice("suits") !== "on") wantsSuits = false; if (!row && !may) return;
++  if (!row) {
++    row = document.createElement("div"); row.id = "suitsRow"; row.innerHTML = "<div id=\"suitsScale\"></div><button type=\"button\" id=\"suitsButton\" class=\"quiet\"></button>"; element("legendScale").after(row);
++    element("suitsButton").onclick = () => { wantsSuits = !suitsShown(); showValues(); renderSwitches(); announce(wantsSuits ? "The map now shows whose trip is shortest." : "The map shows travel times."); };
++  }
++  row.hidden = !may; if (!may) return;
++  element("suitsButton").textContent = isOn ? "Back to travel times" : "Whom does it suit best?";
++  const scale = element("suitsScale"), html = isOn ? suitLegend(suitNames().map(escapeText), state.direction === "to") : ""; if (scale.dataset.now !== html) { scale.dataset.now = html; scale.innerHTML = html; }
++}
+ const acrossChoices = () => [...ACROSS_PLACES, ...(trialChoice("nearest") === "on" ? [{ key: "quickest", label: "Quickest place" }] : [])];
+ // How evenly the trips of the places are shared, in per cent (fairness.js).
+ function fairnessAt(tile, counted, orShown) {
+@@ -403,9 +421,9 @@ function showValues(quietly) {
+   if (here && !state.places.length) { here = null; mapView.setHere(null); }
+   shares = hourShares(state.dayparts, state.activeDaypart);
+   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
+-  const isQuickest = quickestShown(), isLongest = longestShown() || isQuickest, parts = isLongest ? partsThatCount() : null;
++  const isQuickest = quickestShown(), isLongest = longestShown() || isQuickest, parts = isLongest ? partsThatCount() : null, isSuits = suitsShown(), suitKeys = isSuits ? countedKeys() : [];
+   const each = timesHere(), isEach = comparesForEach(), losesAny = each && ((times, weights, count, keys) => { for (let place = 0; place < count; place++) if (times[place] - each.get(keys[place]) > ONE_LOSES_MINUTES) return 1; return 0; });
+-  const shown = { needsEachPlace: isLongest || isEach, mark: (shares ? shares.join() : "") + (isQuickest ? "|quickest" : isLongest ? "|longest" : "") + (isEach ? "|for each, from " + here.tile + (each ? " " + [...each].join() : "") : ""), shares, longest: isLongest ? { parts, isQuickest } : null, beside: each ? { parts: partsThatCount(), valueOf: losesAny } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
++  const shown = { needsEachPlace: isLongest || isEach || isSuits, mark: (shares ? shares.join() : "") + (isQuickest ? "|quickest" : isLongest ? "|longest" : "") + (isEach ? "|for each, from " + here.tile + (each ? " " + [...each].join() : "") : "") + (isSuits ? "|suits " + suitKeys.join() : ""), shares, longest: isLongest ? { parts, isQuickest } : null, beside: isSuits ? { parts: partsThatCount(), valueOf: (times, weights, count, keys) => suitOf(times, count, keys.map((key) => suitKeys.indexOf(key))) } : each ? { parts: partsThatCount(), valueOf: losesAny } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
+   shown.summits = showsSummits();
+   regionMap.setShown(shown);
+   if (wantsSummits()) loadSummits();
+@@ -416,13 +434,14 @@ function showValues(quietly) {
+   const comparedWith = hereValue(), range = rangeInForce(); if (!restTimer) { setRestColour(); showsRest = Boolean(range); }
+   const groupsOfPlaces = countries && !isQuickest ? groupsOfCountedPlaces() : null;
+   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
+-  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + rangeMark(range);
++  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + (isSuits ? "suits" : "") + "|" + rangeMark(range);
+   // What the last visit's picture depends on besides places, view and data (keptpicture.js); "": it is not shown, nor this one kept. The groups
+   // of countries above follow from the places and the data, and are known too late at the start to be part of it.
+-  shown.pictureMark = isLongest || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), rangeMark(range)].join("|");
++  shown.pictureMark = isSuits || isLongest || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), rangeMark(range)].join("|");
+   shown.coloursOf = (values, beside) => {
+     const numbers = comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
+     if (each && beside && comparedWith === comparedWith) for (let tile = 0; tile < numbers.length; tile++) if (beside[tile] && isQuickerStep(numbers[tile] - NOT_YET_NUMBER - 1)) numbers[tile] = ONE_LOSES_NUMBER;
++    if (isSuits) for (let tile = 0; tile < numbers.length; tile++) if (values[tile] === values[tile]) numbers[tile] = beside && beside[tile] === beside[tile] ? SUIT_NUMBER + beside[tile] : NOT_YET_NUMBER;
+     if (range) for (let tile = 0; tile < numbers.length; tile++) if (!passes(values[tile], range)) numbers[tile] = ALL_COLOURS.length;
+     return numbers;
+   };
+@@ -436,7 +455,7 @@ function showValues(quietly) {
+ const wantsSummits = () => trialChoice("summits") === "on", showsSummits = () => wantsSummits();
+ // The colour a tile with this time has on the map now: comparison and the filter included.
+ let coloursNow = colourNumbersOf;
+-const colourOnMap = (value) => SHOWN_COLOURS[coloursNow([value])[0]];
++const colourOnMap = (value, suit = NaN) => SHOWN_COLOURS[coloursNow([value], [suit])[0]];
+ const colourOfValue = (value) => SHOWN_COLOURS[colourNumbersOf([value])[0]];
+ let summitsLoading = null, summitsShown = "";
+ // The files are fetched before anything asks for them: an addition that is missing must not stop the map. Another try after half a minute at the earliest.
+@@ -606,7 +625,7 @@ const passes = (value, range) => !range || !(value < range.from) && (!range.to |
+ const rangeMark = (range) => (!range ? "0" : range.from ? range.from + "-" + range.to : String(range.to));
+ const rangeText = ({ from, to }) => (!from ? "within " + timeText(to) : to ? timeText(from) + " to " + timeText(to) : timeText(from) + " or more");
+ // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
+-const NEW_COLOURS = [...ALL_COLOURS, settings.restGreys.colours[0], settings.notCalculatedYetColour, ...COMPARE_COLOURS, ONE_LOSES_COLOUR], ONE_LOSES_NUMBER = NEW_COLOURS.length - 1;
++const NEW_COLOURS = [...ALL_COLOURS, settings.restGreys.colours[0], settings.notCalculatedYetColour, ...COMPARE_COLOURS, ONE_LOSES_COLOUR, ...SUIT_COLOURS.flat()], ONE_LOSES_NUMBER = NEW_COLOURS.indexOf(ONE_LOSES_COLOUR), SUIT_NUMBER = ONE_LOSES_NUMBER + 1;
+ // The same colours faded, for what is still that of the direction or day before.
+ const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number), greyParts = partsOfColour(settings.notCalculatedYetColour);
+ const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";
+@@ -616,6 +635,7 @@ const waitingNumber = () => (state.places.length && rangeInForce() && SHOWN_COLO
+ // The grey of the tiles left out goes by the colours at the edge of the range: one while one handle is at rest, else two.
+ function restColourWanted() {
+   const range = rangeInForce(), numberOf = (isPast) => { const step = FIELD_ENDS.findIndex(isPast); return step < 0 ? FIELD_ENDS.length : step; }; if (!range) return settings.restGreys.colours[0];
++  if (suitsShown()) return settings.restGreys.colours[2];
+   return restGreyFor([...(range.from ? [numberOf((end) => end > range.from)] : []), ...(range.to ? [numberOf((end) => end >= range.to)] : [])]);
+ }
+ let restTimer = 0, showsRest = false;
+@@ -652,7 +672,7 @@ function renderLegend() {
+   renderFilter(); renderAlone(); renderFront();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+   const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + nameInSentence(state.dayparts[state.activeDaypart].name);
+-  renderCompareLegend(); renderStartLegend();
++  renderCompareLegend(); renderStartLegend(); renderSuits();
+   // One place by its name when that is short, several as what they are, an average.
+   const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
+   // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
+@@ -662,6 +682,7 @@ function renderLegend() {
+     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
+   // Before the first place the heading says what the map is about.
+   title.textContent = showsStartMap() ? "How far everyone is: average travel time from each spot" : !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : quickestShown() ? "Quickest place compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
++  if (suitsShown()) title.textContent = "Whom does it suit best?" + ending.replace(/^,/, "");
+   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
+   // The numbers under a range have the unit of the words above it: 40 and 50 stand under "30–60 min", not under "½–1 h"; "1½" as on a clock, not "1.5".
+   if (!scale.childElementCount) {
+@@ -695,6 +716,7 @@ function renderLegend() {
+   const parts = [nightCounts() ? "Average travel time by public transport from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by public transport from door to door, with walking and waiting."];
+   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
+   if (quickestShown()) parts.unshift("Each tile shows the time of the place that is quickest from there.");
++  if (suitsShown()) parts.shift();                         // the scale with the names says it all
+   const range = rangeInForce();
+   if (range) parts.unshift("<b>" + rangeText(range).replace(/^w/, "W") + ".</b> <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!range.from ? "beyond." : range.to ? "else." : "quicker."));
+   note.innerHTML = parts.join(" ") + (regionMap.hasOld() ? OLD_COLOURS_TEXT : "");
+@@ -709,7 +731,7 @@ function measureWords() {
+ }
+ // The page's usual picture, nothing chosen besides places, direction and day: the line then says what the map is about, for whoever opens a shared link sees a
+ // coloured map at once. An open list stands there by its name; what has no room goes, first the number of places, then the name (the legend has both).
+-const isPlainPicture = () => !oneTripShown() && !placeAlone() && !nowPart() && state.activeDaypart < 0 && wantedJobs().length === state.places.length && state.ticketMode === TICKET_MODES[0].key && !rangeInForce();
++const isPlainPicture = () => !suitsShown() && !oneTripShown() && !placeAlone() && !nowPart() && state.activeDaypart < 0 && wantedJobs().length === state.places.length && state.ticketMode === TICKET_MODES[0].key && !rangeInForce();
+ // Whether a text has room on one line of an element. Asked often with the same text, so the answer is kept.
+ let lineMeasure = null; const oneLineAnswers = new Map();
+ function fitsOnOneLine(box, text) {
+@@ -1449,7 +1471,7 @@ function valueLines(tile, detailed, orShown = !detailed) {
+   const counted = jobsAt(tile, orShown), many = counted.length > settings.placesNamedPerTile;
+   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
+   if (value !== value && regionMap.isApartAt(tile)) { lines.push("Not connected with " + (countedJobs.length > 1 ? "all your places" : "your place") + " yet."); return lines; }
+-  const main = detailed ? "<b class=\"mainTime\" style=\"--here:" + colourOnMap(value) + "\">" : "<b>";
++  const main = detailed ? "<b class=\"mainTime\" style=\"--here:" + colourOnMap(value, suitsShown() ? suitAt(tile, orShown) : NaN) + "\">" : "<b>";
+   lines.push((orShown && value === value && (orShown === "whole" || regionMap.isStandIn(tile)) ? "about " : "") + main + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : quickestShown() ? " for the quickest place, on average" : " on average") + (nowPart() ? ", " + nowPart().name : hoursAreOwn() ? ", your own hours" : nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
+   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
+   if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
+@@ -1463,7 +1485,7 @@ function valueLines(tile, detailed, orShown = !detailed) {
+       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
+       if (own === own) return "<span class=\"eachName\" translate=\"no\">" + escapeText(rowNameOf(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
+       if (then && then.has(entry.job) && isKnown) return "<span class=\"eachName\" translate=\"no\">" + escapeText(rowNameOf(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + lessOrMore(Math.round(entry.minutes) - Math.round(then.get(entry.job))) + "</span>";
+-      return "<span class=\"eachName\" translate=\"no\">" + escapeText(rowNameOf(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>", fairness === fairness ? "Fairness <b>" + Math.round(fairness) + "%</b>" : NO_FAIRNESS);
++      return "<span class=\"eachName\" translate=\"no\">" + escapeText(rowNameOf(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : suitsShown() ? SUIT_COLOURS[suitNumberOf(keyOf(entry.job))][0] : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>", fairness === fairness ? "Fairness <b>" + Math.round(fairness) + "%</b>" : NO_FAIRNESS);
+   }
+   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, orShown));
+   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
+@@ -1694,7 +1716,7 @@ function renderSelection() {
+   const button = element("addPlaceButton");
+   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : (state.places.length && !example) || startLine ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
+-  compare.disabled = isComing; compare.hidden = (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
++  compare.disabled = isComing; compare.hidden = suitsShown() || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+   renderMeet(); renderText(); renderAround(); renderTripLines();
+   // The box beside the mouse stands on the same tile: it says the same as the card.
+   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
+@@ -2157,7 +2179,7 @@ function renderSwitches() {
+   renderTicketSwitch();
+   const across = element("acrossSwitch");
+   across.hidden = !placeTimesReady() && !(acrossPlaces !== "average" && isSeveralOn(countedJobs.length));
+-  if (!across.hidden) renderSwitch(across, acrossChoices(), acrossChoices().some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; persist(); showValues(); renderSwitches(); });
++  if (!across.hidden) renderSwitch(across, acrossChoices(), acrossChoices().some(({ key }) => key === acrossPlaces) ? acrossPlaces : "average", (key) => { acrossPlaces = key; wantsSuits = false; persist(); showValues(); renderSwitches(); });
+   renderFilter();
+ }
+ // The map and the legend with another filter time, nothing else changed.
+@@ -2165,7 +2187,7 @@ function showFilter() {
+   choicesHeld = filterChoices();
+   try { renderFilter(); showValues(true); if (!canSortByStops() || !regionMap.repaintAtStops({ colours: SHOWN_COLOURS, waitingNumber: waitingNumber() }, filterStops())) drawHexagons(true); else renderLegend(); } finally { choicesHeld = null; }
+ }
+-const canSortByStops = () => !isComparing();       // their colours do not follow the time alone
++const canSortByStops = () => !suitsShown() && !isComparing();       // their colours do not follow the time alone
+ // Two handles on one track: two inputs of the browser, for the keyboard and for screen readers, each as wide as the track less one handle, so that the handles
+ // can stand side by side but never on each other. Pointers go to the track: it moves the handle that is nearer, so a finger need not hit one exactly.
+ 
+@@ -2224,6 +2246,7 @@ function renderFilter() {
+   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
+   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
+   track.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")");
++  if (suitsShown() && choices.length > 1) track.style.setProperty("--track", "#8f8e88");       // travel-time colours below the names would be taken for theirs
+   renderFilterValue();
+   if (regionMap) renderStatus();
+   slider.oninput = lower.oninput = (event) => {
+@@ -2277,14 +2300,14 @@ async function savePicture() {
+     renderFront(); for (let turn = 0; turn < 40 && frontNext; turn++) await new Promise((resolve) => setTimeout(resolve, 100));      // its words with the town, which may have come just now
+     const names = shown.map(sharedName), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
+     const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+-    const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + (quickestShown() ? "the quickest of " : "") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
++    const title = suitsShown() ? "Whom does it suit best? " + (state.direction === "to" ? "To " : "From ") + who : (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + (quickestShown() ? "the quickest of " : "") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
+     const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
+     const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
+-    if (names.length > 1 && !oneTripShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
+-    if (longestShown()) lines.push("Each tile shows the time of whoever travels longest."); else if (quickestShown()) lines.push("Each tile shows the time of the place that is quickest from there.");
++    if (suitsShown()) lines.push("Each colour: the place with the shortest trip. Strong: another trip takes more than twice as long. Pale: all take about equally long."); else if (names.length > 1 && !oneTripShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
++    if (suitsShown()) { /* said above */ } else if (longestShown()) lines.push("Each tile shows the time of whoever travels longest."); else if (quickestShown()) lines.push("Each tile shows the time of the place that is quickest from there.");
+     const range = rangeInForce(); if (range) lines.push("Only tiles " + (range.from ? "from " : "") + rangeText(range).replace(/ or more$/, "") + ".");
+     if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
+-    const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
++    const ranges = suitsShown() ? suitNames().map((name, number) => ({ label: inTitle.length === suitNames().length ? inTitle[number].split(",")[0] : wordsToShare(name), borders: [], colours: SUIT_COLOURS[number] })) : [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+     // Far out the rings with their names, as on the map; close up the map shows only the traced tile, so the picture writes the names itself.
+     dotsAreShared = true; const isRinged = mapView.map.getZoom() < settings.placeDotZoom && await mapView.setPlaceDots(ringsOf(shown, inTitle), true);
+     const blob = await makePicture({ map: mapView.map, isRinged, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
+diff --git a/web/settings.js b/web/settings.js
+index 3e10b09a..7c12bd51 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -238,6 +238,7 @@ export const TRIALS = [
+   { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
+   { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
+   { key: "together", label: "Hours together", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap a town: the card says how long all of you can be there together on one day. Tap the line for the reason." },
++  { key: "suits", label: "Whom does it suit best?", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under the colours" }], default: "off", look: "With two to four places, press “Whom does it suit best?” under the colours: each place has a colour, pale where it is fair." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index 423643b3..4d820e15 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -123,6 +123,9 @@ body.showsStartMap #legendScale { display: none; }
+ .startBuses { display: none; }
+ @media (max-width: 700px) { .startMore { display: none; } .startBuses { display: inline; } }      /* a phone has the line about the buses in the card: the legend would cover Spain */
+ body.comparing #legendScale, body.comparing .filterRow { display: none; }
++body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #suitsRow[hidden] { display: none; }
++.suitHead, .suitName { display: flex; align-items: center; gap: 8px; } .suitHead { font-size: 10.5px; } .suitHead span:first-child, .suitWho { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.suitHead span:not(:first-child) { width: 56px; } .suitHead span:last-child { text-align: right; } .suitName { margin-bottom: 3px; } .suitName .legendBar { flex: none; width: 120px; } .suitWords { line-height: 1.35; margin: 5px 0; }
+ .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
+ #compareEnd { margin-top: 5px; }
+ #compareSentence { line-height: 1.35; margin-bottom: 5px; }
+diff --git a/web/suits.js b/web/suits.js
+new file mode 100644
+index 00000000..372bee7c
+--- /dev/null
++++ b/web/suits.js
+@@ -0,0 +1,15 @@
++// ON TRIAL (suits): "Whom does it suit best?" Each place has a colour, each tile that of the place with the shortest trip, paler the more equal the trips are.
++// From ideas/fair-division.md, section 22. The four colours keep apart from the colours of the travel times, and from each other also with a red-green weakness
++// (OKLab, computed); a line with the names on both sides says the same without any colour.
++export const MOST_SUITED = 4, SUIT_LEVELS = 3;       // strong, middle, pale
++export const SUIT_COLOURS = [["#6d65fe", "#a8a3fc", "#d5d3fb"], ["#ada21e", "#cdc77b", "#e6e3c1"], ["#a80391", "#ca6abd", "#e5badf"], ["#1d9387", "#7abeb7", "#c0dfdc"]];
++const EQUAL_MINUTES = 15, EQUAL_SHARE = 0.75, HALF = 0.5;
++// The field of a tile: 3 × the number of the place + the strength. numbers: the number of the place for each of the times.
++export function suitOf(times, count, numbers) {
++  let shortest = 0, longest = 0; for (let one = 1; one < count; one++) { if (times[one] < times[shortest]) shortest = one; if (times[one] > times[longest]) longest = one; }
++  const least = times[shortest], most = times[longest], strength = most - least <= EQUAL_MINUTES || least >= EQUAL_SHARE * most ? 2 : least < HALF * most ? 0 : 1;
++  return SUIT_LEVELS * numbers[shortest] + strength;
++}
++// names: of the places, already safe for HTML.
++export const suitLegend = (names, isTo) => "<div class=\"suitHead\"><span></span><span>unequal</span><span>equal</span></div>" + names.map((name, number) => "<div class=\"suitName\"><span class=\"suitWho\" translate=\"no\">" + name + "</span><div class=\"legendBar\">" + SUIT_COLOURS[number].map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") + "</div></div>").join("") +
++  "<div class=\"suitWords\">Colour: the place with the shortest trip" + (isTo ? " from there" : "") + ". Strong: another trip takes over twice as long. Pale: about equally long for all.</div>";
+diff --git a/web/trialguide.js b/web/trialguide.js
+index 6b9ed556..129e94f8 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -34,6 +34,7 @@ export const GUIDES = {
+   back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
+   ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
+   together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
++  suits: { places: ["Hamburg", "Köln", "Leipzig"], press: "#suitsButton", point: "#suitsScale", needs: { least: 2, most: 4 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 
+-- 
+2.43.0
+

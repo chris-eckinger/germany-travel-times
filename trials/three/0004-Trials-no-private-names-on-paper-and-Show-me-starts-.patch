@@ -1,0 +1,119 @@
+From 8ca50f209fc3ab5d04eed61117b2aa23100691be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:40:31 +0000
+Subject: [PATCH 4/4] Trials: no private names on paper, and "Show me" starts
+ afresh
+
+A comparison left by one example no longer reaches into the next. The printed
+sheet of the trials "suits" and "second" carries only the names for others and
+no buttons.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ checks/site/README.md            |  2 +-
+ checks/site/trial_names_check.js | 24 ++++++++++++++++++++++++
+ web/main.js                      | 10 ++++++----
+ web/style.css                    |  1 +
+ 4 files changed, 32 insertions(+), 5 deletions(-)
+ create mode 100644 checks/site/trial_names_check.js
+
+diff --git a/checks/site/README.md b/checks/site/README.md
+index 465fa1bb..15a78c0d 100644
+--- a/checks/site/README.md
++++ b/checks/site/README.md
+@@ -82,4 +82,4 @@ Proven on 23 December 2026 with faults put in on purpose: another walking speed,
+ 
+ **Added on 24 Dec 2026, trials.** `townlist_check.js` (names of the towns within "Show tiles") and `limits_check.js` ("at most … h" for each place), each at phone and laptop size: `node checks/site/limits_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card and the picture name towns in Romania, Norway and Great Britain.
+ 
+-**Added on 24 Dec 2026, three trials.** `together_check.js` (hours together on a day out), `suits_check.js` (whom does it suit best) and `second_check.js` (a second meeting place, also with 49 places), each against a plain recount: `node checks/site/second_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures.
++**Added on 24 Dec 2026, three trials.** `together_check.js` (hours together on a day out), `suits_check.js` (whom does it suit best) and `second_check.js` (a second meeting place, also with 49 places), each against a plain recount: `node checks/site/second_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures. `trial_names_check.js`: no house number and no "My location" in their saved pictures and on paper.
+diff --git a/checks/site/trial_names_check.js b/checks/site/trial_names_check.js
+new file mode 100644
+index 00000000..dce78426
+--- /dev/null
++++ b/checks/site/trial_names_check.js
+@@ -0,0 +1,24 @@
++// Trials "suits" and "second": no house number and no "My location" in the saved picture and on paper (the rest of the page: names_shared_check.js).
++//     node checks/site/trial_names_check.js <site folder> <page, such as trial/>
++const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start = ""] = process.argv;
++let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + String(detail).slice(0, 600) + ")" : "")); };
++const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }), BAD = /941|872|My location/;
++const PLACES = [place("My location", 51.5367, 9.9259), place("Mia, Musterstraße 941", 53.5527, 10.0079), place("Probeweg 872b, Köln", 50.943, 6.9587), place("Utrecht", 52.0893, 5.1097), place("Leipzig", 51.3453, 12.3822)];
++(async () => {
++  const server = await serve(path.resolve(site)), browser = await chromium.launch();
++  for (const [key, places] of [["suits", PLACES.slice(0, 3)], ["second", PLACES]]) {
++    const context = await browser.newContext({ viewport: { width: 1366, height: 800 }, acceptDownloads: true }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message)); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
++    await tab.addInitScript(() => { globalThis.written = []; const { fillText } = CanvasRenderingContext2D.prototype; CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { globalThis.written.push(String(text)); return fillText.call(this, text, ...rest); }; });
++    await tab.goto(address + "privacy.html"); await tab.evaluate(([key, places]) => localStorage.setItem(key, JSON.stringify({ places, lists: [] })), [start === "trial/" ? "travel-times-trial-v1" : "travel-times-v1", places]); await tab.goto(address + start + "#trials=1&" + key + "=on");
++    const settled = async () => { await tab.waitForFunction((number) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === number && germanyTravelTimes.isComplete() && document.body.dataset.busy === "no", places.length, { timeout: 300000 }); await tab.waitForTimeout(1500); };
++    await settled();
++    if (key === "second") { const [lat, lng] = places[0].point.map((part) => part / 1e7); await tab.evaluate(([lat, lng]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lat, lng]); await tab.waitForFunction(() => { const one = document.getElementById("secondButton"); return one && one.checkVisibility(); }, null, { timeout: 60000 }); }
++    await tab.evaluate((id) => document.getElementById(id).click(), key + "Button"); await settled();
++    await tab.evaluate(() => { globalThis.written = []; }); const waits = tab.waitForEvent("download", { timeout: 60000 }).catch(() => null); await tab.evaluate(() => document.getElementById("pictureButton").click()); const file = await waits, words = await tab.evaluate(() => [...new Set(globalThis.written)].join(" | "));
++    check(key + ": the saved picture", file && words.length > 40 && !BAD.test(words), words);
++    if (key === "second") await tab.evaluate(() => { const { map } = germanyTravelTimes, lngLat = { lng: 9.49, lat: 51.32 }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }); await settled();
++    await tab.pdf({ format: "A4" }); const sheet = await tab.evaluate(() => { const one = document.getElementById("printSheet"); return { html: one.outerHTML, text: one.textContent.replace(/\s+/g, " ") }; }); check(key + ": the printed sheet", sheet.text.length > 100 && !BAD.test(sheet.html), sheet.text);
++    check(key + ": no script errors", !errors.length, errors.join("; ")); await context.close();
++  }
++  console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
++})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
+diff --git a/web/main.js b/web/main.js
+index 76cae63d..ffd5526d 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -376,7 +376,7 @@ function secondLines(tile, value, detailed, main, orShown) {
+   return lines;
+ }
+ // Trial "suits": the map in the colour of the place with the shortest trip, from a button in the legend and only for this visit. The value of a tile stays the time.
+-let wantsSuits = false;
++let wantsSuits = false, suitsHtml = "";
+ const maySuit = () => trialChoice("suits") === "on" && !firstPlace && !isComparing() && placeTimesReady() && countedKeys().length >= 2 && state.places.length <= MOST_SUITED && countedJobs.length === wantedJobs().length;
+ const suitsShown = () => wantsSuits && maySuit();
+ const suitNumberOf = (key) => countedKeys().indexOf(key);
+@@ -390,7 +390,7 @@ function renderSuits() {
+   }
+   row.hidden = !may; if (!may) return;
+   element("suitsButton").textContent = isOn ? "Back to travel times" : "Whom does it suit best?";
+-  const scale = element("suitsScale"), html = isOn ? suitLegend(suitNames().map(escapeText), state.direction === "to") : ""; if (scale.dataset.now !== html) { scale.dataset.now = html; scale.innerHTML = html; }
++  const scale = element("suitsScale"), html = isOn ? suitLegend(suitNames().map(escapeText), state.direction === "to") : ""; if (suitsHtml !== html) { suitsHtml = html; scale.innerHTML = html; }
+ }
+ const acrossChoices = () => [...ACROSS_PLACES, ...(trialChoice("nearest") === "on" ? [{ key: "quickest", label: "Quickest place" }] : [])];
+ // How evenly the trips of the places are shared, in per cent (fairness.js).
+@@ -1168,10 +1168,12 @@ function pointAt(selector) {
+   if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: "center" }); }
+   target.classList.add("pointedAt");
+ }
++// What an example or the visitor compared with or asked for does not reach into the next example.
++function forgetQuestions() { here = firstPlace = null; wantsSuits = false; if (mapView) mapView.setHere(null); }
+ function endGuide() {
+   guideRun = null; pointAt(""); if (strip) strip.isBusy = false; if (!guided) return;
+   const { own, view } = guided; guided = null;
+-  endNow(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
++  endNow(); alone = null; forgetQuestions(); Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
+   if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
+   renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
+ }
+@@ -1187,7 +1189,7 @@ async function showGuide(key) {
+   try {
+     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
+     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
+-    endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average";
++    endNow(); pointAt(""); alone = null; forgetQuestions(); state.selection = null; acrossPlaces = "average";
+     Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, filterMinutes: 0, filterFrom: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
+     if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
+     if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
+diff --git a/web/style.css b/web/style.css
+index 9979f0d9..a7c42d71 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -390,6 +390,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
+   #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
+   #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
+   #printSheet #legendNote { display: block; }
++  #printSheet :is(#suitsButton, #secondEnd) { display: none; }
+   #printSheet .sheetSmall { font-size: 8pt; color: #444; }
+ }
+ @media print and (orientation: landscape) {   /* the words beside the map */
+-- 
+2.43.0
+

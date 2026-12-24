@@ -1,0 +1,201 @@
+From 1f0bf7efbf6fff79fc5855cde5bc768cac997049 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 12:20:39 +0000
+Subject: [PATCH 1/4] Trial: hours together on a day out, a line on the card
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ checks/site/together_check.js | 52 +++++++++++++++++++++++++++++++++++
+ web/main.js                   | 26 ++++++++++++++++--
+ web/settings.js               |  1 +
+ web/style.css                 |  4 ++-
+ web/together.js               | 22 +++++++++++++++
+ web/trialguide.js             |  1 +
+ 6 files changed, 102 insertions(+), 4 deletions(-)
+ create mode 100644 checks/site/together_check.js
+ create mode 100644 web/together.js
+
+diff --git a/checks/site/together_check.js b/checks/site/together_check.js
+new file mode 100644
+index 00000000..bd371091
+--- /dev/null
++++ b/checks/site/together_check.js
+@@ -0,0 +1,52 @@
++// Browser check of the trial "together" (web/together.js):   node checks/site/together_check.js <served folder> <page in it> [laptop|phone]     SHOTS=<folder> for pictures
++// The line is compared with a plain recount: minute by minute, who can be there and who has to be gone; the single trips behind it with the page's hourly minutes.
++const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path"), [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.length || options.includes(one)), shots = process.env.SHOTS;
++let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
++const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }), KEY = "travel-times-trial-v1";
++// Hours that the clock of a place is ahead of the page's, written down here by hand.
++const GROUPS = [
++  { name: "near each other", places: [place("Utrecht", 52.0893, 5.1097), place("Köln", 50.94303, 6.95873), place("Antwerpen", 51.2172, 4.4214)], ahead: [0, 0, 0], spots: [["Maastricht", 50.8503, 5.6909, 0], ["Venlo", 51.3643, 6.1720, 0], ["a place of the list", 50.94303, 6.95873, 0]] },
++  { name: "two clocks", places: [place("London", 51.5308, -0.1238), place("Lyon", 45.7606, 4.8594), place("Köln", 50.94303, 6.95873)], ahead: [-1, 0, 0], spots: [["Bruxelles", 50.8357, 4.3365, 0], ["Ashford", 51.1437, 0.8753, -1]] },
++  { name: "far apart", places: [place("Aarhus", 56.1503, 10.2045), place("Praha", 50.0833, 14.4357), place("Lyon", 45.7606, 4.8594)], ahead: [0, 0, 0], spots: [["Kassel", 51.3183, 9.4896, 0]] },
++];
++const secondsOf = (text) => { const [hours, minutes] = text.split(":").map(Number); return 3600 * hours + 60 * minutes; };
++(async () => {
++  const server = await serve(path.resolve(folder)), browser = await chromium.launch();
++  for (const size of sizes) for (const group of GROUPS) {
++    const isPhone = size === "phone", context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
++    await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
++    const ready = () => tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 200000 }), done = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && !germanyTravelTimes.regionMap.searchesLeft(), null, { timeout: 280000 }); };
++    await tab.goto(address + page); await tab.evaluate(([key, own]) => localStorage.setItem(key, JSON.stringify({ places: own, direction: "from", kindOfDay: "weekday" })), [KEY, group.places]); await tab.reload(); await ready(); await done();
++    const spotOf = async ([, latitude, longitude]) => { await tab.evaluate(([latitude, longitude]) => { if (!document.querySelector("#selectionCard").hidden) document.querySelector("#selectionClose").click(); germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 11 }); }, [latitude, longitude]); await tab.waitForTimeout(700); const at = await tab.evaluate(([latitude, longitude]) => { const spot = germanyTravelTimes.map.project([longitude, latitude]), frame = germanyTravelTimes.map.getContainer().getBoundingClientRect(); return [frame.left + spot.x + 25, frame.top + spot.y + 25]; }, [latitude, longitude]); if (isPhone) await tab.touchscreen.tap(...at); else await tab.mouse.click(...at); await tab.waitForFunction(() => /\d/.test((document.querySelector("#selectionValues .mainTime") || {}).textContent || ""), null, { timeout: 60000 }); };
++    if (group === GROUPS[0]) { await spotOf(group.spots[0]); await done(); check(`${size}: without the trial nothing is there and nothing is searched`, await tab.evaluate(() => !document.getElementById("togetherBox") && !germanyTravelTimes.regionMap.asideKeys().length)); }
++    await tab.evaluate(() => { location.hash = "#trials=1&together=on"; }); await tab.waitForTimeout(800); await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); }); await done();
++    for (const spot of group.spots) {
++      await spotOf(spot); await tab.waitForFunction(() => { const box = document.getElementById("togetherBox"); return box && !box.hidden; }); const [before, waiting] = await tab.evaluate(() => { const box = document.getElementById("togetherBox"); return [box.offsetHeight, box.innerText.trim()]; }), began = Date.now(); await tab.waitForFunction(() => document.getElementById("togetherWhy") && document.getElementById("togetherWhy").textContent, null, { timeout: 120000 }).catch(() => {});
++      const took = (Date.now() - began) / 1000, shown = await tab.evaluate(() => ({ line: document.getElementById("togetherLine").textContent, why: document.getElementById("togetherWhy").textContent, height: document.getElementById("togetherBox").offsetHeight, row: document.querySelector("#togetherFold > summary").offsetHeight }));
++      await tab.waitForFunction(() => { const { regionMap, state } = germanyTravelTimes; return regionMap.asideKeys().filter((key) => regionMap.hoursAsideAt(key, state.selection.tile)).length === regionMap.asideKeys().length; }, null, { timeout: 60000 }).catch(() => {});
++      const own = await tab.evaluate((ahead) => {
++        const { regionMap, state } = germanyTravelTimes, { tile } = state.selection, keys = regionMap.asideKeys(), count = keys.length / 2, people = [];
++        for (let one = 0; one < count; one++) { const there = regionMap.tripsAt(keys[one], tile), back = regionMap.tripsAt(keys[count + one], tile); if (!there || !back) return null; people.push({ there, back, ahead: ahead[one] }); }
++        const pairs = ({ trips }) => Array.from({ length: trips.length / 2 }, (nothing, at) => [trips[2 * at], trips[2 * at + 1]]);
++        // Second by second: is this person there, having left home at 8:00 or later? Can they still leave now and be home by 22:00?
++        const isThere = ({ there, ahead }, now) => { const from = 8 * 3600 - 3600 * ahead; return from + there.directWalk <= now || pairs(there).some(([leaves, arrives]) => leaves >= from && arrives <= now); };
++        const canStay = ({ back, ahead }, now) => { const by = 22 * 3600 - 3600 * ahead; return now + back.directWalk <= by || pairs(back).some(([leaves, arrives]) => leaves >= now && arrives <= by); };
++        let begin = Infinity, end = -Infinity; for (let now = 0; now <= 36 * 3600; now += 60) { if (begin === Infinity && people.every((one) => isThere(one, now))) begin = now; if (people.every((one) => canStay(one, now))) end = now; }
++        let worst = 0, hours = 0; keys.forEach((key) => { const list = pairs(regionMap.tripsAt(key, tile)), { directWalk } = regionMap.tripsAt(key, tile), means = regionMap.hoursAsideAt(key, tile); if (!means) return;
++          for (let hour = 0; hour < 22; hour++) { let sum = 0, isWhole = true; for (let second = 3600 * hour; second < 3600 * hour + 3600; second += 5) { const next = list.find(([leaves]) => leaves >= second); if (!next) { isWhole = false; break; } sum += Math.min(directWalk, next[1] - second); } if (isWhole) { hours++; worst = Math.max(worst, Math.abs(sum / 720 / 60 - means[hour])); } } });
++        return { begin, end, worst, hours };
++      }, group.ahead);
++      const name = `${size}: ${group.name}: ${spot[0]}`; if (!own) { check(name, false, "no trips"); continue; }
++      const minutes = (own.end - own.begin) / 60, halves = Math.round(minutes / 30), wanted = minutes >= 60 ? `About ${Math.floor(halves / 2)} h${halves % 2 ? " 30" : ""} together on a day out` : "Too far for one day: plan a night", near = [-1, 1].map((off) => Math.round((minutes + off) / 30));
++      check(`${name}: the line is that of the recount`, shown.line === wanted || (minutes >= 60 && near[0] !== near[1]), `${shown.line} | recount ${(minutes / 60).toFixed(2)} h | ${took.toFixed(1)} s`);
++      const clocks = (shown.why.match(/at (\d+:\d\d)/g) || []).map((text) => secondsOf(text.slice(3))), told = [own.begin, own.end].map((at) => at + 3600 * spot[3]);
++      check(`${name}: the two times behind the line`, clocks.length === 2 && clocks.every((at, which) => Math.abs(at - told[which]) <= 60), shown.why);
++      check(`${name}: the trips give the page's hourly minutes`, own.hours > 40 && own.worst < 1.5, `${own.hours} hours, at most ${own.worst.toFixed(2)} min apart`);
++      check(`${name}: one line, and nothing moves when it is there`, shown.row < 32 && shown.height === before, `${shown.row} px, box ${before} (${waiting}) then ${shown.height}`);
++      if (shots) { await tab.waitForTimeout(500); await tab.click("#togetherFold > summary"); await tab.waitForTimeout(400); await tab.screenshot({ path: `${shots}/together-${size}-${GROUPS.indexOf(group)}-${group.spots.indexOf(spot)}.png` }); await tab.click("#togetherFold > summary"); }
++    }
++    if (group === GROUPS[0]) { const first = await tab.evaluate(() => document.getElementById("togetherLine").textContent); await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((button) => button.textContent.includes("to the places")).click()); await done(); await tab.waitForFunction(() => document.getElementById("togetherWhy").textContent, null, { timeout: 120000 }).catch(() => {}); const second = await tab.evaluate(() => document.getElementById("togetherLine").textContent); check(`${size}: the same with the map the other way round`, first === second, first + " / " + second); }
++    check(`${size}: ${group.name}: no script errors`, !errors.length, errors.slice(0, 2).join(" / ")); await context.close();
++  }
++  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/web/main.js b/web/main.js
+index aecf7a9b..333374bd 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1563,7 +1563,7 @@ function changesLineOf(tile) {
+ // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
+ let showsMore = false, moreFor = -1;
+ // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
+-const CARD_TRIALS = ["limits", "hours", "week", "back", "ticket", "meet", "rhythm", "lasttrip"], MOST_ON_CARD = 2;
++const CARD_TRIALS = ["limits", "together", "hours", "week", "back", "ticket", "meet", "rhythm", "lasttrip"], MOST_ON_CARD = 2;
+ function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
+ const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
+ // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
+@@ -1714,8 +1714,9 @@ function meanHours(jobs, hoursOf) {
+ function renderBesideMap() {
+   if (!regionMap) return;
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [], ticket = isTicketOn() ? jobsOfView({ ticketMode: otherTicket() }) : [], isTicketHeld = ticket.length > 0 && regionMap.isMetered() && ticketFor !== state.selection.tile;
+-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld);
++  const together = isTogetherOn() ? togetherJobs() : null, isTogetherHeld = Boolean(together) && regionMap.isMetered() && togetherFor !== state.selection.tile;
++  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...(together && !isTogetherHeld ? [...together.there, ...together.back] : []), ...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld); renderTogether(together, isTogetherHeld);
+ }
+ // Which day is being worked out, and how far it is with several places: never a silent wait.
+ function comingText(others) {
+@@ -1759,6 +1760,25 @@ function renderTicket(jobs, isHeld) {
+   const waits = regionMap.asideNow() ? "calculating…" : "follows when the map is finished", text = hours && shown !== null ? (isTicketShown ? ticketSentence(other, shown, true, isAllInGermany) : ticketSentence(shown, other, false, isAllInGermany)) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "The D-Ticket could not be compared" : (isTicketShown ? "With all trains: " : "With the D-Ticket: ") + waits;
+   if (line.textContent !== (text || "\u00a0")) line.textContent = text || "\u00a0";
+ }
++// Trial "together": how long everybody can be at this spot on one day (together.js). It needs the single trips both ways, so it is worked out for the tapped spot alone.
++let togetherFor = -1;                                // on mobile data the spot for which it was asked
++const isTogetherOn = () => isOnCard("together") && state.selection && hasValues() && shares && !isComparing() && isSeveralOn(wantedJobs().length) && !regionMap.isApartAt(state.selection.tile);
++const togetherJobs = () => ({ there: jobsOfView({ direction: "from" }), back: jobsOfView({ direction: "to" }) });
++function renderTogether(jobs, isHeld) {
++  let box = document.getElementById("togetherBox"); if (!box && !jobs) return;
++  if (!box) {
++    box = document.createElement("div"); box.id = "togetherBox"; box.innerHTML = "<button type=\"button\" id=\"togetherButton\" class=\"quiet\">How long together on one day?</button><details id=\"togetherFold\"><summary><span id=\"togetherLine\" role=\"status\"></span></summary><div id=\"togetherWhy\" class=\"note\"></div></details>";
++    element("selectionValues").after(box); element("togetherButton").onclick = () => { togetherFor = state.selection.tile; renderBesideMap(); };
++  }
++  box.hidden = !jobs; if (!jobs) return;
++  element("togetherButton").hidden = !isHeld; element("togetherFold").hidden = isHeld; if (isHeld) return;
++  const { tile } = state.selection, both = [...jobs.there, ...jobs.back], tripsOf = (list) => list.map((job) => regionMap.tripsAt(job.key, tile)), there = tripsOf(jobs.there), back = tripsOf(jobs.back);
++  const make = laterPart("together", () => Promise.all([import("./together.js"), import("./trips.js")]).then(([{ togetherOf, togetherText }, { clockText }]) => ({ togetherOf, togetherText, clockText })));
++  let shown = { line: both.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Time together: could not be loaded" : "Time together: calculating…", why: "" };
++  if (make && [...there, ...back].every(Boolean)) shown = make.togetherText(make.togetherOf(jobs.there.map((job, at) => ({ name: shortNameOf(nameOfJob(job)).split(",")[0], there: there[at], back: back[at], shift: clockShiftAt(job.tile) }))), { clockText: make.clockText, shift: clockShiftAt(tile), dayText: kindLabel(state.kindOfDay) });
++  if (element("togetherLine").textContent !== shown.line) element("togetherLine").textContent = shown.line; if (element("togetherWhy").textContent !== shown.why) element("togetherWhy").textContent = shown.why;
++  element("togetherFold").classList.toggle("isEmpty", !shown.why);
++}
+ // On a laptop the card lies on the map. When it, or the strip of a trial, covers the spot that was clicked, the map moves the shorter way out from under it.
+ // The card grows while its times come in, so the map waits until the times are there and the height has stayed the same for a moment: one move, not three.
+ // No move any more after the visitor has moved the map.
+diff --git a/web/settings.js b/web/settings.js
+index 09ebc1ab..3e10b09a 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -237,6 +237,7 @@ export const TRIALS = [
+   { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
+   { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
+   { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
++  { key: "together", label: "Hours together", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap a town: the card says how long all of you can be there together on one day. Tap the line for the reason." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index be1e12bf..423643b3 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -411,7 +411,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
+ @media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
+ /* ON TRIAL (meet): while the film runs the card is only name, clock and "Back"; on a phone it would lie over the map. */
+ #meetLine:not([hidden]) { margin: 6px 0; font-weight: 700; }
+-#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #markButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines, #weekBox, #backBox, #ticketLine) { display: none; }
++#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #markButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines, #weekBox, #backBox, #ticketLine, #togetherBox) { display: none; }
+ .meetDot { display: flex; align-items: center; pointer-events: none; }
+ .meetDot::before { content: ""; flex: none; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; }
+ .meetDot.waits::before { background: #fff; }
+@@ -463,4 +463,6 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
+ #backLine { color: var(--ink); }
+ /* ON TRIAL (ticket) */
++#togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
++#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
+ #ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }
+diff --git a/web/together.js b/web/together.js
+new file mode 100644
+index 00000000..67252897
+--- /dev/null
++++ b/web/together.js
+@@ -0,0 +1,22 @@
++// ON TRIAL (together): "About 5 h together on a day out", one line for the chosen spot. Nobody leaves home before 8:00 and everybody is home by 22:00, each by the
++// clock at home. From the single trips both ways, not from averages. The idea is from ideas/fair-division.md, section 4.
++export const LEAVES_FROM = 8 * 3600, HOME_BY = 22 * 3600, FEWEST_SECONDS = 3600;      // with less than an hour together it is no day out
++
++// trips: [leaving, arriving, ...] in seconds by the page's clock; directWalk: seconds on foot all the way, which is possible at any time.
++export const earliestArrival = ({ trips, directWalk }, from) => { let best = from + directWalk; for (let at = 0; at < trips.length; at += 2) if (trips[at] >= from && trips[at + 1] < best) best = trips[at + 1]; return best; };
++export const latestDeparture = ({ trips, directWalk }, by) => { let best = by - directWalk; for (let at = 0; at < trips.length; at += 2) if (trips[at + 1] <= by && trips[at] > best) best = trips[at]; return best; };
++
++// people: [{ name, there, back, shift }], shift: hours that the clock at home is ahead of the page's. Who arrives last, and who has to leave first.
++export function togetherOf(people) {
++  const each = people.map(({ name, there, back, shift }) => ({ name, arrives: earliestArrival(there, LEAVES_FROM - 3600 * shift), leaves: latestDeparture(back, HOME_BY - 3600 * shift) }));
++  const last = each.reduce((one, other) => (other.arrives > one.arrives ? other : one)), first = each.reduce((one, other) => (other.leaves < one.leaves ? other : one));
++  return { seconds: first.leaves - last.arrives, last, first };
++}
++const roundedText = (seconds) => { const halves = Math.round(seconds / 1800); return Math.floor(halves / 2) + " h" + (halves % 2 ? " 30" : ""); };
++// clockText: of trips.js; shift: that of the clock at the spot; dayText: "Mon–Thu". Returns the line and what stands behind it.
++export function togetherText({ seconds, last, first }, { clockText, shift, dayText }) {
++  const line = seconds >= FEWEST_SECONDS ? "About " + roundedText(seconds) + " together on a day out" : "Too far for one day: plan a night", rule = "Nobody leaves home before 8:00, and everybody is home by 22:00 (timetable " + dayText + "). ";
++  const DAY = 86400, there = clockText(last.arrives, shift), back = clockText(first.leaves, shift), isTold = last.arrives < DAY && first.leaves > 0;
++  if (!isTold) return { line, why: rule + (last.arrives >= DAY ? last.name + " would not arrive that day." : first.name + " would not get home that day.") };
++  return { line, why: rule + (seconds >= FEWEST_SECONDS ? last.name + " arrives last, at " + there + (first === last ? ", and has to leave first, at " : "; " + first.name + " has to leave first, at ") + back + "." : last.name + " would only arrive at " + there + (first === last ? " and" : ", and " + first.name) + " would have to leave at " + back + ".") };
++}
+diff --git a/web/trialguide.js b/web/trialguide.js
+index 413b002a..6b9ed556 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -33,6 +33,7 @@ export const GUIDES = {
+   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
+   back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
+   ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
++  together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 
+-- 
+2.43.0
+
