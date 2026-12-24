@@ -6,9 +6,9 @@ index 066e7191..ec28f11e 100644
    const time = "about " + minutesText(value - wait), isGroup = counted.length > 1 && state.direction === "from";
    return wait >= 0.5 ? isGroup ? time + " if everyone checks the timetable" : "on average " + time + " if you check the timetable" : "";
  }
-+// Trial "longwalk": says only what is unusual. In which parts of the day at least half of the quickest trips have a walk of an hour or more between this
++// Trial "longwalk": says only what is unusual. In which parts of the day at least half of the quickest trips have a walk of an hour and a half or more between this
 +// tile and its station, and how long the most used of these walks is: a real one, no average. Parts with about the same walk stand together.
-+const LONG_WALK_SECONDS = 3600;
++const LONG_WALK_SECONDS = 5400;
 +function longWalkLineOf(tile) {
 +  const counted = jobsAt(tile);
 +  if (trialChoice("longwalk") !== "on" || !shares || !(valueAt(tile) > 0) || isComparing() || longestShown() || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return "";

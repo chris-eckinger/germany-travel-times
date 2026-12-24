@@ -39,7 +39,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 32 | **The changed programme:** who comes back after an update is told once that times have changed (section 30) | inspiration | with the next update 24 to 31% of points in Germany change by ten minutes or more, without a word; the note is right in 12 of 12 cases | suggestion for the owner, built as a trial |
 | 33 | **A steady beat:** does the same press always take equally long (section 31) | inspiration, a check | laptop 3.6 to 4.4 s after the first place; coming back is quick, on a phone for up to nine places | nothing to build |
 | 34 | **The note nobody plays:** does the map show times no trip takes (section 32) | inspiration, a check | up to 8 h at most 4% of points have hardly any departure near the time shown; over 8 h 12 to 17% | nothing to build |
-| 35 | **The walk nobody sees:** the card says when a trip ends with hours on foot (section 33) | asked for by the lead | the walks found give the map's times in 1,440 of 1,440 hours; no new data; with 1 h as the limit the line shows at 49% of spots by area | built as a trial |
+| 35 | **The walk nobody sees:** the card says when a trip ends with hours on foot (section 33) | asked for by the lead | the walks found give the map's times in 1,440 of 1,440 hours; no new data; with the limit chosen, 1½ h, the line shows at 31% of spots by area | built as a trial |
 | 36 | **The card answers at once:** "about 2 h 05" from the large tile, then the exact time (section 34) | method, from what draws the eye | first number after 0.03 s instead of 0.6 to 1.2 s; "Add as place" slides 18 instead of 73 pixels | built as a trial |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
@@ -850,7 +850,7 @@ After the first place the waits lie close together. The first is about 3 to 4 s 
 
 **No new data needed.** The page already has the walks of each tile and the departures at its stations. For the one tapped tile a helper works out which walk the quickest trip uses in every second of the day, by the engine's own rule (`waits_of_tile`).
 
-**The line** (`patches/long-walk.patch`, fits bf719b06, trial `longwalk=on`, off by default): "Evening: about 10 km on foot at the end (2 h 03)". It appears for a part of the day when at least half of its trips have a walk of an hour or more at the tapped tile; "often" when it is less than nine in ten. Direction "to": "at the start". The length is that of the walk used most, not an average. Parts with different walks are named apart: "Morning, Day: often about 8 km on foot at the end (1 h 44); Evening: about 20 km (4 h 13)".
+**The line** (`patches/long-walk.patch`, fits bf719b06, trial `longwalk=on`, off by default): "Evening: about 10 km on foot at the end (2 h 03)". It appears for a part of the day when at least half of its trips have a walk of 1½ hours or more at the tapped tile; "often" when it is less than nine in ten. Direction "to": "at the start". The length is that of the walk used most, not an average. Parts with different walks are named apart: "Morning, Day: often about 8 km on foot at the end (1 h 44); Evening: about 20 km (4 h 13)".
 
 **Checked** (`measure/longwalk.mjs`): the travel times that follow from the walks found are those of the map, in all 1,440 hours looked at (60 pairs of place and spot, both directions, at most half a minute apart, which is the rounding). `measure/longwalk_card.mjs`: five spots, laptop and phone size, both directions, one part of the day chosen, two places, trial off: no line in the middle of Gießen and none with the trial off. The line came within 0.4 s after the tap, once 0.6 s; the work is done beside the page's own thread, and most of it is unpacking times.
 
@@ -862,7 +862,9 @@ After the first place the waits lie close together. The first is about 3 to 4 s 
 | 1½ h | 31% | 11% |
 | 2 h | 20% | 5% |
 
-By area that is a lot, not "only what is unusual". Few people live at most of these spots: only 2,520 residents in all of them together, too few to say how often visitors would meet the line.
+**Decided: 1½ hours.** By area that is a lot, not "only what is unusual". Few people live at most of these spots: only 2,520 residents in all of them together, too few to say how often visitors would meet the line.
+
+**What moves when the line comes** (`measure/longwalk_move.mjs`, phone and laptop size): nothing in the times; the line stands below them. What is under it, the button too, goes down by one line (18 pixels), 0.01 s after the first times where the spot had been loaded before, up to 0.3 s on phone size and once 0.9 s in the card test.
 
 **Where it breaks down.** Only the walk at the tapped tile is named, not a long one at the visitor's own place. Not shown for long lists, for "Longest trip" and while comparing. Trips made entirely on foot get no line. Whether readers understand it was not asked. Chromium only, no real phones.
 
