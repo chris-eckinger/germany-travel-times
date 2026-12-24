@@ -155,7 +155,7 @@
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-        <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
+        <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack" class="rangeTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
         <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
       </section>
       <section id="countriesSection" hidden>
@@ -176,6 +176,11 @@
         </div>
         <div id="clockNote" class="note" hidden></div>
         <div id="overallHint" class="note"></div>
+      </section>
+      <section id="residentsSection" hidden>
+        <h2 id="residentsName">Residents nearby</h2>
+        <div id="residentsRow" role="group" aria-labelledby="residentsName"><span>Show tiles with</span> <span id="residentsValue" class="quietText"></span> <div id="residentsTrack" class="rangeTrack"><input type="range" id="residentsFrom" aria-label="Fewest residents nearby"><input type="range" id="residentsTo" aria-label="Most residents nearby"></div></div>
+        <div class="note">How many people live within 1 km of a tile, as the crow flies: few for quiet surroundings, many for lively ones.</div>
       </section>
       <section id="calculationsSection">
         <h2>Calculations</h2>
