@@ -50,6 +50,10 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 42 | **Eyes for snow and dark:** can the colours still be told apart in the sun? | check, calculated | in the shade yes; in full sun on an ordinary phone the shades nearly melt together, first the dark ones. Stronger tiles hardly help |
 | 43 | **Torpor:** does the page rest when nobody does anything? | check | yes: no drawing and practically no processor time |
 | 44 | **The fly's eye spends its shades where the light is:** are our 15 shades where the travel times are? | check | for one place 6 are in real use, for a group 2 to 5. Supports idea 38 |
+| 45 | **Bees fly rounds:** is the best home for three daily stops another one when they are visited in one round? | check, calculated | hardly: the usual average costs 2 minutes a round in the middle, 8 or more in one case of ten. The usual map will do |
+| 46 | **Monkeys with several sleeping trees:** one holiday base or moving on? | finding, an example for the page | four towns in a region: about 8 hours on the way from one base, 4 when moving on |
+| 47 | **The spider's detour:** trips that start by going away from the goal | finding, a story | rare under an hour; at 2 to 4 hours about 1 departure in 11 begins with a ride that ends more than 5 km farther off |
+| 48 | **Birds visit before they settle:** does one trial trip tell which of two homes is nearer in time? | finding, a story | 10 to 15 minutes apart on the map: 19% wrong at a chance minute, 8% when leaving for the connection |
 
 ## 1. A map in the head
 
@@ -588,6 +592,11 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Seeing colours in groups: finches, fish, baboons | four abstracts, search excerpts on map borders | idea 41 |
 | London taxi drivers plan by neighbourhoods; searching where good things lie together | two abstracts | see the end of idea 41 |
 | Eyes adapting to light, torpor, efficient coding, the star-nosed mole's nose | five abstracts | ideas 42 to 44 |
+| Rounds of several goals: vervet monkeys, bumblebees | one full text, two abstracts | ideas 45, 46 |
+| Straight on first: how people choose routes; detours of animals and spiders; taxi drivers planning by districts; walkers in cities | six abstracts | idea 47 |
+| Looking before settling: birds, mammals, red kites | two abstracts | idea 48; "a place like home" was there already (10) |
+| Learning a new place in one go when it fits what is known (rats) | one abstract | nothing new: "as long as to X" (6) and "connected like" (10) already explain the new by the known |
+| Two sources of direction in ants; distance as bees judge it | five abstracts | nothing that helps, see "Read without a find" under 48 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1439,3 +1448,88 @@ Program: `measure/words/edges.py`.
 For one place the scale is well spent. For groups drawn from all over the country almost nothing lies under one hour, so 5 of the 15 shades stand idle, and most tiles share two to four. That is the same finding as idea 38 by another road: the usual scale stays, the second view "Best areas in detail" is what groups need. No new proposal.
 
 **Thought of and not tried:** the star-nosed mole decides by touch within about a quarter of a second whether something is food ([Catania 2005](https://doi.org/10.1038/nature03250), found through PubMed, abstract). The wait before sliding starts is 350 ms; shorter would catch swipes that begin slowly. Better tried on a real phone than calculated.
+
+All abstracts below were found through PubMed; one paper was read in full.
+
+## 45. A home for a round, not for single trips
+
+**What animals do.** Bumblebees fly to several flowers in one round and find the best order after about 26 flights, having tried only some 20 of 120 orders ([Lihoreau 2012](https://doi.org/10.1371/journal.pbio.1001392), abstract). People do it too: work, nursery, shop, home. Our map adds up single trips there and back.
+
+**Question.** Is the best home for three stops another one when all three are visited in one round?
+
+**Calculated** (`measure/words/rounds.py`; Germany, Mon-Thu, daytime averages; 381 sets of three goals at most 45 km apart): the order of the homes is nearly the same (rank agreement 0.99). Whoever takes the best home by the usual average is on the way 2 minutes longer per round in the middle, 8 or more in one case of ten. The two best homes lie 7 km apart in the middle.
+
+**So:** nothing to build. The usual map also serves a visitor who goes round.
+
+**On the way: the order by eye.** For four to six German cities, the shortest round on the map, as the crow flies, is on average only 0.4 to 0.6% longer in time than the quickest; in one case of ten 11 to 20 minutes or more. So the button "Quickest round trip" (astro-physics, 23) saves hours against a careless order, but little against somebody who looks at the map. Its worth lies in the times of the legs. Seven cities were too few cases to say.
+
+**Where it breaks down.** Average times, no waiting for a nursery that closes. Goals are the 80 larger stations and stops of my test set, not nurseries and shops. The search looked within 45 km east-west and north-south of the middle.
+
+## 46. One base or moving on?
+
+**What animals do.** Some monkeys have not one sleeping place but several, and sleep where the day ends. So they need not go back ([Teichroeb and Smeltzer 2018](https://doi.org/10.1371/journal.pone.0198076), full text; [Smith 2007](https://doi.org/10.1002/ajpa.20676), abstract, for tamarins).
+
+**Here.** Somebody wants to see four towns on holiday. The page with the four towns shows where a good base is. Is a base a good idea at all?
+
+**Calculated** (`measure/words/base.py`; 150 chance sets each, daytime averages, one town a day):
+
+| Towns within about | towns | from the best base, there and back | staying in one of the towns | moving on, first to last |
+|---|---|---|---|---|
+| 60 km | 3 | 4.4 h | 4.4 h | 2.2 h |
+| 120 km | 4 | 8.1 h | 8.3 h | 4.1 h |
+| 250 km | 5 | 14.9 h | 15.6 h | 6.7 h |
+
+(The first column is the distance from the town in the middle.)
+
+- **Moving on halves the time on the way.** Packing is not counted, nor is the way to the first town and home from the last.
+- **The best base is seldom much better than one of the towns themselves:** 10 to 40 minutes over the whole holiday, up to 20 for towns within 120 km. In a third to a half of the cases one of the towns is as good.
+
+**For the page:** a possible example for "what is this good for": "Four towns, one holiday flat: enter the towns, and the map shows where to stay." For the owner to decide. The towns were drawn by chance; people choose sights nearer together or on one line.
+
+## 47. First the other way
+
+**What people and animals do.** People like the way that starts straight towards the goal, even when another is better ([Bailenson 2000](https://doi.org/10.3758/bf03213808), abstract), and more so with a full head ([Brunyé 2018](https://doi.org/10.1080/17470218.2017.1310268), abstract). A jumping spider of the genus Portia takes a detour to reach prey, even when it can no longer see it ([Cross and Jackson 2019](https://doi.org/10.1242/jeb.203463), abstract).
+
+**Question.** How often does the quickest trip begin by going away from the goal? Such a time can look wrong to a visitor.
+
+**Calculated** (`measure/words/away.c`, `away.py`; 20 goals, 20,000 homes, leaving 8:00 to 20:00 every 5 minutes). Share of departures whose first ride ends farther from the goal than home is, as the crow flies:
+
+| Trip | more than 2 km | more than 5 km | more than 10 km |
+|---|---|---|---|
+| under 1 h | 2% | 0.2% | 0.1% |
+| 1 to 2 h | 11% | 3% | 0.5% |
+| 2 to 4 h | 20% | 9% | 4% |
+| 4 to 8 h | 23% | 12% | 5% |
+
+Examples: Arnstadt to Erlangen, 14 km farther at first; Bremen Borchsholt to Oldenburg, 12 km.
+
+- **What it means for the map:** neighbours of a fast line can be slow, because they must first go back to the main station. For goals 40 to 80 km away such homes need 140 minutes in the middle, others 115. That is a difference between homes, not proof of a cause.
+- **For the page:** nothing to build. If somebody asks "is this time wrong?" (astro-physics, 39), this is one of the honest answers.
+
+**Where it breaks down.** Only the end of the first ride counts, not later loops. Among equally quick trips the program takes any one.
+
+## 48. One trial trip
+
+**What animals do.** Many birds, mammals and fish visit possible breeding places before they settle ([Ponchon 2026](https://doi.org/10.1002/ecy.70411), abstract). Young red kites in Switzerland looked mostly at country like that of their birth; when they settled, some chose the opposite ([Orgeret 2024](https://doi.org/10.1038/s41598-024-75815-1), abstract). People looking for a flat try the way to work once.
+
+**Question.** Two homes, one trial trip to each: does it tell which is nearer in time on average?
+
+**Calculated** (`measure/words/trialtrip.py`; 20 places, homes 20 to 120 minutes away, 8:00 to 20:00). Share of pairs where the trial points to the wrong home:
+
+| Apart on the map | leaving at a chance minute | leaving for the connection | two such trips each |
+|---|---|---|---|
+| 5 to 10 min | 30% | 18% | 15% |
+| 10 to 15 min | 19% | 8% | 6% |
+| 15 to 20 min | 12% | 3% | 2% |
+| 20 to 30 min | 6% | 1% | 0% |
+
+- **A good sentence for "why this map":** it has made the trip at every minute of the day; a trial trip is one of them.
+- It also says when a visitor need not worry: homes under 5 minutes apart are equal for everyday life.
+
+**Where it breaks down.** Timetable only; a real trial trip also shows delays, crowding and the walk, which our map does not know. "Leaving for the connection" means the quickest one of the hour, which is kind to the trial. The map's own average counts as the truth here.
+
+**Read without a find**
+- Desert ants whose two compasses disagree walk in between, trusting both about equally ([Lebhardt and Ronacher 2014](https://doi.org/10.1007/s00359-013-0871-1), abstract). Close to the nest an ant starts by its inner compass and soon goes over to landmarks ([Yilmaz 2022](https://doi.org/10.3389/fnint.2022.914246), abstract). We have one source of times, so there is nothing to weigh.
+- Bees judge distance by how much passes their eyes, so a narrow tunnel seems long to them ([Esch 2001](https://doi.org/10.1038/35079072), abstract). Several papers from this group have been under dispute since 2020 ([editorial 2025](https://doi.org/10.1007/s00359-025-01773-2), abstract), so I lean nothing on it. Minutes as they feel: idea 34.
+- Taxi drivers in London plan by districts, and turns cost them time to think ([Griesbauer 2025](https://doi.org/10.1016/j.cognition.2024.106014), abstract): idea 3 in newer clothes. Walkers head for the direction of the goal and take another way back ([Bongiorno 2021](https://doi.org/10.1038/s43588-021-00130-y), abstract).
+- Rats that know a place learn new things in it in one go ([Hasan 2019](https://doi.org/10.1096/fj.201900910R), abstract).
