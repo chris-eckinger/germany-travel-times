@@ -6,7 +6,9 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 05:46 UTC (34573cc0):** the third list of trials and repairs to the interface; the site is 662 MB.
+**Live since 24 December 2026, 07:34 UTC (e13d9c45):** the page loads again by itself after a lost request, and saved lists open in seconds on phones; the site is 662 MB. Open: with the list of 49 places the legend keeps saying "From at least 47 of your 49 places so far" although everything is worked out (`fewestInView` in `web/regionmap.js`; the version before did the same). In `checks/site/region_page_check.js` (branch `claude/research-browser`) "it needs no new search" fails without a fault of the page: the loader in `index.html` fetches the search program on every visit, but none is started; the check should count started workers instead of files.
+
+**Before that, live from 24 December 2026, 05:46 UTC (34573cc0):** the third list of trials and repairs to the interface.
 
 **Before that, live from 24 December 2026, 03:15 UTC (3aab8e5c):** first colours sooner on a first visit, saved lists survive a second open tab, small repairs.
 
