@@ -49,7 +49,7 @@
 <template id="program">
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=a59f125e80"></script>
+<script type="module" src="page/main.js?v=7b252c7683"></script>
 </template>
 <script>
 // Brings the program. The browser alone tries every file once: if one fails, the page would stay at "Loading the map…" for good, and a file that never
@@ -120,7 +120,7 @@
 })();
 </script>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=a59f125e80">
+<link rel="stylesheet" href="page/style.css?v=7b252c7683">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -135,6 +135,7 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>
       </button>
     </div>
+    <div id="trialStrip" role="region" aria-label="Trial" hidden></div>
     <div id="searchResults" role="group" aria-label="Search results" hidden></div>
     <div id="finderNote" class="note" hidden></div>
     <div id="selectionCard" hidden>
@@ -203,7 +204,7 @@
         <div id="clockNote" class="note" hidden></div>
         <div id="overallHint" class="note"></div>
       </section>
-      <section>
+      <section id="calculationsSection">
         <h2>Calculations</h2>
         <div id="failureNote" class="failure" hidden></div>
         <div id="calculationNow" class="note"></div>
@@ -216,10 +217,12 @@
         <div class="note">Every switch works at once, and all can be on together. The choice stays in this browser. <button id="trialReset" type="button" class="quiet">Reset trials</button></div>
         <div id="trialSwitches"></div>
       </section>
-      <section>
+      <section id="aboutSection">
         <h2>About</h2>
-        <div class="note" id="aboutText"></div>
-        <div class="note" id="creditsText"></div>
+        <details id="aboutFold" open><summary>About and all sources</summary>
+          <div class="note" id="aboutText"></div>
+          <div class="note" id="creditsText" tabindex="-1"></div>
+        </details>
         <div class="note"><a href="legal-notice.html">Legal notice</a> · <a href="privacy.html">Privacy</a></div>
       </section>
     </div>
@@ -236,7 +239,7 @@
   <div id="windowLegend" hidden></div>
   <div id="legendNote"></div>
   <div id="legendApart" hidden></div>
-  <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
+  <div id="legendCredits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · OpenFreeMap © OpenMapTiles<div id="legendSources"><button id="creditsButton" type="button">timetables and all sources</button></div></div>
 </div>
 <div id="tooltip" hidden></div>
 <div id="startNote">Loading the map…</div>
