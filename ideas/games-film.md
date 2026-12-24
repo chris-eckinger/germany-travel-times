@@ -954,6 +954,8 @@ Of the 12, Konstanz is hit hardest (63% at zoom 7), then the island of Lindau (5
 
 **Checked** (`example.js`, phone and laptop size): reload, first and second own place, clearing, loading a list over the example; no script errors.
 
+**Corrected on 24 December:** at the very spot of the example the card offered no button to make it one's own place. Now it does.
+
 **Reading.** [Stoiber and others 2022](https://doi.org/10.1016/j.visinf.2022.07.001) (abstract), 596 people: a step-by-step introduction did not help with familiar pictures, only with the most unfamiliar one. That speaks for showing instead of explaining, and against a longer introduction. An example as a start was not tested there.
 
 **Would a visitor notice it, and miss it?** Notice: at the first visit, at once. Miss: who comes with a link from a friend hardly; who comes from elsewhere and does not know what to enter, yes.

@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index e27222b..7b17f7b 100644
+index e27222b..b14f67e 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -41,9 +41,10 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
@@ -23,7 +23,7 @@ index e27222b..7b17f7b 100644
  
  // ---------------------------------------------------------------------------------------------------------------------
  // Selecting a tile
-@@ -873,7 +874,8 @@ function residentsText(tile) {
+@@ -873,11 +874,12 @@ function residentsText(tile) {
  }
  function renderSelection() {
    const card = element("selectionCard"), selection = state.selection;
@@ -33,6 +33,11 @@ index e27222b..7b17f7b 100644
    if (!mapView) return;
    if (!selection) { mapView.setSelection(null); return; }
    mapView.setSelection(tiles.outline(selection.tile));
+-  const placeNumber = state.places.findIndex((place) => place.tile === selection.tile);
++  const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+   const lines = valueLines(selection.tile, true);
+   if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
 @@ -890,7 +892,7 @@ function renderSelection() {
    element("selectionValues").innerHTML = lines.join("<br>");
    if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
@@ -65,7 +70,8 @@ index e27222b..7b17f7b 100644
 +}
  function addSelectionAsPlace() {
    const { selection } = state;
-   if (!selection || state.places.some((place) => place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
+-  if (!selection || state.places.some((place) => place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
++  if (!selection || state.places.some((place) => place !== example && place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
    const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 };
    addedLast = placesAreApart() ? null : place;
 +  if (example) { state.places = state.places.filter((other) => other !== example); showFinderNote(""); }
