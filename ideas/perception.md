@@ -45,7 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 39 | **An uneven beat:** does the map stutter while the page calculates? (section 36) | inspiration, a check | no; the map also fills while it is dragged, 95% after 3.5 instead of 2.4 s | nothing to build |
 | 40 | **How much faster is noticeably faster?** (section 37) | method, from hearing tempo | under about a fifth hardly anybody notices; most trials here are far above | rule of thumb for choosing |
-| 41 | **Hear the map, as an instrument** (section 38) | built, a harp | silent until pressed, no faults on laptop and phone size; the owner has heard the harp, not yet the low note | the owner chose the harp, for everyone; patches/hear-the-map.patch for 847d6d21 |
+| 41 | **Hear the map, as an instrument** (section 38) | built, a harp | silent until pressed, no faults on laptop and phone size; the owner has heard the harp, not yet the low note | the owner chose the harp, for everyone; patches/hear-the-map.patch for 4ddf1dd8 |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -238,7 +238,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 ### For everyone (24 December)
 
-`patches/other-direction.patch`, made for 847d6d21, puts this into the page, not as a trial. The work begins 1 s after the map is complete, or 2.5 s after the last action. Any key, wheel or touch stops it at once, except the press on "from/to" itself. A computer prepares up to three places, a phone one.
+`patches/other-direction.patch`, made for 4ddf1dd8, puts this into the page, not as a trial. The work begins 1 s after the map is complete, or 2.5 s after the last action. Any key, wheel or touch stops it at once, except the press on "from/to" itself. A computer prepares up to three places, a phone one.
 
 **It does not begin** with data saving, on a mobile or slow line, with a battery below a third that is not charging, with 4 GB of memory or less, with more places than that, in a hidden tab, while two maps are compared, while a trial shows itself, or while the card has questions of its own (`aside.js`). A phone prepares only if the browser tells its memory, a wifi connection and its battery. iPhones do not tell, so nothing changes there.
 
@@ -259,7 +259,9 @@ Three runs each on b76d6155, on a calmer machine: laptop 4.5 to 4.9 s before, 0.
 
 **Checked** with the new `checks/site/ahead_check.js`: every brake, the stop by any action, every value in view the same as on a page that prepared nothing, 36 random changes on 30e45236 without a wrong value or an unfinished map, the four days of the trial "week" on the card. Late walks, kept searches and "week" pass as before. `stopped_search_check.js` has one failed line ("most clicks came while tiles were under way") without the patch as well; no value differs. `way_back_check.js` broke off at its first step on 7eed0417, with and without the patch; not run again. `two_tabs_check.js` did not finish here on 0db21335, with and without. Not tried: a real phone, Firefox, Safari.
 
-**On 847d6d21, with the harp in the page:** every check passes, laptop 16 and phone 15, with 14 and 16 random changes. The page had gained longer change times and the week for lists meanwhile: what is prepared now has the change times of the map, and nothing is prepared while the card asks for the week. `way_back_check.js` (both sizes) and `week_list_check.js` (laptop, two spots, Friday) pass with it. A map with longer change times was not tried by itself.
+**On 847d6d21, with the harp in the page:** every check passes, laptop 16 and phone 15, with 14 and 16 random changes. The page had gained longer change times and the week for lists meanwhile: what is prepared now has the change times of the map, and nothing is prepared while the card asks for the week. `way_back_check.js` (both sizes) and `week_list_check.js` (laptop, two spots, Friday) pass with it.
+
+**On 4ddf1dd8:** the card now makes one more search with longer changes for the last trip. It goes together with what is prepared: the answer comes, and a press on "to" or "from", after it or in the middle of it, shows the same values as a page that prepared nothing. This and a map with longer change times are new in the check: laptop 19, phone 18, all pass. `last_trip_check.js` names the same last trips with and without the patch (three pairs, there and back), and `hear_check.js` passes too.
 
 Two things in the check were wrong and are corrected. "Now" follows the clock, so two pages asked before and after a change of hour gave different values, and the check called that a wrong map. And the four days now stand behind "More", which the check has to press.
 
@@ -1025,7 +1027,7 @@ The owner said yes to the idea of the medical-imaging session (its section 5k), 
 
 The owner heard the three and chose the harp, for everyone, "but make it beautiful/pleasing and not too disrupting". The other two are out. `perception/hear/harp.mp3` has the present sound; at second 21 comes the new low note. What is said above about the three sounds and the trial is the record of before.
 
-`patches/hear-the-map.patch`, made for 847d6d21, not a trial. "Hear the map" stands under "Show", with its own volume. It is off at every visit. The code (`web/hear.js`) loads only when the button is pressed.
+`patches/hear-the-map.patch`, made for 4ddf1dd8, not a trial. "Hear the map" stands under "Show", with its own volume. It is off at every visit. The code (`web/hear.js`) loads only when the button is pressed.
 
 - **Over 24 hours** is now one very low, soft note (A 1), once for each time one comes there. Sea and land without times stay silent. The hint beside the button says so. The hint does not say that tiles still being calculated are silent too.
 - **With the arrow keys**, agreed with the browser session: each step plays the note of the tile whose time is read out, and the hint names the keys.

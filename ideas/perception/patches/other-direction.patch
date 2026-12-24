@@ -12,10 +12,10 @@ index 1273f235..d0692967 100644
  | `node checks/site/rest_grey_check.js <site folder> [chromium\|firefox\|webkit] [folder for pictures]` | Map, track and legend show the grey that belongs to the edge of the range, and it does not flash during a drag. |
 diff --git a/checks/site/ahead_check.js b/checks/site/ahead_check.js
 new file mode 100644
-index 00000000..0831b42f
+index 00000000..e8be85b1
 --- /dev/null
 +++ b/checks/site/ahead_check.js
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,106 @@
 +// The other direction worked out in advance (web/ahead.js): it is there at once and with the same values, nothing of it shows before, any action stops it,
 +// and it does not begin with data saving, on a mobile network, a low battery, little memory, a long list, a phone that tells none of this, or for the example.
 +//     node checks/site/ahead_check.js <site folder> [laptop|phone] [rounds of random changes, default 25]
@@ -78,6 +78,24 @@ index 00000000..0831b42f
 +      while (rows() < 4 && performance.now() - from < 40000) { await new Promise((next) => setTimeout(next, 30)); const more = document.getElementById("moreButton"); if (!more.hidden && more.getAttribute("aria-expanded") !== "true") more.click(); isPreparing ||= regionMap.isPreparing() && !isReadyAhead(); }
 +      return { rows: rows(), milliseconds: Math.round(performance.now() - from), isPreparing }; });
 +    check("the card's four days right after it", isReady && answer.rows === 4 && !answer.isPreparing, { isReady, ...answer }); await context.close(); }
++
++  // The card's extra search with longer changes for the last trip: it gets its answer beside what was prepared, and the press shows the right map after it and in the middle of it
++  for (const isInTheMiddle of [false, true]) { const { context, page } = await open(); await page.evaluate(() => setPlaces([0])); await done(page);
++    const isReady = await page.waitForFunction(() => isReadyAhead(), null, { timeout: 90000, polling: 50 }).then(() => true, () => false);
++    const extra = await page.evaluate(async (isInTheMiddle) => { const { regionMap, map, state } = germanyTravelTimes, lngLat = { lng: 9.741, lat: 52.3765 }, from = performance.now(), more = document.getElementById("moreButton"); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") });
++      const isExtra = (key) => key.endsWith("|longer"), key = () => regionMap.asideKeys().find(isExtra), isThere = () => Boolean(key() && (regionMap.tripsAt(key(), state.selection.tile) || {}).trips), now = () => regionMap.asideNow();
++      while (!(isInTheMiddle ? now() && isExtra(now().key) : isThere()) && performance.now() - from < 40000) { await new Promise((next) => setTimeout(next, 20)); if (!more.hidden && more.getAttribute("aria-expanded") !== "true") more.click(); }
++      return { isAsked: Boolean(key()), isThere: isThere(), milliseconds: Math.round(performance.now() - from) }; }, isInTheMiddle);
++    await page.evaluate(() => press("#directionSwitch", 1)); await done(page); await page.waitForTimeout(500); await page.evaluate(() => { document.getElementById("selectionClose").click(); germanyTravelTimes.map.jumpTo({ center: [10.2, 51.2], zoom: 5.8 }); });      // the tap moved the map, and a chosen spot has finer tiles around it
++    const isDone = await done(page), values = await page.evaluate(() => sum()), expected = await valuesOf([0], 1, 0);
++    check("the extra search of the last trip, the press " + (isInTheMiddle ? "in the middle of it" : "after it"), isReady && extra.isAsked && extra.isThere !== isInTheMiddle && isDone && values === expected, { isReady, ...extra, isDone, isSameValues: values === expected }); await context.close(); }
++
++  // A map with longer change times: what is prepared has them as well
++  { const { context, page } = await open(), longer = (page) => page.evaluate(() => { const box = document.getElementById("longerChanges"); box.checked = true; box.dispatchEvent(new Event("change")); });
++    await page.evaluate(() => setPlaces([0])); await done(page); const usual = await page.evaluate(() => sum()); await longer(page); await done(page); const slower = await page.evaluate(() => sum());
++    const isReady = await page.waitForFunction(() => isReadyAhead(), null, { timeout: 90000, polling: 50 }).then(() => true, () => false), milliseconds = await page.evaluate(async () => { const { regionMap } = germanyTravelTimes, from = performance.now(); press("#directionSwitch", 1); while (!(regionMap.state.isDone && regionMap.isPrepared([]) && !regionMap.searchesLeft()) && performance.now() - from < 30000) await new Promise((next) => setTimeout(next, 10)); return Math.round(performance.now() - from); });
++    await done(page); const values = await page.evaluate(() => sum()), other = await open({ connection: { saveData: true } }); await other.page.evaluate(() => setPlaces([0])); await longer(other.page); await other.page.evaluate(() => press("#directionSwitch", 1)); await done(other.page); const expected = await other.page.evaluate(() => sum());
++    check("a map with longer change times", isReady && slower !== usual && milliseconds < 1500 && values === expected, { isReady, isOther: slower !== usual, milliseconds, isSameValues: values === expected }); await other.context.close(); await context.close(); }
 +
 +  // Any action stops it at once; afterwards it begins again
 +  { const { context, page } = await open(); await page.evaluate(() => setPlaces([0])); await done(page);
@@ -143,18 +161,18 @@ index 00000000..fbb5188e
 +  return { viewIsComplete() { later(ahead.pauseAfterView); } };
 +}
 diff --git a/web/main.js b/web/main.js
-index 52ac011b..56027616 100644
+index 32937e7e..8713cb33 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -25,6 +25,7 @@ import { arriveClock, lastSameDay, leaveClock, overnightWords } from "./overnigh
- import { goodFor, goodForWords } from "./purpose.js";
- import { rarity, roundKilometres, unusualTime, usualWords } from "./usual.js";
+@@ -17,6 +17,7 @@ import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "
+ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+ import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
  import { followRestingFinger } from "./slide.js";
 +import { createAhead } from "./ahead.js";
  import { KNOWN_GAPS, missingNeighbours, TOWNS_WITHOUT_BUSES, TOWNS_PERHAPS_WITHOUT_BUSES, townWithoutBuses, TICKET_COUNTRIES } from "./coverage.js";
  import { setUpPrinting } from "./printing.js";
- import { GUIDES, drawStrip, lackingFor, placesOfGuide } from "./trialguide.js";
-@@ -3023,13 +3024,15 @@ async function start() {
+ import { escapeText, markNames, nameText, useNames, writeHtml, writeText } from "./words.js";
+@@ -3042,13 +3043,15 @@ async function start() {
        if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
        if (what === "values" || what === "done") { showValuesSoon(); openUpSoon(); }
        if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
@@ -172,10 +190,10 @@ index 52ac011b..56027616 100644
    loadingText = ""; loadingShare = null; renderStartNote();
  
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 8a6391ac..288d0b0e 100644
+index 9391bc45..5c8f190d 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -39,8 +39,8 @@ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
+@@ -38,8 +38,8 @@ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
  // mayBegin: a promise; until then, or until there is a place, nothing of all the countries is loaded, as something else needs the line more.
  // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
  export async function createRegionMap({ mapView, isPhone, getRegions, onChange, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions/" }) {
@@ -186,7 +204,7 @@ index 8a6391ac..288d0b0e 100644
    const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7 && !mayBegin, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
    const placeRegion = (region) => {
      const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
-@@ -189,7 +189,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -188,7 +188,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    const searches = new Map();                          // key of a job -> { identifier, job, raw, packed, open, isSearched, position, isHome, access, usedAt }
    // Long lists go another way (listmap.js): the page holds no times of single places for them.
    const isLong = () => target.size > (isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces);
@@ -195,7 +213,7 @@ index 8a6391ac..288d0b0e 100644
    const viewOf = (job) => job.kindOfDay + "|" + job.ticketMode + (job.changes === "longer" ? "|longer" : "");
    let regionsLoading = null, tileSets = null;
    // Additional sets come behind all others (regionsets.js): in the index here and, before any work for a place, in that of every worker.
-@@ -281,20 +281,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -280,20 +280,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      }
      lists.giveUp();
      if (state.searching && target.has(state.searching.key)) { if ([...target.keys()].some((key) => searches.get(key) && !searches.get(key).isBegun)) askForTheRest(true); return; }
@@ -227,7 +245,7 @@ index 8a6391ac..288d0b0e 100644
    }
    // The regions nobody looks at wait until the view is complete or another place is wanted; a move of the map asks for those it needs.
    // On mobile data and with data saving (where the browser tells) they are left out until a move needs them.
-@@ -310,7 +314,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -309,7 +313,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      one.askedParts.push(...lacking); search.postMessage({ type: "theRest", identifier: one.identifier, regions: lacking });
    }
    function fromSearch(data) {
@@ -236,7 +254,7 @@ index 8a6391ac..288d0b0e 100644
      if (data.type === "canonical") { canonical = data.canonical; return; }
      if (data.type === "arrived") { noteLoading(data.bytes); return; }
      if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
-@@ -318,13 +322,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -317,13 +321,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      const one = state.searching; if (!one || data.identifier !== one.identifier) return;
      // The surroundings searched alone come first and can still improve: left out, so that no value changes on the screen.
      if (data.type === "profiles" && one.raw[data.region] && one.raw[data.region].isKept) { release(data.counts, data.bytes, data.starts); return; }      // known from an earlier visit, and final
@@ -253,7 +271,7 @@ index 8a6391ac..288d0b0e 100644
    }
    // A part of the timetables came again (regionsearch.js, aroundSets): what was worked out with times that are better now is worked out again, and
    // stays on the map until then. Only few stations change, so they are compared one by one.
-@@ -344,7 +349,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -343,7 +348,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    }
    // changed: the regions whose stations have other times of arrival than those the workers got.
    function outdate(one, changed) {
@@ -262,7 +280,7 @@ index 8a6391ac..288d0b0e 100644
      for (const chunk of everyChunk()) if (index.regions[chunk.region].needs.some((need) => changed.has(need))) { if (chunk.asked.has(one.key)) chunk.outdated.add(one.key); forgetWork(chunk, one.key); }
    }
    function forgetWork(chunk, key) {
-@@ -428,14 +433,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -427,7 +432,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    const aside = createAside({
      searches, newSearch, findKept: (one, letGo) => findKept(one, letGo), viewOf, partsFor: (chunk) => partsFor(chunk), isAtHand: (one, chunk) => isAtHand(one, chunk), orderOf: (station) => order[station], lateParts: () => [...lateParts],
      chunkOfTile: (tile) => { const place = tile >= 0 ? placeOf(tile) : null; return place && partOfStation && knowsStops(place.chunk) ? place.chunk : null; },
@@ -271,15 +289,16 @@ index 8a6391ac..288d0b0e 100644
      startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
    });
    // Trial "weeklist": the other days of one spot for a long list. Its search stands beside the others under a name of its own and is not kept.
-   const evaluations = new Map();
-   const listWeek = createListWeek({
+@@ -436,7 +441,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   let listWeek = { want(next) { weekWanted = next; if (next && !weekLoading) weekLoading = import("./listweek.js").then(({ createListWeek }) => { listWeek = createListWeek(forListWeek); listWeek.want(weekWanted); onChange("waits"); }).catch(() => { weekLoading = null; }); }, step() {}, times: [], now: () => null, isWanted: () => false, hoursOf: () => null, stateOf: () => "coming" }, weekWanted = null, weekLoading = null;
+   const forListWeek = {
      searches, newSpot: (job) => newSearch({ ...job, key: "spot|" + job.tile + "|" + job.direction }), dropSpot: (one) => { if (searches.get(one.key) === one) dropSearch(one); }, askAccess: (one) => askAccess(one), viewOf, accessFor: (one) => accessFor(one), partOf: (station) => partOfStation[station], numberInPart: (station) => numberInPart[station], lateParts: () => [...lateParts],
 -    mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting()) && (!lists.describe() || !isPhone && lists.describe().tile !== undefined),      // on a computer beside the hours of the tapped spot, on a phone after them
 +    mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting() || isPreparing()) && (!lists.describe() || !isPhone && lists.describe().tile !== undefined),      // on a computer beside the hours of the tapped spot, on a phone after them
      startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
      evaluate: (one, rows, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, profile, request: one.identifier }, [profile.bytes.buffer]); }),
-   });
-@@ -526,7 +531,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   };
+@@ -527,7 +532,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
    function forgetOldSearches() {
      // A place just taken out of a long list is still in the sums: with its stations known it is subtracted, without them all would be worked out anew.
@@ -288,7 +307,7 @@ index 8a6391ac..288d0b0e 100644
      while (spare.length && searches.size > Math.max(limits.searches, target.size)) dropSearch(spare.shift());
    }
    // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
-@@ -541,6 +546,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -542,6 +547,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false; loadedBytes = 0;
      const placesNow = jobs.map((job) => job.tile + "*" + job.weight).sort().join(), isSamePlaces = placesNow === placesBefore; placesBefore = placesNow;
      if (!isSamePlaces) for (const chunk of everyChunk()) chunk.oldColours = null;
@@ -296,7 +315,7 @@ index 8a6391ac..288d0b0e 100644
      keptLists.leave(jobs); target = new Map(jobs.map((job) => [job.key, job]));
      // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
      if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { if (isSamePlaces && shown.keepsOld) chunk.oldColours = chunk.colours || chunk.oldColours; chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
-@@ -550,6 +556,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -551,6 +557,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        if (!one) { searches.set(job.key, one = { key: job.key, identifier: nextIdentifier++, job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: now, isLookedUp: false, isPart: false, clears }); }
        if (!isLong() && !one.isLookedUp && !one.isAskedFor) { one.isAskedFor = true; lookUp(one); }
        one.usedAt = now;
@@ -304,7 +323,7 @@ index 8a6391ac..288d0b0e 100644
      }
      if (isLong()) breakOff();
      if (keptLists.want(isLong() ? jobs : null)) lists.stop(); if (kept) kept.setInUse(namesInUse());
-@@ -558,6 +565,48 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -559,6 +566,48 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    // The search with its timetables is only started for a place that is not kept.
    function prepareSearch() { const next = [...target.values()].find((job) => { const one = searches.get(job.key); return one && one.isLookedUp && !one.isBegun && !isLong(); }); if (next && searchFor !== viewOf(next)) searchWorkerFor(next).catch((error) => fail(error.message || error)); }
  
@@ -353,7 +372,7 @@ index 8a6391ac..288d0b0e 100644
    // ---- searches kept from earlier visits (keptsearches.js) ---------------------------------------------------------------
    // Whatever a search depends on is in the two marks: tiles, stations and walks in the one, timetables and change times in the other.
    let kept = null, keptOpening = null, clears = 0;
-@@ -593,7 +642,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -594,7 +643,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    }
    // letGo: a store that is slow, or never answers, holds up nothing any more.
    async function findKept(one, letGo) {
@@ -362,7 +381,7 @@ index 8a6391ac..288d0b0e 100644
      let timer = 0;
      try {
        await openKept(); timer = setTimeout(() => { goOn(); letGo(); }, 800);
-@@ -827,7 +876,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -828,7 +877,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        lookAtList(); forgetFarChunks(now); checkDone(); return;
      }
      // While the map moves only a few regions are under way at a time, so that the workers always do what is needed now, not what was on the screen a second ago.
@@ -371,7 +390,7 @@ index 8a6391ac..288d0b0e 100644
      else if (partOfStation && [...target.keys()].some((key) => { const one = searches.get(key); return one && one.isPart && !one.isBegun && !isEnough(one); })) searchNext();
      const first = placesFirst(); isNarrowed = Boolean(first); askFor(first ? [...neededChunks()].filter(([region]) => first.has(region)) : neededChunks(), now, lead ? 5 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
      forgetFarChunks(now); checkDone();
-@@ -902,7 +951,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -903,7 +952,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      quietTimer = setTimeout(() => {
        quietTimer = 0;
        if (lead) { look(); return; }
@@ -380,7 +399,7 @@ index 8a6391ac..288d0b0e 100644
        let bytes = 0; for (const chunk of everyChunk()) if (chunk.geometry && chunk.name === "a") bytes += bytesOf(chunk);
        const now = performance.now(), most = 2 * workers.length;
        // With a pointer every tile in view tells the times of all places: those that came back with only their values get them again.
-@@ -910,7 +959,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -911,7 +960,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        const lacking = missingForBest(); if (lacking.length) askFor(lacking, now - 1, most, true);
        else if (bytes < limits.quietMegabytes * 1e6) askFor(quietChunks(), now - 1, most, true);
        for (const [region, name] of neededChunks()) chunkOf(region, name).seenAt = now;                 // the surroundings, asked for a moment "earlier", are made small first
@@ -389,7 +408,7 @@ index 8a6391ac..288d0b0e 100644
      }, lead ? 0 : 30);
    }
    // moved: the visitor has moved the map; the time until everything is there counts from here.
-@@ -947,7 +996,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -948,7 +997,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
    function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
    let restTimer = 0;
@@ -398,7 +417,7 @@ index 8a6391ac..288d0b0e 100644
    // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
    // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
    const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
-@@ -1231,7 +1280,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1232,7 +1281,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      else if (message.type === "atPlaces") { const take = evaluations.get(message.request); evaluations.delete(message.request); if (take) take(message.minutes); }
      else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
      else if (message.isPart || message.type === "unpackedPart") partArrived(message);
@@ -407,7 +426,7 @@ index 8a6391ac..288d0b0e 100644
      else if (message.type === "tiles" || message.type === "outline") {
        if (message.type === "outline" && outlinesOpen) outlinesOpen--;
        const chunk = chunkOf(message.region, message.name), isOutline = message.type === "outline"; if (isOutline && chunk.geometry) return;     // a worker can send tiles before they are asked for: it reads those of a place by itself
-@@ -1273,7 +1322,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1274,7 +1323,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      workers.push(worker); loadOfWorker.push(0);
    }
    return {
@@ -416,16 +435,16 @@ index 8a6391ac..288d0b0e 100644
      // what: the opened start map, or null. Resolves nothing and paints nothing: the page paints.
      setStartMap(what) { startMap = what; },
      startMinutesAt: (tile) => (startMap && tile >= 0 ? startMap.minutesAt(regionOf(tile), positionOf(tile), largeTilesOf(regionOf(tile))) : NaN),
-@@ -1295,7 +1344,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1296,7 +1345,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
      keepOneTime(parts) { oneTimeFor = parts; },
      waitsAt, endWalksAt, tracingOf, residentsWithin, isLong, bringExample, longestNearBest,
--    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, walksOfSpot, walksOfPlaceNow, askGroup, asideShare: aside.share, wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, listWeek,
-+    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, walksOfSpot, walksOfPlaceNow, askGroup, asideShare: aside.share, wantAside: (tile, jobs) => { if (jobs.length) stopPreparing(); aside.want(tile, jobs); }, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, listWeek: { ...listWeek, want: (next) => { isListWeekWanted = Boolean(next); if (next) stopPreparing(); listWeek.want(next); } },
+-    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, walksOfSpot, walksOfPlaceNow, askGroup, asideShare: aside.share, wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, get listWeek() { return listWeek; },
++    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, walksOfSpot, walksOfPlaceNow, askGroup, asideShare: aside.share, wantAside: (tile, jobs) => { if (jobs.length) stopPreparing(); aside.want(tile, jobs); }, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, get listWeek() { return { ...listWeek, want: (next) => { isListWeekWanted = Boolean(next); if (next) stopPreparing(); listWeek.want(next); } }; },
      valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
-@@ -1305,7 +1354,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1306,7 +1355,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      keepTimes(on) { wantsTimes = on; state.isDone = false; look(); },
      chunksInView: () => [...neededChunks()],
      listProgress: () => lists.progress(), describeList: () => lists.describe(),
@@ -435,7 +454,7 @@ index 8a6391ac..288d0b0e 100644
      // Every file of the tiles and of the timetables in this version, or null when the timetables' list could not be read: what is kept besides them is outdated.
      async currentFiles() {
 diff --git a/web/settings.js b/web/settings.js
-index 790f300a..56dfb8c8 100644
+index 79997915..d8007984 100644
 --- a/web/settings.js
 +++ b/web/settings.js
 @@ -29,6 +29,9 @@ export const settings = {
