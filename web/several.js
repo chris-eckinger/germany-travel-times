@@ -62,6 +62,12 @@ export function createPlaceTimes(noConnection) {
       for (let tile = 0; tile < values.length; tile++) { let most = 0; for (const lists of all) { const time = timeAt(lists, parts, tile); if (time !== time) { most = NaN; break; } if (time > most) most = time; } values[tile] = most; }
       return values;
     },
+    // Per tile the time of the place that has the shortest one; a place without a connection does not count, NaN = none has one. Weights do not count here.
+    quickest(keys, parts) {
+      const all = keys.map((key) => listsOf(key, parts)), values = new Float32Array(all[0][0].length);
+      for (let tile = 0; tile < values.length; tile++) { let least = Infinity; for (const lists of all) { const time = timeAt(lists, parts, tile); if (time < least) least = time; } values[tile] = least === Infinity ? NaN : least; }
+      return values;
+    },
     // Per tile what valueOf(times, weights, count) makes of the places' times; NaN = one of them has no connection. weights: one per key.
     across(keys, weights, parts, valueOf) {
       const all = keys.map((key) => listsOf(key, parts)), count = all.length, times = new Float64Array(count), values = new Float32Array(all[0][0].length);
