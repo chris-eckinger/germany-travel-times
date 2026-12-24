@@ -7,14 +7,14 @@ for r in rd("calendar_dates.txt"):
 R={r["route_id"]:r for r in rd("routes.txt")};sn={s["stop_id"]:s["stop_name"] for s in rd("stops.txt")};K={}
 for t in rd("trips.txt"):
     d=run[t["service_id"]]
-    if d&{"20270106","20270107"}:K[t["trip_id"]]=(d,R[t["route_id"]]["route_short_name"],R[t["route_id"]]["agency_id"])
+    if d&{"20270113","20270114"}:K[t["trip_id"]]=(d,R[t["route_id"]]["route_short_name"],R[t["route_id"]]["agency_id"])
 st=defaultdict(list);m=lambda x:int(x[:2])*60+int(x[3:5])
 for s in rd("stop_times.txt"):
     if s["trip_id"] in K:st[s["trip_id"]].append((int(s["stop_sequence"]),sn[s["stop_id"]],m(s["departure_time"]),m(s["arrival_time"])))
 src=Counter();lab={}
 for i,v in st.items():
     v.sort();k=(v[0][1],v[0][2]%1440,v[-1][1],v[-1][3]%1440)
-    if "20270107" in K[i][0]:src[k]+=1;lab[k]=K[i][1:]
+    if "20270114" in K[i][0]:src[k]+=1;lab[k]=K[i][1:]
 D=json.load(open(S+"/ro_trips.json"));N=D["names"];our=Counter();mo={}
 for t in D["weekday"]:
     if not 3600<=t[1][2]<90000:continue

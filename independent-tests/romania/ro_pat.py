@@ -1,7 +1,7 @@
 import io,contextlib,sys,re
 from datetime import date
 from collections import Counter,defaultdict
-S=sys.argv[1]
+S=sys.argv[1];ARG=list(sys.argv)
 g={"__name__":"x"}
 with contextlib.redirect_stdout(io.StringIO()):exec(open(S+"/ro_src.py").read(),g)
 W=defaultdict(Counter);H=defaultdict(set)
@@ -21,6 +21,12 @@ for kd in("weekday","friday","saturday","sunday"):
     for t in D[kd]:
         k=(N[t[1][0]],t[1][2]//60%1440,N[t[-1][1]],t[-1][3]//60%1440)
         if k in key:O[key[k]].add(kd)
+if len(ARG)>2:
+    import gzip;O.clear()
+    for kd in("weekday","friday","saturday","sunday"):
+        for l in gzip.open(f"{ARG[2]}/trip-facts-{kd}.tsv.gz","rt"):
+            q=re.search(r"\d+",l.split("\t")[2])
+            if q:O[q[0]].add(kd)
 for n in "10572 10573 11215 16077 18753 18756 6442 4076 4074 4061 9062 2065 1781".split():print(n,"source, 4 weeks from 11 Jan (1 = Monday):",dict(sorted(W[n].items())),"| 1-10 Jan:",sorted(H[n]),"| ours:",sorted(O[n]))
 print("patterns in the source",Counter("".join(str(int(W[n][i]>0)) for i in range(1,8)) for n in W).most_common(30))
 print("=== systematically")
@@ -50,8 +56,9 @@ print("=== wider")
 def book2(n):
     v=set()
     for t in h["note"].get(n,()):
+        t=re.sub(r"\b([1-7])/[1-7]\b",r"\1",t)
         if re.search(r"Varianta|[îi]nchiderilor|începând|incepand",t):return None
-        m=re.match(r"\s*(Nu circul\S*|Circul\S*) ([îi]n )?(zilele de )?((?:[1-7](?![\d.])[, ]*(?:şi |si |s[, ]*)*)+)",t)
+        m=re.match(r"\s*(Nu circul\S*|Circul\S*) ([îi]n )?(zilele de )?((?:[1-7](?!\d|\.\d)[, ]*(?:şi |si |s[, ]*)*)+)",t)
         if not m or re.search(r"Nu circul|Circul",t[10:]) and re.search(r"zilele de",t[m.end():]):return None
         if re.search(r"Circul\S* [îi]n perioad",t):return None
         d=set(map(int,re.findall(r"[1-7]",m[4])));v.add(frozenset(d if not m[1].startswith("Nu") else set(range(1,8))-d))
@@ -83,3 +90,8 @@ names={}
 for k,q in key.items():names.setdefault(q,g["f"](k))
 for w in wrong:
     if w[3]:print(w[2],names.get(w[2]),"| book",w[0],"| missing",w[4],"| too many",w[5])
+print("=== DETAIL")
+for w in sorted(wrong):
+    n=w[2];print(n,"read",w[0],"source",w[1],"ours",sorted(O[n]),"|",names.get(n)," || ".join(t[:210] for t in sorted(h["note"][n])))
+print("=== UNLIKE")
+for e in ex:print(e[2],"source",e[0],"shifted",e[1],"ours",sorted(O[e[2]]),names.get(e[2])," || ".join(t[:130] for t in sorted(h["note"].get(e[2],()))))

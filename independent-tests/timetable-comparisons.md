@@ -118,3 +118,29 @@ Every trip or a whole set of official tables, on Thursday, Friday, Saturday and 
 Not compared: Slovenia (railway and the Ljubljana bus station refuse programs), Lithuania (operator's site refuses), Spain (no current official tables found), Cyprus beyond the village lines, Slovak city transport.
 
 The map's Saturday and Sunday in Slovakia are 2 and 3 January, inside the Christmas holidays. Trains marked "not 24 December to 5 January" are therefore missing: 7 on Saturday, 13 on Sunday, against 9 and 10 January.
+
+## Romania again, after the repair of the days (commit 4994dfd, trains of 14 to 17 January 2027)
+
+Of 71 trains with usable day notes in the printed book, 60 are right on all four kinds of day. Arad 06:07–Brad 10:57 and Brad 14:20–Arad 19:05 now run on Friday and Sunday, not on Saturday, as in the book. Left over are single trains: 4538 (Războieni 21:11–Târgu Mureș 22:31) runs Saturday and Sunday on the map, Friday and Saturday in the book; 2447 and 9479 are one night off (medium sure); 6442, 9119, 18756 and 1781 differ; 2010, 2092, 11196 and 11198 are daily on the map, not in the book.
+
+## Four Czech bus lines missing on the map
+
+| Line | Result |
+|---|---|
+| 411600 Cheb–Mariánské Lázně, 411601 Cheb–Aš | ended on 9 June 2024 (operator's page); right to leave out |
+| 320925 České Budějovice–Lipno | runs in summer only; right to leave out |
+| 445043 Plzeň, city line 43 | 16 trips on working days in the register from 1 January 2027; most likely a real, small gap |
+
+## Thursday, Friday, Saturday and Sunday in five more countries, 24 December 2026
+
+| Country | Official source | Compared | Result |
+|---|---|---|---|
+| Finland, trains | open interface of the railway | all trains, about 1,000 to 1,250 a day | all official trains that carry passengers found; night trains are cut at midnight by the test. On Friday 12 to 14 trains too many: Helsinki 05:51, 06:51, 07:51–Riihimäki, Riihimäki 05:55, 06:55, 07:55–Helsinki, Kouvola 08:20–Helsinki, Helsinki 08:22–Hanko, airport ring at 02:06 to 03:48. The national file says "Fridays from 25 December", probably holiday trains |
+| Netherlands, trains | official IFF file | all trains, 4,800 to 6,400 a day | about 96 % equal; the rest are stretches in Germany and Belgium, not looked at with those countries switched on. No day fault |
+| Denmark, trains | printed tables of DSB | daytime columns the program could read, about 1,000 on Friday | Intercity 232 of 233 on Friday, 187 of 189 on Saturday; other tables 91 to 100 % on Friday, 86 to 98 % on Saturday. No day fault seen; differences mostly look like works in January |
+| Belgium, buses and trams of De Lijn | operator's export of 16 Nov 2026 (another channel, but the same operator) | trips whose validity covers the day: 2,922 on Friday, 1,947 on Saturday | Friday 2,882 equal, 39 mostly, 1 missing; Saturday 1,784 equal, 96 mostly, 67 not. On Saturday and Sunday some lines in Limburg are a few minutes to half an hour off the older export, probably newer times on the map |
+| France, coaches | leaflets: Nanteuil–Meaux, Vire-sur-Lot–Cahors (891), Billom–Clermont-Ferrand (P23) | Meaux: 83 trips on Friday, 34 on Saturday, 31 on Sunday; the other two by eye, 20 on Friday, 11 on Saturday | all found on the right days; near Meaux the map has a few trips more, not looked into |
+
+Not compared: French trains, Belgian trains, buses in Wallonia and Brussels (the sites refuse programs or offer nothing readable).
+
+Denmark: the map's days lie in the works on the line to Nykøbing Falster (buses instead of trains from Vordingborg until 31 January 2027). Falster looks farther away than in a normal month.
