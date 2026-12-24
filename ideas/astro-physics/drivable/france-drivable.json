@@ -1,0 +1,12 @@
+{
+ "about": "Lines without trains whose times are too short to be driven (more than 60 km/h in straight lines, also between near stops), for prep/drivable_lines.py. \"whole\": every trip that is faster than a listed trip may be.",
+ "spread": [],
+ "whole": [
+  "4382/Cars Régionaux 33 - Gironde",
+  "6003/Est Étang",
+  "74F/ILEVIA",
+  "75F/ILEVIA",
+  "RésaCCN/Société de Transport de l'Agglomération Chalonnais",
+  "RésaPS/Société de Transport de l'Agglomération Chalonnais"
+ ]
+}

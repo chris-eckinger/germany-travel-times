@@ -59,7 +59,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **53. Faults planted on purpose** | Fake signals in gravitational-wave detectors | **Works, a gap found.** The check before publishing sees missing buses and trains, but not doubled buses or rides that are all too quick; two small rules would |
 | **54. Leave out what cannot matter** | Needless hits thrown away before the search for tracks | **Not worth it.** For one place 4 of 10 rides change nothing, and the neighbours' search tells which. Leaving them out saves only 14 to 21% of the search: those rides cost hardly anything already. |
 | **55. How many cities in one day?** | The Messier marathon: a hundred sky objects in one night | **Works, a story to share.** 7 state capitals between 6 and 22 o'clock with an hour in each, 6 with the D-Ticket; all 16 in 46 h 29 |
-| **56. Lines that drive too fast** | Removing the stripes from a telescope's scans | **Works, a real fault found.** 47 bus lines in Germany do 60 km/h or more in a straight line, 25 of them around Parchim, Ludwigslust and Hagenow; there 5 to 17% of the residents are shown 10 minutes or more too quick |
+| **56. Lines that drive too fast** | Removing the stripes from a telescope's scans | **Works, a real fault found.** 47 bus lines in Germany do 60 km/h or more in a straight line, 25 of them around Parchim, Ludwigslust and Hagenow; there 12 to 26% of the residents are shown 10 minutes or more too quick, all such lines together. A list for a repair in all live countries |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1789,9 +1789,9 @@ The seven with an hour each: Berlin 6:20, Potsdam 7:50, Magdeburg 9:58, Hanover 
 
 - **25 of the 47 belong to one company, Verkehrsgesellschaft Mecklenburg Vorpommern** (28 of its 487 lines are among the 80, these: 703, 708, 801 to 813, 816, 821, 822, 826, 830, 832, 839, 840, 846, 848, 91, 5504, 5505). Example, line 807: Brunow, Platschow, Pampin, Drefahl at 10:36, 10:37, 10:38, 10:39.
 - The others: Regionalbus Ostbayern 8224, 8225, 8226, 8228, 8404, 8405, 8408, 8411; Rhein-Neckar 9839, 9852, 8944; Landsberg 8940, 8170; NVV - Faisy 242, 389; Schwäbisch Hall R55, R66N; Neckar-Donau A25; Federl 558; Calw BW1; Omnibusverkehr Franken 529.2; Augsburg AST 243.
-- They look like lines on demand, whose lists have too few minutes, as in the ten lines already repaired (`countries/germany-drivable.json`); none of the 47 stands there. That they are on demand was not looked up.
+- They look like lines on demand, whose lists have too few minutes, as in the ten lines already repaired (`countries/germany-drivable.json`); none of the 47 stands there. What the operators say: see "The list for a repair".
 
-**Would a visitor notice?** Yes, there. The named lines were slowed to the pace of the others and the homes within 40 km reached again, leaving at every full hour from 6 to 20 o'clock (middle of the 15 starts):
+**Would a visitor notice?** Yes, there. First the 80 lines alone: they were slowed to the pace of the others and the homes within 40 km reached again, leaving at every full hour from 6 to 20 o'clock (middle of the 15 starts):
 
 | From | 5 minutes or more too quick | 10 or more |
 |---|---|---|
@@ -1811,7 +1811,25 @@ The seven with an hour each: Berlin 6:20, Potsdam 7:50, Magdeburg 9:58, Hanover 
 
 Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that is a third too quick.
 
-**Suggestion.** The repair of times that can be driven (40 km/h in a straight line, already decided for lists on demand) also for these lines, after a look at each; and `destripe.py` once per new timetable.
+**The list for a repair, all 21 live countries.** Comparing lines misses a fault that all lines of an area share. So a second test, `too_quick.py`: rides between stops less than 3 km apart that do more than 60 km/h together (75 outside Germany, where country roads allow more), even with a minute more. No motorway explains that. The lists are in `astro-physics/drivable/`, in the form of `countries/germany-drivable.json`, for `prep/drivable_lines.py` (trips above 60 km/h get 40 km/h in a straight line, never earlier).
+
+| Country | New lines | Trips that change, four kinds of day |
+|---|---|---|
+| **Germany** | **316** | **14,576** |
+| France | 6 | 240 |
+| Norway | 2 | 54 |
+| Finland | 5 | 16 |
+| Great Britain | 4 | 6 |
+| Sweden | 2 | 2 |
+| The 15 others | 0 | 0 |
+
+- **On demand?** For Ludwigslust-Parchim the operator's own words: "Abfahrtzeiten in Rufbusfahrplänen sind Richtzeiten", the time agreed with the passenger lies up to 20 minutes before or after ([conditions, 15 December 2024](https://www.vlp-lup.de/wp-content/uploads/2024/12/20241204-Ergaenzende-Befoerderungsbedingungen-und-Tarifbestimmungen-zum-Rufbus.pdf)); [line 806](https://www.vlp-lup.de/wp-content/uploads/2024/09/FPL_806_2025-11-05.pdf) is marked "RUFBUS" and prints several villages with one minute. Landsberg 8940 is on demand too ([fahrplan.guru](https://www.fahrplan.guru/linie/deutschland/bayern/landsberg-am-lech/ruf-8940)). **For most other lines it was not looked up**; pages of Stade (robot check), the Upper Palatinate, Bentheim and Saxony-Anhalt could not be read. The proof there is only that no bus can drive these times. How long a ride really takes is written nowhere that was found.
+- **Left as they are:** lines on fast roads (Netherlands 903 on the harbour road, Sweden 617 on the E4, Norway 301 on the E134), 11 German lines with many rides of 5 km or more, and T11 (Bentheim) and C7 (Münster area), because the link with the Netherlands holds trips of them. No express bus was seen in the German list.
+- **Dry run** on a copy: only times inside trips change, nothing gets earlier, all links fit (`checks/links_fit.py` passes). The end of a German trip comes 24 minutes later in the middle, at most 113. **3,768 trips then take over 90 minutes, the longest 179**; the general rule would split such trips, this program does not. Somebody who books a call bus is probably driven more directly, so these long ones may be too slow.
+- The program stopped at trips with a wait on the way. `drivable/drivable_lines.patch` lets it use up the wait first. `country-data/germany/built/drivable-lines.json` has to be deleted before the run, else the program thinks it is done.
+- **Effect with all German lines:** 10 minutes or more too quick today from Parchim for 26% of the residents within 40 km, Hagenow 16%, Ludwigslust 15%, Schwerin 12%; Neunburg vorm Wald 2%; Salzwedel, Korbach, Landsberg, Nordhorn, Stade and Bad König below 1%. So it matters in one region.
+
+**Suggestion.** This repair, and `destripe.py` and `too_quick.py` once per new timetable.
 
 **Limits.** The limits 0.67 and 1.67 and the way of averaging were set after a first run in which too many ordinary lines were named; the planted test ran on the same timetable. If all lines on a road have the same fault, nothing shows. Only Monday to Thursday, trains left out. The effect was worked out with a small search of its own, not with the engine: straight walks, 2 minutes for a change, only trips within 60 km. An attempt with the engine failed, because the prepared input at hand was older and mostly lacks these trips.
 
@@ -2016,6 +2034,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `injections.py`, `new_rules.py`, `check_update.patch`, `check_test.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
 | `hits.py`, `hits.c`, `hits_error.py` | 54: which rides matter for a place, and a search with only these |
 | `marathon.py`, `marathon.c`, `marathon_picture.py` | 55: the most state capitals in a day (needs a run of `hits.py` first), and the picture |
+| `too_quick.py`, `drivable/`, `drivable_check.py` | 56: the list for a repair, the files for it, and the check that nothing gets earlier |
 | `destripe.py`, `destripe_effect.py` | 56: names lines that are steadily too quick or too slow (any finished country, about 5 seconds for Germany), and what it does to travel times around five towns |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
