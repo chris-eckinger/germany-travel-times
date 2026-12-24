@@ -1,16 +1,23 @@
-// Two people live in a "Bahnhofstraße 5", one in Kassel, one in Göttingen; two come from a "Neustadt". Can the list of places, the card and the copied text tell them apart? The address search is simulated (its answers are made up in its own format).
+// Places of one name: can the list, the saved list and the words of the saved picture tell them apart? The address search is simulated (answers made up in its own format);
+// for "Lens" it does not answer, so that the page's own stations step in.
 const path=require('path'),{chromium}=require('playwright'),[,,site,repo,shot]=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));
-const F=(p,lat,lon)=>({type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{countrycode:'DE',country:'Germany',...p}});
-const A={'Bahnhofstraße 5 Kassel':F({osm_key:'place',osm_value:'house',type:'house',street:'Bahnhofstraße',housenumber:'5',postcode:'34117',city:'Kassel',state:'Hesse'},51.318,9.49),
-'Bahnhofstraße 5 Göttingen':F({osm_key:'place',osm_value:'house',type:'house',street:'Bahnhofstraße',housenumber:'5',postcode:'37073',city:'Göttingen',state:'Lower Saxony'},51.536,9.93),
-'Neustadt Weinstraße':F({name:'Neustadt',osm_key:'place',osm_value:'town',type:'city',state:'Rhineland-Palatinate'},49.35,8.14),
-'Neustadt Orla':F({name:'Neustadt',osm_key:'place',osm_value:'town',type:'city',state:'Thuringia'},50.736,11.746),
-'Bahnhofstraße 7 Kassel':F({osm_key:'place',osm_value:'house',type:'house',street:'Bahnhofstraße',housenumber:'7',postcode:'34117',city:'Kassel',state:'Hesse'},51.33,9.51),
-'Neustadt Holstein':F({name:'Neustadt',osm_key:'place',osm_value:'town',type:'city',state:'Schleswig-Holstein'},54.106,10.815)};
-(async()=>{const s=await serve(site),b=await chromium.launch();try{const c=await b.newContext({viewport:{width:1280,height:900}}),p=await c.newPage();
-await c.route(u=>u.hostname!=='localhost',r=>{const u=new URL(r.request().url());if(u.hostname!=='photon.komoot.io')return r.abort();const f=A[u.searchParams.get('q')];return r.fulfill({json:{type:'FeatureCollection',features:f?[f]:[]},headers:{'access-control-allow-origin':'*'}})});
-await p.goto(address+'trial/'+(process.env.HASH||''));await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000}).catch(()=>{});
-for(const q of Object.keys(A)){await p.fill('#searchInput',q);await p.waitForSelector('.addResult',{timeout:15000});await p.waitForTimeout(600);const row=await p.evaluate(()=>{const x=document.querySelector('.addResult');return x.parentElement.innerText.replace(/\s+/g,' ')});if(process.env.TAP){await p.click('.searchResult');await p.waitForTimeout(2500);await p.click('#addPlaceButton')}else await p.click('.addResult');await p.waitForTimeout(2500);console.log('result: '+row)}
-await p.waitForTimeout(12000);
-console.log('list: '+await p.evaluate(()=>[...document.querySelectorAll('input[aria-label^="Name of place"]')].map(x=>x.value).join(' / ')));
-await p.reload();await p.waitForTimeout(6000);console.log('after loading again: '+await p.evaluate(()=>[...document.querySelectorAll('input[aria-label^="Name of place"]')].map(x=>x.value).join(' / ')));if(shot)await p.screenshot({path:shot});}finally{await b.close();s.kill()}})()
+const F=(p,lat,lon)=>({type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{countrycode:'DE',country:'Germany',...p}}),house=(n,postcode,city,state,lat,lon)=>F({osm_key:'place',osm_value:'house',type:'house',street:'Bahnhofstraße',housenumber:n,postcode,city,state},lat,lon),town=(state,lat,lon)=>F({name:'Neustadt',osm_key:'place',osm_value:'town',type:'city',state},lat,lon);
+const A={'Bahnhofstraße 5 Kassel':house('5','34117','Kassel','Hesse',51.318,9.49),'Bahnhofstraße 7 Göttingen':house('7','37073','Göttingen','Lower Saxony',51.536,9.93),'Bahnhofstraße 5 Göttingen':house('5','37073','Göttingen','Lower Saxony',51.54,9.95),
+'Bahnhofstraße 9 Kassel':house('9','34117','Kassel','Hesse',51.33,9.51),'Neustadt Weinstraße':town('Rhineland-Palatinate',49.35,8.14),'Neustadt Orla':town('Thuringia',50.736,11.746),'Neustadt Holstein':town('Schleswig-Holstein',54.106,10.815)};
+(async()=>{const s=await serve(site),b=await chromium.launch();try{const c=await b.newContext({viewport:{width:1280,height:900},acceptDownloads:true}),p=await c.newPage();
+await c.addInitScript(()=>{globalThis.written=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){written.push(t);return f.call(this,t,...r)}});
+let silent=false;await c.route(u=>u.hostname!=='localhost',r=>{const u=new URL(r.request().url());if(u.hostname!=='photon.komoot.io'||silent)return r.abort();const f=A[u.searchParams.get('q')];return r.fulfill({json:{type:'FeatureCollection',features:f?[f]:[]},headers:{'access-control-allow-origin':'*'}})});
+const ready=()=>p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000}).catch(()=>{}),names=async(what)=>console.log(what.padEnd(22)+await p.evaluate(()=>[...document.querySelectorAll('input[aria-label^="Name of place"]')].map(x=>x.value).join(' / ')));
+const add=async(q,at=0,tap=false)=>{await p.fill('#searchInput',q);await p.waitForSelector('.addResult',{timeout:20000});await p.waitForTimeout(1200);if(tap){await p.locator('.searchResult').nth(at).click();await p.waitForTimeout(2000);await p.click('#addPlaceButton')}else await p.locator('.addResult').nth(at).click();await p.waitForTimeout(1800)};
+const picture=async(what)=>{await p.waitForTimeout(9000);await p.evaluate(()=>{written.length=0;document.getElementById('pictureButton').click()});await p.waitForTimeout(6000);console.log(what.padEnd(22)+await p.evaluate(()=>written.filter(t=>/^How long|Bahnhofstra|Neustadt/.test(t)).join(' | ')+' '+(document.getElementById('pictureNote')||{}).textContent))};
+await p.goto(address+'trial/#trials=1&picture=on');await ready();
+await add('Bahnhofstraße 5 Kassel');await add('Bahnhofstraße 7 Göttingen');await names('two house numbers');await picture('picture');
+await p.reload();await ready();await p.waitForTimeout(3000);await add('Bahnhofstraße 5 Göttingen',0,true);await names('loaded again, a third');
+await add('Bahnhofstraße 9 Kassel');await picture('picture');
+await add('Neustadt Weinstraße');await add('Neustadt Orla');await p.reload();await ready();await p.waitForTimeout(3000);await add('Neustadt Holstein');await names('three towns');
+silent=true;await add('Lens',0);await add('Lens',1);await names('own stations');
+if(process.env.LIST){silent=false;p.on('dialog',d=>d.accept('Friends'));await p.click('#listSave');await p.waitForTimeout(800);const field=p.locator('#listName');if(await field.count()&&await field.isVisible()){await field.fill('Friends');await field.press('Enter');await p.waitForTimeout(800)}
+await p.reload();await ready();await p.waitForTimeout(2000);await p.click('#placesClear');await p.waitForTimeout(1500);await names('cleared');
+const value=await p.evaluate(()=>{const o=[...document.querySelectorAll('select option')].find(x=>x.textContent.includes('Friends'));return o&&o.value});await p.locator('select').filter({hasText:'Friends'}).selectOption(value);await p.waitForTimeout(3000);await names('list loaded again');await picture('picture');
+console.log('kept with the first: '+await p.evaluate(()=>{for(const k of Object.keys(localStorage)){const v=localStorage[k];if(v.includes('Friends')&&v.startsWith('['))return JSON.stringify(JSON.parse(v)[0].places[0].apart)}}))}
+if(shot)await p.screenshot({path:shot});}finally{await b.close();s.kill()}})()

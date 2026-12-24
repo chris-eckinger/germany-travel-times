@@ -174,6 +174,5 @@ BROKEN=tiles/b-831f node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITO
 node $OLDPWD/ideas/medical-imaging/countdown.js $PAGE $REPOSITORY 1 8 20
 # Short forms of town and station names, typed while the address search is silent (some minutes)
 node $OLDPWD/ideas/medical-imaging/short_forms.js $PAGE $REPOSITORY
-# Two places of one name in the list, without and with the trial "namealert" (web/ and docs/trial with name_alert.patch)
-node $OLDPWD/ideas/medical-imaging/namesakes_in_list.js $PAGE $REPOSITORY
-HASH='#trials=1&namealert=on' node $OLDPWD/ideas/medical-imaging/namesakes_in_list.js $PAGE $REPOSITORY
+# Two places of one name: in the list, after loading again, in a saved list and in the words of the saved picture (with name_alert.patch; about two minutes)
+LIST=1 node $OLDPWD/ideas/medical-imaging/namesakes_in_list.js $PAGE $REPOSITORY

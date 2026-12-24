@@ -61,7 +61,7 @@
 | 5zw | Letter by letter only among what fitted before | literal | **works, small:** when the address search does not answer, each further letter costs 0 instead of about 500 ms (computer slowed four times), 1,388 answers the same. When it answers, typing was already free |
 | 5zx | A wait announced too short annoys: does "about 2 min left" come true? | check | yes, as far as seen: the rule was never more than a second or two short. Nothing to change |
 | 5zy | Short forms: "Göttingen Bf" led to Hattingen. From abbreviations in patient records | method, small repair | 60 short forms typed while the address search is silent; four that led to the wrong town or nowhere now find their station |
-| 5zz | The name alert: two places of one name in the list both say where they are. From patients with the same name | method, trial ready | "Bahnhofstraße 5" twice becomes "Kassel, Bahnhofstraße 5" and "Göttingen, Bahnhofstraße 5"; unique names stay as they are |
+| 5zz | The name alert: two places of one name in the list both say where they are. From patients with the same name | method, taken for everybody | "Bahnhofstraße 5" twice becomes "Kassel, Bahnhofstraße 5" and "Göttingen, Bahnhofstraße 5"; unique names stay as they are |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1827,7 +1827,7 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **What it means here.** The search tells places of one name apart (the perception session's "exchanged card"). The list of places does not: the page forgets the town at the moment of choosing. Whoever adds friends' addresses can get this (state c5d0fa03, `namesakes_in_list.js`, address search simulated):
 
-| Chosen in the search | In the list today | With the trial |
+| Chosen in the search | In the list today | With the patch |
 |---|---|---|
 | Bahnhofstraße 5 (34117 Kassel) | Bahnhofstraße 5 | Kassel, Bahnhofstraße 5 |
 | Bahnhofstraße 5 (37073 Göttingen) | Bahnhofstraße 5 | Göttingen, Bahnhofstraße 5 |
@@ -1835,9 +1835,13 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 | Neustadt (Thuringia) | Neustadt | Neustadt (Thuringia) |
 | Bahnhofstraße 7 (Kassel) | Bahnhofstraße 7 | Bahnhofstraße 7 |
 
-**The trial** (`name_alert.patch`, fits `web/` and `docs/trial/` of c5d0fa03, `#trials=1&namealert=on`, off by default). Only when a name appears a second time do both say where they are. The town stands in front of a street, because the field cuts off the end. A third place of the name is told apart too. The names stay after loading the page again, and both ways of adding a place work.
+**The patch** (`name_alert.patch`, fits `web/` and `docs/trial/` of c5d0fa03). The lead session decided: for everybody, without a switch. Only when a name appears a second time do both say where they are. The town stands in front of a street, because the field cuts off the end. A place now keeps what the search said about it (town, region or "near ..."), in this browser only, also in saved lists.
 
-**Limits.** After loading the page again, a place added earlier no longer knows its town; then only the new one gets it. Names that are merely similar are left alone. The saved picture leaves out house numbers, so number 5 in one town and number 7 in another both read "Bahnhofstraße" there. For the page's own stations of one name ("near ...") the code is written but was not tried. The answers of the address search were made up in its format. How often it happens to visitors is not known.
+**The saved picture** leaves out house numbers, so number 5 in one town and number 7 in another had the same name there. Now it reads "How long from Bahnhofstraße (Kassel) and Bahnhofstraße (Göttingen)". A mark on the picture cuts long names: "Bahnhofstraße (Götting…".
+
+**Checked** (`namesakes_in_list.js`, one run): both ways of adding; a second place of the name added after loading the page again; a third Neustadt; two stations called Lens from the page's own names ("Lens near Sallaumines", "Lens near Jurbise"); a saved list cleared and loaded again; the words of the picture. `checks/site/remembered_check.js` passes.
+
+**Limits.** Places kept before this change have no town, so of two only the new one gets it. Names that are merely similar are left alone. Two streets of one name in the same town stay alike in the picture. The answers of the address search were made up in its format. How often it happens to visitors is not known.
 
 ## 6. Tried and dropped
 
