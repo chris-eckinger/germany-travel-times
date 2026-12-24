@@ -1,5 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
+import { writeText } from "./words.js";
 import { settings } from "./settings.js";
 import { bringStyle, openStreets } from "./streets.js";
 import { mercatorHeight } from "./tiles.js";
@@ -24,9 +25,11 @@ export function createMapView(container, handlers) {
   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
   const probe = document.createElement("canvas");
   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
+  // streets: resolves when the first tiles of the street map are there with their names, or when it is not answering.
+  let tellStreets = null; const streets = new Promise((resolve) => { tellStreets = resolve; }), tellBackground = (isThere) => { if (!isThere) tellStreets(); handlers.onBackground(isThere); };
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
-    transformRequest: openStreets(maplibregl, settings.mapStyleAddress, handlers.onBackground),
+    transformRequest: openStreets(maplibregl, settings.mapStyleAddress, tellBackground),
     maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -185,8 +188,9 @@ export function createMapView(container, handlers) {
   map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
+  const lookAtStreets = () => { if (map.getSource("openmaptiles") && map.isSourceLoaded("openmaptiles")) { map.off("render", lookAtStreets); tellStreets(); } }; map.on("render", lookAtStreets);
   // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
-  bringStyle(settings.mapStyleAddress, handlers.onBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
+  bringStyle(settings.mapStyleAddress, tellBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
 
   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
@@ -239,7 +243,7 @@ export function createMapView(container, handlers) {
   }
 
   return {
-    map,
+    map, streetsIn: () => streets,
     // outlines: country -> rings; states: country -> "waiting", "ready" (its tiles are loaded) or "drawn" (they are on the map, the shape goes).
     showOverview(outlines, states) {
       const keysIn = (wanted) => Object.keys(outlines).filter((key) => wanted.includes(states[key]));
@@ -472,7 +476,7 @@ export function createMapView(container, handlers) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
       if (!spot) return;
       const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
-      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = spot.name;
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.translate = false; badge.textContent = spot.name;
       element.append(stem, badge);
       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
@@ -482,7 +486,7 @@ export function createMapView(container, handlers) {
       marks.forEach((mark, number) => {
         if (!markSigns[number]) { const button = document.createElement("button"); button.type = "button"; button.className = "markSign"; markSigns[number] = new maplibregl.Marker({ element: button, anchor: "bottom", offset: [0, -3] }).setLngLat([mark.longitude, mark.latitude]).addTo(map); }
         const sign = markSigns[number].setLngLat([mark.longitude, mark.latitude]), button = sign.getElement(), text = mark.time ? "★ " + mark.time : "★";
-        if (button.textContent !== text) button.textContent = text;
+        writeText(button, text);
         button.title = mark.name; button.setAttribute("aria-label", "Marked: " + mark.name + (mark.time ? ", " + mark.time : "")); button.style.borderColor = mark.colour || "";
         button.onclick = (event) => { event.stopPropagation(); onPick(number); };
       });
@@ -525,7 +529,7 @@ export function createMapView(container, handlers) {
         const element = document.createElement("div");
         element.className = "placeMarkerOpen" + (badgesOnPointing ? " placeMarkerWaiting" : "");   // waiting: badge and name appear when the pointer comes near
         const badge = document.createElement("div"), stem = document.createElement("div");
-        badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = badgesOnPointing ? place.label + " · " + place.title : place.label; badge.title = place.title;
+        badge.className = "placeMarkerBadge"; badge.translate = false; stem.className = "placeMarkerStem"; badge.textContent = badgesOnPointing ? place.label + " · " + place.title : place.label; badge.title = place.title;
         element.append(badge, stem);
         if (withRing) { const ring = document.createElement("div"); ring.className = "placeMarkerRing"; element.append(ring); }
         markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, withRing ? 4.5 : 0] }).setLngLat([place.longitude, place.latitude]).addTo(map));
