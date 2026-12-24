@@ -2464,7 +2464,7 @@ function renderPlaceRanges() {
   }
 }
 // All filters in words, or "": "within 2 h, Köln within 1 h 30".
-const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => one.place.name + " " + rangeText(one)).join(", "); };
+const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
 const filterWords = () => [rangeInForce() && rangeText(rangeInForce()), placeRangeWords()].filter(Boolean).join(", ");
 function renderFilter() {
   renderTownListRow(); renderOpenUpRow();
