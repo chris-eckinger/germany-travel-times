@@ -1,5 +1,10 @@
 // Everything that might be changed without touching the rest of the code.
 export const settings = {
+  longerChangeSeconds: 900,                          // what CHANGE_TIMES "longer" adds to every change
+  goodPlaceMinutes: 15,                              // a tile is a good place when its average is so close to the best
+  goodPlaceLead: 10,                                 // the longest trip there must be longer than the second longest by so much: only one tile in seven is looked at
+  unusualFrom: 0.8,                                  // a line of the card counts as unusual when it stands on at most one tile in five
+  mostUnusualLines: 1,                               // so many of them stay on the card, the rest is behind "More"
   // Background map. A MapLibre style address; the spare sources of TECHNICAL-NOTES 6.1 would go here.
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
   // Address search (Photon by komoot).
@@ -61,7 +66,7 @@ export const settings = {
   tappedRoom: 58,                                    // pixels between the card and the chosen spot under it: room for its name
   tappedRoomAside: 40,                               // the same beside the card
   unusualPart: 0.15, unusualMinutes: 10,             // a part of the day stands out when it is this part of the time and this many minutes away from it
-  mostUnusualLines: 2,                               // so many unusual lines at once, the rest behind "More"
+  rareLine: 0.8,                                     // ON TRIAL: a line of a card trial comes forward when at most one town in five of the country has such a line
   tappedPause: 180,                                  // milliseconds the card must keep its height before the map moves
   equalMinutes: 5, shortAverage: 30, equalMinutesWhenShort: 2, // two averages this close count as equal; closer still below half an hour
   tappedPatience: 1500,                              // milliseconds after which the map moves although the time is not there yet
@@ -226,7 +231,20 @@ export const TRIALS = [
   { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
   // Third list, by theme (trials/interface/third-list.md).
   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
+  { key: "goodfor", label: "What a trip is good for", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a spot: the card says whether it is near enough for an evening or a day out, or calls for a night there." },
+  { key: "daylight", label: "There before dark", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a spot over an hour away: the card says until when to leave to be there before sunset." },
+  { key: "overnight", label: "Until when the same day", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a far spot: if little runs late, the card says until when to leave to arrive the same day." },
+  { key: "usual", label: "Quicker than usual", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a spot: the card says when a trip is much quicker or slower than usual for its distance in that country." },
+  { key: "slow", label: "What makes it slow", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Waiting, walking and the rest" }], default: "off", look: "Tap a spot: the card says how much is waiting and walking. \"Where does the time go?\" follows the trips of the whole day." },
+  { key: "without", label: "What if a line didn’t run", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a spot and press the button on the card: how much longer it takes without the line used most there, and the way out." },
+  { key: "openup", label: "How quickly a place opens up", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "With one place, press the button under “Show tiles”: how many people you reach after 1, 2 or 6 hours, and what is usual there." },
+  { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With seven places or more, or by the longest trip, tap a town and press “More”: all four kinds of day for the whole list." },
+  // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
+  { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
+  { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
+  { key: "more", label: "“More” on the card", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap a spot, then “More”: good hours, how often a trip leaves, the last trip, the way back and the whole week." },
 ];
+export const CHANGE_TIMES = [{ key: "usual", label: "" }, { key: "longer", label: "15 more minutes for each change" }];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

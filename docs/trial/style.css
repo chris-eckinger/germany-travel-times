@@ -308,6 +308,7 @@ html.night .mainTime::before { filter: brightness(var(--dimmed)); }
   #legendScale .legendRange { flex: 1 1 auto; } #legendScale .legendRange .legendRangeLabel { overflow: visible; }
   #legendScale .legendEnds { gap: 5px; }
 }
+@media (max-width: 359px) { .legendUnit { display: none; } #legendScale .legendRange[data-range="easy"] { min-width: 50px !important; } }
 @media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } }
 /* On a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
 @media (min-width: 701px) { #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
@@ -410,11 +411,12 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 #emptyHint[hidden] { display: none; }
 #emptyHint button { border: 0; padding: 4px 2px; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
-@media (max-width: 700px) { #emptyHint { left: 50%; top: 30%; } #emptyHint button { min-height: 40px; } }
+/* On phones it stands right above the legend, and an open card ends above it. */
+@media (max-width: 700px) { #emptyHint { z-index: 4; left: 50%; top: auto; bottom: var(--aboveLegend, 200px); padding: 2px 14px; max-width: calc(100vw - 16px); box-sizing: border-box; } #emptyHint button { min-height: 40px; } }
 #legendApart .rangeWords, #legendApart.onlyRange { display: none; }
 @media (max-width: 700px), (max-height: 500px) { #legendApart .rangeWords { display: inline; } #legendApart.onlyRange:not([hidden]) { display: block; } }
 /* A long card on a phone scrolls between the search field and the panel, and its first button stays in reach. */
-@media (max-width: 700px) and (min-height: 501px) { #selectionCard { max-height: calc(100dvh - 128px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; } #selectionCard > * { flex-shrink: 0; } #addPlaceButton { position: sticky; bottom: 0; z-index: 1; } }
+@media (max-width: 700px) and (min-height: 501px) { #selectionCard { max-height: calc(100dvh - 128px); overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; } #selectionCard > * { flex-shrink: 0; } #addPlaceButton { position: sticky; bottom: 0; z-index: 1; } body:has(#emptyHint:not([hidden])) #selectionCard { max-height: max(110px, calc(100dvh - var(--aboveLegend, 200px) - 186px)); } }
 /* The map in words: seen only while the keyboard is in it. */
 #mapWords:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #mapWords:focus-within { position: absolute; z-index: 6; left: calc(var(--side-width) + 12px); top: 12px; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); font-size: 14px; line-height: 1.45; }
@@ -501,3 +503,11 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
 #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
 #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
 #backLine { color: var(--ink); }
+/* Trial "slow": what the time is made of */
+.spentButton { border: 0; background: none; color: var(--ink2); font: inherit; text-decoration: underline; padding: 6px 0; min-height: 32px; } .spentButton:disabled { opacity: 0.5; }
+.spentParts + br { display: none; } .withoutLines { display: block; margin: 4px 0; } .withoutLines + br { display: none; } .spentParts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; margin: 4px 0; } .spentParts > :nth-child(even) { text-align: right; } .spentOf { padding-left: 12px; }
+@media (max-width: 700px) { .spentButton { min-height: 44px; } }
+/* Trial "openup": residents reached as time passes. */
+#openUpRow { margin-top: 8px; } #openUpBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #openUpPicture { touch-action: pan-y; cursor: crosshair; } #openUpPicture svg { display: block; width: 100%; height: auto; }
+#openUpPicture text { font-size: 9px; fill: var(--muted); } #openUpPicture .grid { stroke: var(--grid); } #openUpPicture .usual { fill: var(--muted); fill-opacity: 0.22; } #openUpPicture polyline.own { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+#openUpPicture circle.own { fill: var(--accent); stroke: var(--surface); stroke-width: 2; } #openUpPicture .moment { stroke: var(--ink2); stroke-width: 1; } #openUpSlider { width: 100%; margin: 0; }

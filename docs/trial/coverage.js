@@ -51,3 +51,13 @@ export function townWithoutBuses(country, latitude, longitude, list = TOWNS_WITH
 export const TICKET_COUNTRIES = ["czechia", "denmark", "germany", "luxembourg", "netherlands"];
 // Countries that no train, bus or ferry of the timetables will ever join to the others.
 export const ISLANDS_WITHOUT_WAY = ["iceland", "cyprus"];
+
+// Neighbours by land that are not on the map: [key it would get, name, the countries of the map beside it]. One that is added drops out by itself.
+// Left out are those hardly anybody rides through (Russia, Belarus) and the smallest ones.
+const NEIGHBOURS = [["austria", "Austria", ["germany", "czechia", "slovakia", "slovenia", "south-tyrol-trentino"]], ["bulgaria", "Bulgaria", ["romania"]], ["croatia", "Croatia", ["slovenia"]], ["hungary", "Hungary", ["slovakia", "slovenia", "romania"]],
+  ["italy", "most of Italy", ["france", "slovenia", "south-tyrol-trentino"]], ["moldova", "Moldova", ["romania"]], ["poland", "Poland", ["germany", "czechia", "slovakia", "lithuania"]], ["portugal", "Portugal", ["spain"]],
+  ["serbia", "Serbia", ["romania"]], ["switzerland", "Switzerland", ["germany", "france", "south-tyrol-trentino"]], ["ukraine", "Ukraine", ["slovakia", "romania"]]];
+export function missingNeighbours(countryIndex) {
+  const isOnMap = (key) => key === "germany" || Boolean(countryIndex && countryIndex.countries[key]);
+  return NEIGHBOURS.filter(([key, , beside]) => !isOnMap(key) && beside.some(isOnMap)).map(([, name]) => name);
+}
