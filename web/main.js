@@ -1812,7 +1812,7 @@ function showStartNote(text, isFailure) {
 }
 const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).includes(DOWNLOAD_FAILED);
 // What a visitor reads; the technical text is in the browser's console.
-const plainFailure = (error) => (siteHasChanged ? "This map has been updated. Reload the page." : !isDownloadFailure(error) ? "Something went wrong." : navigator.onLine === false ? "There is no connection at the moment." : "Some data could not be loaded.");
+const plainFailure = (error) => (siteHasChanged ? "This map has been updated. Reload the page." : navigator.onLine === false ? "There is no connection at the moment." : !isDownloadFailure(error) ? "Something went wrong." : "Some data could not be loaded.");
 // A page that was open while the site was updated asks for files that are gone. After a failure that is not the connection's, the lists
 // of the site are read again: when they name other files than this page knows, only loading the page afresh helps.
 let siteHasChanged = false, failureLookedInto = "", regionsInUse = null;
@@ -1848,7 +1848,7 @@ function renderStartNote() {
   const failed = regionMap && regionMap.state.failure ? setsInFailure(countryIndex, regionMap.state.failure) : [];
   if (failed.length && !startingAgain) { persist(); const { lng, lat } = mapView.map.getCenter(); startingAgain = startWithoutSets(countryIndex, failed, { center: [lng, lat], zoom: mapView.map.getZoom() }).then((isStarting) => { if (!isStarting) { startingAgain = "not possible"; renderStartNote(); } }); }
   if (failed.length && startingAgain !== "not possible") return;
-  if (regionMap && regionMap.state.failure) { showFailure(regionMap.state.failure); const again = tryAgainButton(); again.id = "tryAgain"; again.className = ""; document.getElementById("tryAgain").replaceWith(again); return; }
+  if (regionMap && regionMap.state.failure) { askWhetherConnected(); showFailure(regionMap.state.failure); const again = tryAgainButton(); again.id = "tryAgain"; again.className = ""; document.getElementById("tryAgain").replaceWith(again); return; }
   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
   // An additional set whose files are missing: the page goes on without it, but not without a word.
   const missing = countryIndex ? countryIndex.sets.filter((set) => countryIndex.setsLeftOut.has(set.key)) : [];
@@ -1862,9 +1862,30 @@ function addTryAgain() {
 }
 // After a calculation that failed the page itself is whole: only what is missing is asked for again. When that fails too, the page is loaded afresh.
 let triedAgain = false;
+function goOnAfterFailure() { refreshValues(); renderStartNote(); renderCalculations(); }
+// The connection is back, or the visitor has come back to the page: it goes on by itself, as with the button.
+function goOnWhenConnected() { if (navigator.onLine !== false && !siteHasChanged && regionMap && regionMap.state.failure) goOnAfterFailure(); }
+window.addEventListener("online", goOnWhenConnected);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) goOnWhenConnected(); });
+// In a tunnel many phones still say "connected", and no sign comes at its end. So while something is missing the page asks now and then, unseen, whether the
+// site answers, and goes on when it does: at most five times by itself, with longer and longer pauses, in case it is not the connection.
+let askingTimer = 0, askingPause = 0, wentOn = 0;
+function askWhetherConnected() {
+  if (askingTimer) return;
+  askingPause = Math.min(60000, askingPause ? askingPause * 1.5 : 5000);
+  askingTimer = setTimeout(async () => {
+    const isStopped = () => regionMap && regionMap.state.failure && !siteHasChanged;
+    let answers = false; if (isStopped() && !document.hidden && navigator.onLine !== false) answers = await fetch(new URL("manifest.json", import.meta.url), { method: "HEAD", cache: "no-store" }).then((response) => response.ok, () => false);
+    askingTimer = 0;
+    if (!isStopped()) { askingPause = 0; if (regionMap && regionMap.state.isDone) wentOn = 0; return; }
+    if (answers && wentOn >= 5) return;
+    if (answers) { wentOn++; goOnAfterFailure(); }
+    askWhetherConnected();
+  }, askingPause);
+}
 function tryAgainButton() {
   const button = document.createElement("button");
-  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { location.reload(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
+  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { location.reload(); return; } triedAgain = true; goOnAfterFailure(); };
   return button;
 }
 
