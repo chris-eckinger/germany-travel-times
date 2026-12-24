@@ -1,0 +1,13 @@
+destinations there 512 parts used 8
+never leaves (all at 24 h): 0.0944
+average, minutes: percentiles 0 1 10 25 50 75 90 99 [ 711.  841.  963. 1128. 1390. 1428. 1436. 1440.]
+destinations over 24 h: middle tile 0.764 best tile 0.117 percentiles [0.19 0.97]
+colours used {'up to 720': '0.0%', 'up to 1080': '21.1%', 'up to more': '78.9%'}
+64 destinations: off by (middle, 90%, 99%) [ 5.1 19.8 45.6] min; without the part common to all tiles [ 5.3 22.2 44.8] | two samples give another colour: 1.6%
+128 destinations: off by (middle, 90%, 99%) [ 3.2 10.  16.6] min; without the part common to all tiles [ 4.3 11.2 15.5] | two samples give another colour: 0.7%
+256 destinations: off by (middle, 90%, 99%) [ 2.8  7.3 13. ] min; without the part common to all tiles [ 2.5  6.4 10.5] | two samples give another colour: 0.5%
+fine steps, 64 destinations: two samples give another shade 15.6% by two 0.15%
+fine steps, 128 destinations: two samples give another shade 7.3% by two 0.00%
+fine steps, 256 destinations: two samples give another shade 6.0% by two 0.00%
+best [(48.88, 2.34, 711), (48.88, 2.37, 714), (48.84, 2.38, 714), (48.93, 2.34, 717), (48.92, 2.36, 717), (48.86, 2.33, 719), (48.86, 2.36, 719), (48.84, 2.35, 719)]
+Frankfurt 785 min, over 24 h 13%; Paris 719 min, over 24 h 12%; London 791 min, over 24 h 18%; Berlin 909 min, over 24 h 18%; Praha 1044 min, over 24 h 19%; Lyon 835 min, over 24 h 13%; Madrid 1270 min, over 24 h 45%; Stockholm 1318 min, over 24 h 53%; Bucuresti 1394 min, over 24 h 94%; Dublin 1309 min, over 24 h 40%; Oslo 1365 min, over 24 h 63%; 
