@@ -47,6 +47,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **41. Worth seeing** | Messier's list of objects worth a look | **Works, trial ready, a question for the owner.** World Heritage sites carry a star and their time; with the slider at 2 h 50 the day trips remain |
 | **42. Your places at the same scale** | The planets side by side | **Works, trial ready, a suggestion for the owner.** One picture per place, all at one scale: within one hour Berlin reaches the most of three cities, within two the least |
 | **43. The area around a spot** | Aperture photometry: a star is measured by all the light in a circle | **Works, trial ready, a suggestion for the owner.** The time of the typical home within 500 m to 5 km: the centre of Bad Homburg has 50 min, its homes within 2 km typically 57 |
+| **44. First colours from what is there anyway** | The first level of a particle trigger | **Promising, tested by calculation, not built.** After the shared table (0.06 s) 92 to 99% of the stops could have the right colour, without a new timetable file. In Germany 7 of 10 far stops are safe to show at once (99.3% right); in other countries single places fail |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1327,6 +1328,62 @@ So in Bad Homburg the tapped tile is among the best of the town, and a flat some
 
 **Verdict.** Works. I think visitors looking for a home would use it; nobody has been asked. A suggestion for the owner.
 
+## 44. First colours from what is there anyway: the first level of a trigger
+
+**In particle physics.** At the LHC 40 million bunch crossings a second are too many to look at. A first level decides within microseconds, and only from coarse signals that the detector delivers anyway; the exact calculation comes later, and only for what passed. How good such a quick decision is, one measures against the exact value: far from the limit it is right nearly always, near it often not ([Pollmann 2019](https://arxiv.org/abs/1901.10767), read in full; [ATLAS 2026](https://arxiv.org/abs/2603.13409), read earlier).
+
+**Here (a method).** The search by region goes: the place's own region, then the shared table, then every region. After the second step the times at 38,780 stops all over Europe are already known, and that takes 0.06 s. Today they are only passed on. The idea: colour a far tile at once as **time at one stop of the shared table + a stored extra time**. Which stop and how many minutes is worked out beforehand and is the same for every place.
+
+It is a relative of the scout view (`medical-imaging.md`, 5v, 5w). The scout calculates its own rough timetable of trains and long-distance buses, a new file of 1.24 MB (`research/regions-and-shared-table.md`). This one **needs no new timetable**, and all buses around the place are in it.
+
+**Test** (`first_level.py`, `first_level_judge.py`), with the page's own search program and files (state 29edef6), Monday to Thursday, "Overall". Places are random stops of the country, 96 judged, the rest learnt from. Judged are stops, not tiles; the own region counts as exact.
+
+| to / from | right colour, all stops | outside the own region | two steps off |
+|---|---|---|---|
+| Germany | **94 / 94%** | 93 / 94% | 0.1% |
+| Sweden | 92 / 93% | 88 / 89% | 0.1% |
+| Spain | 96 / 97% | 92 / 93% | 0.0% |
+| Norway | 94 / 94% | 88 / 88% | 0.0% |
+| Denmark | 95 / 96% | 90 / 91% | 0.1% |
+| Finland | 99 / 100% | 80 / 89% (few stops) | 0.0% |
+
+- **48 places are enough to learn from** in Germany: 93.6 and 93.8% of all stops, against 94.1 and 94.2% with 384. So a new timetable would need only a short calculation.
+- **Not comparable one to one with the scout** (92 and 93% for Germany): it was judged on tiles, half of its places were cities, and nothing in it counts as exact.
+
+**Which colours are safe to show early?** Each stop knows how steady its extra time was. Shown are only stops with a chance of 95% or more, outside the own region:
+
+| to / from | shown | right among them | worst place |
+|---|---|---|---|
+| Germany | 70 / 72% | **99.3 / 99.3%** | 97 / 97% |
+| Sweden | 49 / 53% | 98.3 / 98.6% | 58 / 64% |
+| Spain | 63 / 69% | 98.4 / 98.6% | 1 / 18% |
+| Norway | 52 / 55% | 97.6 / 97.4% | 60 / 75% |
+| Denmark | 62 / 63% | 97.4 / 98.2% | 78 / 87% |
+
+**The places where it fails, and a veto.** In Spain and Sweden these are remote places from which most of the table's stops are more than a day away; there the times stand at the limit of 24 hours and an added number means nothing. The place shows this before anything is drawn. Rule: if more than a tenth of the table's stops are a day away, no quick picture. That stops about one place in ten there (2 to 3 of 96 in Germany).
+
+| worst place among the safe colours, to / from | without the veto | with it |
+|---|---|---|
+| Sweden | 58 / 64% | **92 / 92%** |
+| Spain | 1 / 18% | **84 / 89%** |
+| Norway (not looked at before) | 60 / 75% | 60 / 75% |
+| Denmark (not looked at before) | 78 / 87% | 83 / 89% |
+
+**So the veto helps where it was found, and hardly elsewhere.** In Norway single places stay bad for a reason I have not looked for. Outside Germany the quick colours must not pass for finished.
+
+**What it could bring.** Before the first far colours only three things are needed: the shared table (1.3 MB, loaded today as well), the region of the place (0.3 to 0.75 MB) and the extra times (about 0.2 MB for the large tiles of a wide view, the estimate of the regions session). On a line of 4 Mbit/s that is about 4 to 5 seconds of loading, or 1 to 2 if the shared table is there before the click. Today the whole view takes about 45 seconds there. This is reckoned from file sizes, **not measured**, and nothing is built in the page.
+
+**Where the comparison breaks down.** What a trigger throws away is lost for ever. Here nothing is lost: the full search replaces every quick colour.
+
+**Limits.**
+
+- Stops, not tiles. For tiles the walk is added, and several stops can serve one tile.
+- One kind of day, all connections, places and stops in the same country, without the additional timetables of Paris and Lyon.
+- Every kind of day and every ticket needs its own extra times, and so does every new timetable.
+- "Sure" is a promise about the average. `SPEC.md` and the rule that an estimate must not pass for a finished value still hold: quick colours have to look unfinished.
+
+**Verdict.** The best candidate so far for early colours on slow lines, because nearly everything it needs is loaded already. Passed on to the session on regions.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1448,6 +1505,7 @@ So in Bad Homburg the tapped tile is among the best of the town, and a flat some
 | Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
 | Choosing targets, planning a night | [Panek and others 2026](https://arxiv.org/abs/2601.21020) (main parts): the easiest targets are all alike, the odd ones miss the typical; a mix of number and variety is best. Six tools for planning a night (for example [astroplan](https://arxiv.org/abs/1712.09631)), summaries only | not tried; could guide the choice of test tiles |
 | Measuring light in a circle | [2209.03015](https://arxiv.org/abs/2209.03015) read in full; ten newer papers seen as summaries only | idea 43 |
+| Quality of quick decisions | [1901.10767](https://arxiv.org/abs/1901.10767) read in full; 14 more on triggers seen as summaries only | idea 44 |
 | Sky removal and telescope planning, short papers | [2312.06761](https://arxiv.org/abs/2312.06761) (English) and [2504.03666](https://arxiv.org/abs/2504.03666) (French), both read in full | nothing new. The first splits a night sky into a few basic patterns. The second plans nights that may be clouded out; planning again after each night gained only about 0.3% over one good plan |
 
 ## How to run it
@@ -1502,6 +1560,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `worth_seeing.py`, `heritage.py`, `heritage.json` | Idea 41: the trial, `#trials=1&sights=on`, before `blink.py`; the program that makes the list; the list (from Wikidata, CC0) |
 | `to_scale.py`, `to_scale.js` | Idea 42: the trial, `#trials=1&scale=on`, after `two_axes.py` and before `blink.py`; needs `towns.json` beside `main.js` |
 | `around_here.py` | Idea 43: the trial, `#trials=1&around=on`, before `blink.py`; needs no extra file |
+| `first_level.py`, `first_level_judge.py` | Idea 44: makes a Node program from the page's search, then judges its output; needs numpy |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
