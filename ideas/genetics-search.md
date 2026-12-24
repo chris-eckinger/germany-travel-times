@@ -1009,7 +1009,7 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 
 **With fewer than 30 people** no way measures seconds well. Then ask "which is clearer, before or after?", one switch at a time, and look for clear majorities: of 10 people at least 9 must agree, of 15 at least 12, of 20 at least 15. If 8 in 10 of all people really prefer one version, 10 votes show it in 38% of the cases, 15 in 65%, 20 in 80%.
 
-**Ready to use:** `trials/few-testers/links.mjs` prints two links per person. Nothing on the page has to change. Tried in Chromium with the trial page of the 22 countries: every switch stood as the link said, the second time too.
+**Ready to use:** `trials/few-testers/links.mjs` prints two links per person. Nothing on the page has to change. Tried in Chromium with one pair of links each on the trial page of 24 December (20 switches) and an earlier one (12): the page had exactly the switches of the link on, and the second link turned on exactly the others (`check_links.mjs`).
 
 **Suggestion for the owner:** for a round among friends, send each person the two links with three small tasks, and ask what was easier.
 
