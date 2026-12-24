@@ -4,10 +4,11 @@
       after the step "main-roads" of rebuild_walks.sh, whose files have to be there still (data/<country>/full). Changes nothing in country-data.
       Asks for every tile with an empty list in country-data/<country>/tiles; `lost` in the result marks those that had a walk in <earlier commit>.
   python3 -I walking/fill_empty_tiles.py put <country> <result.npz>
-      writes the walks found into the tiles that lost their last walk, nothing else.
+      writes the walks found into the tiles that have none, whether they had one before or never; nothing else changes.
 
 rebuild_walks.sh chooses the nearest stops on the paths without main roads. A walk with no way there is timed with main roads, but only to the stops the tile had before:
-where those are over the limit (18.2 hours) or have no way, another stop within it was never tried. The walks found keep the rules of all others: pack_own_tables.py leaves out those over the sea.
+where those are over the limit (18.2 hours) or have no way, another stop within it was never tried, and a tile without any walk before had nothing to try:
+Hammerfest's outskirts had no stop, because the way to it is the main road. The walks found keep the rules of all others: pack_own_tables.py leaves out those over the sea.
 """
 import glob
 import json
@@ -88,7 +89,7 @@ def put(country, result):
     summary = json.load(open(f"{folder}/tiles.json"))
     for size, group in summary["groups"].items():
         group["access_entries"] = 0
-        wanted = np.flatnonzero(found["lost"] & (found["counts"] > 0) & (found["coarse"] == (size == "coarse")))
+        wanted = np.flatnonzero((found["counts"] > 0) & (found["coarse"] == (size == "coarse")))
         place = dict(zip(found["h3"][wanted].tolist(), wanted.tolist()))
         for part in group["parts"]:
             header, now = read_container(f"{folder}/{part['file']}")
