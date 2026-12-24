@@ -16,7 +16,9 @@ let failed = 0; const check = (name, isRight, more = "") => { if (!isRight) fail
       await page.evaluate((chosen) => { const box = document.getElementById("listSelect"); box.value = chosen; box.dispatchEvent(new Event("change")); }, value); }
     await page.waitForFunction((n) => germanyTravelTimes.state.places.length === n, count, { timeout: 30000 });
     await page.pdf({ format: "A4" }); const early = await page.evaluate(() => [germanyTravelTimes.isComplete(), document.getElementById("printSheet").textContent.includes("still being calculated")]); check(name + ": unfinished map says so", early[0] || early[1], early[0] ? "(was finished already)" : "");
-    await page.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 420000, polling: 500 }); await page.waitForTimeout(2500);
+    await page.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 420000, polling: 500 });
+    // Work that goes on behind the finished map (finer tiles, other days) may still change the picture a little.
+    await page.waitForFunction(() => { const { state } = germanyTravelTimes.regionMap; return germanyTravelTimes.isComplete() && !state.searching && !state.waitingSearches; }, null, { timeout: 120000, polling: 500 }).catch(() => {}); await page.waitForTimeout(2500);
     const looks = () => page.evaluate(() => { const G = germanyTravelTimes, c = G.map.getCenter(); return JSON.stringify([G.pictureMark(), c.lng, c.lat, G.map.getZoom(), G.map.getCanvas().width, G.map.getCanvas().height, document.getElementById("legend").innerText, document.getElementById("statusLine").textContent, Object.keys(localStorage).sort().map((k) => [k, localStorage[k]])]); });
     const before = await looks(), shot = await page.locator("#map").screenshot();
     for (const landscape of [false, true]) {

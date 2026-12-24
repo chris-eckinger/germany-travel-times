@@ -51,8 +51,8 @@ async function wholePage(browser) {
   const finished = (page) => page.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && germanyTravelTimes.regionMap.state.marks.finished, null, { timeout: 170000 });
   const coloured = (page) => page.evaluate(() => { const drawn = germanyTravelTimes.regionMap.drawn(); return drawn && drawn.count ? Math.round(1000 * drawn.coloured / drawn.count) / 1000 : 0; });
   const isWhole = (page) => page.waitForFunction(() => { const drawn = germanyTravelTimes.regionMap.drawn(); return drawn && drawn.count > 1000 && drawn.coloured === drawn.count; }, null, { timeout: 20000 }).then(() => true, () => false);
-  // A part of the map without the panel, the legend and the buttons.
-  const image = async (page) => { await page.waitForTimeout(1000); const bytes = await page.screenshot({ clip: { x: 400, y: 60, width: 500, height: 340 } }); return { bytes, size: bytes.length }; };
+  // A part of the map without the panel, the legend and the buttons, and without the line "Who travels longer?", which needs the values themselves.
+  const image = async (page) => { await page.waitForTimeout(1000); await page.evaluate(() => { const { map } = germanyTravelTimes; for (const id of ["front-edge", "front", "front-names"]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none"); }); await page.waitForTimeout(500); const bytes = await page.screenshot({ clip: { x: 400, y: 60, width: 500, height: 340 } }); return { bytes, size: bytes.length }; };
   const keepAll = async (page) => { await finished(page); await page.waitForTimeout(6000); };
   const press = (page, value) => page.evaluate((value) => document.querySelector(`[data-value="${value}"]`).click(), value);
 

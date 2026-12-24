@@ -12,7 +12,7 @@ node checks/site/site_check.js phone    # one size only (works with every mode)
 
 `node checks/site/quicker_check.js [site folder] [folder for pictures]` checks the trial "Quicker for everybody" at both sizes, 1 to 2 minutes.
 
-`node checks/site/fairness_check.js [site folder] [folder for pictures]` checks the trial "Fairness" at both sizes, 1 to 2 minutes.
+`node checks/site/several_places_check.js <site folder> <page> phone|laptop` checks what several places have for everyone, about 1 minute.
 
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.
 
@@ -81,4 +81,4 @@ It asks what a visitor would: is the map there, is the view coloured, are tile, 
 
 Proven on 23 December 2026 with faults put in on purpose: another walking speed, hours weighted wrongly and one missing tile file are each found. Not looked at: memory, speed limits, Firefox and WebKit, "D-Ticket only" (no page by regions offered it yet), links with a view, own lists, "Longest trip" and "Where is it quicker than here?".
 
-**Added on 24 Dec 2026, trials.** `townlist_check.js` (names of the towns within "Show tiles") and `limits_check.js` ("at most … h" for each place), each at phone and laptop size: `node checks/site/limits_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card, "Towns between two places" and the picture name towns in Romania, Norway and Great Britain.
+**Added on 24 Dec 2026, trials.** `townlist_check.js` (names of the towns within "Show tiles") and `limits_check.js` ("at most … h" for each place), each at phone and laptop size: `node checks/site/limits_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card and the picture name towns in Romania, Norway and Great Britain.
