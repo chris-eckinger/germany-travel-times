@@ -62,3 +62,27 @@ Not tried: Firefox, real phones, the street map's failures in WebKit, a page tha
 | `failed_files_check.js`, `updated_site_check.js` | passed |
 
 `14 places`, `49 places` and `Friday` ran before the repair for the silent storage was added. `site_check.js` stops early, with this patch and without it: it asks the page for something only the older page had. Not tested: Firefox, real phones, 49 places at phone size.
+
+## The street map first (`street_map_first.patch`, made for c5d0fa03)
+
+On a first visit over a slow line, without a place in the address or from before, the page waits with all countries until the first tiles of the street map are there, for 20 seconds at most. A tap or a new place does not wait. Four changes:
+
+- Slow means below 1.5 MB/s, measured on the file of the map library, waiting time included. In our bench a phone at 25 Mbit/s had 1.2 to 1.5 and a laptop at 50 Mbit/s 1.6 to 1.8, so the limit lies close between them.
+- While the street map loads, the outlines come in their pieces and not as one file of 1.9 MB.
+- Until a new place has its first colours, only the regions of the places are loaded over a slow line. Before, all of Europe stood in the same queue.
+- A worker no longer stops for a large file on its way: a place gets its turn meanwhile. Outlines are asked for a few at a time.
+
+Seconds after opening the page, lowest to highest of three visits in turn. Phone size with the processor slowed four times, in Chromium. "Early" is a tap about 3 to 4 seconds after opening, "late" one when the street map stands.
+
+| Line | Street map, before | with | Colours, early, before | with | Colours, late, before | with |
+|---|---|---|---|---|---|---|
+| 10 Mbit/s | 14.0-17.5 | 9.8-10.7 | 22.6-30.4 | 14.1-14.7 | 24.0-29.9 | 20.1-22.0 |
+| 25 Mbit/s | 12.1-13.3 | 7.5-8.7 | 15.6-37.6 | 10.9-13.5 | 19.2-22.2 | 16.9-19.9 |
+| 4 Mbit/s | 22.2-23.9 | 16.7-16.9 | 28.7-34.6 | 26.5-26.9 | 32.1-37.2 | 32.6-33.4 |
+| Laptop, 50 Mbit/s | 5.4-5.9 | 5.2-5.3 | 6.8-7.6 | 6.8-7.1 | 7.8-8.8 | 7.5-7.9 |
+
+The street map columns are the visits with the late tap. The rows for 10 and 25 Mbit/s, and "before" at 4 Mbit/s, were measured on 0ec65d18 (with the first patch); "with" at 4 Mbit/s and the laptop row on c5d0fa03. The laptop keeps the order it had: with the street map first it had that after 3.2 to 3.8 seconds, but the first colours about 0.4 seconds later.
+
+What it costs: without a tap the grey tiles of the countries come later, at 10 Mbit/s after 10.3 to 10.5 instead of 5.4 to 5.9 seconds, at 4 Mbit/s after about 18 instead of about 10. The shapes of the countries stand from the start.
+
+Values: with the slow way forced, WebKit at phone size gives the same as Chromium on c5d0fa03 without the patch: Paris 2 of 2 visits, Paris with Lyon and Berlin 2 of 2, 14 places 1 of 1. `failed_files_check.js` and `slow_storage_check.js` pass both ways. `stopped_search_check.js` at phone size fails 5 of its steps with and without the patch, because it finds no tiles to compare. Not tested: Firefox, real phones, real mobile networks.
