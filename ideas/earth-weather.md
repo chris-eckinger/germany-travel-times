@@ -1273,20 +1273,28 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Carried over.** All residents of Germany stand in a row, the nearest in time first, each in the colour the map gives their home. The width of a colour is the share of residents. One stripe per place, in the colours the visitor has just learnt.
 
-![Nineteen main stations as stripes](earth-weather/stripes/stripes.png)
+![Nineteen German cities as stripes](earth-weather/stripes/germany.png)
 
-- Seen at a glance: Frankfurt and Hanover are in the middle of everything (half of all residents within 4:00 and 4:12 h), Berlin has most people within an hour (4.9%) and still needs 5:54 h for half of them, Görlitz 8:54 h.
+- Seen at a glance: Frankfurt and Hanover are in the middle of everything (half of all residents within 4:03 and 4:10 h), Berlin has most people within an hour (4.8%) and still needs 5:55 h for half of them, Görlitz 8:54 h.
+
+**All 21 countries and regions of the page alike:** the capital's main station against the residents of its own country (South Tyrol and Trentino: Bolzano).
+
+![The capitals of the live countries as stripes](earth-weather/stripes/lands.png)
+
+- Half of the residents are reached from Tallinn after 0:36 h, from Brussels and Amsterdam after about 1:50 h, from London 2:55 h, Prague 3:05 h, Paris 5:05 h, Berlin 5:55 h, Oslo 7:52 h. Small countries come first largely because they are small. It is not a ranking of transport.
+- **Five countries carry a star** (Iceland, Slovakia, Spain, Slovenia, Latvia): whole kinds of buses are missing in their timetables, so the truth is quicker. Brown means that at least one of 21 departures finds no way within 24 hours: 23% of the residents in Iceland, 12% in Norway.
+- **Before a post goes out:** the source line of the second picture has to stay on it, and the Slovenian timetable is under a share-alike licence (CC BY-SA 4.0). Whether that reaches a picture like this was not settled; without Slovenia the question is gone.
 - **With words, not without.** A test with 315 people found that bare stripes added no knowledge; with years and temperatures beside them, 53 of 100 judged the past temperature rightly, against 26 without ([Dawson and others 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12857600/), first third read, rest as a summary). So "a quarter, half, three quarters" stand below.
 
-**Related:** the growth chart of medical imaging (5o there) shows the same numbers as a line between bands and is better for exact reading; its table agrees with mine within about 20 minutes. New here is only the form.
+**Related:** the growth chart of medical imaging (5o there) shows the same numbers as a line between bands and is better for exact reading; its table agrees with mine within about 20 minutes for Frankfurt, Göttingen and Berlin. New here is only the form.
 
 **Would a visitor notice?** As a picture to share, probably; on the map nobody would miss it. **In the page** it needs no search, only the residents per tile, which the card already uses. Not built.
 
-**Limits.** Weekday, mean of 6 to 20 h, from one platform or stop of each main station. The dark red and the pale violet next to each other look like a break in quality; that is the map's own scale.
+**Limits.** Weekday, mean of 6 to 20 h, from one platform or stop of each main station, each country with its own timetable alone, so no shortcuts through a neighbour. Residents outside Germany are an estimate. The dark red and the pale violet next to each other look like a break in quality; that is the map's own scale.
 
 **Dropped:** finding a home from a few travel times, as an earthquake is found from arrival times. The session on epidemics (4 there) has it.
 
-**Files:** `earth-weather/stripes/data.py`, `stripes.py` (start places calculated with `border-stops/obs.c`).
+**Files:** `earth-weather/stripes/lands.py` (calculates, with `border-stops/obs.c`, 80 seconds), `draw_lands.py`, `look.py`.
 
 ## More transfers from this round, not tried
 

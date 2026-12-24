@@ -1,0 +1,20 @@
+# draw_lands.py GIT_REF WORK : draws lands.png and germany.png from lands.npz (lands.py)
+import sys,json,subprocess;from look import *
+C_=json.loads(subprocess.run(['git','show',sys.argv[1]+':docs/countries.json'],capture_output=True,check=True).stdout)['countries'];z=np.load(sys.argv[2]+'/lands.npz')
+city=dict(zip('germany luxembourg netherlands denmark belgium czechia slovakia slovenia ireland finland estonia latvia lithuania sweden norway cyprus iceland france spain great-britain south-tyrol-trentino'.split(),'Berlin Luxembourg Amsterdam Copenhagen Brussels Prague Bratislava Ljubljana Dublin Helsinki Tallinn Riga Vilnius Stockholm Oslo Nicosia Reykjavík Paris Madrid London Bolzano'.split()))
+def shown(k): return {'germany':'Germany','great-britain':'Great Britain','south-tyrol-trentino':'S. Tyrol, Trentino','ireland':'Ireland, N. Ireland'}.get(k) or C_[k]['name'].replace('The ','').replace('the ','')
+GAP=('iceland','slovakia','spain','slovenia','latvia')# coverage.js: whole kinds of transport missing
+R_=[]
+for k in city:
+    y,p=z[k+'_y'][0],z[k+'_p'];o=np.argsort(y);h=y[o][np.searchsorted(np.cumsum(p[o]),p.sum()/2)];R_.append((h,k,np.bincount(np.digitize(y,B),p,len(C))/p.sum()));
+R_.sort(key=lambda r:r[0]);[print(f'{shown(k):20} {city[k]:11} half after {h/60:.0f}'.replace(' 0',' 0'),f'{int(h//60)}:{int(h%60):02d} h, no connection at every hour {s[-1]:.1%}') for h,k,s in R_]
+credit='Timetables: Germany: DELFI e.V., provided by gtfs.de, CC BY 4.0. '+' '.join(f"{shown(k)}: {C_[k]['timetable']['publisher'].rstrip('.')}, {C_[k]['timetable']['licence']}." for k in sorted(C_))
+draw([city[k]+('' if k=='luxembourg' else f' ({shown(k)})')+('*' if k in GAP else '') for h,k,s in R_],np.array([s for h,k,s in R_]),'How far away is the rest of the country?','The residents of each country, the nearest in time first, by travel time from the main station of its capital.\nSorted by the time after which half of the residents are reached.',
+ ['From the station to the homes, by public transport, door to door with walking and waiting; average over departures from 6 to 20 h on a day from Monday to Thursday between 7 and 14 January 2027. “Not at every hour”: from at least one of the 21 departures there is no way within 24 hours. Each country with its own timetable alone. South Tyrol and Trentino: Bolzano. No central railway station: Nicosia and Reykjavík, a central bus stop. London: St Pancras; Paris: Gare du Nord. Small countries come first largely because they are small.\n* Large gaps in the timetable (country or city buses); trips there can be quicker in reality. Smaller gaps elsewhere.',
+  credit,'Walking paths: © OpenStreetMap contributors, ODbL. Residents: Kontur Population, CC BY 4.0 (estimate); Germany: Statistische Ämter des Bundes und der Länder, Zensus 2022, dl-de/by-2-0. Own calculation; timetables changed and put together.'],'lands.png','not at every hour')
+
+n='Hamburg Munich Cologne Frankfurt Leipzig Hanover Dresden Nuremberg Görlitz Bremen Freiburg Rostock Kassel Erfurt Göttingen Dortmund Berlin Schwerin Saarbrücken'.split();p=z['germany_p'];G=[(np.bincount(np.digitize(y,B),p,len(C))/p.sum(),c,y) for y,c in zip(z['germany_y'][1:],n)];G.sort(key=lambda g:-g[0][:9].sum())
+for s,c,y in G: o=np.argsort(y);h=y[o][np.searchsorted(np.cumsum(p[o]),p.sum()/2)];print(f'{c:12} half {int(h//60)}:{int(h%60):02d} within 1 h {s[:5].sum():.1%} 4 h {s[:9].sum():.1%} never at some hour {s[-1]:.2%}')
+draw([c for s,c,y in G],np.array([s for s,c,y in G]),'How far away is Germany?','All residents of Germany, the nearest in time first, by travel time from the main station of each city.\nSorted by the share of residents reached within 4 hours.',
+ ['From the station to the homes, by public transport, door to door with walking and waiting; average over departures from 6 to 20 h on a day from Monday to Thursday (13 January 2027). German timetable alone.',
+  'Timetable: DELFI e.V., provided by gtfs.de, CC BY 4.0. Walking paths: © OpenStreetMap contributors, ODbL. Residents: Statistische Ämter des Bundes und der Länder, Zensus 2022, dl-de/by-2-0. Own calculation.'],'germany.png')
