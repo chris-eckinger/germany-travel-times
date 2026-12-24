@@ -1,0 +1,240 @@
+diff --git a/web/index.html b/web/index.html
+index b78ad715..616961e9 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -17,6 +17,80 @@
+ <link rel="icon" href="icon-1.svg" type="image/svg+xml">
+ <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
+ <link rel="apple-touch-icon" href="icon-1-180.png">
++<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
++<template id="program">
++<script src="vendor/maplibre-gl.js"></script>
++<script src="vendor/h3-js.umd.js"></script>
++<script type="module" src="main.js"></script>
++</template>
++<script>
++// Brings the program. The browser alone tries every file once: if one fails, the page would stay at "Loading the map…" for good, and a file that never
++// answers would hold it for minutes. So the files are fetched here first, each with several tries, and started from the browser's cache when all are there.
++// From the second try on past the cache, in case a broken copy lies in it; what arrives takes its place. Which files there are is read from the files.
++(() => {
++  const SILENCE = [6000, 10000, 15000], PAUSES = [500, 2000], STARTING = 45000, MARK = "travel-times-loaded-anew", texts = new Map(), scripts = [...document.getElementById("program").content.children].map((one) => ({ type: one.type, src: new URL(one.getAttribute("src"), document.baseURI).href }));
++  const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), parsed = new Promise((resolve) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve) : resolve()));
++  let heardAt = 0, isOver = false;                             // heardAt: when anything arrived. On a slow line a file may have to wait for the others
++  async function once(address, turn, isPastCache) {
++    const control = new AbortController(); let own = performance.now();
++    const watch = setInterval(() => { if (performance.now() - Math.max(own, heardAt) > SILENCE[turn]) control.abort(); }, 500);
++    try {
++      const answer = await fetch(address, { signal: control.signal, credentials: "same-origin", cache: isPastCache ? "reload" : "default" }); if (!answer.ok) throw new Error("status " + answer.status);
++      const reader = answer.body.getReader(), decoder = new TextDecoder(); let text = "";
++      for (;;) { const { done, value } = await reader.read(); own = heardAt = performance.now(); if (done) return text + decoder.decode(); text += decoder.decode(value, { stream: true }); }
++    } finally { clearInterval(watch); }
++  }
++  async function bring(address, isPastCache) {
++    for (let turn = 0; ; turn++) {
++      try { return await once(address, turn, isPastCache || turn > 0); } catch (error) { console.warn(address + ": " + error.message); if (turn >= PAUSES.length) throw error; say("Loading the map… (trying again)"); await pause(PAUSES[turn]); }
++    }
++  }
++  // The file and all it names: other modules, and the workers.
++  function program(address) {
++    if (!texts.has(address)) texts.set(address, bring(address).then((text) => Promise.all([...text.matchAll(/^(?:import|export)\b[^"';]*?["'](\.[^"']+)["']|(\bimport\()?new URL\("([a-z]+[^"]*\.js[^"]*)", import\.meta\.url\)/gm)]
++      .filter((found) => !found[2]).map((found) => program(new URL(found[1] || found[3], address).href)))));
++    return texts.get(address);
++  }
++  // A style sheet holds up the whole page. If it does not come by itself, it is fetched here and put in anew.
++  async function style(link) {
++    const has = () => { try { return link.sheet ? link.sheet.cssRules.length > 0 : null; } catch (error) { return false; } }, from = performance.now();                       // a failed one has an empty sheet, one on its way has none
++    while (has() === null && performance.now() - Math.max(from, heardAt) < SILENCE[0]) await pause(50);
++    if (has()) return;
++    await bring(link.href, true); await new Promise((resolve, reject) => { const next = link.cloneNode(); next.onload = resolve; next.onerror = () => reject(new Error("no style")); link.replaceWith(next); });
++  }
++  function say(text, isFailure) {
++    parsed.then(() => {
++      const note = document.getElementById("startNote"); if (isOver && !isFailure) return; note.textContent = text; note.classList.toggle("failure", Boolean(isFailure)); if (!isFailure) return;
++      const button = document.createElement("button"); button.type = "button"; button.id = "tryAgain"; button.textContent = "Try again"; button.onclick = () => { button.disabled = true; anew(); }; note.append(" ", button);
++    });
++  }
++  // Loads the page again with nothing from the cache, itself included: an old copy of it names files that are gone. Also for the buttons of main.js.
++  const anew = globalThis.travelTimesAnew = () => Promise.race([Promise.all([location.pathname + location.search, ...texts.keys()].map((address) => once(address, 0, true).catch(() => {}))), pause(8000)]).then(() => location.reload());
++  function fail(error) {
++    if (isOver) return; isOver = true; console.error(error); document.getElementById("statusLine").textContent = "The page could not start";
++    say(navigator.onLine === false ? "There is no connection at the moment." : "The map could not be loaded. The connection may be weak.", true);
++  }
++  // Everything arrived, but a file is not what it should be: the page once more, once.
++  function mend(error) {
++    let isFirst = false; try { isFirst = !sessionStorage.getItem(MARK); sessionStorage.setItem(MARK, "yes"); } catch (error) { /* no storage: no second time */ }
++    if (!isFirst) { fail(error); return; }
++    isOver = true; anew();
++  }
++  function run(source) {
++    return new Promise((resolve, reject) => {
++      const script = document.createElement("script"), broken = (event) => { if (event.error instanceof SyntaxError) reject(event.error); }, end = () => { clearTimeout(timer); removeEventListener("error", broken); }, timer = setTimeout(() => { end(); reject(new Error("the start took too long")); }, STARTING);
++      if (source.type) script.type = source.type; script.src = source.src; script.async = false; addEventListener("error", broken);
++      script.onload = () => { end(); resolve(); }; script.onerror = () => { end(); reject(new Error(source.src + " did not start")); }; document.body.append(script);
++    });
++  }
++  // The links stand behind this program, so that it does not wait for them.
++  const styles = parsed.then(() => Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].map(style)));
++  // The libraries run while the page's own modules are still coming.
++  const libraries = scripts.filter((one) => one.type !== "module"), modules = scripts.filter((one) => one.type === "module"), arrive = (list) => Promise.all(list.map((one) => program(one.src)));
++  const running = arrive(libraries).then(() => { const all = Promise.all(libraries.map(run)); all.catch(() => {}); return { all }; }); running.catch(() => {});
++  Promise.all([running, styles, arrive(modules)]).then(([{ all }]) => all.then(() => Promise.all(modules.map(run))).then(() => { if (!globalThis.travelTimesRuns) throw new Error("the program is not whole"); isOver = true; try { sessionStorage.removeItem(MARK); } catch (error) { /* no storage */ } }).catch(mend), fail);
++})();
++</script>
+ <link rel="stylesheet" href="vendor/maplibre-gl.css">
+ <link rel="stylesheet" href="style.css">
+ </head>
+@@ -136,8 +210,5 @@
+ <div id="tooltip" hidden></div>
+ <div id="startNote">Loading the map…</div>
+ 
+-<script src="vendor/maplibre-gl.js"></script>
+-<script src="vendor/h3-js.umd.js"></script>
+-<script type="module" src="main.js"></script>
+ </body>
+ </html>
+diff --git a/web/main.js b/web/main.js
+index 6c6dd4cf..626f4c21 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1834,21 +1834,23 @@ function renderStartNote() {
+ }
+ function addTryAgain() {
+   const button = document.createElement("button");
+-  button.type = "button"; button.id = "tryAgain"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => location.reload();
++  button.type = "button"; button.id = "tryAgain"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { button.disabled = true; globalThis.travelTimesAnew(); };
+   element("startNote").append(" ", button);
+ }
+ // After a calculation that failed the page itself is whole: only what is missing is asked for again. When that fails too, the page is loaded afresh.
+ let triedAgain = false;
+ function tryAgainButton() {
+   const button = document.createElement("button");
+-  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { location.reload(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
++  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { button.disabled = true; globalThis.travelTimesAnew(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
+   return button;
+ }
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // Start
+ 
++const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
+ async function start() {
++  globalThis.travelTimesRuns = true;                 // the loader in index.html looks for it: this file is there to its end
+   readTrials(); startedAgain = takeStartWithout();
+   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
+   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
+@@ -1870,7 +1872,7 @@ async function start() {
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderAreaButtons(); renderFilterValue(); renderStatus(); } },
+     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+-    onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
++    onBackground: (isAvailable) => { if (!isAvailable) showFinderNote(NO_BACKGROUND, true); else if (element("finderNote").textContent === NO_BACKGROUND) showFinderNote(""); },
+   });
+   renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
+   addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+diff --git a/web/mapview.js b/web/mapview.js
+index 302f8010..887013ac 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -1,6 +1,7 @@
+ // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
+ // the selected tile and the markers of the places.
+ import { settings } from "./settings.js";
++import { bringStyle, openStreets } from "./streets.js";
+ import { mercatorHeight } from "./tiles.js";
+ 
+ const maplibregl = globalThis.maplibregl;
+@@ -18,6 +19,7 @@ export function createMapView(container, handlers) {
+   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
+   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
+     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
++    transformRequest: openStreets(maplibregl, settings.mapStyleAddress, handlers.onBackground),
+     maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
+   map.touchZoomRotate.disableRotation();
+   map.keyboard.disableRotation();
+@@ -174,17 +176,8 @@ export function createMapView(container, handlers) {
+   map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
+   map.once("load", foldCredits);
+ 
+-  // The background map. The page works without it, so a failure only switches the note on.
+-  (async () => {
+-    const control = new AbortController(), timer = setTimeout(() => control.abort(), settings.mapStyleWaitMilliseconds);
+-    try {
+-      const response = await fetch(settings.mapStyleAddress, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+-      if (!response.ok) throw new Error("status " + response.status);
+-      const style = await response.json();
+-      map.setStyle(style, { diff: false });
+-      handlers.onBackground(true);
+-    } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
+-  })();
++  // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
++  bringStyle(settings.mapStyleAddress, handlers.onBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
+ 
+   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
+   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
+diff --git a/web/settings.js b/web/settings.js
+index e704cbd2..7558d51e 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -2,7 +2,6 @@
+ export const settings = {
+   // Background map. A MapLibre style address; the spare sources of TECHNICAL-NOTES 6.1 would go here.
+   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
+-  mapStyleWaitMilliseconds: 8000,
+   // Address search (Photon by komoot).
+   searchAddress: "https://photon.komoot.io/api/",
+   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
+diff --git a/web/streets.js b/web/streets.js
+new file mode 100644
+index 00000000..ea951b5a
+--- /dev/null
++++ b/web/streets.js
+@@ -0,0 +1,49 @@
++// The files of the street map (its description, tiles, letters and signs) come from a server of its own. The map library asks for each of them once: a single one
++// that fails or never answers leaves the street map out for the whole visit, without a word. Here each is asked for again until it is there or no longer needed.
++const NAME = "streets", SILENCES = [8000, 12000, 20000], PAUSES = [500, 2000, 5000, 10000, 20000, 30000], TURNS_BEFORE_WORD = 2, RELIEF_WAITS = 8000;
++let heardAt = 0;                                    // when anything of the street map arrived: on a slow line one file may have to wait for the others
++let tilesOpen = 0, relief = [];
++const last = (list, at) => list[Math.min(at, list.length - 1)], stopped = () => new DOMException("no longer needed", "AbortError");
++// Ends early when the device is connected again, and when the file is no longer needed.
++const pause = (milliseconds, signal) => new Promise((resolve) => {
++  const end = () => { clearTimeout(timer); removeEventListener("online", end); if (signal) signal.removeEventListener("abort", end); resolve(); }, timer = setTimeout(end, milliseconds);
++  addEventListener("online", end); if (signal) signal.addEventListener("abort", end);
++});
++async function once(address, signal, turn) {
++  const control = new AbortController(), stop = () => control.abort(); let own = performance.now();
++  if (signal) signal.addEventListener("abort", stop);
++  const watch = setInterval(() => { if (performance.now() - Math.max(own, heardAt) > last(SILENCES, turn)) control.abort(); }, 500);
++  try {
++    const answer = await fetch(address, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: turn ? "reload" : "default" });
++    if (!answer.ok) throw Object.assign(new Error("status " + answer.status), { isFinal: answer.status >= 400 && answer.status < 500 && answer.status !== 408 && answer.status !== 429 });
++    const pieces = []; if (answer.body) for (const reader = answer.body.getReader(); ;) { const { done, value } = await reader.read(); own = heardAt = performance.now(); if (done) break; pieces.push(value); }
++    return { data: await new Blob(pieces).arrayBuffer(), cacheControl: answer.headers.get("cache-control"), expires: answer.headers.get("expires") };
++  } finally { clearInterval(watch); if (signal) signal.removeEventListener("abort", stop); }
++}
++// tell(false) when a file keeps failing, tell(true) when one arrives after that.
++let isSilent = false;
++async function bring(address, signal, tell) {
++  for (let turn = 0; ; turn++) {
++    try { const found = await once(address, signal, turn); if (isSilent) { isSilent = false; tell(true); } return found; }
++    catch (error) {
++      if (signal && signal.aborted) throw stopped(); if (error.isFinal) throw error;
++      if (turn + 1 >= TURNS_BEFORE_WORD && !isSilent) { isSilent = true; tell(false); }
++      await pause(last(PAUSES, turn), signal); if (signal && signal.aborted) throw stopped();
++    }
++  }
++}
++export const bringStyle = async (address, tell) => JSON.parse(new TextDecoder().decode((await bring(address, null, tell)).data));
++// The shading of the hills is the least of it: it comes behind the first tiles.
++const letReliefGo = () => { for (const go of relief.splice(0)) go(); };
++export function openStreets(maplibregl, styleAddress, tell) {
++  const server = new URL(styleAddress).origin + "/";
++  maplibregl.addProtocol(NAME, async ({ url, type }, { signal }) => {
++    const address = url.slice(NAME.length + 3), isTile = address.endsWith(".pbf") && !address.includes("/fonts/"), isRelief = address.includes("/natural_earth/");
++    if (isRelief && tilesOpen) await new Promise((resolve) => { relief.push(resolve); setTimeout(resolve, RELIEF_WAITS); });
++    if (signal.aborted) throw stopped();
++    if (isTile) tilesOpen++;
++    try { const found = await bring(address, signal, tell); return type === "json" ? { ...found, data: JSON.parse(new TextDecoder().decode(found.data)) } : found; }
++    finally { if (isTile && !--tilesOpen) letReliefGo(); }
++  });
++  return (url) => (url.startsWith(server) ? { url: NAME + "://" + url } : undefined);
++}
