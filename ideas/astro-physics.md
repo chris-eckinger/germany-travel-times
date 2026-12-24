@@ -2122,13 +2122,14 @@ Upright the words stand below the map, sideways beside it.
 
 ![Today and with the repair](astro-physics/first_light.jpg)
 
-**Repair** (`trials/first-light/first-light.patch`, goes on top of the printing patch; style, one line in `main.js`, one in `regionmap.js`):
-- a touch screen less than 500 points high counts as a phone too;
+**Repair** (`trials/first-light/first-light.patch`, goes on top of the printing patch; style and one line in `main.js`). It covers the second and third fault; the first belongs to the session that keeps the phone's memory rules, see below:
 - sideways the left side scrolls as one and returns to its top when a tile is tapped; the legend is shorter;
 - on the smallest phones the card stands beside the legend;
 - in high contrast the legend, the swatches and the slider keep their colours, and what is chosen takes the system's colour.
 
-**Checked:** iPhone sideways now has phone limits; iPhone upright, iPad, laptop and a low laptop window have the same as before. Legend 16 colours, light and dark. The printing check still passes.
+**The phone rule (suggestion).** Ask for the shorter side of the screen instead of the width of the window: a touch screen whose `Math.min(screen.width, screen.height)` is at most 700. Tried on five simulated devices, each upright and turned (`phone_rule.js`): phones and a small tablet count as phones both ways, an iPad mini and a laptop never. The width rule of today changes its answer for the phones and the small tablet. The rule stands twice in the code (`regionmap.js`, `calculations.js`; `storage.js` uses the second) and should stand once.
+
+**Checked:** the earlier version of the repair, a limit on the height, gave an iPhone sideways the phone's limits and left iPhone upright, iPad, laptop and a low laptop window as they were; the rule by the shorter side was tried by itself, not in the page. Legend 16 colours, light and dark. The printing check still passes.
 
 **Not checked:** a real iPhone (whether it ran out of memory sideways is a guess, not seen), real Windows, the site's full check. A phone turned after opening keeps the limits it started with; that is right for one opened upright.
 
@@ -2355,7 +2356,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `web.c`, `web.py`, `web_picture.py`, `web_gaps.py` | 61: minutes between all towns (after `hits.py` has built), the tree and its picture, towns with hardly any bus |
 | `fringe.py`, `fringe_twins.py`, `fringe_trips.py`, `fringe_ends.py`, `clocks.py` | 62: two files slid over each other by stop and by whole trip; trips across the Channel; Britain's coaches abroad; first departures by country |
 | `print.js`, `trials/printing/printing.patch` | 63: prints the page to PDF as it is; the repair with its check |
-| `first_light.js`, `trials/first-light/first-light.patch` | 64: phone sideways, high contrast, translation, back button, limits by device; the repair |
+| `first_light.js`, `phone_rule.js`, `trials/first-light/first-light.patch` | 64: phone sideways, high contrast, translation, back button, limits by device; the repair |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
