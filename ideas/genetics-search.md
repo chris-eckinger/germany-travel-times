@@ -1235,3 +1235,16 @@ The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwi
 **Repair.** `trials/cut-lines/cut_trips.patch`: joins only places in a list with a source, and prints the others that fit. The S5X shows why the times alone are not enough. 256 trips on a weekday. Not run: a whole build, and other countries. The list has to be looked through with every new timetable, Gößnitz above all.
 
 **Buses.** There are far more such places, and most joins gain nothing. A few would gain a lot if the bus really goes on: line 500 Sigmaringen–Überlingen at Pfullendorf (1 minute in between), 691 in Solingen, 8 in Würzburg. The timetable does not say whether it does, so they are left out of the repair; the operator's own timetable would have to be looked at line by line.
+
+## Stops that look switched off (tried: nothing to repair)
+
+**There.** Many genes seem to be switched off, but part of that is errors in the data; the study filters 2,951 suspected cases strictly and estimates about 100 real ones per person. According to PubMed: "A systematic survey of loss-of-function variants in human protein-coding genes" ([DOI](https://doi.org/10.1126/science.1215040), only the abstract read).
+
+**Here.** A stop where a train or bus calls but nobody may ever get on or off is a switched-off stop. If that is a mistake in the source, a place is missing on our map.
+
+**Found (Germany, weekday, calls between first and last stop).** The most frequent ones are all real:
+- about 220 points of the Harz narrow-gauge railway, mostly signal points between stations ("P1", "P2"); the main stations looked at are open
+- places at city limits in Berlin where only the fare zone changes, turning loops, border points of the railways, and goods stations
+- the Skyline train in Frankfurt airport has no stop left in the middle, only its ends
+
+No station worth repairing among the 25 most frequent, nor among the 40 lines looked at. Not looked at: the rarer ones, and whether single trips are closed by mistake where all others are open.
