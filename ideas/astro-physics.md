@@ -73,6 +73,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **67. Farther, but sooner** | unknown distances are explained with known ones | **Promising; picture, not built.** The core is from the session on games and film (its section 14). One line on the card: "Mannheim, 3 times as far away, is quicker to reach: 2 h 11". Silent under an hour, true for about half of the homes at 1½ to 2 hours from Frankfurt or Bamberg |
 | **68. How deep does your home sit?** | gravity wells: leaving costs the same, wherever one goes afterwards | **Works as a picture and a rule of thumb; nothing to build.** A home adds much the same minutes to most far trips; the time to the main station tells roughly how many |
 | **69. The bus that comes on Tuesdays** | the hunt for the rarest decays | **Passed, nothing to repair.** One timetable for Monday to Thursday could hide villages with a bus on single days only. In Germany there are about two dozen such spots among 180,000 |
+| **70. A paper ring around you** | a paper dome of the night sky, seen from inside | **Works as a sheet to print and cut out; a suggestion for a stand, a present or a post.** Every city in its true direction, higher when the trip is longer |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2320,6 +2321,32 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 
 Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 
+## 70. A paper ring around you (works as a sheet; a suggestion for a stand, a present or a post)
+
+![The sheet for Göttingen](astro-physics/ring.jpg)
+
+**Principle.** Flat star maps confuse learners: overhead becomes the middle of a sheet. A physicist in Brazil prints the sky on three sheets of paper that are glued to a dome and looked at from inside, so that every star stands in its real direction ([Bessa 2025](https://arxiv.org/abs/2508.21195), full text). It costs about 15 US cents. In the first workshops with pupils, teachers and the public, all were proud of their dome and curious about what it showed; understanding was not measured.
+
+**Here.** One A4 sheet with two strips becomes a ring of about 17 cm. The print is inside. Turn N to the north, look over the near edge: there is Hanover, low, an hour away; Berlin stands high in the north-east. **The higher a city, the longer the trip.** Nobody has to know a map for this, only point.
+
+**Trial** (`ring.py`). Times of the page (c5d0fa03, from door to door, average by day, Monday to Thursday), directions from the coordinates. Sheets for [Göttingen](astro-physics/ring_goettingen.pdf) with 58 cities and [Frankfurt](astro-physics/ring_frankfurt.pdf) with 77, up to 6 hours. The seams lie in the north-west and south-east, so that north is whole.
+
+- What the ring shows at once: from Frankfurt, Cologne in the north-west is as low as Heidelberg in the south, and Brussels lies below Berlin.
+- One sheet per place; a program can make it for any place within the map.
+
+**What others have.** Idea 37 has the same two directions, on a flat picture in the page with all tiles in colour. The session on medical imaging has a printed relief (its section 5m), which needs a 3D printer and shows the map from above. New is standing in the middle, with scissors and a printer.
+
+**Would a visitor notice it, and miss it?** At a stand, on a desk or as a farewell present: yes, I think. On the page nobody would miss it.
+
+**Where it breaks down.**
+- Not printed, cut or glued yet; the size is calculated.
+- Names are left out where they would overlap, so the Ruhr area has gaps. English city names only.
+- A star stands where it stands; a train to the north may leave to the south. The ring shows the direction of the goal, not of the trip.
+- For the middle of a city only. A ring from a home address would tell others where somebody lives if passed on.
+- In a year it is out of date.
+
+**Next step,** if wanted: print one, and hand it to somebody without a word.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2388,6 +2415,7 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 | Rector and others 2017, pictures of the sky for the public ([1703.00490](https://arxiv.org/abs/1703.00490)) | the pages on how people read pictures | no trial. Laypeople look at the beauty first and then want to understand; something familiar in the picture gives them a start; comparisons with everyday life and leading questions help. Supports 67 and the town names on the map |
 | Solen and others 2024, a museum screen on very long times ([2404.01488](https://arxiv.org/abs/2404.01488)) | design, results and discussion | no trial. Scales linked step by step, as in 37. Half of the visits in one museum lasted under 25 seconds by the logs; the buttons had to be made more visible |
 | Lochner and Bassett 2020, finding the interesting among the unusual ([2010.11202](https://arxiv.org/abs/2010.11202)) | method and results | no trial. The merely unusual is mostly dull or an error; what is interesting depends on the person, and about a hundred judgements double the yield. The page keeps no such judgements |
+| Bessa 2025, a paper dome of the sky ([2508.21195](https://arxiv.org/abs/2508.21195)) | in full | idea 70 |
 | How people understand sizes in science ([Tretter, Jones and Minogue 2006](https://doi.org/10.1002/tea.20155)) | search excerpt | a related abstract: relative sizes are judged better than absolute ones |
 | Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
@@ -2550,6 +2578,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `farther_sooner.js`, `farther_sooner.py`, `farther_sooner.jpg` | 67: how often a known city is much farther and still quicker |
 | `well.js`, `well.py`, `well_picture.py`, `well.png` | 68: the extra minutes of a home on far trips |
 | `rare.py`, `rare_places.py` | 69: places with a departure on some weekdays only |
+| `ring.py`, `ring.jpg`, `ring_goettingen.pdf`, `ring_frankfurt.pdf` | 70: the sheet for the paper ring; reads what `farther_sooner.js` writes |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
