@@ -105,6 +105,8 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .legendRangeLabel { font-size: 10.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; }
 .legendBar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
 .legendBar span { flex: 1; }
+.legendRange { position: relative; }
+.legendMark { position: absolute; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 4px; pointer-events: none; }
 .legendEnds { display: flex; justify-content: space-between; font-size: 10.5px; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .savingButton { border: 0; padding: 4px 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 #compareFramed { margin-top: 5px; line-height: 1.35; }
@@ -213,6 +215,9 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
 .resultRow:last-child { border-bottom: 0; }
 .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
+/* Trial "times": the travel time beside a search result, in a column of its own. */
+.searchResult.isTimed { position: relative; padding-right: 80px; }
+.resultTime { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 74px; box-sizing: border-box; border-left: 8px solid var(--here, transparent); padding-left: 6px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
 .addResult:hover { background: var(--page); }
 /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
@@ -288,3 +293,7 @@ body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsW
 /* Trial "cardnow": numbers of the large tile, until the exact ones are there */
 #selectionValues.isAbout, #selectionValues.isAbout b { color: var(--ink2); font-weight: 400; }
 .eachTime.isComing { visibility: hidden; }
+/* ON TRIAL (resultmaps): the outline of the country with a dot, beside a result of the search. */
+.searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
+.spotPicture { width: 34px; height: 40px; grid-row: 1 / span 2; align-self: center; }
+.hasPicture small { align-self: start; } .hasPicture span { align-self: end; }
