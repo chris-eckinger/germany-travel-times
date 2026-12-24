@@ -2395,7 +2395,7 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 | 20 to 50 km | 0.1% | 0.2% | 0.2% | 5% |
 | all of Germany | 0.5% | 0.7% | 1.1% | 2.6% |
 
-- **The strip is about 10 km wide,** and even in it most times are right. In a few corners it is much: the villages west of Bitburg are up to 3 hours too far from Aachen, because their buses run to Luxembourg.
+- **The strip is about 10 km wide,** and even in it most times are right. In a few corners it is much: the villages west of Bitburg are up to 4 hours too far from Aachen (8 h 19 instead of 4 h 19), probably because their quickest way leads through Luxembourg.
 - **A start right at the border matters more.** Within 30 km of Perl (beside Luxembourg) 24% of the residents and within 30 km of Gronau 21% are 5 minutes or more too far; around Selb 5%; around Aachen, Herzogenrath, Zittau, Saarbrücken, Kehl and Flensburg under 1%.
 - **What that means for the missing neighbours:** about 0.4 million people in Germany live within 10 km of Poland and 1.3 million within 10 km of Austria and Switzerland. With the shares from Göttingen, some 170,000 of them, 0.2% of Germany, would see a time that is 5 minutes or more too long. An estimate, not a measurement.
 
