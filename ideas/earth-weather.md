@@ -1319,6 +1319,27 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Files:** `earth-weather/islands/`: `nodes.py`, `near.c` with `run.sh` (35 minutes on four cores), `join.py`, `draw.py`; checks `state.py`, `share.py`, `distance.py`.
 
+## 34. How many vehicles apart are two people in Germany? (works as a story and picture; one hint for the map)
+
+**From network physics.** "Six degrees of separation": in many networks a few steps lead from anyone to anyone. For public transport it has been counted between stops within cities: 3.1 on average in Berlin, 4.8 in Hamburg, without a timetable ([von Ferber and others 2006](https://arxiv.org/abs/physics/0608125), read in full; review of [2026](https://arxiv.org/abs/2603.21130), parts). I found no count for the residents of a whole country with a real timetable, after a short search only.
+
+**Trial.** 240 random residents set out on a weekday at 8:00 to 3,000 other random residents, from the stops around the one home to those around the other.
+
+![Pairs of residents by number of vehicles](earth-weather/separation/separation.png)
+
+- **3 or 4 vehicles for three pairs out of four; 5 are enough for 96%.** The mean is 3.6. Only 1 pair in 100 has a direct ride.
+- **The quickest trip uses more: 4.8 vehicles on average.**
+- **One change fewer is often cheap.** Whoever accepts a trip up to 10% longer needs 4.3 vehicles and loses 6 minutes on average (360 to 366). Up to 25% longer: 3.9 vehicles, 23 minutes. As few as possible at any price: 3.6 vehicles, 89 minutes.
+- Other random residents (240 and 3,000) give the same means to 0.01 vehicles. Setting out at 14:00: 3.7 and 4.6, but only 89% arrive within the day.
+
+**Dropped:** a map of the mean number of vehicles by place. With three residents per square of 16 km it shows chance more than places.
+
+**Would a visitor notice?** The sentence "5 vehicles are enough for almost everybody" is a story for a post. For the map: its quickest trips have more changes than people may like, but trips with fewer changes are, on average, only a little longer. So the colours would hardly change for people who avoid changes. That is a guess from the means; the colours were not counted.
+
+**Limits.** One departure for each pair, so the wait for the first ride counts. 3 minutes for each change, a missed connection is not counted. Up to 30 minutes on foot at each end, or to the nearest stop. 1% of the pairs do not arrive within 24 hours and are left out of the means. A train that goes on under a new number counts as one vehicle where the timetable says so. Stops in Germany only.
+
+**Files:** `earth-weather/separation/`: `pick.py`, `rides.c` (one minute on four cores), `count.py`, `draw.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1396,6 +1417,9 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Percolation: when pieces become one | 14 titles, 2 read for the most part (2016, 2019), time scales of networks [2026](https://arxiv.org/abs/2606.21696) (parts) | **33** |
 | Several forecasts in one picture | [2026](https://osf.io/preprints/psyarxiv/w6q7u) (parts; two tests with 500 people each) | Many average in their heads, but many simply pick one, above all when the forecasts differ much. Two times side by side need a word on which one counts |
 | Quicker programs in weather and seismic models | 14 titles (list) | Shorter numbers and order in memory: both tried by other sessions |
+| Few steps between any two points of a network | 24 titles, 1 read in full, 1 in parts | **34** |
+| The few links that carry all shortest ways | 13 titles (list) | Leaving out what nobody needs: exact twins are 0.06% of the rides, and other sessions had already found covered trips to be too few |
+| How far a quake is felt; rock that is quicker in one direction | 38 titles (lists) | Nothing beyond sections 9 and 30 |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
