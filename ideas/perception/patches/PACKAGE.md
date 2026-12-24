@@ -28,4 +28,6 @@ Afterwards, separately: `single-bar.patch`, one line, made to go on top of the p
 
 `updated-map.patch`, `main.js` and `settings.js`, made for 56b66084, trial "Updated map", off by default: visitors with places of their own are told once after an update that times have changed (section 30). A suggestion for the owner, not accepted yet. If wanted, it has to go live no later than the new data.
 
-`long-walk.patch`, `main.js`, `regionmap.js`, `tileworker.js` and `settings.js`, made for 56b66084, trial `longwalk=on`, off by default: the card names a walk of an hour or more at the tapped tile (section 33). To see it: Frankfurt as the place, "From", tap 49.380, 12.022. The limit is `LONG_WALK_SECONDS` in `main.js`.
+`long-walk.patch`, `main.js`, `regionmap.js`, `tileworker.js` and `settings.js`, renewed for bf719b06 (24 December), trial `longwalk=on`, off by default: the card names a walk of an hour or more at the tapped tile (section 33). To see it: Frankfurt as the place, "From", tap 49.380, 12.022. The limit is `LONG_WALK_SECONDS` in `main.js`.
+
+`card-now.patch`, `main.js`, `regionmap.js`, `settings.js` and `style.css`, made for bf719b06, trial `cardnow=on`, off by default: the card shows "about 2 h 05" at once and then the exact time (section 34). To see it: one place, zoom out, wait, tap a spot not tapped before. Not together with `long-walk.patch` without fitting by hand.

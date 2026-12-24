@@ -40,6 +40,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 33 | **A steady beat:** does the same press always take equally long (section 31) | inspiration, a check | laptop 3.6 to 4.4 s after the first place; coming back is quick, on a phone for up to nine places | nothing to build |
 | 34 | **The note nobody plays:** does the map show times no trip takes (section 32) | inspiration, a check | up to 8 h at most 4% of points have hardly any departure near the time shown; over 8 h 12 to 17% | nothing to build |
 | 35 | **The walk nobody sees:** the card says when a trip ends with hours on foot (section 33) | asked for by the lead | the walks found give the map's times in 1,440 of 1,440 hours; no new data; with 1 h as the limit the line shows at 49% of spots by area | built as a trial |
+| 36 | **The card answers at once:** "about 2 h 05" from the large tile, then the exact time (section 34) | method, from what draws the eye | first number after 0.03 s instead of 0.6 to 1.2 s; "Add as place" slides 18 instead of 73 pixels | built as a trial |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -849,7 +850,7 @@ After the first place the waits lie close together. The first is about 3 to 4 s 
 
 **No new data needed.** The page already has the walks of each tile and the departures at its stations. For the one tapped tile a helper works out which walk the quickest trip uses in every second of the day, by the engine's own rule (`waits_of_tile`).
 
-**The line** (`patches/long-walk.patch`, made for 56b66084, trial `longwalk=on`, off by default): "Evening: about 10 km on foot at the end (2 h 03)". It appears for a part of the day when at least half of its trips have a walk of an hour or more at the tapped tile; "often" when it is less than nine in ten. Direction "to": "at the start". The length is that of the walk used most, not an average. Parts with different walks are named apart: "Morning, Day: often about 8 km on foot at the end (1 h 44); Evening: about 20 km (4 h 13)".
+**The line** (`patches/long-walk.patch`, fits bf719b06, trial `longwalk=on`, off by default): "Evening: about 10 km on foot at the end (2 h 03)". It appears for a part of the day when at least half of its trips have a walk of an hour or more at the tapped tile; "often" when it is less than nine in ten. Direction "to": "at the start". The length is that of the walk used most, not an average. Parts with different walks are named apart: "Morning, Day: often about 8 km on foot at the end (1 h 44); Evening: about 20 km (4 h 13)".
 
 **Checked** (`measure/longwalk.mjs`): the travel times that follow from the walks found are those of the map, in all 1,440 hours looked at (60 pairs of place and spot, both directions, at most half a minute apart, which is the rounding). `measure/longwalk_card.mjs`: five spots, laptop and phone size, both directions, one part of the day chosen, two places, trial off: no line in the middle of Gießen and none with the trial off. The line came within 0.4 s after the tap, once 0.6 s; the work is done beside the page's own thread, and most of it is unpacking times.
 
@@ -864,6 +865,33 @@ After the first place the waits lie close together. The first is about 3 to 4 s 
 By area that is a lot, not "only what is unusual". Few people live at most of these spots: only 2,520 residents in all of them together, too few to say how often visitors would meet the line.
 
 **Where it breaks down.** Only the walk at the tapped tile is named, not a long one at the visitor's own place. Not shown for long lists, for "Longest trip" and while comparing. Trips made entirely on foot get no line. Whether readers understand it was not asked. Chromium only, no real phones.
+
+## 34. The card answers at once: "about 2 h 05", then the exact time (works; built as a trial)
+
+**The principle.** What draws the eye is the start of a movement, not movement that goes on steadily (Abrams and Christ 2003, 10.1111/1467-9280.01458, abstract read). Magicians are said to use this. Question here: does something on the page start to move just when the finger heads for it? Continuity was looked at before by the games and film session (its section 32: slider and panel); this is about the card in the first seconds after a tap.
+
+**Found** (`measure/jump.mjs`, interface page bf719b06, one place, 12 spots, zoom 7, 20 Mbit/s and 40 ms). The card opens with "calculating…". When the time comes, "Add as place" slides down by 73 pixels. Yet the map had been coloured there all along: zoomed out, it draws a large tile with a value of its own, and the pointer on a laptop already gets that value as "about 2 h 05". Only the card kept it back.
+
+**Trial `cardnow=on`** (`patches/card-now.patch`, off by default). The card shows the value of the large tile, with the word "about", thinner and grey, until the exact one replaces it. No new data, no extra calculation.
+
+| Middle of 12 taps | Today | With the trial |
+|---|---|---|
+| First number, zoomed out (3 spots looked at) | 0.6 to 1.2 s | 0.01 to 0.03 s |
+| "Add as place" travels | 73 pixels | 18 pixels |
+| It stands still after, phone / laptop | 0.75 / 0.84 s | 0.38 / 0.38 s |
+| A finger that aimed 0.4 s earlier misses it, phone / laptop | 16 / 15% of moments | 4 / 0% |
+
+The last row is calculated, assuming 0.4 s from looking to touching; nobody was watched. "Where is it quicker than here?" still appears only with the exact time.
+
+**How rough is the first number?** (`measure/about.mjs`, whole Germany, 75 taps that met a large tile, one place and three) Off by 4 to 7 minutes in the middle, 9 of 10 within 12 to 15, at most 20.
+
+**When it says nothing rough:** while comparing, while not all places are in, for areas without a connection, and right after a change of the day until the new day's large tiles are there. Checked by `measure/cardnow.mjs` on phone and laptop size: every rough number is marked, every card ends exact and with the same text as without the trial.
+
+**Where it breaks down.** Zoomed in, the exact value is there at once and nothing changes. A number that is corrected after half a second may unsettle some; that is for the owner to judge. Chromium only, no real phones. It does not go on together with `long-walk.patch` without fitting by hand (neighbouring lines).
+
+**Two things met on the way.**
+- On 56b66084 at phone size the map did not finish in 2 of 4 tries when a spot was tapped within 0.3 s after adding a second place. On bf719b06 it finished in all 4; that page needs nothing.
+- On bf719b06 there is now and then a script error (`regionmap.js`, `searchNext`: "stop" is sent to a search that has already ended). It came in 4 longer runs, around changes of day or places. The maps in those runs still finished, and 14 quick double changes of the day did not bring it out. Asking first whether `search` is there, as two other places in the file do, should avoid it; not proven, as the error could not be brought about at will.
 
 ## Reading map
 

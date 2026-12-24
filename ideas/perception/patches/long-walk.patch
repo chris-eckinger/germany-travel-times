@@ -1,8 +1,8 @@
 diff --git a/web/main.js b/web/main.js
-index 7fb7d94b..bfe4d929 100644
+index 066e7191..ec28f11e 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1000,6 +1000,26 @@ function waitLineOf(tile) {
+@@ -1054,6 +1054,26 @@ function waitLineOf(tile) {
    const time = "about " + minutesText(value - wait), isGroup = counted.length > 1 && state.direction === "from";
    return wait >= 0.5 ? isGroup ? time + " if everyone checks the timetable" : "on average " + time + " if you check the timetable" : "";
  }
@@ -28,8 +28,8 @@ index 7fb7d94b..bfe4d929 100644
 +}
  // The tile's time in each part of the day, once every place is in.
  function daypartLineOf(tile) {
-   if (longestShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-@@ -1027,6 +1047,7 @@ function renderSelection() {
+   if (longestShown() || fairnessShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+@@ -1081,6 +1101,7 @@ function renderSelection() {
    element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
    const lines = valueLines(selection.tile, true);
    if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
@@ -38,7 +38,7 @@ index 7fb7d94b..bfe4d929 100644
    // Trial "window": somebody looks for a place to meet there, so the residents come last, and the buttons change places (style.css).
    const residents = tiles.residents(selection.tile) ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 3e13331d..de8afa5d 100644
+index a14e3a66..ffb16cf8 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -351,6 +351,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
@@ -57,7 +57,7 @@ index 3e13331d..de8afa5d 100644
    const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
    function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
    // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
-@@ -853,6 +862,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -871,6 +880,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        }
        if (isOnMap(message.region)) onChange("tiles"); if (chunk.sums) onChange("values");       // the sums of a kept list can be there before their tiles
        if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
@@ -65,7 +65,7 @@ index 3e13331d..de8afa5d 100644
      } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
      } else if (message.type === "nearest") {           // the walks to the stops of additional sets are known: one of them can be the nearest one
        const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
-@@ -893,7 +903,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -911,7 +921,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
      hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
      timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
@@ -75,13 +75,13 @@ index 3e13331d..de8afa5d 100644
      // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
      fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
 diff --git a/web/settings.js b/web/settings.js
-index 7d78163c..99426696 100644
+index 537c0273..b5854a51 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -198,6 +198,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
- // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+@@ -200,6 +200,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
  // look: what to look for, one short sentence.
  export const TRIALS = [
+   { key: "fairness", label: "Fairness", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off", look: "With two or more places: tap a tile, and choose \u201cShort and fair\u201d or \u201cFairness %\u201d under \u201cShow\u201d. Do you see where all travel about equally long?" },
 +  { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
    { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press Now: is it clear which trips the map then shows?" },
    { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "In a dark room: is the page easier on the eyes, and can you still tell the colours apart?" },
