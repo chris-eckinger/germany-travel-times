@@ -75,6 +75,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 64 | **The middle of Ireland is at its edge** | picture for the launch, a story | by bus and train Dublin is the easiest place to meet, 3 h 34 on average, even without everybody who lives near it; Uisneach, the middle in legend, 7 h 10 | a picture, nothing to build |
 | 65 | **Ten more minutes, twice the homes** (where to live) | finding, a sentence for the help | in a large city 40 minutes to work instead of 30 brings 2.4 times as many homes, for two workplaces 3.1 times | suggested as text, nothing to build |
 | 66 | **Brothers and sisters share the visits to a parent** | finding, an example | equally often costs the furthest child four times the hours of the nearest; equally long gives the nearest 65 to 81% of the visits | nothing to build |
+| 67 | **How many towns can a group choose from?** | finding, a line for the help | within 10 minutes of the shortest average 2 places for three people, within 20 minutes 5, within 30 minutes 12 | suggested as text, nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2167,6 +2168,33 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** Nothing to build: with the children's homes as places and the parent's tile chosen, the page shows every trip. A good example for the page besides friends and jobs.
 
+## 67. How many towns can a group choose from?
+
+**Principle.** The counterpart of section 65 for a meeting. In negotiations it helps to have several offers on the table that are about equally good, because people then can choose by what else matters to them. Small savings of time hardly count for many: in a Swedish survey people turned down savings of less than 10 to 15 minutes whatever the price ([Hultkrantz and Mortazavi 2001](https://doi.org/10.3828/jtep.2001.35.2.285), abstract). So how many towns are left if the average may be a little longer than the shortest?
+
+**Test** (`ten_minutes_more_towns.py`). 3,000 random groups for each size, living in 23 cities; 698 places with 20,000 residents or more, 80 of them with 100,000; Mon-Thu average, waiting included. A place counts with its best-connected tile within about 2 km of the centre. Middle case.
+
+| Average may be longer by | 2 people | 3 people | 6 people | Longest trip, 3 people |
+|---|---|---|---|---|
+| 5 min | 2 places | 1 | 1 | up to 6 min shorter |
+| 10 min | 4 | 2 | 2 | 12 |
+| 15 min | 6 | 3 | 3 | 18 |
+| **20 min** | **9** | **5** | **4** | **25** |
+| 30 min | 18 | 12 | 14 | 38 |
+
+- **Within 10 minutes there is little to choose:** for three people in 38% of the groups only a single place. This agrees with section 21.
+- **From 20 minutes on there is a real choice:** in the middle case five places for three people, three of them large; hardly any group is left with only one.
+- **The choice also makes it fairer:** among the places within 20 minutes there is one where the longest trip is 25 minutes shorter on average.
+- Hamburg, Köln and München: Frankfurt first, Köln 2 minutes more, Hannover 3, Fulda 4, Würzburg 8, Mannheim 13, Göttingen 18.
+
+**What it means here.** The colours show this already, if one looks not only at the darkest spot but at the next lighter colours. A possible line for the help: "Look at the next lighter colours too: with 20 minutes more, a group often has several towns to choose from."
+
+**Where the comparison breaks.** 20 minutes is the average; for one person in the group it can be an hour more. That is why a look at the single trips belongs to it.
+
+**Limits.** People live in 23 cities, not in villages. The list of places (GeoNames, CC BY 4.0) contains some parts of cities and leaves out one of two places with the same name; the numbers of places are therefore rough. The survey is about trading time for money, not about meetings; I read only its abstract.
+
+**Would a visitor notice it, and miss it?** The line in the help perhaps. A list of the towns would be a ranking, which is not wanted unasked.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2297,3 +2325,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 58. Middle of Ireland (section 64): inputs as in point 43 with `ireland`; `middle_of_ireland.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 4` (4 minutes on 4 processors), `middle_of_ireland.py read` (writes the picture too).
 59. Ten more minutes (section 65): `ten_minutes.py <folder as in point 56>`, about 20 seconds.
 60. Visits to a parent (section 66): `visiting_parents.py <numbers>`, a few seconds.
+61. Choice of towns (section 67): `ten_minutes_more_towns.py <numbers> <GeoNames DE.txt>`, under a minute.
