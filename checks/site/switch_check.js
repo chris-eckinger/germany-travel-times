@@ -87,7 +87,7 @@ const server = http.createServer((request, response) => {
     check("a place from before the small tiles and one abroad are there", same(found.places, [["From before", 1], ["Paris", 3]]), found.places);
     check("a place outside the map stays kept and is told", found.away === 1 && foundKept.places.length === 3 && await second.evaluate(() => !document.getElementById("awayNote").hidden && document.getElementById("awayText").textContent.startsWith("1 place")), [found.away, foundKept.places.length]);
     check("a list across a border is whole", same(found.lists, [["Two countries", [["A", 1], ["B", 2]]]]), found.lists);
-    check("the time filter and Sunday stay", found.filterMinutes === 180 && foundKept.kindOfDay === "sunday", [found.filterMinutes, foundKept.kindOfDay]);
+    check("Sunday stays; the time filter starts at all on a new visit", found.filterMinutes === 0 && foundKept.kindOfDay === "sunday", [found.filterMinutes, foundKept.kindOfDay]);
     await older.close();
 
     // 3. Links that were shared.

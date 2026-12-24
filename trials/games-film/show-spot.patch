@@ -1,0 +1,112 @@
+diff --git a/docs/index.html b/docs/index.html
+index b1c0205..4901423 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -55,6 +55,7 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
+       <div id="selectionValues" class="note"></div>
+       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
+       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
++      <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
+     </div>
+   </div>
+ 
+diff --git a/docs/page/main.js b/docs/page/main.js
+index e1ecdf0..3f8e21b 100644
+--- a/docs/page/main.js
++++ b/docs/page/main.js
+@@ -627,6 +627,26 @@ function openLinkedList(linked) {
+   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight })); state.selection = null; }
+   return true;
+ }
++// Trial "look": a link to one spot of the map ("look here"). It holds the middle of the chosen tile and nothing of the sender's places;
++// whoever opens it sees the time from the own places, which stay in the own browser.
++let spot = null;
++const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return trialChoice("look") === "on" && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
++async function shareSpot() {
++  const [latitude, longitude] = tiles.point(state.selection.tile), button = element("spotButton");
++  const url = location.origin + location.pathname + [linkFragment() || "#", "spot=" + (latitude / 1e7).toFixed(4) + "," + (longitude / 1e7).toFixed(4), trialFragmentPart()].filter(Boolean).join("&").replace("#&", "#");
++  if (navigator.share && isPhoneDevice()) { navigator.share({ url }).catch(() => { /* closed again */ }); return; }
++  try { await navigator.clipboard.writeText(url); } catch (error) { prompt("Copy this link:", url); return; }
++  button.textContent = "Link copied"; clearTimeout(shareSpot.timer); shareSpot.timer = setTimeout(() => { button.textContent = "Show this spot to others"; }, 2500);
++}
++// Shows the spot of a link, with the visitor's own places in view if there are any.
++async function showSpot() {
++  if (!spot || !(await selectPoint(spot[0], spot[1], "", false))) return;
++  const points = state.places.map((place) => tiles.point(place.tile).map((value) => value / 1e7));
++  mapView.setHere({ latitude: spot[0], longitude: spot[1], name: "Look here" });
++  // Clear of the card, which on phones lies on the upper half of the map, and on wide screens at the left.
++  const isNarrow = narrowScreen.matches, height = mapView.map.getContainer().clientHeight;
++  mapView.map.fitBounds(boundsAround([...points, spot]), { padding: isNarrow ? { top: Math.min(400, height * 0.5), bottom: Math.min(210, height * 0.27), left: 40, right: 40 } : { top: 80, bottom: 80, left: 420, right: 80 }, maxZoom: settings.zoomAfterAdding, duration: 0 });
++}
+ async function copyLink() {
+   const link = linkToShownList(), button = element("listLink");
+   let isCopied = false;
+@@ -653,7 +673,7 @@ function setUpLists() {
+   };
+   element("listLink").onclick = copyLink;
+   // An address typed or pasted into the open page.
+-  addEventListener("hashchange", () => { const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
++  addEventListener("hashchange", () => { const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } if (spotInAddress()) { spot = spotInAddress(); showSpot(); } followAddress(); });
+   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
+   // Clearing asks first only when the places would be lost: several of them that are in no list.
+   element("placesClear").onclick = () => {
+@@ -789,6 +809,9 @@ function renderSelection() {
+   if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
+   if (tiles.residents(selection.tile)) lines.push(residentsText(selection.tile) + " residents in this tile");
+   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
++  const isSpot = Boolean(spot) && tiles.at(spot[0], spot[1]) === selection.tile;
++  if (isSpot && !state.places.length) lines.unshift("<b>Somebody shows you this spot.</b> Search where you start, and you see how long it takes you.");
++  element("spotButton").hidden = trialChoice("look") !== "on" || placeNumber >= 0;      // an own place is not passed on
+   element("selectionValues").innerHTML = lines.join("<br>");
+   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
+   const button = element("addPlaceButton");
+@@ -801,7 +824,7 @@ async function addResultAsPlace(result) {
+   if (!(await selectPoint(result.latitude, result.longitude, result.label, false))) return;
+   addSelectionAsPlace();
+   if (state.places.length) showSurroundings();
+-  if (state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
++  if (!spot && state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
+   element("searchInput").value = "";
+ }
+ // Says so when nothing joins the place added last to the others. That is known only once the station it lies at is.
+@@ -823,6 +846,7 @@ function addSelectionAsPlace() {
+   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
+   // Only when the page moved the map there and the visitor has not moved it since.
+   if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
++  if (spot) showSpot();                              // the question was how long it takes to there
+ }
+ function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
+ 
+@@ -1124,7 +1148,8 @@ async function start() {
+   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
+   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
+   element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
+-  element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
++  element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
++  element("spotButton").onclick = shareSpot;
+   // With the keyboard (detail 0) the next step after adding a place is the next search.
+   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
+   element("creditsButton").onclick = () => mapView.openCredits();
+@@ -1197,6 +1222,7 @@ async function start() {
+     await listsLoaded;
+     if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
+   }
++  spot = spotInAddress(); if (spot) showSpot();
+   addressFollows = true; renderLists();
+   listsLoaded.then(() => renderLists());
+   refreshValues();
+diff --git a/docs/page/settings.js b/docs/page/settings.js
+index cbbd136..14c99d3 100644
+--- a/docs/page/settings.js
++++ b/docs/page/settings.js
+@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
