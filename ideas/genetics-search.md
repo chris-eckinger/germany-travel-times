@@ -1104,8 +1104,8 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 
 **Checked.** `region_page_check.js`, short form, laptop and phone size, Chromium: 21 checks passed, all travel times as in the full search.
 
-**What follows.** Worth taking: about 1.5 seconds sooner to the first tiles for everyone who comes back with a place or opens a link to a city, for one short step more when the tiles are made. The patch fits the newest state.
+**What follows.** Worth taking: about 1.5 seconds sooner to the first tiles for everyone who comes back with a place, for one short step more when the tiles are made. The patch fits the newest state.
 
-**Limits.** Simulated line, one town here (Göttingen gave the same with an earlier form). Safari, Firefox and real phones not tried, nor `pack_all.sh` as a whole: the pieces were cut from the packed page. Zooming out later loads the other pieces one by one.
+**Limits.** Simulated line, one town here (Göttingen gave the same with an earlier form). Safari, Firefox and real phones not tried, nor `pack_all.sh` as a whole: the pieces were cut from the packed page. Zooming out later loads the other pieces one by one. Opening a shared link was not measured: if the page starts with the whole map there, it is as before.
 
 **Looked at and left:** places of the same name (in the literature the other places in a text tell which one is meant; abstracts only). The address search already favours what lies near the middle of the map, and `namesakes.patch` of the perception session does the rest.
