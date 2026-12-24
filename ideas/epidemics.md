@@ -162,6 +162,11 @@ Avignon follows Paris after one day, Versailles after six, Lille after nineteen.
 
 - **Sentinel places** (few places that tell about all others; [Leskovec and others 2007](https://doi.org/10.1145/1281192.1281239), abstract): the same question as "which 8 places stand for a long list?" (`astro-physics.md`, 5d and 5e, tried there). One thought remains open: [Colman and others 2019](https://doi.org/10.1371/journal.pcbi.1007517) (abstract) advise spreading the sentinels over the regions where a network falls into parts, and choosing the hubs where a few places dominate.
 
+- **Neighbours in step.** Epidemics run in step where many people commute, and big towns lead the small ones around them ([Viboud and others 2006](https://doi.org/10.1126/science.1125237), abstract; [Grenfell and others 2001](https://doi.org/10.1038/414716a), title only). On the map: where do neighbours stop behaving alike? Found four times already (`hidden-borders.md`; `living-navigation.md`, 41; `earth-weather.md`, 7; `games-film.md`, 25). Not repeated.
+- **Many paths instead of one.** Counting all paths forecasts the arrival better than the shortest alone ([Iannelli and others 2017](https://doi.org/10.1103/physreve.95.012313), abstract). For a visitor this is the second way when the first fails: `living-navigation.md`, 13, and `genetics-search.md` ("Two harmless failures"). Not repeated.
+- **Many starts at once** is the nearest of many places (`fair-division.md`, `nearest_of_many.png`). Not repeated.
+- **Ring vaccination** (work around the known case first) is "sharpen where a colour could still change" (`games-film.md`, 3) and "calculate only what changed" (session on regions). Not repeated.
+
 ## Map of the reading
 
 | Branch | Read | Open |
