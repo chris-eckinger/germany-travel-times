@@ -1,7 +1,7 @@
 stations of germany within 500 m of one of belgium: 304; of belgium: 543
   1147 m apart with the same name, taken for one if trips confirm it: Dolhain-Gileppe | Dolhain-Gileppe
 
-== weekday: trips touching the common stations: germany 19,393, belgium 34,767
+== weekday: trips touching the common stations: germany 19,408, belgium 34,767
   matched trips by line (germany, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 14 = 14: 70, 7, 20, 240
     one kept, rail NJ = NJ: 1, 8, 3, 60
@@ -48,7 +48,7 @@ stations of germany within 500 m of one of belgium: 304; of belgium: 543
        1  germany's feed, partly inside belgium: bus 14 (Aachener Straßenbahn)
        1  belgium's feed, partly inside germany: bus 14 (LETEC)
 
-== friday: trips touching the common stations: germany 19,706, belgium 35,004
+== friday: trips touching the common stations: germany 19,721, belgium 35,004
   matched trips by line (germany, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 14 = 14: 71, 7, 20, 240
     one kept, rail NJ = NJ: 1, 6, 4, 120
@@ -469,7 +469,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 9:57 > KELMIS B.B.L. 10:33
   other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 10:30 > Eupen, Bushof 10:52
   other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 10:57 > KELMIS B.B.L. 11:33
-== weekday: 73 joined trips with 2,673 hops take the place of 209 trips of germany and 73 of belgium; 568 hops not covered; places where the joined trip changes station 5; 2,790 bytes
+== weekday: 73 joined trips with 2,673 hops take the place of 209 trips of germany and 73 of belgium; 568 hops not covered; places where the joined trip changes station 5; 2,782 bytes
 
 == friday: trips per border section, both directions (germany's feed, belgium's feed, joined)
   bus      0    4     4   ALLMUTHEN Zoll - HERGERSBERG Dorf
@@ -549,7 +549,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 10:30 > Aachen, Bushof 11:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 10:30 > Eupen, Bushof 10:52
   other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 710 (LETEC) WELKENRAEDT Gare SNCB 10:57 > KELMIS B.B.L. 11:33
   other bus number, kept apart: germany 24 (Aachener Straßenbahn) Kelmis, Bruch 11:30 > Aachen, Bushof 12:00 | belgium 396 (LETEC) KELMIS B.B.L. (Fischenich) 11:30 > Eupen, Bushof 11:52
-== friday: 74 joined trips with 2,698 hops take the place of 210 trips of germany and 74 of belgium; 617 hops not covered; places where the joined trip changes station 5; 2,822 bytes
+== friday: 74 joined trips with 2,698 hops take the place of 210 trips of germany and 74 of belgium; 617 hops not covered; places where the joined trip changes station 5; 2,830 bytes
 
 == saturday: trips per border section, both directions (germany's feed, belgium's feed, joined)
   bus      4    0     4   Aachen station west (Henricistraße) - Brussels-North train station
@@ -627,7 +627,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:10 > Maastricht, Station (Bus) 19:14 | belgium 78 (LETEC) MAASTRICHT Station (Perron D) 19:10 > VISE Place des Déportés 19:37
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 19:49 > Maastricht, Station (Bus) 20:44 | belgium 396 (LETEC) VAALS Busstation 20:03 > KELMIS B.B.L. (Fischenich) 20:24
   other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 20:49 > Maastricht, Station (Bus) 21:44 | belgium 396 (LETEC) VAALS Busstation 21:03 > KELMIS B.B.L. (Fischenich) 21:24
-== saturday: 67 joined trips with 2,572 hops take the place of 200 trips of germany and 75 of belgium; 446 hops not covered; places where the joined trip changes station 23; 2,719 bytes
+== saturday: 67 joined trips with 2,572 hops take the place of 200 trips of germany and 75 of belgium; 446 hops not covered; places where the joined trip changes station 23; 2,711 bytes
 
 == sunday: trips per border section, both directions (germany's feed, belgium's feed, joined)
   bus      2    0     2   Aachen station west (Henricistraße) - Brussels-North train station
@@ -706,4 +706,4 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 380 (Flixbus) Münster Frie-Vendt-Platz 8:40 > Lille 17:35 | belgium A3 (De Lijn) Boechout P+R Boechout 14:51 > Merksem P+R Merksem perron 2 15:48
   run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Frankfurt (Main) Hauptbahnhof 6:34 > Bruxelles Midi 9:35 | belgium IC (NMBS/SNCB) Brussels Airport-Zaventem 9:13 > Oostende 12:12
   run apart beyond the shared part, kept apart: germany ICE 79 (DB Fernverkehr AG) Frankfurt (Main) Hauptbahnhof 8:33 > Bruxelles Midi 11:35 | belgium IC (NMBS/SNCB) Brussels Airport-Zaventem 11:13 > Oostende 14:12
-== sunday: 43 joined trips with 1,721 hops take the place of 173 trips of germany and 51 of belgium; 223 hops not covered; places where the joined trip changes station 16; 2,407 bytes
+== sunday: 43 joined trips with 1,721 hops take the place of 173 trips of germany and 51 of belgium; 223 hops not covered; places where the joined trip changes station 16; 2,399 bytes

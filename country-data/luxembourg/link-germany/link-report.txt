@@ -420,7 +420,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 263 (GmbH) Ortsmitte, Wochern Perl 7:45 > Kindergarten, Perl 8:13 | luxembourg 402 (Régime Général des Transports Routiers) Nennig, Bahnhof 8:00 > Luxembourg, Gare Rocade 9:04
   other bus number, kept apart: germany 250 (GmbH) Merchinger Str., Merzig 13:10 > Ortsmitte, Butzdorf Perl 14:13 | luxembourg 402 (Régime Général des Transports Routiers) Nennig, Bahnhof 14:00 > Luxembourg, Gare Rocade 14:56
   other bus number, kept apart: germany 235 (Stadtwerke Trier) Greimerath, Hochwaldstraße 16:19 > Trier, Hauptbahnhof 17:14 | luxembourg 303 (Régime Général des Transports Routiers) Senningerberg, Héienhaff 16:19 > Trier, Hauptbahnhof (Bus) 17:13
-== weekday: 47 joined trips with 926 hops take the place of 127 trips of germany and 76 of luxembourg; 90 hops not covered; places where the joined trip changes station 0; 2,032 bytes
+== weekday: 47 joined trips with 926 hops take the place of 127 trips of germany and 76 of luxembourg; 90 hops not covered; places where the joined trip changes station 0; 2,024 bytes
 
 == friday: trips per border section, both directions (germany's feed, luxembourg's feed, joined)
   bus      0    3     3   Aspelt, Am Grëndchen - Schengen-Lyzeum, Perl
@@ -593,7 +593,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 410 (Stadtwerke Trier) Bitburg, ZOB 17:32 > Luxemburg, Hugo Gernsback 18:52 | luxembourg 250 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 17:55 > Junglinster, Op der Gare 18:36
   other bus number, kept apart: germany 410 (Stadtwerke Trier) Bitburg, ZOB 19:32 > Luxemburg, Hugo Gernsback 20:52 | luxembourg 250 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 19:55 > Junglinster, Op der Gare 20:36
   other bus number, kept apart: germany 260 (GmbH) Bahnhof, Merzig 7:51 > Bahnhof, Nennig Perl 8:54 | luxembourg 402 (Régime Général des Transports Routiers) Luxembourg, Gare Rocade 8:00 > Nennig, Bahnhof 8:51
-== saturday: 46 joined trips with 920 hops take the place of 118 trips of germany and 73 of luxembourg; 57 hops not covered; places where the joined trip changes station 0; 1,904 bytes
+== saturday: 46 joined trips with 920 hops take the place of 118 trips of germany and 73 of luxembourg; 57 hops not covered; places where the joined trip changes station 0; 1,896 bytes
 
 == sunday: trips per border section, both directions (germany's feed, luxembourg's feed, joined)
   bus      0    9     9   Bahnhofstr., Perl - Schengen, Ennen am Doref
