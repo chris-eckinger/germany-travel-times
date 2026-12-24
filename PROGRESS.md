@@ -6,13 +6,15 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 11:32 UTC (17d70550, link picture b8ba68db):** the ideas said yes to are part of the page for everyone, those said no to are gone, "Show tiles" has two handles. The site is 652 MB; it keeps the files of pages opened on 2e9ccb0b and 7fe107a2, no longer those of e9584d04.
+**Live since 24 December 2026, 12:04 UTC (f8e2b87c):** thirteen new trials, the grey outside "Show tiles" goes by the colours beside it, repairs from a tester. The map starts without an example. The site is 653 MB; it keeps the files of pages opened on b8ba68db and 2e9ccb0b. After each publication `prototype/compare_with_served.py` compares what the page names with what is served.
+
+**Known in it:** on small phones a long card runs under the bottom bar and cannot be scrolled: at 320 x 640 with seven card trials together (315 pixels hidden) and slightly with `week` alone, at 390 x 844 only with all trials on. A greatest height with scrolling, as on the laptop, would help.
 
 **Known in it:** the trial `before` sometimes shows no line after "Show me" (4 of 12 tries, 1 of 12 on 2e9ccb0b; the machine was busy with other checks). The cause is not found; `finished()` in `showGuide` or `keepLineBefore` in `web/main.js` is where to look. Two checks are behind the page: `picture_words_check.js` expects the earlier colour for "over 24 h", and `printing_check.js` compares the status line before the calculation in the background is over. `range_slider_check.js` expects a closer view than the page opens with; from far away "hardly any" stands beside the times, rightly.
 
 **Before that, live from 24 December 2026, 09:54 UTC (7fe107a2):** the page no longer stays at "Calculating" after a second place and a quick change of day; the fourth list of trials. **From 08:59 UTC (e9584d04):** the new timetable version.
 
-**Room for the walks update:** the site is 652 MB since 11:32 UTC. The walks update goes without `KEEP_ALSO`, and no other large data update comes right before it.
+**Room for the walks update:** the site is 653 MB since 12:04 UTC. The walks update goes without `KEEP_ALSO`, and no other large data update comes right before it.
 
 **In every update** the net for closed pages in the head of the published `index.html` must stay. Page files alone are packed with `prototype/program_files_anew.py`, so that the data keeps its names and the repository hardly grows.
 
