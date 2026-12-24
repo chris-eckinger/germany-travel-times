@@ -2,6 +2,7 @@
 // It takes the place of site_check.js there, which asks for the values of all tiles at once; this page never has them.
 //     node checks/site/region_page_check.js <served folder> <page in it, "" for its root> <site folder with the whole timetables> [laptop|phone] [chromium|firefox|webkit] [trial] [quick] [answers=<file>]
 // Example, for a page made by prototype/pack_trial.py in x/trial beside x/vendor:  node checks/site/region_page_check.js x trial/ docs trial
+// Example, for the site as launch.py lays it out in x (page at the root, its files in x/page with a stamp in their names):  node checks/site/region_page_check.js x "" docs trial
 // "trial": files that countries.json names and only the older page used may be missing; they are counted, not failed.
 // "quick": ends after the first place. "answers=<file>": keeps the results of the full search there and uses them again for the same data (it takes 3 to 4 minutes a view).
 // The values are compared with checks/site/full_search.mjs, one search over the whole timetable without regions, for the same data. It runs first, one
@@ -10,6 +11,12 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const [servedFolder, pageFolder, wholeFolder, ...options] = process.argv.slice(2); if (wholeFolder === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
 const sizes = ["laptop", "phone"].filter((one) => options.includes(one)), engineName = ["firefox", "webkit"].find((one) => options.includes(one)) || "chromium", isTrial = options.includes("trial"), isQuick = options.includes("quick"), keptFile = (options.find((one) => one.startsWith("answers=")) || "").slice(8);
 const root = path.resolve(servedFolder), pageRoot = path.join(root, pageFolder), site = path.resolve(wholeFolder), pageAddress = address + pageFolder, began = Date.now(), outcomes = [], screenshots = path.join(__dirname, "screenshots");
+// Where the page's own files lie: beside index.html, or in page/ once launch.py has laid the site out, with a stamp in their names that main.js asks for.
+const filesFolder = !fs.existsSync(path.join(pageRoot, "regions.json")) && fs.existsSync(path.join(pageRoot, "page", "regions.json")) ? "page/" : "", filesRoot = path.join(pageRoot, filesFolder), filesAddress = pageAddress + filesFolder;
+const start = fs.readFileSync(path.join(filesRoot, "main.js"), "utf8"), codeOf = (name) => { const stamped = new RegExp("\\b" + name + "-[0-9a-f]+\\.js").exec(start); return fs.readFileSync(path.join(filesRoot, stamped ? stamped[0] : name + ".js"), "utf8"); };
+// Other timetables give other values, and the full search takes minutes: so this is looked at first.
+const tablesOf = (folder) => Object.values(JSON.parse(fs.readFileSync(path.join(folder, "manifest.json"), "utf8")).days).map((day) => day.file.file).sort().join();
+if (tablesOf(filesRoot) !== tablesOf(site)) { console.log("The page and the folder with the whole timetables hold different timetables (manifest.json), so their values cannot be compared. Laid out by launch.py, the root can hold older ones: name the folder the page was packed from."); process.exit(2); }
 let sizeNow = "";
 const say = (text) => console.log(((Date.now() - began) / 1000).toFixed(0).padStart(4) + " s " + sizeNow.padEnd(7) + text);
 const check = (name, passed, detail) => { outcomes.push({ sizeNow, name, passed: Boolean(passed) }); say((passed ? "ok      " : "FAILED  ") + name + (detail === undefined ? "" : "  (" + (typeof detail === "string" ? detail : JSON.stringify(detail)) + ")")); };
@@ -52,22 +59,23 @@ function meanOf(hoursOfPlaces, weights, shares) {       // null: from one of the
 // ---- the files ------------------------------------------------------------------------------------------------------
 async function checkFiles() {
   const named = (value, found = new Set()) => { if (typeof value === "string") { if (/^data\/.+\.\w+$/.test(value)) found.add(value); } else if (value && typeof value === "object") for (const one of Object.values(value)) named(one, found); return found; };
-  const answers = async (names) => { const wrong = []; let bytes = 0; const list = [...names]; await Promise.all(Array.from({ length: 8 }, async () => { while (list.length) { const name = list.pop(), answer = await fetch(pageAddress + name).catch(() => null); if (answer && answer.ok) bytes += (await answer.arrayBuffer()).byteLength; else wrong.push(name); } })); return { wrong, bytes }; };
-  const countries = readJson(path.join(pageRoot, "countries.json")), all = named(countries), own = new Set(); for (const country of Object.values(countries.countries)) { named(country.stations, own); named(country.outline, own); }
+  const answers = async (names) => { const wrong = []; let bytes = 0; const list = [...names]; await Promise.all(Array.from({ length: 8 }, async () => { while (list.length) { const name = list.pop(), answer = await fetch(filesAddress + name).catch(() => null); if (answer && answer.ok) bytes += (await answer.arrayBuffer()).byteLength; else wrong.push(name); } })); return { wrong, bytes }; };
+  const countries = readJson(path.join(filesRoot, "countries.json")), all = named(countries), own = new Set(); for (const country of Object.values(countries.countries)) { named(country.stations, own); named(country.outline, own); }
   const whole = await answers(all), needed = await answers(own), text = ({ wrong, bytes }, set) => `${set.size} files, ${(bytes / 1e6).toFixed(0)} MB` + (wrong.length ? `; missing ${wrong.length}: ${wrong.slice(0, 3).join(", ")}` : "");
   if (isTrial) say("note    files named in countries.json, those of the older page included: " + text(whole, all)); else check("every file named in countries.json answers", !whole.wrong.length, text(whole, all));
   check("stations and outline of every country answer", !needed.wrong.length, text(needed, own));
-  const cut = named(readJson(path.join(pageRoot, "regions.json"))), ofCut = await answers(cut); check("every timetable file named in regions.json answers", cut.size > 1 && !ofCut.wrong.length, text(ofCut, cut));
-  const code = fs.readFileSync(path.join(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", index.shapes || "shapes.bin", index.stationsMap || "stations-map.bin", ...index.regions.flatMap(({ a, b, c, names }) => [a, b, c, names].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
+  const cut = named(readJson(path.join(filesRoot, "regions.json"))), ofCut = await answers(cut); check("every timetable file named in regions.json answers", cut.size > 1 && !ofCut.wrong.length, text(ofCut, cut));
+  const code = codeOf("regionmap"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(filesRoot, folder, "index.json")), tiles = new Set(["index.json", index.shapes || "shapes.bin", index.stationsMap || "stations-map.bin", ...index.regions.flatMap(({ shape, a, b, c, names }) => [shape, a, b, c, names].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
   check("every tile file named in the index of the regions answers", tiles.size > 10 && !ofTiles.wrong.length, text(ofTiles, tiles));
 }
 
 // ---- the visit ------------------------------------------------------------------------------------------------------
 async function visit(size, answers, longList) {
   sizeNow = size; const isPhone = size === "phone", browser = await playwright[engineName].launch(), look = isPhone ? { viewport: { width: 390, height: 844 }, hasTouch: true, ...(engineName === "firefox" ? {} : { isMobile: true }) } : { viewport: { width: 1366, height: 800 } };
-  const context = await browser.newContext(look), page = await context.newPage(), errors = [], hosts = new Set(), notFound = [], asked = []; let blocked = null, blockedCount = 0;
+  const context = await browser.newContext(look), page = await context.newPage(), errors = [], hosts = new Set(), notFound = [], workers = []; let blocked = null, blockedCount = 0;
   page.on("pageerror", (error) => { if (!(blockedCount && /could not be downloaded/.test(error.message))) errors.push(error.message); }); page.on("crash", () => check("the page does not crash", false));
-  page.on("request", (request) => { const url = new URL(request.url()); if (url.protocol.startsWith("http") && url.hostname !== "localhost") hosts.add(url.hostname); else asked.push(url.pathname.split("/").pop()); });
+  page.on("request", (request) => { const url = new URL(request.url()); if (url.protocol.startsWith("http") && url.hostname !== "localhost") hosts.add(url.hostname); });
+  page.on("worker", (worker) => workers.push(new URL(worker.url()).pathname.split("/").pop()));               // started, not only downloaded: index.html loads every program file
   page.on("response", (response) => { if (response.status() === 404) notFound.push(new URL(response.url()).pathname); });
   await context.route((url) => url.hostname === "photon.komoot.io", (route) => { const text = (new URL(route.request().url()).searchParams.get("q") || "").toLowerCase(), found = PLACES.filter((one) => one.name.toLowerCase().startsWith(text.slice(0, 4))); return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: found.map((one) => ({ type: "Feature", geometry: { type: "Point", coordinates: [one.point[1], one.point[0]] }, properties: { osm_type: "N", osm_id: 1, osm_key: "railway", osm_value: "station", type: "house", name: one.name + " station", city: one.name, country: one.name === "København" ? "Danmark" : "Deutschland", countrycode: one.name === "København" ? "DK" : "DE" } })) }) }); });
   await context.route((url) => Boolean(blocked && blocked.test(url.pathname)), (route) => { blockedCount++; return route.abort("connectionreset"); });
@@ -121,7 +129,7 @@ async function visit(size, answers, longList) {
   }
   const choose = async (group, value) => { await panel(true); await press(`#${group} button[data-value="${value}"]`); await sleep(100); const took = await settle(); await panel(false); return took; };
   const chip = async (name) => { await panel(true); const button = page.locator("#daypartBar .chip", { hasText: name }).first(); if (isPhone) await button.tap(); else await button.click(); await settle(); await panel(false); };
-  const reload = async (to = pageAddress) => { asked.length = 0; const from = Date.now(); await page.goto("about:blank"); await page.goto(to, { waitUntil: "commit" }); const map = await until(() => globalThis.germanyTravelTimes && germanyTravelTimes.drawn() && germanyTravelTimes.drawn().count > 0, 90); return { map: map === null ? null : (Date.now() - from) / 1000 }; };
+  const reload = async (to = pageAddress) => { workers.length = 0; const from = Date.now(); await page.goto("about:blank"); await page.goto(to, { waitUntil: "commit" }); const map = await until(() => globalThis.germanyTravelTimes && germanyTravelTimes.drawn() && germanyTravelTimes.drawn().count > 0, 90); return { map: map === null ? null : (Date.now() - from) / 1000 }; };
   const shoot = async (name) => { fs.mkdirSync(screenshots, { recursive: true }); await page.screenshot({ path: path.join(screenshots, `region-page-${size}-${name}.png`) }); };
   try {
     // --- first visit, no place
@@ -154,12 +162,14 @@ async function visit(size, answers, longList) {
     // --- the next visit
     const kept = await until(async () => (await germanyTravelTimes.regionMap.usageOfKept()).count >= 3, 60); check("the searches are kept in the browser", kept !== null);
     const second = await reload(); const complete = await settle(); check("the next visit has the places, the weights and the colours again", second.map !== null && complete !== null && await page.evaluate(() => germanyTravelTimes.state.places.map((place) => place.weight).join()) === "1,3,1", `map ${second.map === null ? "never" : second.map.toFixed(1)} s, then complete ${complete === null ? "never" : complete.toFixed(1)} s`);
-    check("it needs no new search", await searches() === 0 && !asked.some((name) => /^regionsearch|^regionhelper/.test(name)), await searches()); await compare("its values are the same", FEW.slice(0, 4), PLACES, [1, 3, 1]);
+    check("it needs no new search", await searches() === 0 && !workers.some((name) => /^regionsearch|^regionhelper/.test(name)), { searches: await searches(), workers }); await compare("its values are the same", FEW.slice(0, 4), PLACES, [1, 3, 1]);
     // --- a place is removed, then all
     await panel(true); await (isPhone ? page.locator("#placesList .placeRow button[title=Remove]").nth(1).tap() : page.locator("#placesList .placeRow button[title=Remove]").nth(1).click()); await sleep(200); await settle(); await panel(false); await compare("without the second place", FEW.slice(0, 4), [PLACES[0], PLACES[2]]);
     // --- a file that does not come
-    blocked = /\/[abc]-[0-9a-f]+(\.[0-9a-f]+)?\.bin$/; const lost = await reload(); await sleep(4000); await jump([61.5, 15.5], 9); await sleep(20000); const said = [await textOf("#startNote"), await textOf("#failureNote"), await textOf("#statusLine")].join(" | "); blocked = null;
-    check("when tile files do not come, the page says so", blockedCount > 0 && /connection|try again|download/i.test(said), said.slice(0, 160)); check("it says so in words for visitors, without addresses of program files", !/https?:|\.js\b/.test(said)); await shoot("4-no-connection");
+    blocked = /\/[abc]-[0-9a-f]+(\.[0-9a-f]+)?\.bin$/; const lost = await reload(); await sleep(4000); await jump([61.5, 15.5], 9);
+    // The page tries again by itself, and its words go while it does: so they are watched for, not read at one moment.
+    const isTold = (text) => /connection|try again|download|could not/i.test(text); let said = ""; for (const from = Date.now(); Date.now() - from < 45000 && !isTold(said); await sleep(200)) said = [await textOf("#startNote"), await textOf("#failureNote"), await textOf("#statusLine")].join(" | "); blocked = null;
+    check("when tile files do not come, the page says so", blockedCount > 0 && isTold(said), said.slice(0, 160)); check("it says so in words for visitors, without addresses of program files", !/https?:|\.js\b/.test(said)); await shoot("4-no-connection");
     const again = page.locator("#startNote button", { hasText: /try again/i }).first(); if (await again.isVisible().catch(() => false)) { if (isPhone) await again.tap(); else await again.click(); } await sleep(1500); await until(() => Boolean(globalThis.germanyTravelTimes), 60); const recovered = await settle(60); if (recovered === null) { await reload(); }
     check("it goes on when the connection is back" + (recovered === null ? "" : " (without a reload by hand)"), recovered !== null || await settle(60) !== null, lost.map === null ? "no map while blocked" : undefined);
     // --- a list by its link
@@ -180,8 +190,8 @@ async function visit(size, answers, longList) {
   try {
     await checkFiles(); if (outcomes.some((one) => !one.passed)) say("note    files are missing; the rest of the check may fail for that reason");
     // What the page offers decides what is searched.
-    const settingsText = fs.readFileSync(path.join(pageRoot, "settings.js"), "utf8"), listOf = (name) => [...(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\][;.]`).exec(settingsText) || ["", ""])[1].matchAll(/key: "(\w+)"/g)].map((one) => one[1]), kinds = listOf("KINDS_OF_DAY"), tickets = listOf("TICKET_MODES");
-    const lists = fs.existsSync(path.join(pageRoot, "lists.json")) ? readJson(path.join(pageRoot, "lists.json")).lists : [], list = lists[0], longList = list && { name: list.name, link: list.name.split(":")[0].trim().toLowerCase().replace(/\s+/g, "-"), places: list.places.map((place) => ({ name: place.name, point: [place.latitude, place.longitude], weight: place.weight ?? 1 })) };
+    const settingsText = codeOf("settings"), listOf = (name) => [...(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\][;.]`).exec(settingsText) || ["", ""])[1].matchAll(/key: "(\w+)"/g)].map((one) => one[1]), kinds = listOf("KINDS_OF_DAY"), tickets = listOf("TICKET_MODES");
+    const lists = fs.existsSync(path.join(filesRoot, "lists.json")) ? readJson(path.join(filesRoot, "lists.json")).lists : [], list = lists[0], longList = list && { name: list.name, link: list.name.split(":")[0].trim().toLowerCase().replace(/\s+/g, "-"), places: list.places.map((place) => ({ name: place.name, point: [place.latitude, place.longitude], weight: place.weight ?? 1 })) };
     const ask = (kindOfDay, ticketMode, direction, place, points) => ({ kindOfDay, ticketMode, direction, place: place.point, point: place.point, points }), few = pick(FEW);
     const questions = [...PLACES.map((place) => ask("weekday", "all", "from", place, POINTS)), ask("weekday", "all", "to", PLACES[0], few), ...kinds.filter((kind) => kind !== "weekday").map((kind) => ask(kind, "all", "from", PLACES[0], few)), ...tickets.filter((ticket) => ticket !== "all").map((ticket) => ask("weekday", ticket, "from", PLACES[0], few)), ...(longList ? longList.places.map((place) => ask("weekday", "all", "from", place, few)) : [])], mark = createHash("sha256").update(JSON.stringify(questions)).update(fs.readFileSync(path.join(site, "countries.json"))).update(fs.readFileSync(path.join(site, "manifest.json"))).digest("hex");
     let kept = keptFile && fs.existsSync(keptFile) ? readJson(keptFile) : null; if (kept && kept.mark !== mark) kept = null;
