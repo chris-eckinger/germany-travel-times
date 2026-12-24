@@ -1439,6 +1439,10 @@ All abstracts only. No study found of how lay people read a map of travel times 
 | [Use of interactive parts of newspapers, 2008](https://doi.org/10.1111/j.1083-6101.2008.00414.x) | 542 people asked: such parts are rarely used | 45: say it at the right moment |
 | [Drawings with text against films with a voice, 2005](https://doi.org/10.1037/1076-898x.11.4.256) | In 4 of 8 comparisons the still picture was understood better, never worse | No explaining film |
 
+### Checked on request: "at least 47 of your 49 places so far", 24 December 2026
+
+Only the sentence is wrong, no place is missing. In the list of 49 places two pairs share a tile (HTW and TU Dresden; MESA and TUMi München), so 47 calculations stand for 49 places; the two shared ones count double. The old text compared 47 calculations with 49 places. `missing.js` compares every part of the map in view with the wanted places, laptop size, five views, also with one place removed: on 34573cc0 the sentence stays for good, on c5d0fa03 it does not; on both, 0 places are missing in every part (9 to 189 parts), and the weights add up to 49 (48). Repaired by e6f098dd, which c5d0fa03 contains. Not measured: the phone; whether the times themselves are right.
+
 ## Searched without use
 
 Japanese talks on loading in large games (CEDEC 2019, only the abstract; a talk on a console version, slide text searched for memory budgets, nothing found), Chinese articles on loading ahead by speed and direction (summary only), talks on open-world games (list of titles only).
