@@ -75,7 +75,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **69. The bus that comes on Tuesdays** | the hunt for the rarest decays | **Passed, nothing to repair.** One timetable for Monday to Thursday could hide villages with a bus on single days only. In Germany there are about two dozen such spots among 180,000 |
 | **70. A paper ring around you** | a paper dome of the night sky, seen from inside | **Works as a sheet to print and cut out; a suggestion for a stand, a present or a post.** Every city in its true direction, higher when the trip is longer |
 | **71. A living map** | pupils walk the orbits of the planets on a floor plan | **A game sheet, not tried with people; a suggestion for a meeting.** Everybody stands where they come from, first by kilometres, then by travel time, and sees who moves |
-| **72. The edge of the picture** | objects cut by the edge of an image are measured wrongly, so a strip along the edge is left out | **Passed, with a rule of thumb.** Where a neighbour's timetable is missing, times inside Germany are too long only in a strip of about 10 km; from Göttingen for 0.5% of the residents |
+| **72. The edge of the picture** | objects cut by the edge of an image are measured wrongly, so a strip along the edge is left out | **Passed, with a rule of thumb.** Where a neighbour's timetable is missing, times inside Germany are too long only in a strip of about 10 km; from Göttingen for 0.5% of the residents. Trips through a missing country with a change there suffer more (72b) |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2407,7 +2407,21 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 - The missing borders are not like the known ones. Konstanz, Basel and Salzburg are more closely tied to the other side than most of the places tested; Germany's own file already holds some trains through Basel and Salzburg.
 - It says nothing about trips *into* the missing countries, which the map cannot show at all.
 - Ten starts, one direction, one kind of day. Distances to the border are good to about 1 km.
-- Long trips from Germany to other countries that pass through a missing one (to Slovenia, for example) are not tested here.
+- Trips that pass through a missing country are another matter, see below.
+
+### 72b. Trips through a missing country (they suffer more)
+
+The same trick for trips that go *beyond* the missing country (`edge.js`, `edge_through.py`): the country in between is taken away, the start lies behind it, the residents are those of Germany.
+
+| From | Taken away | 30 min or more too long | 60 min or more | Examples (average by day) |
+|---|---|---|---|---|
+| Košice | Czechia | 73% | 22% | Dresden 13.9 h instead of 12.5; Berlin 16.0 instead of 14.8 |
+| Bratislava | Czechia | 7% | 0% | Berlin and Dresden half an hour too long; Munich, Frankfurt, Cologne right |
+| Lille | Belgium | 13% | 4% | Cologne 5.2 h instead of 4.3; Aachen 4.4 instead of 3.6; Munich and Berlin nearly right |
+
+- **Where direct trains or coaches cross the missing country, the time stays right,** because they are whole in the file of one of the two ends. Too long are the trips that change trains inside it.
+- On today's map this concerns Slovenia, behind Austria (from Ljubljana: Munich 7.8 h, Berlin 13.8 h). `countries/slovenia.md` says it already: no way from Germany by train, coaches only. How much too long that is cannot be measured from here without Austria's timetable. South Tyrol is joined by the through trains of the Brenner (Bolzano to Munich 5.2 h on the average of the day).
+- **For the order of the countries:** a country in the middle of others repairs more than its own map. Of the missing ones that is Austria first, then Switzerland. This is a conclusion from the map, only Czechia and Belgium were tested.
 
 ## What did not help
 
@@ -2646,7 +2660,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `rare.py`, `rare_places.py` | 69: places with a departure on some weekdays only |
 | `ring.py`, `ring.jpg`, `ring_goettingen.pdf`, `ring_frankfurt.pdf` | 70: the sheet for the paper ring; reads what `farther_sooner.js` writes |
 | `living_map.js`, `living_map.py`, `living_map.png`, `living_map_goettingen.md` | 71: times from a meeting place to the stored list of cities, the picture and the table with everybody's steps |
-| `edge.js`, `edge_read.py`, `edge_near.py`, `edge_picture.py`, `edge.png` | 72: Germany with and without its neighbours' timetables, by distance to the border |
+| `edge.js`, `edge_read.py`, `edge_near.py`, `edge_through.py`, `edge_picture.py`, `edge.png` | 72: Germany with and without its neighbours' timetables, by distance to the border |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |

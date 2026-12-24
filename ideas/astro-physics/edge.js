@@ -1,4 +1,4 @@
-// Idea 72: how much too slow are times beside a country that is missing? NODE: node edge.js <docs folder> <out.json> <countries,with,commas> <name:lat:lon> ...
+// Idea 72: how much too slow are times beside a country that is missing? NODE: node edge.js <docs folder> <out.json> <countries,with,commas> <name:lat:lon[:country+country]> ...   The countries after a place are on in both runs (a place abroad needs its own).
 // The page with switches (classic/) works out the map of Germany alone and with the named countries; kept are Germany's tiles: position, residents, both times.
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const [folder, out, keys, ...places] = process.argv.slice(2), T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
@@ -11,7 +11,7 @@ const [folder, out, keys, ...places] = process.argv.slice(2), T = { ".js": "text
     await p.waitForFunction((n) => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && (!n || germanyTravelTimes.countries()) && germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), chosen.length, { timeout: 240000 });
     const r = await p.evaluate(() => { const g = germanyTravelTimes, t = g.tiles, n = t.homeCount || t.count, v = g.allValues(); return { place: ((q) => [q, t.latitudeE7[q] / 1e7, t.longitudeE7[q] / 1e7])(g.state.places[0].tile), on: g.countries() ? g.countries().parts.map((q) => q.key) : [], v: Array.from(v.subarray(0, n), (z) => (z === z ? Math.round(z * 10) / 10 : -1)), la: Array.from(t.latitudeE7.slice(0, n), (z) => z / 1e7), lo: Array.from(t.longitudeE7.slice(0, n), (z) => z / 1e7), p: Array.from({ length: n }, (_, i) => (t.population ? t.population[i] : t.residents(i))) }; });
     await x.close(); return r; };
-  for (const q of places) { const [name, la, lo] = q.split(":"); try { const one = await run([], +la, +lo), more = await run(keys.split(","), +la, +lo); if (one.v.length !== more.v.length || one.la.some((z, i) => z !== more.la[i])) throw new Error("other tiles");
+  for (const q of places) { const [name, la, lo, base] = q.split(":"), few = base ? base.split("+") : []; try { const one = await run(few, +la, +lo), more = await run([...new Set([...few, ...keys.split(",").filter(Boolean)])], +la, +lo); if (one.v.length !== more.v.length || one.la.some((z, i) => z !== more.la[i])) throw new Error("other tiles");
     all.tiles = all.tiles || { la: one.la, lo: one.lo, p: one.p }; all[name] = { at: [+la, +lo], on: more.on, alone: one.v, joined: more.v }; console.log(name, one.v.length, more.on.join(), JSON.stringify([one.place, more.place])); } catch (e) { console.log(name, e.message.slice(0, 300)); } }
   fs.writeFileSync(out, JSON.stringify(all)); await b.close(); s.close();
 })();
