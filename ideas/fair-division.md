@@ -74,6 +74,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 63 | **Would the seven electors of 1356 still meet in Frankfurt?** | picture for the launch, a story | yes: of 864,626 tiles in Germany and Czechia, Frankfurt main station has the lowest average for the seven, 3 h 22; it stays so whoever is left out | a picture, nothing to build |
 | 64 | **The middle of Ireland is at its edge** | picture for the launch, a story | by bus and train Dublin is the easiest place to meet, 3 h 34 on average, even without everybody who lives near it; Uisneach, the middle in legend, 7 h 10 | a picture, nothing to build |
 | 65 | **Ten more minutes, twice the homes** (where to live) | finding, a sentence for the help | in a large city 40 minutes to work instead of 30 brings 2.4 times as many homes, for two workplaces 3.1 times | suggested as text, nothing to build |
+| 66 | **Brothers and sisters share the visits to a parent** | finding, an example | equally often costs the furthest child four times the hours of the nearest; equally long gives the nearest 65 to 81% of the visits | nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -2141,6 +2142,31 @@ Of the twelve cities in the picture Berlin is last. The best tile in all of Germ
 
 **Would a visitor notice it, and miss it?** As a sentence for explaining and for the help probably yes: "Ten more minutes can double the homes you can choose from." As a number on the page ("people living within your limit") only a thought; it would need the owner's word and belongs with the limits per place (section 27).
 
+## 66. Brothers and sisters share the visits to a parent
+
+**Principle.** When grown-up children share the care of a parent unevenly, conflict can follow. Some ask the others to do more, some change how they see it; both can help or make it worse ([Ingersoll-Dayton and others 2003](https://doi.org/10.1111/j.1741-3737.2003.00201.x), abstract, 40 people in focus groups). Fair division asks first: equal in what? Equally many visits, or equally many hours?
+
+**Test** (`visiting_parents.py`). Children in 23 cities, parents where residents live, Mon-Thu average. Only families with one child within two hours and another at least twice as far. 48 visits a year, there and back; middle case.
+
+| Children | Rule | On the way, per visit | Nearest child | Furthest child |
+|---|---|---|---|---|
+| 2 | everybody equally often | 6 h 46 | 24 visits, 66 h a year | 24 visits, 258 h |
+| 2 | everybody equally long on the way | 4 h 18 | 81% of the visits, 103 h | 19%, 103 h |
+| 2 | equally long, four hours with the parent counted too | 5 h 11 | 69% | 31% |
+| 3 | everybody equally often | 7 h 50 | 16 visits, 44 h | 16 visits, 202 h |
+| 3 | everybody equally long on the way | 5 h 03 | 65%, 81 h | 13%, 81 h |
+| 3 | equally long, four hours counted too | 6 h 02 | 51% | 20% |
+
+- **"Everybody equally often" costs the furthest child about four times as many hours as the nearest.**
+- **"Everybody equally long" saves the family a good third of all hours on the way, but the nearest makes 65 to 81% of the visits.** That is how it often ends anyway, only that here everybody has the same hours.
+- **Counting the visit itself moves the answer to the middle:** with two children about two visits to one.
+
+**Where the comparison breaks.** Visits are not only a burden, and care is more than visits: doctors, papers, telephone, money. Those who live far away can take what needs no journey. Many go by car. No rule here is "the fair one"; the two numbers help to talk about it.
+
+**Limits.** 23 cities, so the children live in cities; the furthest ones lie hours away because the cities were drawn from all of Germany. The share follows from the trip times by a simple division; the map adds only the times.
+
+**Would a visitor notice it, and miss it?** Nothing to build: with the children's homes as places and the parent's tile chosen, the page shows every trip. A good example for the page besides friends and jobs.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -2270,3 +2296,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 57. Electors (section 63): `export_inputs.mjs` as in point 43 with `czechia`; `electors.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 1` (26 seconds), `electors.py read` (writes the picture too).
 58. Middle of Ireland (section 64): inputs as in point 43 with `ireland`; `middle_of_ireland.py draw`, `workplaces <inputs> homes.i32 jobs.i32 <folder>/m 4` (4 minutes on 4 processors), `middle_of_ireland.py read` (writes the picture too).
 59. Ten more minutes (section 65): `ten_minutes.py <folder as in point 56>`, about 20 seconds.
+60. Visits to a parent (section 66): `visiting_parents.py <numbers>`, a few seconds.
