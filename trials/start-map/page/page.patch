@@ -24,6 +24,18 @@ index 8355a2d2..c470c028 100644
      scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
    check("legend: one labelled bar per range with one field per step, in the colours of the map, and \"> 24 h\" as the last; no switch for a percentile view", scale.last === "> 24 h 1" && scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
      (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
+diff --git a/checks/site/sources_check.js b/checks/site/sources_check.js
+index 4cdc849b..7ed5827d 100644
+--- a/checks/site/sources_check.js
++++ b/checks/site/sources_check.js
+@@ -15,6 +15,7 @@ const VIEWS = [
+     const isPhone = width < 700, context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: isPhone, hasTouch: isPhone }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
+     await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
+     await tab.goto(address + page); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && /Timetables: |Data: /.test(document.getElementById("legendSources").textContent), null, { timeout: 90000 });
++    await tab.waitForFunction(() => !germanyTravelTimes.regionMap.index.startMap || document.body.classList.contains("showsStartMap"), null, { timeout: 30000 });      // the start map brings a legend of its own, once
+     const heights = new Set();
+     for (const [name, center, zoom, wanted, unwanted] of VIEWS) {
+       const seen = await tab.evaluate(async ([center, zoom]) => { const { map } = germanyTravelTimes; const moved = new Promise((done) => map.once("moveend", done)); map.jumpTo({ center, zoom }); await moved; await new Promise((done) => setTimeout(done, 150));
 diff --git a/checks/site/start_map_check.js b/checks/site/start_map_check.js
 new file mode 100644
 index 00000000..fe5f7295
