@@ -84,3 +84,5 @@ Two checks of an update, on a server that lets browsers keep files for ten minut
 
 - `node checks/site/old_results.js <old folder> <new folder> page/ <laptop|phone> <places>`: a browser with kept results of the old timetables must show the values of an empty browser.
 - `node checks/site/open_page.js <old folder> <new folder> page/ <laptop|phone> <picture>`: the old page is open while the site changes.
+
+`node checks/site/impatient_check.js <served folder> <page in it> <laptop|phone> <rounds> [seed] ["steps"]`: a place is added and at once the map moved, From/To or the day changed, places added and taken away. The map must finish and show the values and the painted picture of a calmly opened page. A fine tile under a coarse one has no value of its own unless someone has zoomed in there before; that is not a gap.
