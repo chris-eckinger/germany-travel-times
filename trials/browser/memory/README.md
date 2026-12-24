@@ -27,6 +27,34 @@ How much of the drawing an iPhone counts towards the page is still not known.
 
 **Packing in portions and giving back early** (commits 1757ce92 to 462f3643 of the tiles session, joined by us with 00b2973c for a test), first visit, Paris, one place, 390 x 844, four runs each in turn: 1.53, 1.54, 1.56, 1.53 GB without, **1.39, 1.35, 1.40, 1.39 GB** with. All values the same as in Chromium in three runs with three places, "to" and Friday (wide window).
 
+## What the memory consists of at a phone's width (79a5f44a)
+
+390 x 844, sharpness 3, phone mode, no place chosen, at rest, two runs each, found by adding one part after the other. The system library was told to give memory back at once (see below).
+
+| Part | MB |
+|---|---|
+| Empty page | 226, of these 94 the browser's program files |
+| Map library, drawing a plain background | 105 |
+| Street map | 280-300 |
+| Our own page: tiles of all Europe, workers, code | 290-315 |
+| **Together** | **914-941** |
+
+**About 0.25 GB of our figures come from the test bench, not from the page:**
+- 123 MB are the browser's program files, unchanged in memory. As far as we know iPhones do not count such files.
+- About 120 MB at rest are held back by the Linux system library after use. Told to give them back at once (`MALLOC_TRIM_THRESHOLD_`, `MALLOC_MMAP_THRESHOLD_`), it holds 65 MB instead of 185. At the peak this changes little.
+- The graphics software compiles code of its own. A second driver without that (softpipe) needs more in all, but the street map's share is similar there (214 MB), so that is not what makes it large.
+
+**The street map: tried, little gain.** It was the surprise of the table, but no single part of it is large.
+
+| Tried | No place, at rest | Paris, at the peak |
+|---|---|---|
+| Nothing changed | 908-919 | 1575, 1568, 1591, 1543 |
+| One worker of the map library instead of two (`setWorkerCount(1)`; the library uses up to three in Safari) | 852 and 904 | 1555, 1529, 1517 |
+| The same, and without the relief shading | 823 and 847 | 1571, 1540, 1510, 1503 |
+| Layers for near views switched off in far views | 910 and 912 | not measured |
+
+So one worker brings about 35 MB at the peak, close to the scatter, and the relief nothing more. Not worth a change of the look. Whether one worker makes the street map slower was not measured. The lever for the peak is the packing of the finished search, see above.
+
 ## The new page against the page of before
 
 `webkit_memory.py`, three rounds each, first visit. Highest memory of the page's process in MB over all steps: open, Friday, back, other direction, back. Lowest-middle-highest of the rounds.

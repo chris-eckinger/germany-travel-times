@@ -27,6 +27,7 @@ Kept by the session "what browsers can do". Newest last.
 | 24 Dec 2026 | Interface | The five trial links in WebKit | 26 of 26 at phone size, 25 of 25 at laptop size |
 | 24 Dec 2026 | Tiles | Its memory commits, joined with the newest page | 0.15 GB less at the peak, same values; about 1.4 GB with one place |
 | 24 Dec 2026 | Lead, tiles | Our phone window was 1024 points wide, so our absolute memory figures were too high | Corrected in `trials/browser/memory/` |
+| 24 Dec 2026 | Lead, tiles | What fills the memory before a search ends | At phone width the street map takes as much as our own page (0.3 GB each); about 0.25 GB of the figures come from the test bench. Leaner street map: about 35 MB at the peak, not worth it |
 
 # Exchange with the other sessions (walks and tiles)
 
