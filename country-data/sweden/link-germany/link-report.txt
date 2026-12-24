@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of sweden: 206; of sweden: 161
 
-== weekday: trips touching the common stations: germany 42,165, sweden 29,918
+== weekday: trips touching the common stations: germany 42,171, sweden 29,918
   matched trips by line (germany, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus N1376 = N1376: 2, 14, 1, 2100
     one kept, bus N32 = 032: 1, 16, 0, 60  *
@@ -23,7 +23,7 @@ stations of germany within 500 m of one of sweden: 206; of sweden: 161
        1  sweden's feed, partly inside germany: bus 1340 (Flixbus)
        1  sweden's feed, partly inside germany: bus 602 (Flixbus)
 
-== friday: trips touching the common stations: germany 42,828, sweden 30,956
+== friday: trips touching the common stations: germany 42,834, sweden 30,956
   matched trips by line (germany, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 032 = 032: 2, 6, 1, 60
     one kept, bus 1340 = 1340: 2, 14, 0, 2100

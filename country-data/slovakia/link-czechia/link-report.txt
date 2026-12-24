@@ -1,6 +1,6 @@
 stations of czechia within 500 m of one of slovakia: 323; of slovakia: 105
 
-== weekday: trips touching the common stations: czechia 41,764, slovakia 488
+== weekday: trips touching the common stations: czechia 41,754, slovakia 488
   matched trips by line (czechia, slovakia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail EC 130 = EC 130: 1, 11, 0, 30
     one kept, rail EC 140 = EC 140: 1, 16, 0, 180
@@ -99,7 +99,7 @@ stations of czechia within 500 m of one of slovakia: 323; of slovakia: 105
        1  slovakia's feed, partly inside czechia: rail RJ 1020 (RegioJet,a.s.)
        1  slovakia's feed, partly inside czechia: rail EN 442 (Železničná spoločnosť Slovensko, a.s.)
 
-== friday: trips touching the common stations: czechia 41,825, slovakia 490
+== friday: trips touching the common stations: czechia 41,811, slovakia 490
   matched trips by line (czechia, slovakia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail EC 1258 = EC 1258: 1, 16, 0, 30
     one kept, rail EC 130 = EC 130: 1, 11, 0, 30
@@ -202,7 +202,7 @@ stations of czechia within 500 m of one of slovakia: 323; of slovakia: 105
        1  slovakia's feed, partly inside czechia: rail RJ 1020 (RegioJet,a.s.)
        1  slovakia's feed, partly inside czechia: rail EN 442 (Železničná spoločnosť Slovensko, a.s.)
 
-== saturday: trips touching the common stations: czechia 24,650, slovakia 397
+== saturday: trips touching the common stations: czechia 24,641, slovakia 397
   matched trips by line (czechia, slovakia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail EC 1258 = EC 1258: 1, 16, 0, 30
     one kept, rail EC 130 = EC 130: 1, 11, 0, 30
@@ -310,7 +310,7 @@ stations of czechia within 500 m of one of slovakia: 323; of slovakia: 105
        1  slovakia's feed, partly inside czechia: rail RJ 1020 (RegioJet,a.s.)
        1  slovakia's feed, partly inside czechia: rail EN 442 (Železničná spoločnosť Slovensko, a.s.)
 
-== sunday: trips touching the common stations: czechia 24,776, slovakia 398
+== sunday: trips touching the common stations: czechia 24,769, slovakia 398
   matched trips by line (czechia, slovakia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail EC 1258 = EC 1258: 1, 16, 0, 30
     one kept, rail EC 130 = EC 130: 1, 11, 0, 30
@@ -573,7 +573,7 @@ stops without a partner, inside the other country or in one without a file, with
   begins or ends here in both feeds, not made longer: czechia S9 (České dráhy, a.s.) Strančice 16:21 > Praha,Hlavní nádraží 16:56 | czechia RJ 1047 (RegioJet a.s.) Praha-Zahradní Město 16:48 > Bratislava hl.st. 21:42
   one shared stop only, not added to a trip put together: czechia S1 (České dráhy, a.s.) Kolín 21:32 > Praha,Masarykovo nádraží 22:49 | czechia Ex2 (České dráhy, a.s.) Púchov 17:59 > Praha,Hlavní nádraží 22:50
   run apart beyond the shared part, not added to a trip put together: czechia S9 (České dráhy, a.s.) Milovice 15:33 > Benešov u Prahy 17:23 | czechia RJ 1012 (RegioJet a. s.) Košice 7:48 > Praha-Zahradní Město 16:32
-== friday: 74 joined trips with 1,130 hops take the place of 89 trips of czechia and 74 of slovakia; 0 hops not covered; places where the joined trip changes station 0; 3,768 bytes
+== friday: 74 joined trips with 1,130 hops take the place of 89 trips of czechia and 74 of slovakia; 0 hops not covered; places where the joined trip changes station 0; 3,776 bytes
 
 == saturday: trips per border section, both directions (czechia's feed, slovakia's feed, joined)
   bus      8    0     8   Drietoma,Jednota - Starý Hrozenkov,celnice
