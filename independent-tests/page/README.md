@@ -13,6 +13,7 @@ Laptop size, Chromium, 24 December 2026. The two versions were 34573cc0 and e13d
 | without the last change of day | 1 of 2 |
 | without To - From - To, five variants | 0 of 10 |
 | one place only, To - From - To, four cities | 0 of 12 |
-| all steps, four other pairs of cities | 0 of 8 |
+| all steps, București then Berlin | 1 of 2 |
+| all steps, Berlin-Praha, Paris-Berlin, Praha-București | 0 of 6 |
 
 Once stuck, it stayed so for the 150 seconds watched, and after another day, another direction or a moved map. Loading the page again helped every time.
