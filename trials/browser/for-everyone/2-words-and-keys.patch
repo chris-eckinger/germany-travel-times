@@ -1,0 +1,297 @@
+diff --git a/web/index.html b/web/index.html
+index d1aea886..9a966a6c 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -201,6 +201,7 @@
+   </div>
+ </div>
+ 
++<section id="mapWords" aria-label="The map in words"><button id="mapWordsButton" type="button" class="quiet">Describe the map in words</button><div id="mapWordsText" tabindex="-1"></div></section>
+ <div id="legend">
+   <div id="legendTitle"></div>
+   <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div>
+diff --git a/web/main.js b/web/main.js
+index bc6adfab..a409399b 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -581,6 +581,7 @@ function renderFairnessLegend() {
+   box.innerHTML = "<div class=\"fairnessSteps\"><div class=\"compareWords\"><span>unequal</span><span>equally long</span></div>" + fields(FAIRNESS_COLOURS) + "<div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + FAIRNESS_BORDERS.map((border) => "<span>" + border + "%</span>").join("") +
+     "</div></div><div class=\"fairnessNone\"><div class=\"compareWords\"><span>" + settings.noConnectionLabel + "</span></div>" + fields([NO_CONNECTION_COLOUR]) + "</div>";
+ }
++const LEGEND_IN_WORDS = "Colours: green up to 30 minutes, blue up to 1 hour, yellow to orange up to 2 hours, light to dark red up to 6 hours, purple up to 24 hours, brown beyond.";
+ const OLD_COLOURS_TEXT = " Faded: as before the change.";
+ // While a list is being calculated, the heading says of how many places the map already shows the average.
+ // Two places on one tile share a search: the picture is whole when all searches are in, not when they are as many as the places.
+@@ -591,6 +592,7 @@ function openListText() {
+   const name = String((current.own ? state.ownLists : prestoredLists)[current.index].name), short = name.replace(/\s*\([^)]*\)$/, "") || name;
+   return (short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short) + " (" + state.places.length + " places)";
+ }
++let legendTitleText = "";                               // as written: a translating browser changes what stands on the page
+ function renderLegend() {
+   renderFilter(); renderAlone(); renderFront();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+@@ -607,10 +609,11 @@ function renderLegend() {
+   let titleText = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
+   if (showsWindow()) titleText = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
+   if (state.places.length && fairnessShown()) titleText = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (titleText[0].toLowerCase() + titleText.slice(1)).replace(/^average /, "");
+-  writeText(title, titleText);
++  writeText(title, legendTitleText = titleText); renderWordsSoon();
+   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
+   // Trial "legendunits": the numbers under a range have the unit of the words above it: 40 and 50 stand under "30–60 min", not under "½–1 h"; "1½" as on a clock, not "1.5".
+   const units = trialChoice("legendunits"), isOneUnit = units === "one"; if (scale.dataset.units !== units) { scale.textContent = ""; scale.dataset.units = units; }
++  scale.setAttribute("role", "img"); scale.setAttribute("aria-label", LEGEND_IN_WORDS);
+   if (!scale.childElementCount) {
+     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
+       const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
+@@ -711,9 +714,82 @@ function renderStatus() {
+   if (!loadingText) announceStatus(text, busy, heard);
+ }
+ 
++// The page's short forms as they should be heard: "← Kassel: 1 h 05" as "from Kassel: 1 hour 5 minutes".
++function spokenText(text) {
++  const plural = (count, word) => Number(count) + " " + word + (Number(count) === 1 ? "" : "s");
++  return text.replace(/←\s*(from )?/g, "from ").replace(/→\s*(to )?/g, "to ").replace(/(\d+) h (\d\d)\b/g, (all, hours, minutes) => plural(hours, "hour") + (Number(minutes) ? " " + plural(minutes, "minute") : "")).replace(/(\d+) h\b/g, (all, hours) => plural(hours, "hour")).replace(/(\d+) min\b/g, (all, minutes) => plural(minutes, "minute")).replace(/\s*·\s*/g, ", ").replace(/Mon–Thu/g, "Monday to Thursday");
++}
++// The map in words, for whoever does not see it: what the colours in view show, in some sentences and two lists (mapinwords.js). Asked for by a button that only the keyboard
++// and screen readers find; nothing is loaded or worked out before. From then on the text is written anew with every finished picture. One about places or hours that no longer hold goes at once.
++const WORDS_CLOSE_KILOMETRES = 60;
++let wordsAreWanted = false, wordsTimer = 0, wordsAbout = "";
++const wordsMark = () => [wantedJobs().map((job) => keyOf(job) + "*" + job.weight).join(), (shares || []).join(), acrossPlaces, here ? here.tile : ""].join("|");
++function renderWordsSoon() {
++  if (!wordsAreWanted) return; const box = element("mapWordsText"); clearTimeout(wordsTimer);
++  if (!state.places.length) { wordsAbout = ""; writeText(box, "Choose a place first, by the search. Then the map is described here."); return; }
++  if (fairnessShown() === "fairness") { wordsAbout = ""; writeText(box, "The map shows fairness now. It is described in words with “On average” or “Longest trip”."); return; }
++  if (placesAreApart()) { wordsAbout = ""; writeText(box, APART_TEXT); return; }
++  if (wordsAbout !== wordsMark()) { wordsAbout = ""; writeText(box, "The description comes when the map is calculated."); }
++  wordsTimer = setTimeout(renderWords, 600);
++}
++async function renderWords() {
++  const isReady = () => regionMap.state.isDone && hasValues() && countedJobs.length === wantedJobs().length && !mapView.map.isMoving();
++  if (!isReady()) return; const about = wordsMark(), box = element("mapWordsText");
++  try {
++    loadTowns(); const [{ describe }] = await Promise.all([import("./mapinwords.js"), townsLoading]); if (!towns) throw new Error("no towns"); if (about !== wordsMark() || !isReady()) return;
++    // How far one gets is said from the middle of the places, as long as they lie close together.
++    const points = countedJobs.map((job) => tiles.point(job.tile).map((degrees) => degrees / 1e7)), weights = countedJobs.reduce((sum, job) => sum + job.weight, 0), middle = [0, 1].map((axis) => points.reduce((sum, point, number) => sum + countedJobs[number].weight * point[axis], 0) / weights);
++    const isClose = points.every((point) => Math.hypot(point[0] - middle[0], (point[1] - middle[1]) * Math.cos(middle[0] * Math.PI / 180)) * 111.2 <= WORDS_CLOSE_KILOMETRES);
++    const said = describe({ each: regionMap.eachInView, box: mapView.box(0), middle: isClose ? middle : null, isOnePlace: countedJobs.length === 1, towns: towns.flat(), differenceTo: hereValue(), longest: settings.noConnectionMinutes });
++    const names = countedJobs.length > settings.placesNamedPerTile ? "" : (countedJobs.length === 1 ? "Your place: " : "Your places: ") + countedJobs.map((job) => nameText(nameOfJob(job))).join("; ") + ".", paragraph = (html) => "<p>" + html + "</p>";
++    writeHtml(box, [markNames(escapeText(spokenText(legendTitleText) + ".")), names, ...said.sentences.map(escapeText)].filter(Boolean).map(paragraph).join("") + said.lists.map(({ heading, areNames, entries }) => paragraph(heading) + "<ul>" + entries.map(([name, time]) => "<li>" + (areNames ? nameText(name) : name) + ": " + time + "</li>").join("") + "</ul>").join(""));
++    wordsAbout = about;
++  } catch (error) { console.error(error); writeText(box, "The description could not be loaded. Press the button again to try once more."); }
++}
++// Walking the map by keyboard: a ring marks the middle, and after every step the time there is said and shown, then the place. With mouse or finger nothing changes.
++const WALK_HELP = "Map. Arrow keys move, plus and minus zoom. The time at the middle is read out. Enter opens its card, H says how far it is from your first place.", WALK_PATIENCE = 60000;
++let walkBox = null, walkRound = 0, walkZoom = null;
++function setUpWalk() {
++  const { map } = mapView, canvas = map.getCanvas(); let isWalking = false;
++  walkBox = document.createElement("div"); walkBox.id = "walkBox"; walkBox.innerHTML = '<i aria-hidden="true"></i><span role="status"></span>'; walkBox.className = "isOff"; map.getContainer().append(walkBox);
++  // Without the role "application" a screen reader keeps the arrow keys for itself.
++  canvas.setAttribute("role", "application"); canvas.setAttribute("aria-label", WALK_HELP);
++  const walk = (isOn) => { isWalking = isOn; walkBox.classList.toggle("isOff", !isOn); if (!isOn) { walkRound++; walkZoom = null; writeHtml(walkBox.lastElementChild, ""); } };
++  canvas.addEventListener("blur", () => walk(false)); canvas.addEventListener("pointerdown", () => walk(false));
++  canvas.addEventListener("keydown", (event) => {
++    if (!tiles || event.ctrlKey || event.metaKey || event.altKey) return;
++    if (/^(Arrow|[+=_-]$)/.test(event.key)) { if (!isWalking) { walk(true); walkZoom = map.getZoom(); } }
++    else if (event.key === "Enter") { event.preventDefault(); const { lat, lng } = map.getCenter(); selectPoint(lat, lng, "", false); }
++    else if (event.key.toLowerCase() === "h") { if (!isWalking) { walk(true); walkZoom = map.getZoom(); } tellMiddle(true); }
++  });
++  map.on("moveend", () => { if (isWalking && document.activeElement === canvas) tellMiddle(false); });
++}
++// Where the map is still being calculated it says so after two seconds, and the time as soon as it is there.
++async function tellMiddle(withWay) {
++  const round = ++walkRound, { map } = mapView, { lat, lng } = map.getCenter(), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), line = walkBox.lastElementChild; let tile = -1, value = null;
++  await pause(120);                                                             // steps in quick succession: only the last one is told
++  for (let waited = 0; round === walkRound; waited += 150) {
++    tile = tiles.isKnownAt(lat, lng) ? tiles.at(lat, lng) : -1; value = tile >= 0 && countedJobs.length ? valueAt(tile, true) ?? null : null;
++    if (value !== null || (tiles.isKnownAt(lat, lng) && tile < 0) || !wantedJobs().length || waited > WALK_PATIENCE) break;
++    if (waited === 2100) writeHtml(line, "Still calculating here");
++    await pause(150);
++  }
++  if (round !== walkRound) return;
++  const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
++  // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
++  let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
++  if (walkZoom !== null && Math.abs(zoom - walkZoom) > 0.05) way = ". One step is now " + (step < 10 ? step.toFixed(1) : Math.round(step)) + " kilometres";
++  walkZoom = zoom;
++  if (withWay && state.places.length) {
++    const [north, east] = tiles.point(state.places[0].tile).map((degrees) => degrees / 1e7), up = (lat - north) * 111.2, right = (lng - east) * 111.2 * Math.cos(lat * Math.PI / 180), distance = Math.round(Math.hypot(up, right));
++    way += ". " + (distance < 1 ? "At " : distance + (distance === 1 ? " kilometre " : " kilometres ") + COMPASS[Math.round(Math.atan2(right, up) / (Math.PI / 4) + 8) % 8] + " of ") + (isCoordinates(state.places[0].name) ? "your first place" : nameText(state.places[0].name));
++  }
++  writeHtml(line, time + (name ? ", " + (name.startsWith("Near ") ? "near " + nameText(name.slice(5)) : name) : "") + way);
++}
++
+ // For screen readers: what has changed, once, not every step of a calculation.
+ let announced = "";
+-function announce(text) { if (text && text !== announced) writeText(element("announcer"), announced = text); }
++function announce(text) { if (text && text !== announced) { announced = text; writeText(element("announcer"), spokenText(text)); } }
+ function announceStatus(text, busy, heard) { announce(busy ? heard : text); }
+ 
+ function renderCalculations() {
+@@ -2308,6 +2384,8 @@ async function start() {
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote(NO_BACKGROUND, true); else if (finderNoteText === NO_BACKGROUND) showFinderNote(""); },
+   });
++  setUpWalk();
++  element("mapWordsButton").onclick = () => { wordsAreWanted = true; wordsAbout = ""; renderWordsSoon(); element("mapWordsText").focus(); };
+   // Trial "slide" (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it. "buzz": the phone ticks when the finger comes into another of the five colours.
+   let readTile = -1, readRange = null;
+   followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide !== "off",
+@@ -2360,7 +2438,7 @@ async function start() {
+       if (what === "waits") { renderSelection(); return; }
+       if (what === "values" || what === "done") { showValuesSoon(); showSightsSoon(); }
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+-      if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
++      if (what === "done") { renderWordsSoon(); triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+       renderStatus();
+     },
+   });
+diff --git a/web/mapinwords.js b/web/mapinwords.js
+new file mode 100644
+index 00000000..8f940375
+--- /dev/null
++++ b/web/mapinwords.js
+@@ -0,0 +1,89 @@
++// The map in words, for screen readers: what the colours show in the visible part of the map, in short sentences.
++//     describe({ each, box, middle, isOnePlace, towns, differenceTo, longest })
++// each(visit): calls visit(latitude, longitude, residents, minutes) for every tile in view; minutes is NaN without a connection.
++// middle: [latitude, longitude] of the place, or of several that lie close together, or null. From there the text says how far one gets in
++// each direction; without it, or with it out of view, it gives the typical time in nine parts of the view.
++// towns: [{ name, latitude, longitude }, ...]. Those with the most residents around them in the page's own tiles are named: by size alone,
++// never by how quickly they are reached, so that the text is no list of the best spots.
++// box: { west, east, south, north } of the view. differenceTo: the minutes of the spot everything is compared with, or NaN. longest: the minutes beyond which there is no connection. Gives { sentences, lists: [{ heading, areNames, entries: [[name, text], ...] }, ...] }.
++const DIRECTIONS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], DEGREE = 111.2;
++const STEP = 5, MOST = 80, LEAST_TILES = 15, TOWN_RADIUS = 3, CITY_RADIUS = 6, MOST_TOWNS = 12, LEAST_RESIDENTS = 20, LIMITS = [60, 120, 180, 360, 720];
++
++// "1 hour 5 minutes": the page's "1 h 05" is read out badly.
++export function spokenTime(minutes, longest = 1440) {
++  if (minutes !== minutes) return "more than " + longest / 60 + " hours";
++  const rounded = Math.round(minutes), hours = Math.floor(rounded / 60), rest = rounded % 60, plural = (count, word) => count + " " + word + (count === 1 ? "" : "s");
++  return [hours ? plural(hours, "hour") : "", rest || !hours ? plural(rest, "minute") : ""].filter(Boolean).join(" ");
++}
++const listed = (words) => (words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words[words.length - 1]);
++// The value that half of the entries do not exceed; no connection counts as longer than everything.
++function middleOf(values) { const sorted = values.map((value) => (value === value ? value : Infinity)).sort((one, other) => one - other), found = sorted[(sorted.length - 1) >> 1]; return found === Infinity ? NaN : found; }
++
++// How far a limit reaches in each direction: up to the first stretch where the typical inhabited tile takes longer. A stretch is 10 km
++// long, or longer where there are few tiles (zoomed out only one in 49 is there). km 0: too few tiles near the places to say it.
++function reachesOf(rings, limit) {
++  return rings.map((ring) => {
++    let reached = 0;
++    for (let from = 0; from < MOST; from++) {
++      let to = from, values = []; while (to < MOST && (to < from + 2 || values.length < LEAST_TILES)) { if (ring[to]) values = values.concat(ring[to]); to++; }
++      if (values.length < LEAST_TILES) break;             // the view, the land or the inhabited tiles end before the time does
++      if (!(middleOf(values) <= limit)) return { km: !from && to > 4 ? 0 : Math.round((from + to) / 2) * STEP, isEnd: false };
++      reached = to;
++    }
++    return { km: reached * STEP, isEnd: true };
++  });
++}
++function reachSentence(limit, reaches) {
++  const known = reaches.map((reach, number) => ({ ...reach, name: DIRECTIONS[number] })).filter(({ km }) => km > 0); if (known.length < 3) return "";
++  const time = spokenTime(limit), open = known.filter(({ isEnd }) => isEnd), closed = known.filter(({ isEnd }) => !isEnd).sort((one, other) => other.km - one.km);
++  if (!closed.length) return "Within " + time + " you reach the edge of the view in every direction.";
++  const parts = [], far = closed[0].km, near = closed[closed.length - 1].km, names = (km) => listed(closed.filter((one) => one.km === km).map(({ name }) => name));
++  parts.push(far - near <= STEP ? (open.length ? "elsewhere " : "in every direction ") + "about " + far + " kilometres" : "furthest to the " + names(far) + ", about " + far + " kilometres, and least to the " + names(near) + ", about " + near + " kilometres");
++  if (open.length) parts.unshift("to the edge of the view or the land in the " + listed(open.map(({ name }) => name)));
++  return "Within " + time + " you get " + parts.join("; ") + ".";
++}
++
++const PARTS = ["northwest", "north", "northeast", "west", "middle", "east", "southwest", "south", "southeast"];
++
++export function describe({ each, box, middle, isOnePlace = true, towns, differenceTo = NaN, longest = 1440 }) {
++  const { west, east, south, north } = box, isCompared = differenceTo === differenceTo, narrow = Math.cos((south + north) / 2 * Math.PI / 180) * DEGREE;
++  const reachFrom = middle && !isCompared && middle[0] > south && middle[0] < north && middle[1] > west && middle[1] < east ? middle : null;
++  const rings = DIRECTIONS.map(() => []), parts = PARTS.map(() => []), counts = new Float64Array(longest / 5 + 1); let all = 0;
++  // Towns are found by a grid, so that not every tile is compared with every town.
++  const cells = new Map(), key = (latitude, longitude) => Math.floor(latitude * 10) + "|" + Math.floor(longitude * 10), found = towns.map(() => null), sizes = new Float64Array(towns.length);
++  towns.forEach(({ latitude, longitude }, number) => { for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const cell = key(latitude + y / 10, longitude + x / 10); if (!cells.has(cell)) cells.set(cell, []); cells.get(cell).push(number); } });
++  each((latitude, longitude, residents, minutes) => {
++    if (residents < LEAST_RESIDENTS) return;
++    all += residents; if (minutes === minutes) counts[Math.min(counts.length - 1, Math.floor(minutes / 5))] += residents;
++    if (reachFrom) {
++      const up = (latitude - reachFrom[0]) * DEGREE, right = (longitude - reachFrom[1]) * narrow, ring = Math.floor(Math.hypot(up, right) / STEP);
++      if (ring < MOST) { const own = rings[(Math.round(Math.atan2(right, up) / (Math.PI / 4)) + 8) % 8]; (own[ring] || (own[ring] = [])).push(minutes); }
++    } else parts[3 * Math.min(2, Math.floor(3 * (north - latitude) / (north - south))) + Math.min(2, Math.floor(3 * (longitude - west) / (east - west)))].push(minutes);
++    for (const number of cells.get(key(latitude, longitude)) || []) {
++      const town = towns[number], distance = Math.hypot((latitude - town.latitude) * DEGREE, (longitude - town.longitude) * DEGREE * Math.cos(latitude * Math.PI / 180));
++      if (distance <= CITY_RADIUS) sizes[number] += residents;
++      if (distance <= TOWN_RADIUS) (found[number] || (found[number] = [])).push(minutes);
++    }
++  });
++  if (!all) return { sentences: ["Nobody lives in the part of the map in view."], lists: [] };
++  const text = (minutes) => { if (!isCompared || minutes !== minutes) return spokenTime(minutes, longest); const difference = Math.round(minutes - differenceTo); return !difference ? "the same" : spokenTime(Math.abs(difference)) + (difference < 0 ? " quicker" : " slower"); };
++  const sentences = [], lists = [];
++  if (!isCompared) {
++    const share = (wanted) => { let sum = 0; for (let step = 0; step < counts.length; step++) { sum += counts[step]; if (sum >= wanted * all) return (step + 1) * 5; } return NaN; }, half = share(0.5), most = share(0.9);
++    sentences.push(half === half ? "Half of the residents in view are within " + spokenTime(half) + (most === most ? ", nine in ten within " + spokenTime(most) : "") + "." : "More than half of the residents in view have no connection within " + longest / 60 + " hours.");
++  }
++  if (reachFrom) {
++    const said = LIMITS.map((limit) => [limit, reachesOf(rings, limit)]).filter(([, reaches]) => reaches.filter(({ km }) => km).length > 5 && reaches.some(({ km, isEnd }) => km > 2 * STEP && !isEnd)).slice(0, 2);
++    if (said.length && !isOnePlace) sentences.push("Distances are from the middle of your places.");
++    for (const [limit, reaches] of said) sentences.push(reachSentence(limit, reaches));
++  } else lists.push({ heading: "Typical in each part of the view:", entries: PARTS.map((name, number) => [name, parts[number]]).filter(([, values]) => values.length >= LEAST_TILES).map(([name, values]) => [name[0].toUpperCase() + name.slice(1), text(middleOf(values))]) });
++  // Large towns first, and none close to one already named, measured by the size of the view.
++  const apart = Math.max(2 * TOWN_RADIUS, Math.min(60, (north - south) * DEGREE / 12)), named = [];
++  for (const number of [...towns.keys()].filter((one) => found[one]).sort((one, other) => sizes[other] - sizes[one])) {
++    if (named.length === MOST_TOWNS) break; const { name, latitude, longitude } = towns[number];
++    if (named.some((one) => Math.hypot((one.latitude - latitude) * DEGREE, (one.longitude - longitude) * narrow) < apart)) continue;
++    named.push({ name, latitude, longitude, minutes: middleOf(found[number]) });
++  }
++  lists.push({ heading: "Larger towns in view, by size, not by time:", areNames: true, entries: named.map(({ name, minutes }) => [name, text(minutes)]) });
++  return { sentences: sentences.filter(Boolean), lists: lists.filter(({ entries }) => entries.length) };
++}
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 640b8226..64360e8b 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -637,6 +637,19 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     return all ? quicker / all : null;
+   }
++  // Every inhabited tile of the visible part of the map that is there (mapinwords.js): visit(latitude, longitude, residents, minutes); NaN without a connection.
++  function eachInView(visit) {
++    const { west, east, south, north } = mapView.box(0), top = mercatorHeight(north), bottom = mercatorHeight(south);
++    for (const region of regionsIn({ west, east, south, north })) for (const name of classesOfLevel(level)) {
++      const held = chunks.get(region), chunk = held && held[name], values = chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
++      const { population, drawn: middles } = chunk.geometry, own = middles[level];
++      for (let tile = 0; tile < values.length; tile++) {
++        const longitude = own.longitudeE7[tile] / 1e7; if (!population[tile] || longitude < west || longitude > east) continue;
++        const height = own.heights ? own.heights[tile] : mercatorHeight(own.latitudeE7[tile] / 1e7); if (height < bottom || height > top) continue;
++        visit(Math.atan(Math.sinh(height)) * 180 / Math.PI, longitude, population[tile], values[tile]);
++      }
++    }
++  }
+   // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
+   function shortestIn(bounds) {
+     if (!target.size || !isComplete()) return null;
+@@ -1038,7 +1051,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
+     nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, eachInView, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
+     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
+diff --git a/web/style.css b/web/style.css
+index eaa57f59..da8d93a9 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -360,6 +360,17 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+   #panel { max-height: 78%; }
+   #legend { left: auto; right: 44px; width: 300px; box-sizing: border-box; }
+ }
++/* The map in words: seen only while the keyboard is in it. */
++#mapWords:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++#mapWords:focus-within { position: absolute; z-index: 6; left: calc(var(--side-width) + 12px); top: 12px; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); font-size: 14px; line-height: 1.45; }
++#mapWordsText:focus { outline: none; } #mapWordsText p { margin: 8px 0 0; } #mapWordsText ul { margin: 4px 0 0; padding-left: 20px; }
++/* Walking the map by keyboard: the ring in the middle and the time there. */
++#walkBox { position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none; }
++#walkBox.isOff > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++#walkBox:not(.isOff) i { position: absolute; width: 22px; height: 22px; margin: -14px; border: 3px solid #0b0b0b; border-radius: 50%; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; }
++#walkBox:not(.isOff) span { position: absolute; top: 20px; transform: translateX(-50%); width: max-content; max-width: 260px; padding: 4px 10px; border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); text-align: center; font-size: 13px; line-height: 1.4; }
++#walkBox span:empty { display: none; }
++@media (max-width: 700px) { #mapWords:focus-within { left: 12px; top: 64px; max-height: calc(100vh - 140px); } }
+ /* On paper (printing.js) */
+ #printSheet { display: none; }
+ @media print {

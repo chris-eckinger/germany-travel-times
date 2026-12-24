@@ -1,0 +1,58 @@
+diff --git a/web/style.css b/web/style.css
+index da8d93a9..89702512 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -343,9 +343,39 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+   .legendRange, .legendRange * { color: CanvasText; }
+   .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+   #progressFill { forced-color-adjust: none; background: Highlight; }
++  button.primary, body.showsWindow #compareButton, .placeBadge, .placeMarkerBadge { border: 1px solid ButtonText; }      /* their shape was only a background */
++  #walkBox:not(.isOff) i { border-color: CanvasText; } #walkBox:not(.isOff) span { border: 1px solid CanvasText; }
+ }
++/* "More contrast" in the settings of the device: the quiet texts and the thin lines become strong. The colours of the map say something and stay. */
++@media (prefers-contrast: more) {
++  :root { --ink2: #1f1f1e; --muted: #333230; --border: rgba(11, 11, 11, 0.65); --grid: #8a8984; --accent: #0b4a9e; --failure: #8c0f0a; }
++  html.night { --ink2: #f2f1ee; --muted: #dddcd8; --border: rgba(255, 255, 255, 0.7); --grid: #8a8984; --accent: #9cc8ff; }
++  #legend { background: var(--surface); } .swatch { opacity: 1; }
++  #searchInput::placeholder { color: var(--ink2); opacity: 1; }
++  .searchMore { color: var(--ink2); }
++}
++/* Beside a map with room the legend has letters as large as on phones (there: above). */
++@media (min-width: 1000px), (max-height: 500px) and (min-width: 701px) {
++  #legend { width: 340px; font-size: 12.5px; }
++  .legendRangeLabel, .legendEnds, .compareWords, #windowTimes { font-size: 12px; color: var(--ink); }
++  #legendScale .legendRange { flex: 1 1 auto; min-width: max-content; } #legendScale .legendRange .legendRangeLabel { overflow: visible; }
++  #legendScale .legendEnds { gap: 5px; }
++  .fairnessNone { flex-basis: 40px; }
++  #windowTimes { height: 16px; } #legendNote { font-size: 12.5px; } #legendCredits { font-size: 11px; }
++}
++/* Held sideways, a phone with a notch has it over one side of the page: nothing to read or press stands there. */
++@media (min-width: 701px) {
++  :root { --side-width: calc(348px + env(safe-area-inset-left, 0px)); }
++  #side { padding-left: env(safe-area-inset-left, 0px); }
++}
++@media (max-width: 700px) {
++  #finder { padding-left: max(8px, env(safe-area-inset-left, 0px)); right: calc(52px + env(safe-area-inset-right, 0px)); }
++  #panel { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
++}
++.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right { right: env(safe-area-inset-right, 0px); }
+ /* A phone held sideways: low, but wider than the phone size above. The left side scrolls as one, and the legend is short. */
+ @media (max-height: 500px) and (min-width: 701px) {
++  .maplibregl-ctrl-scale { display: none; }      /* it would lie under the legend */
+   #side { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+   #finder, #panel, #panelBody { flex: none; }
+   #panelBody { overflow: visible; }
+@@ -354,11 +384,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+   #legendNote { display: none; }
+ }
+ @media (max-height: 500px) and (max-width: 700px) {   /* small phones: card and legend side by side */
+-  #selectionCard, #searchResults { width: min(100%, calc(100vw - 372px)); min-width: 250px; box-sizing: border-box; }
++  #selectionCard, #searchResults { width: min(100%, calc(100vw - 372px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); min-width: 250px; box-sizing: border-box; }
+   #selectionCard { max-height: calc(100vh - 116px); overflow-y: auto; }
+   #selectionCard > * { flex-shrink: 0; }
+   #panel { max-height: 78%; }
+-  #legend { left: auto; right: 44px; width: 300px; box-sizing: border-box; }
++  #legend { left: auto; right: calc(44px + env(safe-area-inset-right, 0px)); width: 300px; box-sizing: border-box; }
+ }
+ /* The map in words: seen only while the keyboard is in it. */
+ #mapWords:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
