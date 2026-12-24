@@ -24,7 +24,7 @@ What is evened out, so that the scripts written for the German timetable can rea
   - rides of an hour or more between neighbouring stops of a bus or tram, slower than on foot, are mended (mend_jumps);
   - "moved_stops" puts single stops with a wrong position in the right place;
   - files kept in another time zone than the country's are moved ("shift_seconds");
-  - "weekdays" repairs a file whose weekly patterns have interchanged weekdays (see countries/romania.md);
+  - "weekdays" repairs a file whose weekly patterns stand two days early (see countries/romania.md);
   - "only_types": only these kinds of vehicle are taken, for files whose parts end on different dates;
   - trips that repeat another one (same day, same kind of vehicle, same first and last time, every stop within 300 m) go.
 Trips are never cut at a border. Platforms are not merged here; most of these files name none.
@@ -108,7 +108,7 @@ class Calendar:
         usual = max(near, key=lambda week: (near[week], week == this))
         if this[number] != usual[number]:                     # a single date that is an exception: those are stored correctly
             return this[number] == "1"
-        return usual[number if usual in self.repair["stored_correctly"] else (9 - number) % 7] == "1"   # Mon<->Wed, Thu<->Sun, Fri<->Sat, Tue stays
+        return usual[number if usual in self.repair["stored_correctly"] else (number - 2) % 7] == "1"   # the file has every weekday two days early
 
     def week(self, service, date):
         monday = date - datetime.timedelta(date.weekday())

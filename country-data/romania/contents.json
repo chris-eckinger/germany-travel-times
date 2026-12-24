@@ -5,23 +5,23 @@
  "days": {
   "weekday": {
    "date": 20270107,
-   "trips": 1761,
-   "hops": 24664
+   "trips": 1765,
+   "hops": 24699
   },
   "friday": {
    "date": 20270108,
-   "trips": 1792,
-   "hops": 25023
+   "trips": 1802,
+   "hops": 25243
   },
   "saturday": {
    "date": 20270102,
-   "trips": 1553,
-   "hops": 21879
+   "trips": 1522,
+   "hops": 21286
   },
   "sunday": {
    "date": 20270103,
-   "trips": 1551,
-   "hops": 21680
+   "trips": 1562,
+   "hops": 22051
   }
  },
  "tiles": {
@@ -72,6 +72,7 @@
      "0000011",
      "0000001",
      "0000010",
+     "0000110",
      "1000011",
      "1111000"
     ]
@@ -98,10 +99,10 @@
    "in_this_build": {
     "stops": 1692,
     "trips": {
-     "weekday": 1761,
-     "friday": 1792,
-     "saturday": 1553,
-     "sunday": 1551
+     "weekday": 1765,
+     "friday": 1802,
+     "saturday": 1522,
+     "sunday": 1562
     },
     "trips that repeat another": 1,
     "trips moved to the day before": 10
@@ -122,48 +123,48 @@
    "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
   },
   "built/service-day-friday.bin": {
-   "bytes": 40606,
-   "sha256": "d10a728865afeff5033d8b7e5e2a162eebd561961888033c655e56309de0454b"
+   "bytes": 40935,
+   "sha256": "052d4302e1d1630dbedd96a87fd427ab510e3837058913e642e831b6d8afaf41"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 37132,
-   "sha256": "4033fc3a73d8ececdd69b7fb94a3fbdb7e701b91342828b800a8dabe291e0de1"
+   "bytes": 36275,
+   "sha256": "1b9aaf32ecd9850c1870b0a6d160a32dc41b3849aec07c3765a4239cd8e4df27"
   },
   "built/service-day-sunday.bin": {
-   "bytes": 36811,
-   "sha256": "e3822464332df6a0c8451a6fb102b29036194e259e3460bcf304ccbfc14ccd48"
+   "bytes": 37388,
+   "sha256": "e5e0c2b2ec6e9549bf649a2176d86ad68ff39cb370665a0dfad8091e9cdffe81"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 40327,
-   "sha256": "7176f0a0510880f498878b17aa37de5a67306b3566eda459806679a19da3036b"
+   "bytes": 40239,
+   "sha256": "65dd377d0fb6f47a25e25540185690ccd92e7430834f4ff959f13f6fc6627ae0"
   },
   "built/station-ids.txt.gz": {
    "bytes": 4799,
    "sha256": "69e8c801342561582c076e04119ea494f6fd4fd4518a347d2275cfa9a38ec8bf"
   },
   "built/stations.bin": {
-   "bytes": 24679,
-   "sha256": "3ecf4050e84930db47edae0f3ad9ae774b408f01ba306ec6ef3cb9ecc0dd7902"
+   "bytes": 24671,
+   "sha256": "6a4a655f28fdc24b25ba2d25ffebf211a39343e6cf794e4b039732959d9efee7"
   },
   "built/trip-facts-friday.tsv.gz": {
-   "bytes": 15139,
-   "sha256": "a8acccf8e87dee063f173370985b4ba2093fbbc5c6cc374a77c291fd5be681a4"
+   "bytes": 15224,
+   "sha256": "53505d507a624b4b37d2edc51a7ce8c175d233d96aa18a579160668c10dde30f"
   },
   "built/trip-facts-saturday.tsv.gz": {
-   "bytes": 13200,
-   "sha256": "98c2389beb4705efa72adc4fa92f3a3f62d0ecb9ded4f2fe4f7419a2039b57c1"
+   "bytes": 12971,
+   "sha256": "271ac2e05e99ba6fd19d85a260f679a361f9b1ca4de99f77aa409f0564f8d7dd"
   },
   "built/trip-facts-sunday.tsv.gz": {
-   "bytes": 13177,
-   "sha256": "e5a19daf8a902c47e35d288d9801a6d7894d0a5ea4e3006b6478d2a4aead356f"
+   "bytes": 13259,
+   "sha256": "38560d17a1550e5799e3a907b15be739fdc64a71863261bf32df1abbe13716df"
   },
   "built/trip-facts-weekday.tsv.gz": {
-   "bytes": 14884,
-   "sha256": "6d9333c50c41c850b3124e1a0d9326b8f68c12140404ce942153848b7f086076"
+   "bytes": 14915,
+   "sha256": "e5ac4806e166bd85a7bd4a0827bc6b4ea8fb3e0ed9c0b8d38904d331bad1e67c"
   },
   "built/trip-sources.bin": {
-   "bytes": 316,
-   "sha256": "4fb8224defcddc73718e0cbc7c05ebc1d242001dbb292fa8f70c1797e37d54c7"
+   "bytes": 317,
+   "sha256": "1e64cbd5e71aeb15a2bc16922f059bcdbf9ed042ccd088a0635a3c9cb0642bd1"
   },
   "land.geojson": {
    "bytes": 662732,
@@ -190,8 +191,8 @@
    "sha256": "67b23dfdacaf7dfb529bb6e1bdf5c4c7d7fd8b56e9fbc1df73c08dd924b4e393"
   },
   "timetable.zip": {
-   "bytes": 309219,
-   "sha256": "b7f3d4959eae27e01e3def3bc856699aaa5a78016587e644e939b2ed58fb0410"
+   "bytes": 309766,
+   "sha256": "f86567abdb62f65139facd5e7d288060f5cf63ba8056d0a89ff641165fd9ef4b"
   }
  }
 }
