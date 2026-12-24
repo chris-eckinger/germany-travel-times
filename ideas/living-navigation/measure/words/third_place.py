@@ -2,7 +2,7 @@
 import numpy as np, sys
 HX=np.fromfile('hx.bin','<f4').reshape(-1,2); XY=np.fromfile('xy.bin','<f4').reshape(-1,2); off=np.fromfile('homes-off.bin','<i4'); st=np.fromfile('homes-stop.bin','<i4'); sec=np.fromfile('homes-sec.bin','<i4')
 C={'Berlin':(13.369,52.525,15),'Hamburg':(10.006,53.553,12),'Munich':(11.558,48.140,11),'Cologne':(6.959,50.943,11)}; K=70
-km=lambda c:(C[c][0]*70.05,C[c][1]*111.2)
+km=lambda c:(C[c][0]*70.056,C[c][1]*111.32)
 if sys.argv[1]=='prep':
     r=np.random.default_rng(6); G=[]
     for c in C:

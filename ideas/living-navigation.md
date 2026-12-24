@@ -62,10 +62,14 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 54 | **"One of us may not come"** | finding, a sentence for the page | give that person half a weight: at most 4 minutes lost on average, whether they come or not |
 | 55 | **"We meet every month: same place or not?"** | finding, a sentence for the page | two people: two places in turn, almost the best average and fair over time; from three on it brings little |
 | 56 | **"What do my parents not understand?"** | finding, a repair to consider | the words that explain the colours are among the smallest on the page: 10.5 pixels on a phone |
-| 57 | **"I'm new in town and know two places. Which third one?"** | finding, a sentence for the page | rarely the main station: a place 25 to 45 minutes from the nearer of the two opens two to three times as much of the city as one nearby |
+| 57 | **"I'm new in town and know two places. Which third one?"** | finding, corrected | the main station: it opens more of the city than 95 to 100% of other places; after that, one 25 to 45 minutes away rather than one nearby |
 | 58 | **"With a pram, a wheelchair or a suitcase: what changes for me?"** | finding, a sentence for the page | not the ride, the changes: count about 5 minutes more for each, on a direct trip nothing |
 | 59 | **"Everything is purple. What now?"** | finding, a sentence; a gap in the slider | normal for groups across the country; the slider "Show tiles" brings out the good area, but its first positions show an empty map |
 | 60 | **"I looked yesterday. What should the page remember?"** | repair, patch ready | the places yes, the slider no: whoever left it at the far left finds a grey map the next day |
+| 61 | **"I want to live between work and nature"** | finding | entering a stop in the hills works; but homes near both exist only where the hills begin at the edge of the city |
+| 62 | **"I always take the same way"** | finding, a sentence for the page | the map shows no ways, but other goals for the same time: set the slider to your usual trip |
+| 63 | **"We move together, and each has a different idea"** | finding, a sentence for the page | two places more than about 75 minutes apart: no home within 45 minutes of both. One tap shows it |
+| 64 | **"Which number should I tell somebody else?"** | finding, a sentence for the page | not the average: for three people in four it is more than 30 minutes off their own time |
 
 ## 1. A map in the head
 
@@ -630,6 +634,9 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Pace with luggage and prams | search excerpts, one abstract | idea 58 |
 | Leaving a patch without food; pages without results | search excerpts | idea 59 |
 | What people remember of a result list; finding things again | search excerpts | idea 60 |
+| Commuters after the strike in London 2014 | search excerpts, university pages | idea 62 |
+| Baboons between two directions | search excerpts of the paper and a press release | idea 63 |
+| Messages retold from person to person | search excerpts | idea 64 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1772,25 +1779,27 @@ All numbers: Germany, Mon-Thu, by day. Literature here only as search excerpts u
 - Known places serve as anchors for the area around them (Couclelis and others 1987, from the same search).
 - In a study from Copenhagen people went to a new place every 4 or 5 stops, and saw about 70% of all places only once ([2017](https://epjdatascience.springeropen.com/articles/10.1140/epjds/s13688-017-0129-1/figures/6)). Nothing found on people who had just moved.
 
-**Calculated.** Four cities, 70 stops in each as possible places, a home and a workplace 20 to 50 minutes apart. How many residents live within 30 minutes of a known place, and how many more with a third one?
+**Correction (24 December).** The first version of this section said the main station adds little. That was wrong: a wrong factor in converting degrees to kilometres had moved every city about 6 km south, so a chance stop there was taken for the main station. All numbers here are new.
 
-| City | Two known | the main station adds | a chance place | the best one up to 45 min away |
+**Calculated.** Four cities, 70 stops in each as possible places, a home and a workplace 20 to 50 minutes apart. How many residents live within 30 minutes of a known place, and how many more with a third one (percentage points)?
+
+| City | Two known | **the main station adds** | a chance place | the best of the others up to 45 min away |
 |---|---|---|---|---|
-| Berlin | 28% | 4 | 7 | 26 |
-| Hamburg | 41% | 7 | 8 | 25 |
-| Munich | 45% | 4 | 9 | 26 |
-| Cologne | 31% | 7 | 7 | 26 |
+| Berlin | 21% | **31** | 7 | 21 |
+| Hamburg | 28% | **22** | 8 | 21 |
+| Munich | 41% | **29** | 9 | 27 |
+| Cologne | 31% | **21** | 7 | 21 |
 
 By the time from the nearer of the two known places:
 
 | | 0 to 15 min | 15 to 25 | 25 to 35 | 35 to 45 | over 45 |
 |---|---|---|---|---|---|
-| adds (four cities) | 3 to 4 | 5 to 8 | **8 to 11** | **9 to 13** | 5 to 6 |
+| adds (four cities) | 2 to 5 | 4 to 8 | **6 to 11** | **9 to 10** | 5 to 7 |
 
-- **The centre adds little,** because it is usually near what one knows already.
-- **Neither next door nor at the edge:** 25 to 45 minutes from the nearer of the two.
+- **The main station first:** it adds more than 98 to 100% of the other places (95 to 100% within 20 minutes). It fits section 49, "enter the main station".
+- **After that, neither next door nor at the edge:** 25 to 45 minutes from the nearer of the two.
 
-**For the page,** one sentence, better for a story than for the help: **"New in town? Enter one place you know and tap where the blue begins, about half an hour away. That is where the city is still new to you."**
+**For the page,** one sentence, better for a story than for the help: **"New in town? Get to know the area around the main station first. From nowhere else is so much of the city within half an hour."**
 
 **Would a visitor notice it, and miss it?** Notice: a nice thought for a story about the map. Miss: no. People go where friends are.
 
@@ -1870,3 +1879,105 @@ By the time from the nearer of the two known places:
 **Would a visitor notice it, and miss it?** The repair: only if it is missing. The last spots: those looking for a home, yes.
 
 Programs: `measure/words/third_place.py` (with `felt.c`), `purple.py`, `slider_empty.py`.
+
+# Four more questions, third round
+
+Numbers: Germany, Mon-Thu, by day. Literature as search excerpts. Nobody was asked; "would a visitor notice it" is my judgement.
+
+## 61. "I want to live between work and nature"
+
+**The picture.** Many animals live at the edge of a wood: shelter on one side, food on the other. (General knowledge; two searches in PubMed found nothing fitting.)
+
+**What the map lacks:** it does not know what is forest, lake or hill. Few neighbours (section 53) is no substitute, a field of maize has few neighbours too. In Germany the average way to a large, nearly untouched area is 22 km ([2022](https://idw-online.de/en/news806560)); a small green space is within 500 m for 93% of people in large cities ([DIW](https://www.diw.de/de/diw_01.c.783904.de/s_10241.html)).
+
+**Can a visitor get there with what exists? Yes, with a stop.** Tried in the search of 56b66084: "Torfhaus", "Schliersee", "Feldberg", "Müggelsee" (with its lido) and "Bastei" all give stops. "Wanderparkplatz Torfhaus", "Nationalpark Eifel" and "Englischer Garten" gave nothing useful, but the address service could not be reached from the test machine; on the real page they may be found.
+
+**But does it help?** Work in the city centre, plus a stop in the hills or by the water. Residents living within reach of both, from a sample (one home stands for about 4,100 residents):
+
+| Work and nature | apart | 45 min to work, 60 to nature | 60 and 60 |
+|---|---|---|---|
+| Frankfurt and Hohemark (Taunus) | 49 min | 467,000 | 566,000 |
+| Dresden and Bad Schandau | 105 | 41,000 | 57,000 |
+| Berlin and Strausberg Nord | 80 | 49,000 | 82,000 |
+| Hamburg and Lüneburg | 67 | 25,000 | 41,000 |
+| Freiburg and Titisee | 55 | hardly any | 8,000 |
+| Munich and Schliersee | 92 | none | 21,000 |
+| Munich and Garmisch, Hanover and Goslar, Cologne and Heimbach, Stuttgart and Bad Urach, Dortmund and Winterberg, Leipzig and Bad Schandau | 102 to 209 | none | none |
+
+- **Between work and the well-known hills there is mostly nothing.** Only where they begin at the edge of the city (Frankfurt) does the wish come true for many.
+- With work counted five times and nature once, the best home is nearly always in the city, 1 to 2 hours from the hills. The map then says: live near work, go out at the weekend.
+- **So enter the small nature:** the lake or wood you would really go to on a Tuesday evening, not the famous one.
+
+**For the page,** one sentence: **"Work and nature? Enter the stop by the lake or wood you would go to after work as a second place."**
+
+**Would a visitor notice it, and miss it?** Notice: as an example, yes. Miss: many will ask for "green" on the map; that would need a layer of its own (land use from OpenStreetMap). A question for the owner, not looked into.
+
+**Limits.** The weekend timetable was not used, though most trips to the hills are then. Nature was chosen by me.
+
+## 62. "I always take the same way. What would the map show me that I'd never have tried?"
+
+**What is known.** In February 2014 a strike closed part of the London Underground for two days. Commuters had to try other ways, and about 5% stayed with the new one: they had not known it was better. More of them came from where the tube map distorts distances most ([Larcom, Rauch and Willems 2015](https://www.cam.ac.uk/research/news/london-tube-strike-produced-net-economic-benefit)). Pigeons keep to their own detour too (section 25).
+
+**Honest answer: another way, no.** The map shows times, not ways. The closest thing is the trial "best stop" (section 25): in the country the nearest stop is 5 minutes or more slower than the best one for a fifth to a third of the homes.
+
+**But another goal, yes.** From 20,000 homes to 80 large stations: where two or more of them are about an hour away, the nearest is 17 km off and the farthest 28 (middle values). For a quarter the farthest is at least twice as far as the nearest. Which one it is, distance does not tell.
+
+**For the page,** one sentence: **"Set 'Show tiles' to the time of your usual trip. Everything still coloured is no further away."** It works today and answers "where have I never been, though it is as near as work?"
+
+**Would a visitor notice it, and miss it?** Notice: yes, it is the quickest surprise the map has. Miss: hardly.
+
+**Limits.** Only 80 stations, so real differences are larger rather than smaller. London had a dense network; how many would stay with a new way in Germany is not known.
+
+## 63. "We move together, and each has a different idea"
+
+**What animals do.** Baboons between two groups that pull in different directions take the middle while the angle is small. Above about 90 degrees they no longer compromise, they choose one side, usually that of the larger group. Rank hardly matters ([Strandburg-Peshkin and others 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4801504); [press release](https://www.ox.ac.uk/node/44215)).
+
+**Known already:** fair division, 62: a shared flat with "Short and fair", by kilometres. New: where does the middle end, and can one see it on the page?
+
+**Calculated.** Pairs of 80 large stations. In how many pairs are there homes for at least 1,000 residents within the limit of **both**?
+
+| The two places are apart | both within 30 min | both within 45 | both within 60 |
+|---|---|---|---|
+| 15 to 30 min | 100% | 100% | 100% |
+| 30 to 45 | 81% | 100% | 100% |
+| 45 to 60 | 11% | 97% | 100% |
+| 60 to 75 | 0 | 66% | 96% |
+| 75 to 90 | 0 | 16% | 76% |
+| 90 to 105 | 0 | 0 | 51% |
+| 105 to 120 | 0 | 0 | 10% |
+| over 120 | 0 | 0 | 0 |
+
+- **Rule of thumb: both limits added, less a quarter of an hour.** 45 and 45 make 75 minutes. If the two places are further apart, there is practically no middle.
+- **Then compromise is the wrong question.** Like the baboons: choose a side, or change a limit or a goal.
+- **One tap shows it:** enter one place, tap the other, read the time.
+
+**For the page,** one sentence: **"Two workplaces? Enter one and tap the other. More than 75 minutes apart, and hardly any home is within 45 minutes of both."**
+
+**Would a visitor notice it, and miss it?** Yes. It saves couples and flatmates weeks of looking for something that does not exist. The map shows the same as an empty picture; the sentence says why.
+
+**Limits.** Large stations; for two workplaces away from the railway the middle ends sooner. Whether a flat there is free or affordable is not in it. With three people the pair furthest apart decides first, and it can only get harder.
+
+## 64. "Which single number should I remember and tell somebody else?"
+
+**What is known.** In a chain of people retelling a message, figures kept their meaning; words for probabilities drifted further with every step ([poster, 2021](https://dlab.sauder.ubc.ca/sjdm/presentations/2021-Poster-Salmen-Karolin-Retelling-Uncertainty-SerialRep~.pdf)). In another study the surprise of a story survived when its facts did not ([2018](https://www.frontiersin.org/articles/10.3389/fpsyg.2018.02210/full)). Nothing found on round against exact numbers. The bees' dance is section 28.
+
+**Not the average.** The best of 80 stations for groups from anywhere in Germany, 3,000 groups each: how far is each person's own time from the average the map shows?
+
+| People | middle | the one furthest off | more than 30 min off |
+|---|---|---|---|
+| 2 | 60 min | 60 | 76% of the people |
+| 3 | 80 | 111 | 78% |
+| 4 | 70 | 125 | 77% |
+| 6 | 67 | 146 | 76% |
+
+- **The average is good for choosing and bad for telling.** It is hardly anybody's time. Who hears "2 h 28 on average" takes it for their own.
+- **Pass on the time of the person you are talking to,** with the name of the place, rounded: "Erfurt, about 2¾ hours for you." The rounding is my suggestion; a single trip differs by more than that from the average anyway (section 48).
+- **To remember for yourself: the place, not the number** (section 60). The number is back after one tap.
+
+**For the page,** one sentence: **"Telling the others? Give each their own time. The average is nobody's trip."** The card has the times already, and the copied text of section 28 puts each on its own.
+
+**Would a visitor notice it, and miss it?** Notice: whoever organises a meeting. Miss: no, but somebody will be annoyed about the "2 h 28" that turned into 4.
+
+**Limits.** Groups from all over the country; in one region the gaps are smaller. Whether listeners really take the average for their own time was not tested.
+
+Program: `measure/words/four_c.py` (with `felt.c`).
