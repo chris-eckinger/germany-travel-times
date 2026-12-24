@@ -1212,6 +1212,61 @@ Program: `earth-weather/catchment/sure.py`.
 - **Let all river cells calculate at once with slightly old values and repeat** ([2026](https://arxiv.org/abs/2612.27261), abstract, introduction, extracts). Fast on graphics cards. Not for our search: an old arrival time that is too early never corrects itself.
 - **The town whose climate today is yours tomorrow** ([2019](https://doi.org/10.1371/journal.pone.0217592), abstract). Exists as "Connected like ..." in living navigation, section 10.
 
+## 30. Has Germany a fast direction, like rock? (works as a story; nothing for the map itself)
+
+**From earthquake research.** Waves run a few percent quicker in one direction through the upper mantle than across it. It is found by taking distance, start and goal out of the travel times and looking at what is left by direction (the "time term" method; read as search extracts only: [Buehler and Shearer 2010](https://igppweb.ucsd.edu/~shearer/mahi/PDF/2010/Buehler_JGR_2010.pdf), about 3% under the western United States).
+
+**Carried over.** 580 places, 573 stops spread evenly over the country and 109 main stations; weekday, mean of 6 to 20 h, 40 to 600 km, only pairs whose straight line stays inside Germany.
+
+**Found: at the same distance, north to south is quicker than east to west.**
+
+| Distance | Slowest direction against quickest | Quickest towards |
+|---|---|---|
+| 40 to 150 km | 1% | none to speak of |
+| 150 to 300 km | 7% | north-south |
+| 300 to 600 km | 10% | north-south, leaning to the north-west |
+
+- At 300 km (usual time 8:30 h, small places included) an east-west trip takes about 28 minutes longer than a north-south one: 19 minutes more than usual against 9 less.
+- The west carries it: 10% west of 10°E, 2% east of it. In the middle of the country alone, where its long shape matters less, 4%.
+- Check: made-up times without a direction, on the same pairs, give 0.02%. So the method does not invent it.
+- **Region by region the picture is different**: the quickest direction follows the nearest main line, and only 4 of the 20 regions drawn point north-south.
+
+![The quickest direction by region](earth-weather/direction/fast-direction.png)
+
+**Would a visitor notice?** Not on the map. It is a sentence for a story or a post: "300 km north to south takes half an hour less than 300 km east to west."
+
+**Limits.** Straight-line distance, so hills and rivers are part of the result. The country is longer than wide; the middle alone gives a smaller figure, and that is the careful one. Bars at the edge of the picture rest on few pairs and are uncertain by 20 to 35°. One kind of day. The cause (the old lines, the former border, the Rhine valley) was not looked into.
+
+**Files:** `earth-weather/direction/fast.py`, `regions.py`.
+
+## 31. A first estimate that is corrected later: rather too slow than too quick? (cheap, small effect; only if estimates are ever shown)
+
+**From tsunami warnings.** In 2011 Japan's first message, after three minutes, was far too low, and measured waves were announced while still small; some people took it for a minor wave. Since 2013 the first message for a very large quake uses words instead of metres ([weather agency, 2013](https://www.data.jma.go.jp/eqev/data/en/tsunami/LessonsLearned_Improvements_brochure.pdf), first pages read). The German weather service asked visitors on two open days: a forecast that was too weak got the worst marks, worse than a false alarm ([Sauter and Wapler 2026](https://doi.org/10.5194/asr-23-1-2026), read). Changing a forecast costs some trust, a wrong value costs more ([Burgeno and Joslyn 2020](https://doi.org/10.1175/wcas-d-19-0074.1), abstract).
+
+**Carried over.** For a trip, "too quick" is the bad side. So the estimate gets a small addition. Tried on the estimates across the border (`border-stops/`), 1.28 million pairs:
+
+| Added | Right colour | Shown too quick | Shown too slow | Tiles that change later: to a quicker colour |
+|---|---|---|---|---|
+| nothing | 94.6% | 2.7% | 2.7% | 50 of 100 |
+| 1% | 93.8% | 1.5% | 4.7% | 76 of 100 |
+| 2% | 91.9% | 0.9% | 7.2% | 89 of 100 |
+
+- With 1% more, promises that are too good nearly halve, for 0.8 points of accuracy, and three of four later corrections are good news.
+- With trips under 6 hours it costs more: 89.1% becomes 86.5%.
+
+**Would a visitor notice?** Hardly: 1 or 2 tiles in 100, for a moment. Worth one line of code if estimates are shown anyway, not worth a change of plan. **In words:** as long as a value is an estimate, the card could say "about 5 hours", and the minutes only once they are exact. That is a suggestion, not tried on people.
+
+**Also read, nothing to build**
+
+| Finding | For the travel-time map |
+|---|---|
+| Chance of rain: most people know the number and not what it refers to. Only one in five of 1,004 Germans knew it ([survey 2020](https://www.mpg.de/14847266/), summary); naming what it refers to helps ([2015](https://doi.org/10.1080/13669877.2014.983945), abstract), and so does saying the opposite too ([2008](https://doi.org/10.1175/2008bams2509.1), abstract) | "On average" needs its "of what" beside it. The page says it: "over the departures within an hour, waiting included" |
+| Showing uncertainty on a map lowers trust in it; little uncertainty changes nothing (161 people, [2026](https://arxiv.org/abs/2602.00248), main parts read) | No hatching or blur for estimated tiles when 95 of 100 are right |
+| Mountain forecast: coloured signs beside the text made people see the danger, and they read the text no less (128 people, [2026](https://arxiv.org/abs/2604.25818), read) | Supports a short card with details below |
+| Filling in between two radar pictures: moving along the flow beats plain blending by up to 20% ([2022](https://arxiv.org/abs/2203.01277), summary) | Not needed: every hour is calculated |
+
+**Files:** `earth-weather/careful/careful.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1285,6 +1340,7 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Climate networks, watched points | 6 titles and abstracts, 2026 (part of the text) | 29, supports 26 |
 | Climate twins shown to lay people | 8 titles and abstracts | Already in living navigation 10 |
 | Epicentre from the order of arrival | [1981](https://doi.org/10.1785/bssa0710020541) (title only), 7 abstracts | Nothing for the map |
+| Uncertainty in words, corrected warnings | 12 (4 read, rest abstracts or summaries) | Sections 30 and 31; one good story, one small rule |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
