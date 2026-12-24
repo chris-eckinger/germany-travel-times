@@ -13,13 +13,14 @@ export function borderOfPicture(canvas, box, screenWidth, rest) {
     const at = 4 * (Math.floor((row + 0.5) * canvas.height / down) * canvas.width + Math.floor((column + 0.5) * canvas.width / across));
     kinds[row * across + column] = pixels[at + 3] > 127 && !greys.some((grey) => Math.abs(pixels[at] - grey[0]) + Math.abs(pixels[at + 1] - grey[1]) + Math.abs(pixels[at + 2] - grey[2]) < 24) ? 1 : 0;
   }
-  const seen = new Uint8Array(kinds.length), piece = new Int32Array(kinds.length);
+  const seen = new Uint8Array(kinds.length), piece = new Int32Array(kinds.length); let isTiny = false;
   for (let start = 0; start < kinds.length; start++) if (!seen[start]) {
     const kind = kinds[start]; let length = 1; piece[0] = start; seen[start] = 1;
     for (let next = 0; next < length; next++) {
       const at = piece[next], column = at % across;
       for (const to of [column ? at - 1 : -1, column < across - 1 ? at + 1 : -1, at - across, at + across]) if (to >= 0 && to < kinds.length && !seen[to] && kinds[to] === kind) { seen[to] = 1; piece[length++] = to; }
     }
+    if (length < SMALLEST_PIECE && kind) isTiny = true;
     if (length < SMALLEST_PIECE) for (let next = 0; next < length; next++) kinds[piece[next]] = 1 - kind;
   }
   const top = mercator(box.north), bottom = mercator(box.south), longitude = (column) => box.west + (box.east - box.west) * column / across, latitude = (row) => latitudeOf(top + (bottom - top) * row / down), lines = [];
@@ -34,5 +35,6 @@ export function borderOfPicture(canvas, box, screenWidth, rest) {
     const from = row; while (row + 1 < down && kinds[(row + 1) * across + column] !== kinds[(row + 1) * across + column - 1]) row++;
     lines.push([[longitude(column), latitude(from)], [longitude(column), latitude(row + 1)]]);
   }
+  lines.isTooSmall = !lines.length && isTiny;      // there was an area, only too small for a line at this distance
   return lines;
 }

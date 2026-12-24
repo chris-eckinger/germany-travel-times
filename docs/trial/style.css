@@ -115,10 +115,17 @@ body.showsFairness #legendScale { display: none; }
 #acrossSentence[hidden], #fairnessScale[hidden] { display: none; }
 .fairnessSteps { flex: 1; min-width: 0; }
 .fairnessNone { flex: 0 0 34px; white-space: nowrap; }
+body.showsFairness #legendScale { display: none; }
+#acrossSentence { line-height: 1.35; margin-bottom: 5px; }
+#fairnessScale { display: flex; gap: 6px; }
+#acrossSentence[hidden], #fairnessScale[hidden] { display: none; }
+.fairnessSteps { flex: 1; min-width: 0; }
+.fairnessNone { flex: 0 0 34px; white-space: nowrap; }
 body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legendScale, body.showsWindow .filterRow { display: none; }
 #windowTimes { position: relative; height: 14px; margin-top: 1px; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #windowTimes span { position: absolute; transform: translateX(-50%); }
 #windowTimes span:first-child { left: 0; transform: none; }
+#areaButtons { display: flex; flex-wrap: wrap; gap: 6px; } #areaButtons button { margin-top: 6px; } #areaButtons button[hidden] { display: none; }
 #windowLegend .legendBar { background: #e8e7e3; }                    /* the land under the tiles: their colours are not drawn at full strength */
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }
@@ -176,7 +183,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .filterRow input:disabled { opacity: 0.5; }
 .filterRow input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
 .filterRow input:not([data-set])::-moz-range-thumb { visibility: hidden; }
-#filterValue { min-width: 92px; text-align: right; }
+#filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 .filterRow input { order: 3; flex: 1 0 100%; }
 
@@ -261,3 +268,16 @@ body.loudMainTime .mainTime { font-size: 21px; line-height: 1.25; color: var(--i
 body.loudMainTime .mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
 html.night body.loudMainTime .mainTime::before { filter: brightness(var(--dimmed)); }
 body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+/* On phones the words and numbers at the scales are as large as the rest of the legend. A range is as wide as its words need. */
+@media (max-width: 700px) {
+  #legend { width: min(336px, calc(100vw - 56px)); }
+  .legendRangeLabel, .legendEnds, .compareWords, #windowTimes { font-size: 12px; color: var(--ink); }
+  #legendScale .legendRange { flex: 1 1 auto; } #legendScale .legendRange .legendRangeLabel { overflow: visible; }
+  #legendScale .legendEnds { gap: 5px; }
+  .fairnessNone { flex-basis: 40px; }
+  #windowTimes { height: 16px; }
+}
+@media (max-width: 379px) { #windowTimes { font-size: 11px; } }
+@media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
+/* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
+@media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
