@@ -1,4 +1,4 @@
-# Four pieces for the fourth list
+# Four pieces for the fourth list, and one rule
 
 Made on 53ce9620, to be applied in this order with `git apply`. All trials are off by default.
 
@@ -8,6 +8,9 @@ Made on 53ce9620, to be applied in this order with `git apply`. All trials are o
 | `2-slide.patch` | `slide=on` | From living navigation, section with `slide.patch`: rest a finger on the map, then slide it. Fitted, unchanged |
 | `3-changes.patch` | `changes=on` | From living navigation, `changes.patch`: who travels less and who more than at the spot tapped before. Fitted, unchanged |
 | `4-copy.patch` | `copy=on` | "Copy as text" on the card, for a message to the others |
+| `5-changes-zoom.patch` | `changes=on` | The rule: nothing is said when one of the two spots was tapped further out than zoom 8. Spots found by the search count at every zoom. The check in it is adapted: 25 of 25 |
+
+**Why the rule.** In the view of the country a second tap on "the same" spot says a time more than 15 minutes different in 71% of the cases (`ideas/games-film.md`, 41). The sentence would compare chance. Naming the hour roughly instead would not help: half an hour is the size of the chance itself.
 
 **"Copy as text".** The idea is from living navigation, 28. The text stands in a box, can be changed, and is copied only then:
 

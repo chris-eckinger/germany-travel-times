@@ -46,6 +46,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 39 | **"What do you want to play?"** Doors at the start: a place to meet, a place to live, a day trip | method (choice of scenario in strategy games), looked up, dropped | the page already starts with the settings for meeting; the other doors would change one switch each, and the map only a little |
 | 40 | **Who travels longer? A line on the map** where two of the places travel equally long, with the name on each side | inspiration (frontlines in team games), trial ready | 97 to 98% of the points lie on the right side of the line, the others are usually off by 3 to 9 minutes; worked out in under 0.2 s |
 | 41 | **The trail:** spots tapped before stay as small dots, a tap on one leads back to exactly that tile | method (games), trial ready | on a phone in the country view a finger never hits the same tile twice: in 6 of 10 cases the "same" spot then says a time more than 15 minutes different |
+| 42 | **Small pictures of the choices** at the switches | tried, dropped | from cities, other days and the way back look the same |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1213,11 +1214,29 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 **Would a visitor notice it, and miss it?** Notice: at the second tap. Miss: those who compare several spots, yes; that is what most of the page is for.
 
-**Beside "marks" (36) and `changes`.** Marks are set on purpose, stay, and carry their time. The trail comes by itself and is gone after the visit. `changes` names the spot tapped before; the trail shows where it was. The table is also a warning for `changes`: in the country view, two taps a few pixels apart can differ by half an hour, so its sentence says something about two tiles, not about two towns.
+**Beside "marks" (36) and `changes`.** Marks are set on purpose, stay, and carry their time. The trail comes by itself and is gone after the visit. `changes` names the spot tapped before; the trail shows where it was. The table is also a warning for `changes`: in the country view, two taps a few pixels apart can differ by half an hour, so its sentence says something about two tiles, not about two towns. Therefore the rule in `fourth-list/5-changes-zoom.patch`: silent when a spot was tapped further out than zoom 8.
 
 **Limits.** The dots could be taken for places of one's own. Someone who wants a new tile right beside a dot must zoom in. No people, no real phone, not tried together with the other trials.
 
 **Also read for this** ([study with 254 players 2021](https://doi.org/10.1145/3474698), read in large parts): what looks out of place in a landscape drew the most visits; an explicit goal suppressed exploring, and once it was reached those players explored more than the others; finding something and getting nothing for it disappointed. For the page, as my conclusion: offers to look around belong after the first result, not before it, and a conspicuous spot should have something to say when it is tapped.
+
+## 42. Small pictures of the choices (games, dropped)
+
+**The principle.** Many games show each choice as a small picture of its result. [Small multiples, large singles 2013](https://doi.org/10.1111/cgf.12106) (abstract): with several alternatives side by side people needed fewer steps and looked at more of the possibilities.
+
+**Here.** Each switch (to instead of from, Friday, Sunday, D-Ticket) would carry a small map of what it leads to. That only helps if the maps differ. Compared with the map now (`thumbs.js`, `thumbs.py`; share of the land that gets another colour; the points are a grid over one view):
+
+| | to | Friday | Saturday | Sunday | Longest trip | D-Ticket only |
+|---|---|---|---|---|---|---|
+| Frankfurt | 12% | 3% | 9% | 9% | | 75% |
+| Berlin, Munich and Cologne | 9% | 3% | 8% | 6% | 55% | 74% |
+| a spot in the Rhön hills | 31% | 8% | 89% | 92% | | 74% |
+
+![The same view with each choice, as small pictures](../trials/games-film/thumbs.jpg)
+
+**Dropped.** From cities four of the pictures look like the one before; they would cost room and calculation and say "no difference". What does differ is known by its name (D-Ticket, longest trip).
+
+**What remains, a hint only:** from the one country spot tried, Saturday and Sunday are another world, and nothing on the page says so to somebody who only sees Mon–Thu. "Say only what is unusual" (5zg, `claude/ideas-medical-imaging`) would say it for the tapped spot. One spot is no proof.
 
 ## Reading: what is read and what is open
 
@@ -1252,7 +1271,7 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 |---|---|---|
 | [A tool for broadcasts of a strategy game, 2018](https://doi.org/10.1145/3210825.3210833) (full text) | It compares each value with thousands of earlier ones and shows only the extraordinary: 38 graphics in 27 matches, 10 seconds each, one message. Viewers wrote more afterwards, most of all about unusually bad values (87% more, against 12% for good ones). Nobody among the commentators read the small print; once a personal record was announced as a world record | Supports two notes that exist already: "Late for its distance" and "Say only what is unusual" (5l and 5zg on `claude/ideas-medical-imaging`). New: the comparison must stand in the sentence itself ("for its distance"), not beneath it; and "surprisingly slow" may interest people more than "surprisingly quick" |
 | [Explanations during a broadcast, 2021](https://doi.org/10.1145/3397481.3450699) (abstract) | 111 players: short texts saying what is happening helped them remember; texts saying why were a strain while the match went on | Say what first, why only on request. That is how "why so long?" (38) is built |
-| [Small multiples, large singles, 2013](https://doi.org/10.1111/cgf.12106) (abstract) | Seeing several alternatives side by side: fewer steps, more of the possibilities looked at | Speaks for small pictures of the choices; not tried |
+| [Small multiples, large singles, 2013](https://doi.org/10.1111/cgf.12106) (abstract) | Seeing several alternatives side by side: fewer steps, more of the possibilities looked at | Tried, see 42: dropped |
 | [Maps in films, 2009](https://doi.org/10.1179/000870409x415589) (abstract) | Zooming, sound and moving maps were in films before mapmakers had them | A story, no feature |
 | [Space in films, 2014](https://doi.org/10.1111/cogs.12151) (abstract) | On return to a known place the introducing shots are shorter | The move back to a known view could be quicker; not measured |
 | [Choosing a server for a group of players, 2008](https://doi.org/10.1117/12.775138) (abstract) | The larger the group, the fewer servers are fair to all | The same question as our meeting place; "How many towns can a group choose from?" (67, `claude/ideas-fair-division`) has it |
