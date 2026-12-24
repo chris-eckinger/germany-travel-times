@@ -1144,6 +1144,30 @@ async function copyText() {
   try { await navigator.clipboard.writeText(field.value); } catch (error) { field.focus(); field.select(); button.textContent = "Now copy the marked text"; return; }
   button.textContent = "Copied"; clearTimeout(copyText.timer); copyText.timer = setTimeout(() => { button.textContent = "Copy"; }, 2500);
 }
+// Trial "meet": who sets off when, as a short film on the map (meet.js). Its button is there once every place has its time to the tapped tile.
+let film = null;                                     // { tile, what, stop }
+function peopleFor(tile) {
+  if (trialChoice("meet") !== "on" || isComparing() || !placeTimesReady() || state.places.some((place) => place.tile === tile)) return null;
+  const jobs = jobsAt(tile), parts = partsThatCount(); if (jobs.length < 2 || jobs.length < wantedJobs().length || jobs.length > settings.placesNamedPerTile) return null;
+  const people = jobs.map((job) => ({ name: shortNameOf(nameOfJob(job)).split(",")[0], home: tiles.point(job.tile).map((degrees) => degrees / 1e7), minutes: Math.round(regionMap.timeAt(keyOf(job), tile, parts)) }));
+  return people.every(({ minutes }) => minutes === minutes) ? people.sort((one, other) => other.minutes - one.minutes) : null;
+}
+function stopFilm() { if (!film) return; film.stop(); film = null; element("meetLine").hidden = true; element("selectionCard").classList.remove("filming"); }
+function renderMeet() {
+  const people = state.selection ? peopleFor(state.selection.tile) : null;
+  if (film && (!state.selection || film.tile !== state.selection.tile || trialChoice("meet") !== "on" || isComparing() || (people && film.what !== JSON.stringify(people)))) stopFilm();     // while the new view loads there are no times for a moment
+  element("meetButton").hidden = !people && !film; element("meetButton").textContent = film ? "Back to the card" : state.direction === "to" ? "Watch everybody go home" : "Watch everybody set off";
+}
+async function playMeet() {
+  if (film) { stopFilm(); renderMeet(); return; }
+  const { tile } = state.selection, people = peopleFor(tile); if (!people) return;
+  const mine = film = { tile, what: JSON.stringify(people), stop() {} }, line = element("meetLine"); line.hidden = false; line.textContent = "\u00a0"; element("selectionCard").classList.add("filming"); renderMeet();
+  let playFilm; try { ({ playFilm } = await import("./meet.js")); } catch (error) { if (film === mine) { stopFilm(); renderMeet(); } return; }
+  if (film !== mine) return;
+  const frame = mapView.map.getContainer().getBoundingClientRect(), spot = tiles.point(tile).map((degrees) => degrees / 1e7), below = element("selectionCard").getBoundingClientRect().bottom - frame.top + 40;
+  mine.stop = playFilm({ map: mapView.map, people, spot, isHome: state.direction === "to", tell: (text) => { line.textContent = text; }, minutesText, bounds: boundsAround([...people.map(({ home }) => home), spot]), maxZoom: settings.zoomAfterAdding,
+    padding: narrowScreen.matches ? { top: Math.min(below, frame.height * 0.5), bottom: Math.min(190, frame.height * 0.25), left: 20, right: 110 } : { top: 80, bottom: 80, left: 80, right: 140 } });
+}
 async function copyLink() {
   const link = linkToShownList(), button = element("listLink");
   if (!hoursAreUsual()) showFinderNote("The link opens with the usual parts of the day, so others can see other times than you do now.", true);
@@ -1533,7 +1557,7 @@ function renderSelection() {
  
   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
   if (!mapView) return;
-  if (!selection) { mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
+  if (!selection) { renderMeet(); mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
   mapView.setSelection(tiles.outline(selection.tile));
   markLegend(selection.tile); if (selection.isFromMap) sawTimeOf(selection.tile);
   const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
@@ -1578,7 +1602,7 @@ function renderSelection() {
   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
   compare.disabled = isComing; compare.hidden = Boolean(fairnessShown()) || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
-  renderText(); renderAround(); renderTripLines();
+  renderMeet(); renderText(); renderAround(); renderTripLines();
   // The box beside the mouse stands on the same tile: it says the same as the card.
   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
   keepTappedInView();
@@ -2327,6 +2351,7 @@ async function start() {
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   element("moreButton").onclick = () => { showsMore = !showsMore; renderSelection(); };
   element("markButton").onclick = toggleMark;
+  element("meetButton").onclick = playMeet;
   element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
   // With the keyboard (detail 0) the next step after adding a place is the next search.
   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };

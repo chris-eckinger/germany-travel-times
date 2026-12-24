@@ -399,3 +399,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 @media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
 /* On a phone the card is short: "More" stands beside the second button, and what it opens below them. */
 @media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
+/* ON TRIAL (meet): while the film runs the card is only name, clock and "Back"; on a phone it would lie over the map. */
+#meetLine:not([hidden]) { margin: 6px 0; font-weight: 700; }
+#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines) { display: none; }
+.meetDot { display: flex; align-items: center; pointer-events: none; }
+.meetDot::before { content: ""; flex: none; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; }
+.meetDot.waits::before { background: #fff; }
+.meetDot span { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #0b0b0b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.meetDot.waits span { background: #fff; color: #0b0b0b; }
