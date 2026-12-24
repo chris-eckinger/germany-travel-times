@@ -62,6 +62,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 #weightsHint { font-size: 13.5px; line-height: 1.45; margin: 2px 0 6px; }
 #placesList { max-height: 300px; overflow-y: auto; }             /* a long list scrolls inside the panel */
 #placesList:empty { display: none; }
+#placesList:has(.placeRange:not([hidden])) { max-height: 390px; }       /* six places with their sliders; more scroll */
 .placeRow { display: flex; gap: 6px; align-items: center; }
 .placeBadge { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
 .placeMarkerOpen { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
@@ -76,6 +77,11 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .placeRow input[type=number], .daypartRow input[type=number] { width: 62px; flex: none; }
 .placeRow button { width: 32px; height: 36px; flex: none; border: 0; background: none; color: var(--muted); font-size: 16px; padding: 0; }
 .placeRow button:hover { color: var(--ink); }
+/* The slider of a place, under its name. */
+#placeRangesButton { margin: 0 0 8px; }
+.placeRange { display: flex; align-items: center; gap: 8px; margin: 0 2px 4px 28px; font-size: 12.5px; }
+.placeRange .rangeTrack { flex: 1; min-width: 0; }
+.placeRange .quietText { width: 104px; flex: none; text-align: right; white-space: nowrap; }
 
 .segments { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .segments button { flex: 1; min-height: 36px; padding: 4px 6px; border: 0; border-right: 1px solid var(--border); background: var(--surface); color: var(--ink2); font-size: 13px; }
@@ -90,6 +96,14 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 #hourGrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
 #hourGrid button { border: 1px solid var(--border); background: var(--page); color: var(--muted); border-radius: 6px; font-size: 12px; padding: 7px 0; }
 #hourGrid button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* The list of towns. */
+#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+#townListTable { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; }
+#townListTable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+#townListTable :is(td, th) { padding: 4px 4px; text-align: right; vertical-align: top; font-weight: 400; } #townListTable :is(td, th):first-child { text-align: left; padding-left: 6px; overflow-wrap: anywhere; }
+#townListTable th:nth-child(1) { width: 29%; } #townListTable th:nth-child(2) { width: 30%; } #townListTable th:nth-child(3) { width: 17%; }
+#townListTable thead th { position: sticky; top: 0; background: var(--page); color: var(--muted); font-size: 11.5px; line-height: 1.25; vertical-align: bottom; box-shadow: 0 1px 0 var(--border); } #townListTable tbody tr + tr > * { border-top: 1px solid var(--grid); } #townListTable small { color: var(--muted); font-size: 11px; }
 
 .calculationRow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; padding: 3px 0; }
 .calculationRow .seconds { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -174,28 +188,28 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .countryRow .quietText { margin-left: auto; white-space: nowrap; }
 @media (min-width: 700px) { .countryRow { min-height: 28px; } }
 .filterRow { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; font-size: 13px; }
-/* One track with two handles (prepareFilterTrack in main.js). --from and --to: where they stand, 0 to 1; what lies outside them is greyed like its tiles. */
-#filterTrack { --knob: 18px; --from: 0; --to: 1; --rest: rgba(214, 213, 208, 0.82); --start: 0px; --end: 100%; position: relative; box-sizing: border-box; height: 12px; margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; touch-action: pan-y; cursor: pointer;
+/* One track with two handles (prepareTrack in main.js). --from and --to: where they stand, 0 to 1; what lies outside them is greyed like its tiles. */
+.rangeTrack { --knob: 18px; --from: 0; --to: 1; --rest: rgba(214, 213, 208, 0.82); --start: 0px; --end: 100%; position: relative; box-sizing: border-box; height: 12px; margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; touch-action: pan-y; cursor: pointer;
   --outside: linear-gradient(to right, var(--rest) 0 var(--start), transparent var(--start) var(--end), var(--rest) var(--end) 100%); background: var(--outside), var(--track); }
-#filterTrack.hasFrom { --start: calc(var(--knob) / 2 + var(--from) * (100% - 2 * var(--knob))); }
-#filterTrack.hasTo { --end: calc(var(--knob) * 1.5 + var(--to) * (100% - 2 * var(--knob))); }
-#filterTrack::before { content: ""; position: absolute; inset: -9px -4px; }
-#filterTrack input { position: absolute; top: -1px; height: 12px; width: calc(100% - var(--knob)); min-width: 0; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: none; pointer-events: none; }
-#filterFrom { left: 0; }
-#filterSlider { right: 0; }
-#filterTrack input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
-#filterTrack input::-moz-range-track { height: 12px; background: transparent; }
-#filterTrack input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((12px - var(--knob)) / 2); border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
-#filterTrack input::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
-#filterTrack:not(.byPointer) input:focus-visible::-webkit-slider-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
-#filterTrack:not(.byPointer) input:focus-visible::-moz-range-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
-#filterTrack.isOff { opacity: 0.5; cursor: default; }
-#filterTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
-#filterTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
+.rangeTrack.hasFrom { --start: calc(var(--knob) / 2 + var(--from) * (100% - 2 * var(--knob))); }
+.rangeTrack.hasTo { --end: calc(var(--knob) * 1.5 + var(--to) * (100% - 2 * var(--knob))); }
+.rangeTrack::before { content: ""; position: absolute; inset: -9px -4px; }
+.rangeTrack input { position: absolute; top: -1px; height: 12px; width: calc(100% - var(--knob)); min-width: 0; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: none; pointer-events: none; }
+.rangeTrack input:first-child { left: 0; }
+.rangeTrack input:last-child { right: 0; }
+.rangeTrack input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+.rangeTrack input::-moz-range-track { height: 12px; background: transparent; }
+.rangeTrack input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((12px - var(--knob)) / 2); border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.rangeTrack input::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.rangeTrack:not(.byPointer) input:focus-visible::-webkit-slider-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
+.rangeTrack:not(.byPointer) input:focus-visible::-moz-range-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
+.rangeTrack.isOff { opacity: 0.5; cursor: default; }
+.rangeTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
+.rangeTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 #filterTrack { order: 3; flex: 1 0 100%; }
-@media (max-width: 700px), (pointer: coarse) { #filterTrack { --knob: 26px; margin: 11px 0 10px; } #filterTrack::before { inset: -16px -6px; } }
+@media (max-width: 700px), (pointer: coarse) { .rangeTrack { --knob: 26px; margin: 11px 0 10px; } .rangeTrack::before { inset: -16px -6px; } }
 
 /* Fingers need more room than a mouse. */
 @media (max-width: 700px) {
@@ -210,7 +224,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 #prepareLabel { display: block; margin: 6px 0; }
 #prepareLabel input { vertical-align: -2px; }
 /* On phones the map stays in view above the open panel. */
-@media (max-width: 700px) { #placesList { max-height: 160px; } }
+@media (max-width: 700px) { #placesList { max-height: 160px; } #placesList:has(.placeRange:not([hidden])) { max-height: 270px; } }
 /* Trial "everywhere": what the timetables hold, country by country. */
 #coverage summary { cursor: pointer; padding: 6px 0; }
 #coverage p { margin: 6px 0; }
@@ -340,7 +354,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 @media (max-width: 700px) { #legendScale { flex-wrap: wrap; row-gap: 5px; } #legendScale .legendRange { min-width: max-content; } }
 /* High contrast (Windows): the system takes all backgrounds away. The colours of the map's scale are the information, so they stay, and what is chosen shows in the system's own colours. */
 @media (forced-colors: active) {
-  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #compareLegend *, #filterTrack, #filterTrack input { forced-color-adjust: none; }
+  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #compareLegend *, .rangeTrack, .rangeTrack input { forced-color-adjust: none; }
   .legendRange, .legendRange * { color: CanvasText; }
   .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   #progressFill { forced-color-adjust: none; background: Highlight; }
@@ -394,11 +408,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
   #printSheet canvas { grid-column: 1; grid-row: 1 / span 12; max-width: 190mm; max-height: 88vh; margin: 0; }
 }
 /* Trial "townlist": the names of the towns within the limit. */
-#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #townListText { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); resize: vertical; }
-@media (pointer: fine) { #townListText { font-size: 13px; } }
 /* Trial "limits": "at most" under every place. */
-.limitRow { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px 28px; font-size: 13px; color: var(--ink2); } .limitRow select { height: 32px; padding: 0 6px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
-@media (max-width: 700px) { .limitRow select { height: 40px; font-size: 16px; } }
 /* The strip of a trial: under the search on a phone, at the top of the map on a laptop. */
 #trialStrip { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--accent, #1f5fae); border-radius: 8px; padding: 8px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); font-size: 13px; line-height: 1.35; }
 #trialStrip[hidden] { display: none; }

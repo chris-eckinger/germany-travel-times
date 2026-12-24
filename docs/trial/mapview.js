@@ -348,6 +348,16 @@ export function createMapView(container, handlers) {
       for (let at = 0; at < pixels.length; at++) pixels[at] = table[numbers[at]];
       context.putImageData(image, 0, 0); this.showPicture(box);
     },
+    // The same with two of them: the pixels of `own` say which of the tiles pass (passing[number]), those of `base` what colour they have then. A tile of `base` with the
+    // number `waiting` keeps its colour, one that does not pass gets that of the number `rest`.
+    recolourBoth(base, own, colourList, passing, rest, waiting) {
+      const { box, width, height, numbers } = base, context = hexagonCanvas.getContext("2d"), table = new Uint32Array(256), others = new Uint32Array(256);
+      colourList.forEach((colour, number) => { if (colour) { table[number] = inkOf(colour); others[number] = number === waiting ? table[number] : inkOf(colourList[rest]); } });
+      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const image = base.image || (base.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer), ownNumbers = own.numbers;
+      for (let at = 0; at < pixels.length; at++) pixels[at] = (passing[ownNumbers[at]] ? table : others)[numbers[at]];
+      context.putImageData(image, 0, 0); this.showPicture(box);
+    },
     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
     // of which one marked withoutLines gets no outlines.
