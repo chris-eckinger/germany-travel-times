@@ -109,6 +109,18 @@ function trainsOf(trainStation, text) {
   return next === marks.length ? trains : trains.fill(0);                  // not made for this list
 }
 
+// The train stations of all countries in a few small files (prototype/trains_per_station.py): all that is needed beside an answer of the address search and while it
+// is slow. The large files are for the stops, when the address search does not answer.
+let trainStationsPromise = null;
+export function loadTrainStations() {
+  return (trainStationsPromise = trainStationsPromise || (async () => {
+    const first = await downloadJson("trainstations.json"), others = await Promise.all(first.others.map((file) => downloadJson(file).catch(() => { trainStationsPromise = null; return null; })));      // one is missing: go on without it, the next search asks again
+    const parts = [first, ...others].filter(Boolean), names = parts.flatMap((part) => part.names.split("\n")), marks = parts.map((part) => atob(part.trains)).join("");
+    const degrees = (field) => Int32Array.from(parts.flatMap((part) => part[field]), (value) => value * 1e3);
+    return { count: names.length, latitudeE7: degrees("latitudes"), longitudeE7: degrees("longitudes"), trainStation: new Uint8Array(names.length).fill(1), trains: Uint8Array.from(marks, (mark) => mark.charCodeAt(0)), nameOf: (station) => names[station], simplifiedNames: null, canonical: null };
+  })().catch((error) => { trainStationsPromise = null; throw error; }));
+}
+
 // All names as the search compares them, worked out in steps, once: name by name in one go the page would stand still for seconds.
 function prepareNames(stations) {
   return stations.namesComing || (stations.namesComing = (async () => {
@@ -264,7 +276,7 @@ export function belowShown(shown, results) {
 export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
   const ticket = (runningRequest = {});
   let results = null;
-  const names = loadNames().catch(() => null);
+  const names = loadTrainStations().catch(() => loadNames()).catch(() => null);
   let shown = [], isAnswered = false;
   (async () => {
     await wait(settings.searchOwnStationsAfterMilliseconds);
