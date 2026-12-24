@@ -65,3 +65,4 @@ With hourly shades, two samples of 256 give 6% of the tiles another shade, never
 - "Over 24 h to almost everyone": 9.5% of the tiles (before 9.4%). 18,512 large tiles have no walk to any stop (before 16,514).
 - A few islands without a ferry in the data turn from far to "over", such as those in Poole Harbour: the walk over the water is gone.
 - The page's check (start_map_check) passes with the new file, laptop and phone, on the test page with the older region files.
+- Not counted, before and now: the additional trains of Paris and Lyon (sets of their own, with a licence of their own). The export leaves them out, so places around Paris and Lyon look somewhat farther than on the page once a place is chosen. How much was not measured.
