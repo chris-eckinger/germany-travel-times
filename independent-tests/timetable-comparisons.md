@@ -101,3 +101,20 @@ Source: the printed timetable book of the Romanian railway for 13 December 2026 
 | Example | Arad 06:07–Brad 10:57 and Brad 14:20–Arad 19:05: the book says not on Saturdays; the map has them on Saturday and not on Sunday |
 | How many | about 110 train numbers have Saturday and Sunday exchanged; 159 of 361 that are not daily differ from the source moved by two days, a few of these through dates stored correctly |
 | Ferotrafic-TFI | missing on purpose, 20 trips on 7 January |
+
+## Days of the week against official timetables, 24 December 2026
+
+Every trip or a whole set of official tables, on Thursday, Friday, Saturday and Sunday. Scripts: `independent-tests/official-days/`.
+
+| Country | Official source | Compared | Result |
+|---|---|---|---|
+| Czechia, buses | national JDF file, 23 Dec 2026 | all trips; about 120,000 of the map's weekday trips confirmed | days right; 0.01 to 0.4 % found only on another day, mostly other versions of a line. Prague and Brno come from other files and are not confirmed by this one |
+| Czechia, trains | yearly file JR2027 of the railway administration (without later changes) | 6,400 to 8,800 trains a day | of the trains with four or more stops 98.8 to 99.5 % found on the right day; rare patterns (Friday only, Sunday only, Monday to Thursday) all found |
+| Slovakia, trains | line tables of the railway, valid from 13 Dec 2026 | about 2,200 table columns with their day notes | no day fault found; notes on lines 180, 190 and 191 could not be read by program |
+| Latvia, trains | tables of the operator from 13 Dec 2026 | 357 columns | days right; missing: Riga–Tallinn trains 711 and 712 |
+| Estonia, trains | tables of the operator | about 230 columns | days right; one train (Keila 17:40 to Tallinn) is missing on Sunday, as in the national register |
+| Iceland, country lines | operator's PDFs of 17 Dec 2026, 11 lines | 266 columns, 8 with rare day marks | 259 equal, all 8 rare marks right; the other 7 belong to a timetable that ends on 1 or 3 January |
+
+Not compared: Slovenia (railway and the Ljubljana bus station refuse programs), Lithuania (operator's site refuses), Spain (no current official tables found), Cyprus beyond the village lines, Slovak city transport.
+
+The map's Saturday and Sunday in Slovakia are 2 and 3 January, inside the Christmas holidays. Trains marked "not 24 December to 5 January" are therefore missing: 7 on Saturday, 13 on Sunday, against 9 and 10 January.
