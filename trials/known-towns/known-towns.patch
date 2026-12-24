@@ -1,0 +1,200 @@
+diff --git a/prototype/cities_by_hand.json b/prototype/cities_by_hand.json
+index a082a0f2..7c8a817b 100644
+--- a/prototype/cities_by_hand.json
++++ b/prototype/cities_by_hand.json
+@@ -1,5 +1,5 @@
+ {
+- "about": "Kept by hand for city_outlines.py. names: how the stops there write a city of web/towns.json, the first one goes in front. more: cities that list does not have yet, with their middle. codes: abbreviations of the timetables that stand for the city. levels: the boundary to take where the usual order is wrong. whole: large cities that keep their whole area. none: entries that are parts of another city.",
++ "about": "Kept by hand for city_outlines.py. names: how the stops there write a city of known_towns.json, the first one goes in front. more: cities that list does not have yet, with their middle. codes: abbreviations of the timetables that stand for the city. levels: the boundary to take where the usual order is wrong. whole: large cities that keep their whole area. none: entries that are parts of another city.",
+  "names": {"Munich": ["München"], "Cologne": ["Köln"], "Nuremberg": ["Nürnberg"], "Hanover": ["Hannover"], "Brunswick": ["Braunschweig"], "Dusseldorf": ["Düsseldorf"], "Cottbus - Chóśebuz": ["Cottbus"], "Vienna": ["Wien"], "Prague": ["Praha"], "Pilsen": ["Plzeň"], "Geneva": ["Genève"], "Lucerne": ["Luzern"], "Zurich": ["Zürich"], "Brussels": ["Bruxelles", "Brussel"], "Antwerp": ["Antwerpen"], "Ghent": ["Gent", "Gand"], "Liège": ["Liège", "Luik"], "The Hague": ["Den Haag", "'s-Gravenhage"], "Copenhagen": ["København", "Koebenhavn"], "Gothenburg": ["Göteborg"], "Turin": ["Torino"], "Venice": ["Venezia"], "Padua": ["Padova"], "Mantua": ["Mantova"], "Seville": ["Sevilla"], "Dunkirk": ["Dunkerque"], "Luxembourg": ["Luxembourg", "Lëtzebuerg"], "Rezekne": ["Rēzekne"], "Liepaja": ["Liepāja"], "Riga": ["Rīga"], "Bruges": ["Brugge"], "Gyor": ["Győr"], "Bielsko-Biala": ["Bielsko-Biała"], "Almeria": ["Almería"], "Gorzow": ["Gorzów Wielkopolski"], "Elx / Elche": ["Elche", "Elx"], "Oviedo / Uviéu": ["Oviedo", "Uviéu"], "Donostia / San Sebastián": ["Donostia", "San Sebastián"], "Mülheim an der Ruhr": ["Mülheim an der Ruhr", "Mülheim"]},
+  "more": {"București": [44.435, 26.102], "Cluj-Napoca": [46.77, 23.59], "Timișoara": [45.756, 21.229], "Iași": [47.16, 27.585], "Constanța": [44.175, 28.64], "Craiova": [44.319, 23.797], "Brașov": [45.643, 25.589], "Galați": [45.435, 28.05], "Ploiești": [44.94, 26.02], "Oradea": [47.055, 21.928], "Arad": [46.175, 21.319], "Pitești": [44.857, 24.87], "Sibiu": [45.795, 24.15], "Bacău": [46.57, 26.91], "Târgu Mureș": [46.545, 24.56], "Baia Mare": [47.657, 23.57], "Buzău": [45.15, 26.82], "Milano": [45.464, 9.19], "Roma": [41.894, 12.483], "Napoli": [40.846, 14.255], "Bologna": [44.494, 11.343], "Genova": [44.411, 8.933], "Firenze": [43.77, 11.255], "Palermo": [38.115, 13.361], "Catania": [37.502, 15.087], "Bari": [41.125, 16.867], "Warszawa": [52.232, 21.007], "Łódź": [51.769, 19.457], "Kraków": [50.062, 19.937], "Poznań": [52.407, 16.93], "Gdańsk": [54.352, 18.65], "Lisboa": [38.717, -9.14], "Αθήνα": [37.98, 23.728], "Θεσσαλονίκη": [40.64, 22.944], "Beograd": [44.815, 20.46], "София": [42.698, 23.322]},
+  "codes": {"Kaiserslautern": ["Kaisersl."], "Karlsruhe": ["KA "], "Mönchengladbach": ["Mönchengl. ", "MG "], "Düsseldorf": ["D-"], "Oberhausen": ["OB "], "Bottrop": ["BOT "], "Gelsenkirchen": ["GE "], "Dortmund": ["DO-", "DO "], "Recklinghausen": ["RE "], "Frankfurt": ["Ffm "], "Würzburg": ["Wü "], "Gütersloh": ["Gt-"], "Paderborn": ["Pb-"], "Bielefeld": ["Bi-", "BI-"], "Salzgitter": ["SZ-"], "Braunschweig": ["BS, "], "Dresden": ["DD "], "Heidelberg": ["HD, "]},
+diff --git a/prototype/city_outlines.py b/prototype/city_outlines.py
+index b4c81f93..7d653115 100644
+--- a/prototype/city_outlines.py
++++ b/prototype/city_outlines.py
+@@ -2,9 +2,9 @@
+     osmium tags-filter -o admin.osm.pbf europe-latest.osm.pbf r/boundary=administrative       (any extracts that hold the cities)
+     python3 -I prototype/city_outlines.py admin.osm.pbf [working folder]
+ Needs osmium-tool and the Python packages osmium, shapely and numpy. Only for new cities or new boundaries; for new timetables names_by_region.mjs is enough.
+-For every city of web/towns.json (and "more" of cities_by_hand.json): the municipal boundary that carries its name and holds its middle, cut back
++For every city of known_towns.json (and "more" of cities_by_hand.json): the municipal boundary that carries its name and holds its middle, cut back
+   - by 270 m on every side, so that nothing beyond the boundary is ever inside, whatever is lost by the rounding,
+-  - to what is nearer to it than to any other town of towns.json: a village inside a large municipality keeps its own name,
++  - to what is nearer to it than to any other town of known_towns.json: a village inside a large municipality keeps its own name,
+   - to 9 km around the middle where a municipality has more than 500 square kilometres.
+ A city without such a boundary is left out: a missing city is better than a wrong one.
+ From OpenStreetMap: © OpenStreetMap contributors, Open Database License 1.0. The result stays in a file of its own."""
+@@ -13,7 +13,7 @@ import numpy as np, osmium, shapely, shapely.affinity, shapely.wkb
+ CUT_BACK, CORNERS, RURAL_RADIUS, RURAL_AREA = 0.27, 0.19, 9, 500          # km, km, km, square km
+ here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
+ source = pathlib.Path(sys.argv[1]).resolve(); work = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
+-hand, towns = json.loads((here / "cities_by_hand.json").read_text()), json.loads((web / "towns.json").read_text())
++hand, towns = json.loads((here / "cities_by_hand.json").read_text()), json.loads((here / "known_towns.json").read_text())
+ 
+ 
+ def plain(text):
+diff --git a/prototype/list_towns.py b/prototype/list_towns.py
+new file mode 100644
+index 00000000..4431324b
+--- /dev/null
++++ b/prototype/list_towns.py
+@@ -0,0 +1,58 @@
++"""The towns the page knows, web/listtowns.json: one file and one rule for all countries and all uses.
++
++  python3 -I prototype/list_towns.py <cities5000.txt>      (from the repository folder)
++
++Every town of prototype/known_towns.json (OpenStreetMap, English names as on the map; 23 Dec 2026), and every place of GeoNames
++(https://download.geonames.org/export/dump/cities5000.zip, CC BY 4.0) from 5,000 people in the page's countries that is not among them yet:
++the first file alone leaves out nearly all of Romania and single towns such as Kladno. Parts of a town are left out: what GeoNames calls one, and what lies
++in the same administrative unit as a place three times as large, within the circle a city of that many people fills (Balham in London, Braník in Prague).
++Three groups by the number of people: "cities" from 50,000, "towns" from 20,000, "small" below or unknown. The card, the diagram of two places and
++saved pictures use the first two, so that a picture says only roughly where somebody is; the list of names to copy uses all.
++Only needed again when a country is added."""
++import collections, json, math, pathlib, sys, unicodedata
++
++COUNTRIES = {"DE", "LU", "NL", "DK", "BE", "CZ", "SK", "SI", "IE", "FI", "EE", "LV", "LT", "SE", "NO", "CY", "IT", "GB", "FR", "ES", "RO", "IS"}
++NOT_A_TOWN = {"PPLX", "PPLH", "PPLQ", "PPLW", "PPLCH", "PPLR", "STLMT"}      # parts of a town, former places
++SAME_PLACE_KM, SAME_NAME_KM, PEOPLE_PER_KM2 = 1.2, 10, 2500
++web = pathlib.Path(__file__).resolve().parent.parent / "web"
++source, least, CITY, TOWN = sys.argv[1], 5000, 50000, 20000
++bare = lambda name: "".join(letter for letter in unicodedata.normalize("NFKD", name).lower() if letter.isalnum())
++
++known, groups = [], json.loads((web.parent / "prototype" / "known_towns.json").read_text())
++for kind, held in groups.items():
++    north = east = 0
++    for number, name in enumerate(held["names"]):
++        north += held["steps"][2 * number]; east += held["steps"][2 * number + 1]; known.append([0, name, north, east])
++cells = collections.defaultdict(list)
++cell_of = lambda north, east: (north // 200, east // 300)
++def add(town): cells[cell_of(town[2], town[3])].append(town)
++def near(north, east):
++    row, column = cell_of(north, east)
++    return [town for r in range(row - 1, row + 2) for c in range(column - 1, column + 2) for town in cells[r, c]]
++def kilometres(one, other): return math.hypot((one[0] - other[0]) * 0.1112, (one[1] - other[1]) * 0.1112 * math.cos(math.radians(one[0] / 1000)))
++for town in known: add(town)
++
++found, added, parts, large = [], collections.Counter(), [], collections.defaultdict(list)
++for line in open(source, encoding="utf-8"):
++    field = line.rstrip("\n").split("\t")
++    if field[6] != "P" or field[7] in NOT_A_TOWN or int(field[14]) < least: continue
++    found.append((int(field[14]), field[1], round(float(field[4]) * 1000), round(float(field[5]) * 1000), {bare(name) for name in [field[1], field[2], *field[3].split(",")]} - {""}, field[8], [code for code in field[10:14] if code]))
++for people, name, north, east, names, country, codes in sorted(found, key=lambda one: -one[0]):      # the larger of two at one spot stays
++    if people >= CITY and country in COUNTRIES and (len(codes) > 1 or country == "CZ"): large[country].append((people, (north, east), codes))      # one code alone is a region; only Prague is a region itself
++    around = near(north, east); same = [town for town in around if bare(town[1]) in names and kilometres((north, east), town[2:4]) < SAME_NAME_KM] or [town for town in around if kilometres((north, east), town[2:4]) < SAME_PLACE_KM]
++    if same:
++        nearest = min(same, key=lambda town: kilometres((north, east), town[2:4])); nearest[0] = nearest[0] or people
++        continue
++    if country not in COUNTRIES or (country == "IT" and codes[:1] != ["17"]): continue
++    if any(people * 3 <= one[0] and codes[:len(one[2])] == one[2] and kilometres((north, east), one[1]) < math.sqrt(one[0] / PEOPLE_PER_KM2 / math.pi) for one in large[country]): parts.append(name); continue
++    if country == "RO": name = name.translate(str.maketrans("şţŞŢ", "șțȘȚ"))      # GeoNames mixes the old letters with the right ones
++    town = [people, name, north, east]; add(town); known.append(town); added[country] += 1
++
++answer = {}
++for kind, lowest, highest in (("cities", CITY, math.inf), ("towns", TOWN, CITY), ("small", -1, TOWN)):
++    names, steps, north, east = [], [], 0, 0
++    for _, name, own_north, own_east in sorted((town for town in known if lowest <= town[0] < highest), key=lambda town: (town[2] // 500, town[3])):
++        names.append(name); steps += [own_north - north, own_east - east]; north, east = own_north, own_east
++    answer[kind] = {"names": names, "steps": steps}
++(web / "listtowns.json").write_text(json.dumps(answer, ensure_ascii=False, separators=(",", ":")))
++print(len(parts), "parts of towns left out, such as", ", ".join(parts[::max(1, len(parts) // 40)])); print(len(known), "towns; added:", dict(added.most_common()), "; by size:", {kind: len(held["names"]) for kind, held in answer.items()}, "; without a number:", sum(not town[0] for town in known))
+diff --git a/prototype/pack_trial.py b/prototype/pack_trial.py
+index e8de2bf3..baca40d7 100644
+--- a/prototype/pack_trial.py
++++ b/prototype/pack_trial.py
+@@ -58,7 +58,7 @@ change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', "");
+ change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
+ change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
+ (target / "index.html").write_text(page)
+-for name in ("style.css", "overview.json", "lists.json", "towns.json", "cities.json", "heritage.json"): shutil.copyfile(web / name, target / name)
++for name in ("style.css", "overview.json", "lists.json", "listtowns.json", "cities.json", "heritage.json"): shutil.copyfile(web / name, target / name)
+ # The program for the tiles is named by its content: a page of before and a page of now never get each other's.
+ engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
+ text = (target / "regionmap.js").read_text()
+diff --git a/web/legal-notice.html b/web/legal-notice.html
+index 4e847d16..7edf8127 100644
+--- a/web/legal-notice.html
++++ b/web/legal-notice.html
+@@ -30,7 +30,7 @@
+ For Paris and Lyon these are all files with “walks” or “footpaths” in their names and, in the folders “tiles” and “regions-…”, the files with “set-paris-lyon” in their names except “set-paris-lyon-order…” and “set-paris-lyon.json”. The timetables of Paris and Lyon lie in other files, under the Mobility Data Licence.</li>
+ <li>Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap.</li>
+ <li>Address search: Photon by komoot, data © OpenStreetMap contributors.</li>
+-<li>Names of towns in other languages: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, a selection.</li>
++<li>Towns, their size and their names in other languages: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, a selection.</li>
+ <li>Software in the page: MapLibre GL JS (<a href="vendor/maplibre-gl.LICENSE.txt">BSD 3-Clause</a>), h3-js (<a href="vendor/h3-js.LICENSE.txt">Apache 2.0</a>, <a href="vendor/h3-js.NOTICE.txt">notice</a>).</li>
+ </ul>
+ <h2>Timetables and residents, country by country</h2>
+diff --git a/web/main.js b/web/main.js
+index 62d696a3..6fbb3b69 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -6,6 +6,7 @@ import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAI
+ import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js";
+ import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
+ import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
++import { largerTowns } from "./towns.js";
+ import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
+ import { hourShares, minutesOfTile, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+ import { createRegionMap, isPhoneDevice } from "./regionmap.js";
+@@ -1277,8 +1278,8 @@ const rowNameOf = (job) => { const name = nameOfJob(job), city = /^[^,]+, (?=.)/
+ let towns = null, townsLoading = null;
+ const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+ function loadTowns() {
+-  if (!townsLoading) townsLoading = downloadJson("towns.json").then((found) => {
+-    towns = [found.cities, found.towns].map(({ names, steps }) => { let latitude = 0, longitude = 0; return names.map((name, at) => { latitude += steps[2 * at]; longitude += steps[2 * at + 1]; return { name, latitude: latitude / 1000, longitude: longitude / 1000 }; }); });
++  if (!townsLoading) townsLoading = largerTowns().then((list) => {
++    towns = [list.filter((town) => town.isCity), list.filter((town) => !town.isCity)];
+     renderSelection();
+   }).catch(() => { townsLoading = null; });
+ }
+@@ -2058,7 +2059,7 @@ async function openBetween() {
+       timesAt: (north, east) => { const tile = tileOf(north, east); if (tile < 0) return null; const average = valueAt(tile, true); if (average === null || average !== average) return average === null ? undefined : null; const times = jobs.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount(), true)); return times.every((time) => time === time) ? times : undefined; },
+       colourAt: (north, east) => SHOWN_COLOURS[colourNumbersOf([valueAt(tileOf(north, east), true)])[0]],
+       choose: (town) => selectPoint(town.latitude, town.longitude, town.name, true),
+-      loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
++      loadTowns: largerTowns });
+   } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
+ }
+ // Trial "sights": World Heritage sites (Wikidata, CC0) as stars with the time the map has there, about as exact as the map at this zoom.
+@@ -2108,7 +2109,7 @@ async function openScale() {
+     await showToScale({ map: mapView.map, words: state.direction, colourOf, isReady: () => hasValues() && regionMap.state.isDone, onClose: () => regionMap.keepTimes(showsFront()),
+       places: countedJobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7), key = keyOf(job); return { name: job.name, latitude, longitude,
+         timeAt: (north, east) => { const tile = tiles.at(north, east); if (tile === null || tile === undefined || tile < 0) return NaN; const time = regionMap.timeAt(key, tile, parts, true); if (time === time) return time; return valueAt(tile, true) === null ? undefined : NaN; } }; }),
+-      loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
++      loadTowns: largerTowns });
+   } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
+ }
+ function switchesChanged() { stopPlaying(); persist(); renderSwitches(); renderLists(); refreshAfterThisFrame(); }
+@@ -2192,7 +2193,7 @@ function renderAbout() {
+     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
+     "for example a tourist railway" + (isTicketFreeAbroad() ? " or a ferry" : ", a ferry or a stretch abroad that the ticket does not cover") + ".<br><br>") +
+     "Everything is calculated on this device. Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type and the rough centre of the map (to about one kilometre) to the search service; the background map is loaded from the map service.";
+-  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · Names of towns in other languages: GeoNames (CC BY 4.0), a selection · " + allCredits();
++  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · Towns, their size and their names in other languages: GeoNames (CC BY 4.0), a selection · " + allCredits();
+ }
+ 
+ function showStartNote(text, isFailure) {
+diff --git a/web/towns.js b/web/towns.js
+new file mode 100644
+index 00000000..5c4be6ca
+--- /dev/null
++++ b/web/towns.js
+@@ -0,0 +1,18 @@
++// The towns the page knows (listtowns.json, made by prototype/list_towns.py: one rule for all countries), loaded once and only when something first asks for them.
++// The file's steps are thousandths of a degree from one town to the next. isCity: from 50,000 people; isSmall: below 20,000 or unknown.
++import { downloadJson } from "./data.js";
++
++let loading = null;
++export function allTowns() {
++  if (!loading) loading = downloadJson("listtowns.json").then((found) => {
++    const list = [];
++    for (const kind of ["cities", "towns", "small"]) {
++      let north = 0, east = 0;
++      found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities", isSmall: kind === "small" }); });
++    }
++    return list;
++  }).catch((error) => { loading = null; throw error; });
++  return loading;
++}
++// For the card, the pictures and the diagrams: from 20,000 people, so that a picture says only roughly where somebody is.
++export const largerTowns = async () => (await allTowns()).filter((town) => !town.isSmall);
