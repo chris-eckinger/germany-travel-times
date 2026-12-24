@@ -4,124 +4,170 @@
  | `node checks/site/updated_site_check.js <site folder>` | The site is updated while the page by regions is open: it says so and offers to load afresh; a missing file or a failed connection is told as before. |
  | `site/shortest_check.js` | The trial "window" (`#trials=1&window=on`): the switch, the ordinary colours until the shortest time is known, the legend, the value staying while the map moves; with `groups`, eight groups of places compared with the whole map; with `minutes`, the towns and own places with their times, exact and in the right colour, the tap on them, the card, and the view without those files |
  | `site/tapped_check.js` | The trial "tapped" (`#trials=1&tapped=visible`): on a phone the tapped spot stays in view beside its card, in one move and with the same zoom, closing the card moves nothing, and the map stays put once the visitor has moved it |
-+| `site/cities_check.js` | The trial "cities" (`#trials=1&cities=on`): a stop that does not name its city gets it in front, on the card and in the list of places; nothing is guessed between twin cities |
++| `site/cities_check.js` | The city in front of a stop that does not name it, on the card, in the list and in the search; ten cities outside Germany; stops just beyond a city keep their name; a kept place keeps its old name |
+ | `site/second_list_check.js` | The five links of `trials/interface/second-list.md`, each once, then "Reset trials"; on a phone also a finger just beside the coast |
  | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
  | `node checks/site/region_map_sets_check.js <folder with new/ and reference/> [laptop\|phone] [places] [views] [without]` | The region map with an additional set against today's search: every tile in view, 24 hours; also other kinds of day, long lists, and a file of the set that cannot be loaded (settings at the head of the file) |
- | `node checks/site/set_failure_check.js <folder above the packed page> <its folder> [laptop\|phone]` | A data file of an additional set fails while the page works: only the set drops out, the view and the places stay, and "Try again" brings it back; the whole site out of reach | two minutes |
 --- /dev/null
 +++ b/checks/site/cities_check.js
-@@ -0,0 +1,35 @@
-+// The browser check of the trial "cities" (withCity in web/main.js): a stop that does not name its city gets it in front, on the card and in the list of places.
+@@ -0,0 +1,39 @@
++// The browser check of the city in front of a stop's name (placeNameOf in web/search.js, web/cities.json): on the card, in the list of places and in the search.
 +//     node checks/site/cities_check.js <served folder> <page in it, "" for its root> [folder for pictures]
 +const playwright = require("playwright"), { serve, address } = require("./serve.js");
 +const [folder, page, pictures] = process.argv.slice(2); if (page === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
 +const outcomes = [], check = (name, isRight, more = "") => { outcomes.push(isRight); console.log((isRight ? "ok      " : "FAILED  ") + name + (more === "" ? "" : "  (" + more + ")")); };
-+const SPOTS = { munich: [11.558, 48.1402], stuttgart: [9.182, 48.7839], berlin: [13.3695, 52.525], cologne: [6.9589, 50.943], mannheim: [8.4698, 49.4796], glienicke: [13.0945, 52.4135] }, FULDA = [9.684, 50.5547];
++// [where, what the name begins with, what it must not contain]
++const SPOTS = { Munich: [[11.558, 48.1402], /^München, /], Stuttgart: [[9.182, 48.7839], /^Stuttgart/], Berlin: [[13.3695, 52.525], /Berlin/, /^Berlin, .*Berlin/], Cologne: [[6.9589, 50.943], /Köln/, /^Köln, .*Köln/],
++  London: [[-0.0877, 51.505], /^London/, /London.*London/], Paris: [[2.3387, 48.8606], /^Paris/, /Paris.*Paris/], Stockholm: [[18.0586, 59.331], /^Stockholm/, /Stockholm.*Stockholm/], Dublin: [[-6.2603, 53.3498], /^Dublin/, /Dublin.*Dublin/],
++  Riga: [[24.12, 56.947], /^Rīga/, /R[iī]ga.*R[iī]ga/], Brussels: [[4.3517, 50.8467], /Bruxelles|Brussel/, /Bruxelles.*Bruxelles/], Copenhagen: [[12.5683, 55.6761], /København/, /København.*København/], Prague: [[14.4378, 50.0755], /Praha/, /Praha.*Praha/], Amsterdam: [[4.9, 52.373], /Amsterdam/, /Amsterdam.*Amsterdam/],
++  "beside Potsdam": [[13.0945, 52.4135], /^Berlin/, /Potsdam/], "Kehl beside Strasbourg": [[7.808, 48.576], /./, /^Strasbourg/], "Solna beside Stockholm": [[18.0101, 59.365], /./, /^Stockholm, /], "Unterhaching beside Munich": [[11.612, 48.066], /./, /^München, /] };
++const OLD = "Hauptbahnhof Nord";
 +
 +(async () => {
 +  const server = await serve(folder), browser = await playwright.chromium.launch();
-+  const open = async (fragment, screen) => {
-+    const tab = await (await browser.newContext(screen)).newPage(), asked = []; tab.on("pageerror", (error) => check("no script errors", false, error.message)); tab.on("request", (one) => asked.push(one.url())); await tab.goto(address + page + fragment);
++  for (const [size, screen] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ["laptop", { viewport: { width: 1366, height: 768 } }]]) {
++    const context = await browser.newContext(screen), tab = await context.newPage(); tab.on("pageerror", (error) => check(size + ": no script errors", false, error.stack));
++    // The address search is silent: the page's own stop names answer.
++    await context.route((url) => !/^(localhost|127\.0\.0\.1)$/.test(url.hostname), (route) => route.abort()); await tab.goto(address + page);
 +    const settled = (count) => tab.waitForFunction((count) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete(), count, { timeout: 120000 }); await settled(0);
 +    const tap = ([lng, lat]) => tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]);
-+    const cards = {};
-+    for (const [number, [name, spot]] of Object.entries(SPOTS).entries()) {
-+      await tap(spot); await tab.waitForFunction(() => /^Near/.test(document.getElementById("selectionName").textContent) && !document.getElementById("addPlaceButton").disabled, null, { timeout: 20000 }); await tab.waitForTimeout(800);
-+      cards[name] = await tab.evaluate(() => { const text = document.getElementById("selectionName").textContent; document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); return text.replace(/^Near /, ""); }); await settled(number + 1);
++    const names = {}; let isFirst = true;
++    for (const [city, [spot, begins, not]] of Object.entries(SPOTS)) {
++      await tap(spot); await tab.waitForFunction(([lat, lng]) => { const one = germanyTravelTimes.state.selection; return one && one.latitude === lat && one.longitude === lng && /^Near /.test(one.name); }, [spot[1], spot[0]], { timeout: 60000 });
++      const name = names[city] = (await tab.evaluate(() => germanyTravelTimes.state.selection.name)).replace(/^Near /, ""); check(size + ": " + city, begins.test(name) && !(not && not.test(name)), name);
++      if (isFirst) { await tab.waitForFunction(() => !document.getElementById("addPlaceButton").disabled); await tab.evaluate(() => document.getElementById("addPlaceButton").click()); await settled(1); isFirst = false; }
 +    }
-+    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51], zoom: 5.4 })); await tap(FULDA); await tab.waitForTimeout(3000);
-+    return { tab, cards, places: await tab.evaluate(() => germanyTravelTimes.state.places.map((place) => place.name)), asked };
-+  };
-+  const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, LAPTOP = { viewport: { width: 1366, height: 768 } };
-+  const before = await open("#trials=1", LAPTOP); if (pictures) await before.tab.screenshot({ path: pictures + "/before.png" });
-+  check("without the trial the stops keep their names, no list of towns is loaded", !/München/.test(before.cards.munich) && !before.asked.some((one) => /towns\.json/.test(one)), before.places.join(" | "));
-+  for (const [size, screen] of [["phone", PHONE], ["laptop", LAPTOP]]) {
-+    const { tab, cards, places } = await open("#trials=1&cities=on", screen); if (pictures) await tab.screenshot({ path: pictures + "/" + size + ".png" });
-+    check(size + ": the city stands in front", cards.munich === "München, " + before.cards.munich && cards.stuttgart === "Stuttgart, " + before.cards.stuttgart, cards.munich + " | " + cards.stuttgart);
-+    check(size + ": a stop that names its city keeps its name", cards.berlin === before.cards.berlin && cards.cologne === before.cards.cologne, cards.berlin + " | " + cards.cologne);
-+    check(size + ": a stop of Berlin next to Potsdam stays one of Berlin", cards.glienicke === before.cards.glienicke, cards.glienicke);
-+    check(size + ": between twin cities nothing is guessed", cards.mannheim === before.cards.mannheim, cards.mannheim);
-+    check(size + ": the places are called like the cards", places.join() === Object.values(cards).join()); await tab.context().close();
++    const places = () => tab.evaluate(() => germanyTravelTimes.state.places.map((place) => place.name).join()); check(size + ": the place is called like the card", await places() === names.Munich, await places());
++    // A name from before stays: in a kept place and in a link.
++    await tab.evaluate((old) => { const input = [...document.querySelectorAll("input")].find((one) => /^München, /.test(one.value)); input.value = old; input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true })); }, OLD);
++    await tab.waitForTimeout(800); await tab.reload(); await settled(1); await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 9 }), SPOTS.London[0]); await tab.waitForTimeout(4000); await tap(SPOTS.London[0]); await tab.waitForFunction(() => /^Near London/.test((germanyTravelTimes.state.selection || {}).name), null, { timeout: 60000 }); check(size + ": a kept place keeps its old name", await places() === OLD, await places());
++    const ask = async (question) => { await tab.fill("#searchInput", question); await tab.waitForTimeout(7000); return tab.evaluate(() => [...document.querySelectorAll("#searchResults > *")].map((one) => one.innerText.replace(/\s*\n\s*/g, " | ")).filter(Boolean)); };
++    const square = await ask("Marienplatz"); check(size + ": the search names the city too", square.some((one) => /^München, Marienplatz/.test(one)), square.slice(0, 4).join(" // "));
++    const labels = square.map((one) => one.split(" | ")[0]); check(size + ": entries of the same name say where they are", square.every((one, at) => labels.filter((other) => other === labels[at]).length === 1 || / near /.test(one)));
++    if (pictures) await tab.screenshot({ path: pictures + "/" + size + ".png" });
++    await context.close();
 +  }
 +  await browser.close(); server.kill();
 +  console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
 +})().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
+--- a/prototype/pack_trial.py
++++ b/prototype/pack_trial.py
+@@ -53,7 +53,7 @@
+ change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
+ change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
+ (target / "index.html").write_text(page)
+-for name in ("style.css", "overview.json", "lists.json", "towns.json"): shutil.copyfile(web / name, target / name)
++for name in ("style.css", "overview.json", "lists.json", "towns.json", "cities.json"): shutil.copyfile(web / name, target / name)
+ # The program for the tiles is named by its content: a page of before and a page of now never get each other's.
+ engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
+ text = (target / "regionmap.js").read_text()
+--- a/web/README.md
++++ b/web/README.md
+@@ -50,6 +50,7 @@
+ | `hexagonlayer.js` | The hexagons drawn by the graphics processor (WebGL 2), as a layer of the map library. No imports. |
+ | `mapview.js` | MapLibre map, hexagon picture underneath the labels, selection outline, markers, credits. |
+ | `search.js` | Photon address search with pause, spacing and reuse; fallback over the station names. |
++| `cities.json` | Cities with their own name, centre and reach in km, for the city in front of a stop that does not name it (`placeNameOf` in `search.js`). Reach 0: never put in front. |
+ | `typing.js` | Finds station names in spite of typing errors, and prepares all names; both in steps of a few milliseconds. |
+ 
+ ## How it behaves
+--- /dev/null
++++ b/web/cities.json
+@@ -0,0 +1 @@
++{"cities":[["Limassol",34.685,33.033,1.1,"leymosun"],["Paphos",34.774,32.423,1.4,"baf"],["Larnaca",34.924,33.624,1.4],["Nicosia",35.175,33.364,1.8,"lefkosa"],["Tangier",35.769,-5.804,0],["Ceuta",35.888,-5.304,0],["Algeciras",36.131,-5.447,0],["Gibraltar",36.141,-5.354,0],["San Fernando",36.465,-6.198,0],["Cádiz",36.53,-6.293,0],["Marbella",36.509,-4.886,0],["Fuengirola",36.539,-4.623,0],["Málaga",36.721,-4.422,6.7],["Tavira",37.126,-7.65,0],["Vila Real de Santo António",37.195,-7.416,0],["Granada",37.173,-3.6,0],["Huelva",37.258,-6.949,0],["Sevilla",37.389,-5.995,0,"seville"],["Dos Hermanas",37.284,-5.923,0],["Cartagena",37.615,-0.988,0],["Serpa",37.944,-7.597,0],["Córdoba",37.885,-4.776,0],["Jaén",37.773,-3.788,0],["Murcia",37.992,-1.131,0],["Moura",38.141,-7.45,0],["Reguengos de Monsaraz",38.424,-7.535,0],["Alicante",38.344,-0.488,4.8,"alacant"],["Montemor-o-Novo",38.648,-8.212,0],["Évora",38.571,-7.909,0],["Estremoz",38.843,-7.587,0],["Borba",38.806,-7.454,0],["Elvas",38.881,-7.164,0],["Badajoz",38.878,-6.97,0],["Mérida",38.917,-6.344,0],["Ciudad Real",38.985,-3.928,0],["Albacete",38.995,-1.856,0],["Abrantes",39.463,-8.198,0],["Ponte de Sor",39.252,-8.009,0],["Portalegre",39.291,-7.433,0],["Cáceres",39.474,-6.372,0],["Valencia",39.47,-0.376,3.9],["Tomar",39.604,-8.415,0],["Castelo Branco",39.827,-7.492,0],["Talavera de la Reina",39.96,-4.831,0],["Toledo",39.856,-4.024,0],["Fundão",40.141,-7.502,0],["Parla",40.237,-3.772,0],["Valdemoro",40.19,-3.677,0],["Cuenca",40.066,-2.131,0],["Seia",40.42,-7.703,0],["Covilhã",40.28,-7.504,0],["Sabugal",40.352,-7.09,0],["Móstoles",40.324,-3.865,0],["Alcorcón",40.349,-3.828,0],["Fuenlabrada",40.283,-3.792,0],["Leganés",40.328,-3.765,0],["Getafe",40.307,-3.733,0],["Madrid",40.417,-3.703,5.6],["Torrejón de Ardoz",40.459,-3.479,0],["Alcalá de Henares",40.482,-3.364,0],["Teruel",40.344,-1.108,0],["Ávila",40.656,-4.7,0],["Alcobendas",40.54,-3.636,0],["San Sebastián de los Reyes",40.547,-3.626,0],["Guadalajara",40.633,-3.165,0],["Salamanca",40.965,-5.664,0],["Segovia",40.948,-4.117,0],["Matosinhos",41.181,-8.682,0],["Senhora da Hora",41.185,-8.651,0],["Maia",41.233,-8.622,0],["Porto",41.15,-8.61,0],["Vila Nova de Gaia",41.129,-8.606,0],["Rio Tinto",41.181,-8.557,0],["Ermesinde",41.217,-8.552,0],["Valongo",41.191,-8.498,0],["Gandra",41.196,-8.436,0],["Lordelo",41.235,-8.415,0],["Rebordosa",41.22,-8.411,0],["Paredes",41.208,-8.333,0],["Penafiel",41.206,-8.286,0],["Marco de Canaveses",41.184,-8.149,0],["Lamego",41.098,-7.811,0],["Peso da Régua",41.164,-7.788,0],["Tarouca",41.016,-7.775,0],["Reus",41.156,1.108,2.5],["Tarragona",41.117,1.255,2.6],["Póvoa de Varzim",41.379,-8.76,0],["Vila do Conde",41.354,-8.744,0],["Trofa",41.336,-8.559,0],["Vila Nova de Famalicão",41.406,-8.519,0],["Santo Tirso",41.344,-8.477,0],["Paços de Ferreira",41.276,-8.377,0],["Freamunde",41.289,-8.34,0],["Vizela",41.377,-8.308,0],["Guimarães",41.442,-8.296,0],["Felgueiras",41.365,-8.199,0],["Fafe",41.451,-8.171,0],["Amarante",41.27,-8.08,0],["Vila Real",41.298,-7.746,0],["Mirandela",41.49,-7.178,0],["Mogadouro",41.342,-6.712,0],["Miranda do Douro",41.497,-6.274,0],["Rubí",41.494,2.032,1.4],["Sant Boi de Llobregat",41.346,2.041,1.4],["Cornellà de Llobregat",41.356,2.071,0.9],["Sant Cugat del Vallès",41.471,2.085,1.2],["Barcelona",41.383,2.177,3.4],["Santa Coloma de Gramenet",41.452,2.208,0.9],["Badalona",41.449,2.248,1.6],["Viana do Castelo",41.694,-8.828,0],["Esposende",41.532,-8.779,0],["Barcelos",41.531,-8.619,0],["Braga",41.551,-8.428,0],["Chaves",41.74,-7.472,0],["Valpaços",41.607,-7.311,0],["Macedo de Cavaleiros",41.536,-6.956,0],["Zamora",41.506,-5.745,0],["Valladolid",41.652,-4.729,0],["Zaragoza",41.652,-0.881,0],["Lleida",41.615,0.627,0],["Manresa",41.729,1.829,2.2],["Terrassa",41.563,2.01,1.4],["Sabadell",41.546,2.108,2.1],["Mataró",41.54,2.445,1.6],["Bragança",41.807,-6.759,0],["Soria",41.763,-2.464,0],["Girona",41.979,2.82,1.6],["Vigo",42.238,-8.725,0],["Palencia",42.011,-4.533,0],["Huesca",42.138,-0.408,0,"uesca"],["Pontevedra",42.432,-8.643,0],["Ourense",42.344,-7.865,0],["Burgos",42.344,-3.697,0],["Logroño",42.466,-2.44,0],["León",42.599,-5.568,0,"llion"],["Perpignan",42.699,2.895,2.1,"perpinya"],["Santiago de Compostela",42.88,-8.546,0],["Vitoria-Gasteiz",42.847,-2.672,5.5,"gasteiz"],["Pamplona",42.818,-1.644,0,"iruna"],["Lugo",43.012,-7.557,0],["Toulon",43.126,5.931,2.2],["A Coruña",43.371,-8.396,0],["Oviedo / Uviéu",43.362,-5.848,0,"oviedo","uvieu"],["Santander",43.462,-3.81,0],["Barakaldo",43.295,-2.989,0.9],["Bilbao",43.263,-2.935,2.2,"bilbo"],["Pau",43.296,-0.369,1.0],["Marseille",43.296,5.378,5.3],["Avilés",43.556,-5.922,0],["Gijón",43.545,-5.663,0,"xixon"],["Toulouse",43.605,1.444,3.7,"tolosa"],["Montpellier",43.611,3.877,1.9,"montpelhier"],["Aix-en-Provence",43.53,5.448,3.1],["Nice",43.701,7.268,2.9,"nica"],["Monaco",43.731,7.421,0.5,"principato de monego","principatu de munegu","principat de monegue"],["Nîmes",43.837,4.36,4.1],["Avignon",43.949,4.806,0.9,"avinhon"],["Imperia",43.886,8.029,0],["Cuneo",44.39,7.548,0,"coni"],["Bordeaux",44.841,-0.58,1.8,"bordeu"],["Valence",44.933,4.892,0],["Asti",44.901,8.207,0],["Pula",44.87,13.846,0],["Grenoble",45.188,5.736,0],["Torino",45.068,7.683,0,"turin"],["Cremona",45.133,10.025,0],["Mantova",45.157,10.792,0,"mantua"],["Saint-Étienne",45.44,4.387,1.5],["Verona",45.438,10.992,0],["Padova",45.408,11.873,0,"padua"],["Venezia",45.437,12.335,0,"venice","venesia"],["Rijeka",45.327,14.442,0,"fiume"],["Karlovac",45.489,15.549,0],["Sisak",45.489,16.375,0],["Angoulême",45.648,0.156,1.6],["Aosta",45.737,7.32,0,"aoste"],["Brescia",45.54,10.22,0],["Vicenza",45.549,11.548,0],["Treviso",45.666,12.245,0],["Trieste",45.65,13.777,0],["Limoges",45.835,1.264,1.0],["Clermont-Ferrand",45.777,3.082,0],["Lyon",45.758,4.832,1.8,"lugdunum"],["Annecy",45.899,6.129,2.8],["Pordenone",45.956,12.66,0],["Gorizia",45.944,13.625,0,"gorica"],["Zagreb",45.813,15.977,0],["Bjelovar",45.899,16.842,0],["La Rochelle",46.16,-1.152,1.4],["Genève",46.202,6.147,0,"geneva"],["Trento",46.066,11.126,3.7],["Udine",46.063,13.236,0],["Kranj",46.243,14.355,0],["Ljubljana",46.05,14.507,4.3],["Celje",46.229,15.262,0,"cilli"],["Niort",46.324,-0.465,2.6],["Bolzano",46.499,11.355,0,"bozen"],["Varaždin",46.308,16.338,0],["Poitiers",46.58,0.34,1.6],["Lausanne",46.522,6.633,0],["Maribor",46.558,15.646,0],["Bern",46.949,7.452,0],["Zalaegerszeg",46.842,16.846,0],["Nantes",47.219,-1.554,2.7],["Besançon",47.238,6.024,2.7],["Biel/Bienne",47.14,7.244,0,"biel","bienne"],["Luzern",47.052,8.306,0,"lucerne"],["Graz",47.071,15.438,0],["Szombathely",47.229,16.619,0],["Veszprém",47.093,17.908,0],["Székesfehérvár",47.191,18.411,0],["Angers",47.474,-0.552,2.2],["Tours",47.39,0.689,1.5],["Dijon",47.322,5.042,1.6],["Zürich",47.374,8.541,0],["Winterthur",47.499,8.729,0],["St. Gallen",47.426,9.376,0,"sogn gagl"],["Innsbruck",47.265,11.393,0],["Budapest",47.498,19.04,0],["Belfort",47.638,6.863,1.4],["Mulhouse",47.747,7.339,1.2],["Basel",47.558,7.588,0],["Tatabánya",47.584,18.398,0],["Debrecen",47.531,21.626,0],["Carei",47.683,22.469,0,"nagykaroly","großkarol"],["Orléans",47.903,1.909,0.9],["Freiburg im Breisgau",47.996,7.849,0,"freiburg"],["Salzburg",47.798,13.046,0],["Eger",47.899,20.374,0],["Nyíregyháza",47.956,21.717,0],["Satu Mare",47.789,22.873,0,"szatmarnemeti","sathmar"],["Rennes",48.111,-1.68,1.8],["Le Mans",48.007,0.197,1.2],["München",48.137,11.575,6.0,"munich"],["Wien",48.208,16.373,0,"vienna"],["Bratislava",48.144,17.108,6.5],["Salgótarján",48.096,19.801,0],["Miskolc",48.103,20.79,0],["Brest",48.391,-4.485,2.4],["Troyes",48.297,4.075,1.2],["Reutlingen",48.492,9.211,0],["Ulm",48.399,9.991,0],["Augsburg",48.369,10.898,0],["Linz",48.306,14.286,0],["Trnava",48.377,17.586,0],["Nitra",48.313,18.09,0],["Nancy",48.694,6.183,1.3],["Strasbourg",48.585,7.751,1.5,"strosburi"],["Banská Bystrica",48.735,19.146,0],["Košice",48.717,21.25,0],["Uzhhorod",48.622,22.302,0],["Boulogne-Billancourt",48.836,2.24,0.8],["Argenteuil",48.948,2.248,1.4],["Paris",48.854,2.348,3.4],["Saint-Denis",48.936,2.358,1.2],["Montreuil",48.862,2.441,1.0],["Châlons-en-Champagne",48.957,4.363,1.3],["Pforzheim",48.891,8.703,0],["Stuttgart",48.778,9.18,4.9,"schduagert"],["Ingolstadt",48.763,11.425,3.9],["České Budějovice",48.975,14.474,0],["Trenčín",48.892,18.039,0],["Caen",49.181,-0.364,1.7],["Metz",49.12,6.176,1.1],["Saarbrücken",49.234,6.996,0],["Karlsruhe",49.007,8.403,0],["Heilbronn",49.142,9.219,0],["Regensburg",49.02,12.097,1.5],["Brno",49.192,16.611,0],["Zlín",49.227,17.667,0,"gottwaldov"],["Žilina",49.223,18.739,0],["Prešov",49.0,21.239,1.4],["Le Havre",49.494,0.108,1.7],["Rouen",49.44,1.094,1.6],["Beauvais",49.43,2.082,2.0],["Creil",49.261,2.473,0.6],["Reims",49.258,4.032,1.7],["Kaiserslautern",49.443,7.769,0],["Mannheim",49.489,8.467,0],["Heidelberg",49.409,8.695,0],["Fürth",49.477,10.989,0],["Nürnberg",49.454,11.077,0,"nuremberg"],["Jihlava",49.396,15.59,0],["Laon",49.565,3.621,1.7],["Luxembourg",49.611,6.13,2.4,"letzebuerg"],["Erlangen",49.598,11.004,0],["Olomouc",49.594,17.251,0],["Nowy Sącz",49.625,20.691,0],["Krosno",49.694,21.765,0],["Amiens",49.894,2.296,1.2],["Saint-Quentin",49.847,3.288,1.2],["Trier",49.76,6.644,0,"treier"],["Darmstadt",49.873,8.651,0],["Würzburg",49.793,9.931,0],["Ostrava",49.835,18.293,0],["Jastrzębie-Zdrój",49.952,18.602,0],["Przemyśl",49.782,22.775,0],["Cambrai",50.176,3.234,0],["Wiesbaden",50.082,8.242,0],["Mainz",50.0,8.274,0],["Frankfurt",50.111,8.682,0],["Offenbach am Main",50.105,8.761,0,"offenbach"],["Hanau",50.133,8.917,0],["Karlovy Vary",50.231,12.87,0],["Praha",50.087,14.421,0,"prague"],["Pardubice",50.039,15.779,0],["Hradec Králové",50.209,15.833,0],["Rybnik",50.096,18.542,0],["Tychy",50.114,18.997,0],["Jaworzno",50.203,19.272,0],["Truro",50.263,-5.052,0.8],["Plymouth",50.371,-4.143,3.0],["Arras",50.291,2.777,0.6],["Lens",50.429,2.832,0.9],["Douai",50.368,3.08,1.0],["Valenciennes",50.358,3.524,0.9],["Mons",50.455,3.952,0],["Maubeuge",50.279,3.974,1.1],["Namur",50.467,4.866,3.8,"nameur"],["Koblenz",50.353,7.594,0],["Gliwice",50.294,18.666,0],["Zabrze",50.309,18.786,0],["Ruda Śląska",50.286,18.875,0],["Świętochłowice",50.291,18.919,0],["Bytom",50.347,18.923,0],["Piekary Śląskie",50.384,18.946,0],["Chorzów",50.298,18.955,0],["Katowice",50.26,19.022,0],["Siemianowice Śląskie",50.305,19.028,0],["Sosnowiec",50.278,19.134,0],["Dąbrowa Górnicza",50.331,19.208,0],["Exeter",50.726,-3.527,1.8],["Béthune",50.531,2.639,1.0],["Lille",50.637,3.063,1.0,"rijsel","lile","rysel"],["Tournai",50.606,3.388,0],["Liège",50.645,5.574,0,"luik","lidje"],["Bonn",50.735,7.102,0],["Ústí nad Labem",50.66,14.038,0],["Opole",50.667,17.924,0],["Southampton",50.902,-1.404,2.4],["Portsmouth",50.8,-1.091,2.1],["Chichester",50.837,-0.779,3.5],["Brighton",50.821,-0.14,3.1],["Calais",50.952,1.854,2.0,"kales","cales"],["Kortrijk",50.828,3.266,0],["Aalst",50.938,4.039,0],["Bruxelles",50.847,4.352,4.3,"brussel"],["Leuven",50.879,4.701,0],["Hasselt",50.93,5.338,0],["Maastricht",50.851,5.691,0],["Heerlen",50.888,5.977,0],["Aachen",50.776,6.084,0],["Köln",50.938,6.96,0,"cologne","kolle"],["Bergisch Gladbach",50.993,7.128,0],["Siegen",50.875,8.026,0],["Erfurt",50.978,11.029,0],["Jena",50.928,11.588,0],["Chemnitz",50.832,12.919,0],["Liberec",50.77,15.058,0],["Jelenia Góra",50.903,15.734,0],["Wałbrzych",50.766,16.283,0],["Salisbury",51.069,-1.795,3.3],["Winchester",51.061,-1.313,3.5],["Dunkerque",51.035,2.377,1.1,"dunkirk","duinkerken","duunkerke"],["Ostend",51.226,2.919,2.1],["Brugge",51.209,3.227,3.7,"bruges"],["Gent",51.054,3.725,0,"gand","ghent"],["Antwerpen",51.221,4.4,3.7,"antwerp"],["Mechelen",51.028,4.48,0],["Roermond",51.193,5.988,0],["Mönchengladbach",51.195,6.435,0],["Neuss",51.198,6.692,0],["Leverkusen",51.032,6.988,0],["Solingen",51.172,7.085,0],["Remscheid",51.18,7.194,0],["Dresden",51.049,13.738,0],["Legnica",51.208,16.16,0],["Wrocław",51.109,17.033,0],["Cardiff",51.482,-3.179,3.0,"caerdydd"],["Bristol",51.454,-2.597,2.7,"bristle"],["Bath",51.381,-2.36,1.8],["London",51.497,-0.137,12],["Canterbury",51.28,1.08,3.5],["Eindhoven",51.439,5.479,0],["Helmond",51.479,5.656,0],["Venlo",51.37,6.169,0],["Krefeld",51.333,6.562,0],["Moers",51.451,6.628,0],["Duisburg",51.435,6.76,0],["Oberhausen",51.47,6.852,0],["Mülheim an der Ruhr",51.427,6.883,0,"mulheim"],["Essen",51.458,7.016,0],["Wuppertal",51.264,7.178,0],["Bochum",51.482,7.22,0],["Hagen",51.358,7.473,0],["Kassel",51.316,9.498,0],["Halle (Saale)",51.482,11.971,0,"halle"],["Leipzig",51.341,12.375,0],["Swansea",51.62,-3.946,5.3,"abertawe"],["Newport",51.586,-2.994,4.3],["London",51.507,-0.128,12],["London",51.516,-0.092,12],["Chelmsford",51.735,0.473,1.7],["Southend-on-Sea",51.539,0.713,2.2],["Middelburg",51.5,3.614,0],["Breda",51.589,4.776,0],["Tilburg",51.556,5.089,0],["'s-Hertogenbosch",51.689,5.303,0,"den bosch"],["Bottrop",51.522,6.929,0],["Gelsenkirchen",51.511,7.096,0],["Recklinghausen",51.614,7.198,0],["Herne",51.538,7.22,0],["Dortmund",51.514,7.465,0],["Hamm",51.681,7.819,0],["Paderborn",51.718,8.753,0],["Göttingen",51.533,9.935,0],["Cork",51.899,-8.473,2.1,"corcaigh"],["St Davids",51.881,-5.266,0],["Gloucester",51.865,-2.246,2.0],["Oxford",51.752,-1.258,1.7],["St Albans",51.753,-0.338,1.4],["Colchester",51.89,0.9,2.3],["Rotterdam",51.924,4.478,0],["Dordrecht",51.814,4.669,0],["Nijmegen",51.847,5.864,0],["Arnhem",51.984,5.911,0,"torres colon"],["Münster",51.962,7.625,0],["Gütersloh",51.906,8.378,0],["Cottbus",51.757,14.336,0,"chosebuz"],["Zielona Góra",51.938,15.505,0],["Hereford",52.055,-2.715,1.4],["Worcester",52.191,-2.221,2.0],["Milton Keynes",52.041,-0.759,3.2],["Cambridge",52.206,0.119,1.5],["Den Haag",52.08,4.311,0,"the hague"],["Delft",52.011,4.358,0],["Zoetermeer",52.062,4.49,0],["Leiden",52.16,4.491,0],["Utrecht",52.091,5.122,0],["Hilversum",52.224,5.172,0],["Amersfoort",52.156,5.39,0],["Ede",52.046,5.67,0],["Apeldoorn",52.216,5.964,0],["Enschede",52.221,6.894,0],["Bielefeld",52.019,8.531,0],["Hildesheim",52.153,9.952,0],["Salzgitter",52.15,10.359,3.5],["Magdeburg",52.131,11.64,0],["Waterford",52.261,-7.112,0,"port lairge"],["Birmingham",52.48,-1.903,2.8],["Coventry",52.408,-1.51,2.9],["Ely",52.399,0.263,1.5],["Haarlem",52.388,4.639,0],["Amsterdam",52.373,4.893,0],["Almere",52.37,5.219,0],["Deventer",52.253,6.159,0],["Osnabrück",52.272,8.048,0],["Hannover",52.374,9.739,0,"hanover"],["Braunschweig",52.265,10.524,0,"brunswick"],["Wolfsburg",52.421,10.786,0],["Potsdam",52.401,13.059,0],["Limerick",52.661,-8.63,1.5,"luimneach"],["Kilkenny",52.651,-7.251,1.6,"cill chainnigh"],["Wolverhampton",52.585,-2.128,2.8],["Lichfield",52.684,-1.828,3.3],["Leicester",52.636,-1.133,2.9],["Peterborough",52.573,-0.243,3.9],["Norwich",52.629,1.292,2.1],["Alkmaar",52.631,4.75,0],["Purmerend",52.502,4.962,0],["Lelystad",52.515,5.477,0],["Zwolle",52.509,6.094,0],["Berlin",52.517,13.395,0],["Derby",52.923,-1.477,3.0],["Nottingham",52.953,-1.15,1.5],["Assen",52.995,6.561,0],["Emmen",52.789,6.894,0],["Bangor",53.228,-4.127,0.9],["Wrexham",53.046,-2.994,3.4],["Chester",53.191,-2.891,1.6],["Stoke-on-Trent",53.016,-2.181,1.6],["Lincoln",53.229,-0.541,1.5],["Leeuwarden",53.201,5.792,0,"ljouwert"],["Groningen",53.219,6.568,0,"grinslan"],["Oldenburg",53.139,8.215,0],["Bremen",53.076,8.807,0],["Galway",53.274,-9.049,2.5,"gaillimh"],["Dublin",53.349,-6.26,3.6,"baile atha cliath"],["St Asaph",53.258,-3.444,0.6],["Liverpool",53.407,-2.992,1.8],["Salford",53.488,-2.289,1.5],["Manchester",53.479,-2.245,0.5],["Sheffield",53.381,-1.47,6.5],["Szczecin",53.43,14.551,0],["Wakefield",53.683,-1.497,4.7],["Doncaster",53.523,-1.133,6.0],["Bremerhaven",53.551,8.585,0],["Hamburg",53.55,10.001,0],["Schwerin",53.629,11.415,0],["Hrodna",53.683,23.834,0],["Preston",53.759,-2.699,0.9],["Bradford",53.794,-1.752,2.2],["Leeds",53.797,-1.544,6.5],["York",53.959,-1.081,4.9,"jorvek"],["Lübeck",53.866,10.685,0],["Świnoujście",53.91,14.251,0],["Lida",53.892,25.302,0],["Lancaster",54.049,-2.801,4.1],["Rostock",54.089,12.14,0],["Suwałki",54.099,22.928,0],["Kiel",54.323,10.136,0],["Lisburn",54.511,-6.047,2.9,"lios na gcearrbhach"],["Belfast",54.596,-5.93,3.6,"beal feirste"],["Kaliningrad",54.71,20.511,0],["Vilnius",54.687,25.283,5.1],["Derry/Londonderry",54.998,-7.321,3.1,"derry","doire"],["Carlisle",54.895,-2.936,1.5],["Newcastle upon Tyne",54.974,-1.613,0],["Durham",54.777,-1.576,2.3],["Sunderland",54.906,-1.383,3.6],["Flensburg",54.783,9.433,0],["Kaunas",54.898,23.905,2.1],["Esbjerg",55.466,8.452,0],["Odense",55.4,10.385,0],["København",55.687,12.57,3.2,"koebenhavn","copenhagen"],["Malmö",55.606,13.0,0],["Lund",55.703,13.193,0],["Klaipėda",55.713,21.135,3.4],["Panevėžys",55.734,24.358,2.5],["Glasgow",55.861,-4.25,2.8,"glaschu","glesga"],["Edinburgh",55.953,-3.188,3.9],["Horsens",55.861,9.844,0],["Šiauliai",55.934,23.316,2.3],["Daugavpils",55.871,26.516,0,"daugpils"],["Stirling",56.118,-3.936,0.8],["Dunfermline",56.071,-3.462,1.4],["Aarhus",56.15,10.213,0],["Helsingborg",56.044,12.704,0],["Karlskrona",56.162,15.587,0],["Perth",56.396,-3.43,1.1],["Dundee",56.461,-2.97,2.5,"dun deagh"],["Randers",56.462,10.037,0],["Jēkabpils",56.496,25.869,0],["Halmstad",56.674,12.857,0],["Kalmar",56.663,16.366,1.5],["Jelgava",56.652,23.729,0],["Växjö",56.879,14.809,2.0],["Jūrmala",56.973,23.789,0],["Rīga",56.949,24.105,5.4],["Ogre",56.819,24.607,1.3],["Aberdeen",57.148,-2.093,2.3],["Aalborg",57.046,9.922,0],["Inverness",57.479,-4.226,1.5],["Ventspils",57.39,21.564,0],["Göteborg",57.707,11.967,0,"gothenburg"],["Borås",57.721,12.941,1.8],["Visby",57.638,18.298,1.3],["Valmiera",57.539,25.426,0],["Jönköping",57.783,14.166,2.2],["Pskov",57.817,28.334,0],["Kristiansand",58.146,7.996,1.7],["Arendal",58.46,8.765,0.7],["Trollhättan",58.283,12.291,1.7],["Linköping",58.41,15.624,2.1],["Tartu",58.378,26.729,2.1],["Norrköping",58.591,16.19,0],["Stavanger",58.97,5.732,0.8],["Sandnes",58.852,5.738,1.6],["Nyköping",58.755,17.012,1.2],["Skien",59.209,9.608,0.5],["Porsgrunn",59.141,9.656,0],["Sandefjord",59.13,10.226,0.5],["Fredrikstad",59.213,10.936,2.0],["Södertälje",59.196,17.627,1.7],["Haugesund",59.414,5.268,0.8],["Tønsberg",59.268,10.408,0.5],["Moss",59.435,10.662,0.6],["Sarpsborg",59.284,11.11,0.5],["Karlstad",59.381,13.503,0],["Örebro",59.275,15.215,2.2],["Eskilstuna",59.372,16.505,1.8],["Stockholm",59.325,18.071,2.3],["Tallinn",59.437,24.757,4.3],["Drammen",59.744,10.204,0.7],["Västerås",59.611,16.546,2.3],["Oslo",59.913,10.739,1.7],["Uppsala",59.859,17.639,0],["Espoo",60.205,24.656,1.6,"esbo"],["Helsinki",60.167,24.944,5.0,"helsingfors"],["Bergen",60.394,5.326,3.2],["Turku",60.452,22.267,4.9,"abo"],["Salo",60.388,23.125,2.4],["Vantaa",60.293,25.044,0,"vanda"],["Porvoo",60.394,25.662,2.4,"borga"],["Kotka",60.467,26.946,2.4],["Falun",60.607,15.632,1.7],["Gävle",60.675,17.147,2.1],["Vyborg",60.709,28.744,0],["Hamar",60.795,11.068,0],["Hämeenlinna",60.997,24.465,2.8,"tavastehus"],["Lahti",60.983,25.661,2.6],["Kouvola",60.868,26.704,3.0],["Lappeenranta",61.058,28.186,2.9,"villmanstrand"],["Pori",61.487,21.797,3.1,"bjorneborg"],["Tampere",61.498,23.762,3.3,"tammerfors"],["Mikkeli",61.688,27.273,2.4,"s t michel"],["Jyväskylä",62.242,25.75,4.1],["Ålesund",62.471,6.155,1.8],["Sundsvall",62.391,17.307,1.3],["Joensuu",62.601,29.762,3.0],["Seinäjoki",62.791,22.84,2.1],["Kuopio",62.892,27.678,3.8],["Östersund",63.179,14.636,1.8],["Vaasa",63.096,21.616,2.9,"vasa"],["Trondheim",63.43,10.395,2.6],["Umeå",63.826,20.263,1.9],["Kokkola",63.839,23.134,2.3],["Oulu",65.012,25.47,2.8],["Akureyri",65.683,-18.091,1.5,"akureyrarbær"],["Luleå",65.583,22.146,1.8,"julevu"],["Rovaniemi",66.503,25.73,2.7,"roavvenjarga","ruavinjarga","ruaʹvnjargg"],["Bodø",67.284,14.382,0,"badaddjo","buvdda"],["Tromsø",69.652,18.956,1.6,"tromssa"]]}
+\ No newline at end of file
 --- a/web/main.js
 +++ b/web/main.js
-@@ -870,13 +870,13 @@
+@@ -10,7 +10,7 @@
+ import { timetableMark } from "./regions.js";
+ import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
+ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+-import { search, loadStations } from "./search.js";
++import { search, loadStations, placeNameOf, readCities } from "./search.js";
+ import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
+ 
+ const element = (identifier) => document.getElementById(identifier);
+@@ -871,13 +871,13 @@
  
  function nameOfTile(tile) {
    const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile);
 -  return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
-+  return stations && station >= 0 ? "Near " + withCity(stations.nameOf(station), stations.latitudeE7[station] / 1e7, stations.longitudeE7[station] / 1e7) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
++  return stations && station >= 0 ? "Near " + placeNameOf(stations, station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
  }
  // A place added before the names of the stations were there is called by its coordinates; it gets the name of its station when that is known.
  const isCoordinates = (name) => /^\d+\.\d{4}° N, -?\d+\.\d{4}° [EW]$/.test(name);
  function namePlaces() {
    let isChanged = false;
 -  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = stations.nameOf(station).slice(0, 80); isChanged = true; } };
-+  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = nameOfTile(tile).replace(/^Near /, "").slice(0, 80); isChanged = true; } };
++  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = placeNameOf(stations, station).slice(0, 80); isChanged = true; } };
    for (const place of state.places) rename(place, place.tile);
    for (const list of state.ownLists) if (!list.isAway) for (const place of list.places) if (isCoordinates(place.name)) rename(place, tiles.ofIdText(place.identifierText));
    if (isChanged) { persist(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStatus(); renderLegend(); renderSelection(); }
-@@ -888,17 +888,35 @@
- function loadTowns() {
-   if (!townsLoading) townsLoading = downloadJson("towns.json").then((found) => {
-     towns = [found.cities, found.towns].map(({ names, steps }) => { let latitude = 0, longitude = 0; return names.map((name, at) => { latitude += steps[2 * at]; longitude += steps[2 * at + 1]; return { name, latitude: latitude / 1000, longitude: longitude / 1000 }; }); });
--    renderSelection();
-+    nameSelection(); renderSelection();
-   }).catch(() => { townsLoading = null; });
+@@ -1562,7 +1562,7 @@
+ // The names of the stations: for tiles chosen on the map, and for the search when the address search does not answer.
+ let namesLoading = null;
+ function loadStationNames() {
+-  if (!namesLoading) namesLoading = (async () => { canonicalStations = await loadCanonicalStations(countries); stations = await loadStations(manifest, countries, canonicalStations); nameSelection(); renderSelection(); namePlaces(); })().catch(() => { namesLoading = null; /* names are a convenience */ });
++  if (!namesLoading) namesLoading = (async () => { canonicalStations = await loadCanonicalStations(countries); const [names, cities] = await Promise.all([loadStations(manifest, countries, canonicalStations), downloadJson("cities.json").then(readCities).catch(() => null)]); names.cities = cities; stations = names; nameSelection(); renderSelection(); namePlaces(); })().catch(() => { namesLoading = null; /* names are a convenience */ });
+   return namesLoading;
  }
-+function nearestTown(latitude, longitude) {
-+  const narrower = Math.cos(latitude * Math.PI / 180);
-+  const [city, town] = towns.map((list) => { let best = { distance: Infinity }; for (const one of list) { const north = (latitude - one.latitude) * 111.2, east = (longitude - one.longitude) * 111.2 * narrower, distance = Math.hypot(north, east); if (distance < best.distance) best = { name: one.name, north, east, distance }; } return best; });
-+  return city.distance <= 40 || city.distance <= 3 * town.distance ? { ...city, isCity: true } : town;
-+}
-+// Trial "cities": many stops do not name their city ("Hauptbahnhof Nord" in Munich). Then it goes in front, in its own language like the stops and the search ("München"), for the card and for the places added from it.
-+const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-+function withCity(name, latitude, longitude) {
-+  if (trialChoice("cities") !== "on") return name;
-+  if (!towns) { loadTowns(); return name; }
-+  // If the name speaks of a town within 10 km, or begins with a city within 40, nothing is missing.
-+  const chosen = nearestTown(latitude, longitude), own = plain(name), narrower = Math.cos(latitude * Math.PI / 180);
-+  if (chosen.distance >= (chosen.isCity ? 8 : 3)) return name;
-+  const isNamed = (town) => [town, ...(settings.ownCityNames[town] || [])].some((one) => own.includes(plain(one).split(/[ (/-]/).find((word) => word.length > 3 && word !== "sankt") || plain(one)));
-+  // Between twin cities (Mannheim and Ludwigshafen) the nearer centre can be the wrong one, and a wrong city is worse than none.
-+  const shownAs = (one) => settings.partOfCity[one.name] || (settings.ownCityNames[one.name] || [one.name])[0], away = (one) => Math.hypot((latitude - one.latitude) * 111.2, (longitude - one.longitude) * 111.2 * narrower);
-+  const isTwin = towns[0].some((one) => shownAs(one) !== shownAs(chosen) && away(one) < Math.max(2 * chosen.distance, 3));
-+  const beginsWithCity = towns[0].some((one) => away(one) < 40 && own.startsWith(plain(one.name)));
-+  return isTwin || beginsWithCity || towns.flat().some((one) => away(one) < 10 && (isNamed(one.name) || isNamed(shownAs(one)))) ? name : shownAs(chosen) + ", " + name;
-+}
- function whereLineOf(tile) {
-   if (trialChoice("where") !== "on") return "";
-   if (!towns) { loadTowns(); return ""; }
--  const [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7), narrower = Math.cos(latitude * Math.PI / 180);
--  const [city, town] = towns.map((list) => { let best = { distance: Infinity }; for (const one of list) { const north = (latitude - one.latitude) * 111.2, east = (longitude - one.longitude) * 111.2 * narrower, distance = Math.hypot(north, east); if (distance < best.distance) best = { name: one.name, north, east, distance }; } return best; });
--  const chosen = city.distance <= 40 || city.distance <= 3 * town.distance ? city : town;
-+  const [latitude, longitude] = tiles.point(tile), chosen = nearestTown(latitude / 1e7, longitude / 1e7);
-   if (chosen.distance > 100) return "";
--  if (chosen.distance < (chosen === city ? 8 : 3)) return "in or near " + chosen.name;
-+  if (chosen.distance < (chosen.isCity ? 8 : 3)) return "in or near " + chosen.name;
-   return Math.round(chosen.distance) + " km " + COMPASS[Math.round(Math.atan2(chosen.east, chosen.north) / (Math.PI / 4) + 8) % 8] + " of " + chosen.name;
+ // All countries between the panels.
+--- a/web/search.js
++++ b/web/search.js
+@@ -131,6 +131,25 @@
+   const spot = { latitude: stations.latitudeE7[station] / 1e7, longitude: stations.longitudeE7[station] / 1e7 }, town = settings.mainStationsWithoutTown.find((entry) => isNear(entry, spot));
+   return town ? town.town + " " + name : name;
  }
- // The name of a chosen point comes with its tile and with the names of the stations.
---- a/web/settings.js
-+++ b/web/settings.js
-@@ -49,6 +49,9 @@
-   // zoom at least this share of the tile's area stays free of it.
-   markerOutlineVisibleShare: 0.6,
-   markerOutlineLargestPixels: 3,
-+  // ON TRIAL (cities): cities called differently in towns.json than by their stops. The first name is shown.
-+  ownCityNames: { Munich: ["München"], Dusseldorf: ["Düsseldorf"], Cologne: ["Köln"], Nuremberg: ["Nürnberg"], Hanover: ["Hannover", "Hann."], Brunswick: ["Braunschweig"], Vienna: ["Wien"], Prague: ["Praha"], Geneva: ["Genève"], Brussels: ["Bruxelles", "Brussel"], "The Hague": ["Den Haag"], Copenhagen: ["København", "Koebenhavn"], Milan: ["Milano"], Rome: ["Roma"], Florence: ["Firenze"], Turin: ["Torino"], Venice: ["Venezia"], Naples: ["Napoli"], Genoa: ["Genova"], Lisbon: ["Lisboa"], Seville: ["Sevilla"], Gothenburg: ["Göteborg"], Antwerp: ["Antwerpen"], Ghent: ["Gent"], Warsaw: ["Warszawa"], Luxembourg: ["Lëtzebuerg"] },
-+  partOfCity: { Westminster: "London", "City of London": "London" },
-   tappedRoom: 58,                                    // ON TRIAL: pixels between the card and the tapped spot on a phone: room for its name and time
-   tappedPause: 180,                                  // ON TRIAL: milliseconds the card must keep its height before the map moves
-   tappedPatience: 1500,                              // ON TRIAL: milliseconds after which the map moves although the time is not there yet
-@@ -199,6 +202,7 @@
- export const TRIALS = [
-   { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press Now: is it clear which trips the map then shows?" },
-   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "In a dark room: is the page easier on the eyes, and can you still tell the colours apart?" },
-+  { key: "cities", label: "City in the name of a stop", options: [{ key: "off", label: "As the stop is called" }, { key: "on", label: "City in front, if it is missing" }], default: "off", look: "Tap Munich or Stuttgart and add it as a place. Does the list say which city it is?" },
-   { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },
-   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
-   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
++// Many stops do not name their city ("Marienplatz"): it goes in front, for a tap on the map and for the entries of the search. cities.json says how far around
++// its centre a city may be named: only as far as its stops really belong to it, so a stop further out keeps its name. Between two cities nothing is guessed.
++export function placeNameOf(stations, station) {
++  const name = fullNameOf(stations, station), cities = stations.cities; if (!cities) return name;
++  const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, narrower = Math.cos(latitude * Math.PI / 180);
++  let chosen = null, isBetween = false, isOfAnother = false; const own = " " + wordsOf(name) + " ";
++  for (const city of cities) {
++    const north = (latitude - city.latitude) * 111.2; if (north > 12 || north < -12) continue;
++    const distance = Math.hypot(north, (longitude - city.longitude) * 111.2 * narrower);
++    if (distance < 10 && city.words.some((word) => own.startsWith(word + " "))) isOfAnother = true;            // "Berlin, Schloss Glienicke" beside Potsdam
++    if (distance > city.reach) continue;
++    if (chosen && chosen.name !== city.name) isBetween = true;
++    chosen = city;
++  }
++  return !chosen || isBetween || isOfAnother || chosen.words.some((word) => own.includes(word)) ? name : chosen.name + ", " + name;
++}
++const wordsOf = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
++// cities.json: { cities: [[name, latitude, longitude, reach in km, other names ...], ...] }
++export const readCities = (found) => found.cities.map(([name, latitude, longitude, reach, ...others]) => ({ name, latitude, longitude, reach, words: [name, ...others].map((one) => " " + wordsOf(one)) }));
+ // Stations whose name holds every word of the question; one entry for a station that has several names. First the main station of the town asked for, then names that
+ // start with the question, train stations before stops.
+ // The timetable may write a town without its small words: "Frankfurt am Main" is "Frankfurt (Main)" there. They are left out when nothing is found with them.
+@@ -168,9 +187,10 @@
+     if (same) { if (isTrain && same.detail === "train station" && label.length < same.label.length && same.meaning === meaning) same.label = label; continue; }
+     if (results.length >= settings.searchResultCount) break;
+     if (!isOnMap(latitude, longitude)) continue;
+-    results.push({ label, detail: isTrain ? "train station" : "stop", latitude, longitude, isMain, begins, id: idOf(station), meaning });
++    results.push({ label, station, detail: isTrain ? "train station" : "stop", latitude, longitude, isMain, begins, id: idOf(station), meaning });
+   }
+-  // Several of the same name in different places: each says where it is.
++  for (const result of results) { result.stopName = result.label; if (result.label === fullNameOf(stations, result.station)) result.label = placeNameOf(stations, result.station); }
++  // Several still of the same name in different places: each says where it is.
+   for (const result of results) if (results.some((other) => other !== result && other.label === result.label)) { const town = largeStationNear(stations, result); if (town) result.detail += " near " + town; }
+   return results;
+ }
+@@ -182,7 +202,7 @@
+     if (!stations.trainStation[station]) continue;
+     const distance = (stations.latitudeE7[station] / 1e7 - spot.latitude) ** 2 + ((stations.longitudeE7[station] / 1e7 - spot.longitude) * narrower) ** 2;
+     if (distance >= nearestMain && distance >= nearestRail) continue;
+-    const name = fullNameOf(stations, station); if (name === spot.label) continue;
++    const name = fullNameOf(stations, station); if (name === spot.stopName) continue;
+     if (distance < nearestRail) { nearestRail = distance; rail = name; }
+     if (distance < nearestMain && MAIN_STATION.test(simplified(name))) { nearestMain = distance; main = name; }
+   }
+@@ -197,7 +217,7 @@
+   const asked = simplified(question).replace(/\b(central|main) (train )?station\b/, "hbf"), matching = searchStations(stations, asked, isOnMap, true).filter((station) => station.begins), own = [];
+   for (const station of ASKS_FOR_MAIN.test(asked) ? matching.filter((station) => station.isMain) : matching.slice(0, 1)) if (!own.some((other) => isNear(other, station))) own.push(station);
+   if (!own.length) return results;
+-  const isSame = (result) => /^(stop|station)\b/.test(result.detail) && own.some((station) => isNear(station, result) || (Math.abs(station.latitude - result.latitude) < 0.04 && Math.abs(station.longitude - result.longitude) < 0.06 && simplified(result.label).startsWith(simplified(station.label) + " ")));
++  const isSame = (result) => /^(stop|station)\b/.test(result.detail) && own.some((station) => isNear(station, result) || (Math.abs(station.latitude - result.latitude) < 0.04 && Math.abs(station.longitude - result.longitude) < 0.06 && simplified(result.label).startsWith(simplified(station.stopName) + " ")));
+   const others = results.filter((result) => !isSame(result));
+   const isTown = !ASKS_FOR_STATION.test(asked) && others.length && /^(city|town|village|hamlet|suburb|island)\b/.test(others[0].detail);
+   return isTown ? [others[0], ...own, ...others.slice(1)] : [...own, ...others];

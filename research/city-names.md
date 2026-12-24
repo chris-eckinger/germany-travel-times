@@ -1,45 +1,74 @@
 # Which city is "Hauptbahnhof Nord"?
 
-23 December 2026.
+24 December 2026. Replaces the version of 23 December, whose rule was wrong in about a quarter of the names it changed (see the end).
 
-![Laptop: places in Munich and Stuttgart, as now and with the trial](city-names/laptop.jpg)
+![Laptop: places in Munich and Stuttgart, before and after](city-names/laptop.jpg)
 
-**In short:** a place chosen by a tap on the map is called after its nearest stop. In some cities the stops do not say which city they are in, so a visitor from Munich reads "Hauptbahnhof Nord" in their own list. The trial puts the city in front: "München, Hauptbahnhof Nord". I recommend it for everybody.
+**In short:** many stops do not say which city they are in, so a visitor from Munich reads "Hauptbahnhof Nord" in their own list. Now the city goes in front: "München, Hauptbahnhof Nord". Of the 940,788 stops of the page, 41,503 get their city; 39 of these (0.09%) lie just outside it, none in another country.
 
-## Would a visitor notice it, and miss it?
+**Would a visitor notice it, and miss it?** In the cities concerned, yes: three of three fresh readers (language-model helpers, not people) wondered about "Hauptbahnhof Nord" without being asked.
 
-Yes, in the cities concerned. Three of three fresh readers (language-model helpers, not people) of the [card for Erfurt](earlier-spot.md) asked, without being asked about it, which city "Hauptbahnhof Nord" is.
+## One rule for the map and the search
 
-**How often?** 990 random taps within 4 km of the centre of 40 German cities:
+`placeNameOf` in `web/search.js` names a stop for the card, for the list of places and for the search:
 
-- In 16% the name did not contain the city.
-- Very unevenly spread: 96% in Munich, Stuttgart and Regensburg, about half in Mannheim and Mainz, none in 21 of the 40 cities.
-- In Düsseldorf all names had only "D-" in front.
+1. **The city goes in front if the name lacks it,** in the language of the stops: München, København, Rīga.
+2. **"near …" (from "namesakes") stays only where two entries still have the same name after that.** So no entry gets both.
 
-Places found through the search are not affected: they keep the name shown there.
+| asked | before | now |
+|---|---|---|
+| Marienplatz | Marienplatz near München Hauptbahnhof (U, Tram) | München, Marienplatz |
+| Rathaus | Rathaus near Stuttgart Hauptbahnhof (tief); near Hof Hbf | Stuttgart, Rathaus; Rathaus near Hof Hbf |
+| Lens, Walheim, Kehl | each with "near" | the same |
 
-## How it works
+Names in saved lists and links stay: only a place still called by its coordinates is named anew, as before.
 
-Trial `cities` in "On trial", or `#trials=1&cities=on`. Patch: [cities.patch](city-names/cities.patch), for `e61d6e9` of `claude/equal-countries-ui`.
+## How far a city reaches
 
-- The city goes in front, because the field in the list cuts names off at the end.
-- It uses `towns.json`, the list the trial "where" already brings: 57 KB compressed, loaded at the first tap only.
-- A stop that names its city, or another town within 10 km, keeps its name ("Köln Hbf", "S+U Berlin Hauptbahnhof").
-- The city is written in its own language, like the stops, and like the search does for the main stations of Munich and Stuttgart.
-- Between twin cities nothing is guessed: a wrong city is worse than none. What counts is where the stop lies, not the tile.
-- Places already in a visitor's list keep their old name.
+A wrong city is worse than none, so each city has its own reach (`web/cities.json`, 9 KB compressed): London 12 km, München 6, Paris 3.4, Stockholm 2.3, Strasbourg 1.5.
 
-**After it:** 1,170 taps in 47 cities, seven of them outside Germany. 48 names (4%) were without the city looked for. Most lie between neighbouring cities: Mannheim 17, Paris 13 (Montreuil is next to it), Düsseldorf 12. Some rightly belong to a neighbouring town.
+- It comes from the city's area and residents in Wikidata (CC0), at most half the way to the next town of the page's list.
+- Where most stops name their city anyway (Prague, Amsterdam), it is 0: a stop without the name is mostly outside.
+- Where two cities overlap, or the name begins with another city, nothing is added.
+- It was tested against the municipal boundaries of Eurostat, for all stops. A city with more than 1% wrong names got a smaller reach. Four failed even so and are left out: Newcastle upon Tyne, Valence, Vantaa, Waterford.
 
-**Two wrong names found and repaired:** "Potsdam, Berlin, Schloss Glienicke", and a stop in Mannheim called Ludwigshafen. I read through part of the names, not all, so another one is possible.
+Eurostat's boundaries may be used for non-commercial purposes only and with a notice (© EuroGeographics for the administrative boundaries). They served as the test; no boundary is in the repository or the page. But the test did decide which cities got a smaller reach.
 
-Checked: its own check, 11 of 11 (`checks/site/cities_check.js`). The page's other checks have not been run with it.
+## Ten cities abroad
+
+Stops within 4 km of the centre whose name lacks the city:
+
+| | before | now |
+|---|---|---|
+| London | 94% | 0% |
+| Rīga | 94% | 0% |
+| Bruxelles | 89% | 0% |
+| Dublin | 99% | 15% |
+| Paris | 96% | 26% |
+| København | 97% | 30% |
+| Stockholm | 84% | 49% |
+| *for comparison:* München | 97% | 0% |
+| Stuttgart | 97% | 0% |
+| Regensburg | 95% | 75% |
+
+Prague and Amsterdam name their city already. **Bucharest could not be tested:** the page's data hold only 29 stops in Romania. No city there gets a name in front until the programs run again with its stops.
 
 ## What speaks against it
 
-- A short list of cities with two names (Munich, München) has to be kept by hand. If one is missing, a name may read "Cologne, Köln Hbf": double, not wrong.
-- Whoever adds a place in the moment before the list of towns has arrived gets the name without the city.
-- Vienna, Zurich and Milan could not be tried: the test data had no stops there.
-- Longer names are cut off earlier, but now it is the stop that is cut, not the city.
+- **Many stops stay without their city,** above all further out: about three quarters of the nameless stops within the municipalities of the cities. That is the price of few wrong names.
+- The 0.09% is measured with the same boundaries that set the reaches. New stops will do somewhat worse.
+- In Great Britain and the north a municipality can be larger than the city; a village inside it counts as right here.
+- `cities.json` has to be made again when countries with many new stops come in: `areas.py`, then `reach.py`. The city names in local language are kept by hand (`own.json`).
+- The search does not find "München Marienplatz" by the added city: it still searches the timetable's own names.
 
-The code fits together with the trial "earlier"; only the line in `checks/README.md` has to be put in by hand. With the trial "where" the card says "in or near Munich" too. If both are kept, that line can go where the name already says it.
+## Built and checked
+
+[cities.patch](city-names/cities.patch), for `4ab0d4b` of `claude/equal-countries-ui`, for everybody, no trial. It also adds `cities.json` to `prototype/pack_trial.py`. The patch of the trial "earlier" still fits on top, except its line in `checks/README.md`.
+
+- `checks/site/cities_check.js`: 42 of 42, phone and laptop, nine of the ten cities, stops just beyond Munich, Stockholm, Strasbourg and Potsdam, the search, a kept place with its old name. A link with old names goes the same way in the code but was not tried by itself.
+- `checks/search_order.mjs`: passes with the same output.
+- The page's other checks have not been run with it. One name takes 0.003 ms.
+
+## What was wrong before
+
+The first version named the nearest city within 8 km. I had tried it only within 4 km of the centres. Against the boundaries it was wrong for 1% of the stops next to the centre and for 63% of those 7 km out: "Reims" for Bezannes, "Stockholm" for Solna, "Strasbourg" for stops in Germany.
