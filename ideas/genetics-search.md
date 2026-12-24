@@ -1137,3 +1137,36 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 **Limits.** Simulated lines. On the slow line the background loading of the map went on as well. On iPhones only known times appear, because Safari does not name the network. Long lists, the real address search, Safari, Firefox and real phones not tried.
 
 **Looked at and left:** the copying model for haplotypes (a new genome as a patchwork of known ones), which would mean building a new place's map from its neighbours' maps. According to PubMed: "A spatial haplotype copying model with applications to genotype imputation" ([10.1089/cmb.2014.0151](https://doi.org/10.1089/cmb.2014.0151), abstract). The astronomy and medical imaging sessions have measured such estimates already. Whether a neighbour's result could shorten an exact search was not tested.
+
+## How wrong is a map with a gap? (genetics: ascertainment bias; 24 December)
+
+**Principle.** A cheap DNA test looks only at places that were found beforehand, mostly in Europeans. Compare peoples with it, and those who were looked at less closely come out wrong. To see how wrong, one takes people whose DNA was read completely, keeps only what the cheap test would have seen, and compares. According to PubMed: "SNP ascertainment bias in population genetic analyses: why it is important, and how to correct it" ([10.1002/bies.201300014](https://doi.org/10.1002/bies.201300014), text read, figures not seen); "Ascertainment biases in SNP chips affect measures of population divergence" ([10.1093/molbev/msq148](https://doi.org/10.1093/molbev/msq148), abstract).
+
+**Here.** In some towns the town buses are missing in the data. The card then says "trips there can be quicker in reality", but not by how much. So: take towns that have their buses, hide them, compare.
+
+**Trial** (`trials/hidden-town-buses/`): 20 German towns of about 50,000 to 130,000 people, weekday, mean of 6 to 22 o'clock, homes within 5 km of the main station, weighted by residents. Hidden: every bus (and other vehicle that is no train) whose stops all lie within 7 km of the station. Regional buses stay. Minutes the map would be too long:
+
+| Trip to | On average | Half of the people below | 9 of 10 below |
+|---|---|---|---|
+| the town's own station | 5.8 | 4.4 | 13.6 |
+| Frankfurt | 4.3 | 1.8 | 12.7 |
+| Berlin | 4.3 | 2.0 | 11.9 |
+
+**It depends on how far one lives from the station** (average, to the own station / to Frankfurt):
+
+| Distance, straight | Town buses missing | Regional buses missing too |
+|---|---|---|
+| below 1 km | 0.2 / 0.3 | 0.2 / 1.5 |
+| 1 to 2 km | 2.6 / 1.4 | 3.5 / 3.2 |
+| 2 to 3 km | 7.2 / 4.5 | 11 / 8.5 |
+| 3 to 4 km | 10 / 8 | 19 / 19 |
+| 4 to 5 km | 11 / 10 | 26 / 31 |
+
+The averages of the single towns lie between 3 and 9 minutes (own station) and between 2 and 7 (Frankfurt).
+
+**What follows.**
+- Around the station of such a town the map is right; no warning is needed there.
+- Farther out the sentence can say how much: for example "The town buses of Delmenhorst are missing on this map. Real trips from here are often 5 to 10 minutes quicker." It would fit the trial `gaps=near` of the astronomy session, which knows the towns and could tell the distance.
+- Where regional buses are missing as well, the times on the edge of a town are half an hour out. There "can be quicker" says too little.
+
+**Limits.** An estimate from German towns; other countries may run more or fewer buses. Only trips at 6 to 22 o'clock, only two far cities. Whoever is left without a bus is taken to walk. The towns were picked by hand, and the station is not the middle of every town. No correction of the map's numbers is meant: the single home can differ a lot from the average.
