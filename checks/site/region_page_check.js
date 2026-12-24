@@ -65,7 +65,7 @@ async function checkFiles() {
   if (isTrial) say("note    files named in countries.json, those of the older page included: " + text(whole, all)); else check("every file named in countries.json answers", !whole.wrong.length, text(whole, all));
   check("stations and outline of every country answer", !needed.wrong.length, text(needed, own));
   const cut = named(readJson(path.join(pageRoot, "regions.json"))), ofCut = await answers(cut); check("every timetable file named in regions.json answers", cut.size > 1 && !ofCut.wrong.length, text(ofCut, cut));
-  const code = fs.readFileSync(pageFile(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", "shapes.bin", "stations-map.bin", ...index.regions.flatMap(({ a, b, c }) => [a, b, c].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
+  const code = fs.readFileSync(pageFile(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", index.shapes || "shapes.bin", index.stationsMap || "stations-map.bin", ...index.regions.flatMap(({ shape, a, b, c, names }) => [shape, a, b, c, names].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
   check("every tile file named in the index of the regions answers", tiles.size > 10 && !ofTiles.wrong.length, text(ofTiles, tiles));
 }
 
@@ -218,7 +218,7 @@ async function visit(size, answers, longList, viewList, kinds) {
     // --- a place is removed, then all
     await panel(true); await (isPhone ? page.locator("#placesList .placeRow button[title=Remove]").nth(1).tap() : page.locator("#placesList .placeRow button[title=Remove]").nth(1).click()); await sleep(200); await settle(); await panel(false); await compare("without the second place", LOOKS.slice(0, 4), chosen.filter((place, number) => number !== 1));
     // --- a file that does not come
-    blocked = /\/[abc]-[0-9a-f]+\.bin$/; const lost = await reload(); await sleep(4000); await jump([61.5, 15.5], 9); await sleep(20000); const said = [await textOf("#startNote"), await textOf("#failureNote"), await textOf("#statusLine")].join(" | "); blocked = null;
+    blocked = /\/[abc]-[^/]+\.bin$/; const lost = await reload(); await sleep(4000); await jump([61.5, 15.5], 9); await sleep(20000); const said = [await textOf("#startNote"), await textOf("#failureNote"), await textOf("#statusLine")].join(" | "); blocked = null;
     check("when tile files do not come, the page says so", blockedCount > 0 && /connection|try again|download/i.test(said), said.slice(0, 160)); check("it says so in words for visitors, without addresses of program files", !/https?:|\.js\b/.test(said)); await shoot("4-no-connection");
     const again = page.locator("button", { hasText: /try again/i }).first(); if (await again.isVisible().catch(() => false)) { if (isPhone) await again.tap(); else await again.click(); } await sleep(1500); await until(() => Boolean(globalThis.germanyTravelTimes), 60); const recovered = await settle(60); if (recovered === null) { await reload(); }
     check("it goes on when the connection is back" + (recovered === null ? "" : " (without a reload by hand)"), recovered !== null || await settle(60) !== null, lost.map === null ? "no map while blocked" : undefined);
