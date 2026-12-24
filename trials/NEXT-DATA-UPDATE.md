@@ -14,6 +14,11 @@ Collected findings; none is in the data yet.
   Remedy, tried for Germany's tables only: `trials/station-points/` on `claude/ideas-genetics-search` (platforms count as paths, train stations move to the point that suits all platforms). Read first: the 30 changes that grow by over 5 minutes, and `walking/keep_earlier_walks.py`,
   which would put the wrong short walks back. Not run yet: links, travel times, other countries.
 
+- **France, on-demand buses put back** around Pertuis, Apt, Vire and Mauguio: `claude/country-france` 6bc34e37. Take `country-data/france` (built, tiles, link-*, set-paris-lyon) and `country-data/spain/link-france` together. If a link with France was made again meanwhile, keep it and run `prep/refit_links.py`.
+  Don't run France's timetable step again: it would bring back lines 983 and 984 at impossible hours. `checks/links_fit.py` passed there; `countries_lost` was not run.
+- **Four bus hops that look as if a wait is booked as driving** (arrivals 10 to 19 minutes late; not checked with the operators): Skellefteå Sjukhus - centrum, Joué-lès-Tours Hôtel de Ville - Debrou, Amsterdam Leidseplein - Elandsgracht, Remscheid Hütz - Hölterfeld. Search for more: `ideas/astro-physics/mirror_slow.py` on `claude/ideas-astro-physics`.
+- **New standing check:** `ideas/pipes/walkmeter.py` on `claude/ideas-living-navigation`, before every version. France's three marked squares (north of Orange, Vaison, Loiret) stay on purpose.
+
 ## The walks of all countries made again (plan, nothing built)
 
 **Decided on 24 December:** one rebuild with everything in it. It starts only when the version of 24 December is live, the step for the train stations is handed over for all countries, and the lead has said go. Before it, in this order:
