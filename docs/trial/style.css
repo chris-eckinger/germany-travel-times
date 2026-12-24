@@ -137,6 +137,10 @@ body.showsStartMap #legendScale { display: none; }
 .startBuses { display: none; }
 @media (max-width: 700px) { .startMore { display: none; } .startBuses { display: inline; } }      /* a phone has the line about the buses in the card: the legend would cover Spain */
 body.comparing #legendScale, body.comparing .filterRow { display: none; }
+#secondRow { margin: 5px 0; line-height: 1.35; } #secondRow[hidden] { display: none; } #secondEnd { margin-top: 5px; }
+body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #suitsRow[hidden] { display: none; }
+.suitHead, .suitName { display: flex; align-items: center; gap: 8px; } .suitHead { font-size: 10.5px; } .suitHead span:first-child, .suitWho { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suitHead span:not(:first-child) { width: 56px; } .suitHead span:last-child { text-align: right; } .suitName { margin-bottom: 3px; } .suitName .legendBar { flex: none; width: 120px; } .suitWords { line-height: 1.35; margin: 5px 0; }
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }
 #compareSentence { line-height: 1.35; margin-bottom: 5px; }
@@ -443,6 +447,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
   #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
   #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
   #printSheet #legendNote { display: block; }
+  #printSheet :is(#suitsButton, #secondEnd) { display: none; }
   #printSheet .sheetSmall { font-size: 8pt; color: #444; }
 }
 @media print and (orientation: landscape) {   /* the words beside the map */
@@ -515,3 +520,5 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
 #selectionCard > :is(#shareBox, #endBox, #companyBox) { width: 100%; margin: 0 0 4px; order: 6; } :is(#shareBox, #endBox, #companyBox)[hidden], :is(#shareBox, #endBox, #companyBox) [hidden] { display: none; }
 .hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
 #shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
+#togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
+#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }

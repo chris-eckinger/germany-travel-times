@@ -18,7 +18,7 @@ const SPOTS = [[11.5587, 48.1402], [13.3691, 52.5256], [9.1829, 48.7841], [8.813
     await tab.goto(address + page); await tab.evaluate(([key, own]) => localStorage.setItem(key, JSON.stringify(own)), [KEY, { places: group.places, direction: group.direction, kindOfDay: "weekday" }]); await tab.reload(); await start();
     await tab.evaluate((zoom) => germanyTravelTimes.map.jumpTo({ center: [10, 52.2], zoom }), isPhone ? 5.2 : 6.2); await done(); await tap(group.first); const plain = await mark();
     check(`${name}: nothing is there without the trial`, await tab.evaluate(() => !document.getElementById("secondButton") && !document.getElementById("secondRow")));
-    await tab.evaluate(() => { location.hash = "#trials=1&second=on"; }); await tab.waitForTimeout(800); await tab.evaluate(() => document.getElementById("trialStripClose").click()); await done();
+    await tab.evaluate(() => { location.hash = "#trials=1&second=on"; }); await tab.waitForSelector("#trialStripClose"); await tab.evaluate(() => document.getElementById("trialStripClose").click()); await done();
     const isSelected = await tab.evaluate(() => Boolean(germanyTravelTimes.state.selection)); if (!isSelected) await tap(group.first);
     check(`${name}: with the trial a button on the card, and the same map until it is pressed`, await tab.evaluate(() => Boolean(document.getElementById("secondButton").offsetParent)) && (await mark()) === plain);
     const read = () => tab.evaluate(() => {                                  // the plain means of every place at the chosen tile

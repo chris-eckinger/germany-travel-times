@@ -359,8 +359,8 @@ function timesTo(tile, orShown) {
 }
 function averageOfFirst() { const known = firstPlace && timesTo(firstPlace.tile), jobs = wantedJobs(); if (!known) return null; return jobs.reduce((sum, job) => sum + job.weight * known.get(keyOf(job)), 0) / jobs.reduce((sum, job) => sum + job.weight, 0); }
 function askSecond(selection) {
-  const known = selection && (state.places.find((place) => place.tile === selection.tile) || selection);      // near: with it a shared name loses its house number
-  firstPlace = selection ? { tile: selection.tile, latitude: tiles.point(selection.tile)[0] / 1e7, longitude: tiles.point(selection.tile)[1] / 1e7, name: known.name.replace(/^Near /, ""), near: known.near } : null;
+  const own = selection ? placesAt(selection.tile) : [], known = own.length > 1 ? { name: joinNames(own.map((place) => place.name)) } : own[0] || selection;      // near: with it a shared name loses its house number
+  firstPlace = selection ? { tile: selection.tile, latitude: tiles.point(selection.tile)[0] / 1e7, longitude: tiles.point(selection.tile)[1] / 1e7, name: known.name.replace(/^Near /, ""), near: known.near, of: own } : null;
   mapView.setHere(firstPlace); showValues(); renderSwitches();
   announce(firstPlace ? "The map now shows the average with a second meeting place beside " + firstPlace.name + "." : "One meeting place again.");
 }
@@ -386,7 +386,7 @@ let wantsSuits = false, suitsHtml = "";
 const maySuit = () => trialChoice("suits") === "on" && hasCode("suits", () => { if (hasValues()) showValues(); }) && !firstPlace && !isComparing() && placeTimesReady() && countedKeys().length >= 2 && state.places.length <= MOST_SUITED && countedJobs.length === wantedJobs().length;
 const suitsShown = () => wantsSuits && maySuit();
 const suitNumberOf = (key) => countedKeys().indexOf(key);
-const suitNames = () => countedKeys().map((key) => shortNameOf(nameOfJob(countedJobs.find((job) => keyOf(job) === key))).split(",")[0] || "Place " + (1 + suitNumberOf(key)));
+const suitNames = () => countedKeys().map((key) => joinNames(countedJobs.filter((job) => keyOf(job) === key).map((job) => shortNameOf(nameOfJob(job)).split(",")[0])) || "Place " + (1 + suitNumberOf(key)));
 function suitAt(tile, orShown) { const keys = countedKeys(), parts = partsThatCount(), times = keys.map((key) => regionMap.timeAt(key, tile, parts, orShown)); return times.every((time) => time === time) ? suitOf(times, times.length, keys.map((key, number) => number)) : NaN; }
 function renderSuits() {
   let row = element("suitsRow"); const may = maySuit(), isOn = suitsShown(); document.body.classList.toggle("showsSuits", isOn); if (trialChoice("suits") !== "on") wantsSuits = false; if (!row && !may) return;
