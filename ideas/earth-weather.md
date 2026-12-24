@@ -874,7 +874,7 @@ Programs: `earth-weather/border-stops/` (`prep.py`, `obs.c`, `estimate.py`).
 | 5 | 2.8 | 98% | 98% | 90% | 99% |
 | all | 5.75 | 100% | | | |
 
-So with three of the regions, 95 of 100 places reach the 95% that the owner set as the measure, for 28% of the data. ("Under 6 h" is the mean over places here; in 19 it was over all tiles, 86%.) The worst place lies in a small strip in the east with its own small region; it would need a rule of its own, for example its larger neighbour first.
+So with three of the regions, 95 of 100 places reach the 95% that the owner set as the measure, for 28% of the data. (Here the place's own region counts too, as exact. In 19 it was left out, so the figures there are lower: 86% under 6 hours.) The worst place lies in a small strip in the east with its own small region; it would need a rule of its own, for example its larger neighbour first.
 
 **Lists: even better, and here the searching shrinks too.** Every place is searched in its own region only; everywhere else it is estimated. Today every region is searched for every place.
 
