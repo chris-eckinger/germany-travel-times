@@ -1219,7 +1219,7 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 | from Leipzig main station to the Zwickau area (S5, cut at Gößnitz) | 362,000 | 338,000 | 281,000 | 20 min |
 | to Leipzig main station from there | 61,000 | 6,000 | 100 | 5 min |
 
-The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwickau 50.55–51.0° N, 12.1–12.75° E. Nobody got slower. Also cut: S31 and S32 at Ubstadt, RB2 at Zwickau, RE22 at Regensburg, and single trains elsewhere.
+The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwickau 50.55–51.0° N, 12.1–12.75° E. Nobody got slower. That the trains run through is looked up for the Hamburg line only; for the others it is concluded from the timetable (same company, same line, 1 to 5 minutes, onwards and not back). Also cut: S31 and S32 at Ubstadt, RB2 at Zwickau, RE22 at Regensburg, and single trains elsewhere.
 
 **Repair.** `trials/cut-lines/cut_trips.patch`: trains only, one company, one numbered line, at most 5 minutes, not turning back. If it is wrong somewhere, a real change of at most 5 minutes counts as staying seated. Not run: a whole build, and other countries.
 
