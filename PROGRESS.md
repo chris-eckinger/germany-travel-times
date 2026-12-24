@@ -6,6 +6,10 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
+**Live since 24 December 2026, 13:17 UTC (a90e9162, stamp b72148c6a1):** as below, and what others get names no house number: saved picture, printed sheet and the words at the line; "My location" becomes the town's name. The rings with their names are in the saved picture again. The change is `prototype/patches/names-for-others.patch`, to be applied after `rings-at-own-places.patch`; both fit on 30e45236 of `claude/equal-countries-ui`. Check: `checks/site/names_shared_check.js`, 60 of 60 at laptop and phone size, 20 of 20 on the public page; update check 40 of 40; 2,279 served files compared, none wrong. Open: at phone size the words at the line can cover a ring and push the name of that place off the map.
+
+**Held back:** the repair for calculations that stand still (baa29c81). Its update check passed 40 of 40, but `checks/site/kept_lists_check.js` fails with it for long lists at phone size. It waits for a new commit.
+
 **Live since 24 December 2026, 12:35 UTC (185bbd99):** as below, and the ring with the bold name stands at the visitor's own places again, for everyone. It had gone with the trial `dots` in 17d70550. The change is `prototype/patches/rings-at-own-places.patch`, against 7eed0417; it has to go into `claude/equal-countries-ui` before the next update from there, or the rings are lost again.
 
 **Seen beside it, not changed:** the line "Who travels longer?" writes the visitor's full name for a place, with house number, into a saved picture, where title and plate leave the number out. Its words can lie over a ring.

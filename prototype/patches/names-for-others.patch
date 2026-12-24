@@ -1,0 +1,193 @@
+diff --git a/checks/site/names_shared_check.js b/checks/site/names_shared_check.js
+new file mode 100644
+index 00000000..2066d817
+--- /dev/null
++++ b/checks/site/names_shared_check.js
+@@ -0,0 +1,37 @@
++// Nothing that others get names a house number or "My location": the saved picture (with the words the map itself draws), the printed sheet, "Copy as text":
++//     node checks/site/names_shared_check.js <site folder> <page, such as trial/> [folder for pictures]
++// Far out the picture has the rings with their names like the map, close up a plate with number and name.
++const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start = "", pictures] = process.argv;
++let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + String(detail).slice(0, 700) + ")" : "")); };
++const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] });
++const PLACES = [place("Mia, Musterstraße 941", 53.5527, 10.0079), place("Probeweg 872b, Köln", 50.943, 6.9587), place("My location", 51.5367, 9.9259)], BAD = /941|872|My location/;
++(async () => {
++  const server = await serve(path.resolve(site)), browser = await chromium.launch();
++  for (const [size, options] of [["laptop", { viewport: { width: 1366, height: 800 } }], ["phone", { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) for (const places of [PLACES, PLACES.slice(0, 1), PLACES.slice(2)]) {
++    const name = size + ", " + places.length + " place" + (places.length > 1 ? "s" : " " + places[0].name.slice(0, 3)) + ": ", context = await browser.newContext({ ...options, acceptDownloads: true }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message));
++    await tab.addInitScript(() => { globalThis.written = []; const { fillText, drawImage } = CanvasRenderingContext2D.prototype;
++      CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { globalThis.written.push(String(text)); return fillText.call(this, text, ...rest); };
++      // The moment the map's own canvas is copied: which names does it show?
++      CanvasRenderingContext2D.prototype.drawImage = function (from, ...rest) { const map = globalThis.germanyTravelTimes && germanyTravelTimes.map; if (map && from === map.getCanvas()) { const layers = ["place-dots", "front-names"].filter((layer) => map.getLayer(layer) && map.getLayoutProperty(layer, "visibility") !== "none"); globalThis.onMap = map.queryRenderedFeatures({ layers }).map((one) => one.layer.id + ": " + (one.properties.name || one.properties.text)); } return drawImage.call(this, from, ...rest); }; });
++    await tab.goto(address + "privacy.html"); await tab.evaluate(([key, places]) => localStorage.setItem(key, JSON.stringify({ places, lists: [] })), [start === "trial/" ? "travel-times-trial-v1" : "travel-times-v1", places]); await tab.goto(address + start);
++    const settled = async () => { await tab.waitForFunction((count) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete() && document.body.dataset.busy === "no", places.length, { timeout: 300000 }); await tab.waitForTimeout(1500); };
++    await settled();
++    for (const [view, zoom] of [["far", size === "phone" ? 4.8 : 5.4], ["close", 11.5]]) {
++      const middle = places.at(-1).point; await tab.evaluate(([zoom, centre]) => germanyTravelTimes.map.jumpTo({ zoom, center: centre }), [zoom, view === "far" ? [9.4, 51.8] : [middle[1] / 1e7, middle[0] / 1e7]]); await settled(); await tab.evaluate(() => { globalThis.written = []; globalThis.onMap = null; });
++      const waits = tab.waitForEvent("download", { timeout: 60000 }).catch(() => null); await tab.evaluate(() => document.getElementById("pictureButton").click()); const file = await waits; if (file && pictures) await file.saveAs(path.join(pictures, `names-${size}-${places.length}${places[0].name[1]}-${view}.png`));
++      const { written, onMap } = await tab.evaluate(() => ({ written: globalThis.written, onMap: globalThis.onMap })), rings = (onMap || []).filter((one) => one.startsWith("place-dots"));
++      check(name + view + ": no number, no “My location” in the picture", file && onMap && !BAD.test(written.join(" ") + onMap.join(" ")), [...new Set(onMap || ["no picture"])].join(" | ") + " || " + written[0]);
++      check(name + view + ": " + (view === "far" ? "every place has its ring" : "a plate with the name, no ring"), view === "far" ? new Set(rings).size === places.length && !written.includes("1") : !rings.length && written.length > 1);
++      await tab.waitForTimeout(700); if (view === "far") check(name + "afterwards the map has the visitor's own names again", (await tab.evaluate(() => [...new Set(germanyTravelTimes.map.queryRenderedFeatures({ layers: ["place-dots"] }).map((one) => one.properties.name))].sort().join(" | "))) === places.map((one) => one.name).sort().join(" | "));
++    }
++    // A tapped spot, and the visitor's own place on the card.
++    for (const [what, latitude, longitude] of [["a tapped spot", 51.32, 9.49], ["the own place on the card", places[0].point[0] / 1e7, places[0].point[1] / 1e7]]) {
++      await tab.evaluate(([lat, lng]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.jumpTo({ center: lngLat, zoom: 7 }); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [latitude, longitude]); await tab.waitForFunction(() => !document.getElementById("selectionCard").hidden, null, { timeout: 30000 }); await settled(); await tab.waitForTimeout(1500);
++      const text = await tab.evaluate(async () => { const button = document.getElementById("textButton"); if (button.hidden) return "-"; if (document.getElementById("textBox").hidden) button.click(); await new Promise((resolve) => setTimeout(resolve, 1500)); return document.getElementById("textToCopy").value; }); check(name + what + ": the copied text", !BAD.test(text), text.replace(/\n/g, " / "));
++      await tab.evaluate(() => { globalThis.written = []; globalThis.onMap = null; }); const paper = await tab.pdf({ format: "A4" }), sheet = await tab.evaluate(() => ({ html: document.getElementById("printSheet").outerHTML, text: document.getElementById("printSheet").textContent, onMap: globalThis.onMap, written: globalThis.written.join(" ") }));
++      check(name + what + ": the printed sheet", sheet.onMap && sheet.text.length > 100 && !BAD.test(sheet.html + sheet.onMap.join(" ") + sheet.written) && !sheet.onMap.some((one) => one.startsWith("place-dots")), sheet.text.replace(/\s+/g, " ").slice(0, 420)); if (pictures) require("fs").writeFileSync(path.join(pictures, `names-${size}-${places.length}${places[0].name[1]}.pdf`), paper);
++    }
++    check(name + "no error", !errors.length, errors.join(" / ")); await context.close();
++  }
++  console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
++})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
+diff --git a/checks/site/picture_words_check.js b/checks/site/picture_words_check.js
+index d38cdb1f..ea972852 100644
+--- a/checks/site/picture_words_check.js
++++ b/checks/site/picture_words_check.js
+@@ -18,3 +18,3 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
+   await add(9.9340, 51.5340, "Mia"); let now = await save("words-one.png");
+-  check("one place: no word about several trips", !/Each colour|Average of/.test(now.all) && now.all.includes("average over the day")); check("one place: no number on the marker", now.written.includes("Mia") && !now.written.includes("1"));
++  check("one place: no word about several trips", !/Each colour|Average of/.test(now.all) && now.all.includes("average over the day")); check("one place: no number beside it", now.written.some((one) => one.includes("Mia")) && !now.written.includes("1"));
+   check("how to make one's own, with the address once and no slash at its end", now.all.includes("Make a map like this for your own place: " + own + " Estimates from published timetables; made on "), now.written.slice(-9, -5).join(" / "));
+@@ -24,3 +24,3 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
+   await add(10.0060, 53.5530, "Lena"); await add(6.9580, 50.9430, "Tom"); now = await save("words-three.png");
+-  check("three places: whose average", now.all.includes("Each colour: the average of these 3 trips.") && now.all.includes("for your own places: ")); check("three places: numbers on the markers", ["1", "2", "3"].every((number) => now.written.includes(number)));
++  check("three places: whose average", now.all.includes("Each colour: the average of these 3 trips.") && now.all.includes("for your own places: ")); check("three places: named in the title, no plates over their rings", now.all.includes("Mia, Lena and Tom") && !["1", "2"].some((number) => now.written.includes(number)));
+   await tab.evaluate(() => { const one = document.querySelector("#placesList input[type=number]"); one.value = "2"; one.dispatchEvent(new Event("input", { bubbles: true })); }); await tab.waitForTimeout(1500); now = await save("words-weights.png");
+diff --git a/web/main.js b/web/main.js
+index 67b68816..cd594aeb 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -232,3 +232,4 @@ const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone)
+ const FRONT_STEP = 9, FRONT_SMOOTH = 3; let frontTimer = 0, frontText = "", frontKeeps = false, frontPlaces = "", frontView = "", frontNext = "";
+-const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job)).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
++// These words are in every saved picture and on paper, so they carry the names for others (sharedName).
++const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job) && sharedName({ name: nameOfJob(job), tile: job.tile })).split(", "); if (!first) return "place " + (1 + state.places.findIndex((place) => place.tile === job.tile)); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
+ // "Quickest place" uses the same line: it parts the areas of the places, and the names say which place is quickest there.
+@@ -275,3 +276,3 @@ function renderFront() {
+   if (!showsFront()) { clearTimeout(frontTimer); holdFrontTimes(false); frontPlaces = frontView = frontNext = ""; clear(); return; }
+-  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), nameOfJob(job)]), partsThatCount(), quickestShown()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
++  const places = JSON.stringify([countedJobs.map((job) => [keyOf(job), frontName(job)]), partsThatCount(), quickestShown()]), { lng, lat } = mapView.map.getCenter(), view = [places, lng, lat, mapView.map.getZoom(), mapView.map.getContainer().clientWidth, mapView.map.getContainer().clientHeight].join();
+   if (view === frontView || view === frontNext) return;                                                                 // done, or under way already
+@@ -447,6 +448,9 @@ function loadSummits() {
+ const timesOwnPlaces = () => showsSummits() && state.places.length > 1 && state.places.length <= 12 && !isComparing();
+-let dotsShown = "";
++let dotsShown = "", dotsAreShared = false;                 // dotsAreShared: while a picture is made the rings carry the names for others
++function ringsOf(places, names) {
++  const isTimed = timesOwnPlaces(), range = rangeInForce(); return places.map((place, number) => { const value = isTimed ? regionMap.finalValueAt(place.tile) : null, hasTime = value !== null && value < settings.noConnectionMinutes && passes(value, range); return { point: tiles.point(place.tile).map((part) => part / 1e7), name: names[number], time: hasTime ? minutesText(value) : "", colour: hasTime ? colourOfValue(value) : "" }; });
++}
+ function renderPlaceDots() {
+-  const isTimed = timesOwnPlaces(), range = rangeInForce(), dots = state.places.map((place) => { const value = isTimed ? regionMap.finalValueAt(place.tile) : null, hasTime = value !== null && value < settings.noConnectionMinutes && passes(value, range); return { point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || ""), time: hasTime ? minutesText(value) : "", colour: hasTime ? colourOfValue(value) : "" }; });
+-  const now = JSON.stringify(dots); if (now === dotsShown) return; dotsShown = now; mapView.setPlaceDots(dots);
++  if (dotsAreShared) return; if (!towns && [...state.places, state.selection].some((one) => one && needsTown(one))) loadTowns();      // paper cannot wait for the town
++  const dots = ringsOf(state.places, state.places.map((place) => String(place.name || ""))), now = JSON.stringify(dots); if (now === dotsShown) return; dotsShown = now; mapView.setPlaceDots(dots);
+ }
+@@ -1350,3 +1354,3 @@ function loadTowns() {
+     towns = [list.filter((town) => town.isCity), list.filter((town) => !town.isCity)];
+-    renderSelection();
++    renderSelection(); renderFront();
+   }).catch(() => { townsLoading = null; });
+@@ -2206,3 +2210,5 @@ function renderPictureButton() {
+ // What the visitor copies or saves may name every place as the list does: no house numbers, and for "My location" the town.
+-const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?=\D)/i, "").replace(/(\p{L}[^,]*?)\s+\d+\s?[a-z]?(\s?[-\u2013\/+]\s?\d+\s?[a-z]?)*(?=\s*(,|$))/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
++// A number goes at the start, at the end of a part, and after a word for a street wherever it stands: "5 rue X", "Mia (Parkweg 5)", "Hauptstr.5 bei Oma".
++const nameToShare = (name) => { const short = name.replace(/(^|[(;:\u00b7,]\s*)\d+\s?[a-z]?,?\s+(?=\D)/gi, "$1").replace(/(\p{L}[^,;()\u00b7]*?)\s+\d+(?:\s?[a-z])?(\s?[-\u2013\/+]\s?\d+(?:\s?[a-z])?)*(?=\s*([,;()\u00b7]|[-\u2013]\s|$))/giu, "$1")
++  .replace(/((?:str\.?|stra(?:\u00df|ss)e|weg|platz|allee|gasse|ring|damm|ufer|chaussee|street|road|avenue|laan|straat|gade|vej|gatan|v\u00e4gen|gata|veien|ulice|ulica|utca))\s*\d+(?:\s?[a-z](?!\p{L}))?(\s?[-\u2013\/+]\s?\d+(?:\s?[a-z](?!\p{L}))?)*(?!\d)/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
+ const needsTown = (place) => place.name === "My location" || /\u00b0/.test(place.name || "");
+@@ -2220,2 +2226,9 @@ function nearestTownTo(tile) {
+ const namesForTitle = (names) => names.map((name, number) => (names.indexOf(name) !== names.lastIndexOf(name) ? name + " (" + (number + 1) + ")" : name));
++// Paper shows the words of the page: in them every name that belongs to the visitor is replaced by the one for others.
++function wordsToShare(text) {
++  const pairs = [...state.places, state.selection, here, tappedBefore].filter((one) => one && one.name).flatMap((one) => { const name = String(one.name), short = shortNameOf(name);
++    return needsTown(one) ? [[name, sharedName(one)]] : [name, rowNameOf({ tile: one.tile, name }), short, short.split(",")[0]].map((part) => [part, nameToShare(part)]); });
++  for (const [from, to] of pairs.filter(([from, to]) => from && from !== to).sort((one, other) => other[0].length - one[0].length)) text = text.replaceAll(from, () => to);
++  return text;
++}
+ async function savePicture() {
+@@ -2227,3 +2240,4 @@ async function savePicture() {
+   try {
+-    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare(shown);
++    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare([...shown, ...state.places]);
++    renderFront(); for (let turn = 0; turn < 40 && frontNext; turn++) await new Promise((resolve) => setTimeout(resolve, 100));      // its words with the town, which may have come just now
+     const names = shown.map(sharedName), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
+@@ -2238,3 +2252,5 @@ async function savePicture() {
+     const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+-    const blob = await makePicture({ map: mapView.map, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
++    // Far out the rings with their names, as on the map; close up the map shows only the traced tile, so the picture writes the names itself.
++    dotsAreShared = true; const isRinged = mapView.map.getZoom() < settings.placeDotZoom && await mapView.setPlaceDots(ringsOf(shown, inTitle), true);
++    const blob = await makePicture({ map: mapView.map, isRinged, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
+       tileStrength: settings.hexagonOpacity,
+@@ -2242,3 +2258,3 @@ async function savePicture() {
+     await handOver(blob, "travel-times.png");
+-  } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
++  } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; dotsAreShared = false; dotsShown = ""; renderPlaceDots(); }
+ }
+@@ -2622,3 +2638,3 @@ async function start() {
+   refreshValues();
+-  setUpPrinting({ mapView, places: () => state.places.map((place) => ({ name: place.name, latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
++  setUpPrinting({ mapView, wordsToShare, places: () => state.places.map((place) => ({ name: sharedName(place), latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
+   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
+diff --git a/web/mapview.js b/web/mapview.js
+index 543db8f5..a956ec0f 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -489,3 +489,4 @@ export function createMapView(container, handlers) {
+     // A ring with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
+-    setPlaceDots(places) {
++    // isAwaited: a promise that says whether they stand on the drawn map, for a picture of it.
++    setPlaceDots(places, isAwaited) {
+       const isMany = places.length > 12;
+@@ -494,2 +495,3 @@ export function createMapView(container, handlers) {
+       const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
++      if (isAwaited) return !source ? Promise.resolve(false) : new Promise((resolve) => { const done = () => { clearTimeout(timer); resolve(true); }, timer = setTimeout(() => { map.off("idle", done); resolve(false); }, 8000); map.once("idle", done); map.triggerRepaint(); });
+     },
+diff --git a/web/picture.js b/web/picture.js
+index a4b0a483..d6711557 100644
+--- a/web/picture.js
++++ b/web/picture.js
+@@ -4,6 +4,5 @@ const FONT = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "S
+ // The map's own canvas, copied at the moment it has been drawn (its content is gone afterwards).
+-// Without the mark of the tile that happens to be chosen, and without the rings: they carry the visitor's own names, an address perhaps. The picture writes the names to share itself.
+-const MARKS = ["selection-halo", "selection-line", "place-dots"];
+-async function copyOfMap(map) {
+-  const hidden = MARKS.filter((name) => map.getLayer(name) && map.getLayoutProperty(name, "visibility") !== "none");
++// Without the mark of the tile that happens to be chosen, and without the rings unless they carry the names for others (isRinged).
++async function copyOfMap(map, isRinged) {
++  const hidden = ["selection-halo", "selection-line", ...(isRinged ? [] : ["place-dots"])].filter((name) => map.getLayer(name) && map.getLayoutProperty(name, "visibility") !== "none");
+   for (const name of hidden) map.setLayoutProperty(name, "visibility", "none");
+@@ -17,4 +16,4 @@ function linesOf(context, text, width) {
+ // tileStrength: how strongly the tiles cover the map. The scale shows the same strength, else dark tiles look a step quicker than they are.
+-export async function makePicture({ map, places, title, lines, ranges, credits, tileStrength = 1 }) {
+-  const picture = await copyOfMap(map), width = map.getCanvas().clientWidth, height = map.getCanvas().clientHeight, scale = picture.width / width, edge = 14, inner = width - 2 * edge;
++export async function makePicture({ map, places, title, lines, ranges, credits, tileStrength = 1, isRinged = false }) {
++  const picture = await copyOfMap(map, isRinged), width = map.getCanvas().clientWidth, height = map.getCanvas().clientHeight, scale = picture.width / width, edge = 14, inner = width - 2 * edge;
+   const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+@@ -31,3 +30,3 @@ export async function makePicture({ map, places, title, lines, ranges, credits,
+   context.save(); context.beginPath(); context.rect(0, head, width, height); context.clip(); const many = places.length > 12;
+-  places.forEach((place, number) => {
++  if (!isRinged) places.forEach((place, number) => {
+     const spot = map.project([place.longitude, place.latitude]), x = spot.x, y = spot.y + head;
+diff --git a/web/printing.js b/web/printing.js
+index 6da449b2..f2e1087e 100644
+--- a/web/printing.js
++++ b/web/printing.js
+@@ -6,3 +6,3 @@ const PLACES_NAMED = 60, DOT = 8, SMALL_DOT = 6.5, MANY = 12;
+ 
+-// page: { mapView, places(), isComplete(), title() }
++// page: { mapView, places() with the names for others, wordsToShare(text), isComplete(), sources() }
+ export function setUpPrinting(page) {
+@@ -13,5 +13,6 @@ export function setUpPrinting(page) {
+   function drawMap(places) {
+-    const map = page.mapView.map; map.redraw();
++    const map = page.mapView.map, hasRings = map.getLayer("place-dots");
++    if (hasRings) map.setLayoutProperty("place-dots", "visibility", "none"); map.redraw();      // they carry the visitor's own names; the sheet has numbers and a list
+     const from = map.getCanvas(), box = from.getBoundingClientRect(), copy = add("canvas"), pen = copy.getContext("2d");
+-    copy.width = from.width; copy.height = from.height; pen.drawImage(from, 0, 0); pen.scale(from.width / box.width, from.height / box.height);
++    copy.width = from.width; copy.height = from.height; pen.drawImage(from, 0, 0); if (hasRings) map.setLayoutProperty("place-dots", "visibility", "visible"); pen.scale(from.width / box.width, from.height / box.height);
+     pen.strokeStyle = "#999"; pen.lineWidth = 2; pen.strokeRect(0, 0, box.width, box.height);                    // the frame: around the element it would stand a little off in Chromium
+@@ -44,2 +45,4 @@ export function setUpPrinting(page) {
+     add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles. " + page.sources(), "sheetSmall");
++    const words = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT); while (words.nextNode()) words.currentNode.data = page.wordsToShare(words.currentNode.data);
++    for (const one of sheet.querySelectorAll("[title], [aria-label]")) { one.removeAttribute("title"); one.removeAttribute("aria-label"); }
+     // Not at "afterprint": some browsers send it before they have read the sheet.
