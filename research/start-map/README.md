@@ -55,3 +55,13 @@ With hourly shades, two samples of 256 give 6% of the tiles another shade, never
 - `checks/site/start_map_check.js` (in the patch) passes at laptop and phone size in Chromium. **Not tested:** other browsers, a real phone, the night colours, the printed page.
 - After the patch moved to `d1a2c8c1`, start_map_check, sources and picture_words ran again and pass.
 - Before that, on `7d237fdb`: seven of the page's other checks ran with and without the patch: tidy and sources pass, picture_words passes with it (without it one of 8 failed), tapped has the same two failures of 10 in both. taps, laptop_card and moving stopped in both before their end, so they say nothing here. `site_check.js` did not run: it needs the whole site. sources_check now waits for the start map, as the legend changes once when it arrives.
+
+## With the new walks (evening of 24 December 2026)
+
+`trials/start-map/page/start-map.bin` is made anew from the final timetables and walks (`5c4d0a52`), with the same 512 destinations. `page.png` shows it; the other pictures and figures above are from the walks before.
+
+- 3.6% of the large tiles get another shade, almost all of them the next one. In the middle a tile changes by 0.1 minutes; 98% stay between 7 minutes quicker and 19 slower.
+- South Tyrol and Trentino become slower most, by 18 minutes in the middle. The timetables there are the same; the walk to the nearest stop grew from 48 to 67 minutes in the middle, as it now follows real paths in the mountains. Where a stop was within 10 minutes, the change is 3 minutes.
+- "Over 24 h to almost everyone": 9.5% of the tiles (before 9.4%). 18,512 large tiles have no walk to any stop (before 16,514).
+- A few islands without a ferry in the data turn from far to "over", such as those in Poole Harbour: the walk over the water is gone.
+- The page's check (start_map_check) passes with the new file, laptop and phone, on the test page with the older region files.
