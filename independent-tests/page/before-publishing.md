@@ -31,3 +31,19 @@ Side effect of the rule: a name such as "Terminal 2" or "ESN 2025" loses its num
 Clock times, Tallinn to Tartu (both an hour ahead) and London to Canterbury: shown without error, not compared with an official timetable.
 
 Scripts: `next_step.cjs`, `next_step2.cjs` (without the addresses), `credits.cjs <docs> <pictures> phone|laptop`, `house_numbers2.mjs <sharednames.js> <house_numbers.mjs>`.
+
+## The long card ("More") on 58eebc7c
+
+Single trips read from the page itself (`long_card2.cjs`), compared with the sentences on the card. Times are local. Mon to Thu.
+
+| From, to | The card says | The page's own trips |
+|---|---|---|
+| Dover, Calais | "Last trip 13:18. After that you arrive at 22:19 at the earliest." | one more trip leaves 15:53 and arrives 22:20 |
+| Freiburg, Todtnauberg | "Last trip 23:37" | 23:38 arrives 3:46, over four hours; the last of about an hour leaves 19:38 |
+| Todtnauberg, Freiburg | "Back: 1 h 46 ... last trip 21:09" | 21:10 takes 2 h 55; the last of the usual length leaves 19:39 |
+| Freiburg, Colmar | "Last trip 23:07" | takes 3 h 13, usual is about 1 h 50 |
+| London, Croydon, Friday | "Last trip after midnight", way back "trips all night" | trips go on at midnight; no last one is known |
+| Inari, Rovaniemi | "Good hours to leave here: 17:00 to 12:00" | leaving at 17:00 takes 18 h 37, at 6:00 5 h 37 |
+| Calais, Dover | "Good hours to leave Calais: 23:00 to 7:00" | 15:00 is the quickest hour of all (2 h 45) |
+
+Fine: conversion of the clocks both ways (Calais, Dover, London), Cologne and Bonn, Tornio and Haparanda, rare trips to Durness and Inari without error, all four kinds of day and both directions switched with the card open, the card at 360 x 640 (scrolls, nothing cut off sideways).
