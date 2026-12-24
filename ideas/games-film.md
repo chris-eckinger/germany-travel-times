@@ -1299,6 +1299,21 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 
 Sound in games, movement in board games, location scouting: searched, nothing that would help here.
 
+### Fourth round, 24 December 2026: first minutes, help, hiding games, board games
+
+| Read | What it says | For the page |
+|---|---|---|
+| [The first seven minutes of three phone games, 2017](https://doi.org/10.1145/3116595.3125499) (full text) | 28 people. In the game with a strictly guided start, excitement did not rise as its makers had planned; people missed deciding for themselves. 19 were annoyed by minutes of waiting while the game acted alone | Supports "no guided tour" (19). It also speaks against films that start by themselves (18, 43): only on request, and one tap ends them |
+| [The first hour, 2014](https://doi.org/10.1145/2658537.2658540) (abstract) | More than 200 reviews and talks with makers: being curious and being informed count as much as fun when people decide whether to stay | The coloured map has to raise a question at once; the example at the start is meant to do that (trial `example`, off by default) |
+| [Hints at the point of being stuck, 2011](https://doi.org/10.1037/a0021206) (abstract) | Puzzles: a hint in passing helped most when people had just got stuck, less before and less after long trying | A hint belongs where a tap or a search has just failed, not at the start |
+| [Can you see me now?, 2006](https://doi.org/10.1145/1143518.1143522) (abstract) | A chase through a real city with poor positioning. Five ways to deal with what one does not know: remove, hide, manage, reveal, exploit | Useful as a checklist for gaps in timetables. The page reveals them on the card already |
+| [Risk in hiding games, 2014](https://openalex.org/W2574573809) (abstract) | Of three measures, simple distance matched people's feeling of risk best | Nothing |
+| [Teaching board games, 2016](https://doi.org/10.12973/iji.2016.912a) (abstract) | Playing the same game three times was rated the most useful for learning it | Nothing to build |
+
+Maps in German television news and films: only theory and handbooks found, no trial with viewers.
+
+**Result of the round:** no new idea that a visitor would miss, so nothing was built.
+
 ## Searched without use
 
 Japanese talks on loading in large games (CEDEC 2019, only the abstract; a talk on a console version, slide text searched for memory budgets, nothing found), Chinese articles on loading ahead by speed and direction (summary only), talks on open-world games (list of titles only).
