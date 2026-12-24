@@ -30,10 +30,7 @@ The evening before a Friday is a Thursday: a day with the timetable of Monday to
 
 ## The line on the card: `leaveby=on`
 
-"All there by Friday 22:00: leave by 15:26 at the latest (first: Malmö)". Idea: `ideas/fair-division.md`, 20. It needs no further search and works on all days, for "from the places".
-
-- Each clock time is that of the place where it happens. If the places have different clocks, the line says so: "(first: Köln, clock there)".
-- Friday to Sunday the evening before is not known. The line then says who has to leave the day before, without a time.
+It has new rules and a patch of its own, see `trials/leave-by/README.md`.
 
 ## Checked
 

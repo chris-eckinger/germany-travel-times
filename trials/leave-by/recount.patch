@@ -1,0 +1,33 @@
+--- a/checks/arrivals_recount.c	2026-12-24 21:15:42.917721116 +0000
++++ b/checks/arrivals_recount.c	2026-12-24 21:15:42.918964992 +0000
+@@ -1,5 +1,6 @@
+ // Recount of "Arrive by" (prototype/arrivals.c) from the bare timetable. It shares no code with the page: a plain search backwards finds the latest second of leaving
+ // that is there by a moment, a plain search forwards says how early that trip arrives; so the hour is gone through trip by trip, and every second of it is counted.
++// A line "by  place  tile  second  seconds more for each change" asks for one trip instead: the latest that is there by that second of the day; the answer names when it leaves and arrives.
+ //     cc -O2 -o recount checks/arrivals_recount.c && ./recount <folder of arrivals_timetable.mjs> [day] [day before] ... < questions
+ // questions, one per line: to|from  place  tile  seconds on foot all the way  hour hour ... -1       answer: the same line without -1, then : and the minutes of each hour
+ // Rules as in checks/plain_search.mjs: a change takes the parts of both kinds of vehicle; on the way to a neighbouring station the walk counts instead if it is longer than the
+@@ -64,7 +65,7 @@
+         const int named = argc < 3 ? 0 : day < argc - 2 ? day : argc - 3; if (day && named < day) { file_rides[day] = file_rides[day - 1]; file_kinds[day] = file_kinds[day - 1]; file_count[day] = file_count[day - 1]; continue; }
+         char file[64]; const char *kind = argc < 3 ? "weekday" : argv[2 + named]; snprintf(file, sizeof file, "rides_%s", kind); file_rides[day] = whole(folder, file, &bytes); file_count[day] = bytes / (long)sizeof(Ride); snprintf(file, sizeof file, "kinds_%s", kind); file_kinds[day] = whole(folder, file, &bytes);
+     }
+-     rows = whole(folder, "station_rows", &bytes); change = whole(folder, "change_rows", &bytes);
++     rows = whole(folder, "station_rows", &bytes); change = whole(folder, "change_rows", &bytes); const long change_bytes = bytes;
+     path_at = whole(folder, "path_offsets", &bytes); stations = (int32_t)(bytes / 4) - 1; path_to = whole(folder, "path_targets", &bytes); path_walk = whole(folder, "path_seconds", &bytes);
+     const long path_count = bytes / 4; back_at = calloc((size_t)stations + 2, 4); back_from = malloc((size_t)bytes + 4); back_walk = malloc((size_t)bytes + 4);
+     for (long p = 0; p < path_count; p++) back_at[path_to[p] + 2]++;
+@@ -83,7 +84,14 @@
+     moment = malloc(12 * (size_t)stations); start_walk = malloc(4 * (size_t)stations); end_walk = malloc(4 * (size_t)stations); on_trip = malloc(6 * (size_t)trips);
+     fprintf(stderr, "%ld rides in two days, %d stations\n", total, stations);
+     char way[8], place[64], tile[64]; int32_t direct;
++    int32_t *usual_change = change, *longer_change = malloc((size_t)change_bytes); memcpy(longer_change, change, (size_t)change_bytes);
+     while (scanf("%7s %63s %63s %d", way, place, tile, &direct) == 4) {
++        if (!strcmp(way, "by")) {
++            int32_t more; if (scanf("%d", &more) != 1) return 2; put(start_walk, spot(place)); put(end_walk, spot(tile));
++            // Half of it at getting off, half at boarding. The page stores a change in few bits, so a half reaches 1845 seconds at most.
++            for (long at = 0; at < change_bytes / 4; at++) if (at % 4 != 3) { const int32_t most = 1845 - (at % 4 == 2 ? usual_change[at + 1] : 0), own = usual_change[at] + more / 2; longer_change[at] = more && own > most ? most : own; }
++            change = longer_change; const int32_t leaves = latest_leaving(direct); printf("by %s %s %d %d %d %d\n", place, tile, direct, more, leaves, earliest_arrival(leaves)); fflush(stdout); change = usual_change; continue;
++        }
+         const int is_to = !strcmp(way, "to"); put(is_to ? end_walk : start_walk, spot(place)); put(is_to ? start_walk : end_walk, spot(tile));
+         const long limit = direct < DAY ? direct : DAY; int32_t hour, asked[24], minutes[24], hours = 0; long over = 0, found = 0;
+         while (scanf("%d", &hour) == 1 && hour >= 0) {

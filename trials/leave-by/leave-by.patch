@@ -1,0 +1,256 @@
+diff --git a/checks/README.md b/checks/README.md
+index 1273f235..3200192e 100644
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -69,6 +69,7 @@ sh engine/build.sh
+ | `site/meeting_end_check.js` | Trial "When should the meeting end?": the minutes against a slow sum over the same trips. `<site folder> <page> [laptop\|phone]` |
+ | `site/company_page_check.js` | Trial "How many travel together?": seconds until the answer, and the sentence, for 5, 12 or 49 places. `<site folder> <page> <laptop\|phone> <places, e.g. 5,12,49>` |
+ | `site/last_trip_check.js` | The sentence on the last trip, there and back, for 26 pairs of places (short, long, over a border, rare lines) against the page's own single trips. `<site folder> <page> [weekday\|friday]` |
++| `site/leave_by_check.js` | "To be there by 22:00: leave by …" (trial leaveby), both ways between the 31 pairs of `leave_by_pairs.json`, against the page's own single trips; the rare cases by the rule alone. `ask=<file>` writes every trip named as a question for `arrivals_recount.c`. `<site folder> <page> [weekday\|friday]` |
+ | `site/long_card_check.js` | What "More" opens: best hours, rhythm, last trip, way back, week, each by the clock of the place where it happens (London, Helsinki, Köln); and the times at the rings against the card. `<site folder> <page> [phone\|laptop] [folder for pictures]` |
+ | `site/apart_check.js` | Colour and words agree: every tile of Iceland in view is grey and "not connected", the empty north of joined countries is "over 24 h". `<site folder> <page> [phone\|laptop]` |
+ | `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `<folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
+diff --git a/checks/leave_by_pairs.json b/checks/leave_by_pairs.json
+new file mode 100644
+index 00000000..c5cd7fee
+--- /dev/null
++++ b/checks/leave_by_pairs.json
+@@ -0,0 +1,33 @@
++[
++[["Freiburg", 47.9977, 7.8421, 0], ["Todtnauberg", 47.8519, 7.9416, 0]],
++[["Calais", 50.9535, 1.8506, 0], ["Dover", 51.1257, 1.3053, -1]],
++[["Freiburg", 47.9977, 7.8421, 0], ["Colmar", 48.0728, 7.3469, 0]],
++[["Rovaniemi", 66.5039, 25.7294, 1], ["Inari", 68.905, 27.03, 1]],
++[["Köln", 50.943, 6.9587, 0], ["Bonn", 50.732, 7.0971, 0]],
++[["London", 51.5308, -0.1238, -1], ["Croydon", 51.3755, -0.0928, -1]],
++[["London", 51.5308, -0.1238, -1], ["Stranraer", 54.902, -5.027, -1]],
++[["London", 51.5308, -0.1238, -1], ["Paris", 48.8809, 2.3553, 0]],
++[["Helsinki", 60.1719, 24.9414, 1], ["Tampere", 61.4981, 23.773, 1]],
++[["Tallinn", 59.4401, 24.7374, 1], ["Tartu", 58.3737, 26.7067, 1]],
++[["Hannover", 52.3765, 9.741, 0], ["Hildesheim", 52.1505, 9.951, 0]],
++[["Hannover", 52.3765, 9.741, 0], ["Amsterdam", 52.3791, 4.9003, 0]],
++[["Berlin", 52.525, 13.3695, 0], ["Uckermark", 53.2, 13.75, 0]],
++[["Berlin", 52.525, 13.3695, 0], ["München", 48.1402, 11.558, 0]],
++[["Praha", 50.0831, 14.4353, 0], ["Český Krumlov", 48.8127, 14.3175, 0]],
++[["Oslo", 59.9111, 10.7528, 0], ["Lillehammer", 61.1151, 10.4662, 0]],
++[["Stockholm", 59.33, 18.0586, 0], ["Uppsala", 59.8586, 17.6389, 0]],
++[["Bratislava", 48.1587, 17.1069, 0], ["Košice", 48.7224, 21.2683, 0]],
++[["Ljubljana", 46.0584, 14.5108, 0], ["Bled", 46.3683, 14.1146, 0]],
++[["Bolzano", 46.4966, 11.3583, 0], ["Mals", 46.687, 10.545, 0]],
++[["Lairg", 58.0015, -4.3997, -1], ["Durness", 58.568, -4.746, -1]],
++[["Lairg", 58.0015, -4.3997, -1], ["Tongue", 58.476, -4.418, -1]],
++[["Inari", 68.905, 27.03, 1], ["Utsjoki", 69.908, 27.027, 1]],
++[["Barcelona", 41.379, 2.1404, 0], ["Girona", 41.9793, 2.8168, 0]],
++[["Den Helder", 52.9553, 4.7611, 0], ["Amsterdam", 52.3791, 4.9003, 0]],
++[["Luxembourg", 49.6, 6.1342, 0], ["Trier", 49.7567, 6.652, 0]],
++[["Malmö", 55.6092, 13.0007, 0], ["Hamburg", 53.55275, 10.00792, 0]],
++[["Aarhus", 56.1503, 10.2045, 0], ["Thyborøn", 56.699, 8.213, 0]],
++[["Frankfurt", 50.1071, 8.6632, 0], ["Strasbourg", 48.5851, 7.7345, 0]],
++[["Rīga", 56.9465, 24.1205, 1], ["Jelgava", 56.644, 23.729, 1]],
++[["Berlin", 52.525, 13.3695, 0], ["Ostkreuz", 52.503, 13.469, 0]]
++]
+diff --git a/checks/site/leave_by_check.js b/checks/site/leave_by_check.js
+new file mode 100644
+index 00000000..9b3a74e4
+--- /dev/null
++++ b/checks/site/leave_by_check.js
+@@ -0,0 +1,67 @@
++// "To be there by 22:00: leave by …" on the card (trial leaveby, web/arriveby.js), both ways between 30 pairs of places over short and long distances, across borders, clocks and on rare lines.
++// The rules are written here a second time, from the clock times on the card and the page's own single trips: the trip named exists and is there by 22:00; it is of usual length, and no
++// later one of that length is; a slow one after it is named, and as slow; "tight" stands there exactly where no trip with longer changes leaves as late. Silent only where one is there within the hour.
++//     node checks/site/leave_by_check.js <site folder> <page> [weekday|friday] [only=<places, by a comma>] [ask=<file>]
++// ask: writes every trip named as a question for checks/arrivals_recount.c, "by <place> <spot> <there by, seconds> <seconds more for each change>", with what the page says beside it (<file>.page).
++const path = require("path"), fs = require("fs"), { chromium } = require("playwright"), { address, serve } = require("./serve.js"), [site, start, ...options] = process.argv.slice(2);
++const kind = options.includes("friday") ? "friday" : "weekday", value = (name) => (options.find((one) => one.startsWith(name + "=")) || "").slice(name.length + 1), only = value("only") ? value("only").split(",") : null;
++const PAIRS = JSON.parse(fs.readFileSync(path.join(__dirname, "../leave_by_pairs.json"))), DAY = 86400, BY = 79200;       // [name, latitude, longitude, its clock ahead of the page's, the same of the other]
++let failed = 0, count = 0, silent = 0, tight = 0, slow = 0, dayBefore = 0; const asked = [], check = (what, fault, more) => { count++; if (fault) failed++; console.log((fault ? "FAIL " : "ok   ") + what + ": " + more + (fault ? " | " + fault : "")); };
++const clock = (seconds, ahead) => { const minutes = (Math.floor(seconds / 60) + 60 * ahead + 2880) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
++const pairsOf = (flat) => { const trips = []; for (let at = 0; at < flat.length; at += 2) trips.push([flat[at], flat[at + 1]]); return trips; };
++function longestOf(trips) { const day = trips.filter(([one]) => one >= 21600 && one < 72000), all = (day.length ? day : trips.filter(([one]) => one >= 0 && one < DAY)).map(([one, other]) => other - one).sort((one, other) => one - other), middle = all[Math.floor((all.length - 1) / 2)]; return Math.max(1.5 * middle, middle + 1800); }
++function faultOf(line, { trips: flat, careful: carefulFlat, directWalk, most }, starts, ends, ask) {
++  const until = BY - 3600 * ends, inTime = (trips) => trips.flatMap(([one, other]) => (one >= DAY ? [] : kind === "weekday" && one >= 0 ? [[one, other], [one - DAY, other - DAY]] : [[one, other]])).filter(([one, other]) => other <= until && one >= until - DAY && (kind === "weekday" || one >= 0));
++  if (!line) { silent++; return most <= 60 ? "" : "silent, though it takes up to " + most + " min"; } if (most <= 60) return "speaks, though it takes " + most + " min at most";
++  const trips = pairsOf(flat), known = inTime(trips), longest = longestOf(trips), isSlow = ([one, other]) => other - one > longest;
++  if (/leave the day before\.?$/.test(line)) { dayBefore++; return known.length || kind === "weekday" ? "there is a trip on the day" : ""; } if (/not within 24 hours/.test(line)) return known.length || directWalk < DAY ? "there is a trip" : "";
++  const day = "( the day before)?", found = new RegExp("^To be there by (?:22:00 \\(Mon–Thu\\)|Friday 22:00): leave by (\\d+:\\d\\d)" + day + " at the latest, arrives (\\d+:\\d\\d)" + day + "(, on foot)?(, only a slow trip)?(?:, with a tight change\\.(?: Safer: (\\d+:\\d\\d)" + day + ", arrives (\\d+:\\d\\d)" + day + "\\.)?|\\.(?: Later only a slow one: (\\d+:\\d\\d)" + day + ", arrives (\\d+:\\d\\d)" + day + "\\.)?)$").exec(line);
++  if (!found) return "not understood"; const [, leaves, before, arrives, beforeToo, onFoot, onlySlow, safeLeaves, safeBefore, safeArrives, safeArrivesBefore, slowLeaves, slowBefore, slowArrives, slowArrivesBefore] = found, isTight = /tight/.test(line);
++  const find = (list, one, oneBefore, other, otherBefore) => list.find((trip) => clock(trip[0], starts) === one && clock(trip[1], ends) === other && trip[0] + 3600 * starts < 0 === Boolean(oneBefore) && trip[1] + 3600 * ends < 0 === Boolean(otherBefore));
++  if (onFoot) return clock(until - directWalk, starts) === leaves && arrives === "22:00" && !known.some(([one]) => one > until - directWalk) ? "" : "not on foot";
++  const trip = find(known, leaves, before, arrives, beforeToo); if (!trip) return "no such trip in time"; ask(trip, 0);
++  if (isSlow(trip) !== Boolean(onlySlow)) return "slow and usual mixed up"; if (onlySlow && known.some((one) => !isSlow(one))) return "one of usual length is there";
++  const better = known.find((one) => one[0] > trip[0] && (onlySlow || !isSlow(one))); if (better) return "a later one is there too: " + clock(better[0], starts);
++  const later = known.filter((one) => one[0] > trip[0]).at(-1) || null;
++  if (slowLeaves) { slow++; const one = find(known, slowLeaves, slowBefore, slowArrives, slowArrivesBefore); if (!one || !isSlow(one) || one[0] !== later[0]) return "not the last slow one"; ask(one, 0); } else if (later && !isTight) return "the slow one after it is not named: " + clock(later[0], starts);
++  const others = pairsOf(carefulFlat), safe = inTime(others), needsWord = !safe.some(([one]) => one >= trip[0] - 60); if (needsWord !== isTight) return needsWord ? "tight, without a word" : "not tight";
++  if (isTight) tight++; if (safeLeaves) { const one = find(safe, safeLeaves, safeBefore, safeArrives, safeArrivesBefore), limit = longestOf(others); if (!one || one[0] >= trip[0]) return "no such safer trip"; if (one[1] - one[0] <= limit && safe.some((other) => other[0] > one[0] && other[1] - other[0] <= limit)) return "a later safe one"; ask(one, 900); } else if (isTight && safe.length) return "a safer one is not named";
++  return "";
++}
++(async () => {
++  // The rare cases by the rule alone: hours of leaving and arriving, one place or two.
++  const { leaveByLine } = await import(path.resolve(__dirname, "../../web/arriveby.js")), at = (text) => { const [hour, minute] = text.split(":").map(Number); return 3600 * hour + 60 * minute; }, flat = (rows) => rows.split(" ").filter(Boolean).flatMap((row) => row.split("-").map(at));
++  const one = (rows, careful = null, more = {}) => ({ name: "A", trips: flat(rows), directWalk: 1e9, start: 0, end: 0, careful: () => careful && flat(careful), ...more }), say = (places, kind = "friday") => leaveByLine(places, 22, kind, kind === "friday" ? "Friday" : "Mon–Thu").replace(/^.*?22:00( \(Mon–Thu\))?: /, "");
++  for (const [what, line, wanted] of [
++    ["the usual trip first, then the slow one", say([one("8:00-10:00 12:00-14:00 18:00-20:00 18:30-21:50 21:00-23:00")]), "leave by 18:00 at the latest, arrives 20:00. Later only a slow one: 18:30, arrives 21:50."],
++    ["only a slow one is there in time", say([one("6:00-21:00 7:30-22:30 8:30-22:45 9:00-23:10 10:00-23:20 11:00-23:50 12:00-24:30", null)].map((place) => ({ ...place, trips: flat("6:00-21:00 18:00-23:00 19:00-24:00 19:30-24:30") }))), "leave by 6:00 at the latest, arrives 21:00, only a slow trip."],
++    ["exactly 22:00 is in time, a minute later is not", say([one("18:00-20:00 20:00-22:00 20:01-22:01")]), "leave by 20:00 at the latest, arrives 22:00."],
++    ["tight, and the safer one has to be there by 22:00 too", say([one("18:00-20:00 20:00-22:00", "18:00-20:00 20:00-22:20")]), "leave by 20:00 at the latest, arrives 22:00, with a tight change. Safer: 18:00, arrives 20:00."],
++    ["tight, and none is safer", say([one("20:00-22:00", "20:00-22:20")]), "leave by 20:00 at the latest, arrives 22:00, with a tight change."],
++    ["Friday: the evening before is not known", say([one("8:00-23:00")]), "leave the day before"],
++    ["Monday to Thursday: the evening before", say([one("8:00-23:00 23:00-34:00")], "weekday"), "leave by 23:00 the day before at the latest, arrives 10:00."],
++    ["no trip at all", say([one("")], "weekday"), "not within 24 hours"],
++    ["on foot", say([one("", null, { directWalk: 5400 })]), "leave by 20:30 at the latest, arrives 22:00, on foot."],
++    ["two places, two clocks: the first to leave, on the clock there", say([one("18:00-20:00"), one("15:00-20:30", null, { name: "B", start: -1 })]), "leave by 14:00 at the latest (first: B, clock there), arrives 20:30."]]) check(what, line === wanted ? "" : "expected: " + wanted, line);
++  const server = await serve(path.resolve(site)), browser = await chromium.launch();
++  for (const pair of PAIRS.filter((pair) => !only || only.includes(pair[0][0]))) for (const [[name, latitude, longitude, starts], [other, otherLatitude, otherLongitude, ends]] of [pair, [...pair].reverse()]) {
++    const context = await browser.newContext({ viewport: { width: 1200, height: 850 } }), tab = await context.newPage(), errors = []; tab.on("pageerror", (error) => errors.push(error.message)); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
++    try {
++      await context.addInitScript(([place, kindOfDay]) => { if (location.protocol !== "about:") for (const key of ["travel-times-trial-v1", "travel-times-v1"]) localStorage.setItem(key, JSON.stringify({ places: [place], lists: [], kindOfDay, direction: "from" })); }, [{ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }, kind]); await tab.goto(address + start + "#trials=1&leaveby=on");
++      const settled = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === 1 && germanyTravelTimes.isComplete(), null, { timeout: 240000 }); }; await settled();
++      const tap = () => tab.evaluate(([lat, lng]) => { const { map } = germanyTravelTimes, at = { lng, lat }; map.jumpTo({ center: at, zoom: 11 }); map.fire("click", { lngLat: at, point: map.project(at), originalEvent: new MouseEvent("click") }); }, [otherLatitude, otherLongitude]);
++      await tap(); await settled(); if (!await tab.evaluate(() => Boolean(germanyTravelTimes.state.selection))) { await tap(); await settled(); }      // where the tiles were not there yet, the tap found none
++      const own = await tab.evaluate(async () => {
++        const { regionMap, state, wantedNow } = germanyTravelTimes, key = wantedNow()[0].key, { tile } = state.selection, until = async (look, most) => { for (const began = Date.now(); Date.now() - began < most; await new Promise((resolve) => setTimeout(resolve, 150))) { const found = look(); if (found) return found; } return null; };
++        const { trips, directWalk } = await until(() => regionMap.tripsAt(key, tile), 30000), most = Math.round(Math.max(...regionMap.hoursAt(key, tile))), lineNow = () => ([...document.querySelectorAll("#tripLines div")].map((one) => one.textContent.trim()).find((one) => /22:00/.test(one)) || ""); await until(lineNow, 5000);
++        const asks = Boolean(lineNow()) && !/day before\.?$|24 hours|on foot/.test(lineNow()), careful = asks ? await until(() => { const other = regionMap.asideKeys().find((one) => /\|longer$/.test(one)); return other && regionMap.tripsAt(other, tile); }, 90000) : null; await new Promise((resolve) => setTimeout(resolve, 600));
++        return { line: lineNow(), trips: [...trips], directWalk, most, careful: careful && [...careful.trips], isMissing: asks && !careful };
++      });
++      const ask = ([one, two], extra) => asked.push([`by ${name.replaceAll(" ", "_")} ${other.replaceAll(" ", "_")} ${two} ${extra}`, one, two].join(" "));
++      check(name + " > " + other, own.isMissing ? "the search with longer changes did not come" : faultOf(own.line, own, starts, ends, ask) || errors[0], own.line || "no line");
++    } catch (error) { check(name + " > " + other, error.message.slice(0, 160), "stopped"); }
++    await context.close();
++  }
++  if (value("ask")) { fs.writeFileSync(value("ask"), asked.map((one) => one.split(" ").slice(0, 5).join(" ")).join("\n") + "\n"); fs.writeFileSync(value("ask") + ".page", asked.join("\n") + "\n"); }
++  console.log(`${failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"}, ${silent} silent, ${tight} tight, ${slow} with a slow one after it, ${dayBefore} the day before; ${asked.length} trips named`); await browser.close(); server.kill(); process.exit(failed ? 1 : 0);
++})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
+diff --git a/web/arriveby.js b/web/arriveby.js
+index 79c7e0f4..37730045 100644
+--- a/web/arriveby.js
++++ b/web/arriveby.js
+@@ -1,21 +1,41 @@
+ // "Arrive by": the time of being there is given, and what counts is how late one can leave. Idea of the line: ideas/fair-division.md, section 20.
+-// ON TRIAL (leaveby): a line on the card, read from the trips of the tapped tile (tripsAt in regionmap.js), so it needs no search.
+-const HOUR = 3600, DAY = 86400;
+-const clockText = (seconds) => { const minutes = ((Math.floor(seconds / 60) % 1440) + 1440) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
+-// The latest second of leaving that is there by "until", both in the page's time from midnight of the day; -Infinity without one within 24 hours, NaN when that lies on
+-// the day before and is not known. trips: [leaving, arriving, ...]. isLikeBefore: the day before has the same timetable (Mon to Thu), so its evening is known.
+-export function latestLeaving({ trips, directWalk }, until, isLikeBefore) {
+-  let latest = until - directWalk;
+-  for (const shift of isLikeBefore ? [0, DAY] : [0]) for (let at = 0; at < trips.length; at += 2) if (trips[at + 1] - shift <= until && trips[at] - shift > latest) latest = trips[at] - shift;
+-  if (latest < 0 && !isLikeBefore) return NaN;
+-  return latest < until - DAY ? -Infinity : latest;
++// ON TRIAL (leaveby): a line on the card, read from the trips of the tapped tile (tripsAt in regionmap.js). It follows the rules of the last trip (trips.js): departure and
++// arrival; the trip of usual length first, a slow one only if it leaves later, and named as slow; a word where the trip hangs on a tight change.
++import { clockText, longestUsual } from "./trips.js";
++const HOUR = 3600, DAY = 86400, ALIKE_SECONDS = 60;
++// The trips one can take to be there by "until": those of the day, and with isLikeBefore (Mon to Thu, the same timetable) those of the evening before. What leaves after midnight is
++// joined to one trip at 24:00 by the search, without its true time, so it is left out: the next day knows it.
++function tripsUntil(flat, until, isLikeBefore) {
++  const found = []; for (let at = 0; at < flat.length; at += 2) if (flat[at] < DAY) for (const shift of isLikeBefore && flat[at] >= 0 ? [0, DAY] : [0]) found.push([flat[at] - shift, flat[at + 1] - shift]);
++  return found.filter(([leaves, arrives]) => arrives <= until && leaves >= until - DAY && (isLikeBefore || leaves >= 0)).sort((one, other) => one[0] - other[0]);
+ }
+-// places: [{ name, trips, directWalk, start, end }], start and end: hours that the clocks there are ahead of the page's; by: the hour of being there, by the clock there.
++const pairsOfDay = (flat) => { const trips = []; for (let at = 0; at < flat.length; at += 2) if (flat[at] >= 0) trips.push([flat[at], flat[at + 1]]); return trips; };
++const lastOf = (trips, longest) => trips.filter(([leaves, arrives]) => !(arrives - leaves > longest)).at(-1) || null;
++// The latest trip of usual length that is there by "until" (page's time, seconds from midnight of the day): { trip: [leaves, arrives], slower: the latest slow one after it, or null,
++// isSlow: there is none of usual length, isOnFoot }, { isBefore }: only on the day before, whose timetable is not known here, or { isNever }: not within 24 hours.
++export function latestTrip({ trips, directWalk }, until, isLikeBefore) {
++  const known = tripsUntil(trips, until, isLikeBefore), usual = lastOf(known, longestUsual(pairsOfDay(trips))), latest = known.at(-1) || null, onFoot = [until - directWalk, until];
++  if (directWalk < DAY && (isLikeBefore || onFoot[0] >= 0) && !(latest && latest[0] > onFoot[0])) return { trip: onFoot, slower: null, isSlow: false, isOnFoot: true };
++  if (!latest) return isLikeBefore ? { isNever: true } : { isBefore: true };
++  return { trip: usual || latest, slower: usual && latest[0] > usual[0] ? latest : null, isSlow: !usual, isOnFoot: false };
++}
++// Whether that trip hangs on a tight change. careful: the trips with 15 more minutes for each change. null where one of them leaves as late and is there by "until" too; else { safer }: the latest
++// of them before it, of usual length if there is one, or null.
++export function tightnessBy([leaves], careful, until, isLikeBefore) {
++  const known = tripsUntil(careful, until, isLikeBefore); if (known.some(([from]) => from >= leaves - ALIKE_SECONDS)) return null;
++  return { safer: lastOf(known, longestUsual(pairsOfDay(careful))) || known.at(-1) || null };
++}
++// places: [{ name, trips, directWalk, start, end, careful }], start and end: hours that the clocks there are ahead of the page's; careful(): the trips with longer changes, null while
++// they are not there, asked for only for the place that is named. by: the hour of being there, by the clock there.
++// "All there by Friday 22:00: leave by 15:26 at the latest (first: Malmö), arrives 21:12, with a tight change. Safer: 14:26, arrives 20:12."
+ export function leaveByLine(places, by, kindOfDay, dayName) {
+-  const isLikeBefore = kindOfDay === "weekday", all = places.map((place) => ({ place, leaves: latestLeaving(place, (by - place.end) * HOUR, isLikeBefore) })), isAlone = places.length === 1;
+-  const when = (isAlone ? "There by " : "All there by ") + (isLikeBefore ? by + ":00 (" + dayName + ")" : dayName + " " + by + ":00") + ": ", never = all.find(({ leaves }) => leaves === -Infinity), before = all.filter(({ leaves }) => leaves !== leaves);
++  const isLikeBefore = kindOfDay === "weekday", all = places.map((place) => ({ place, until: (by - place.end) * HOUR, found: latestTrip(place, (by - place.end) * HOUR, isLikeBefore) })), isAlone = places.length === 1;
++  const when = (isAlone ? "To be there by " : "All there by ") + (isLikeBefore ? by + ":00 (" + dayName + ")" : dayName + " " + by + ":00") + ": ", never = all.find(({ found }) => found.isNever), before = all.filter(({ found }) => found.isBefore);
+   if (never) return when + "not within 24 hours" + (isAlone ? "" : " for " + never.place.name);
+   if (before.length) return when + (isAlone ? "leave the day before" : before.map(({ place }) => place.name).join(", ") + (before.length > 1 ? " have" : " has") + " to leave the day before");
+-  const { place, leaves } = all.reduce((first, other) => (other.leaves < first.leaves ? other : first)), local = leaves + place.start * HOUR;
+-  return when + "leave by " + clockText(local) + (local < 0 ? " the day before" : "") + " at the latest" + (isAlone ? "" : " (first: " + place.name + (new Set(places.map((one) => one.start)).size > 1 ? ", clock there" : "") + ")");
++  const { place, until, found } = all.reduce((first, other) => (other.found.trip[0] < first.found.trip[0] ? other : first)), { trip, slower, isSlow, isOnFoot } = found;
++  const clock = (seconds, ahead) => clockText(seconds, ahead) + (seconds + ahead * HOUR < 0 ? " the day before" : ""), said = ([leaves, arrives]) => clock(leaves, place.start) + ", arrives " + clock(arrives, place.end);
++  const careful = !isOnFoot && place.careful && place.careful(), tight = careful ? tightnessBy(trip, careful, until, isLikeBefore) : null;
++  return when + "leave by " + clock(trip[0], place.start) + " at the latest" + (isAlone ? "" : " (first: " + place.name + (new Set(places.map((one) => one.start)).size > 1 ? ", clock there" : "") + ")") + ", arrives " + clock(trip[1], place.end)
++    + (isOnFoot ? ", on foot" : isSlow ? ", only a slow trip" : "") + (tight ? ", with a tight change." + (tight.safer ? " Safer: " + said(tight.safer) + "." : "") : "." + (slower ? " Later only a slow one: " + said(slower) + "." : ""));
+ }
+diff --git a/web/main.js b/web/main.js
+index 32937e7e..a3777fb9 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1575,29 +1575,31 @@ function laterPart(name, load) {
+ const clockShiftAt = (tile) => { const key = keyOfTile(tile); return key && key !== HOME_KEY ? hoursAhead(key) : 0; };
+ const WALK_INSTEAD_MINUTES = 60, LEAVE_BY_HOUR = 22;
+ // The last trip is looked at once more with 15 more minutes for each change: one more search for this spot (aside.js), and only for the place whose last trip is named. "there", "back": for
+-// which line; the jobs wait here until renderBesideMap asks for them.
+-const carefulJobs = { there: null, back: null }, viewNow = () => [state.direction, state.kindOfDay, state.ticketMode, state.changeTime].join();
++// which line ("leaveby": the trip that is still there by 22:00); the jobs wait here until renderBesideMap asks for them.
++const carefulJobs = { there: null, back: null, leaveby: null }, viewNow = () => [state.direction, state.kindOfDay, state.ticketMode, state.changeTime].join();
+ function carefulTrips(line, job, tile) {
+   if (job.changes === "longer") return null;
+   const careful = { ...job, changes: "longer" }; careful.key = keyOf(careful); carefulJobs[line] = { tile, job: careful, view: viewNow() };
+   return (regionMap.tripsAt(careful.key, tile) || {}).trips || null;
+ }
+ function tripLinesOf(tile) {
+-  carefulJobs.there = null;
++  carefulJobs.there = carefulJobs.leaveby = null;
+   const counted = jobsAt(tile), isOnly = wantedJobs().length === 1;      // with several places everybody has minutes of their own
+   const wantsLeaveBy = isOnCard("leaveby") && hasCode("leaveby") && state.direction === "from" && !placeAlone(), wantsMore = showsMore && counted.length <= settings.placesNamedPerTile;
+   if (!(wantsMore || wantsLeaveBy) || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.severalMostPlaces || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
+   const found = counted.map((job) => regionMap.tripsAt(keyOf(job), tile)), hours = counted.map((job) => regionMap.hoursAt(keyOf(job), tile)), make = laterPart("trips", () => import("./trips.js"));
+   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
+-  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there, careful: () => carefulTrips("there", job, tile) }; });
++  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there, careful: (line = "there") => carefulTrips(line, job, tile) }; });
+   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
+   const last = wantsMore && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : "";
+-  return [wantsLeaveBy ? leaveByLine(places, LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly && !/^Only trip/.test(last) ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", last].filter(Boolean);
++  return [wantsLeaveBy && far.length ? leaveByLine(places.map((place) => ({ ...place, careful: () => place.careful("leaveby") })), LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly && !/^Only trip/.test(last) ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", last].filter(Boolean);
+ }
+ function renderTripLines() {
+   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
+   if (!box) { if (!lines.length) return; box = document.createElement("div"); box.id = "tripLines"; box.className = "note"; element("selectionCard").append(box); }
+   box.hidden = !lines.length; writeHtml(box, lines.map((text) => "<div>" + markNames(escapeText(text)) + "</div>").join(""));
++  // The search with longer changes is asked for beside the map, which may have been drawn before this line was.
++  if ([carefulJobs.there, carefulJobs.leaveby].some((one) => one && !regionMap.asideKeys().includes(one.job.key))) queueMicrotask(renderBesideMap);
+ }
+ function renderHours() {
+   let box = document.getElementById("hoursBox"); const { selection } = state, chart = selection && hasValues() && !state.places.some((place) => place !== example && place.tile === selection.tile) ? hoursChartOf(selection.tile) : "";
+diff --git a/web/trips.js b/web/trips.js
+index 42499858..6b3b3271 100644
+--- a/web/trips.js
++++ b/web/trips.js
+@@ -5,6 +5,11 @@ const HOUR = 3600, NOON = 12 * HOUR, MIDNIGHT = 24 * HOUR, NIGHT_END = 27 * HOUR
+ export const clockText = (seconds, shift = 0) => { const minutes = (Math.floor(seconds / 60) + 60 * shift + 2880) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
+ 
+ export const leavesInTheEvening = (flat) => flat.some((leaves, at) => at % 2 === 0 && leaves >= NOON && leaves < MIDNIGHT);
++// How long a trip may take and still be of the usual length; NaN without trips. trips: [[leaves, arrives], ...].
++export function longestUsual(trips) {
++  const ofDay = trips.filter(([leaves]) => leaves >= 6 * HOUR && leaves < 20 * HOUR), lengths = (ofDay.length ? ofDay : trips.filter(([leaves]) => leaves < MIDNIGHT)).map(([leaves, arrives]) => arrives - leaves).sort((one, other) => one - other);
++  const usual = lengths[Math.floor((lengths.length - 1) / 2)]; return lengths.length ? Math.max(1.5 * usual, usual + SLOWER_SECONDS) : NaN;
++}
+ // Until when one can leave in the evening. Only trips of about the usual length decide: a trip counts as slow if it takes half as long again as the middle one of the day, and half an
+ // hour more. The last trip is the one before the longest time without a departure, if that is two hours or more and lies in the night (at least an hour of it between 0:00 and 5:00
+ // where one leaves); a gap in the afternoon is none. { last: [leaves, arrives], slower: the next slow one after it, or null, countSlower }, { isAllNight }: trips of usual length leave from 22:00 to 4:00, never two hours apart,
+@@ -13,11 +18,10 @@ export const leavesInTheEvening = (flat) => flat.some((leaves, at) => at % 2 ===
+ // the clocks where one leaves and arrives are ahead of the page's.
+ export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) {
+   const trips = []; for (let at = 0; at < flat.length; at += 2) trips.push([flat[at], flat[at + 1]]);
+-  const ofDay = trips.filter(([leaves]) => leaves >= 6 * HOUR && leaves < 20 * HOUR), lengths = (ofDay.length ? ofDay : trips.filter(([leaves]) => leaves < MIDNIGHT)).map(([leaves, arrives]) => arrives - leaves).sort((one, other) => one - other);
+-  if (!lengths.length) return null;
++  const longest = longestUsual(trips); if (longest !== longest) return null;
+   const today = trips.filter(([leaves]) => leaves >= 0 && leaves < MIDNIGHT), inNight = trips.some(([leaves, arrives]) => leaves >= MIDNIGHT && (direction === "from" ? arrives + end * HOUR : leaves + start * HOUR) < MORNING);
+   if (today.length === 1) return inNight ? null : { only: today[0] };
+-  const usual = lengths[Math.floor((lengths.length - 1) / 2)], longest = Math.max(1.5 * usual, usual + SLOWER_SECONDS), isSlow = ([leaves, arrives]) => arrives - leaves > longest;
++  const isSlow = ([leaves, arrives]) => arrives - leaves > longest;
+   let known = trips.filter(([leaves]) => leaves >= NOON), joined = null;
+   if (direction === "from") {
+     // The search joins all ways of leaving after midnight to one at 24:00: when it arrives is known, when it leaves is not.
