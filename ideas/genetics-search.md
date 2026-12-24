@@ -914,3 +914,22 @@ Not found today: "The Hague", "Seville", "Straßburg", "Nizza", "Londres", and t
 **Built as a patch:** `trials/town-names/`.
 
 **Also searched:** Japanese and Spanish studies of travel times by public transport, by title and summary only (OpenAlex). Mostly single cities; nothing to try. "Compact Answers to Temporal Path Queries" ([2507.22143](https://arxiv.org/abs/2507.22143), main parts read): answers over time kept as intervals. Pure theory for databases, no measurement; our 24 values per tile are small already.
+
+## What is on the screen comes first (web search; 24 December)
+
+**Principle.** Searches for places weigh how well the name fits against how near the place is. "H2CE: Modeling Geo-Semantic Interactions for POI Reranking" ([2610.11277](https://arxiv.org/abs/2610.11277), main parts read): without distance, rating and number of reviews the first answer is right in 55% of the questions, with them in 71%; for distance alone no figure is given in the parts I read. The page's own station search does not look at the map: "Neustadt" gives the same list over Dresden and over the Palatinate.
+
+**Trial.** The map shows 60 x 40 km around a random station of the 22 countries, its name is typed, 90 stations per line. Rule: up to three stations on the visible map that hold the typed words as whole words come first; a train station that begins with the question stays before them.
+
+| Typed | Listed today | With the rule | First today | With the rule |
+|---|---|---|---|---|
+| Train station, whole name | 100% | 100% | 98% | 98% |
+| Train station, last part of the name | 49% | 56% | 43% | 47% |
+| Stop, whole name | 90% | 97% | 88% | 97% |
+| Stop, last part of the name | 69% | 87% | 53% | 76% |
+
+Far towns do not suffer: 50 large towns typed over Munich, Berlin, Paris and the country near Bremen, the first answer stays the same in all 200.
+
+**Small use.** The page's own search lists stops only when the address search is silent or finds nothing, and the address search is told the middle of the map already. So this helps on bad days only. About ten lines in `searchStations`; no patch made. Worth taking along if somebody works on the search anyway.
+
+**Limits.** Random stations, not what visitors type; the last part of a name is often only "Bahnhof". Trial: `trials/in-view/in_view.mjs <site folder> <web folder> 90`, about 90 s.
