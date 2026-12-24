@@ -769,9 +769,13 @@ Whoever has changed nothing sees nothing new. Checked in all four cases (`measur
 
 **Repair** (`patches/two-tabs.patch`, `web/main.js`): the lists belong to the browser, not to one tab. A tab takes over what another one has saved at once, and once more when it becomes visible again, because a sleeping tab hears nothing. Its own places and its view stay its own.
 
+**A tab from before the update** still runs the old page and writes its old knowledge over everything. So the lists are kept a second time in a place of their own, which the old page does not know. If the old page wrote last, those count, and a list the old page has saved itself is added.
+
+**Checked, the harder cases** (`measure/tabs_old.mjs`, laptop size, 11 of 11): the old page presses To, before and after the new one is closed; it is then reloaded into the new page; it saves a list itself; a tab is frozen while another saves, wakes and is used at once; a tab that never heard of a change becomes visible and is used.
+
 **Checked** (`measure/tabs.mjs`): saved in one tab, the list appears in the other, can be opened there, survives presses in both; a second list saved in the other tab joins it; a list deleted in one tab does not come back through the other; opened again, the page has the right lists.
 
-**Where it breaks down.** The places on the map and the view still are those of the tab that changed something last; that is a choice, two tabs may show two things. Changed parts of the day are overwritten the same way; left alone, because they are quickly set again. Not tried: Safari and Firefox, phones that put tabs to sleep, two tabs of which one has a country switched off.
+**Where it breaks down.** If a list is deleted in the new page while a tab with the old page is still used, it can come back; better than one lost. The places on the map and the view still are those of the tab that changed something last; that is a choice, two tabs may show two things. Changed parts of the day are overwritten the same way; left alone, because they are quickly set again. Not tried: Safari and Firefox, real phones, two tabs of which one has a country switched off.
 
 ## Reading map
 

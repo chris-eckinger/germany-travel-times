@@ -1,14 +1,41 @@
 diff --git a/web/main.js b/web/main.js
-index 7fb7d94b..9c823703 100644
+index 7fb7d94b..f8cef83b 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -100,8 +100,27 @@ function keptPlacePoints(onlyOnMap) {
-     return [kept.places, ...(!onlyOnMap && Array.isArray(kept.lists) ? kept.lists : []).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).map(pointOfKept).filter(Boolean);
+@@ -70,10 +70,21 @@ document.addEventListener("visibilitychange", () => {
+   const { hour, kindOfDay } = momentNow();
+   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
+ });
++// The visitor's own lists are kept a second time by themselves: a tab that still shows the page from before an update writes the whole of its old knowledge over
++// the first place, without the mark listsApart. Then the lists kept apart count, and what that tab may have saved itself is added.
++const LISTS_KEPT = settings.storageKey + "-lists";
++function keptLists(kept) {
++  const first = kept && Array.isArray(kept.lists) ? kept.lists : []; let apart = null;
++  try { apart = JSON.parse(localStorage.getItem(LISTS_KEPT) || "null"); } catch (error) { /* only the first place */ }
++  if (!Array.isArray(apart) || kept && kept.listsApart) return first;
++  return [...apart, ...first.filter((list) => list && !apart.some((other) => other.name === list.name))];
++}
+ function persist() {
+   try {
++    const lists = tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists;
++    localStorage.setItem(LISTS_KEPT, JSON.stringify(lists));
+     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
+-      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
++      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists, listsApart: true }));
+   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
+   if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
+   followAddress();
+@@ -97,11 +108,30 @@ const placeOfKept = (kept, tile) => ({ identifierText: tiles.idText(tile), tile,
+ function keptPlacePoints(onlyOnMap) {
+   try {
+     const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {};
+-    return [kept.places, ...(!onlyOnMap && Array.isArray(kept.lists) ? kept.lists : []).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).map(pointOfKept).filter(Boolean);
++    return [kept.places, ...(onlyOnMap ? [] : keptLists(kept)).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).map(pointOfKept).filter(Boolean);
    } catch (error) { return []; }
  }
 +function listsOfKept(kept) {
 +  const lists = [];
-+  for (const list of kept && Array.isArray(kept.lists) ? kept.lists : []) {
++  for (const list of keptLists(kept)) {
 +    // A list with places in a country that is not switched on stays as it was kept; loadList takes what it can.
 +    if (list.name && Array.isArray(list.places) && list.places.some((place) => tileOfKept(place) < 0 && hasKeptPoint(place))) { lists.push({ name: String(list.name).slice(0, 60), places: list.places, isAway: true }); continue; }
 +    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight } = placeOfKept(place, tile); return { identifierText, name, weight }; });
@@ -31,7 +58,7 @@ index 7fb7d94b..9c823703 100644
    try { kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); } catch (error) { /* nothing kept */ }
    if (!kept) return;
    for (const place of Array.isArray(kept.places) ? kept.places : []) {
-@@ -109,12 +128,7 @@ function restore() {
+@@ -109,12 +139,7 @@ function restore() {
      if (tile < 0 && hasKeptPoint(place)) state.awayPlaces.push(place);              // outside the countries of this map
      if (tile >= 0) state.places.push(placeOfKept(place, tile));
    }
