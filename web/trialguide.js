@@ -39,6 +39,7 @@ export const GUIDES = {
   longwalk: { places: ["Göttingen"], set: { daypart: "Night" }, tap: [[10.62, 51.8]], point: "#selectionValues", needs: { least: 1 } },
   limits: { places: THREE, limits: [180, 90, 180], tap: [[5.6909, 50.8503]], point: "#selectionValues", needs: { least: 1 } },
   townlist: { places: THREE, set: { filterMinutes: 180 }, press: "#townListButton", point: "#townListText", needs: { least: 1 } },
+  lasttrip: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#tripLines", needs: { least: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 

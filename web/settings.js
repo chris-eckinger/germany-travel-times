@@ -236,6 +236,7 @@ export const TRIALS = [
   { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot at night: the card says how long the walk is." },
   { key: "limits", label: "“At most … h” for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "Beside every place" }], default: "off", look: "Give each place the longest trip it accepts, then tap a town: the card says who would travel too long." },
   { key: "townlist", label: "Town names to copy", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "Set “Show tiles” to a time and press the button: the names of all towns within it, to send to your friends." },
+  { key: "lasttrip", label: "Last trip", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the last line of its card says when the last trip of the evening leaves." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
