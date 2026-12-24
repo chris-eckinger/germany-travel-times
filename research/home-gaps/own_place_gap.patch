@@ -1,0 +1,73 @@
+diff --git a/countries.json b/countries.json
+index 98bb1bb0..2d912d35 100644
+--- a/countries.json
++++ b/countries.json
+@@ -242,6 +242,7 @@
+     "germany",
+     "switzerland"
+    ],
++   "regional_buses_missing": true,
+    "notes": [
+     "Regional buses are missing, and city transport is included only in Bratislava and Prešov, so many places look much farther away than they are."
+    ],
+diff --git a/package_countries.py b/package_countries.py
+index 46e5e2b6..9aa6e060 100644
+--- a/package_countries.py
++++ b/package_countries.py
+@@ -406,7 +406,8 @@ def main():
+         os.remove(outline_path)
+         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
+                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline_file, "residents": tiles["counts"]["residents"],
+-                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": settings.get("residents_source", RESIDENTS_SOURCE), "notes": settings["notes"], **files}
++                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": settings.get("residents_source", RESIDENTS_SOURCE), "notes": settings["notes"],
++                              **({"regional_buses_missing": True} if settings.get("regional_buses_missing") else {}), **files}
+         for key in settings.get("additional_sets", []):
+             sets.append(package_set(f"{folder}/set-{key}", key, country, {size: files["tiles"][size]["tiles"] for size in ("coarse", "split")},
+                                     {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")} | {"stations": content_hash(f"{folder}/built/stations.bin")}, publish, files["stations"]["count"]))
+diff --git a/web/main.js b/web/main.js
+index 1dc0e896..83e1c214 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -878,8 +878,20 @@ function renderTicketSwitch() {
+   if (isMissed) { element("ticketLink").href = TICKET_PAGE + linkFragment(); element("ticketNoteClose").onclick = () => { delete setAside.ticketMode; switchesChanged(); }; }
+   element("ticketSwitch").hidden = TICKET_MODES.length < 2 || state.ticketMode === TICKET_MODES[0].key && !(tiles && state.places.some((place) => place.weight > 0 && (isTicketFreeAbroad() || TICKET_COUNTRIES.includes(keyOfTile(place.tile)))));
+ }
++// Trial "gaps where they are": a visitor's own place without a stop near, in a country whose regional buses are missing everywhere (regional_buses_missing in
++// countries.json, beside the country's notes). It lengthens every time on the map, so this goes before the gaps of the tapped tile.
++const NO_STOP_NEAR_SECONDS = 1800;
++function ownGapLineOf() {
++  if (trialChoice("gaps") !== "near" || !countryIndex) return "";
++  const isWithout = (job) => { const country = countryIndex.countries[keyOfTile(job.tile)]; return Boolean(country && country.regional_buses_missing) && regionMap.nearestWalkOf(keyOf(job)) >= NO_STOP_NEAR_SECONDS; };
++  const names = [...new Set(countedJobs.filter(isWithout).map(nameOfJob))].map((name) => "<span translate=\"no\">" + escapeText(name) + "</span>"), last = names.length > 3 ? names.length - 2 + " more" : names.at(-1);
++  if (!names.length) return "";
++  const around = state.places.length === 1 ? "your place" : names.length === 1 ? names[0] : names.slice(0, names.length > 3 ? 2 : -1).join(", ") + " and " + last;
++  return "Regional buses around " + around + " are missing on this map. Real trips can be much quicker.";
++}
+ // Trial "gaps where they are": the town of this tile, and those of the places that count.
+ function townGapLineOf(tile) {
++  const ofOwn = ownGapLineOf(); if (ofOwn) return ofOwn;
+   const townOf = (one, list) => { const [north, east] = tiles.point(one); return townWithoutBuses(keyOfTile(one), north / 1e7, east / 1e7, list); };
+   const ends = [tile, ...countedJobs.map((job) => job.tile)], townsOf = (list) => ends.map((one) => townOf(one, list)).filter(Boolean), names = (towns) => [...new Set(towns.map(({ name }) => name))];
+   const missing = townsOf(TOWNS_WITHOUT_BUSES), sure = names(missing), perhaps = names(townsOf(TOWNS_PERHAPS_WITHOUT_BUSES)).filter((name) => !sure.includes(name)), said = (list) => list.map(escapeText).join(" and ");
+@@ -888,7 +900,7 @@ function townGapLineOf(tile) {
+   if (perhaps.length) parts.push("Some bus lines around " + said(perhaps) + " may be missing on this map. Real trips can be quicker.");
+   return parts.join(" ");
+ }
+-const gapLineOf = (tile) => { const key = keyOfTile(tile); const isNear = trialChoice("gaps") === "near" || isTidy(), own = isNear ? townGapLineOf(tile) : ""; if (isNear && TOWNS_WITHOUT_BUSES[key]) return own; return (own && KNOWN_GAPS[key] ? own + "<br>" : own) + (KNOWN_GAPS[key] ? "<span class=\"quietText\">" + escapeText(nameWithCapital(key) + ": " + KNOWN_GAPS[key]) + "</span>" : ""); };
++const gapLineOf = (tile) => { if (ownGapLineOf()) return ownGapLineOf(); const key = keyOfTile(tile); const isNear = trialChoice("gaps") === "near" || isTidy(), own = isNear ? townGapLineOf(tile) : ""; if (isNear && TOWNS_WITHOUT_BUSES[key]) return own; return (own && KNOWN_GAPS[key] ? own + "<br>" : own) + (KNOWN_GAPS[key] ? "<span class=\"quietText\">" + escapeText(nameWithCapital(key) + ": " + KNOWN_GAPS[key]) + "</span>" : ""); };
+ // Places that wait because they lie outside the countries of this map.
+ function renderAwayNote() {
+   const count = state.awayPlaces.length; element("awayNote").hidden = !count;
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 626a44fb..640b8226 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -1035,6 +1035,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
++    // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
++    nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+     hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
