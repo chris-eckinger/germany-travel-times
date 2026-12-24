@@ -45,6 +45,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 37 | **A safe detour:** 8 or 12 minutes for every change | check | 7 and 11 minutes more on trips of 60 to 90; the map stays the same |
 | 38 | **A map in the head has few drawers:** how many colours does a visitor see at once, and what if there is only one? | improvement of the trial "Best areas in detail" | with several places a region often shows a single hue; counting from the shortest time *in view* tells nearly twice as many tiles apart there. Passed on |
 | 39 | **Few landmarks are enough?** Do printed times ("Erfurt 2:03") help to judge the land around? | check of the trial "minutes at the summits" | no: the land around takes 13 to 44 minutes longer than the number, depending on the zoom; the colours say it better |
+| 40 | **Whiskers:** on a phone, rest a finger on the map and slide it; the minutes run along | a trial for the page, patch ready | works on a simulated phone; tap, swipe and pinch stay as they are. A laptop has this already with the mouse |
+| 41 | **Finches see two colours where there is one row of shades:** does a colour border on our map mean a real jump in time? | check | mostly not: near the place half of the borders stand between tiles less than 5 minutes apart. Nothing to change; idea 40 lets a visitor feel it |
 
 ## 1. A map in the head
 
@@ -579,6 +581,9 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Drawers and details in spatial memory | two abstracts | idea 38 |
 | How many landmarks, how many colours at once | one paper in large parts, search excerpts | ideas 38 and 39 |
 | Learning walks of desert ants | two abstracts | see the end of idea 39 |
+| Whiskers, sensing by moving | two abstracts | idea 40 |
+| Seeing colours in groups: finches, fish, baboons | four abstracts, search excerpts on map borders | idea 41 |
+| London taxi drivers plan by neighbourhoods; searching where good things lie together | two abstracts | see the end of idea 41 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1338,3 +1343,49 @@ Programs: `measure/words/hues.py`, `window2.py`, `window_picture.py`.
 - **A legend that dims the hues not in view:** with one place 4 of 5 are in view, so little to dim.
 
 Program: `measure/words/marks.py`.
+
+## 40. Whiskers: slide a finger, and the minutes run along
+
+**What animals do.** A rat does not press its nose on every spot. It sweeps its whiskers lightly over things, and steers them by what they touch ([Mitchinson 2007](https://doi.org/10.1098/rspb.2006.0347), [Voigts 2015](https://doi.org/10.1152/jn.00241.2014); found through PubMed, abstracts). It learns from the change along the way.
+
+**Here.** On a laptop a small box with the minutes follows the mouse. A phone has only the tap: one tile, one card, and the card covers part of the map. "How does it change along this line?" takes many taps.
+
+**The trial** (`#trials=1&slide=on`, off by default): rest a finger on the map for a third of a second, then slide it. The box known from the laptop stands above the finger and follows it; the map stands still. Letting go ends it and chooses nothing.
+
+![The box above the finger, north of Göttingen](living-navigation/slide.jpg)
+
+**Checked** on a simulated phone (Chromium, Pixel 7 size), with the page's files as of commit 4ab0d4b7:
+- The box follows; one step took about 34 ms including the test's own overhead (measured on the published trial page).
+- Tap, swipe and pinch do what they did before, with the trial on and off. A second finger ends the reading. After letting go the map stands where it stood and no tile is chosen.
+
+**Limits**
+- **Not tried on a real phone, nor in Safari,** where a long press has a life of its own.
+- A gesture nobody sees must be told: one short line at the first tap, or in the trial's note. Not built.
+- A long press chose the tile before. With the trial on it only shows the time.
+- The finger covers the tile it reads. An outline around that tile would help.
+- The box may cover the card at the top of the screen.
+
+Patch for the page: `slide.patch` (three files in `web/`, 34 new lines). Check: `measure/slide_check.mjs`.
+
+## 41. Is a colour border a real border?
+
+**What animals do.** Female zebra finches sort the beaks of males from orange to red into two groups, and tell two shades apart better if they lie on both sides of the border ([Caves 2018](https://doi.org/10.1038/s41586-018-0377-7)). A close relative without such beaks does not ([Caves 2021](https://doi.org/10.1086/712379)). Damselfish learn it with patterns ([Parker 2020](https://doi.org/10.1002/cne.24947)); people do it with blue and green, baboons did not ([Fagot 2006](https://doi.org/10.3758/bf03193843)). All found through PubMed, abstracts. With maps it is known that readers take the edges between classes for real breaks in the data ([source](https://research.cs.queensu.ca/home/jstewart/papers/choro.pdf), search excerpt).
+
+**Here.** From 30 to 31 minutes our map goes from dark green to pale blue. All pairs of neighbouring small tiles (about 300 m apart), 35 starts; "real jump" = at least 15 minutes and a fifth of the time.
+
+| Distance from the place | Borders between two hues: under 5 min difference | real jump | Of the real jumps: no change of hue | no change at all |
+|---|---|---|---|---|
+| up to 30 km | 53% | 5% | 58% | 21% |
+| 30 to 75 km | 48% | 3% | 75% | 21% |
+| 75 to 200 km | 38% | 11% | 62% | 9% |
+
+- **Half of the striking borders near the place are no obstacle,** just the point where 30 or 60 minutes are passed. That is true of every map with steps.
+- **Real jumps are rare** (about 1 pair in 100) and mostly show as another shade of the same hue.
+- **No proposal for the colours:** they are decided, and moving the borders to the jumps would give every place another scale. Whoever slides a finger across (idea 40) sees "58, 59, 61" and knows.
+
+Program: `measure/words/edges.py`.
+
+**Thought of and not tried**
+- **Taxi drivers plan by neighbourhoods:** 26,000 streets, and what costs them time is changing from one part of the city to another, hardly the distance ([Griesbauer 2024](https://doi.org/10.1016/j.cognition.2024.106014), through PubMed, abstract). The page's search by regions does the same.
+- **Looking near what was good:** people search close to good finds and where they know least ([Wu 2020](https://doi.org/10.1371/journal.pcbi.1008149), through PubMed, abstract). The map shows everything at once, so there is little to search; idea 22 tried the step to the side.
+- **North on top:** people keep a new map in the head the way it was shown ([Muffato 2019](https://doi.org/10.1111/bjop.12432), through PubMed, abstract). The page cannot be turned, which is right.

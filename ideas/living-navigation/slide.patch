@@ -1,0 +1,85 @@
+diff --git a/web/main.js b/web/main.js
+index 6f10163..e28ecab 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -11,6 +11,7 @@ import { timetableMark } from "./regions.js";
+ import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
+ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+ import { search, loadStations } from "./search.js";
++import { followRestingFinger } from "./slide.js";
+ import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
+ 
+ const element = (identifier) => document.getElementById(identifier);
+@@ -1086,8 +1087,9 @@ function addSelectionAsPlace() {
+ function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
+ 
+ let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
+-function showTooltip(latitude, longitude, x, y) {
+-  tooltipAt = [latitude, longitude, x, y];
++// aboveFinger: the box stands above the finger, which would cover it.
++function showTooltip(latitude, longitude, x, y, aboveFinger) {
++  tooltipAt = [latitude, longitude, x, y, aboveFinger];
+   const tooltip = element("tooltip");
+   if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
+   const index = tiles.at(latitude, longitude);
+@@ -1099,6 +1101,7 @@ function showTooltip(latitude, longitude, x, y) {
+   const mapBox = element("map").getBoundingClientRect();
+   tooltip.style.left = Math.min(mapBox.left + x + 14, window.innerWidth - tooltip.offsetWidth - 8) + "px";
+   tooltip.style.top = Math.min(mapBox.top + y + 14, window.innerHeight - tooltip.offsetHeight - 8) + "px";
++  if (aboveFinger) { tooltip.style.left = Math.max(8, Math.min(mapBox.left + x - tooltip.offsetWidth / 2, window.innerWidth - tooltip.offsetWidth - 8)) + "px"; tooltip.style.top = Math.max(8, mapBox.top + y - tooltip.offsetHeight - 44) + "px"; }
+ }
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+@@ -1482,6 +1485,9 @@ async function start() {
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
+   });
++  followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide === "on",
++    onPoint: (x, y) => { const { lat, lng } = mapView.map.unproject([x, y]); showTooltip(lat, lng, x, y, true); },
++    onEnd: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); } });
+   renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
+   addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+   onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
+diff --git a/web/settings.js b/web/settings.js
+index 956085a..476a8ab 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -203,6 +203,7 @@ export const TRIALS = [
+   { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },
+   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
++  { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
+   { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },
+diff --git a/web/slide.js b/web/slide.js
+new file mode 100644
+index 0000000..590e44d
+--- /dev/null
++++ b/web/slide.js
+@@ -0,0 +1,25 @@
++// Trial "slide": on a touch screen, rest a finger on the map for a moment, then slide it: the box with the time follows the finger, as it follows a
++// mouse, and the map stands still. Letting go ends it and chooses nothing. A tap, a swipe and a pinch stay what they are.
++// box: the element the events come from. isWanted(): whether the trial is on. onPoint(x, y): pixels within the box. onEnd().
++const REST_MILLISECONDS = 350, STEADY_PIXELS = 10;
++export function followRestingFinger(box, { isWanted, onPoint, onEnd }) {
++  let timer = 0, start = null, isReading = false;
++  const show = (finger) => { const edge = box.getBoundingClientRect(); onPoint(finger.clientX - edge.left, finger.clientY - edge.top); };
++  const end = () => { clearTimeout(timer); start = null; if (isReading) { isReading = false; onEnd(); } };
++  const take = (event) => { event.preventDefault(); event.stopPropagation(); };
++  box.addEventListener("touchstart", (event) => {
++    end();
++    if (!isWanted() || event.touches.length > 1 || !event.target.closest(".maplibregl-canvas-container")) return;
++    start = event.touches[0];
++    timer = setTimeout(() => { isReading = true; show(start); }, REST_MILLISECONDS);
++  }, { capture: true, passive: true });
++  box.addEventListener("touchmove", (event) => {
++    if (!start) return;
++    const finger = event.touches[0];
++    if (isReading && event.touches.length === 1) { take(event); show(finger); return; }                        // the map does not see it, so it stands still
++    if (event.touches.length > 1 || Math.hypot(finger.clientX - start.clientX, finger.clientY - start.clientY) > STEADY_PIXELS) end();
++  }, { capture: true, passive: false });
++  box.addEventListener("touchend", (event) => { if (isReading) event.preventDefault(); end(); }, { capture: true, passive: false });   // no click follows
++  box.addEventListener("touchcancel", end, { capture: true, passive: true });
++  box.addEventListener("contextmenu", (event) => { if (start || isReading) event.preventDefault(); }, { capture: true });
++}
