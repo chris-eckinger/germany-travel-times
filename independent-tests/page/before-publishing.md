@@ -83,3 +83,28 @@ The same 31 pairs, there and back, now looked at with the place as start and as 
 | "... trips a day" | agrees with my own count of one day's trips, both ways (up to two apart where clocks differ or walking is quicker) |
 
 Small: Soria to Pamplona names no last trip, though 22:12 is one (next 3:42). The day after is laid behind the night, and the gap from 3:42 to midday is longer than the one before 3:42. It only leads to silence.
+
+### 79a4c116, what is new for everyone
+
+Chromium only. Scripts: sliders.cjs, one_more.cjs, new_for_all.cjs, trials_off.cjs, doubts.cjs.
+
+| Point | Result |
+|---|---|
+| Slider per place: 2, 3 and 12 places, the eight-place list | the map settled every time and no sampled tile was coloured wrongly; ranges survive direction, day, reload and jumps. 3 places on laptop and phone, the others on laptop |
+| One place too many (13th on a laptop, 7th on a phone) | sliders go, the whole map is coloured; with that place removed the range is back |
+| Changing lists (8, 10, 49 places) with a range set | the range goes, the map settles |
+| House numbers | none in print, copied text or saved picture; the buttons for one place in the legend on the visitor's own screen do show them |
+| List of towns | 25 towns opened from it: exact times equal the card; "about" was 4 and 7 minutes off in the two opened; order right; copy has all rows |
+| "More" at 360 x 640, 3 places, 8 and 49 places | nothing sticks out sideways, all can be scrolled to |
+| **15 more minutes for each change** | map title, card, print and reload agree. **The saved picture and the copied text do not say it** |
+| **D-Ticket only** | **the same gap: neither the saved picture nor the copied text says it** (Cologne from Freiburg 8 h 36 instead of 3 h 41) |
+| Seven trials, off | nothing to see; eight of their small files are loaded all the same |
+
+Last trips against a public planner (transport.opendata.ch), Freiburg and Colmar only:
+
+| Trip | Map | Planner |
+|---|---|---|
+| Freiburg to Colmar | 21:32, arrives 23:59 | 20:18, arrives 22:34. The 21:32 needs a change in 5 minutes at Basel SBB (22:33 to 22:38), which the planner does not offer |
+| Colmar to Freiburg | 22:53, arrives 0:47 | 21:53, arrives 23:56. How the map's trip runs was not traced; the planner may lack local lines |
+
+Not settled: Kiel to Husum, Garmisch to Mittenwald, Freiburg to Cologne (the planner took other places or gave no answer), Amsterdam to Den Helder, Dublin to Galway, Freiburg to Todtnauberg (no operator timetable found by search).
