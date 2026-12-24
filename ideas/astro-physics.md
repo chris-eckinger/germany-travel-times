@@ -53,7 +53,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **47. Correct instead of searching again** | Kalman filter in track fitting | **Promising part of 44 and 45, tested by calculation.** Own region 96% right instead of 94% (Germany) and 96 to 97% instead of 92% (France) without a second search; long lists save about a third of the quick calculation |
 | **48. Packing for a thin line** | How radio telescopes pack their data | **Worth doing, tested in the page.** Region files 9%, tile files 6% smaller in the same format, page unchanged; about 2 of 19.5 s less at 8 Mbit/s |
 | **49. Another arrangement before packing** | Column formats of detectors | **No gain for tiles and timetables**, they are arranged well already. Station files 22% smaller: found earlier by the session on walks and tiles, confirmed |
-| **50. The map must not wait for the names** | Trigger with a fixed time | **On a slow line: search results after 3 instead of 6 s, view complete after 15 instead of 20 s.** Tried in a copy; own station names may be missing in the first search |
+| **50. The map must not wait for the names** | Trigger with a fixed time | **On a slow line: search results after 3 instead of 6 s, view complete after 15 instead of 20 s.** Tried in a copy of an older state; the names had been solved meanwhile, the shorter wait is taken over |
 | **51. There before dark** | Almanacs: sunset for every place | **Works on numbers, not in the page; a suggestion for the owner.** Leaving Frankfurt at 8, 31% of the tiles still have 4 hours of daylight on 21 December, 99% in June; one line in the card would do |
 | **52. A small record of everything** | Data scouting at CMS | **Lossless, calculated, not built.** What the page keeps for a list of 49 places shrinks from 89 to 26 MB of memory, packed to 7; keeping it between visits is hardly worth it |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
@@ -1549,6 +1549,8 @@ So nearly 2 seconds on such a line, and the tile files are not even in it. On a 
 
 **Verdict.** **Worth doing**: the cheapest gain in this note. No trial needed, nothing visible changes.
 
+**Taken over.** The session on walks and tiles has built it into its packing (commit `a771151b`): 221.4 to 208.6 MB, every stream compared. Not published yet.
+
 ## 49. Another arrangement before packing: little left to find
 
 **In astronomy and particle physics.** Detector data are stored column by column, as differences from a prediction, with bytes or bits sorted, and are then given to an ordinary packer (section 48). **Here (a method):** is there an arrangement of our files that packs better and costs nothing to read?
@@ -1590,7 +1592,9 @@ Times count from the touch on the search field, 1.1 s of typing and 1.2 s before
 
 **Limits.** The address search was answered by the test program at once; the real one takes longer. The test line serves files in the order asked and knows no priorities, a real server may do better. Only laptop size, one place.
 
-**Verdict.** Worth building for the first search, with the exception for a silent address search. For the session on walks and tiles.
+**Afterwards.** The session on walks and tiles answered: the packed page I tried was older than its source. There, touching the search field already loads only about 0.8 MB of small files. So most of the gain in the table was won before, in another way. New from here is the shorter wait: 1 s, stations that come later are added below, and the full wait stays when no address is found (its commit `a771151b`, not published yet; the times there I have not measured).
+
+**Verdict.** The finding was right for the page in use; of the remedy, the shorter wait is taken over.
 
 ## 51. There before dark
 
