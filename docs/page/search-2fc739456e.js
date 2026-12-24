@@ -1,9 +1,9 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings-286645e0ff.js?v=286645e0ff";
-import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-286645e0ff.js?v=286645e0ff";
-import { TOWN_NAMES } from "./townnames-286645e0ff.js?v=286645e0ff";
-import { inLatinLetters } from "./scripts-286645e0ff.js?v=286645e0ff";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data-286645e0ff.js?v=286645e0ff";
+import { settings } from "./settings-2fc739456e.js?v=2fc739456e";
+import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-2fc739456e.js?v=2fc739456e";
+import { TOWN_NAMES } from "./townnames-2fc739456e.js?v=2fc739456e";
+import { inLatinLetters } from "./scripts-2fc739456e.js?v=2fc739456e";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data-2fc739456e.js?v=2fc739456e";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
@@ -412,7 +412,7 @@ export function belowShown(shown, results) {
   return [...shown, ...results.filter((result) => !isShown(result))];
 }
 
-import { pastedPlace } from "./pasted-286645e0ff.js?v=286645e0ff";
+import { pastedPlace } from "./pasted-2fc739456e.js?v=2fc739456e";
 // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
 // area: { countryCodes, box }: where to search. loadNames(): the station names.
 // prepare(results): loads what isOnMap needs to judge these results.

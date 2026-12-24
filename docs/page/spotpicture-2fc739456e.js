@@ -1,5 +1,5 @@
 // ON TRIAL (resultmaps): a small outline of the country with a dot, beside a result of the search, so that places of the same name can be told apart at a glance.
-import { downloadJson } from "./data-286645e0ff.js?v=286645e0ff";
+import { downloadJson } from "./data-2fc739456e.js?v=2fc739456e";
 
 const WIDTH = 34, HEIGHT = 40, EDGE = 4;
 let outlines = null;

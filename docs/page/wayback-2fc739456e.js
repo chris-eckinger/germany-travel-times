@@ -1,7 +1,7 @@
 // ON TRIAL (back): "And the way back?", one line for the chosen spot: how long the way back takes against the way there, and when the last trip leaves.
 // The rule for the last trip is that of ideas/living-navigation.md, 27: the departure before the longest gap of the night, if that gap is two hours or more.
-import { minutesOfTile, minutesText } from "./combine-286645e0ff.js?v=286645e0ff";
-import { settings } from "./settings-286645e0ff.js?v=286645e0ff";
+import { minutesOfTile, minutesText } from "./combine-2fc739456e.js?v=2fc739456e";
+import { settings } from "./settings-2fc739456e.js?v=2fc739456e";
 
 const GAP_WORTH_SECONDS = 2 * 3600, WALK_INSTEAD_MINUTES = 60, LAST_TRIP_WITHIN_MINUTES = 180, NOON = 43200, MIDNIGHT = 86400, NIGHT_END = MIDNIGHT + 4 * 3600;
 // trips: [leaving, arriving] in seconds, door to door, each arriving before every later one. isLikeTomorrow: the next day has the same timetable. "From" a place

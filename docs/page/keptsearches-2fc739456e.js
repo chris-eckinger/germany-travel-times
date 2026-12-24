@@ -15,7 +15,7 @@
 // Several tabs may use the store at once: nothing is remembered here about its content, every call looks at the storage itself, and
 // writing and clearing take turns across tabs.
 
-import { sendThrough } from "./data-286645e0ff.js?v=286645e0ff";
+import { sendThrough } from "./data-2fc739456e.js?v=2fc739456e";
 const STORAGE_NAME = "travel-times-kept-searches", FORMAT = 1, MARK = 0x5453454B, HEAD_BYTES = 16;
 const SHARE_OF_FREE_ROOM = 0.5;                    // never more than this part of what the browser would still give this site
 

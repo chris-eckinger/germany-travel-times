@@ -1,6 +1,6 @@
 // The towns the page knows (listtowns.json, made by prototype/list_towns.py: one rule for all countries), loaded once and only when something first asks for them.
 // The file's steps are thousandths of a degree from one town to the next. isCity: from 50,000 people; isSmall: below 20,000 or unknown.
-import { downloadJson } from "./data-286645e0ff.js?v=286645e0ff";
+import { downloadJson } from "./data-2fc739456e.js?v=2fc739456e";
 
 let loading = null;
 export function allTowns() {

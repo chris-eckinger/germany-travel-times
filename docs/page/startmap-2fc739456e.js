@@ -1,7 +1,7 @@
 // The start map: before any place is chosen, every tile shows its average travel time to everyone on the map. Worked out beforehand for the large
 // tiles and kept in one small file (index.startMap); a smaller tile shows the number of the large one around it.
-import { settings } from "./settings-286645e0ff.js?v=286645e0ff";
-import { fetchDataFile, numbersOfSteps } from "./data-286645e0ff.js?v=286645e0ff";
+import { settings } from "./settings-2fc739456e.js?v=2fc739456e";
+import { fetchDataFile, numbersOfSteps } from "./data-2fc739456e.js?v=2fc739456e";
 
 export const START_COLOURS = [...settings.startMap.colours, settings.noConnectionColour, settings.notCalculatedYetColour], START_WAITING = START_COLOURS.length - 1;
 const NEVER = START_WAITING - 1;
