@@ -1285,18 +1285,33 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 **Looked at** (a first visit on the newest page: open, choose a place, tap another spot; phone and laptop size). Until the first place everything is said ("Search or tap the map", "Show travel times from here"). Then the map is coloured, the card says "This is your place." and the guidance stops. **Nowhere, not on the map, the card or in "About", does it say that a tap on another spot gives the exact time there.** Whoever does not try it has only the colours.
 
-**Repair** (`tap-elsewhere.patch`, for 0ed5027a on `equal-countries-ui`; no switch). Two places, never both at once:
+**Repair** (`tap-elsewhere.patch`, for 8d40d256 on `equal-countries-ui`; no switch). Two places, never both at once:
 
 - **The card of the only place is open:** "This is your place. Tap anywhere else to see how long it takes to get there." (with "to the places": "from there").
-- **No card is open:** the line where "Search or tap the map to choose a place" stood says **"By public transport · tap a spot for its time"**. While the page still calculates farther away: "Ready here · tap a spot for its time". This is the case after closing the card, after opening a list's link, and later if the trial `tidy` (`signs.md`) closes the card of the first place by itself.
+- **No card is open:** the line where "Search or tap the map to choose a place" stood says **"By public transport · tap a spot for its time"**. While the page still calculates farther away: "Ready here · tap a spot for its time"; on a very narrow phone (320) "Public transport · tap for a time". This is the case after closing the card, after opening a list's link, and later if the trial `tidy` (`signs.md`) closes the card of the first place by itself.
 
-It ends with the first time the visitor has seen for a spot, by a tap or with the mouse over the map. Then the line says "By public transport from 14 places, Mon–Thu" as before. Nothing is stored: at the next visit it stands there once more until the first tap.
+It ends with the first time the visitor has seen for a spot, by a tap or with the mouse over the map. A place found by the search does not count: whoever adds two places by searching has never tapped the map. Then the line says "By public transport from 14 places, Mon–Thu" as before. Nothing is stored: at the next visit it stands there once more until the first tap.
 
 ![Left the card after the first place, right a list opened by its link](../trials/games-film/tap-elsewhere.jpg)
 
-**Checked** (`paths.js`): Chromium; phone 390 and 360 wide, laptop; one place "from" and "to", a list by its link. The line fits everywhere. In the first attempt the line was missing for lists, another sentence came before it; repaired. Not with a time filter, there the line names the filter. **Not tried:** with people; a real phone; `tidy` itself, which is not built yet (closing by hand stands for it). Two checks (`compare_check.js`, `site_check.js`) wait for the old line; the patch adapts them, read for errors but not run.
+**Checked** (`paths.js`, `searchvisit.js`): Chromium; phones 390 and 360 wide, laptop; one place "from" and "to", a list by its link, two places by the search (phone). `link_check.js` was extended (first the hint, after a tap the old line, also at 320) and run: the parts on this line pass. Its check "the legend names the open list" fails here with and without the patch. Three mistakes found by these runs and repaired: no hint for lists, two lines at 320, gone too early after a search.
+
+**Not tried:** with people; a real phone; `tidy` itself, which is not built yet (closing by hand stands for it). Not with a time filter, there the line names the filter. `site_check.js` and `compare_check.js` wait for the old line; the patch adapts them, not run.
+
+**What it costs:** until the first tap the line does not name the list and the day; the legend above does say how many places and which day.
 
 **Would a visitor miss it?** Many try a second tap by themselves. Those who do not would never learn what the page can do.
+
+## 46. First visits by other paths (looked at, nothing to build)
+
+One walk each on the newest page, by somebody who knows it; phone size.
+
+| Path | What somebody wants | Where they hesitate | What is missing |
+|---|---|---|---|
+| Search "Darmstadt" | the map from there | nothing: the first hit is the main station, one tap and the map is there | the hint of 45 |
+| Then search "Mainz" | both together | the card says "28 min on average", Darmstadt 56 min, Mainz 0 min: right, but the average with one's own place says little there | nothing new: the card of an own place is point 1 of `signs.md` |
+| Link of a list | see what was sent | which spot is quick for whom | the hint of 45, there is no card |
+| "To the places" | the way there | nothing | the hint of 45 |
 
 ## Reading: what is read and what is open
 
