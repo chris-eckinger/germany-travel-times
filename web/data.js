@@ -156,6 +156,9 @@ export async function fetchDataFile(file) {
   return buffer;
 }
 
+// Gives the memory of a file from fetchDataFile back at once, when nothing uses its bytes any more. Not while it is still being kept: another one can get the same bytes.
+export function releaseDataFile(file, buffer) { if (!beingKept.has(file)) release(new Uint8Array(buffer)); }
+
 // Removes kept files that the current manifest no longer names. countryFiles: the files of the other countries, or null
 // when their list could not be read; those files are then left alone.
 export async function removeOutdatedDataFiles(manifest, countryFiles) {
@@ -191,13 +194,31 @@ export function readContainerDirectory(buffer) {
 
 function storedBytesOf(container, stream) { return new Uint8Array(container.buffer, stream.offset, stream.storedBytes); }
 
+// Sends bytes through a packing or unpacking stream; gives what comes out, as a stream. Not by way of a Blob: WebKit reads one like a file, which
+// is slow there, and "The I/O read operation failed", seen once while the machine was busy, may come from that. In portions, so that little waits in between.
+const PORTION_BYTES = 262144;
+export function sendThrough(stream, ...parts) {
+  const writer = stream.writable.getWriter();
+  (async () => {
+    for (const part of parts) { const bytes = new Uint8Array(part.buffer || part, part.byteOffset || 0, part.byteLength); for (let at = 0; at < bytes.length; at += PORTION_BYTES) { await writer.ready; await writer.write(bytes.subarray(at, at + PORTION_BYTES)); } }
+    await writer.close();
+  })().catch(() => {});                                                          // a failure shows where the other end is read
+  return stream.readable;
+}
+
 // Unpacks one stream piece by piece and hands each piece to write(bytes, position). Keeps no second copy of the stream.
 export async function unpackStreamInto(container, name, write) {
   const stream = container.streams[name];
   if (!stream) throw new Error("A data file lacks the stream " + name);
   const stored = storedBytesOf(container, stream), expectedBytes = stream.count * stream.type.BYTES_PER_ELEMENT;
   if (!container.header.compressed) { write(stored, 0); return expectedBytes; }
-  const reader = new Blob([stored]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+  // By way of a Blob: tile files are large, and unpacked without it (sendThrough) they kept a worker from answering for seconds. When reading the Blob
+  // fails, once more without it, from the beginning.
+  try { return await into(new Blob([stored]).stream().pipeThrough(new DecompressionStream("deflate")), name, expectedBytes, write); }
+  catch (error) { return into(sendThrough(new DecompressionStream("deflate"), stored), name, expectedBytes, write); }
+}
+async function into(unpacked, name, expectedBytes, write) {
+  const reader = unpacked.getReader();
   let position = 0;
   for (;;) {
     const { done, value } = await reader.read();
@@ -229,7 +250,7 @@ export async function unpackStream(container, name) {
 export async function numbersOfSteps(file) {
   const start = new Uint8Array(file, 0, 2);
   if (start[0] !== 0x78 || start[1] !== 0xDA) return new Int32Array(file);
-  const bytes = new Uint8Array(await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
+  const bytes = new Uint8Array(await new Response(sendThrough(new DecompressionStream("deflate"), file)).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
   for (let at = 0, number = 0; at < count; at++) { const step = bytes[at] | (bytes[count + at] << 8) | (bytes[2 * count + at] << 16) | (bytes[3 * count + at] << 24); numbers[at] = number += (step >>> 1) ^ -(step & 1); }
   return numbers;
 }
