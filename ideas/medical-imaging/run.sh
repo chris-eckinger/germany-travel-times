@@ -144,3 +144,6 @@ mkdir -p legend_mark && node $OLDPWD/ideas/medical-imaging/legend_mark.js $PAGE 
 node $OLDPWD/ideas/medical-imaging/handed_over.js $PAGE $REPOSITORY
 # does the legend count to the end? every change of the line while a list with two places on one tile is calculated
 node $OLDPWD/ideas/medical-imaging/counted_to_the_end.js $PAGE $REPOSITORY
+# an outline with a dot beside each search result (after result_maps.patch in web/ and docs/trial/): pictures into $PICTURES, and what it costs
+node $OLDPWD/ideas/medical-imaging/result_maps.js $PAGE $REPOSITORY $PICTURES
+node $OLDPWD/ideas/medical-imaging/result_maps_cost.js $PAGE $REPOSITORY

@@ -53,6 +53,7 @@
 | 5zo | **Where on the scale am I?** A test result is understood better as a mark on a coloured scale than as a number alone. From letters with laboratory results | trial, in the page | the field of the tapped tile is framed in the legend; right in 14 of 14 tries; picture. Effect on people not tested |
 | 5zp | **Handed over completely?** Does whoever opens a link see what the sender saw? From handing over patients between shifts | check and repair, in the page | "Longest trip" and the time filter are lost without a word, and an old filter of the receiver changes the sent map; small repair, all cases right after it |
 | 5zq | **Does the count come out?** Counting to the end, as with the sponges before a wound is closed | check and repair, in the page | in three of the six ready-made lists the finished map keeps saying "at least 7 of your 8 places so far"; one line, right after it |
+| 5zr | **A photo beside the name.** Search results with a small outline of the country and a dot, as hospitals show the patient's photo so that nobody mixes up two people | trial, in the page | works on laptop and phone for all countries, no extra data; which "Mühlhausen" is meant is seen without reading |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1612,6 +1613,29 @@ Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [lap
 
 **Where the comparison breaks down.** Nobody is hurt by a wrong line in a legend. **Limits.** While it is still counting, two places on one tile count as one; "at least" stays true.
 
+## 5zr. A photo beside the name (a literal method)
+
+**Principle.** Doctors sometimes order a medicine for the wrong patient: two people have similar names, two windows are open. A photo of the patient beside the name helps without asking anybody anything.
+
+**Sources.** From PubMed, abstracts: [Salmasian and others 2020](https://doi.org/10.1001/jamanetworkopen.2020.19652), 2.6 million orders in an emergency department: with a photo 28% lower odds of an order for the wrong patient, 43% after allowing for other differences (observed, not drawn by lot). [Hyman and others 2012](https://doi.org/10.1542/peds.2011-2984), a children's hospital: after a check screen with photo came in, none of the reported mix-ups by a wrong order concerned a child with a photo. [Adelman and others 2013](https://doi.org/10.1136/amiajnl-2012-001055), drawn by lot, 4,028 users: a mere question "is this the right patient?" lowers the odds by 16%, typing the name again by 40%. The photo costs nobody a step.
+
+**Here.** Places have namesakes too. For "Mühlhausen" the search offers four in Germany that are called just that or nearly so. The page says "stop near Bad Schussenried Bahnhof", which helps those who know Bad Schussenried. A place's photo is where it lies in its country.
+
+**Trial** (`result_maps.patch` for `web/`, off by default, `#trials=1&resultmaps=on`): beside each result a small outline of the country with a dot. Picture: `result_maps.png` (left as now, then with the outline; right on a phone).
+
+| Checked (state 422363ed, laptop and phone size) | Result |
+|---|---|
+| searches for eleven names in many countries | every result had its picture, no script errors |
+| data | none extra: the rough outlines (63 kB) are loaded at the start anyway; for the countries missing there (France, Great Britain, Spain and others) the finer outlines the search needs anyway are used |
+| time for seven results on a computer slowed down four times | 11 to 25 ms (at first up to 136 ms; now each country is drawn once and used again) |
+| height of a row | 51 instead of 52 points; long names wrap a little earlier |
+
+**First try, dropped:** a letter for each result, in the list and on the map. At the first view all of Europe is on the screen, and seven letters in Germany lie on top of each other; on a phone the list covers half the map.
+
+**Where the comparison breaks down.** A face is known, a dot in an outline only to those who know the country's shape. For several stops in the same town the dots are equal, which is true but does not help. A wrong place here costs a tap, not a life.
+
+**Limits.** No test with people. Only the search among stops was seen, because the address search was cut off in the test; its results take the same way through the program. Chromium only; not looked at on the dark page. The names of the countries stay for screen readers and for everybody else.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1808,7 +1832,11 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Waiting, and being told how long | two searches, four abstracts, from PubMed: [survey 2021](https://doi.org/10.1155/2021/8883933), 240 patients, 91% want the waiting time shown in the waiting room; one [French study 2002](https://pubmed.ncbi.nlm.nih.gov/12467148/) with the same wish | the page already tells the time left; no new idea |
 | Medicines with look-alike names; labels | three searches, seven abstracts, from PubMed: capitals in the differing part, errors 5.3% to 0.7% in a [trial with 30 nurses](https://doi.org/10.1136/bmjqs-2021-014438), but [no change in 42 hospitals over 9 years](https://doi.org/10.1136/bmjqs-2015-004562); [labels: large letters, lists, headings, white space](https://doi.org/10.1345/aph.1H582) | for stops of the same name: the search already adds a town nearby, which says more than capitals. No trial. Seen on the way: "Frankfurt" offers Frankfurter Allee in Berlin before Frankfurt (Oder); that follows from the order by number of trains, which helps while typing, and belongs to the search session |
 | Counting in the operating theatre | one search, one abstract | 5zq |
-| Newest on test results for patients; first questions of telephone triage | one search each, only the titles' numbers seen, one abstract off the subject | open |
+| Orders for the wrong patient; photos beside names | three searches, three abstracts | 5zr |
+| Test results for patients, second look | two searches, two abstracts, from PubMed: a [colour gradient](https://doi.org/10.1093/jamia/ocw169) makes people most sensitive to changes (1,620 people); [one's own goal instead of the standard range](https://doi.org/10.2196/11027), not in addition, is understood better (6,776 people) | supports the filter "within a time" and 5zo; no new trial |
+| Labels in the picture or beside it (anatomy teaching) | two searches, one abstract, from PubMed: [2023](https://doi.org/10.1007/s10339-022-01123-z), names far from the picture cost memory; realistic detail helps less than people believe | the minutes beside the towns on the map (session on astronomy) already do this |
+| Roadmaps for catheters | one search, one abstract, from PubMed: [2013](https://doi.org/10.1016/j.jvir.2013.07.013), an earlier picture under the live one: 17 of 20 vessels reached without new contrast agent | the same thought as keyhole pictures, already in the page as kept pictures |
+| Unseen parts in endoscopy; telephone triage; light pictures for poor lines; prostheses; rehabilitation robots; genetic counselling | one to two searches each; mostly nothing, or not on the subject from the numbers and one abstract | open |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

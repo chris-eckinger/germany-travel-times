@@ -1,0 +1,99 @@
+diff --git a/web/main.js b/web/main.js
+index 7d185350..a3f8d9a7 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1,4 +1,5 @@
+ // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
++import { spotPicture } from "./spotpicture.js";
+ import { borderOfPicture } from "./beforeline.js";
+ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
+ import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+@@ -1221,7 +1222,7 @@ function setUpSearch() {
+       button.append(label, detail); button.onclick = () => pick(result);
+       const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
+       add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
+-      const row = document.createElement("div"); row.className = "resultRow"; row.append(button, add); box.append(row); shownCount++;
++      const row = document.createElement("div"); row.className = "resultRow"; row.append(button, add); if (trialChoice("resultmaps") === "on") { button.classList.add("hasPicture"); button.prepend(spotPicture(result, () => { const at = countryAt(countryIndex, result.latitude, result.longitude); return at ? { key: at, rings: countryIndex.countries[at].rings } : null; })); } box.append(row); shownCount++;
+     }
+     if (isWaiting) { const line = document.createElement("div"); line.className = "searchMore"; line.textContent = "Searching addresses…"; box.append(line); }
+     box.hidden = !box.childElementCount;
+diff --git a/web/settings.js b/web/settings.js
+index 85b9f501..469f88e1 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -201,6 +201,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+ export const TRIALS = [
++  { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for a name that exists more than once, such as Neustadt: do you find the right one more quickly?" },
+   { key: "fairness", label: "Fairness", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off", look: "With two or more places: tap a tile, and choose \u201cShort and fair\u201d or \u201cFairness %\u201d under \u201cShow\u201d. Do you see where all travel about equally long?" },
+   { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press Now: is it clear which trips the map then shows?" },
+   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "In a dark room: is the page easier on the eyes, and can you still tell the colours apart?" },
+diff --git a/web/spotpicture.js b/web/spotpicture.js
+new file mode 100644
+index 00000000..2c6c63e7
+--- /dev/null
++++ b/web/spotpicture.js
+@@ -0,0 +1,49 @@
++// ON TRIAL (resultmaps): a small outline of the country with a dot, beside a result of the search, so that places of the same name can be told apart at a glance.
++import { downloadJson } from "./data.js";
++
++const WIDTH = 34, HEIGHT = 40, EDGE = 4;
++let outlines = null;
++const loadOutlines = () => (outlines = outlines || downloadJson("overview.json").catch((error) => { outlines = null; throw error; }));
++
++function isInside(rings, x, y) {
++  let inside = false;
++  for (const ring of rings) for (let at = 0, before = ring.length - 1; at < ring.length; before = at++) {
++    const [oneX, oneY] = ring[at], [otherX, otherY] = ring[before];
++    if ((oneY > y) !== (otherY > y) && x < (otherX - oneX) * (y - oneY) / (otherY - oneY) + oneX) inside = !inside;
++  }
++  return inside;
++}
++// The outlines are rough: a place on the coast or a border can lie a little outside. Then the country with the nearest corner is the one, up to about 30 km.
++function countryOf(all, x, y) {
++  const holding = Object.keys(all).find((key) => isInside(all[key], x, y)); if (holding) return holding;
++  const narrower = Math.cos(y * Math.PI / 180); let nearest = "", best = 0.3 ** 2;
++  for (const [key, rings] of Object.entries(all)) for (const ring of rings) for (const [otherX, otherY] of ring) { const distance = ((otherX - x) * narrower) ** 2 + (otherY - y) ** 2; if (distance < best) { best = distance; nearest = key; } }
++  return nearest;
++}
++// The outline of a country, drawn once, and where a spot lies on it.
++const drawnCountries = new Map();
++function drawCountry(rings, sharp) {
++  let west = 180, east = -180, south = 90, north = -90;
++  for (const ring of rings) for (const [x, y] of ring) { west = Math.min(west, x); east = Math.max(east, x); south = Math.min(south, y); north = Math.max(north, y); }
++  const narrower = Math.cos((south + north) / 2 * Math.PI / 180), scale = Math.min((WIDTH - 2 * EDGE) / ((east - west) * narrower), (HEIGHT - 2 * EDGE) / (north - south));
++  const across = (x) => WIDTH / 2 + (x - (west + east) / 2) * narrower * scale, down = (y) => HEIGHT / 2 - (y - (south + north) / 2) * scale;
++  const picture = document.createElement("canvas"), context = picture.getContext("2d"); picture.width = WIDTH * sharp; picture.height = HEIGHT * sharp;
++  context.scale(sharp, sharp); context.beginPath();
++  for (const ring of rings) { ring.forEach(([x, y], at) => (at ? context.lineTo(across(x), down(y)) : context.moveTo(across(x), down(y)))); context.closePath(); }
++  context.fillStyle = "#c3c2bd"; context.fill();
++  return { picture, across, down };
++}
++// finer: () => the rings of the country the page itself knows at this spot, for countries that are not among the rough outlines.
++// An empty canvas that is filled when the outlines are there; it keeps its room, so that nothing moves under a finger.
++export function spotPicture({ latitude, longitude }, finer) {
++  const canvas = document.createElement("canvas"), sharp = Math.max(2, Math.ceil(devicePixelRatio || 1));
++  canvas.className = "spotPicture"; canvas.width = WIDTH * sharp; canvas.height = HEIGHT * sharp; canvas.setAttribute("aria-hidden", "true");
++  loadOutlines().then((all) => {
++    const known = finer(), key = known && !all[known.key] ? known.key : countryOf(all, longitude, latitude); if (!key) return;
++    const { picture, across, down } = drawnCountries.get(key) || drawnCountries.set(key, drawCountry(all[key] || known.rings, sharp)).get(key), context = canvas.getContext("2d");
++    context.drawImage(picture, 0, 0); context.scale(sharp, sharp);
++    context.beginPath(); context.arc(across(longitude), down(latitude), 3.6, 0, 7); context.fillStyle = "#1f5fae"; context.fill(); context.lineWidth = 1.4; context.strokeStyle = "#fff"; context.stroke();
++    canvas.dataset.country = key;
++  }).catch(() => { /* the picture is a convenience */ });
++  return canvas;
++}
+diff --git a/web/style.css b/web/style.css
+index 32fad5f4..bca3ca12 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -279,3 +279,8 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+ @media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
+ /* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
+ @media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
++
++/* ON TRIAL (resultmaps): the outline of the country with a dot, beside a result of the search. */
++.searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
++.spotPicture { width: 34px; height: 40px; grid-row: 1 / span 2; align-self: center; }
++.hasPicture small { align-self: start; } .hasPicture span { align-self: end; }
