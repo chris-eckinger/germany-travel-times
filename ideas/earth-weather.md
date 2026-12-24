@@ -1353,6 +1353,46 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Files:** `earth-weather/separation/`: `pick.py`, `rides.c` (one minute on four cores), `count.py`, `draw.py`.
 
+## 35. When does the evening end? Germany seen at night (works as a picture and a story; a suggestion for a post)
+
+**From climate maps.** Köppen did not draw his zones by the yearly mean but by its course and by what can still grow with it ([history of climate classification 1991](https://doi.org/10.1080/02723646.1991.10642430), abstract). For public transport the course of the day is what counts: a home can be well connected at noon and cut off at ten in the evening.
+
+**Question.** You leave the nearest city in the evening. Up to which hour is the way home at most 30 minutes longer than by day?
+
+![Germany by the hour at which the way home gets long](earth-weather/evening/evening.png)
+
+| Still quick, Mon-Thu | Share of residents |
+|---|---|
+| until midnight | 58% |
+| until 23:00 | 16% |
+| until 22:00 | 9% |
+| until 21:00 | 6% |
+| until 20:00 at most, or over 3 hours by day | 11% |
+
+- **Four in ten residents lose the evening before midnight, one in ten by 20:00.** The bright lines are the railways: beside them the evening is long, between them it is dark.
+- **Distance does not explain it all.** Of the homes 60 to 90 minutes from the city by day, 39% stay quick until midnight, while for 13% the way gets long from 21:00 or earlier. That is what someone looking for a home does not see in an average.
+- **Sundays are hardly different** (61% until midnight).
+- **The line of 30 minutes matters a little:** with 20 minutes 52% stay quick until midnight, with 60 minutes 66%.
+
+**Checked** with a second program that shares no code with the map's engine (plain search, another edition of the timetable, own estimate of the walks), 4,000 homes drawn by residents: by day 1 minute apart in the middle; the same hour for 81%, at most one hour apart for 92%; 56% against 58% until midnight.
+
+**A trap on the way:** some islands shone brightly, because their way takes so long by day that the evening is no longer. Therefore homes over 3 hours away by day count as dark (2.5% of the residents).
+
+**Limits.** On-call buses without a fixed timetable are missing, so some dark villages may have a ride. Cities abroad are left out (Basel, Strasbourg, Salzburg). January 2027 with its building works. The city is the quickest in each hour, so it can change during the evening. The list of cities: [105 with at least 80,000 residents](https://de.wikipedia.org/wiki/Liste_der_Gro%C3%9F-_und_Mittelst%C3%A4dte_in_Deutschland), end of 2025.
+
+**Difference to what exists:** section 10 asks when the last bus arrives nearby, wherever it comes from. Medical imaging has the sentence "Home late in the evening takes over 5 hours longer" for one place in the card. New here is the whole country in one picture.
+
+**Would a visitor notice it, and miss it?** As a picture, yes: everybody looks for their own village. On the map the parts of the day already show it for a chosen place.
+
+**Files:** `earth-weather/evening/`: `cities.py`, `nearest_city.c` (with the map's engine, 3 seconds per city), `night.py`, `draw.py`; check `second.c`, `compare.py`.
+
+**Also looked at in this round, nothing new for the map:**
+
+| Direction | Read | What came of it |
+|---|---|---|
+| Finding a quake from few stations | 24 titles, about 15 abstracts, among them [criteria for accuracy 2004](https://doi.org/10.1111/j.1365-246X.2004.02070.x) | Three times to the minute leave about 450 residents. The epidemics note (4) has the same figure; calculated again here with another program and another draw, it holds. Three cities far apart around the country locate best, neighbours worst, as with seismic stations |
+| How forecasters speak about uncertainty, and when they say nothing | about 20 abstracts, among them [a survey in the USA 2008](https://doi.org/10.1175/2008WAF2007088.1), [Italy 2014](https://doi.org/10.1002/met.1480), [Norway 2014](https://doi.org/10.1175/WCAS-D-12-00054.1), [weather apps 2016](https://doi.org/10.1002/met.1589) | People add a margin of their own to a single number, without being told. Supports the plain average on the map; rounding and spread are treated in the notes on reading and perception |
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1433,6 +1473,7 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Few steps between any two points of a network | 24 titles, 1 read in full, 1 in parts | **34** |
 | The few links that carry all shortest ways | 13 titles (list) | Leaving out what nobody needs: exact twins are 0.06% of the rides, and other sessions had already found covered trips to be too few |
 | How far a quake is felt; rock that is quicker in one direction | 38 titles (lists) | Nothing beyond sections 9 and 30 |
+| Climate zones, few stations, words for uncertainty | about 60 titles, 40 abstracts | Section 35: one picture; the other two were there already |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
