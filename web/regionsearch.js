@@ -429,7 +429,15 @@ async function searchProfiles(message) {
   const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await idle(); } };
   // Nothing asked for a while (message.restAfter): the helpers go and give their memory back. What is known of the crossings stays, so later regions need no new start.
   let isAtRest = () => true;
-  const idle = async () => { const timer = message.restAfter ? setInterval(() => { if (isAtRest()) { for (const helper of helpers) helper.end(); helpers = []; } }, message.restAfter) : 0; await new Promise((resolve) => goOn.push(resolve)); clearInterval(timer); await wakeHelpers(); };
+  const idle = async () => {
+    const begun = performance.now(); let isTold = false;
+    const timer = message.restAfter ? setInterval(() => {
+      if (!isAtRest()) return;
+      if (!isTold) { isTold = true; postMessage({ type: "atRest", identifier }); }                        // all that was handed over is final: the page may keep it
+      if (performance.now() - begun >= message.restAfter) { for (const helper of helpers) helper.end(); helpers = []; }
+    }, Math.min(1000, message.restAfter)) : 0;
+    await new Promise((resolve) => goOn.push(resolve)); clearInterval(timer); await wakeHelpers();
+  };
   let ofRegion = joins.size ? null : await afterTable(direction, access, given);
   const doRegion = async (helper, region, isWanted = () => true) => { if (stopped.has(identifier)) return; const answer = await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) }); if (isWanted()) send(region, true, answer); };
   if (joins.size) await aroundSets(); else { await spread(order.filter((region) => !later.has(region)), doRegion); await untilAsked((regions) => spread(regions, doRegion)); }
