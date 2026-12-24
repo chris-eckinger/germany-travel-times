@@ -54,13 +54,9 @@ The stations of a link do not change, because days and stations stay. So the liv
     for x in country-data/*/link-*; do c=$(basename $(dirname $x)); mkdir -p data/$c; cp -r $x data/$c/; done
     KEEP=network ./link_pair.sh <first> <second> again
 
-The 15 links with Germany are different, because Germany has new stops and other trip numbers: they need both passes. Copy every other link as above but no `link-germany`, wait for Germany's new tables, then
+This holds for the links with Germany and France too, although they have new stops and other trip numbers: their old stops keep their numbers, so the live links beside still name the right stops. Tried on Germany-Luxembourg: a first and a second run are the same byte for byte. If a link says "STATIONS CHANGED", run it once more; then the line "the same stations" has to appear.
+"nothing got lost" or a reason: the numbers of footpaths and ticket walks can fall because the country's own lists hold them now; what counts are the lines "LOST" and "put back" after them.
 
-    KEEP=network ./link_pair.sh germany <second>          # first pass, for all of the machine's countries
-    KEEP=network ./link_pair.sh germany <second> again    # when all first passes are through
-    python3 -I checks/links_fit.py
-
-France's other links (Belgium, Great Britain, Luxembourg, Netherlands, Spain) need both passes too, for the same reason.
 The settings of the three pairs across the sea stand in `LINKS.md`. Every machine makes the links that lie in its own countries' folders. One commit with all `country-data/<second>/link-<first>`, pushed once, at the very end.
 
 ## Known traps
