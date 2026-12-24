@@ -2312,11 +2312,11 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 - **99.8% have something on all five days.** One day for Monday to Thursday is safe in this respect. It fits the count in `TECHNICAL-NOTES.md`, by which 99% of the trips are the same.
 - **140 of the 146 with three days are Wednesday to Friday**, most of the examples in northern Hesse. That looks like school holidays ending on the Tuesday, not like a timetable; not checked.
 - **Real rare buses, as far as the file tells:** Poratz in the Uckermark (line 515) and the camp site at Zaue (519) on Tuesday and Friday, Godau in Holstein (362) on Monday and Thursday, Mollnitz (947) on Tuesday and Thursday. None was checked with the operator.
-- Of the 37 with a single day, 21 have it on Friday and also at the weekend: night buses, shared taxis and the winter ICE to Tyrol, all outside the question.
+- Of the 37 with a single day, 24 have it on Friday and also at the weekend: mostly night buses, shared taxis and the winter ICE to Tyrol, all outside the question.
 
 **Would a visitor notice it, and miss it?** Only the people of Poratz.
 
-**Where it breaks down.** One week only. The test asks whether anything leaves, not how often: a village with one school bus a day passes. On-demand services that are not in the file do not count. Germany only; in Scotland or on Nordic islands rare days are more common (ferries: `ideas/medical-imaging.md`, "Places cut off because the day is a Wednesday").
+**Where it breaks down.** One week only. The test asks whether anything leaves, not how often: a village with one school bus a day passes. On-demand services that are not in the file do not count. Germany only; on Nordic islands ferries that sail on some days only are more common ( `ideas/medical-imaging.md`, "Places cut off because the day is a Wednesday").
 
 Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 
