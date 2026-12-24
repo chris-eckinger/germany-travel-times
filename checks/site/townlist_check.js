@@ -24,7 +24,7 @@ const PLACES = [[10.0067, 53.5528], [13.3695, 52.525]];
     const limit = await limitTo(180); await tab.evaluate(() => document.getElementById("townListButton").click()); await tab.waitForTimeout(2500);
     const own = () => tab.evaluate(async () => {
       const { map, tiles, regionMap, state } = germanyTravelTimes, found = await (await fetch("listtowns.json")).json(), box = map.getBounds(), names = [];
-      for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, at) => { north += found[kind].steps[2 * at]; east += found[kind].steps[2 * at + 1]; const lat = north / 1000, lng = east / 1000; if (box.contains([lng, lat])) { const value = regionMap.valueAt(tiles.at(lat, lng), true); if (value !== null && value < state.filterMinutes) names.push(name); } }); }
+      for (const kind of ["cities", "towns", "small"]) { let north = 0, east = 0; found[kind].names.forEach((name, at) => { north += found[kind].steps[2 * at]; east += found[kind].steps[2 * at + 1]; const lat = north / 1000, lng = east / 1000; if (box.contains([lng, lat])) { const value = regionMap.valueAt(tiles.at(lat, lng), true); if (value !== null && value < state.filterMinutes) names.push(name); } }); }
       return names;
     });
     const first = await state(), expected = await own(), lines = first.text.split("\n"), bare = lines.map((line) => line.replace(/ \(\d+ towns\)$/, ""));
@@ -39,7 +39,7 @@ const PLACES = [[10.0067, 53.5528], [13.3695, 52.525]];
     // How far the zoomed-out list is from that of the exact tiles.
     await see(7); const outNames = new Set((await state()).text.split("\n")); const exact = await tab.evaluate(async () => {
       const { map, tiles, regionMap, state } = germanyTravelTimes, found = await (await fetch("listtowns.json")).json(), box = map.getBounds(), towns = [];
-      for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, at) => { north += found[kind].steps[2 * at]; east += found[kind].steps[2 * at + 1]; const lat = north / 1000, lng = east / 1000; if (box.contains([lng, lat])) { const tile = tiles.at(lat, lng); towns.push({ name, tile, shown: regionMap.valueAt(tile, true) }); } }); }
+      for (const kind of ["cities", "towns", "small"]) { let north = 0, east = 0; found[kind].names.forEach((name, at) => { north += found[kind].steps[2 * at]; east += found[kind].steps[2 * at + 1]; const lat = north / 1000, lng = east / 1000; if (box.contains([lng, lat])) { const tile = tiles.at(lat, lng); towns.push({ name, tile, shown: regionMap.valueAt(tile, true) }); } }); }
       const near = towns.filter((town) => town.shown !== null && Math.abs(town.shown - state.filterMinutes) < 45), result = [];
       for (let at = 0; at < near.length; at += 40) { const part = near.slice(at, at + 40); regionMap.time(part.map((town) => town.tile)); for (const end = Date.now() + 20000; Date.now() < end && part.some((town) => regionMap.finalValueAt(town.tile) === null);) await new Promise((done) => setTimeout(done, 100)); for (const town of part) result.push([town.name, town.shown, regionMap.finalValueAt(town.tile)]); }
       return { limit: state.filterMinutes, result, all: towns.length };
