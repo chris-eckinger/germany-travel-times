@@ -874,3 +874,21 @@ Program: `trials/home-by-hour/`.
 About one trip in eight takes more than 12 hours, all hours of the day and night counted, between two homes drawn anywhere in Germany. Why a time is long is answered elsewhere (waiting for the departure: "Splits" of the session on games and film).
 
 **Limits.** Germany only; islands of other countries were not looked at.
+
+## Genes nobody uses (genetics; 24 December)
+
+**Principle.** Bacteria that live inside a host lose the genes they no longer need; what is left is small and quick to copy (textbook knowledge, no paper read for it). Web pages carry such unused code too: "JavaScript Dead Code Identification, Elimination, and Empirical Assessment" ([2308.16729](https://arxiv.org/abs/2308.16729), parts read) removed it from 30 pages on a phone. They loaded a little sooner (small effect); the first picture did not come sooner.
+
+**Trial.** Live page, one visit in Chromium: open, zoom, tap, drag, search, add a place, turn to upright format.
+
+| File | Runs | Over the line | Of that used, about |
+|---|---|---|---|
+| Map library | 35% | 278 kB | 93 kB |
+| Hexagon library | 38% | 66 kB | 27 kB |
+| Page's own `main.js` | 61% | 40 kB | 25 kB |
+
+**Not worth it.** About 0.2 MB could go, while the page loads some 32 MB of data within 5 s of opening on a fast line, before a place is chosen. At 8 Mbit/s it is 0.2 s at the start (calculated). Against that stands a cut-down library that has to be made anew at every update and breaks where nobody has tried it: other browsers, touch, the map background.
+
+**Limits.** One visit, one browser, no map background: with it, more of the map library runs, so even less could go.
+
+**Also read, nothing to try:** "A Universal Scheme for Dynamic Partitioned Shortest Path Index" ([2310.08213](https://arxiv.org/abs/2310.08213), summary and the beginning): cutting a network into parts with a common table of the borders, and keeping it right when roads change. Our regions with their shared table are built that way already.
