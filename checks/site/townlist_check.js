@@ -1,6 +1,6 @@
 // The browser check of the trial "townlist" (web/townlist.js): names of the towns within "Show tiles", by the alphabet, without times, to copy.
 //     node checks/site/townlist_check.js <served folder> <page in it, "" for its root> [folder for pictures]
-// The names are worked out here once more from towns.json and the values of the map; zoomed out they are also set against the exact tiles.
+// The names are worked out here once more from listtowns.json and the values of the map; zoomed out they are also set against the exact tiles.
 const playwright = require("playwright"), { serve, address } = require("./serve.js");
 const [folder, page, pictures] = process.argv.slice(2); if (page === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
 const outcomes = [], check = (name, isRight, more = "") => { outcomes.push(isRight); console.log((isRight ? "ok      " : "FAILED  ") + name + (more === "" ? "" : "  (" + more + ")")); };
@@ -23,7 +23,7 @@ const PLACES = [[10.0067, 53.5528], [13.3695, 52.525]];
     const limitTo = async (minutes) => { await tab.evaluate((minutes) => { const slider = document.getElementById("filterSlider"); for (let at = Number(slider.max); at >= 0; at--) { slider.value = String(at); slider.dispatchEvent(new Event("input")); if (germanyTravelTimes.state.filterMinutes && germanyTravelTimes.state.filterMinutes <= minutes) break; } }, minutes); await tab.waitForTimeout(1200); return tab.evaluate(() => germanyTravelTimes.state.filterMinutes); };
     const limit = await limitTo(180); await tab.evaluate(() => document.getElementById("townListButton").click()); await tab.waitForTimeout(2500);
     const own = () => tab.evaluate(async () => {
-      const { map, tiles, regionMap, state } = germanyTravelTimes, found = await (await fetch("towns.json")).json(), box = map.getBounds(), names = [];
+      const { map, tiles, regionMap, state } = germanyTravelTimes, found = await (await fetch("listtowns.json")).json(), box = map.getBounds(), names = [];
       for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, at) => { north += found[kind].steps[2 * at]; east += found[kind].steps[2 * at + 1]; const lat = north / 1000, lng = east / 1000; if (box.contains([lng, lat])) { const value = regionMap.valueAt(tiles.at(lat, lng), true); if (value !== null && value < state.filterMinutes) names.push(name); } }); }
       return names;
     });
@@ -38,7 +38,7 @@ const PLACES = [[10.0067, 53.5528], [13.3695, 52.525]];
     await limitTo(180); await see(7, [9.7, 52.4]); const moved = await state(); check(size + ": the list follows the map", moved.text !== first.text && (await own()).length > 0 && [...new Set(await own())].length === moved.text.split("\n").length);
     // How far the zoomed-out list is from that of the exact tiles.
     await see(7); const outNames = new Set((await state()).text.split("\n")); const exact = await tab.evaluate(async () => {
-      const { map, tiles, regionMap, state } = germanyTravelTimes, found = await (await fetch("towns.json")).json(), box = map.getBounds(), towns = [];
+      const { map, tiles, regionMap, state } = germanyTravelTimes, found = await (await fetch("listtowns.json")).json(), box = map.getBounds(), towns = [];
       for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, at) => { north += found[kind].steps[2 * at]; east += found[kind].steps[2 * at + 1]; const lat = north / 1000, lng = east / 1000; if (box.contains([lng, lat])) { const tile = tiles.at(lat, lng); towns.push({ name, tile, shown: regionMap.valueAt(tile, true) }); } }); }
       const near = towns.filter((town) => town.shown !== null && Math.abs(town.shown - state.filterMinutes) < 45), result = [];
       for (let at = 0; at < near.length; at += 40) { const part = near.slice(at, at + 40); regionMap.time(part.map((town) => town.tile)); for (const end = Date.now() + 20000; Date.now() < end && part.some((town) => regionMap.finalValueAt(town.tile) === null);) await new Promise((done) => setTimeout(done, 100)); for (const town of part) result.push([town.name, town.shown, regionMap.finalValueAt(town.tile)]); }

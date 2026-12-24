@@ -2036,7 +2036,7 @@ function renderTownListRow() {
 }
 async function openTownList() {
   const box = element("townListBox"); showsTownList = !showsTownList; box.hidden = !showsTownList; element("townListButton").setAttribute("aria-expanded", String(showsTownList)); if (!showsTownList) return;
-  try { if (!townList) { element("townListNote").textContent = "Loading the names…"; element("townListText").hidden = element("townListCopy").hidden = true; const [module, found] = await Promise.all([import("./townlist.js"), downloadJson("towns.json")]); townList = { module, towns: module.townsOf(found) }; } renderTownList(); }
+  try { if (!townList) { element("townListNote").textContent = "Loading the names…"; element("townListText").hidden = element("townListCopy").hidden = true; const [module, found] = await Promise.all([import("./townlist.js"), downloadJson("listtowns.json")]); townList = { module, towns: module.townsOf(found) }; } renderTownList(); }
   catch (error) { console.error(error); element("townListNote").textContent = "The names did not load. Close the list and open it again."; }
 }
 function renderTownList() {
@@ -2044,7 +2044,7 @@ function renderTownList() {
   const bounds = mapView.map.getBounds(), inView = townList.towns.filter((town) => bounds.contains([town.longitude, town.latitude]));
   const { names, missing } = townList.module.namesWithin(inView, within, (town) => { const tile = tiles.at(town.latitude, town.longitude); return tile >= 0 ? regionMap.wholeValueAt(tile, "whole") : tiles.isKnownAt(town.latitude, town.longitude) ? NaN : null; });
   const isWaiting = missing > 0 || !regionMap.state.isDone, text = names.join("\n"), field = element("townListText");
-  element("townListNote").textContent = (isWaiting ? "Still calculating: the list is not complete yet. " : "") + (names.length ? "Known towns on the part of the map you see, by the alphabet. Move the map for others." + (mapView.map.getZoom() < 9 ? " Towns close to the limit can be missing or too many; zoom in for the exact list." : "") : isWaiting ? "" : "No known town within " + timeText(within) + " on the part of the map you see.");
+  element("townListNote").textContent = (isWaiting ? "Still calculating: the list is not complete yet. " : "") + (names.length ? "Towns from 5,000 people on the part of the map you see, and some smaller ones, by the alphabet. Move the map for others." + (mapView.map.getZoom() < 9 ? " Towns close to the limit can be missing or too many; zoom in for the exact list." : "") : isWaiting ? "" : "No town from 5,000 people within " + timeText(within) + " on the part of the map you see.");
   if (field.value !== text) { field.value = text; field.rows = Math.min(10, Math.max(2, names.length)); }
   field.hidden = element("townListCopy").hidden = !names.length;
 }
@@ -2184,7 +2184,7 @@ function renderAbout() {
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
     "for example a tourist railway" + (isTicketFreeAbroad() ? " or a ferry" : ", a ferry or a stretch abroad that the ticket does not cover") + ".<br><br>") +
     "Everything is calculated on this device. Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type and the rough centre of the map (to about one kilometre) to the search service; the background map is loaded from the map service.";
-  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · Names of towns in other languages: GeoNames (CC BY 4.0), a selection · " + allCredits();
+  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · Names of towns in other languages, and towns of the list to copy: GeoNames (CC BY 4.0), a selection · " + allCredits();
 }
 
 function showStartNote(text, isFailure) {
