@@ -50,7 +50,7 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
   await theme("the large time", "cardtime=large&window=on&night=on", [LEIPZIG, ERFURT], async (tab) => {
     const go = async (spot) => { await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 11 }), spot); await settled(tab, 2); await choose(tab, spot); };
     await go(FULDA); await sameColour(tab, "same colour as its tile"); await press(tab, "Longest trip", 2); await sameColour(tab, "same colour, longest trip"); await press(tab, "On average", 2);
-    await tab.evaluate(() => { const slider = document.querySelector(".filterRow input"); slider.value = 1; slider.dispatchEvent(new Event("input")); }); await sameColour(tab, "same colour beyond the filter"); await tab.evaluate(() => { const slider = document.querySelector(".filterRow input"); slider.value = slider.max; slider.dispatchEvent(new Event("input")); });
+    await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); slider.value = 1; slider.dispatchEvent(new Event("input")); }); await sameColour(tab, "same colour beyond the filter"); await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); slider.value = slider.max; slider.dispatchEvent(new Event("input")); });
     await tab.evaluate(() => document.getElementById("compareButton").click()); await go([9.9, 50.6]); await sameColour(tab, "same colour while comparing"); await tab.evaluate(() => [...document.querySelectorAll("button")].find((one) => one.textContent === "Back to travel times").click()); await tab.waitForTimeout(500);
     await press(tab, "Best areas in detail", 2); await tab.waitForTimeout(6000); await sameColour(tab, "same colour in \"Best areas in detail\""); await press(tab, "Usual colours", 2);
     await go([25.7, 66.5]); await sameColour(tab, "same colour with more than 24 h");
@@ -59,7 +59,7 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
     await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [12.38, 51.34], zoom: 8.5 })); await settled(tab, 1); await press(tab, "Now", 1);
     const title = await textOf(tab, "legendTitle"), note = await textOf(tab, "nowNote"); check("another time: \"Now\" says which trips it shows", /leaving \d+:00/.test(title) && /ordinary day/.test(note), title);
     await press(tab, "Mon–Thu", 1); check("another time: Mon–Thu brings the average by day back", /except nights/.test(await textOf(tab, "legendTitle")));
-    await tab.evaluate(() => { const slider = document.querySelector(".filterRow input"); for (let step = 0; step <= Number(slider.max); step++) { slider.value = step; slider.dispatchEvent(new Event("input")); if (/within 1 h$/.test(document.getElementById("filterValue").textContent)) break; } }); await tab.waitForTimeout(500);
+    await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); for (let step = 0; step <= Number(slider.max); step++) { slider.value = step; slider.dispatchEvent(new Event("input")); if (/within 1 h$/.test(document.getElementById("filterValue").textContent)) break; } }); await tab.waitForTimeout(500);
     await press(tab, "Sunday", 1); const line = await textOf(tab, "legendBefore"); check("another time: the line shows the reach before", line === "Line: Mon–Thu, within 1 h", line);
   });
   await theme("the first visit", "level=first", [], async (tab) => {

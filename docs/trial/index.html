@@ -148,7 +148,7 @@
         <div class="segments" id="windowSwitch" role="group" aria-label="What the colours show" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-        <label class="filterRow isEmpty"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
+        <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
