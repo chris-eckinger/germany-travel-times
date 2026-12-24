@@ -11,7 +11,7 @@ Working note, begun 24 December 2026. `SPEC.md` ranks above it. Nothing here is 
 | 3 | **Forecast from the first few cases:** which calculated tiles tell most about the rest? | method, finding | ten well-chosen tiles give all others to 8 min; the best-linked places are the worst choice | for the sessions on estimates; not a speed-up by itself |
 | 4 | **Finding the origin:** how many travel times give away where somebody lives? | rule for anything shared | one time: about 200,000 residents fit; three times to the minute: about 450 | rule: share one spot, or round |
 | 5 | **The influenza of 1889 took the train** | story, tested | the French dates agree only weakly with today's travel times | dropped |
-| 6 | **How France shrank:** hours from Paris in 1782, 1814, 1834, 1900 and today | picture, story | Nice: 221 hours in 1782, 17 h 28 in 1900, 6 h 02 today; Le Havre gained least since 1900 (3 h 00, now 2 h 16) | picture for the launch or a post, owner decides |
+| 6 | **How France shrank:** hours from Paris in 1782, 1814, 1834, 1900 and today | picture, story | Nice: 221 hours in 1782, 17 h 28 in 1900, 5 h 46 today; Calais gained least since 1900 (3 h 15, now 2 h 24) | picture for the launch or a post, owner decides |
 
 **How the field thinks.** An outbreak looks chaotic on a map because people do not travel evenly in all directions. Measured by how closely places are linked, it becomes a simple wave: the closely linked are reached first, the edge last, almost wherever it begins. So the field asks less "how far?" than "how well linked is this place in general?".
 
@@ -137,26 +137,26 @@ Avignon follows Paris after one day, Versailles after six, Lille after nineteen.
 
 **Sources.** *Album de statistique graphique de 1888*, plate 8 (Ministère des Travaux Publics, Paris; [scan](https://archive.org/details/dr_acceleration-des-voyages-en-france-depuis-200-ans-baisse-de-prix-des-voyag-12519016)), and the same for 1900 ([scan](https://archive.org/details/dr_acceleration-des-voyages-en-france-depuis-1814-acceleration-of-travels-in-12526035)). Read in the original, the printed tables, not measured from the map. They name as sources the royal almanacs and railway timetables. The scans carry a licence that forbids commercial use; only the figures are used here, the drawing is our own.
 
-**Today** (`shortest.c`, `from_paris.py`): the page's joined timetable of France for Thursday, 7 January 2027 (SNCF, regions, cities and operators, via [transport.data.gouv.fr](https://transport.data.gouv.fr/), ODbL 1.0; walks © OpenStreetMap contributors, ODbL). The shortest trip of that day, from the best of six main stations in Paris to within 2.5 km of the town's middle, so without waiting before the start, like the old figures.
+**Today** (`shortest.c`, `from_paris.py`; for the shortest trips `old-time-maps/stations.c`): the page's joined timetable of France for Thursday, 7 January 2027 (SNCF, regions, cities and operators, via [transport.data.gouv.fr](https://transport.data.gouv.fr/), ODbL 1.0; walks © OpenStreetMap contributors, ODbL). The shortest trip of that day from station to station, from the best of six main stations in Paris, changes included, without the wait before the start, like the old figures. (Until 24 December the walks at both ends were in it, 5 to 18 minutes too many.) The average with waiting goes to the town's middle and keeps the walks.
 
 | Town | 1650 | 1782 | 1834 | 1854 | 1887 | 1900 | today, shortest | today, average with waiting |
 |---|---|---|---|---|---|---|---|---|
-| Lille | 105 h | 42 h | 22 h | 4:50 | 3:50 | 3:07 | 1:15 | 2:12 |
-| Strasbourg | 218 h | 108 h | 47 h | 10:40 | 8:49 | 7:19 | 1:58 | 2:59 |
-| Nice | 438 h | 221 h | 98 h | 65:30 | 18:24 | 17:28 | 6:02 | 9:59 |
-| Marseille | 359 h | 184 h | 80 h | 38:20 | 13:58 | 11:44 | 3:17 | 4:29 |
-| Brest | 270 h | 175 h | 61 h | 36:00 | 13:31 | 10:40 | 3:43 | 5:14 |
-| **Le Havre** | 97 h | 52 h | 17 h | 5:15 | 4:10 | 3:00 | **2:16** | **3:27** |
+| Lille | 105 h | 42 h | 22 h | 4:50 | 3:50 | 3:07 | 1:03 | 2:12 |
+| Strasbourg | 218 h | 108 h | 47 h | 10:40 | 8:49 | 7:19 | 1:45 | 2:59 |
+| Nice | 438 h | 221 h | 98 h | 65:30 | 18:24 | 17:28 | 5:46 | 9:59 |
+| Marseille | 359 h | 184 h | 80 h | 38:20 | 13:58 | 11:44 | 3:04 | 4:29 |
+| Brest | 270 h | 175 h | 61 h | 36:00 | 13:31 | 10:40 | 3:29 | 5:14 |
+| **Le Havre** | 97 h | 52 h | 17 h | 5:15 | 4:10 | 3:00 | **1:59** | **3:27** |
 
 - **The coach became about two and a half times as fast from 1782 to 1834**, before any railway: 1.6 times by 1814 and 1.5 times again by 1834, for the middle town.
-- **Since 1900 the trips have become 2.5 times as fast** (middle of 15 towns), but very unevenly: Strasbourg 3.7 times, Calais and Le Havre 1.3 times.
-- **To Le Havre, somebody who starts at any moment today needs longer on average (3:27) than the train of 1900 took (3:00).** This compares two different things, a trip with waiting and one without; it shows how much waiting weighs, not that the train was better then.
+- **Since 1900 the trips have become 2.7 times as fast** (middle of 15 towns), but very unevenly: Strasbourg 4.2 times, Le Havre 1.5 and Calais 1.4 times.
+- **To Le Havre, somebody who starts at any moment today needs longer on average (3:27) than the train of 1900 took (3:00).** This compares two different things, a trip with waiting and walks and one without; it shows how much waiting weighs, not that the train was better then.
 
 **What it means here.** A story that says in one picture what the page is about: distance is time. It leads to the page's own peculiarity, that waiting counts. No function.
 
 **A second country.** Great Britain would work as well: a study of 2026 has the timetables of London's coaches for 136 towns in 1836 ([Hotham 2026](https://doi.org/10.5281/zenodo.24105504), abstract: twelve hours from London reached 5% of the country in 1750, 19% in the 1830s and 97% today). The terms of the old timetables have to be read before use. Nothing comparable was found for Germany with one search; books on the mail coach exist but not online.
 
-**Limits.** The old figures are the ministry's choice of trains and coaches, probably fast ones. Genève is on the old map and left out here, because Swiss timetables are not cleared; Forbach is missing in 1900. Today's shortest trip is looked for every 5 minutes, so it can be up to 5 minutes too long, and it includes a short walk at both ends. Corsica is not on the map. The outline joins 15 towns only.
+**Limits.** The old figures are the ministry's choice of trains and coaches, probably fast ones. Genève is on the old map and left out here, because Swiss timetables are not cleared; Forbach is missing in 1900. Today's shortest trip is looked for every 5 minutes, so it can be up to 5 minutes too long, and building works could not be ruled out: single searches found none for this day on the 15 lines, and most pages of the railway refuse automated reading. Corsica is not on the map. The outline joins 15 towns only.
 
 ## Looked at and dropped
 
@@ -183,4 +183,4 @@ Avignon follows Paris after one day, Versailles after six, Lille after nineteen.
 1. `own_share.py <folder>` and `last_reached.py <folder>`: the folder holds the homes, workplaces and times of `workplaces.c` (`fair-division.md`, "Running it", point 56); under a minute each.
 2. `first_cases.py <folder>`: the same folder. `find_the_origin.py <numbers>`: the folder with the times to 23 cities (`fair-division.md`, "Running it"). A minute each.
 3. `influenza_1889.py`: three steps, in its first lines; needs the engine inputs with France and the GeoNames file of France.
-4. `shortest.c`: `cc -O3 -march=native shortest.c -lm -o shortest`, with `inputs.h` beside it (see `fair-division.md`, "Running it", point 7). Then the three steps in the first lines of `from_paris.py`, then `from_paris_picture.py`.
+4. `shortest.c`: `cc -O3 -march=native shortest.c -lm -o shortest`, with `inputs.h` beside it (see `fair-division.md`, "Running it", point 7). Then the three steps in the first lines of `from_paris.py`, then `from_paris_picture.py` (with `FR.o` of `old-time-maps/stations.c`).

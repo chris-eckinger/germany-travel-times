@@ -1,6 +1,7 @@
-# France in hours from Paris, after the map of 1888.   from_paris_picture.py <GeoNames FR.txt> <years.npy of from_paris.py> <picture>
+# France in hours from Paris, after the map of 1888.   from_paris_picture.py <GeoNames FR.txt> <years.npy of from_paris.py> <picture> <FR.o of ../old-time-maps/stations.c, today from station to station>
 import sys, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as p
 G, Y, OUT = sys.argv[1], np.load(sys.argv[2]), sys.argv[3]
+Y[:, 7] = np.fromfile(sys.argv[4], np.float32).reshape(6, -1).min(0) / 60; print('1900 to today, middle of the towns:', np.median(Y[:, 6] / Y[:, 7]).round(2), (Y[:, 6] / Y[:, 7]).round(1))
 T = ['Calais', 'Lille', 'Charleville-Mézières', 'Strasbourg', 'Belfort', 'Besançon', 'Nice', 'Marseille', 'Montpellier', 'Toulouse', 'Bayonne', 'La Rochelle', 'Nantes', 'Brest', 'Le Havre']; best = {}
 for z in open(G, encoding='utf8'):
     z = z.split('\t')
@@ -21,5 +22,5 @@ def panel(at, cols, reach, ring, title, names):
 panel([.03, .2, .44, .61], [(1, '#cde2fb', '1782'), (2, '#86b6ef', '1814'), (3, '#2a78d6', '1834'), (6, '#0d366b', '1900')], (-215, 185, -245, 115), 50, 'By coach, then by train', {'Calais': (0, 12, 'center'), 'Strasbourg': (8, 6, 'left'), 'Nice': (0, -13, 'center'), 'Bayonne': (0, -13, 'center'), 'Brest': (0, 13, 'center')})
 panel([.54, .2, .44, .61], [(6, '#0d366b', '1900'), (7, red, 'today')], (-13.2, 14.5, -16, 9), 5, '1900 and today, 14 times larger', {'Calais': (0, 12, 'center'), 'Strasbourg': (8, 6, 'left'), 'Nice': (0, -13, 'center'), 'Bayonne': (-9, -4, 'right'), 'Brest': (0, 13, 'center'), 'Le Havre': (-6, 11, 'right')})
 a = g.axes[1]; a.annotate('Paris', (0, 0), (0, -13), textcoords='offset points', ha='center', fontsize=10.5, color=ink, zorder=31)
-g.text(.03, .94, 'How France shrank', fontsize=20, weight='bold', color=ink); g.text(.03, .895, 'Each town lies in its true direction from Paris, as far out as the trip takes in hours. Waiting before the start is not counted.', fontsize=12.5, color=soft)
-g.text(.03, .018, 'Old times: Album de statistique graphique, Ministère des Travaux Publics, Paris, 1888 and 1900.\nToday: shortest trip on Thursday, 7 January 2027. Timetables of SNCF, regions, cities and operators of France, via transport.data.gouv.fr,\njoined and offered under ODbL 1.0. Walks: © OpenStreetMap contributors, ODbL.', fontsize=9.5, color=soft, linespacing=1.45, va='bottom'); g.savefig(OUT, dpi=170, facecolor=paper)
+g.text(.03, .94, 'How France shrank', fontsize=20, weight='bold', color=ink); g.text(.03, .895, 'Each town lies in its true direction from Paris, as far out as the trip takes in hours, from station to station.', fontsize=12.5, color=soft)
+g.text(.03, .018, 'Old times: Album de statistique graphique, Ministère des Travaux Publics, Paris, 1888 and 1900.\nToday: shortest trip on Thursday, 7 January 2027. Timetables of SNCF, regions, cities and operators of France, via transport.data.gouv.fr,\njoined and offered under ODbL 1.0. Data modified.', fontsize=9.5, color=soft, linespacing=1.45, va='bottom'); g.savefig(OUT, dpi=170, facecolor=paper)

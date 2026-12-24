@@ -2,6 +2,13 @@
 
 What did the makers of the first travel-time maps know, and which of their tables can be set beside today? Everything "today" is from the page's own data for Thursday, 7 January 2027. Nothing on the page was changed.
 
+**The rule for every "then and today" picture** (four of them: `three_countries.png`, `leipzig.png`, `nine_lines.png`, `epidemics/from_paris.png`):
+
+1. **Like against like.** An old timetable is set beside today's trains from station to station, without walks and without the wait. Only Riedel's table (`leipzig.png`) counts the way to the station and the wait, so today counts them too.
+2. **Cleared data only,** with the sources in the picture.
+3. **Building works looked up** at the operators for every line that stands out, and named in the picture where today's time is affected. "Nothing found" is written down as such, not as "no works".
+4. **No ranking of countries.**
+
 ## Decisions waiting
 
 Three pictures are ready as stories beside the page: `three_countries.png` (section 2), `leipzig.png` (section 1) and `nine_lines.png` (section 3). Whether and when to use them is the owner's choice.
@@ -70,7 +77,7 @@ One look and one scale for France (Paris 1900), Great Britain (London 1888) and 
 
 **Görlitz is no story.** 3 h 03 today against 3 h 19 in 1903 looks as if nothing had happened. But the line Lübbenau to Cottbus is closed from 13 December 2026 to 11 December 2027 for a second track, and the trains go by Calau, about 15 minutes longer ([Chamber of Industry and Commerce Cottbus](https://www.ihk.de/cottbus/presse/pressemitteilungen/ersatzverkehr-und-umleiterzuege-zwischen-luebbenau-und-cottbus-7218368), no date; [Deutsche Bahn, 12 October 2026](https://www.deutschebahn.com/de/presse/presse-regional/pr-berlin-de/aktuell/presseinformationen/Deutsche-Bahn-schafft-mit-zweigleisigem-Ausbau-zwischen-Luebbenau-und-Cottbus-die-Voraussetzung-fuer-einen-Halbstundentakt-14049884)). Without the works it would be roughly 2 h 50 (my estimate): still a small gain, but not none.
 
-**Corrected.** The first version took the page's own trips, with the walks at both ends and sometimes a change from tram to train: 10 to 20 minutes too many against the old tables, and Hamburg was taken from Spandau. `stations.c` leaves the walks out. Moments every 5 minutes, so up to 5 minutes too long. "How France shrank" (`epidemics/from_paris.png`) still has the walks in: 5 to 18 minutes too many for today, which makes the gain a little smaller than it is.
+**Corrected.** The first version took the page's own trips, with the walks at both ends and sometimes a change from tram to train: 10 to 20 minutes too many against the old tables, and Hamburg was taken from Spandau. `stations.c` leaves the walks out. Moments every 5 minutes, so up to 5 minutes too long. "How France shrank" (`epidemics/from_paris.png`) follows the same rule since 24 December.
 
 ## 3. Nine countries, one line each
 
