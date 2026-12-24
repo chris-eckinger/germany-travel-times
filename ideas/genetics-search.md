@@ -1193,3 +1193,13 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 - The gain is a tenth of the search, and the search is only a part of what the page does.
 
 **Where it could be used:** calculations for Germany alone that run for long, such as rankings over many places, if an error at a few remote stations does no harm.
+
+## Searching again for what was found before (web search: re-finding; 24 December) – suggestion, trial built
+
+**Principle.** People often use a search engine to get back to something they know. "Information Re-Retrieval: Repeat Queries in Yahoo's Logs" (2007, [text](https://people.csail.mit.edu/teevan/work/publications/papers/sigir07.pdf); read: beginning, classes of queries, parts on changed ranks): one year, 114 people, 13,060 searches. In about 40% a result was clicked that the same person had clicked in another search too; a third repeated an earlier search word for word. When the result had moved in the list, it was clicked again less often (53 instead of 88% of the clicks were repeats) and it took longer.
+
+**Here.** Comparing places means coming back: look at one town, look at another, back to the first. A place looked at but not added is gone from our page, and has to be typed and asked for again. So: the empty search field offers the last places chosen from it.
+
+**Trial** (`trials/searched-before/`, switch `again=on`, off by default): works in Chromium at laptop and phone size, asks the address search nothing, "Forget" deletes the list.
+
+**Limits.** The figures are from 2005, from general web search and few people; how often visitors of a travel-time map search again is not known.

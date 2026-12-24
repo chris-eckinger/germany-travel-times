@@ -1,0 +1,106 @@
+diff --git a/web/main.js b/web/main.js
+index d74a5253..36e8c831 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1217,16 +1217,25 @@ function searchCanStart() {
+   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
+   if (run) { showFinderNote(""); run(); }
+ }
++// Trial "again": the places last chosen from the search, newest first, in this browser only. The search field offers them before anything is typed.
++const SEARCHED_KEY = settings.storageKey + "-searched";
++function searchedBefore() { try { const kept = JSON.parse(localStorage.getItem(SEARCHED_KEY) || "[]"); return Array.isArray(kept) ? kept.filter((one) => one && typeof one.label === "string" && Number.isFinite(one.latitude) && Number.isFinite(one.longitude)) : []; } catch (error) { return []; } }
++function keepSearched(result) {
++  if (trialChoice("again") !== "on") return;
++  const { label, detail = "", country = "", latitude, longitude } = result, others = searchedBefore().filter((one) => one.label !== label || Math.hypot(one.latitude - latitude, one.longitude - longitude) > 0.02);
++  try { localStorage.setItem(SEARCHED_KEY, JSON.stringify([{ label, detail, country, latitude, longitude }, ...others].slice(0, settings.searchedKept))); } catch (error) { /* no storage: nothing is offered */ }
++}
+ function setUpSearch() {
+   const input = element("searchInput"), box = element("searchResults");
+   let typingTimer = null, pickFirst = false;
+   // isAsking: the question the list is waiting for. Closing the list ends it, so that a late answer does not open it again.
+   let isAsking = null, shownFor = "", shownCount = 0;
+-  const hide = () => { isAsking = null; box.hidden = true; box.textContent = ""; };
+-  const pick = (result) => { hide(); showFinderNote(""); input.blur(); selectPoint(result.latitude, result.longitude, result.label, true).then((isThere) => { if (isThere) element("addPlaceButton").focus({ preventScroll: true }); }); };
++  let offersEarlier = false;
++  const hide = () => { offersEarlier = false; isAsking = null; box.hidden = true; box.textContent = ""; };
++  const pick = (result) => { keepSearched(result); hide(); showFinderNote(""); input.blur(); selectPoint(result.latitude, result.longitude, result.label, true).then((isThere) => { if (isThere) element("addPlaceButton").focus({ preventScroll: true }); }); };
+   // Entries on the screen are never made anew or moved for the same question: a finger may be on its way to one.
+   function show(results, question, isWaiting) {
+-    const more = box.querySelector(".searchMore"); if (more) more.remove();
++    offersEarlier = false; const more = box.querySelector(".searchMore"); if (more) more.remove();
+     if (box.hidden || shownFor !== question || box.childElementCount !== shownCount) { box.textContent = ""; shownFor = question; shownCount = 0; }
+     for (const result of results.slice(shownCount)) {
+       const button = document.createElement("button"); button.type = "button"; button.className = "searchResult";
+@@ -1236,15 +1245,28 @@ function setUpSearch() {
+       detail.textContent = [result.detail, country.replace(/^the /, "The ")].filter(Boolean).join(" · ");
+       button.append(label, detail); button.onclick = () => pick(result);
+       const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
+-      add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
++      add.onclick = () => { keepSearched(result); hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
+       const row = document.createElement("div"); row.className = "resultRow"; row.append(button, add); box.append(row); shownCount++;
+     }
+     if (isWaiting) { const line = document.createElement("div"); line.className = "searchMore"; line.textContent = "Searching addresses…"; box.append(line); }
+     box.hidden = !box.childElementCount;
+   }
++  // Nothing typed yet, or one or two letters: places searched before. Those on the map already are left out.
++  function showEarlier(letters) {
++    if (trialChoice("again") !== "on" || !searchIsReady) return;
++    const isPlace = (one) => state.places.some((place) => place.name === one.label || (tiles.isKnownAt(one.latitude, one.longitude) && tiles.at(one.latitude, one.longitude) === place.tile));
++    const begins = letters.toLocaleLowerCase(), found = searchedBefore().filter((one) => one.label.toLocaleLowerCase().startsWith(begins) && !isPlace(one)).slice(0, settings.searchedShown);
++    if (!found.length) return;
++    hide(); show(found, null); offersEarlier = true;
++    const line = document.createElement("div"), forget = document.createElement("button"); line.className = "searchedLine"; line.append("Searched before, kept in this browser only ", forget);
++    forget.type = "button"; forget.className = "quiet"; forget.textContent = "Forget"; forget.onclick = () => { try { localStorage.removeItem(SEARCHED_KEY); } catch (error) { /* no storage */ } hide(); input.focus(); };
++    box.append(line);
++  }
++  const closeEarlier = (event) => { if (offersEarlier && !box.contains(event.target) && event.target !== input) hide(); };
++  document.addEventListener("pointerdown", closeEarlier); document.addEventListener("focusin", closeEarlier);
+   async function run() {
+     const question = input.value.trim();
+-    if (question.length < 3) { hide(); if (!searchIsReady && waitingForSearch) { waitingForSearch = null; document.body.classList.remove("searchWaits"); showFinderNote(""); } return; }
++    if (question.length < 3) { hide(); if (document.activeElement === input) showEarlier(question); if (!searchIsReady && waitingForSearch) { waitingForSearch = null; document.body.classList.remove("searchWaits"); showFinderNote(""); } return; }
+     if (!searchIsReady) { whenSearchIsReady(run); return; }
+     const asking = (isAsking = {});
+     const answer = await search(question, mapView.centre(), () => loadStationNames().then(() => stations || Promise.reject(new Error("no names"))), isOnMap, searchArea(),
+@@ -1259,7 +1281,7 @@ function setUpSearch() {
+     pickFirst = false;
+   }
+   if (input.value.trim()) run();                                  // typed before this program was there
+-  input.addEventListener("focus", () => input.select()); input.addEventListener("pointerdown", () => { loadTrainStations().catch(() => { /* asked again by the search */ }); });          // the next search replaces the last one; the train stations are there when the address search is slow
++  input.addEventListener("focus", () => { input.select(); if (box.hidden) showEarlier(""); }); input.addEventListener("pointerdown", () => { loadTrainStations().catch(() => { /* asked again by the search */ }); });          // the next search replaces the last one; the train stations are there when the address search is slow
+   input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
+   input.addEventListener("keydown", (event) => {
+     if (event.key === "Enter") { clearTimeout(typingTimer); const first = !box.hidden && shownFor === input.value.trim() && box.querySelector(".searchResult"); if (first) { first.click(); return; } pickFirst = true; run(); }
+diff --git a/web/settings.js b/web/settings.js
+index f12c1e0d..b3b69bb6 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -173,6 +173,7 @@ export const settings = {
+   millisecondsBetweenExpiryLooks: 600000,
+   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
+   storageKey: "germany-travel-times-v1",
++  searchedKept: 20, searchedShown: 5,                     // trial "again": so many places chosen from the search are remembered in this browser, so many of them are offered
+   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
+   downloadMillisecondsWithoutBytes: 9000,
+   downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
+@@ -225,6 +226,7 @@ export const TRIALS = [
+   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
+   { key: "shortcard", label: "What the card says", options: [{ key: "off", label: "Everything, as now" }, { key: "on", label: "Only what is unusual" }], default: "off", look: "Tap several tiles, also far away ones. Do you miss anything? The rest is behind “More”." },
+   { key: "card", label: "The card on a laptop", options: [{ key: "panel", label: "In the panel, as now" }, { key: "map", label: "On the map" }], default: "panel", look: "On a laptop: tap several tiles, then change the day with a card open. Do the controls stay where you expect them? Is the card in the way?" },
++  { key: "again", label: "Places searched before", options: [{ key: "off", label: "As now" }, { key: "on", label: "Offered in the empty search field" }], default: "off", look: "Search for two towns, remove one from your places, then tap the search field again. Is this list helpful or in the way?" },
+   { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+diff --git a/web/style.css b/web/style.css
+index 9cab7364..2a9dacd3 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -213,6 +213,8 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
+ .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
+ .resultRow:last-child { border-bottom: 0; }
+ .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
++/* Trial "again": the line under the places searched before. */
++.searchedLine { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; color: #555; font-size: 13px; }
+ .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
+ .addResult:hover { background: var(--page); }
+ /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
