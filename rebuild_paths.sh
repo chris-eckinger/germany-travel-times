@@ -18,8 +18,7 @@ for country in "$@"; do
   while read -r name; do [ -e "$raw/heights/$name.tif" ] || echo "$name"; done < "$raw/heights.txt" | (cd "$raw/heights"; xargs -r -P 8 -I{} sh -c 'curl -sS --fail --retry 5 -o {}.part https://copernicus-dem-30m.s3.amazonaws.com/{}/{}.tif && mv {}.part {}.tif')
   [ "$(ls "$raw"/heights/*.tif | wc -l)" = "$(wc -l < "$raw/heights.txt")" ] || { echo "$country: heights missing"; exit 1; }
   ./rebuild_walks.sh "$country" paths
-  strips=country-data/$country/border-strip*.bin; [ "$country" != germany ] || strips=country-data/germany/paths/*.bin
-  sha256sum $strips "country-data/$country/built/stations.walk.bin" | cut -c1-16,65-
+  sha256sum $(find "country-data/$country" country-data/great-britain/border-strip-paris.bin -name "*.bin" \( -path "*/paths/*" -o -name "border-strip*" \) | sort -u) "country-data/$country/built/stations.walk.bin" | cut -c1-16,65-
   # Romania's step "tables" reads the map once more for its wide waters
   if [[ " ${KEEP_GRAPH:-} " == *" $country "* ]]; then rm -rf "$raw/heights"; [ "$country" = romania ] || rm -rf "$raw"; else rm -rf "$raw" "data/$country/full"; fi
   echo "PATHS READY: $country"
