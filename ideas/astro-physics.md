@@ -46,6 +46,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **40. Towns between two places** | The diagram in which every star is a dot | **Works, trial ready, a suggestion for the owner.** Every town by its time from both places: one sees what each of the two gives up, which the average hides |
 | **41. Worth seeing** | Messier's list of objects worth a look | **Works, trial ready, a question for the owner.** World Heritage sites carry a star and their time; with the slider at 2 h 50 the day trips remain |
 | **42. Your places at the same scale** | The planets side by side | **Works, trial ready, a suggestion for the owner.** One picture per place, all at one scale: within one hour Berlin reaches the most of three cities, within two the least |
+| **43. The area around a spot** | Aperture photometry: a star is measured by all the light in a circle | **Works, trial ready, a suggestion for the owner.** The time of the typical home within 500 m to 5 km: the centre of Bad Homburg has 50 min, its homes within 2 km typically 57 |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1294,6 +1295,38 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Verdict.** Works and is understood without a legend, so I believe; nobody else has looked at it yet. A suggestion for the owner.
 
+## 43. The area around a spot: measured like a star
+
+**In astronomy.** A star fills many pixels of a picture. Nobody measures it by one pixel: a small circle is laid over it and all the light inside is added up ("aperture photometry"). How large the circle should be follows from how wide the star's light is spread. ([Kaur and Joshi 2022](https://arxiv.org/abs/2209.03015), read in full: an introduction for amateurs.)
+
+**Here.** A tap gives the time of one tile, a few hundred metres across. But who looks for a home seldom knows the street; they know "somewhere in Bornheim". One tile can be the lucky one beside the station.
+
+**The trial.** `#trials=1&around=on`. A button in the card, "The area around it", draws a circle of 500 m, 1, 2 or 5 km. The card then says how long it takes from the homes inside: the time of the typical home (half of the residents need less, half more), the span for most (the middle 80%), and a bar in the colours of the map. Every resident counts the same, so fields and forest count nothing.
+
+![Bad Homburg within 2 km, and Bornheim on a phone within 1 km](astro-physics/around_here.jpg)
+
+**What it shows.** From the middle of Frankfurt:
+
+| Tapped | This tile | Typical home within 1 km | within 2 km | Most, within 2 km |
+|---|---|---|---|---|
+| Bornheim | 16 min | 18 min | 18 min | 14 to 24 min |
+| Centre of Bad Homburg | 50 min | 54 min | 57 min | 50 min to 1 h 03 |
+
+So in Bad Homburg the tapped tile is among the best of the town, and a flat somewhere in it would more likely take 57 minutes. In Bornheim it hardly matters where.
+
+**Checked** in an automatic browser at laptop and phone size: the same numbers on both, there in about a second; the circle goes when the card is closed; works together with four other trials. The first version left the circle on the map after closing and covered half of it on the phone. Now, on a phone, the card shrinks to its name and the area while the circle is open.
+
+**Where the comparison breaks down.** Astronomers also measure a ring outside the circle and subtract it, because the sky itself shines. Travel times have no such background, so nothing is subtracted. And a star is round; a quarter is not, so the circle also takes in homes beyond a river or a railway.
+
+**Limits.**
+
+- A tile belongs to the circle when its middle does. At 500 m that is only a handful of tiles.
+- Residents outside Germany are partly estimated.
+- On a phone the legend still covers the lower edge of the circle. Not tried on a real phone.
+- It answers for a spot that was tapped. It makes no list of best quarters, which `SPEC.md` rules out.
+
+**Verdict.** Works. I think visitors looking for a home would use it; nobody has been asked. A suggestion for the owner.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1414,6 +1447,8 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Arrival times in gravitational lenses | 15 found, summaries only | nothing tried |
 | Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
 | Choosing targets, planning a night | [Panek and others 2026](https://arxiv.org/abs/2601.21020) (main parts): the easiest targets are all alike, the odd ones miss the typical; a mix of number and variety is best. Six tools for planning a night (for example [astroplan](https://arxiv.org/abs/1712.09631)), summaries only | not tried; could guide the choice of test tiles |
+| Measuring light in a circle | [2209.03015](https://arxiv.org/abs/2209.03015) read in full; ten newer papers seen as summaries only | idea 43 |
+| Sky removal and telescope planning, short papers | [2312.06761](https://arxiv.org/abs/2312.06761) (English) and [2504.03666](https://arxiv.org/abs/2504.03666) (French), both read in full | nothing new. The first splits a night sky into a few basic patterns. The second plans nights that may be clouded out; planning again after each night gained only about 0.3% over one good plan |
 
 ## How to run it
 
@@ -1466,6 +1501,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `two_axes.py`, `two_axes.js` | Idea 40: the trial, `#trials=1&between=on`, before `blink.py`; needs `towns.json` beside `main.js` |
 | `worth_seeing.py`, `heritage.py`, `heritage.json` | Idea 41: the trial, `#trials=1&sights=on`, before `blink.py`; the program that makes the list; the list (from Wikidata, CC0) |
 | `to_scale.py`, `to_scale.js` | Idea 42: the trial, `#trials=1&scale=on`, after `two_axes.py` and before `blink.py`; needs `towns.json` beside `main.js` |
+| `around_here.py` | Idea 43: the trial, `#trials=1&around=on`, before `blink.py`; needs no extra file |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
