@@ -6,11 +6,13 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 10:18 UTC (2e9ccb0b):** every trial explains itself with one sentence and "Show me", the legend names the timetable sources in view, the page says where timetables are missing. The site is 871 MB; 220 MB of that are files kept only for pages opened on e9584d04.
+**Live since 24 December 2026, 11:32 UTC (17d70550, link picture b8ba68db):** the ideas said yes to are part of the page for everyone, those said no to are gone, "Show tiles" has two handles. The site is 652 MB; it keeps the files of pages opened on 2e9ccb0b and 7fe107a2, no longer those of e9584d04.
+
+**Known in it:** the trial `before` sometimes shows no line after "Show me" (4 of 12 tries, 1 of 12 on 2e9ccb0b; the machine was busy with other checks). The cause is not found; `finished()` in `showGuide` or `keepLineBefore` in `web/main.js` is where to look. Two checks are behind the page: `picture_words_check.js` expects the earlier colour for "over 24 h", and `printing_check.js` compares the status line before the calculation in the background is over. `range_slider_check.js` expects a closer view than the page opens with; from far away "hardly any" stands beside the times, rightly.
 
 **Before that, live from 24 December 2026, 09:54 UTC (7fe107a2):** the page no longer stays at "Calculating" after a second place and a quick change of day; the fourth list of trials. **From 08:59 UTC (e9584d04):** the new timetable version.
 
-**Room for the walks update:** the next small update of 24 December goes out without `KEEP_ALSO`, some hours after 09:54 UTC. That takes the 220 MB off, and the site is about 651 MB. Tried beforehand: a page still open on e9584d04 then says "This map has been updated. Reload the page." with a button, and goes on after it (laptop and phone size, three situations each). The walks update itself also goes without `KEEP_ALSO`, and no other large data update comes right before it.
+**Room for the walks update:** the site is 652 MB since 11:32 UTC. The walks update goes without `KEEP_ALSO`, and no other large data update comes right before it.
 
 **In every update** the net for closed pages in the head of the published `index.html` must stay. Page files alone are packed with `prototype/program_files_anew.py`, so that the data keeps its names and the repository hardly grows.
 

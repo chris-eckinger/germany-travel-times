@@ -203,8 +203,15 @@ START = """<script>
 </script>
 """
 front = replaced(front, r'(href|src)="\.\./', r'\1="'); front = replaced(front, r'"(style\.css|main\.js)"', rf'"{PAGE}/\1?v={stamp}"', 2)
-about = "".join(re.findall(r'<meta (?:name="description"|property="og:|name="twitter:)[^\n]*\n', present))
-front = replaced(front, r'<title>[^<]*</title>\n<meta name="robots" content="noindex">\n', lambda found: "<title>Travel Times</title>\n" + about + START, 1)
+# --head=<folder>: title, description and link picture from its index.html, with the picture beside it; else those of the published page stay.
+head = next((pathlib.Path(one.split("=", 1)[1]) for one in sys.argv if one.startswith("--head=")), None); told = (head / "index.html").read_text() if head else present
+about, title = "".join(re.findall(r'<meta (?:name="description"|property="og:|name="twitter:)[^\n]*\n', told)), re.search(r"<title>[^<]*</title>", told)[0]
+if head:
+    picture = re.search(r'property="og:image" content="[^"]*/(preview-\d+\.(?:png|jpg))"', about)
+    if not picture: sys.exit("The page has changed: og:image")
+    if not (target / picture[1]).exists(): shutil.copyfile(head / picture[1], target / picture[1]); allowed.add(picture[1])
+    elif (target / picture[1]).read_bytes() != (head / picture[1]).read_bytes(): sys.exit(f"{picture[1]} is there already with another picture: give it a new name")
+front = replaced(front, r'<title>[^<]*</title>\n<meta name="robots" content="noindex">\n', lambda found: title + "\n" + about + START, 1)
 if isMissing: front = replaced(front, r'<div class="note" id="trialNote">.*?</div>', '<div class="note" id="classicNote">“D-Ticket only” isn’t here yet. Use it on the <a href="classic/">previous version</a>.' + CITIES + "</div>", 1)
 else: front = replaced(front, r' *<section><div class="note" id="trialNote">.*?</div></section>\n', "", 1)
 # Whoever had chosen "D-Ticket only" is told on top of the map, also while a phone's panel is closed; the general sentence in the panel then goes.
