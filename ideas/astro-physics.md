@@ -65,6 +65,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **59. Where the trains wait for each other** | conjunction: several planets close together at one time | **Works as a picture and a story; a suggestion for a post.** In Husum a change takes 9 minutes on average, in any direction, where chance would give 34; in Herzberg am Harz 8. At the typical German station changing is only 7% better than chance |
 | **60. Fine colours for a far city** | stretching the brightness of a picture until faint things show | **A real gap, shown as a picture; not built, because the colour scale stays.** From Berlin, Cologne is one single colour today (98% of its tiles). With steps fitted to the view one sees which parts are quicker. No gain in one's own city. Idea 16 (minutes at the quickest spots) answers part of it without new colours |
 | **61. How the towns hang together** | the web of galaxies, drawn as the shortest tree through all of them | **Works as a picture for a post, and found a gap.** 1,385 towns, each tied on by its quickest link. Most of the country hangs together with links of up to an hour; the area from Berlin to Erfurt and the Harz joins last. Bad Marienberg, with at least four bus lines in the 2026 timetable book, has one bus call a day in our data |
+| **62. Is every timetable on the right clock?** | two radio telescopes find their clock error by sliding one recording along the other | **Works, found an error.** The same trips in two countries' files must lie on top of each other. All trains tested agree. Britain's coaches from the Continent to London run one hour late in our data, 17 a day; those from London are right. Reported |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1998,7 +1999,7 @@ For a post the safest examples are Husum and Herzberg.
 
 **Is it not answered by tapping two spots?** (asked by the lead) Half. A tap gives the exact minutes, so two hotels one already knows are compared at once, and better than by any colour. It does not show *where* to tap: which quarters are quick remains invisible in a field of one colour. For that there is a way that leaves the colours alone: **the minutes written at the quickest spots (idea 16, trial ready)**.
 
-**Looked up before:** no other note has steps fitted to the view.
+**Known before (corrected on 24 December):** I first wrote here that no other note has this. Wrong: `living-navigation.md`, section 38, has colours counted from the view, with a button that holds them, measured for groups of places. This section only adds single places far away.
 
 **Verdict.** The gap is real, but the owner has decided that the colour scale stays (passed on by the lead on 24 December), so this is not built. Idea 16 is the better first step; a second scale would be the owner's decision.
 
@@ -2035,6 +2036,41 @@ For a post the safest examples are Husum and Herzberg.
 **Known before?** The way of joining places as the limit grows is used for road networks ([Australia 2024](https://arxiv.org/abs/2408.09054), abstract only). With door-to-door times by bus and train I found nothing, after one search.
 
 **Verdict.** A picture for a post. Nothing for the page. The list of thin towns went to the session for timetables.
+
+## 62. Is every timetable on the right clock? (works; one error found)
+
+**Principle.** Radio telescopes on different continents record the same source, each by its own clock. A computer slides one recording along the other until they match; where the match peaks lies the difference in arrival time, and after the known parts are taken off, the clock error ([Negusini and others 2026](https://arxiv.org/abs/2603.23078), who compare clocks in Italy and Korea this way; parts on method and matching read).
+
+**Meaning here.** All files are put on the German clock. A file, or part of one, read in the wrong zone is off by a whole hour and looks normal: every trip is as long as it should be. But many trains and coaches stand in two countries' files. They are the shared source.
+
+**Trial 1, stops** (`fringe.py`, seconds to minutes, weekday). Arrivals at places both files serve, slid over each other by -90 to +90 minutes.
+
+- **Trains: every pair with plenty of shared trains peaks at 0**, among them Belgium, Czechia, Denmark, France, Germany, Luxembourg, the Netherlands, Norway, Slovakia, Slovenia, Spain and Sweden.
+- **Coaches Germany and Britain peak at +60 minutes.** Hourly buses can fake such a peak, so:
+
+**Trial 2, whole trips** (`fringe_twins.py`). Trips of both files that share three places or more over 60 km, always the same minutes apart.
+
+| | Coaches in both files | Britain's file minus Germany's |
+|---|---|---|
+| **from** London | 3 | 0 minutes |
+| **to** London | 5 | **60 minutes** |
+
+Example Hamburg to London: 12:55 in Germany's file, 13:55 in Britain's, and one hour apart at Bremen (14:40, 15:40), Dortmund, Essen, Düsseldorf, Brussels, Lille and the tunnel.
+
+**Which one is right?** Very probably Germany's.
+- Coaches from London agree in both files, and coaches between Germany and Sweden agree with Sweden's file. Only this one group is off.
+- A ticket seller's page shows 12:55 from Hamburg (search excerpt; [Omio](https://www.omio.co.uk/coaches/hamburg/london)). The page of [Munich's bus station](https://www.muenchen-zob.de/en/carriers/1/connections/N380) has another timetable today (10:35) and decides nothing.
+- The likely cause: the source gives the start in local time of the first stop, and it is read as British time. Not checked in the source.
+
+**Effect.** All 17 coaches a day (22 on Sundays) that start on the Continent and end in London, at every stop. The ride is as long as before; waiting and changes are wrong, and arrivals in London are an hour too late. Few visitors will notice. **Repair:** one hour less for these trips. The country's note knows the coaches that agree (`countries/great-britain.md`, "Joining with France"), and all those named there start in London, which is why this did not show.
+
+**Trial 3, countries without shared trips** (`clocks.py`). By when 2, 10 and 25 percent of the day's trips have set out. This cannot find one hour: the Netherlands start 40 minutes later than the middle, Czechia an hour earlier, both rightly. So **the clocks of Lithuania, Cyprus, Iceland, Romania and of Britain's and Ireland's own trains are not confirmed here**; Finland and Estonia/Latvia only by a few dozen buses.
+
+**Where it breaks down.** Radio signals are noise that never repeats; timetables repeat every hour, so an hour is the worst shift to look for at a single stop. Only the whole trip decides.
+
+**Looked up before:** other notes compare trips between editions or countries to find copies; none slides them to test the clock.
+
+**Verdict.** A check worth running when a country on another clock is added, and an error for the timetables session to repair.
 
 ## What did not help
 
@@ -2105,6 +2141,7 @@ For a post the safest examples are Husum and Herzberg.
 | Lewis and others 2026, planets to touch ([2611.41709](https://arxiv.org/abs/2611.41709)) | in full | two hints for the travel times to touch |
 | Infante-Sainz and Akhlaghi 2024, bright and faint in one picture ([2401.03814](https://arxiv.org/abs/2401.03814)) | in full (short) | idea 60 |
 | Naidoo and others 2019, the shortest tree through all galaxies ([1907.00989](https://arxiv.org/abs/1907.00989)) | main parts | idea 61 |
+| Negusini and others 2026, comparing clocks with radio telescopes ([2603.23078](https://arxiv.org/abs/2603.23078)) | method | idea 62 |
 | Urban regions of Australia from road networks 2024 ([2408.09054](https://arxiv.org/abs/2408.09054)) | abstract | the same way of joining, for roads |
 | Christian and others 2024, printed star clusters for blind people ([2504.01161](https://arxiv.org/abs/2504.01161)); accidental coincidences in LUX-ZEPLIN ([2612.11993](https://arxiv.org/abs/2612.11993)); data scouting at CMS ([2403.16134](https://arxiv.org/abs/2403.16134)); Visplot ([2604.14151](https://arxiv.org/abs/2604.14151)) | first page only | open; the ideas they suggested were done already |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
@@ -2249,6 +2286,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `conjunction.py`, `conjunction_picture.py` | 59: average waits when changing, against chance, and the map; run from their own folder |
 | `view_colours.js`, `view_colours.py` | 60: the page's times in one view (`PAGE=. KEY=travel-times-v1` for the live page), painted with today's and with fitted steps |
 | `web.c`, `web.py`, `web_picture.py`, `web_gaps.py` | 61: minutes between all towns (after `hits.py` has built), the tree and its picture, towns with hardly any bus |
+| `fringe.py`, `fringe_twins.py`, `fringe_trips.py`, `fringe_ends.py`, `clocks.py` | 62: two files slid over each other by stop and by whole trip; trips across the Channel; Britain's coaches abroad; first departures by country |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
