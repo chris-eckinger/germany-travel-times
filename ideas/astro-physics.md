@@ -51,6 +51,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **45. The same for long lists** | Many rough measurements make a good one | **Promising, tested by calculation, not built.** After about a third of the searching 98 to 99% of the stops are right for 47 random places, but only 95 to 97% for 47 real cities |
 | **46. The most doubtful region first** | How a telescope chooses its next field | **Works, too small to notice.** 98% right after about half of the work instead of 55 to 60%; the present order is already good |
 | **47. Correct instead of searching again** | Kalman filter in track fitting | **Promising part of 44 and 45, tested by calculation.** Own region 96% right instead of 94% (Germany) and 96 to 97% instead of 92% (France) without a second search; long lists save about a third of the quick calculation |
+| **48. Packing for a thin line** | How radio telescopes pack their data | **Worth doing, tested in the page.** Region files 9%, tile files 6% smaller in the same format, page unchanged; about 2 of 19.5 s less at 8 Mbit/s |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1508,6 +1509,42 @@ Without the threshold the average gets worse in places (Germany "to" 90%). I tri
 
 **Verdict.** Useful as part of idea 44 and 45: a third less work for lists, and fewer gross errors near the place. Nothing to build by itself.
 
+## 48. Packing for a thin line: the same files, 9% smaller
+
+**In astronomy.** A radio telescope delivers more numbers than its line and disks can take. The CHIME telescope first sorts the bits of all numbers by their place (all highest bits together, then the next), so that an ordinary packer finds long runs ("Bitshuffle", [Masui and others 2015](https://arxiv.org/abs/1503.00638), the part on packing without loss read, the rest not). And packing may take long, as long as unpacking is quick: it is done once, but read often.
+
+**Here (a method), two tests** on the page's files (state 29edef6).
+
+**1. Sorting bits or bytes: no.** For every column of ten region files the best of 13 ways was taken (as it is, bytes or bits sorted, differences). Together only 0.8% smaller. The file format has used up this kind of gain already.
+
+**2. Packing more patiently: yes.** The page unpacks "deflate". That format allows better and worse packers, and the result is unpacked by the same browser function. **No change in the page, no change in the format, the unpacked bytes are identical** (compared for every region file).
+
+| files | now | libdeflate, level 12 | zopfli, 15 rounds |
+|---|---|---|---|
+| 52 region files | 24.9 MB | **22.7 MB (91.4%)** | 22.5 MB (90.7%) |
+| 54 station files | 13.6 MB | 13.3 MB (97.5%) | 13.2 to 13.3 MB |
+| 1,080 tile files | 150.1 MB | 140.9 MB (93.9%) | not run on all |
+| time to pack, 4 cores | | 37 s for everything | over 4 minutes for the first two rows |
+
+**In the page** (`slow_line.js`, automatic browser, laptop size, line held at 8 Mbit/s by the test server, one place in Frankfurt, three to five runs in turn). Only the region files were replaced, packed with zopfli:
+
+| | from the click until the view is complete | loaded in that time |
+|---|---|---|
+| now | 18.9 to 20.1 s, on average 19.5 | 16.6 to 17.3 MB |
+| packed again | 17.0 to 18.3 s, on average **17.7** | 14.9 to 15.6 MB |
+
+So nearly 2 seconds on such a line, and the tile files are not even in it. On a fast line nobody will notice.
+
+**What it needs.** The program that writes the files calls libdeflate instead of zlib (`repack.py` shows it, with the check). It has to be done before the files get their names, because the page treats a name as "never changes". Returning visitors load the files once more, as with every new timetable.
+
+**Earlier results that fit.** The storage session measured stronger packers (Brotli 11% less) and dropped them, because the browser has to unpack them itself. This keeps deflate and gets most of the way.
+
+**Where the comparison breaks down.** The telescope also rounds its numbers to the noise. Timetables have no noise to round.
+
+**Limits.** One place, one line speed, no real phone. Containers (stations, tiles) were only added up, not written as files.
+
+**Verdict.** **Worth doing**: the cheapest gain in this note. No trial needed, nothing visible changes.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1631,6 +1668,7 @@ Without the threshold the average gets worse in places (Germany "to" 90%). I tri
 | Measuring light in a circle | [2209.03015](https://arxiv.org/abs/2209.03015) read in full; ten newer papers seen as summaries only | idea 43 |
 | Quality of quick decisions | [1901.10767](https://arxiv.org/abs/1901.10767) read in full; 14 more on triggers seen as summaries only | idea 44 |
 | Which field next | [2306.06309](https://arxiv.org/abs/2306.06309), parts on planning, effective time, next field and exposure | idea 46 |
+| Packing data | [1503.00638](https://arxiv.org/abs/1503.00638), the part on packing without loss | idea 48 |
 | Sky removal and telescope planning, short papers | [2312.06761](https://arxiv.org/abs/2312.06761) (English) and [2504.03666](https://arxiv.org/abs/2504.03666) (French), both read in full | nothing new. The first splits a night sky into a few basic patterns. The second plans nights that may be clouded out; planning again after each night gained only about 0.3% over one good plan |
 
 ## How to run it
@@ -1690,6 +1728,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `first_level_hours.py`, `first_level_hours_judge.py`, `first_level_cities.py` | Ideas 44 and 45: the extra time hour by hour; lists of real cities |
 | `first_level_order.py` | Idea 46: order of the regions after the first level |
 | `first_level_own.py`, `first_level_own_judge.py`, `first_level_own_lists.py` | Idea 47: the own region after one search, corrected, and in lists |
+| `repack.py`, `slow_line.js` | Idea 48: packs finished files again and compares; time until the view is complete on a slow line |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
