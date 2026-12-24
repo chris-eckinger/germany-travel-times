@@ -10,7 +10,7 @@ What is clear, what waits and for whom: `countries/licence-question.md`.
 
 | | In `country-data/romania/` |
 |---|---|
-| Trips Monday to Thursday / Friday / Saturday / Sunday, with about 100 buses of the railway | 1,765 / 1,802 / 1,522 / 1,562 |
+| Trips Monday to Thursday / Friday / Saturday / Sunday, with about 100 buses of the railway | 1,796 / 1,803 / 1,551 / 1,562 |
 | Stations, of these with trains | 1,692, 1,631 |
 | Residents within 1 km of a stop, straight line | 14% |
 | Residents within 3 km of a railway station, straight line | 49% |
@@ -60,7 +60,7 @@ The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-S
 | Bucharest, Iași, Galați, Buzău city, Satu Mare, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | 17 to 20 December 2026, because their files end between 30 December and 7 January |
 | All others | 7, 8, 2 and 3 January |
 
-6 and 7 January are public holidays in Romania. The four chosen days have the usual trains.
+**Trains: 14 to 17 January since 24 December 2026.** 1, 2, 6 and 7 January are public holidays in Romania. Before, the trains were taken from 7, 8, 2 and 3 January, and some that do not run on holidays were missing. The number of trains stays almost the same in the four weeks after 14 January, so these are ordinary days.
 
 **Clock:** all files are on the German clock, one hour behind Romanian time, `timetable.zip` too. A trip that would start before midnight stands in the kind of day before. `time_zone` in `countries.json` is Europe/Bucharest.
 
@@ -82,7 +82,7 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 
 - **Weekdays in the railway file stand two days early.** The weekly pattern of trains that do not run daily has Monday's value on Saturday, Tuesday's on Sunday and so on, except for nine patterns that are stored correctly. Single dates on which a train does not run are stored correctly. The repair (`weekdays` in the sources file) treats the two apart: the usual week is the most frequent one within six weeks before and after; a day that differs from it is kept as stored, all others are read two days earlier.
   - **Corrected on 24 December 2026.** Until then the repair mirrored the week, which is the same for trains from Monday to Friday, but exchanged Saturday and Sunday for the others; found by the independent tests. The cause: the rule had been made with another conversion of the official data (data.gov.ro-gtfs-exporter), which reads the days of the week from the wrong end and so has Saturday and Sunday exchanged itself.
-  - Test against the printed timetable book 2026/27, only trains with a plain list of weekdays in the notes: 147 of 152 train-days right (before 105). The other five belong to the trains 6442, 9119 and 18756, whose days in the file are unlike the book with any rule.
+  - Test against the printed timetable book 2026/27, only trains with a plain list of weekdays in the notes: 148 of 152 train-days right (before 105). The other four belong to the trains 6442, 9119 and 18756, whose days in the file are unlike the book with any rule.
   - The book also confirms patterns stored correctly (trains 4076, 4537, 5731, 9171, 18262). Most trains with these patterns have no usable note in it.
   - Changed by the correction: the days of 141 trips. Stations, walks and tiles stayed the same.
   - If the publisher repairs the file, the rule must go. Compare a Thursday with a Saturday first.
