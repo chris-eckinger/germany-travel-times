@@ -1272,9 +1272,13 @@ async function showGuide(key, asked = null) {
   if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
   strip.isBusy = true; renderStrip(); showFinderNote("");
   if (trialChoice(key) === entry.default) chooseTrials({ [key]: entry.options.find((option) => option.key !== entry.default).key });
-  const examples = guide.list ? (listOfLinkName(guide.list) || { places: [] }).places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
+  const choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
   const finished = async () => { for (let turn = 0; turn < 300 && !isOver(); turn++) { await pause(200); if (!state.places.length || (countedJobs.length === state.places.length && regionMap.state.isDone && !refreshWaits)) return; } };
   try {
+    // The ready-made lists come after the page: a link that shows the example at once is quicker than they are.
+    if (guide.list && !listOfLinkName(guide.list)) { await loadPrestoredLists(); if (isOver()) return; }
+    const list = guide.list && listOfLinkName(guide.list); if (guide.list && !list) throw new Error("There is no list " + guide.list);
+    const examples = list ? list.places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide);
     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
     endNow(); endWhen(); state.when = null; pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
