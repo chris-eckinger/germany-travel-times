@@ -88,6 +88,7 @@ PYTHON
     [ ! -e "$data/built/change-times.bin" ] || python3 -I walking/add_timetable_walks.py "$work/tiles/footpaths.bin" "$data/built"          # Germany has none
     [ -z "$options" ] || python3 -I walking/harbour_walks.py "$work/tiles/footpaths.bin" "$delivery/built" "$work/walk_graph" "$work/walk/own_stations.bin"
     python3 -I walking/tile_starts.py pack "$work/walk/own/tile_starts.bin" "$delivery/built/tile-starts.bin"          # for the links
+    for list in "$delivery/tiles"/water-tiles.json; do [ ! -e "$list" ] || cp "$list" "$work/tiles/"; done          # the tiles left out as open water stay the same
     rm -rf "$delivery/tiles"; cp -r "$work/tiles" "$delivery/tiles" ;;
   *) echo "unknown step $step"; exit 1 ;;
 esac
