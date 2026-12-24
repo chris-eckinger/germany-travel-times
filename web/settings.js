@@ -241,6 +241,7 @@ export const TRIALS = [
   { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "24 bars on the card" }], default: "off", look: "Tap a town far away: 24 small bars show how long the trip takes for each hour of leaving." },
   { key: "rhythm", label: "Rhythm of a connection", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the card says at which minutes one leaves, for example almost every hour at :43." },
   { key: "nearest", label: "Quickest place", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A third choice beside “Longest trip”" }], default: "off", look: "Choose “Quickest place”: only the quickest of your places counts, as for airports. Lines part their areas." },
+  { key: "whom", label: "Quicker for everybody?", options: [{ key: "off", label: "Only on average, as now" }, { key: "on", label: "Grey where one place loses" }], default: "off", look: "Tap a town, press “Where is it quicker than here?”: grey is quicker on average, but much longer for one place." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

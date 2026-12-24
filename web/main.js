@@ -2,7 +2,7 @@
 import { spotPicture } from "./spotpicture.js";
 import { borderOfPicture } from "./beforeline.js";
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
-import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS, ONE_LOSES_COLOUR, ONE_LOSES_MINUTES, isQuickerStep } from "./compare.js";
 import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js";
 import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
 import { allTowns, largerTowns } from "./towns.js";
@@ -334,6 +334,14 @@ function differenceLine(tile, value) {
   if (!isComparing() || tile === here.tile || difference !== difference) return "";
   return Math.abs(difference) < 0.5 ? "<b>As quick</b> as " + escapeText(here.name) : "<b>" + quickerOrSlower(difference) + "</b> than " + escapeText(here.name);
 }
+// Trial "whom": the average can hide that somebody travels longer. Compared with "here", tiles that are quicker on average but much longer for one of the places are
+// grey. Only for the average of several places. The time of each place at "here", by the key of its calculation, or null.
+const comparesForEach = () => trialChoice("whom") === "on" && Boolean(here) && acrossPlaces === "average" && wantedJobs().length > 1 && placeTimesReady();
+function timesHere() {
+  if (!comparesForEach() || !regionMap || countedJobs.length < wantedJobs().length || valueAt(here.tile) === null) return null;
+  const parts = partsThatCount(), times = new Map(countedKeys().map((key) => [key, regionMap.timeAt(key, here.tile, parts)]));
+  return times.size > 1 && [...times.values()].every((time) => time === time) ? times : null;
+}
 function renderCompareLegend() {
   const box = element("compareLegend");
   document.body.classList.toggle("comparing", isComparing());
@@ -348,6 +356,7 @@ function renderCompareLegend() {
   const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
   element("compareBorders").innerHTML = compareBordersAt(hereValue()).map(border).join("");
   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(nameOfJob(job))), state.direction === "to", longestShown(), quickestShown())
+    + (timesHere() ? " <span id=\"compareLoses\"><b>Grey:</b> quicker on average, but over " + ONE_LOSES_MINUTES + " min longer for " + (countedKeys().length > 2 ? "at least one place." : "one of the two.") + "</span>" : "")
     : valueAt(here.tile) === null ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
 // Tells the region map how the hours and places become one value and how values become colours, and paints.
@@ -357,7 +366,8 @@ function showValues(quietly) {
   shares = hourShares(state.dayparts, state.activeDaypart);
   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
   const isQuickest = quickestShown(), isLongest = longestShown() || isQuickest, fair = fairnessShown(), parts = isLongest || fair ? partsThatCount() : null;
-  const shown = { needsEachPlace: isLongest || Boolean(fair), mark: (shares ? shares.join() : "") + (isQuickest ? "|quickest" : isLongest ? "|longest" : fair ? "|" + fair : ""), shares, longest: isLongest ? { parts, isQuickest } : null, across: fair === "fair" ? { parts, valueOf: fairToAllOf } : null, beside: fair === "fairness" ? { parts, valueOf: fairnessOf } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
+  const each = timesHere(), isEach = comparesForEach(), losesAny = each && ((times, weights, count, keys) => { for (let place = 0; place < count; place++) if (times[place] - each.get(keys[place]) > ONE_LOSES_MINUTES) return 1; return 0; });
+  const shown = { needsEachPlace: isLongest || Boolean(fair) || isEach, mark: (shares ? shares.join() : "") + (isQuickest ? "|quickest" : isLongest ? "|longest" : fair ? "|" + fair : "") + (isEach ? "|for each, from " + here.tile + (each ? " " + [...each].join() : "") : ""), shares, longest: isLongest ? { parts, isQuickest } : null, across: fair === "fair" ? { parts, valueOf: fairToAllOf } : null, beside: fair === "fairness" ? { parts, valueOf: fairnessOf } : each ? { parts: partsThatCount(), valueOf: losesAny } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
   shown.summits = showsSummits();
   regionMap.setShown(shown);
   if (wantsSummits()) loadSummits();
@@ -374,6 +384,7 @@ function showValues(quietly) {
   shown.pictureMark = isLongest || fair || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), rangeMark(range)].join("|");
   shown.coloursOf = (values, beside) => {
     const numbers = fair === "fairness" ? (beside ? fairnessNumbersOf(beside, FAIRNESS_NUMBER, ALL_COLOURS.length - 1) : new Uint8Array(values.length).fill(NOT_YET_NUMBER)) : comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
+    if (each && beside && comparedWith === comparedWith) for (let tile = 0; tile < numbers.length; tile++) if (beside[tile] && isQuickerStep(numbers[tile] - NOT_YET_NUMBER - 1)) numbers[tile] = ONE_LOSES_NUMBER;
     if (range) for (let tile = 0; tile < numbers.length; tile++) if (!passes(values[tile], range)) numbers[tile] = ALL_COLOURS.length;
     return numbers;
   };
@@ -514,7 +525,7 @@ const passes = (value, range) => !range || !(value < range.from) && (!range.to |
 const rangeMark = (range) => (!range ? "0" : range.from ? range.from + "-" + range.to : String(range.to));
 const rangeText = ({ from, to }) => (!from ? "within " + timeText(to) : to ? timeText(from) + " to " + timeText(to) : timeText(from) + " or more");
 // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
-const NEW_COLOURS = [...ALL_COLOURS, settings.restGreys.colours[0], settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...FAIRNESS_COLOURS], FAIRNESS_NUMBER = NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length;
+const NEW_COLOURS = [...ALL_COLOURS, settings.restGreys.colours[0], settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...FAIRNESS_COLOURS, ONE_LOSES_COLOUR], ONE_LOSES_NUMBER = NEW_COLOURS.length - 1, FAIRNESS_NUMBER = NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length;
 // The same colours faded, for what is still that of the direction or day before.
 const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number), greyParts = partsOfColour(settings.notCalculatedYetColour);
 const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";

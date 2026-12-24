@@ -416,3 +416,6 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 .hoursAxis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
 .hoursAxis i { font-style: normal; }
 .hoursAxis i::before { content: attr(data-hour); }
+/* ON TRIAL (whom) */
+#compareLoses { display: block; margin-top: 2px; }
+#compareLoses::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; background: #8d8d8d; forced-color-adjust: none; }
