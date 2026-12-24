@@ -73,6 +73,7 @@ The settings of the three pairs across the sea stand in `LINKS.md`. Every machin
 
 ## Known traps
 
+- Ireland needs two maps: its own ends at the border of the Republic. `rebuild_paths.sh` cuts Northern Ireland out of Great Britain's map and joins it (`with_northern_ireland`, needs osmium-tool; the area is `walking/northern-ireland.geojson`). Without it half of the changes on foot are lost, and `house_walks.py` does not show it.
 - Never build Finland's days again with today's `prep/`, never run France's step "timetable" again: this rebuild touches no timetable at all.
 - `country-data/spain/link-france` holds 35 walks set by hand. They stay: compare after the link is made, put them back if they are missing.
 - Ship landings get walks of up to 3 km to trains and trams (`walking/harbour_walks.py`, second rule). It is part of "tables"; the line "ship stops: ..." says how many.
