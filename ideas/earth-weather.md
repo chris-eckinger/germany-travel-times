@@ -1297,6 +1297,28 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Files:** `earth-weather/stripes/lands.py` (calculates, with `border-stops/obs.c`, 75 seconds), `draw_lands.py`, `look.py`.
 
+## 33. When does Germany hang together? (works as a picture and a story; nothing for the map itself)
+
+**From network physics.** Percolation asks at which point many small pieces suddenly become one: grains of sand that let water through, or streets. For Britain, joining street corners that lie close together first gives cities, then regions, and Scotland comes last ([Arcaute and others 2016](https://arxiv.org/abs/1504.08318), most pages read; for Europe by distance, [Raimbault 2019](https://arxiv.org/abs/1903.07141), most pages read).
+
+**Carried over.** Two places are joined when the trip between them by public transport takes no longer than so many minutes. Then the limit goes up, minute by minute.
+
+![Germany in pieces at 30, 40 and 46 minutes](earth-weather/islands/islands.png)
+
+- **30 minutes:** islands around the cities. **40:** the west and south are one piece. **46: two large pieces are left, 58.5 million people in the west and 11.3 million in the east.** At 48 they join.
+- **The calculation knows no states.** Still, only 1.1% of the western piece live in the east (mostly around Magdeburg), and nobody in the eastern piece lives in the west.
+- **Another grid says the same** (areas of 8 km instead of 6, moved by 3 km): 60.6 million (0.5% from the east) and 12.1 million (all from the east), joined at 50.5 minutes by the railway over the Franconian Forest. So the split holds; the exact minute depends on the grid.
+- **It is not only empty land.** Joined by straight distance instead, with thinly settled areas left out step by step, the last large piece to join is Berlin with its surroundings alone (six of seven steps; in the seventh, with all areas, a western piece). The rest of the east belongs to the west before that.
+- **On Sundays the split is another one:** Hamburg joins Berlin at 46 minutes, and this northeast joins the rest at 53. Fewer places take part at all: 14% of the residents live in pieces under 10,000 people at 55 minutes, against 5% on weekdays.
+
+**Already known here:** trips across the former border take about 9 minutes longer than like ones beside it (living navigation 35), and 20% longer than the distance explains (hidden borders). New is that the border appears by itself, without being asked for.
+
+**Would a visitor notice?** On the map nobody would miss it. As a picture for a post or a newspaper it may be the strongest one of this branch: one sentence, three maps. A suggestion for the owner. The subject is delicate; the picture says how long trips take, not why.
+
+**Limits.** From the busiest stop of one area to that of another, so no way from the front door. Mean of 21 departures from 6 to 20 h and of both directions; a trip of more than 4 hours counts as 4 hours. One quick link is enough to join two pieces. 0.3% of the residents have no stop in their area. Germany only, trains and buses through neighbouring countries included. One timetable, January 2027; ferries missing in it (see missing ferries) leave gaps at the lower Elbe and Weser.
+
+**Files:** `earth-weather/islands/`: `nodes.py`, `near.c` with `run.sh` (35 minutes on four cores), `join.py`, `draw.py`; checks `state.py`, `share.py`, `distance.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1371,6 +1393,9 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Climate twins shown to lay people | 8 titles and abstracts | Already in living navigation 10 |
 | Epicentre from the order of arrival | [1981](https://doi.org/10.1785/bssa0710020541) (title only), 7 abstracts | Nothing for the map |
 | Uncertainty in words, corrected warnings | 12 (4 read, rest abstracts or summaries) | Sections 30 and 31; one good story, one small rule |
+| Percolation: when pieces become one | 14 titles, 2 read for the most part (2016, 2019), time scales of networks [2026](https://arxiv.org/abs/2606.21696) (parts) | **33** |
+| Several forecasts in one picture | [2026](https://osf.io/preprints/psyarxiv/w6q7u) (parts; two tests with 500 people each) | Many average in their heads, but many simply pick one, above all when the forecasts differ much. Two times side by side need a word on which one counts |
+| Quicker programs in weather and seismic models | 14 titles (list) | Shorter numbers and order in memory: both tried by other sessions |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
