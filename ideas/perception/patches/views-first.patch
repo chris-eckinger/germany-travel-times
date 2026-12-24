@@ -24,17 +24,17 @@ index e51017b2..04f3f3ab 100644
      } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
      else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && !nowPart() ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
 diff --git a/web/regionmap.js b/web/regionmap.js
-index e4b903af..2b77bb9d 100644
+index e4b903af..d566e9fa 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -234,26 +234,39 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -234,26 +234,40 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      worker.postMessage({ type: "start", regions, countries: regions.countries || null, canonical, tiles: null, ticketMode: job.ticketMode, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed(), isAhead: !target.size });
      return worker;
    }
 -  function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
 +  // Trial "viewsfirst": with several places a search is parked once all it can give to the view is there, and the next place begins. What lies out of
 +  // view follows for all of them, one after the other, when nothing in view is missing. The search program keeps the state of a parked search.
-+  const parked = new Set(), hasItsView = (one) => { for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || needsMinutes(chunk, one.key)) return false; } return true; };
++  const parked = new Set(), hasItsView = (one) => { if (!target.has(one.key)) return true; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || needsMinutes(chunk, one.key)) return false; } return true; };
 +  const waitsForOthers = () => shown.viewsFirst && ([...target.keys()].some((key) => searches.get(key) && !searches.get(key).isBegun) || [...parked].some((one) => !hasItsView(one)));
 +  function parkSearch() {
 +    const one = state.searching; if (!shown.viewsFirst || isLong() || !one || !one.hasRestWaiting || !search || !target.has(one.key) || !waitsForOthers() || !hasItsView(one)) return;
@@ -46,6 +46,7 @@ index e4b903af..2b77bb9d 100644
 +  }
 +  function endSearch() { clearTimeout(idleTimer); for (const one of [...parked]) { parked.delete(one); breakOffOne(one); } lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
    function searchNext() {
++    for (const one of [...parked]) if (!target.has(one.key)) dropSearch(one);
      if (isLong()) {
        breakOff();
        clearTimeout(idleTimer); state.waitingSearches = 0; lookAtList(); return;
@@ -71,7 +72,7 @@ index e4b903af..2b77bb9d 100644
      }).catch((error) => fail(error.message || error));
      onChange("search");
    }
-@@ -271,7 +284,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -271,7 +285,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      if (data.type === "arrived") { noteLoading(data.bytes); return; }
      if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
      if (typeof data.identifier === "string") { lists.fromSearch(data); return; }
@@ -80,7 +81,7 @@ index e4b903af..2b77bb9d 100644
      // The surroundings searched alone come first and can still improve: left out, so that no value changes on the screen.
      if (data.type === "profiles" && data.isFinal) {
        const starts = new Uint32Array(data.counts.length + 1); for (let station = 0; station < data.counts.length; station++) starts[station + 1] = starts[station] + data.counts[station] + (data.counts[station] & 1);
-@@ -279,7 +292,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -279,7 +293,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      }
      if (data.type === "profiles" && !data.isFinal) release(data.counts, data.pairs);
      if (data.type === "improved") for (const part of data.regions) lateParts.add(part);
@@ -89,7 +90,7 @@ index e4b903af..2b77bb9d 100644
    }
    // A part of the timetables came again (regionsearch.js, aroundSets): what was worked out with times that are better now is worked out again, and
    // stays on the map until then. Only few stations change, so they are compared one by one.
-@@ -378,14 +391,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -378,14 +392,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    const byIdentifier = (identifier) => { for (const one of searches.values()) if (one.identifier === identifier) return one; return null; };
    // A long list goes on with the sums that are there, so nothing may be left in them of a search that is broken off: better times could still have
    // come. The place itself is needed further on; under a new number no worker takes its former times for the present ones.
@@ -109,7 +110,7 @@ index e4b903af..2b77bb9d 100644
    function countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) found.add(key); } return found; }
    // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
    function forgetOldSearches() {
-@@ -464,6 +478,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -464,6 +479,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      clearTimeout(timer);
    }
    function takeKept(one, { pieces, about }) {
@@ -117,7 +118,7 @@ index e4b903af..2b77bb9d 100644
      if (state.searching === one) { if (search) search.postMessage({ type: "stop", identifier: one.identifier }); state.searching = null; }
      if (one.raw.some(Boolean)) outdate(one, new Set(index.regions.keys()));               // the store was slow, and a search has already handed over its first times
      Object.assign(one, { packed: pieces, raw: [], open: 0, position: about.position, isHome: about.isHome, access: about.access, isLookedUp: true, isBegun: true, isSearched: true, isPacking: true, isKept: true });
-@@ -587,7 +602,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -587,7 +603,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        lookAtList(); forgetFarChunks(now); checkDone(); return;
      }
      // While the map moves only a few regions are under way at a time, so that the workers always do what is needed now, not what was on the screen a second ago.
@@ -126,7 +127,7 @@ index e4b903af..2b77bb9d 100644
      askFor(neededChunks(), now, lead ? 5 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
      forgetFarChunks(now); checkDone();
    }
-@@ -912,7 +927,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -912,7 +928,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      } else if (message.type === "minutes") {
        const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
        for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); if (bringUpToDate(chunk) && isOnMap(message.region)) onChange(lead ? "tiles" : "values"); }
@@ -135,7 +136,7 @@ index e4b903af..2b77bb9d 100644
      }
    }
    // The stations a region can reach, in the order of its tiles' lists: the part of the timetables each lies in, and its number there.
-@@ -959,7 +974,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -959,7 +975,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      keepTimes(on) { wantsTimes = on; state.isDone = false; look(); },
      chunksInView: () => [...neededChunks()],
      listProgress: () => lists.progress(), describeList: () => lists.describe(),
