@@ -1314,6 +1314,21 @@ Maps in German television news and films: only theory and handbooks found, no tr
 
 **Result of the round:** no new idea that a visitor would miss, so nothing was built.
 
+### Fifth round, 24 December 2026: text on screen, games without sight, small maps, film in French and Japanese
+
+All abstracts only.
+
+| Read | What it says | For the page |
+|---|---|---|
+| [Fast subtitles, 2018](https://doi.org/10.1371/journal.pone.0199331) | 74 people, 12 to 20 characters per second: most read along and followed the picture; slow ones were read twice and annoyed, above all when people knew the language of the film. With an unknown language they preferred slower, shortened text | A yardstick for the films (18, 43): a line of 60 characters needs 3 to 5 seconds. The last sentence of 43 stays anyway; the lines before it change faster and need not all be read |
+| [Looking around in games without sight, 2021](https://doi.org/10.1145/3472749.3474768) | Blind players pushed a stick in a direction and heard what lies there. Their picture of the surroundings became more accurate than with a menu | The question is a real one: without sight the coloured map says nothing. Two trials exist: arrow keys that walk over the map (38, `claude/ideas-astro-physics`) and the map in words, by eight directions (23, `claude/ideas-living-navigation`). This study speaks for the first, or for both together. Nobody who needs it has tried either |
+| [Small maps in city games, 2017](https://doi.org/10.1080/10447318.2017.1418804) | With a small map players arrived sooner; with directions in words that named landmarks they knew the city better | Speaks for naming a known town beside a tile, as the trial `whereabouts` does |
+| [Large and small map together, 1999](https://doi.org/10.1037/1076-898x.5.1.54) | At first searching went best with both at once; after some practice the large one alone was as good | Nothing: our map can be zoomed |
+
+French: books and essays on space in films, theory without trials with viewers. Japanese: the search brought only English papers. Racing and sailing games: nothing about their maps.
+
+**Result of the round:** nothing new to build.
+
 ## Searched without use
 
 Japanese talks on loading in large games (CEDEC 2019, only the abstract; a talk on a console version, slide text searched for memory budgets, nothing found), Chinese articles on loading ahead by speed and direction (summary only), talks on open-world games (list of titles only).
