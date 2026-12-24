@@ -1,7 +1,7 @@
 // ON TRIAL (week): the four kinds of day of the chosen spot in one small grid, a row for each and a field for each hour, in the colours of the map.
 // From ideas/medical-imaging.md, 5zf. Draws only; main.js brings the minutes.
-import { colourOf, minutesOfTile, minutesText } from "./combine-01579d8300.js?v=01579d8300";
-import { settings } from "./settings-01579d8300.js?v=01579d8300";
+import { colourOf, minutesOfTile, minutesText } from "./combine-a0879c4c22.js?v=a0879c4c22";
+import { settings } from "./settings-a0879c4c22.js?v=a0879c4c22";
 
 const HOURS = 24, SHORT = { weekday: "Mon–Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" }, LONG = { weekday: "Monday to Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
 let box = null, shown = null, picked = null;           // picked: { kind, hour } of the field that was pressed

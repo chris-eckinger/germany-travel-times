@@ -4,8 +4,8 @@
 // One entry per list: places with their weights, direction, day and ticket together make its name. Its pieces are the sums of one class of
 // one region each, packed by a tile worker (packSums), without any loss. They are read in one go (a few MB) and unpacked when they come into view. What is
 // worked out later in the same list is added to the entry once the map has been quiet for a moment.
-import { sendThrough } from "./data-01579d8300.js?v=01579d8300";
-import { inflate, sizeOf } from "./keptsearches-01579d8300.js?v=01579d8300";
+import { sendThrough } from "./data-a0879c4c22.js?v=a0879c4c22";
+import { inflate, sizeOf } from "./keptsearches-a0879c4c22.js?v=a0879c4c22";
 // All of Germany with its surroundings, as a phone shows them, takes 17 MB with 49 places.
 const LARGEST_ENTRY = 40e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 3000;            // WebKit takes 1 to 2.5 s for the answer while the page starts
 // Names that begin like this are lists; keptsearches.js counts them apart.
@@ -130,6 +130,8 @@ export function createKeptLists(page) {
     isComing: (region, name) => Boolean(list && list.coming.has(idOf(region, name))),
     names: () => (list && list.name ? [list.name] : []),
     clear() { clearTimeout(quietTimer); if (list) { list.pieces.clear(); list.isChanged = false; } },
+    // The workers have been replaced: nothing they were asked is answered any more.
+    forgetRequests() { for (const resolve of requests.values()) resolve({ packed: null, sums: null, gaps: [] }); requests.clear(); },
     fromWorker(message) { const resolve = requests.get(message.request); requests.delete(message.request); if (resolve) resolve(message); },
   };
 }

@@ -1,8 +1,8 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings-01579d8300.js?v=01579d8300";
-import { bringStyle, openStreets } from "./streets-01579d8300.js?v=01579d8300";
-import { mercatorHeight } from "./tiles-01579d8300.js?v=01579d8300";
+import { settings } from "./settings-a0879c4c22.js?v=a0879c4c22";
+import { bringStyle, openStreets } from "./streets-a0879c4c22.js?v=a0879c4c22";
+import { mercatorHeight } from "./tiles-a0879c4c22.js?v=a0879c4c22";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -492,7 +492,7 @@ export function createMapView(container, handlers) {
     setPlaceDots(places, isAwaited) {
       const isMany = places.length > 12;
       placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
-        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
+        properties: { name: name.split("\n").map((one) => (one.length > 24 ? one.slice(0, 23).trimEnd() + "…" : one)).join("\n"), time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
       const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
       if (isAwaited) return !source ? Promise.resolve(false) : new Promise((resolve) => { const done = () => { clearTimeout(timer); resolve(true); }, timer = setTimeout(() => { map.off("idle", done); resolve(false); }, 8000); map.once("idle", done); map.triggerRepaint(); });
     },

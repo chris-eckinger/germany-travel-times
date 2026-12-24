@@ -1,7 +1,7 @@
 // ON TRIAL (ticket): "Where is the D-Ticket enough?", one line for the chosen spot. Idea: ideas/earth-weather.md, 14.
 // Abroad the switch "D-Ticket only" counts all public transport, so the line only speaks of Germany, and says so when one end lies elsewhere.
-import { minutesText } from "./combine-01579d8300.js?v=01579d8300";
-import { settings } from "./settings-01579d8300.js?v=01579d8300";
+import { minutesText } from "./combine-a0879c4c22.js?v=a0879c4c22";
+import { settings } from "./settings-a0879c4c22.js?v=a0879c4c22";
 
 // withAll, withTicket: the mean minutes over the hours that count. isTicketShown: the map shows "D-Ticket only". isAllInGermany: both ends lie there.
 export function ticketText(withAll, withTicket, isTicketShown, isAllInGermany) {

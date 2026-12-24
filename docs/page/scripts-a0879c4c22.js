@@ -3,7 +3,7 @@
 const OTHER_LETTERS = /[\u0370-\u03ff\u1f00-\u1fff\u0400-\u04ff]/, STATION = /^(главный |центральный |жд |ж д |головний |центральна |κεντρικοσ |σιδηροδρομικοσ )*(вокзал|гара|σταθμοσ)$/;
 export const scriptKey = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 let names = null, coming = null;
-const bringNames = () => (coming = coming || import(new URL("townscripts-01579d8300.js?v=01579d8300", import.meta.url).href).then(({ TOWN_SCRIPTS }) => { names = new Map(); for (const town of TOWN_SCRIPTS.split(";")) { const [own, ...others] = town.split(","); for (const name of others) names.set(name, own); } }).catch(() => { coming = null; }));
+const bringNames = () => (coming = coming || import(new URL("townscripts-a0879c4c22.js?v=a0879c4c22", import.meta.url).href).then(({ TOWN_SCRIPTS }) => { names = new Map(); for (const town of TOWN_SCRIPTS.split(";")) { const [own, ...others] = town.split(","); for (const name of others) names.set(name, own); } }).catch(() => { coming = null; }));
 export async function inLatinLetters(question) {
   if (!OTHER_LETTERS.test(question)) return question;
   await bringNames(); if (!names) return question;

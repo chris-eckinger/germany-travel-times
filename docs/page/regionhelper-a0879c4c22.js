@@ -1,12 +1,13 @@
 // One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
-import { settings } from "./settings-01579d8300.js?v=01579d8300";
-import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data-01579d8300.js?v=01579d8300";
-import { ofFeed } from "./countries-01579d8300.js?v=01579d8300";
-import { walkFrom } from "./directwalk-01579d8300.js?v=01579d8300";
-import { withWalks } from "./regions-01579d8300.js?v=01579d8300";
-import { writeTimes } from "./shorttimes-01579d8300.js?v=01579d8300";
+import { asStep, isGettingOn } from "./progress-a0879c4c22.js?v=a0879c4c22";
+import { settings } from "./settings-a0879c4c22.js?v=a0879c4c22";
+import { fetchDataFile, noteUsualSpeed, isLoading, onLoading, onTrickling, release, releaseDataFile } from "./data-a0879c4c22.js?v=a0879c4c22";
+import { ofFeed } from "./countries-a0879c4c22.js?v=a0879c4c22";
+import { walkFrom } from "./directwalk-a0879c4c22.js?v=a0879c4c22";
+import { withWalks } from "./regions-a0879c4c22.js?v=a0879c4c22";
+import { writeTimes } from "./shorttimes-a0879c4c22.js?v=a0879c4c22";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
@@ -276,10 +277,10 @@ const jobs = {
 // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
 let earlier = Promise.resolve();
 onLoading((loaded) => self.postMessage({ loaded }));
-self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
+self.onmessage = ({ data }) => { if (data.job === "isBusy") self.postMessage({ id: data.id, memoryBytes: engine ? engine.memory_bytes() : 0, isBusy: isLoading() || isGettingOn() }); else if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
 async function work(data) {
   try {
-    const answer = await jobs[data.job](data), handed = [];
+    const answer = await asStep(() => jobs[data.job](data)), handed = [];
     if (answer.minutes) handed.push(answer.minutes.buffer);
     if (data.job === "region" && answer.profiles) handed.push(answer.profiles.lengths.buffer, answer.profiles.pairs.buffer);
     if (answer.counts) handed.push(answer.counts.buffer, answer.bytes.buffer, answer.starts.buffer);
@@ -287,3 +288,4 @@ async function work(data) {
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
 }
+postMessage({ isHere: true });                                          // sureworker.js: the program runs
