@@ -1,22 +1,22 @@
 {
  "weekday": {
   "before": "b8f225b68e",
-  "after": "2159395f83",
+  "after": "eb18f9bece",
   "trips": 41
  },
  "friday": {
   "before": "8a332928b1",
-  "after": "ce3990fdf2",
+  "after": "f207ad1e47",
   "trips": 41
  },
  "saturday": {
   "before": "fb9e36458b",
-  "after": "d8c205e6a0",
+  "after": "3706f5a9f8",
   "trips": 42
  },
  "sunday": {
-  "before": "a9a1d35010",
-  "after": "a9a1d35010",
+  "before": "87d3647f98",
+  "after": "87d3647f98",
   "trips": 0
  }
 }

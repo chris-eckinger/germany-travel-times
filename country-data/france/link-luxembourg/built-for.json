@@ -9,12 +9,12 @@
   }
  },
  "france": {
-  "stations": "da5b77a823850010059de551e7cfb2de2a6cf2387f1ebf6821f558309fc766ed",
+  "stations": "36db89600dedff6df2f201f9825a6eabb5ae85825d5e4510c61dcb657ec75240",
   "days": {
-   "weekday": "2159395f83",
-   "friday": "ce3990fdf2",
-   "saturday": "d8c205e6a0",
-   "sunday": "a9a1d35010"
+   "weekday": "eb18f9bece",
+   "friday": "f207ad1e47",
+   "saturday": "3706f5a9f8",
+   "sunday": "87d3647f98"
   }
  }
 }
