@@ -837,3 +837,19 @@ Program: `trials/home-by-hour/`.
 **Even smaller step, without a new file:** wait 0.5 s instead of 4 s for the station (`searchWaitForStationsMilliseconds`). One number; the answer comes about 3.5 s sooner on a first visit, but still without the station. Calculated, not tried.
 
 **Fits together with** "First letters": the same file could carry one number per station, its trains per day, for the better order.
+
+**Built as a patch** (24 December): `trials/light-names/light_names.patch`, on step B with 22 countries, order as in "First letters". It replaces the first trial. The packed page of step B, seconds after the last letter:
+
+| Line | Address search answers after | Step B | With the patch |
+|---|---|---|---|
+| 8 Mbit/s | 0.2 s | 4.8, without the station | **0.8**, with it |
+| 8 Mbit/s, typed right after opening | 0.2 s | 5.3, without the station | **1.3**, with it |
+| 50 Mbit/s | 0.2 s | 3.5 | **0.8** |
+| 8 Mbit/s | 1.5 s | 6.3, without the station | station **1.3**, all 1.9 |
+| 8 Mbit/s | never | 15.5 | stations **1.3**, stops 17.7 instead of 15.9 |
+
+- Of 300 station names, 296 give the same first four stations as the large files. The 18 fixed questions are all good with both.
+- One small file missing: the search goes on without that country's stations. The main one missing: as before.
+- Sources that ask for the same licence have files of their own: Slovenia, France, Paris and Lyon. The question about licences above is settled that way.
+- With the names by region of step B, a visitor for whom the address search answers no longer needs the 13 MB for searching or tapping.
+- Not tested: a real phone, Safari, Firefox, a complete run of `pack_all.sh`.
