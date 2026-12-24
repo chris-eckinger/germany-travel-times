@@ -4,7 +4,7 @@ What did the makers of the first travel-time maps know, and which of their table
 
 ## Decisions waiting
 
-Two pictures are ready as stories beside the page: `three_countries.png` (section 2) and `leipzig.png` (section 1). Whether and when to use them is the owner's choice.
+Three pictures are ready as stories beside the page: `three_countries.png` (section 2), `leipzig.png` (section 1) and `nine_lines.png` (section 3). Whether and when to use them is the owner's choice.
 
 ## 1. Our measure is from 1911 (a find, checked in the original)
 
@@ -68,9 +68,32 @@ One look and one scale for France (Paris 1900), Great Britain (London 1888) and 
 
 **Limits.** Berlin to Hannover takes 2 h 50. The line is being rebuilt from 2 October 2026 to 11 December 2027, closed in sections, and the long-distance trains go by Magdeburg, 60 to 80 minutes longer ([Deutsche Bahn, plan from 13 December 2026](https://lehrte-berlin.deutschebahn.com/verkehrskonzept/fernverkehr.html) and [start page of the project](https://lehrte-berlin.deutschebahn.com/), both without a date of their own, read on 24 December 2026). The press agency dpa wrote of a full closure for 14 months ([2 October 2026](https://www.volksstimme.de/panorama/bahnstrecke-hannover-berlin-seit-dem-morgen-gesperrt-4330412)); the railway's own page is newer and more exact, so the pictures say "building works", not "closed". For Görlitz building works were not looked up, so it should not be told as a story. The countries are not a race: each old table chose its own towns, at different distances.
 
-**More countries.** Part II of the British book lists the best expresses of most European countries in 1888. Best next source for the same picture elsewhere.
+**Walks.** Today's times here come from the page's calculation and hold the walk to the platform and from it, some 10 minutes in all, sometimes more; the old ones run from station to station. For the short trips (Brighton, Dresden) the gain is therefore larger than drawn. Section 3 avoids this.
 
-## 3. Other ideas of the old makers
+## 3. Nine countries, one line each
+
+![One line per country, 1888 and today](old-time-maps/nine_lines.png)
+
+Part II of the same British book gives timetables of the best expresses abroad. One main line for each country with cleared data, every figure read in the scan:
+
+| Line | 1888 | Today | Times as fast | Page |
+|---|---|---|---|---|
+| Paris to Bordeaux | 8:32 | 2:07 | 4.0 | 110 |
+| Odense to København | 4:20 | 1:08 | 3.8 | 144 |
+| Stockholm to Malmö | 13:20 | 4:25 | 3.0 | 158 |
+| Berlin to Hamburg | 4:29 | 1:51 | 2.4 | 122 |
+| London to Edinburgh | 8:30 | 4:03 | 2.1 | 6 |
+| Praha to Brno | 4:15 | 2:10 | 2.0 | 147 |
+| Oostende to Brussel | 1:55 | 1:05 | 1.8 | 100 |
+| Dublin to Cork | 4:05 | 2:28 | 1.7 | 143 |
+| Rotterdam to Amsterdam | 1:10 | 0:43 | 1.6 | 99 |
+
+- **What it shows:** a new fast line (France) or a bridge in place of a ship (Denmark) makes trips four times as fast; improving an old line makes them about twice as fast.
+- **Fair comparison:** both sides are one direct train, departure to arrival, without walks and without the wait. My first try used the page's shortest trip and gave 1:08 for Rotterdam to Amsterdam, "no faster than in 1888". That was wrong: 25 minutes of it were walks and a change from tram to train. **Lesson: against an old timetable, set a timetable, not a door-to-door time.**
+- **Limits:** one line does not stand for a country, so no ranking of countries should be told. The French train of 1888 was a luxury train twice a week. Prices then and now are not compared. Building works were not looked up for each line. Sweden's data is partly of 14 January.
+- **Not drawn, no cleared data:** Austria, Hungary, Italy, Switzerland, Portugal; Spain's line to Madrid and Norway's slow one (page 179) were not tried.
+
+## 4. Other ideas of the old makers
 
 Read by a helper in the texts, not checked again unless marked above.
 
@@ -86,13 +109,14 @@ Read by a helper in the texts, not checked again unless marked above.
 
 ## Map of the reading
 
-- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 56 to 62, 67 to 72), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain).
+- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 56 to 62, 67 to 72), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain; pages 99 to 161 for the countries of section 3).
 - **Read by a helper:** Hassinger 1910, Galton 1881, Paullin 1932 (scan CC BY-NC-SA, not to be shown), Bartholomew 1906 (the same), Jackman 1916.
-- **Open:** part II of Foxwell and Farrer; Penck 1887, Krauske 1901, Lorenz 1908 (Königsberg 1819, 1868, 1907), a Czech map of Bohemia 1904 (originals not found); Riedel's and Schjerning's own coloured maps (missing in the scans).
-- **Found nothing (single searches):** maps from Sweden, Finland, Russia, Italy; tables for Norway, Denmark, Finland, the Netherlands, Belgium.
+- **Open:** Penck 1887, Krauske 1901, Lorenz 1908 (Königsberg 1819, 1868, 1907), a Czech map of Bohemia 1904 (originals not found); Riedel's and Schjerning's own coloured maps (missing in the scans).
+- **Found nothing (single searches):** maps from Sweden, Finland, Russia, Italy; a national table for Norway, Denmark, Finland, the Netherlands or Belgium (single lines: section 3).
 - **Refused automated access, left alone:** HathiTrust, Gallica, doria.fi.
 
 ## Running it
 
 1. `three_countries.png`: inputs with Germany and Great Britain (`export_inputs.mjs`, see `fair-division.md`, "Running it"), GeoNames files DE, GB and FR, then the three steps in the first lines of `then_and_today.py`.
 2. `leipzig.png`: put `inputs.h` beside `whole_day.c`, `cc -O3 -march=native whole_day.c -lm -o whole_day`, then the steps in the first lines of `leipzig.py` (6 seconds).
+3. `nine_lines.png`: inputs with the nine countries (two exports are enough), then the two steps in the first lines of `nine_lines.py` (one minute).
