@@ -38,7 +38,7 @@ Checked: its own check, 17 of 17, also that no line appears during "Where is it 
 ## What speaks against it
 
 - One more line on a card that is already long.
-- The page keeps the exact times of one more tile in memory. How much that is on a phone has not been measured.
+- The page keeps the exact times of one more tile in memory. No difference was found in memory or time (below).
 - "Where is it quicker than here?" also compares, for the whole map. The line is for two towns; whether visitors want both is open.
 - Each person's time to the earlier town is still missing. The tap back shows it.
 

@@ -32,6 +32,13 @@ Reading depth: **FULL** = full text read; **PARTS** = parts of the full text rea
 13. **Heinrichs 2025.** https://doi.org/10.4236/jtts.2025.151005 ABSTRACT. One cyclist (n=1): 29% area difference in the 20-minute isochrone. Very weak.
 14. French: a Lecfc article on what isochrone maps hide, https://www.lecfc.fr/new/articles/235-article-4.pdf SNIPPET. Dutch: thesis on dynamic isochrone maps, https://studenttheses.uu.nl/handle/20.500.12932/26910 SNIPPET (static maps ignore variation over the day). No user test found in French, Dutch, Japanese or Chinese on isochrone maps.
 
+### Added on 24 December 2026
+
+- **Giske, Hruby, König and others 2026, KN Journal of Cartography.** https://link.springer.com/article/10.1007/s42489-026-00229-0 FULL (methods, results, limits). 39 students of geoinformation, 344 trials on 24-inch screens: find the one area whose colour differs between two maps. In the hard task hexagons were fastest: 20 s against 29 s for squares and 85 s for municipalities with a slider, 88, 153 and 305 s with two maps side by side. A slider on one spot beat two maps side by side in the hard tasks; in the easy ones side by side gave fewer wrong clicks.
+  Limits: one changed area, no gradual colours, no phone, no lay people; the times spread widely. Supports two things the page already does (hexagons; day, evening and night change the same map in place). No new idea follows.
+- **Parantean 2025, master's thesis, Osnabrück and German Aerospace Center.** https://elib.dlr.de/216006/ PARTS (results). 14 people, a hexagon map of experiences in public transport with filters against four still pictures. Correct answers 77% and 84%, no significant difference; 57% preferred the interactive map, 21% the still one. The commonest complaint: no response while it loaded.
+  Limits: very small. Says again that waiting without a sign costs trust, which the page already deals with.
+
 ## B. Colour
 
 **B0. The present scale, measured (my calculation).** Hex values from the page's settings file, read only. CIE L* and colour difference (deltaE 1976); colour-blindness simulated with the Machado 2009 full-severity matrices, entered from memory. At full opacity; the page draws tiles at 0.68, which shrinks differences further. A simulation is not a user test. A second simulator (Viénot 1999) gave the same result for the closest pair.
@@ -155,3 +162,4 @@ Web search (some queries shortened here, marked ...):
 - Publisher copies refused (Taylor & Francis, IEEE, ScienceDirect, De Gruyter, Namur, lecfc and others): not bypassed; another open copy or the abstract was used, as marked.
 - Not read in full although relevant: Chen 2025 (closed), Ullah 2016 (open, download failed), Wilke 2013.
 - No reader study with several origins, on 24-hour means, or on phones with hexagon travel-time maps.
+- Searched on 24 December 2026 in OpenAlex: the 21 works on maps that cite [Plumlee and Ware 2006](https://vislab-ccom.unh.edu/pdfs/PlumleeWareZoom.pdf) (the 15 newest looked at); user studies of travel-time maps from 2025 on; comparing two spots on a phone map. Still no reader study of a travel-time map with several origins.
