@@ -75,7 +75,7 @@ The settings of the three pairs across the sea stand in `LINKS.md`. Every machin
 
 - Ireland needs two maps: its own ends at the border of the Republic. `rebuild_paths.sh` cuts Northern Ireland out of Great Britain's map and joins it (`with_northern_ireland`, needs osmium-tool; the area is `walking/northern-ireland.geojson`). Without it half of the changes on foot are lost, and `house_walks.py` does not show it.
 - Never build Finland's days again with today's `prep/`, never run France's step "timetable" again: this rebuild touches no timetable at all.
-- `country-data/spain/link-france` holds 35 walks set by hand. They stay: compare after the link is made, put them back if they are missing.
+- `country-data/spain/link-france` holds 35 walks set by hand. They stay, WITH THEIR TIMES: 18 to the ferry stop at Santander, 17 to Barcelone-Sants, recognised as the walks to these two stations whose time is that of the link in `7da2a2cd`. `link_pair.sh` keeps the walks but gives them slower times (117 -> 702 s for a tile 108 m from the stop), so compare the seconds after the link is made and put the old ones back.
 - Ship landings get walks of up to 3 km to trains and trams (`walking/harbour_walks.py`, second rule). It is part of "tables"; the line "ship stops: ..." says how many.
 - `great-britain/border-strip-paris.bin` holds French paths: it is made with France, not with Great Britain.
 - No step for check-in times for France or Great Britain.
