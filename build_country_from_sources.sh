@@ -64,7 +64,7 @@ for step in $steps; do
       else
         python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk" "$built/stations.raw.bin" "$output/tiles"
       fi
-      [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/built/stations.bin" "$output/tiles" "$built/stations.raw.bin"
+      [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/built/stations.bin" "$output/tiles" "$built/stations.raw.bin" --network "$graph" "$work/own_stations.bin" ${coast:+--island-component-nodes 10}
       python3 -I walking/add_timetable_walks.py "$output/tiles/footpaths.bin" "$built"
       cp "$tiles/land.geojson" "$output/land.geojson" ;;
     *) echo "unknown step $step"; exit 1 ;;

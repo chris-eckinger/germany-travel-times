@@ -51,6 +51,7 @@ for step in $steps; do
     walking)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
       rm -rf "$work/walk"; mkdir -p "$work/walk"
+      python3 -I walking/station_points.py "$work/walk_graph" "$data/built/stations.raw.bin" "$data/built/stations.walk.bin"
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
       walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
       python3 -I walking/pack_country.py finish "$work/tiles_on_land" "$work/walk/own" "$data/tiles"

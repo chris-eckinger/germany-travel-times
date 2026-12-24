@@ -1,0 +1,16 @@
+country	md5	bytes	state of the map	address
+germany	35e133b3cad3a60f9b88296e7df99779	4908995361	2026-12-23T21:21:27Z	https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/germany-latest.osm.pbf
+netherlands	d229cb609f5eaf8904bb357d74890499	1652680677	2026-12-23T03:11:51Z	https://download.openstreetmap.fr/extracts/europe/netherlands.osm.pbf
+belgium	10dc40c776ebe6c7782f3e87e581852c	827625888	2026-12-07T02:35:17Z	https://download.openstreetmap.fr/extracts/europe/belgium.osm.pbf
+denmark	8ebc7abdbed3965d626d2d89a376a087	550634484	2026-12-23T03:20:04Z	https://download.openstreetmap.fr/extracts/europe/denmark.osm.pbf
+czechia	24123ddec2a40e22151ddb5f738188ce	1098045351	2026-12-23T03:19:05Z	https://download.openstreetmap.fr/extracts/europe/czech_republic.osm.pbf
+france	d7c8ff8c82fcead7f3e1a61cb8729d2a	5923302187	2026-12-19T02:30:46Z	https://download.openstreetmap.fr/extracts/europe/france.osm.pbf
+south-tyrol-trentino	71e923fe5a0b6a5e88a1033c2d52e1fe	2587773886	2026-12-23T03:27:10Z	https://download.openstreetmap.fr/extracts/europe/italy.osm.pbf
+spain	b96ef336addca00f8235a2aca963660e	1726859489	2026-12-23T03:01:48Z	https://download.openstreetmap.fr/extracts/europe/spain.osm.pbf
+great-britain	4fc98ec2476d6616447c0daa58f338ff	2641036124	2026-12-23T02:42:14Z	https://download.openstreetmap.fr/extracts/europe/united_kingdom.osm.pbf
+ireland	c05da01750291153225c1fe438c8f35b	378792276	2026-12-23T02:45:05Z	https://download.openstreetmap.fr/extracts/europe/ireland.osm.pbf
+norway	6a65c8c85871ec473de50c6efac3e1d5	1436133370	2026-12-23T03:18:06Z	https://download.openstreetmap.fr/extracts/europe/norway.osm.pbf
+sweden	e90d853413a5245ea7a870075e6228d4	1219202212	2026-12-23T03:18:06Z	https://download.openstreetmap.fr/extracts/europe/sweden.osm.pbf
+finland	f47615cd0cc7ffeb3e331cdb309f320b	857715710	2026-12-19T02:30:46Z	https://download.openstreetmap.fr/extracts/europe/finland.osm.pbf
+slovakia	7d86bc26254f41987ed9b6ffc51d95c4	399826821	2026-12-23T02:56:36Z	https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf
+luxembourg	d332292903e481953a723fc124973499	56631697	2026-12-23T03:20:04Z	https://download.openstreetmap.fr/extracts/europe/luxembourg.osm.pbf

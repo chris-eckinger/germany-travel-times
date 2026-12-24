@@ -1,0 +1,5 @@
+{
+ "about": "For prep/listed_parts.py. Line 983: the operator's sheet of 1 September 2026 names 7:00 to 19:00, the file also has departures at 5:00, 6:00 and 20:00. Line 984: its only trip stands at 0:00, which is no time; the sheet names 9:00 to 16:00 and 18:00 to 19:00, and the operator sets the time after the booking.",
+ "hours": {"82137/983": [7, 19]},
+ "not": ["82137/984"]
+}

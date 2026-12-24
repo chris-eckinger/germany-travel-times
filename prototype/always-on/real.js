@@ -1,0 +1,18 @@
+// node real.js laptop|phone on|off <lat> <lon> <direction> [out]
+const fs=require("node:fs"),{execSync,spawn}=require("node:child_process"),{chromium}=require("playwright");const {address,serve}=require("../../checks/site/serve.js");
+const [size,regions,lat,lon,direction="to",out]=process.argv.slice(2);const S={laptop:{viewport:{width:1366,height:800}},phone:{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}};
+const KIND=process.env.KIND||"weekday",TICKET=process.env.TICKET||"all";
+const rss=()=>Math.max(0,...execSync("ps -eo rss,args --no-headers").toString().split("\n").filter(l=>l.includes("--type=renderer")).map(l=>Number(l.trim().split(" ")[0])))/1024;
+(async()=>{const server=await serve(fs.realpathSync(process.env.SITE||"../trial"));const b=await chromium.launch();const c=await b.newContext(S[size]);const p=await c.newPage();p.on("pageerror",e=>console.log("PAGE ERROR",e.message.slice(0,300)));p.on("console",m=>{if(m.type()==="error"&&!/ERR_|Failed to load/.test(m.text()))console.log("console",m.text().slice(0,300));});
+await p.route(u=>!u.href.startsWith(address),r=>r.abort());
+let peak=0;const w=setInterval(()=>{peak=Math.max(peak,rss());},300);
+const extra=process.env.HOME_ONLY?"":"&everywhere=on";
+await c.addInitScript(([lat,lon,direction,KIND,TICKET])=>{if(location.protocol==="about:")return;if(!localStorage.getItem("germany-travel-times-v1"))localStorage.setItem("germany-travel-times-v1",JSON.stringify({places:[{identifierText:"",name:"Test",weight:1,point:[Math.round(lat*1e7),Math.round(lon*1e7)]}],direction,kindOfDay:KIND,ticketMode:TICKET,prepareViews:false}));
+ globalThis.marks={shows:0};const t=setInterval(()=>{const g=globalThis.germanyTravelTimes;if(!g)return;const s=g.calculations.state,now=performance.now();if(!marks.page)marks.page=now;if(!marks.engine&&s.engine)marks.engine=now;if(!marks.first&&(g.tilesAhead()>0||g.countedPlaces()>0))marks.first=now;if(s.failure)marks.failure=s.failure;if(!marks.done&&g.countedPlaces()>0&&!s.running&&!g.calculations.openCount()&&g.tilesNotYet()===0)marks.done=now;},20);},[+lat,+lon,direction,KIND,TICKET]);
+await p.goto(address+"#trials=1"+extra+(regions==="on"?"&regions=on":""));
+await p.waitForFunction(()=>marks.done||marks.failure,null,{timeout:Number(process.env.WAIT)||230000}).catch(()=>console.log("NOT DONE"));
+const r=await p.evaluate(()=>{const g=globalThis.germanyTravelTimes;return g?{...marks,tiles:g.tiles.count,home:g.tiles.homeCount,stations:g.countries()&&g.countries().stationCount,places:g.state.places.length,finished:g.calculations.state.finished[0]}:{...marks,text:document.body.innerText.slice(0,400)};});
+for(const k in r)if(typeof r[k]==="number")r[k]=Math.round(r[k]);
+console.log(size,"regions "+regions,JSON.stringify(r),"peak",peak.toFixed(0),"MB");
+if(out&&!r.failure){const n=await p.evaluate(([KIND,TICKET])=>{const g=germanyTravelTimes,k=g.calculations.minutesInMemory({identifierText:g.state.places[0].identifierText,direction:g.state.direction,kindOfDay:KIND,ticketMode:TICKET});globalThis.k=k;return k?k.length:0;},[KIND,TICKET]);const f=fs.openSync(out,"w");for(let a=0;a<n;a+=24e6){const s=await p.evaluate(async([a,b])=>{const x=k.slice(a,b);const blob=new Blob([x]);return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(blob);});},[a,Math.min(n,a+24e6)]);fs.writeSync(f,Buffer.from(s,"base64"));}fs.closeSync(f);}
+await p.screenshot({path:`../real-${size}-${regions}.png`});clearInterval(w);await b.close();server.kill();process.exit(0);})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1)});

@@ -10,12 +10,12 @@ What is clear, what waits and for whom: `countries/licence-question.md`.
 
 | | In `country-data/romania/` |
 |---|---|
-| Trips Monday to Thursday / Friday / Saturday / Sunday, with about 100 buses of the railway | 1,761 / 1,792 / 1,553 / 1,551 |
+| Trips Monday to Thursday / Friday / Saturday / Sunday, with about 100 buses of the railway | 1,796 / 1,803 / 1,551 / 1,562 |
 | Stations, of these with trains | 1,692, 1,631 |
 | Residents within 1 km of a stop, straight line | 14% |
 | Residents within 3 km of a railway station, straight line | 49% |
 
-**Missing trains: Ferotrafic-TFI**: București to Constanța, Iași, Ungheni and Suceava, Brașov to Constanța and Ploiești. The page of its dataset names no licence. No station is lost, but some trips are slower on the map than in reality. The question is in `countries/licence-question.md`; after an OK take the company out of `companies_not_cleared` in the sources file and build again.
+**Missing trains: Ferotrafic-TFI**, București to Constanța, Iași, Ungheni and Suceava, Brașov to Constanța and Ploiești. The page of its dataset names no licence. No station is lost, but some trips are slower on the map than in reality. The question is in `countries/licence-question.md`; after an OK take the company out of `companies_not_cleared` in the sources file and build again.
 
 ## Build
 
@@ -55,12 +55,12 @@ The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-S
 
 | | Dates |
 |---|---|
-| **Trains** | **7, 8, 2 and 3 January 2027**, as in the other countries, so trains to Hungary and Bulgaria can be joined |
+| **Trains** | **14, 15, 16 and 17 January 2027**, see below. The map files still name 7, 8, 2 and 3 January, as for every country. When Bulgaria or Hungary is joined, check that the trains across the border still pair up |
 | Timișoara, Brașov, Suceava | 14 to 17 January, because their files treat 7 January as a holiday |
 | Bucharest, Iași, Galați, Buzău city, Satu Mare, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | 17 to 20 December 2026, because their files end between 30 December and 7 January |
 | All others | 7, 8, 2 and 3 January |
 
-6 and 7 January are public holidays in Romania. The four chosen days have the usual trains.
+**Trains: 14 to 17 January since 24 December 2026.** 1, 2, 6 and 7 January are public holidays in Romania. Before, the trains were taken from 7, 8, 2 and 3 January, and some that do not run on holidays were missing. The number of trains stays almost the same in the four weeks after 14 January, so these are ordinary days.
 
 **Clock:** all files are on the German clock, one hour behind Romanian time, `timetable.zip` too. A trip that would start before midnight stands in the kind of day before. `time_zone` in `countries.json` is Europe/Bucharest.
 
@@ -80,10 +80,11 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 
 ## Errors in the files, and what was done
 
-- **Weekdays in the railway file are mirrored.** The weekly pattern of trains that do not run daily has Friday and Saturday, Thursday and Sunday, Monday and Wednesday interchanged, except for eight patterns that are stored correctly. Single dates on which a train does not run are stored correctly. The repair (`weekdays` in the sources file) treats the two apart: the usual week is the most frequent one within six weeks before and after; a day that differs from it is kept as stored, all others are read mirrored. Tests:
-  - Against another conversion of the official data for the whole year 2025/26: nearly all train-days right after the repair. The eight patterns were found with these data, so this test is not fully independent.
-  - Against the days on which Astra Trans Carpatic says its trains do not run (published on its own website): all right. These trains run daily, so this tests the single dates, not the mirrored weeks.
-  - As stored, Saturdays would have more trains than weekdays; after the repair they have fewer.
+- **Weekdays in the railway file stand two days early.** The weekly pattern of trains that do not run daily has Monday's value on Saturday, Tuesday's on Sunday and so on, except for nine patterns that are stored correctly. Single dates on which a train does not run are stored correctly. The repair (`weekdays` in the sources file) treats the two apart: the usual week is the most frequent one within six weeks before and after; a day that differs from it is kept as stored, all others are read two days earlier.
+  - **Corrected on 24 December 2026.** Until then the repair mirrored the week, which is the same for trains from Monday to Friday, but exchanged Saturday and Sunday for the others; found by the independent tests. The cause: the rule had been made with another conversion of the official data (data.gov.ro-gtfs-exporter), which reads the days of the week from the wrong end and so has Saturday and Sunday exchanged itself.
+  - Test against the printed timetable book 2026/27, only trains with a plain list of weekdays in the notes: 148 of 152 train-days right (before 105). The other four belong to the trains 6442, 9119 and 18756, whose days in the file are unlike the book with any rule.
+  - The book also confirms patterns stored correctly (trains 4076, 4537, 5731, 9171, 18262). Most trains with these patterns have no usable note in it.
+  - Changed by the correction: the days of 141 trips. Stations, walks and tiles stayed the same.
   - If the publisher repairs the file, the rule must go. Compare a Thursday with a Saturday first.
 - **Train times** compared with the timetable Transferoviar Călători publishes itself: nearly all trains the same at every station.
 - **Rides that take up to 24 hours to the next stop** in the files made with the TransitData program (Bistrița, Craiova, Brăila, Oradea and others): one wrong value per line. Rides of an hour or more that would be slower than walking are replaced by the distance at 20 km/h; the start time is kept. In Bistrița and Craiova this touches many trips, so times there are less certain.
@@ -107,4 +108,4 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 ## Not checked
 
 - Bus times against an official planner. Trips of all sources were compared with the raw files by a separate script: first and last stop and time agree except for the repairs named above.
-- The mirrored weeks of 2026/27 against the railway's own planner: it has a robot check, and the official open data could not be reached.
+- The weekdays of trains without a plain list of days in the book, for example those of Astra Trans Carpatic and Softrans, whose trains run daily in the file: the planner of the railway has a robot check.

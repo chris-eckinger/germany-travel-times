@@ -19,10 +19,10 @@
    "licence": "OGL-ROU-1.0 for the timetable, ODbL for stop positions",
    "licence_url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf",
    "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
-    "saturday": "20270102",
-    "sunday": "20270103"
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
    },
    "weekdays": {
     "stored_correctly": [
@@ -32,6 +32,7 @@
      "0000011",
      "0000001",
      "0000010",
+     "0000110",
      "1000011",
      "1111000"
     ]

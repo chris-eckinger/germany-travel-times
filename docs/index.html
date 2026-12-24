@@ -14,25 +14,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>
-// A view with "D-Ticket only" opens on the previous version of the page, which has it.
-(function () {
-  function goOn() { if (/(^|[#&])ticket=deutschlandticket(&|$)/.test(location.hash)) location.replace("classic/" + location.search + location.hash); }
-  goOn(); addEventListener("hashchange", goOn);
-  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
-  try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
-})();
-</script>
 <link rel="icon" href="icon-1.svg" type="image/svg+xml">
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=5407a1acfe">
-<style>
-#ticketNote:not([hidden]) { background: rgba(252, 252, 251, 0.95); border-radius: 8px; }
-@media (max-width: 700px) { #ticketNote { padding: 6px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); } }
-body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
-</style>
+<link rel="stylesheet" href="style.css?v=e08dcb65c4">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -49,7 +35,6 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
     </div>
     <div id="searchResults" role="group" aria-label="Search results" hidden></div>
     <div id="finderNote" class="note" hidden></div>
-    <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
     <div id="selectionCard" hidden>
       <div class="selectionHead"><div id="selectionName"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
       <div id="selectionValues" class="note"></div>
@@ -64,7 +49,6 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
     </button>
     <div id="progressBar"><div id="progressFill"></div></div>
     <div id="panelBody">
-      <section><div class="note" id="classicNote">“D-Ticket only” isn’t here yet. Use it on the <a href="classic/">previous version</a>.</div></section>
       <section id="placesSection">
         <h2>Places</h2>
         <div id="listsRow">
@@ -75,11 +59,13 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
           <button id="listRename" type="button" class="quiet" hidden>Rename</button>
           <button id="listDelete" type="button" class="quiet" hidden>Delete</button>
         </div>
+        <div id="preparationNote" class="note" hidden><span id="preparationText"></span> <button id="preparationButton" type="button" class="quiet" hidden></button></div>
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
+        <div id="coarseNote" class="note" hidden><span id="coarseText"></span> <button id="coarseButton" type="button" class="quiet">Try the fine tiles</button></div>
         <div id="weightsHint" hidden>How many people, or how many trips, for each place? Only the ratio counts.</div>
         <div id="placesList"></div>
-        <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
+        <div id="awayNote" class="note" hidden><span id="awayText"></span> <button id="awayButton" type="button" class="quiet"></button></div>
         <div id="placesHint" class="note"></div>
       </section>
       <section id="showSection">
@@ -92,7 +78,9 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
+        <div id="countryRows"></div>
         <div id="coverage" class="note" hidden></div>
+        <div id="countriesWarning" class="note" role="status" hidden></div>
         <div id="countriesNote" class="note"></div>
       </section>
       <section>
@@ -115,6 +103,7 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
         <div id="calculationNow" class="note"></div>
         <div id="calculationList"></div>
         <div id="engineNote" class="note"></div>
+        <label id="prepareLabel" class="note"><input type="checkbox" id="prepareSwitch"> Prepare the other views of a saved list in the background (every direction, kind of day and ticket setting), so that switching is instant. It pauses whenever you need a calculation.</label>
         <div id="storedNote" class="note"><span id="storedText"></span> <button id="storedDelete" type="button" class="quiet" hidden>Delete them</button></div>
       </section>
       <section id="trialSection" hidden>
@@ -134,10 +123,10 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 
 <div id="legend">
   <div id="legendTitle"></div>
-  <div id="legendScale"></div>
+  <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div><div id="legendScale"></div>
   <div id="compareLegend" hidden></div>
+  <div id="legendGrey" hidden></div>
   <div id="legendNote"></div>
-  <div id="legendApart" hidden></div>
   <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
 </div>
 <div id="tooltip" hidden></div>
@@ -145,6 +134,6 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=5407a1acfe"></script>
+<script type="module" src="main.js?v=e08dcb65c4"></script>
 </body>
 </html>

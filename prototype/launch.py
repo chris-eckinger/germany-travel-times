@@ -12,7 +12,7 @@ Every later update of the new page (prototype/update_page.sh does all of it):
     launch.py --update <published folder> <folder of pack_trial.py> <target folder>
     launch.py --return <published folder> <earlier published folder> <target folder>      the way back to an earlier state of the new page
 With --without-old-trial the files of the trial before the launch go, all but trial/index.html.
-Only page/ and index.html change, and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
+Only page/ and index.html change, once classic/index.html (NOTE), and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
 that is open during the switch goes on with its own. Whether the page has "D-Ticket only" is read from its settings (TICKET_PAGE)."""
 import hashlib, json, os, pathlib, re, shutil, sys
 
@@ -66,6 +66,41 @@ WEBKIT = """  var staysNew = /(^|[#&])new=1(&|$)/.test(location.hash);
   var isWebKit = /^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"));
   if (isWebKit && !staysNew) { location.replace("classic/" + location.search + location.hash); return; }
 """
+# Without that forwarding, a net for the same browsers (no one could try the page on a real iPhone, which has less memory): a mark in the tab while the page calculates. A page that is left,
+# hidden or reloaded takes it away; if it is there at the start, the browser had ended the page, and this visitor goes on in the previous version, with the same view. "#new=1" is the way back.
+NET = """  // Safari and iPhones: if the browser ended this page while it was calculating, the visitor goes on in the previous version (classic/), which leads back here with "#new=1".
+  var MARK = "travel-times-v1-calculating", STOPPED = "travel-times-v1-stopped", tab = null;
+  try { if (/^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"))) tab = sessionStorage; } catch (error) { /* no storage */ }
+  if (tab) try {
+    if (/(^#|&)new=1(?=&|$)/.test(location.hash)) {
+      tab.removeItem(MARK); var rest = location.hash.replace(/(^#|&)new=1(?=&|$)/, "").replace(/^[#&]+/, "");
+      history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
+    }
+    if (tab.getItem(MARK)) {
+      tab.removeItem(MARK); tab.setItem(STOPPED, "1");
+      try {
+        var view = localStorage.getItem("travel-times-v1"), old = localStorage.getItem("germany-travel-times-v1");
+        if (view && view !== old) { if (old && !localStorage.getItem("germany-travel-times-v1-before")) localStorage.setItem("germany-travel-times-v1-before", old); localStorage.setItem("germany-travel-times-v1", view); }
+        if (tab.getItem("travel-times-v1-long-run")) tab.setItem("germany-travel-times-v1-long-run", "yes");
+      } catch (error) { /* full: the previous version opens with what it has */ }
+      location.replace("classic/" + location.search + location.hash); return;
+    }
+    tab.removeItem(STOPPED);
+    var look = function () { try { if (!document.hidden && document.body && document.body.dataset.busy === "yes") tab.setItem(MARK, "1"); else tab.removeItem(MARK); } catch (error) { /* full */ } };
+    document.addEventListener("readystatechange", function watch() { if (!document.body) return; document.removeEventListener("readystatechange", watch); new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ["data-busy"] }); look(); });
+    document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); addEventListener("pagehide", function () { tab.removeItem(MARK); });
+  } catch (error) { /* no storage */ }
+"""
+# What the previous version then says on top of its map.
+NOTE = """    <div id="stoppedNote" class="note" style="background: rgba(252, 252, 251, 0.95); border-radius: 8px; padding: 6px 10px" hidden>The new version stopped on this device, so this is the previous one. <a href="../#new=1">Try the new one again</a>.</div>
+    <script>
+    (function () {
+      try { if (!sessionStorage.getItem("travel-times-v1-stopped")) return; } catch (error) { return; }
+      var note = document.getElementById("stoppedNote"); note.hidden = false;
+      note.querySelector("a").addEventListener("click", function () { this.href = "../" + location.search + (location.hash ? location.hash + "&" : "#") + "new=1"; });
+    })();
+    </script>
+"""
 if "--front" in sys.argv:                         # launch.py --front <published folder> <target folder>: only this forwarding, put into the page that is live
     text = replaced((published / "index.html").read_text(), r"<script>\n(// [^\n]*\n)?\(function \(\) \{\n", lambda found: found[0] + WEBKIT, 1)
     new = set(); write("index.html", text); finish({"index.html"}); sys.exit()
@@ -97,6 +132,8 @@ if not update:
 kept = published / PAGE / "files.json"             # the files of the version before; what is older goes
 if update and kept.exists():
     before = set(json.loads(kept.read_text()))
+    for one in sys.argv:                           # --keep-also=<files.json of an earlier version>: two updates soon after each other
+        if one.startswith("--keep-also="): before |= set(json.loads(pathlib.Path(one.split("=", 1)[1]).read_text())) - {"files.json"}
     for path in list((target / PAGE).rglob("*")):
         if path.is_file() and str(path.relative_to(target / PAGE)) not in before: path.unlink()
 files = []
@@ -107,29 +144,49 @@ for path in packed.rglob("*"):
 scripts = {path.name: path.read_text().replace("travel-times-trial-", "travel-times-") for path in sorted(packed.glob("*.js"))}
 style, front = (packed / "style.css").read_text(), (packed / "index.html").read_text()
 if "germany-travel-times-v1" in "".join(scripts.values()): sys.exit("The new page uses the storage of the present one")
-stamp = hashlib.sha256("".join([*scripts.values(), style, front]).encode()).hexdigest()[:10]
+# Every German timetable after this one holds lines from other files, first the MVV's own, whose licence (CC BY) asks for the credit: no update without it.
+WITHOUT_MVV, MVV = "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933", "Münchner Verkehrs- und Tarifverbund GmbH (MVV)"
+isNewGermany = update and json.loads((packed / "manifest.json").read_text())["stations"]["identifier"] != WITHOUT_MVV
+if isNewGermany:                                   # Germany's credits come from web/ here, where they are changed together with the timetable
+    line = r"export const GERMAN_CREDITS = [^\n]*"
+    ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/mapview.js").read_text())
+    if not ours or MVV not in ours[0]: sys.exit("web/mapview.js does not credit the MVV")
+    scripts["mapview.js"] = replaced(scripts["mapview.js"], line, lambda found: ours[0], 1)
+stamp = hashlib.sha256("".join([*scripts.values(), style, front, pathlib.Path(__file__).read_text()]).encode()).hexdigest()[:10]
 own = f"-{stamp}" if update else ""                # main.js keeps its name: an open page looks for it in index.html to see whether the site has changed
 for name, text in scripts.items():
-    text = re.sub(r'(from\s+"\./[A-Za-z-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
-    text = re.sub(r'(new URL\("[a-z]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'((?:from\s+|import\(\s*|import\s+)"\./[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'(new URL\("(?:\./)?[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
     name = name if name == "main.js" else name.replace(".js", own + ".js"); write(f"{PAGE}/{name}", text); files.append(name)
 if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
-# Every German timetable after this one holds bus lines from the MVV's own file, whose licence (CC BY) asks for the credit: no update without it.
-WITHOUT_MVV, MVV = "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933", "Münchner Verkehrs- und Tarifverbund GmbH (MVV)"
 allowed = {"index.html"}
+if update and 'id="stoppedNote"' not in (published / CLASSIC / "index.html").read_text():
+    write(CLASSIC + "/index.html", replaced((published / CLASSIC / "index.html").read_text(), r'( *<div id="finderNote"[^\n]*\n)', lambda found: found[1] + NOTE, 1)); allowed.add(CLASSIC + "/index.html")
 notice = next((one.split("=", 1)[1] for one in sys.argv if one.startswith("--legal-notice=")), "")
 if update and notice:                              # this text instead of the published one; the mark of its style sheet stays
     mark = re.search(r'"notice\.css\?v=[0-9a-f]+"', (published / "legal-notice.html").read_text())
     if not mark: sys.exit("The legal notice has changed: notice.css")
     write("legal-notice.html", replaced(pathlib.Path(notice).read_text(), r'"notice\.css"', mark[0], 1)); allowed.add("legal-notice.html")
-if update and json.loads((packed / "manifest.json").read_text())["stations"]["identifier"] != WITHOUT_MVV:
-    if MVV not in scripts["mapview.js"]: sys.exit("The German timetable is a new one, but the page does not credit the MVV: GERMAN_CREDITS in mapview.js needs the text of web/mapview.js")
+if isNewGermany:
     line = r"<li><b>Germany</b>[^\n]*"
     ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/legal-notice.html").read_text())
     if not ours or MVV not in ours[0]: sys.exit("web/legal-notice.html does not credit the MVV")
     write("legal-notice.html", replaced((target / "legal-notice.html").read_text(), line, lambda found: ours[0], 1)); allowed.add("legal-notice.html")
     print("new German timetable, the MVV is credited on the map and in the legal notice")
+
+# The notice names the sources of the new page, from page/countries.json: classic/ has fewer countries, and their sources are all among these. Licence texts lie beside that file.
+if update:
+    text = (target / "legal-notice.html").read_text()
+    if f'fetch("{PAGE}/countries.json")' not in text:
+        text = replaced(text, r'fetch\("countries\.json"\)', f'fetch("{PAGE}/countries.json")', 1); text = replaced(text, r'href="countries\.json"', f'href="{PAGE}/countries.json"', 2)
+        text = replaced(text, r"linkTo\(licenceAddress, licence\)", "linkTo(new URL(licenceAddress, answer.url), licence)", 1); write("legal-notice.html", text); allowed.add("legal-notice.html")
+    known = json.loads((target / PAGE / "countries.json").read_text())["countries"]
+    lost = [name for name in json.loads((published / "countries.json").read_text())["countries"] if name not in known]
+    if lost: sys.exit(f"classic/ has countries whose sources the notice would not name: {lost}")
+    for country in known.values():
+        for source in (country["timetable"], country["residents_source"]):
+            if ":" not in source["licence_url"] and not (target / PAGE / source["licence_url"]).exists(): sys.exit(f"A licence is missing: {source['licence_url']}")
 
 ticketPage = re.search(r'TICKET_PAGE = "([^"]*)"', scripts["settings.js"])
 if not ticketPage: sys.exit("The page has changed: TICKET_PAGE")
@@ -140,7 +197,7 @@ GO_ON = """  // A view with "D-Ticket only" opens on the previous version of the
 """
 START = """<script>
 (function () {
-""" + (WEBKIT if "isWebKit" in present and "--with-webkit" not in sys.argv else "") + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
+""" + (WEBKIT if "isWebKit" in present and "--with-webkit" not in sys.argv else NET) + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
   try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
 })();
 </script>

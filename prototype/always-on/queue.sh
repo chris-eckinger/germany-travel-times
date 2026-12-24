@@ -1,0 +1,2 @@
+for s in 1 2 3; do for z in "friday saturday sunday sat" "saturday sunday weekday sun" "weekday friday saturday fri" "weekday-ticket weekday-ticket weekday-ticket wdt" "friday-ticket saturday-ticket sunday-ticket satt" "saturday-ticket sunday-ticket weekday-ticket sunt" "weekday-ticket friday-ticket saturday-ticket frit"; do set -- $z
+ ./sample2 ../europe part_b.i4 $1 $2 $3 3 10$s ../europe/q_$4_$s 3; done; done

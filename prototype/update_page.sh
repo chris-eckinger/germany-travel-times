@@ -3,10 +3,11 @@
 #     prototype/update_page.sh <commit with the packed page in docs/trial> <checkout of the published branch> <work folder> [laptop|phone]
 #     prototype/update_page.sh --publish <commit> <checkout> <work folder> "<commit message>"      only what was checked, on top of the state it was checked against
 #     prototype/update_page.sh --return <earlier commit of the published branch> <checkout> <work folder> "<commit message>"      the way back, at once
-# WITH_WEBKIT=1: Safari and iPhones get the new page again (else they stay on classic/ as long as the live page sends them there).
+# WITH_WEBKIT=1: Safari and iPhones get the new page again, with a net for the case that it stops there (NET in launch.py; else they stay on classic/ as long as the live page sends them there).
 # KNOWN_RIDES=<number>: with new timetables, exactly this many impossibly fast rides (checks/impossible_rides.py) were looked at and accepted.
 # RIDES_DATA=<absolute folder>: the country-data the page was packed from, if it is not the one here.
 # WITH_LEGAL_NOTICE=1: legal-notice.html is taken from web/ of the packed commit; what changes is printed.
+# KEEP_ALSO=<commit>: the files of this earlier version of the published branch stay too, for pages open since then (when updates follow each other quickly).
 # WITHOUT_OLD_TRIAL=1: the files of the trial before the launch go; trial/index.html stays and leads to the root.
 # In the work folder: packed/ and new/ and back/ (the way back to the state before); all are made afresh.
 set -euo pipefail
@@ -16,9 +17,9 @@ git -C "$checkout" fetch -q origin "$branch"; head=$(git -C "$checkout" rev-pars
 [ -z "$(git -C "$checkout" status --porcelain)" ] || { echo "The checkout has changes"; exit 1; }
 [ "$head" = "$(git -C "$checkout" rev-parse "origin/$branch")" ] || { echo "The checkout is not the published state"; exit 1; }
 unpack() { rm -rf "${work:?}/$3"; mkdir "$work/$3"; git -C "$checkout" archive "$1" "$2" | tar x -C "$work/$3"; }
-publish() {   # <folder>: only page/, index.html and legal-notice.html are taken over; trial/ only loses files, and only if the prepared folder has none of them
-  rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"; cp --remove-destination "$1/legal-notice.html" "$checkout/docs/legal-notice.html"
-  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html
+publish() {   # <folder>: only page/, index.html, legal-notice.html and classic/index.html are taken over; trial/ only loses files, and only if the prepared folder has none of them
+  rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"; cp --remove-destination "$1/legal-notice.html" "$checkout/docs/legal-notice.html"; cp --remove-destination "$1/classic/index.html" "$checkout/docs/classic/index.html"
+  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html docs/classic/index.html
   if [ "$(cd "$1/trial" && find . -type f)" = ./index.html ]; then git -C "$checkout" ls-files -z docs/trial ":!docs/trial/index.html" | xargs -0r git -C "$checkout" rm -q --; fi
   diff -rq "$checkout/docs" "$1"
   git -C "$checkout" commit -qm "$2" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; git -C "$checkout" push -q origin "HEAD:$branch"
@@ -40,9 +41,11 @@ if [ ! -d "$checkout/docs/page/$regions" ]; then   # new timetables: no ride may
   case "$found" in "No impossible ride"|"${KNOWN_RIDES:-none} impossible rides in all") echo "$found";;
     *) grep "^    " "$work/rides.txt" || true; echo "Stopped: ${found:-the check of the rides failed}"; exit 1;; esac
 fi
-python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"}
+[ -z "${KEEP_ALSO:-}" ] || git -C "$checkout" show "$KEEP_ALSO:docs/page/files.json" > "$work/keep-also.json"
+python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${KEEP_ALSO:+--keep-also="$work/keep-also.json"} ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"}
 [ -z "${WITH_LEGAL_NOTICE:-}" ] || diff "$checkout/docs/legal-notice.html" "$work/new/legal-notice.html" || true
 python3 -I "$here/prototype/launch.py" --return "$work/new" "$checkout/docs" "$work/back"
-cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff -rq "$checkout/docs/classic" "$work/new/classic"
+cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff "$checkout/docs/classic/index.html" "$work/new/classic/index.html" || true
+node "$here/checks/site/files_check.js" "$work/new"      # every file the page can ask for is there; a missing one stops here
 node "$here/checks/site/update_check.js" "$checkout/docs" "$work/new" "$work/back" ${4:-}
 [ -n "${4:-}" ] || echo "$commit $head" > "$work/passed"

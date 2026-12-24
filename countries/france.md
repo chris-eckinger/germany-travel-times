@@ -85,7 +85,7 @@ Buses, trams, metros: Thursday 7, Friday 8, Saturday 9 and Sunday 10 January 202
 The town networks came in (see "Gaps"), the days follow the common rules (`prep/wrong_places.py`), the walks are chosen by line.
 
 - **Numbers:** 135,416 stations instead of 116,340, numbered anew. Trips Monday to Thursday / Friday / Saturday / Sunday: 321,122 / 324,551 / 215,872 / 86,216 instead of 275,721 / 279,157 / 181,135 / 72,505. No trip of the version before was lost to a file that came in.
-- **On-demand buses:** trips that list a whole area at one minute come back with times that can be driven; 0 trips stay closed. Left out are 200 trips whose lists put more stops into one minute than a bus reaches in 90 minutes (mostly ZOU lines around Apt, Pertuis and Vaison-la-Romaine).
+- **On-demand buses:** trips that list a whole area at one minute come back with times that can be driven; 0 trips stay closed. Left out are 200 trips whose lists put more stops into one minute than a bus reaches in 90 minutes (mostly ZOU lines around Apt, Pertuis and Vaison-la-Romaine). Most of them are back since 24 December, see below.
 - **Rule 4 has a form for France alone** (`EVEN_PACE=yes`): stops that count on by the same one or two minutes at more than 60 km/h are a list as well. Trains are left out by the rule; coaches do not match, their rides take longer.
 - **Sundays:** a December Sunday stands in only for a file without any January trips. Vitré, Fougères, Haguenau, Niort and Riom have buses on the Sundays of Advent only. One network lost real Sunday service that way: Hop Bus (Cœur de Flandre), 10 trips; put right in the settings, takes effect with the next build.
 - **Check-in** of long ferries (`prep/ship_check_in.py`): Transmanche Ferries and Brittany Ferries 45 minutes, Corsica Linea 90. **Eurostar** between France and London 30 minutes: only the boarding for the other side of the Channel is earlier, and at a stop on the way (Lille, Brussels) only as far as the train stands there. `built/ship-check-in.json` says that it is in: never apply it a second time.
@@ -94,7 +94,7 @@ The town networks came in (see "Gaps"), the days follow the common rules (`prep/
 
 ### Version of 23 December 2026, evening
 
-In `country-data/france/` without links: the links with the neighbours are made again for these days, and older ones must never be used with them. Every station keeps its number (135,416; 286 of them no longer served), 1,518 new ones follow at the end.
+In `country-data/france/` with links made for exactly these days ("Joining"); older ones must never be used with them. Every station keeps its number (135,416; 286 of them no longer served), 1,518 new ones follow at the end.
 
 - **Stops that tiles lack** (`walking/missing_stops.sh`, ten rounds, with the small-island option the tables were made with): 5,889,904 walks added. Residents (of 64.8 million) who were 10 minutes or more slower than a neighbouring tile plus the way there, for an average place: 6,521,000 before, 114,000 after.
 - **Looked for walks over the sea** (`walking/check_sea_walks.py`): it lists 129 walks at 92 tiles. Those looked at one by one lie at the border, which it counts as sea, or lead around a bay (Gulf of Fos, Antibes, Lorient) and are as long as the way around it.
@@ -560,6 +560,28 @@ The last column counts the published version; "–" means that the file is not i
 - Seven bus stops on the mainland more than 500 m from a path were linked to the network (`walking/connect_stops.py`), none with trains. Small islands count with 10 nodes of path or more (`--island-component-nodes 10`): three did.
 - Border strips: `border-strip-north.bin` and `border-strip-south.bin` (25 km along the land border, cut at latitude 46.5) and `border-strip-ports.bin` (25 km around 18 ports with ferries abroad or to Corsica, `france-ports.txt`); one file would have been 122 MB. `timetable.zip` is packed with bzip2, which `unzip` and Python read; `land.geojson` is rounded to about a metre. Each is read by itself; they overlap where they meet, so no walk is lost.
 
+## On-demand buses put back on 24 December 2026
+
+About 43,000 residents in five squares had their nearest stop much farther away on foot than in the version before. **No journey was lost:** the stops that went were in the version before, but nobody could get on or off there, because `prep/invented_times.py` had closed their trips. The reason in four squares: on-demand buses whose list puts a whole area into one minute. The days were built before the common rule cut such lists into parts (`LISTED_PART` in `prep/wrong_places.py`); the older rule left them out. No bus or train with a fixed route was lost with them.
+
+- **Put back** with `prep/listed_parts.py` and `countries/france-listed-parts.json`, by the common rule: 2,683 parts of trips on Monday to Thursday, Friday and Saturday each, 105 on Sunday. Lines 983 (Pays d'Aigues, Pertuis) and 989 (Pays d'Apt) of ZOU, the on-demand buses around Vire, and those of Transp'Or (Mauguio). The departures are those of the file, on the hour; the way between the stops is driven at 40 km/h in a straight line. One has to book.
+- **Run a second time the same afternoon** on the days of that day's update (rides on demand at 40 km/h in lines 82664 RésaCCN and RésaPS and 39597/6003): no trip in common, the same parts and stations came out.
+- **Numbers:** 61 new stations behind number 136933, all new trips behind the last one, everything before unchanged. So the links and the additional set stay valid; `prep/refit_links.py` gave them the new fingerprints.
+- **Walks:** `walking/part_of_tiles.py` computed only the 44,090 tiles within 15 km of a stop concerned, on the same path graph (without `connect_stops.py` for the new stops). 110,196 walks and 132 changes on foot came in, none went.
+- **Line 983:** departures at 5:00, 6:00 and 20:00 stay out, because the [operator's sheet](https://zou.maregionsud.fr/public/media/file/2026-08/fh_ligne_983_web.pdf) names 7:00 to 19:00.
+- **Line 984 (Vaison-la-Romaine) stays out:** its only trip in the file stands at 0:00. The [sheet](https://zou.maregionsud.fr/public/media/file/2026-08/fh_ligne_984_web.pdf) names 9:00 to 16:00 and 18:00 to 19:00, Monday to Friday, and the operator sets the time after the booking, so there is no departure to show. That is the reason for the square north of Orange (Cairanne, about 8,400 residents) and the one near Vaison (about 1,300): the version before had stops there, with this one closed trip at midnight.
+- **School lines** 9303, 9304, 9400, 9401 and 9403 serve these villages at fixed times (file 82136). They are left out, because it is not known whether everybody may ride.
+- **Loiret (about 2,400 residents):** the stop is Place Ythier (47.713, 2.212) of line TAD 45-46. It is left out of its four trips, because the file puts it 2 minutes from a stop 14 km away.
+
+## For the next version
+
+- **After a new build** the common rule brings the on-demand buses back by itself, with line 984 at midnight and line 983 at 5:00, 6:00 and 20:00: leave these out again.
+- **Look at Place Ythier** (TAD 45-46): the 10 minutes to Tigy fit its place, so the 2 minutes on the other side are probably what is wrong.
+
+- **Load again in January** (only the Christmas holidays, or a December week, stood in the file): Compiègne, Vitrolles, Salon-de-Provence, Morlaix, Monaco; also Tulle, whose file ends on 31 December 2026.
+- **Leave out** line TEST1 (operator "Agence Ruban", 20 trips on a weekday).
+- **Town buses of Tulle, Guéret, Foix and Lons-le-Saunier: looked at on 24 December 2026, nothing missing.** They have few buses for a prefecture, but the days hold every trip of the published files (82379, 79483, 25381, 82415), line by line: Tulle 77 trips on a weekday, 48 on Saturday; Guéret 65, none; Foix 116, 62; Lons-le-Saunier 52, 33 (47 on a weekday other than Thursday). None runs on Sunday. The catalogue has no second town file for them. Not in any published file: the buses on demand of Guéret, and at Lons-le-Saunier the school lines S1 and S2 and a few special lines that a travel app lists.
+
 ## Joining
 
 **To repeat it.** Built data of Germany, Luxembourg, the Netherlands and Belgium are needed first, each with `stations.raw.bin`, `hops-<kind>.bin` and its walking graph. Put the French timetable file at `data/france/raw/timetable.zip`, then:
@@ -570,21 +592,23 @@ The last column counts the published version; "–" means that the file is not i
 4. Read the reports, then `checks/countries_lost.py` and `checks/countries_walks.py`. Six rides are lost or slower with the five countries, none of them because of France: a Trier train by 60 seconds (Mon-Thu, Friday) and the sleeper Koblenz - Wien (every kind of day).
 5. The set goes to `data/france/set-paris-lyon/`; then `package_countries.py` with every country of the site. To package without it, take `additional_sets` out of `countries.json` and correct the note.
 
-**Links of 23 December 2026, afternoon**, for the days with the town networks, made with `link_pair.sh` in two passes (`LINKS.md`); the second changed no station. Then `walking/keep_live_link_walks.py` put back walks of the published links that new stops with few trips had pushed out. They hold only for exactly these days and tiles (`built-for.json`).
+**Links of 23 December 2026, evening**, for the days and tiles of this version, made with `link_pair.sh` in two passes (`LINKS.md`; the pair with Spain in one); the second changed no station. Then `walking/keep_live_link_walks.py` put back walks of the published links that new stops with few trips had pushed out. They hold only for exactly these days and tiles (`built-for.json`). "Before" is the published link.
 
-| Pair | Joined trips Mon-Thu, before and now | Walks from tiles, before and now | Of them put back |
-|---|---|---|---|
-| Germany | 38, 16 | 41,560, 55,878 | 4,446 |
-| Belgium | 43, 43 | 89,739, 110,900 | 17,220 |
-| Luxembourg | 12, 12 | 10,572, 14,739 | 6 |
-| Netherlands | 7, 6 | 11,480, 12,834 | 0 |
-| Spain | 0, 0 | 37,975, 40,695 | 2,234 |
+| Pair | Joined trips Mon-Thu, before and now | Changes on foot, before and now | Walks from tiles, before and now | Of them put back |
+|---|---|---|---|---|
+| Germany | 16, 20 | 1,334, 2,506 | 53,415, 141,606 | 4,379 |
+| Belgium | 43, 43 | 912, 994 | 99,243, 256,700 | 14,000 |
+| Luxembourg | 12, 12 | 994, 1,012 | 14,166, 35,452 | 5 |
+| Netherlands | 6, 7 | 78, 94 | 12,685, 22,888 | 0 |
+| Spain | 0, 0 | 160, 232 | 37,600, 93,601 | 1,017 |
 
-Walks to stations with the Deutschlandticket put back: Germany 11,336, Belgium 477, Luxembourg 12,448, the Netherlands 6,668 (all it has).
-
-- **Germany, fewer joined trips:** the trains Offenburg - Strasbourg run through in the German file now; trains over the border there: 214 before and now. 24 coaches a day fewer come from the German days.
-- **Netherlands, one fewer:** the ten Eurostars Amsterdam - London stand in the Dutch file without the check-in, so both files' trains are kept. London with Amsterdam, Rotterdam and Brussels is 30 minutes too short on them until the Dutch days get the same rule.
-- **Marks of `countries_seams.py` at Germany (44), all read:** 31 trains that stand 5 to 8 minutes in Strasbourg, 7 that turn round in Köln, 6 Offenburg - Strasbourg; none joins two different trains.
+- **No ride inside a country is lost or slower** in any of the five pairs (`checks/countries_lost.py`), and `checks/links_fit.py` passes.
+- **Walks of the published link that are missing:** none with Luxembourg, the Netherlands and Spain. Germany 236, all from tiles that neither country has now, and 2 that are slower; Belgium 2, slower or gone. Eight changes on foot at Marseille-Saint-Charles had become one to two minutes slower and have their published times again; one change more than 250 m long is slower.
+- **Spain, by hand:** the pair was walked with the north and the south path strip together. Santander and Barcelona-Sants lie outside the path strip, so their walks are taken over from a Spanish stop beside. At Santander that made a home 6 minutes from the ferry 33 minutes away. The published times were put back for 35 walks (`Santander`, `Barcelone-Sants`); each is long enough for the distance.
+- **Fewer walks to stations with the Deutschlandticket** (Germany 40,007 to 37,785 for the large tiles, Luxembourg 18,885 to 16,560, Belgium 18,415 to 18,309, the Netherlands 1,151 to none): nearly all lead to stations where no trip in the pair's files counts for the ticket now (Perl in the file of Luxembourg, Howald, Bettembourg, the tram stop in Kehl; with the Netherlands no station near France at all). They were not put back; about 700 of some 23,000 lead to a station that still counts.
+- **London:** every train in the French and Dutch files has the check-in now; the 75 that stand in both have the same length within 12 minutes, but one (11:34 to Amsterdam, 15 minutes later in the Dutch file).
+- **Marks of `countries_seams.py`, all read:** Germany 57 (through trains that stand 4 to 12 minutes in Strasbourg, Forbach or Köln or turn round in Köln, and trains Offenburg - Strasbourg), Belgium 39 (Lille - Tournai and Lille - Kortrijk trains, buses that turn into Mouscron station), Luxembourg 22 (Metz - Luxembourg trains and a TGV under two names), the Netherlands 1 (Bourg-Saint-Maurice - Amsterdam, 13 minutes in Brussels), Spain none.
+- **Kept twice:** a few long-distance trains whose times differ between two files (6 a day with Germany, 3 with the Netherlands, 1 each with Luxembourg and Spain).
 
 **What France costs inside Germany.** Two rules make some German tiles slower for places around Kehl; with both undone in a test copy no tile was slower from Kehl, from Offenburg or to Berlin.
 - *Strasbourg's change time:* the fast way from Kehl to Karlsruhe and Frankfurt is by Strasbourg, with 5 to 7 minutes to change (arrive 13:04, ICE 13:09). With France on, Strasbourg has the change time of a very large French station, and that change no longer counts: from Kehl up to 16.7 minutes more on the average of a weekday, to Berlin up to 3.2 minutes from 383 tiles around Kehl.

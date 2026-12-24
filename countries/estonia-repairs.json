@@ -1,0 +1,6 @@
+{
+  "about": "As countries/finland-repairs.json.",
+  "repairs": [
+    {"stop": "Tamsalu", "beside": "Kiltsi", "within_seconds": 0, "calls": {"Tamsalu": 420}, "why": "Train RE34 on Sunday leaves Kiltsi and reaches Tamsalu, 9 km on, in the same minute, then takes 28 minutes to Tapa. The other trains take 7 minutes from Kiltsi to Tamsalu."}
+  ]
+}

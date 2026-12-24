@@ -9,17 +9,20 @@ export function compareSentence(here, places, isTo, isLongest) {
   const subject = isLongest ? "the longest trip " + (isTo ? "to " : "from ") + names + " is shorter than " + (isTo ? "from " : "to ") + here : (places.length > 1 ? "on average " : "") + (isTo ? "a quicker way to " + names + " than from " + here : "quicker to reach from " + names + " than " + here);
   return "<b>Blue:</b> " + subject + ". <b>Orange:</b> " + (isLongest ? "longer." : "slower.");
 }
-export const COMPARE_BORDERS = [-120, -60, -30, -10, 10, 30, 60, 120];          // minutes; a step holds its lower border
+const COMPARE_BORDERS = [-120, -60, -30, -10, 10, 30, 60, 120];          // minutes; a step holds its lower border
+// Near the place 10 minutes are a large part of the way, so there "about the same" ends at 5.
+const NEAR_MINUTES = 30, NEAR_BORDERS = COMPARE_BORDERS.map((border) => (Math.abs(border) === 10 ? border / 2 : border));
+export const compareBordersAt = (here) => (here <= NEAR_MINUTES ? NEAR_BORDERS : COMPARE_BORDERS);
 export const COMPARE_COLOURS = ["#062a5c", "#2f6fae", "#7fb2dc", "#c3dcef", "#fbfaf6", "#fbd9a8", "#f0a24a", "#c0640f", "#5e2a00"];
 
 // The colour number of every tile: firstNumber + step. A tile beyond 24 hours (no value) has the last step, "longer".
 export function compareNumbersOf(values, here, firstNumber) {
-  const numbers = new Uint8Array(values.length);
+  const numbers = new Uint8Array(values.length), borders = compareBordersAt(here);
   for (let tile = 0; tile < values.length; tile++) {
     const difference = values[tile] - here;
-    if (difference !== difference) { numbers[tile] = firstNumber + COMPARE_BORDERS.length; continue; }
+    if (difference !== difference) { numbers[tile] = firstNumber + borders.length; continue; }
     let step = 0;
-    while (step < COMPARE_BORDERS.length && difference >= COMPARE_BORDERS[step]) step++;
+    while (step < borders.length && difference >= borders[step]) step++;
     numbers[tile] = firstNumber + step;
   }
   return numbers;

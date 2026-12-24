@@ -1,0 +1,53 @@
+{
+ "about": "What happens to the trips calendar_end.py lists as missing: their calendar ends around New Year and nothing follows. Looked up on 23 December 2026. The first entry that fits a trip (operator, and line with name as a pattern) decides. \"carry_on\": true shows its December times in January. A trip called \"missing\" that no entry fits stops year_end.py; the others (holidays, new timetable) stay out unless an entry takes them. year_end.py writes the trips taken to year_end/<country>.tsv, which merge_sources.py reads. \"by_name\": lines named one by one, whose calendar may end from 18 December on; take the entry out as soon as the file has their new timetable.",
+ "finland": [
+  {"operator": "Savo-Karjalan Linja Oy", "line": "^540A ", "by_name": true, "carry_on": true, "why": "the calendar ends on 22 December, the end of the autumn term; no timetable for January found"},
+  {"operator": "Kuopion Tila-Auto Oy", "line": "^(82K|83|84|85|86) ", "by_name": true, "carry_on": true, "why": "the calendar ends on 22 December, the end of the autumn term; the winter timetable of Kuopio's region is valid from 12 August 2026 to 6 June 2027", "read": "https://vilkku.kuopio.fi/en/news/2026/vilkku-winter-timetables-effective-august-12-2026-changes-routes-and-services"},
+  {"operator": "Tilausliikenne Hanki Oy", "line": "^68UB ", "by_name": true, "carry_on": true, "why": "the calendar ends on 22 December, the end of the autumn term; no timetable for January found"},
+  {"operator": "A. Lamminmäki Oy", "carry_on": true, "why": "winter timetable valid from 7 August 2026 to 5 June 2027", "read": "https://lamminmaki.fi/reittiliikenne"},
+  {"operator": "Finferries", "carry_on": true, "why": "the timetable of 1 January to 31 March 2027 is out; its departures, on Thursday, Friday, Saturday and Sunday", "read": "https://www.finferries.fi/lauttaliikenne/lauttapaikat-ja-aikataulut/kasnas-hiittinen-aurora.html",
+   "departures": {
+    "weekday": {"Kasnäs": "06:30 08:00 09:00 11:30 15:00 16:35 18:30", "Hiittinen": "06:00 07:20 08:30 11:00 14:30 16:00 18:00"},
+    "friday": {"Kasnäs": "06:30 08:00 09:00 11:30 15:00 16:35 18:30 20:30", "Hiittinen": "06:00 07:20 08:30 11:00 14:30 16:00 18:00 20:00"},
+    "saturday": {"Kasnäs": "08:00 11:30 14:00 15:00 16:35 18:30", "Hiittinen": "07:30 08:30 12:00 14:30 16:00 18:00"},
+    "sunday": {"Kasnäs": "12:00 14:30 16:30 19:00", "Hiittinen": "11:30 14:00 16:00 18:30"}}},
+  {"operator": "Linjaliikenne Kivistö Oy", "carry_on": true, "why": "Forssa - Humppila: the town secures the line until the new regional traffic starts in summer 2027; runs daily", "read": "https://www.forssa.fi/asuminen-ja-ymparisto/joukkoliikenne-1558118806/"},
+  {"operator": "Liikenne Rundgren Oy", "line": "^500 ", "carry_on": true, "why": "ordinary line Rovaniemi - Pello, no notice of an end found"},
+  {"operator": "Liikenne Rundgren Oy", "carry_on": false, "why": "airport buses that follow the flights; the timetable of each month comes on the 20th of the month before", "read": "https://yllas.fi/en/arrival/"},
+  {"operator": "Eskelisen Lapin Linjat", "carry_on": false, "why": "airport and railway station buses that follow the flights and trains, with a timetable per month; January is not out", "read": "https://www.eskelisen.fi/en/airport-and-railway-station-transfers/"},
+  {"operator": "FlixBus", "carry_on": false, "why": "one line, Vaasa - Warsaw; the file has FlixBus's other lines until June, so this end looks meant"},
+  {"operator": "Savonlinja Oy", "carry_on": false, "why": "an extra trip on three days of the holidays; the line runs on in January"},
+  {"operator": "Vr", "carry_on": false, "why": "a train of the holidays; the trains of January are in the file"},
+  {"operator": "Bussi-Manninen Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Invataksi Niemi Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Jbus henkilöliikenne Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Matka-Kyllönen Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Pahkakankaan liikenne Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Peuran liikenne Ky", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Saaga travel Oy", "carry_on": true, "why": "no notice of an end found; the trip stands in the winter timetable"},
+  {"operator": "Salon Tilausmatkat Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Valkeakosken Liikenne Oy", "carry_on": true, "why": "no notice of an end found"},
+  {"operator": "Wiimax Oy", "carry_on": true, "why": "no notice of an end found; Kajaani 06:00 and Utajärvi 14:20 stand in the winter timetable"}
+ ],
+ "estonia": [
+  {"operator": "HANSABUSS AS", "line": "^(6541|6291) ", "by_name": true, "carry_on": true, "why": "the calendar for school days ends on 20 December; no timetable for January found"},
+  {"operator": "HANSABUSS AS", "carry_on": true, "why": "lines 6412 and 755, no notice of an end found"},
+  {"operator": "SEBE Aktsiaselts", "carry_on": true, "why": "line 329, no notice of an end found"}
+ ],
+ "latvia": [
+  {"operator": "Gulbenes-Alūksnes bānītis", "carry_on": true, "why": "the narrow-gauge train runs every day of the year, two trips each way", "read": "https://www.visitaluksne.lv"},
+  {"operator": "AS MK Autobuss", "carry_on": true, "why": "trial of a bus across the border, its calendar ends with 2026; no word found that it stops, so it is shown until the operator or the file says so", "read": "https://www.vidzeme.lv/parrobezu-autobusu-reisi-apliecinajusi-savu-nepieciesamibu-lemums-par-to-turpinasanu-vel-gaidams", "line": "^E7 ", "by_name": true},
+  {"operator": "ATG Bussiliinid OÜ", "carry_on": false, "why": "trial of a bus across the border, ends with 2026; whether it goes on is not decided", "read": "https://www.vidzeme.lv/parrobezu-autobusu-reisi-apliecinajusi-savu-nepieciesamibu-lemums-par-to-turpinasanu-vel-gaidams"},
+  {"operator": "SIA VTU Valmiera", "carry_on": false, "why": "both lines run on in January, at other times"}
+ ],
+ "lithuania": [
+  {"operator": "Vilkaviškio r. sav.", "carry_on": true, "why": "the buses run on and cost nothing from 1 January 2027", "read": "https://www.suvalkietis.lt/2026/12/16/vilkaviskio-rajone-ruosiamasi-nemokamo-viesojo-transporto-startui/"},
+  {"operator": "Jonavos r. sav.", "carry_on": true, "holidays_too": true, "why": "January is entered only in part: line 3 has the first eleven of its trips, at the same times. Saturday's timetable is that of 26 December, as the operator says", "read": "https://www.jonavosautobusai.lt/"},
+  {"operator": "Biržų r. sav.", "carry_on": true, "why": "timetables of 2022 and 2023 with an end entered at New Year, no notice of an end found"},
+  {"operator": "Kauno r. sav.", "line": "^M-189 ", "carry_on": true, "why": "timetable of 2025 with an end entered on 3 January, no notice of an end found"},
+  {"operator": "Kėdainių r. sav.", "line": "^(54-2|56|65|67) ", "carry_on": true, "holidays_too": true, "why": "no notice of an end found"},
+  {"operator": "Utenos r. sav.", "carry_on": true, "why": "line P64, daily since April 2025, no notice of an end found"},
+  {"operator": "Ukmergės r. sav.", "carry_on": false, "why": "one trip of line M 1, which runs on in January at other times"},
+  {"operator": "Vilniaus r. sav.", "carry_on": false, "why": "lines 108, 110 and 118 have a new timetable from 1 January, with fewer trips"}
+ ]
+}

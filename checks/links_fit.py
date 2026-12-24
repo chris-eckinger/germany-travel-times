@@ -1,4 +1,4 @@
-"""Every link in country-data must have been made for the timetables that lie there now; otherwise its numbers mean other stops and trips.
+"""Every link and every additional set in country-data must have been made for the files that lie there now; otherwise its numbers mean other stops, trips or tiles.
 
   python3 -I checks/links_fit.py        (from the repository folder; reads only)
 
@@ -44,5 +44,19 @@ for path in sorted(glob.glob("country-data/*/link-*/built-for.json")):
                 faults.append(f"{country} {kind}: trip {int(link[name].max())} of {trips}")
     wrong += bool(faults)
     print(f"{first} - {second}:", "; ".join(faults) or "fits")
+for path in sorted(glob.glob("country-data/*/set-*/set.json")):
+    country, described = path.split("/")[1], json.load(open(path))
+    now = {size: [content_hash(file) for file in sorted(glob.glob(f"country-data/{country}/tiles/{size}-*.bin"))] for size in ("coarse", "split")}
+    now["stations"] = content_hash(f"country-data/{country}/built/stations.bin")
+    faults = [part for part in {"coarse", "split", *described["built_for"]} if described["built_for"].get(part) != now[part]]
+    wrong += bool(faults)
+    print(f"{country}, set {described['key']}:", "made for other " + ", ".join(faults) if faults else "fits")
+for path in sorted(glob.glob("countries/*-drivable.json")):                     # lines on demand whose times a last step corrects
+    country = os.path.basename(path).removesuffix("-drivable.json")
+    record = f"country-data/{country}/built/drivable-lines.json"
+    done = json.load(open(record)) if os.path.exists(record) else {}
+    late = [kind for kind in KINDS if done.get(kind, {}).get("after") != content_hash(f"country-data/{country}/built/service-day-{kind}.bin")]
+    wrong += bool(late)
+    print(f"{country}, lines on demand:", f"prep/drivable_lines.py {country} has not run on " + ", ".join(late) if late else "fits")
 print("FAILED" if wrong else "PASSED")
 sys.exit(1 if wrong else 0)

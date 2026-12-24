@@ -5,23 +5,23 @@
  "days": {
   "weekday": {
    "date": 20270107,
-   "trips": 1761,
-   "hops": 24664
+   "trips": 1796,
+   "hops": 25144
   },
   "friday": {
    "date": 20270108,
-   "trips": 1792,
-   "hops": 25023
+   "trips": 1803,
+   "hops": 25294
   },
   "saturday": {
    "date": 20270102,
-   "trips": 1553,
-   "hops": 21879
+   "trips": 1551,
+   "hops": 21691
   },
   "sunday": {
    "date": 20270103,
-   "trips": 1551,
-   "hops": 21680
+   "trips": 1562,
+   "hops": 22049
   }
  },
  "tiles": {
@@ -59,10 +59,10 @@
    "licence": "OGL-ROU-1.0 for the timetable, ODbL for stop positions",
    "licence_url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf",
    "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
-    "saturday": "20270102",
-    "sunday": "20270103"
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
    },
    "weekdays": {
     "stored_correctly": [
@@ -72,6 +72,7 @@
      "0000011",
      "0000001",
      "0000010",
+     "0000110",
      "1000011",
      "1111000"
     ]
@@ -98,10 +99,10 @@
    "in_this_build": {
     "stops": 1692,
     "trips": {
-     "weekday": 1761,
-     "friday": 1792,
-     "saturday": 1553,
-     "sunday": 1551
+     "weekday": 1796,
+     "friday": 1803,
+     "saturday": 1551,
+     "sunday": 1562
     },
     "trips that repeat another": 1,
     "trips moved to the day before": 10
@@ -122,20 +123,20 @@
    "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
   },
   "built/service-day-friday.bin": {
-   "bytes": 40606,
-   "sha256": "d10a728865afeff5033d8b7e5e2a162eebd561961888033c655e56309de0454b"
+   "bytes": 40983,
+   "sha256": "7be4b16ad46ff012751fe35dfc711515311f09e7e99119339ad4338a628a9de2"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 37132,
-   "sha256": "4033fc3a73d8ececdd69b7fb94a3fbdb7e701b91342828b800a8dabe291e0de1"
+   "bytes": 36812,
+   "sha256": "02c23e99fd0087e60e82a198dfa784fa86dd72464ef799d097c6e52f381783c7"
   },
   "built/service-day-sunday.bin": {
-   "bytes": 36811,
-   "sha256": "e3822464332df6a0c8451a6fb102b29036194e259e3460bcf304ccbfc14ccd48"
+   "bytes": 37412,
+   "sha256": "1d39aa01ebf96e3dd796990fb94d7be273e75403cc8c672e3281b71cf67595ee"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 40327,
-   "sha256": "7176f0a0510880f498878b17aa37de5a67306b3566eda459806679a19da3036b"
+   "bytes": 40727,
+   "sha256": "6ef3b24cf1b02139c24bcd20f7339fc8365dedaf90314b1e1f7485efdfd0cc20"
   },
   "built/station-ids.txt.gz": {
    "bytes": 4799,
@@ -143,27 +144,27 @@
   },
   "built/stations.bin": {
    "bytes": 24679,
-   "sha256": "3ecf4050e84930db47edae0f3ad9ae774b408f01ba306ec6ef3cb9ecc0dd7902"
+   "sha256": "7f392ae0e09b3b6dc6cc17c8285ac906186a4f3ce28781449ff94650363d5db3"
   },
   "built/trip-facts-friday.tsv.gz": {
-   "bytes": 15139,
-   "sha256": "a8acccf8e87dee063f173370985b4ba2093fbbc5c6cc374a77c291fd5be681a4"
+   "bytes": 15227,
+   "sha256": "b97ea18e0f34e59698a78486fd69a67904ae9f283d0f3482086df05ab022bbcf"
   },
   "built/trip-facts-saturday.tsv.gz": {
-   "bytes": 13200,
-   "sha256": "98c2389beb4705efa72adc4fa92f3a3f62d0ecb9ded4f2fe4f7419a2039b57c1"
+   "bytes": 13205,
+   "sha256": "c3f1f7e1d2ae2e1bda60852ccc9648920204b1a960e0da765b507104811d7381"
   },
   "built/trip-facts-sunday.tsv.gz": {
-   "bytes": 13177,
-   "sha256": "e5a19daf8a902c47e35d288d9801a6d7894d0a5ea4e3006b6478d2a4aead356f"
+   "bytes": 13272,
+   "sha256": "b5272d2e638f47c0f63e98026c9a3fee7440f9f87ac1ccb0d2d9f000f37c7513"
   },
   "built/trip-facts-weekday.tsv.gz": {
-   "bytes": 14884,
-   "sha256": "6d9333c50c41c850b3124e1a0d9326b8f68c12140404ce942153848b7f086076"
+   "bytes": 15162,
+   "sha256": "cda568abc9e59ccc36eb35a4fb2a713685461876d8c8c19a23f52e06c9542c00"
   },
   "built/trip-sources.bin": {
-   "bytes": 316,
-   "sha256": "4fb8224defcddc73718e0cbc7c05ebc1d242001dbb292fa8f70c1797e37d54c7"
+   "bytes": 317,
+   "sha256": "a016210203bd02870a3a6de4d7a1cdd66d6e03784dd561c901024ea8d28240e9"
   },
   "land.geojson": {
    "bytes": 662732,
@@ -190,8 +191,8 @@
    "sha256": "67b23dfdacaf7dfb529bb6e1bdf5c4c7d7fd8b56e9fbc1df73c08dd924b4e393"
   },
   "timetable.zip": {
-   "bytes": 309219,
-   "sha256": "b7f3d4959eae27e01e3def3bc856699aaa5a78016587e644e939b2ed58fb0410"
+   "bytes": 309414,
+   "sha256": "316011cc15cd55b58796805e2dd3a141234f2ebc815441c7c3fc412bf89da299"
   }
  }
 }
