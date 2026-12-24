@@ -1333,3 +1333,11 @@ The number of tiles explains the time only in part (correlation 0.86 and 0.62): 
 - **Berlin from start to end:** 3.2% of the tiles get another colour, seen from an average home; 68% from Südkreuz. Bus and tram stops have the mistake too, but rarely (1.2% over 2 minutes).
 
 **Tried first, no gain:** stops that only some trips of a line skip (genetics: exons left out). 9,467 cases where the trip is not faster without the stop. The most frequent ones are mostly schools, a stadium and the like, so nothing is wrong there. One was a stop entered twice (Berlin, Zehlendorf Eiche), and that led to the find above.
+
+## Walks start where the houses are (genetics: the read shows only the end of the piece; a real find)
+
+**There.** When looking for the places where a protein sits on the DNA, one reads only the ends of the pieces, so the reads pile up beside the true place. A well-known program first measures by how much they are shifted and moves them there. According to PubMed: "Model-based Analysis of ChIP-Seq (MACS)", https://doi.org/10.1186/gb-2008-9-9-r137 (abstract read). Health geography knows the same from distances: walks from the middle of a district instead of from its blocks are badly wrong for 5 to 10% of the districts, mostly in suburbs. According to PubMed: "Comparing alternative approaches to measuring the geographical accessibility of urban health services", https://doi.org/10.1186/1476-072X-7-7 (full text read).
+
+**Here.** We record where a tile is, but people set out from its houses. The walk of every tile starts at its middle. Judged by addresses, 8% of the residents in 24 areas of Germany have a walk to the nearest stop that is over 2 minutes off, in Luxembourg 17%. Starting at the building nearest to the average of all buildings halves that, and cuts the errors over 5 minutes by 60 to 80% (Germany 0.94 to 0.36%, Luxembourg 4.7 to 0.8%). In Berlin 7% of the tiles get another colour. Ready as a patch: `trials/tile-starts/`.
+
+**Looked at before it, dropped without a trial:** learned indexes (the engine searches by halving only a few times per calculation, nothing to gain); sequence logos to show which lines a trip uses (the map shows no routes on purpose).

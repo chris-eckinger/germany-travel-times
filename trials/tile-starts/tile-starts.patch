@@ -1,0 +1,310 @@
+diff --git a/walking/README.md b/walking/README.md
+index 181fa57..82ecbf1 100644
+--- a/walking/README.md
++++ b/walking/README.md
+@@ -174,7 +174,9 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
+ 
+ **Graph:** every node of every walkable way is a graph node; two consecutive nodes of a way are joined by an edge in both directions. Edge length is the great-circle distance, stored in whole centimetres. Germany: 15,031,542 ways, 80,990,983 nodes, 87,119,747 edges, 2,502,734 km (`data/osm/walk_graph/graph.json`).
+ 
+-**Snapping:** a tile centre or a station is joined to the nearest graph node in a straight line. Only nodes in a connected piece of the network with at least 1,000 nodes are used (674,745 nodes are in smaller pieces), so that nothing is tied to a fenced-in scrap of path. The straight piece to the node is walked at walking speed and counts towards every distance.
++**Start of a tile:** the house nearest to the average position of all houses in the tile (`houses.bin`, one corner per building, written by `extract_walk_graph`); a tile without houses starts at its middle. The tables keep the middles, for the page's markers.
++
++**Snapping:** the start of a tile or a station is joined to the nearest graph node in a straight line. Only nodes in a connected piece of the network with at least 1,000 nodes are used (674,745 nodes are in smaller pieces), so that nothing is tied to a fenced-in scrap of path. The straight piece to the node is walked at walking speed and counts towards every distance.
+ 
+ - Stations: at most 500 m to the node, as in the old pipeline. 244,088 of 246,940 stations are snapped. Of the 2,852 others, 42 lie inside Germany (for example on an air base); the rest are foreign stops outside the extract. A station that is not snapped has no footpaths and appears in no real-path access list.
+ - Tiles: no practical limit (20 km). Every tile of Germany is snapped. Distance from centre to node: median 71 m, 99% within 633 m, largest 12.9 km.
+diff --git a/walking/border_strip.py b/walking/border_strip.py
+index ee47982..13e5b67 100644
+--- a/walking/border_strip.py
++++ b/walking/border_strip.py
+@@ -41,6 +41,26 @@ def points_of(shape):
+     return np.concatenate(found) if found else np.zeros((0, 2))
+ 
+ 
++def split(values):
++    return {f"byte{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(4)}
++
++
++def zigzag(values):
++    return ((values << 1) ^ (values >> 63)).astype(np.uint64)
++
++
++def house_streams(folder, is_kept):
++    """houses.bin of a graph folder (one corner per house) for a strip: those for which is_kept(latitudes and longitudes in 1e-7 degrees) is true."""
++    if not os.path.exists(f"{folder}/houses.bin"):
++        return {}
++    houses = np.unique(np.fromfile(f"{folder}/houses.bin", "<i4").reshape(-1, 2), axis=0)
++    houses = houses[is_kept(houses)].astype(np.int64)
++    cells = np.floor_divide(houses, round(CELL / 10 * 1e7))
++    houses = houses[np.lexsort((houses[:, 1], houses[:, 0], cells[:, 1], cells[:, 0]))]
++    return {f"house_{name}_{part}": data for name, column in (("latitude", 0), ("longitude", 1))
++            for part, data in split(zigzag(np.diff(houses[:, column], prepend=0)).astype(np.int64)).items()}
++
++
+ def pack(folder, outline_path, output, ports, part=None):
+     import shapely
+     outline = json.load(open(outline_path)) if outline_path != "-" else {"features": []}
+@@ -66,9 +86,9 @@ def pack(folder, outline_path, output, ports, part=None):
+     key = (cells[:, 0] + 100_000) * 1_000_000 + cells[:, 1] + 100_000
+     different, back = np.unique(key, return_inverse=True)
+     centres = np.column_stack([(different % 1_000_000 - 100_000 + 0.5) * CELL, (different // 1_000_000 - 100_000 + 0.5) * CELL])
+-    _, metres = shapely.STRtree(scaled(anchors)).query_nearest(scaled(centres), return_distance=True, all_matches=False)
++    _, metres_of_cell = shapely.STRtree(scaled(anchors)).query_nearest(scaled(centres), return_distance=True, all_matches=False)
+     half_cell = CELL * 111_195
+-    kept = (metres * 111_195 <= KILOMETRES * 1000 + half_cell)[back] & usable
++    kept = (metres_of_cell * 111_195 <= KILOMETRES * 1000 + half_cell)[back] & usable
+     chosen = np.flatnonzero(kept)
+     chosen = chosen[np.lexsort((nodes[chosen, 1], nodes[chosen, 0], key[chosen]))]          # neighbours get neighbouring numbers
+     number = np.full(len(nodes), -1, dtype=np.int64)
+@@ -79,8 +99,6 @@ def pack(folder, outline_path, output, ports, part=None):
+     keep = target > source
+     source, target, metres = source[keep], target[keep], lengths[slots[keep]]
+     each = np.bincount(source, minlength=len(chosen))
+-    split = lambda values: {f"byte{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(4)}
+-    zigzag = lambda values: ((values << 1) ^ (values >> 63)).astype(np.uint64)
+     streams = {"edges_of_node": each.astype("<u2")}
+     assert each.max() < 65536
+     for name, values in (("latitude", zigzag(np.diff(nodes[chosen, 0].astype(np.int64), prepend=0))), ("longitude", zigzag(np.diff(nodes[chosen, 1].astype(np.int64), prepend=0))),
+@@ -88,6 +106,8 @@ def pack(folder, outline_path, output, ports, part=None):
+         assert (values >> np.uint64(32) == 0).all()
+         for part, data in split(values.astype(np.int64)).items():
+             streams[f"{name}_{part}"] = data
++    near = different[metres_of_cell * 111_195 <= KILOMETRES * 1000 + half_cell]
++    streams.update(house_streams(folder, lambda houses: np.isin((np.floor(houses[:, 0] / 1e7 / CELL).astype(np.int64) + 100_000) * 1_000_000 + np.floor(houses[:, 1] / 1e7 / CELL).astype(np.int64) + 100_000, near)))
+     size = write_container(output, "border-strip", streams, True)
+     print(f"{len(chosen):,} of {len(nodes):,} nodes, {len(source):,} edges, {metres.sum() / 1e5:,.0f} km, {size:,} bytes")
+     if size > LIMIT_BYTES:
+@@ -117,6 +137,8 @@ def unpack(path, folder):
+     np.r_[0, np.cumsum(np.bincount(source, minlength=len(latitude)))].astype("<u4").tofile(f"{folder}/edge_offsets.bin")
+     target[order].astype("<u4").tofile(f"{folder}/edge_targets.bin")
+     both[order].astype("<u4").tofile(f"{folder}/edge_centimetres.bin")
++    if "house_latitude_byte0" in streams:
++        np.column_stack([np.cumsum(plain(whole("house_latitude"))), np.cumsum(plain(whole("house_longitude")))]).astype("<i4").tofile(f"{folder}/houses.bin")
+     json.dump({"extract": os.path.basename(path), "nodes": len(latitude), "undirected_edges": len(a), "total_kilometres": round(metres.sum() / 1e5)}, open(f"{folder}/graph.json", "w"), indent=1)
+     print(f"{len(latitude):,} nodes, {len(a):,} edges")
+ 
+diff --git a/walking/border_strips_of_first.py b/walking/border_strips_of_first.py
+index 1215f7f..2b4e223 100644
+--- a/walking/border_strips_of_first.py
++++ b/walking/border_strips_of_first.py
+@@ -16,7 +16,7 @@ import shapely
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path[:0] = [HERE, os.path.join(HERE, "..", "prep")]
+-from border_strip import CELL, COAST_METRES, KILOMETRES, points_of, points_of_ways
++from border_strip import CELL, COAST_METRES, KILOMETRES, house_streams, points_of, points_of_ways, split, zigzag
+ from container import read_container, write_container
+ from country_outlines import mark_countries
+ 
+@@ -36,8 +36,6 @@ different = np.unique(key)
+ different = different[different != np.iinfo("<u4").max]
+ centre_latitude, centre_longitude = (different // 36_000 - 4_500.0 + 0.5) * CELL, (different.astype(np.int64) % 36_000 - 18_000 + 0.5) * CELL
+ coast = points_of_ways(json.load(open(f"{folder}/coastline.json")))
+-split = lambda values: {f"byte{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(4)}
+-zigzag = lambda values: ((values << 1) ^ (values >> 63)).astype(np.uint64)
+ 
+ for entry in sys.argv[4:]:
+     name, outline, stations = entry.split("=")
+@@ -83,6 +81,8 @@ for entry in sys.argv[4:]:
+         assert (values >> np.uint64(32) == 0).all()
+         for part, data in split(values.astype(np.int64)).items():
+             streams[f"{what}_{part}"] = data
++    cell_of = lambda places: (np.floor_divide(places[:, 0].astype(np.int64), round(CELL * 1e7)) + 4_500) * 36_000 + np.floor_divide(places[:, 1].astype(np.int64), round(CELL * 1e7)) + 18_000
++    streams.update(house_streams(folder, lambda houses: np.isin(cell_of(houses), different[wanted])))
+     size = write_container(f"{output}/{name}.bin", "border-strip", streams, True)
+     print(f"{name}: {len(stops):,} stops inside, {len(chosen):,} nodes, {len(source):,} edges, {size:,} bytes", flush=True)
+     assert size <= LIMIT_BYTES, f"{name}: larger than 99 MB"
+diff --git a/walking/connect_stops.py b/walking/connect_stops.py
+index 821972f..92f8c73 100644
+--- a/walking/connect_stops.py
++++ b/walking/connect_stops.py
+@@ -59,7 +59,7 @@ np.concatenate([nodes, new]).astype("<i4").tofile(f"{output}/node_latitude_longi
+ np.concatenate([np.insert(targets, places, own[order].astype("<u4")), ends.astype("<u4")]).astype("<u4").tofile(f"{output}/edge_targets.bin")
+ np.concatenate([np.insert(lengths, places, centimetres[order]), centimetres]).astype("<u4").tofile(f"{output}/edge_centimetres.bin")
+ np.concatenate([[0], np.cumsum(np.concatenate([degree, np.ones(len(found), dtype=np.int64)]))]).astype("<u4").tofile(f"{output}/edge_offsets.bin")
+-for name in ("graph.json", "coastline.json"):
++for name in ("graph.json", "coastline.json", "houses.bin"):
+     if os.path.exists(f"{graph}/{name}"):
+         shutil.copyfile(f"{graph}/{name}", f"{output}/{name}")
+ print(f"{len(found)} stops joined to the network by a link of their own, {sum(stations['flag'][number] & np.uint64(1) for number, _, _ in found)} of them with trains; longest {max([metres for _, _, metres in found], default=0):.0f} m in a straight line")
+diff --git a/walking/merge_walk_graphs.py b/walking/merge_walk_graphs.py
+index 8e3fee8..39dde18 100644
+--- a/walking/merge_walk_graphs.py
++++ b/walking/merge_walk_graphs.py
+@@ -78,6 +78,12 @@ coordinates.astype("<i4").tofile(f"{output_folder}/node_latitude_longitude.bin")
+ offsets.astype("<u4").tofile(f"{output_folder}/edge_offsets.bin")
+ target[order].astype("<u4").tofile(f"{output_folder}/edge_targets.bin")
+ both[order].astype("<u4").tofile(f"{output_folder}/edge_centimetres.bin")
++# the houses of both, where the walks of a tile start (build_walking_tables); a house on the border may be in both files
++houses = [np.fromfile(f"{folder}/houses.bin", "<i4").reshape(-1, 2) for folder in (second_folder, *first_folders) if os.path.exists(f"{folder}/houses.bin")]
++if houses:
++    houses = np.concatenate(houses)
++    houses = houses[(houses >= box[:2]).all(axis=1) & (houses <= box[2:]).all(axis=1)]
++    np.unique(houses, axis=0).astype("<i4").tofile(f"{output_folder}/houses.bin")
+ made_from = []
+ for folder in (second_folder, *first_folders):
+     about = json.load(open(f"{folder}/graph.json"))
+diff --git a/walking/src/bin/build_walking_tables.rs b/walking/src/bin/build_walking_tables.rs
+index 36462ac..a14e3f9 100644
+--- a/walking/src/bin/build_walking_tables.rs
++++ b/walking/src/bin/build_walking_tables.rs
+@@ -4,6 +4,8 @@
+ //!   2. for every station its footpath neighbours within 500 m;
+ //!   3. with <stations.bin>.lines beside the stations (station_lines): farther stops and footpaths where a line calls that calls at no nearer one.
+ //!
++//! The walks of a tile start where its houses are (houses.bin of the graph folder), not at its middle; the tables keep the middles.
++//!
+ //! Usage: build_walking_tables <graph folder> <tiles.bin> <stations.bin> <output folder> [--option value ...]
+ //!
+ //! tiles.bin:    one record per tile:    u64 H3 id, f64 latitude, f64 longitude.
+@@ -215,6 +217,33 @@ fn without_bends(graph: &WalkGraph, keep: &[u64]) -> (WalkGraph, Vec<u32>) {
+ const TILE_WAYS: usize = 10;
+ const TILE_WAY_LIMIT_CENTIMETRES: u32 = 400_000;
+ 
++/// Where the walks of a tile start: the house nearest to the average position of the tile's houses (houses.bin of the graph folder: i32 latitude,
++/// i32 longitude per house). The middle of a tile may lie in a field or behind a railway. A tile without houses starts at its middle.
++/// Small tiles come first; a house in none of them counts for a larger tile. The reach is a little less than half the width of a tile of that size
++/// in Europe, so that the start does not depend on which other tiles are in the list.
++fn tile_starts(h3: &[u64], latitude: &[i32], longitude: &[i32], houses: &[[i32; 2]]) -> (Vec<i32>, Vec<i32>, usize) {
++    const REACH: [(u64, f64); 2] = [(9, 16_500.0), (8, 43_500.0)]; // H3 resolution, centimetres
++    let grids = REACH.map(|(resolution, reach)| (PointGrid::build(latitude, longitude, |tile| (h3[tile] >> 52) & 15 == resolution), reach));
++    let mut of_tile: Vec<(u32, i32, i32)> = houses
++        .par_iter()
++        .filter_map(|&[house_latitude, house_longitude]| {
++            grids.iter().find_map(|(grid, reach)| grid.nearest(house_latitude, house_longitude, latitude, longitude, 1, *reach).first().map(|&(_, tile)| (tile, house_latitude, house_longitude)))
++        })
++        .collect();
++    of_tile.par_sort_unstable();
++    of_tile.dedup();
++    let (mut start_latitude, mut start_longitude, mut with_houses) = (latitude.to_vec(), longitude.to_vec(), 0);
++    for group in of_tile.chunk_by(|one, other| one.0 == other.0) {
++        let average = |number: fn(&(u32, i32, i32)) -> i32| (group.iter().map(|house| number(house) as i64).sum::<i64>() / group.len() as i64) as i32;
++        let (middle_latitude, middle_longitude) = (average(|house| house.1), average(|house| house.2));
++        let away = |house: &(u32, i32, i32)| distance_centimetres(house.1, house.2, middle_latitude, middle_longitude);
++        let start = group.iter().min_by(|one, other| away(one).total_cmp(&away(other))).unwrap();
++        (start_latitude[start.0 as usize], start_longitude[start.0 as usize]) = (start.1, start.2);
++        with_houses += 1;
++    }
++    (start_latitude, start_longitude, with_houses)
++}
++
+ /// Which stations (or tiles) sit on which graph node.
+ struct NodeOccupants {
+     occupied: Vec<u64>,
+@@ -484,7 +513,13 @@ fn main() {
+         (found.iter().map(|pair| pair.0).collect(), found.iter().map(|pair| pair.1).collect())
+     };
+     let (station_node, station_snap) = snap(&station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
+-    let (tile_node, tile_snap) = snap(&tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
++    let houses_path = graph_folder.join("houses.bin");
++    let houses: Vec<[i32; 2]> = if houses_path.exists() { read_array(&houses_path) } else { Vec::new() };
++    let h3: Vec<u64> = tile_records.iter().map(|record| record[0]).collect();
++    let (start_latitude, start_longitude, tiles_with_houses) = tile_starts(&h3, &tile_latitude, &tile_longitude, &houses);
++    eprintln!("{:.0} s: {} of {} tiles start at a house ({} houses in {})", start.elapsed().as_secs_f64(), tiles_with_houses, tile_count, houses.len(), houses_path.display());
++    drop(houses);
++    let (tile_node, tile_snap) = snap(&start_latitude, &start_longitude, settings.tile_snap_limit_centimetres);
+     drop(node_grid);
+     let snapped_station_count = station_node.iter().filter(|&&node| node != UNREACHED).count();
+     let snapped_tile_count = tile_node.iter().filter(|&&node| node != UNREACHED).count();
+diff --git a/walking/src/bin/extract_walk_graph.rs b/walking/src/bin/extract_walk_graph.rs
+index d712a27..e8a3e63 100644
+--- a/walking/src/bin/extract_walk_graph.rs
++++ b/walking/src/bin/extract_walk_graph.rs
+@@ -35,6 +35,15 @@ fn is_walkable<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
+     walkable_highway
+ }
+ 
++/// A building in which people may live. Most carry only building=yes.
++fn is_house<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
++    const NOBODY_LIVES_HERE: [&str; 30] = [
++        "no", "garage", "garages", "carport", "shed", "hut", "roof", "barn", "stable", "sty", "cowshed", "farm_auxiliary", "greenhouse", "industrial", "warehouse", "hangar", "service",
++        "transformer_tower", "church", "chapel", "school", "kindergarten", "university", "hospital", "public", "commercial", "retail", "supermarket", "office", "train_station",
++    ];
++    tags.into_iter().any(|(key, value)| key == "building" && !NOBODY_LIVES_HERE.contains(&value) && value != "ruins" && value != "construction")
++}
++
+ /// A platform, and one that trains, S-Bahn or nothing named use: station_points.py reads those.
+ fn platform<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> (bool, bool) {
+     let (mut platform, mut boarding, mut train, mut other, mut closed) = (false, false, false, false, false);
+@@ -137,6 +146,7 @@ fn main() {
+ 
+     // Pass 1: node references of walkable ways; member ways of the outline relations.
+     let way_references: Mutex<Vec<i64>> = Mutex::new(Vec::new());
++    let house_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // one corner of every house, for build_walking_tables
+     let raised_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // bridges and tunnels, for add_slopes.py: the ground says nothing about their height
+     let platform_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // per platform of trains: its nodes, WAY_END
+     let path_end_references: Mutex<Vec<(i64, bool)>> = Mutex::new(Vec::new()); // first and last node of stairs (true) and footpaths
+@@ -145,6 +155,7 @@ fn main() {
+     let coastline_way_nodes: Mutex<HashMap<i64, Vec<i64>>> = Mutex::new(HashMap::new());
+     for_each_block(extract_path, |block| {
+         let mut references: Vec<i64> = Vec::new();
++        let mut houses: Vec<i64> = Vec::new();
+         let mut ways = 0u64;
+         for group in block.groups() {
+             for way in group.ways() {
+@@ -167,6 +178,9 @@ fn main() {
+                     }
+                     ways += 1;
+                 }
++                if is_house(way.tags()) {
++                    houses.extend(way.refs().next());
++                }
+                 if way.tags().any(|(key, value)| key == "natural" && value == "coastline") {
+                     coastline_way_nodes.lock().unwrap().insert(way.id(), way.refs().collect());
+                 }
+@@ -186,6 +200,9 @@ fn main() {
+                 }
+             }
+         }
++        if !houses.is_empty() {
++            house_references.lock().unwrap().extend_from_slice(&houses);
++        }
+         if ways > 0 {
+             way_references.lock().unwrap().extend_from_slice(&references);
+             *walkable_way_count.lock().unwrap() += ways;
+@@ -227,16 +244,25 @@ fn main() {
+     outline_node_ids.sort_unstable();
+     outline_node_ids.dedup();
+ 
++    let mut house_node_ids = house_references.into_inner().unwrap();
++    house_node_ids.par_sort_unstable();
++    house_node_ids.dedup();
++
+     // Pass 3: coordinates.
++    let house_coordinates: Mutex<Vec<i32>> = Mutex::new(Vec::with_capacity(house_node_ids.len() * 2));
+     let node_coordinates: Mutex<Vec<i32>> = Mutex::new(vec![MISSING_COORDINATE; node_count * 2]);
+     let outline_coordinates: Mutex<HashMap<i64, (i32, i32)>> = Mutex::new(HashMap::new());
+     for_each_block(extract_path, |block| {
+         let mut found: Vec<(usize, i32, i32)> = Vec::new();
+         let mut found_outline: Vec<(i64, (i32, i32))> = Vec::new();
++        let mut found_houses: Vec<i32> = Vec::new();
+         let mut take = |id: i64, latitude: i32, longitude: i32| {
+             if let Ok(index) = node_ids.binary_search(&id) {
+                 found.push((index, latitude, longitude));
+             }
++            if house_node_ids.binary_search(&id).is_ok() {
++                found_houses.extend([latitude, longitude]);
++            }
+             if outline_node_ids.binary_search(&id).is_ok() {
+                 found_outline.push((id, (latitude, longitude)));
+             }
+@@ -256,12 +282,19 @@ fn main() {
+                 coordinates[index * 2 + 1] = longitude;
+             }
+         }
++        if !found_houses.is_empty() {
++            house_coordinates.lock().unwrap().extend(found_houses);
++        }
+         if !found_outline.is_empty() {
+             outline_coordinates.lock().unwrap().extend(found_outline);
+         }
+     });
+     let node_coordinates = node_coordinates.into_inner().unwrap();
+     let outline_coordinates = outline_coordinates.into_inner().unwrap();
++    // houses.bin: i32 latitude, i32 longitude per house, in 1e-7 degrees, in no particular order
++    let house_coordinates = house_coordinates.into_inner().unwrap();
++    std::fs::write(output_folder.join("houses.bin"), house_coordinates.iter().flat_map(|number| number.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
++    eprintln!("{} houses", house_coordinates.len() / 2);
+     let missing_node_count = node_coordinates.iter().step_by(2).filter(|&&latitude| latitude == MISSING_COORDINATE).count();
+     eprintln!("pass 3 done after {:.0} s: {} nodes, {} without coordinates in the extract", start.elapsed().as_secs_f64(), node_count, missing_node_count);
+ 

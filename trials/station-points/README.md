@@ -92,7 +92,7 @@ The heights are those of the surface, so a dense, flat city looks hilly. Remedy 
 
 The single edges come nearer to the ground in all five; in three the sum is now a little low instead of too high. Ten other treatments were compared: the lowest height alone flattens hills more (Füssen 3.7%), and "no slope where the ground is flat" leaves more of the houses. With the finished program in whole tiles: Hamburg 1.2%, Leipzig 0.7%, Wuppertal 4.6%, Füssen 5.0%, Munich 0.2%, Cologne 0.5%.
 
-Ground: Bayerische Vermessungsverwaltung (www.geodaten.bayern.de), digital terrain model 1 m, only compared with. Surface: Copernicus GLO-30.
+Ground: Bayerische Vermessungsverwaltung (www.geodaten.bayern.de), digital terrain model 1 m, CC BY 4.0, only compared with. Surface: Copernicus GLO-30.
 
 ## Not run
 
