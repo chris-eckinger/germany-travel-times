@@ -23,7 +23,7 @@ const LONG = [["Berlin", 52.525, 13.369], ["Hamburg", 53.553, 9.993], ["Munich",
     if (slowness > 1) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: slowness });
     await page.goto(address + "lists.json"); await page.evaluate(([key, places]) => localStorage.setItem(key, JSON.stringify({ places: places.map(([name, a, o]) => ({ identifierText: "", name, weight: 1, point: [a, o] })) })), [key, places]);
     const began = Date.now(); await page.goto(address);
-    await page.waitForFunction((count) => { const g = globalThis.germanyTravelTimes; return g && g.regionMap && (g.regionMap.state.failure || g.isReady() && g.isComplete() && g.countedPlaces() === count && !g.regionMap.searchesLeft()); }, places.length, { timeout: 150000, polling: 200 }).catch(() => {});
+    await page.waitForFunction((count) => { const g = globalThis.germanyTravelTimes; return g && g.regionMap && (g.regionMap.state.failure || g.isReady() && g.isComplete() && g.countedPlaces() === count && !g.regionMap.searchesLeft()); }, places.length, { timeout: 240000, polling: 200 }).catch(() => {});
     const seen = await page.evaluate(() => { const g = germanyTravelTimes, { regionMap } = g, tiles = [[52.5, 13.4], [53.55, 10], [51.3, 12.4], [48.1, 11.6]].map(([latitude, longitude]) => g.tileAtPoint(latitude, longitude)); return { restarts: regionMap.state.restarts || 0, failure: regionMap.state.failure, counted: g.countedPlaces(), isComplete: g.isComplete(), values: tiles.map((tile) => regionMap.valueAt(tile, true)), note: document.getElementById("startNote").textContent }; });
     await context.close(); return { ...seen, seconds: Math.round((Date.now() - began) / 1000), errors };
   }
@@ -38,6 +38,10 @@ const LONG = [["Berlin", 52.525, 13.369], ["Hamburg", 53.553, 9.993], ["Munich",
   }
   const forGood = await visit({ file: "regionsearch.js", at: "search", times: 1000 }); check("it hangs every time: the visitor is told, with a button", forGood.failure && /Try again/.test(forGood.note), forGood);
   const slow = await visit({ slowness: 6 }); check("a slow device does not set it off", isWhole(slow) && !slow.restarts, slow);
+  // With the machine kept busy, because a quick one is done before it matters. The search works on such a list for up to a minute in many short steps and tells the page nothing; between two of them its helpers can answer.
+  const WHOLE = JSON.parse(fs.readFileSync(path.join(__dirname, "../../docs/lists.json"))).lists[0].places.map(({ name, latitude, longitude }) => [name, Math.round(latitude * 1e7), Math.round(longitude * 1e7)]);
+  const load = require("node:os").cpus().map(() => new (require("node:worker_threads").Worker)("for (;;);", { eval: true })), all = await visit({ places: WHOLE }); for (const one of load) await one.terminate();
+  check(`a list of ${WHOLE.length} places on a busy machine does not set it off`, all.isComplete && all.counted >= WHOLE.length - 2 && !all.restarts && !all.failure, all);
   const line = await visit({ isSlowLine: true }); check("files that take 2 s to answer do not set it off", isWhole(line) && !line.restarts, line);
   console.log(wrong ? wrong + " FAILED" : "PASSED"); process.exit(wrong ? 1 : 0);
 })().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
