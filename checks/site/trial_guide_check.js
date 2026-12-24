@@ -6,7 +6,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
 const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] });
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
-const WORDS = { 
+const WORDS = { goodfor: ["#selectionValues", /for a day out|Good for|evening/], daylight: ["#selectionValues", /before sunset|does not rise/], overnight: ["#selectionValues", /if you leave by/], usual: ["#selectionValues", /than usual/], slow: ["#selectionValues", /Riding .*Waiting to depart/], without: ["#selectionValues", /Without the|Searching without/], openup: ["#openUpRow", /Within 2 h of Praha|Still counting/], 
   limits: ["#selectionValues", /limits? kept|Within/], townlist: ["#townListRow", /Copy the names/], day: ["#dayRow", /Leaving/] };
 // The same for what is no words: run in the page once the example stands.
 const SEEN = {};
@@ -39,6 +39,8 @@ const SEEN = {};
     const errorsBefore = errors.length; await go("#trials=1&" + entry.key + "=" + entry.options.find((option) => option.key !== entry.default).key);
     if (!(await strip()).includes(entry.label)) { check(entry.key + ": the strip", false, await strip()); continue; }
     await tab.click("#trialStripShow"); await tab.waitForFunction(() => { const back = document.getElementById("trialStripBack"), show = document.getElementById("trialStripShow"); return back && !show; }, null, { timeout: 90000 }).catch(() => {}); await tab.waitForTimeout(400);
+    // "Where does the time go?" (slow) takes some seconds.
+    if (entry.key === "slow") await tab.waitForSelector(".spentParts", { timeout: 30000 }).catch(() => {});
     const seen = await tab.evaluate((selector) => { const one = selector && document.querySelector(selector), box = one && one.getBoundingClientRect(), top = box && document.elementFromPoint(box.left + box.width / 2, Math.min(innerHeight - 2, box.top + Math.min(box.height / 2, 14))); const strip = document.getElementById("trialStrip").getBoundingClientRect();
       return { isMarked: !selector || Boolean(one && one.classList.contains("pointedAt")), isThere: !selector || Boolean(one && one.checkVisibility() && box.top >= 0 && box.top < innerHeight - 10 && (one.contains(top) || top === one)), places: germanyTravelTimes.state.places.map((place) => place.name).join(), strip: Math.round(strip.height), words: one ? one.innerText.replace(/\s+/g, " ").slice(0, 170) : "", isBusy: Boolean(document.getElementById("trialStripShow")) }; }, guide.point || "");
     if (pictures) await tab.screenshot({ path: path.join(pictures, size + "-" + entry.key + ".png") });

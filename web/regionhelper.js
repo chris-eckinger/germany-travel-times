@@ -287,3 +287,6 @@ async function work(data) {
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
 }
+// For tracesearch.js, which works in one worker with this file and an engine of its own. forget: the next region starts afresh.
+const engineNow = () => engine, forget = () => { held = null; };
+export { jobs, load, search, putSeeds, check, engineNow, forget };

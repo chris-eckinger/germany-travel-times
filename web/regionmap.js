@@ -118,6 +118,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (index.regions[low].isOfSet) return undefined;
       const list = namesOf(low); return list && list[station - index.regions[low].firstStation];
     },
+    // The name of a stop by its number in the timetables (trial "without"): a promise of a text, "" where no file tells it.
+    async stopName(station) {
+      const at = station < 0 ? -1 : order.indexOf(station), region = at < 0 ? -1 : index.regions.findLastIndex((one) => one.firstStation <= at); if (region < 0 || !index.names || index.regions[region].isOfSet) return "";
+      for (let wait = 0; wait < 50; wait++) { const list = namesOf(region); if (list !== null) return (list && list[at - index.regions[region].firstStation]) || ""; await new Promise((resolve) => setTimeout(resolve, 100)); }
+      return "";
+    },
     firstStation: (tile) => { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return station < 0 || !stationNames ? -1 : stationNames[station] ?? -1; },
   };
   // The names of the stations of a region, in their order. The latest few regions are held; the files stay in the browser.
@@ -338,6 +344,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const partsFor = (chunk) => { if (!chunk.parts && knowsStops(chunk) && partOfStation) { const found = new Uint8Array(256); for (const station of chunk.geometry.reached) found[partOfStation[order[station]]] = 1; chunk.parts = []; for (let part = 0; part < 256; part++) if (found[part]) chunk.parts.push(part); } return chunk.parts || waitsFor && waitsFor[chunk.region]; };
   const isAtHand = (one, chunk) => { if (!one || !one.position) return false; if (one.isPacking) return true; const parts = partsFor(chunk); return Boolean(parts) && parts.every((part) => one.raw[part]); };
   // The arrival times of a place at the stations of one region: put together from what the search regions handed over, or packed.
+  // For tracing the trips between a place and a tile (trace.js): what starts the search, the place's stations and the quickest trips through the day, or null.
+  async function tracingOf(key, tile) {
+    const found = endWalksAt(key, tile), one = searches.get(key), regions = await stationsReady(); if (!found || !one) return null;
+    const { yesterday = one.job.kindOfDay, tomorrow = one.job.kindOfDay } = settings.daysAround[one.job.kindOfDay] || {}, needs = index.regions[regionOf(tile)].needs.map((need) => index.regions[need]);
+    const pageNumber = (station) => { let at = 0; while (station >= needs[at].stations) station -= needs[at++].stations; return order[needs[at].firstStation + station]; };
+    return { start: { regions, countries: regions.countries || null, canonical, tiles: null, ticketMode: one.job.ticketMode, tableKinds: [yesterday, one.job.kindOfDay, tomorrow], helperCount: 1, usualSpeed: usualSpeed() },
+      direction: one.job.direction, stations: one.access.stations.map((station) => order[station]), seconds: Array.from(one.access.seconds), found, entries: found.stations.map(pageNumber) };
+  }
   // list: the stations that are meant, in their order; the others are left empty. Without it all are.
   function profileOf(one, region, list) {
     if (one.packed[region]) return { region, packed: one.packed[region] };
@@ -668,6 +682,17 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       }
     }
     return all ? between / all : null;
+  }
+  // Trial "openup": how many residents live within each of these minutes (rising), counted from the coarsest tiles of all regions within a box, which the page works out by and by anyway. Each stands for the
+  // 7 tiles of its group, a small one for 49. isDone: whether all of those regions are there; ready of regions so far. null for long lists.
+  function residentsWithin(bounds, minutes) {
+    if (!target.size || isLong()) return null;
+    const people = minutes.map(() => 0); let regions = 0, ready = 0;
+    for (const region of regionsIn(bounds)) {
+      if (!index.regions[region].a) continue; regions++; const held = chunks.get(region), chunk = held && held.a, values = chunk && hasWalks(chunk) && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue; ready++;
+      const { population, small } = chunk.geometry; for (let tile = 0; tile < values.length; tile++) { const own = population[tile] * (small[tile] ? 49 : 7); if (own) for (let at = minutes.length - 1; at >= 0 && values[tile] <= minutes[at]; at--) people[at] += own; }
+    }
+    return { people, isDone: ready === regions, regions, ready };
   }
   // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
   function shortestIn(bounds) {
@@ -1099,7 +1124,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
     keepOneTime(parts) { oneTimeFor = parts; },
-    waitsAt, endWalksAt, bringExample,
+    waitsAt, endWalksAt, tracingOf, residentsWithin, isLong, bringExample,
     hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
