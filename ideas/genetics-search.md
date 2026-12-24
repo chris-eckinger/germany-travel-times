@@ -933,3 +933,35 @@ Far towns do not suffer: 50 large towns typed over Munich, Berlin, Paris and the
 **Small use.** The page's own search lists stops only when the address search is silent or finds nothing, and the address search is told the middle of the map already. So this helps on bad days only. About ten lines in `searchStations`; no patch made. Worth taking along if somebody works on the search anyway.
 
 **Limits.** Random stations, not what visitors type; the last part of a name is often only "Bahnhof". Trial: `trials/in-view/in_view.mjs <site folder> <web folder> 90`, about 90 s.
+
+## Which changes are planned (genetics; 24 December)
+
+**Principle.** Two genes that turn up together more often than chance allows ("linkage disequilibrium") tell of a common history. According to PubMed, that is a sensitive sign of the forces that shape a genome: "Linkage disequilibrium: understanding the evolutionary past and mapping the medical future" ([DOI](https://doi.org/10.1038/nrg2361), only the abstract read; PubMed Central gives no full text). Carried over: if the arrival of one line and the departure of another lie a certain number of minutes apart far more often than chance allows, somebody planned that change. The timetable itself then says how long a change takes, without a word about it in the file.
+
+**Trial.** Germany, Monday to Thursday, departures from 6 to 20 h, only those where nothing else goes to the same next stop for 30 minutes before and after. Number of pairs by gap in minutes:
+
+| From, to | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | usual (-10 to -6) | our rule |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Train, train | 2,123 | 2,248 | 2,534 | 2,731 | 3,491 | 3,785 | 4,378 | 4,156 | 3,656 | 2,770 | 5 (7 or 8 at large stations) |
+| Train, bus | 2,575 | 2,751 | 2,786 | 3,407 | 3,416 | 4,375 | 4,611 | 4,098 | 3,940 | 3,096 | 4 |
+| Bus, train | 11,194 | 10,659 | 11,152 | 11,993 | 12,860 | 13,668 | 13,541 | 13,064 | 12,969 | 11,632 | 4 |
+| Bus, bus | 119,779 | 100,874 | 102,470 | 102,944 | 96,111 | 100,617 | 92,554 | 89,439 | 89,236 | 85,597 | 3 |
+
+- **With trains our rule fits:** planned changes begin at 3 to 4 minutes and are most frequent at 5 to 6. So the timetable confirms the change times that were set by judgement.
+- **Buses are made to meet at 0 to 2 minutes, and there the map misses the change.** Much of it is parallel lines, where nobody would change; without them most of the rest is one bus ending where another starts, perhaps the same vehicle. For the passenger it is all the same: the change works.
+- **It happens at few stops:** 794 have at least 20 such meetings and more than three times the usual number, together 29,651 where chance gives about 4,000. Many are called just that: "Buchholz, Treffpunkt", "Bad Wildungen Treffpunkt", "Bergkamen, Busbahnhof"; also Amberg, Kleve, Hoyerswerda, Lingen.
+- **Checked on other days:** the same stops on Saturday have 5,534, 3,878 and 5,427 pairs at 0, 1 and 2 minutes, against 560 to 940 at -10 to -6; on Sunday 2,016, 1,403 and 1,861 against 310 to 470.
+
+**What the map would gain.** Changing between buses at once at 745 of these stops (49 could not be placed), 6 to 22 h, all inhabited tiles within 40 km of a place:
+
+| Places | People who gain 5 minutes or more on average | Mean gain | Largest gain of a tile |
+|---|---|---|---|
+| 36 drawn by residents | 0.17% | 0.04 min | 20 min |
+| Lingen | 3.3% | 0.8 min | 67 min |
+| Lemgo | 3.7% | 0.5 min | 18 min |
+| Hoyerswerda | 0.6% | 0.1 min | 49 min |
+| seven other towns with such a stop | 0 to 1.1% | 0 to 0.1 min | 0.4 to 21 min |
+
+**Judgement.** True, but small: a matter for villages around a few dozen towns. Not worth new ready-made lists by itself; if change times are touched again anyway, this list belongs in. The engine allows no change below 30 seconds, so meetings at 0 minutes need a small change there too. The lasting use is the first table: for a **new country** without change times of its own it shows in 15 seconds whether our rule fits its timetable.
+
+**Limits.** A meeting in the timetable does not promise that the bus waits. The stops were chosen and the gain was counted on the same days. Changes on foot between two stops are not counted. At the chosen stops bus to train also became 1.25 minutes shorter; without the 119 that have a train within 400 m the gain is nearly the same (Lingen 0.8, Lemgo 0.5). Trial: `trials/planned-meetings/`.
