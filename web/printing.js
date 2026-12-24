@@ -18,7 +18,8 @@ export function setUpPrinting(page) {
     pen.strokeStyle = "#999"; pen.lineWidth = 2; pen.strokeRect(0, 0, box.width, box.height);                    // the frame: around the element it would stand a little off in Chromium
     pen.textAlign = "center"; const radius = places.length > MANY ? SMALL_DOT : DOT;
     places.forEach((place, index) => {
-      const spot = map.project([place.longitude, place.latitude]); if (spot.x < 0 || spot.y < 0 || spot.x > box.width || spot.y > box.height) return;
+      const spot = map.project([place.longitude, place.latitude]); spot.x += (2 * radius + 2) * places.slice(0, index).filter((one) => one.latitude === place.latitude && one.longitude === place.longitude).length;      // several places of one tile stand side by side
+      if (spot.x < 0 || spot.y < 0 || spot.x > box.width || spot.y > box.height) return;
       pen.beginPath(); pen.arc(spot.x, spot.y, radius, 0, 7); pen.fillStyle = "#0b0b0b"; pen.fill(); pen.strokeStyle = "#fff"; pen.lineWidth = 1.5; pen.stroke();
       pen.fillStyle = "#fff"; pen.font = "bold " + (radius + 2) + "px sans-serif"; pen.fillText(String(index + 1), spot.x, spot.y + radius * 0.45);
     });

@@ -1,0 +1,10 @@
+--- a/web/main.js
++++ b/web/main.js
+@@ -1656,6 +1656,7 @@
+   watchClosing();
+   renderMarks();
+   const card = element("selectionCard"), selection = state.selection;
++  if (selection && !selection.named && isCoordinates(selection.name)) nameSelection();      // tapped before the walks were there: only they tell which stop's name to ask for
+   if (card.hidden !== !selection) { card.hidden = !selection; if (!hasSeenTime) renderStatus(); }
+  
+   if (example && selection) showFinderNote("");      // the visitor goes on by themselves

@@ -120,3 +120,7 @@ export function tripPicker(box, acts) {
   }
   return { draw, open: (keepsFocus) => toggle(true, keepsFocus), close: (keepsFocus) => toggle(false, keepsFocus), isOpen: () => isOpen, notes, own };
 }
+// Which hours of arrival the page has so far: "" when it has them, else the sentence for the visitor. places: how many count; most: how many a short list has.
+export function arrivingNotHere({ places, most }) {
+  return places > most ? "“Arrive by” works with up to " + most + " places so far." : "";
+}
