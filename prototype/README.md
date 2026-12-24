@@ -33,7 +33,7 @@ A cell drawn for a small zoom has exactly the value of one real tile in it (the 
 All in the container layout of the other data files, each stream compressed.
 
 - `index.json`: per region its cell, number of tiles, first station and number of stations, its files, and `needs`: the regions whose stations its tiles use.
-- `shapes.bin`: per region which tiles there are: a byte per tile (bit 0: resolution 9, bit 1: German) and the steps from one tile to the next (3 byte planes). Coordinates are not stored: they are exactly the middle of the H3 cell.
+- `shapes.bin`: per region which tiles there are: a byte per tile (bit 0: resolution 9, bit 1: German) and the steps from one tile to the next (3 byte planes). Coordinates are not stored: they are exactly the middle of the H3 cell. The page loads it in pieces: `split_shapes.mjs` cuts it into one file per H3 cell of resolution 1 (`shapes-*.bin`), named in `index.json` as `shape` of each region.
 - `a-*.bin`: class a, a stream per region, a file per H3 cell of resolution 1. `b-*.bin` and `c-*.bin`: one file per region.
 - A stream holds: three numbers (tiles, entries, newly named stations; as byte planes), residents (3 planes), entries per tile (1), stations (1: the position in a list in which the station used last stands first; 255: a new one, whose number follows as a step in 3 planes), walking seconds (3 planes, as steps within the tile's list).
 

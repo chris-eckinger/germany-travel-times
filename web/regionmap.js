@@ -37,7 +37,7 @@ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
 export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", kindNow = () => "weekday", folder = "regions/" }) {
   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
-  const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), shapesLoading = fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory), index = await downloadJson(folder + "index.json");
+  const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
   const placeRegion = (region) => {
     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
     region.box = [Math.min(...ring.map((one) => one[0])) - 0.1, Math.min(...ring.map((one) => one[1])) - 0.15, Math.max(...ring.map((one) => one[0])) + 0.1, Math.max(...ring.map((one) => one[1])) + 0.15];
@@ -55,10 +55,21 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
 
   // ---- tiles by number -----------------------------------------------------------------------------------------------
+  // Which tiles there are: with the whole map in view one file for all, as it is painted once then; with a city in view the few files of its large areas
+  // (split_shapes.mjs). The first of some size tells the speed of the line.
+  const ownShapeFiles = index.regions.map((region) => region.shape).filter(Boolean); if (isWide) for (const region of index.regions) delete region.shape;     // the workers get the index too
+  let tellSpeed = null; const shapeFiles = new Map(wholeShapes ? [[index.shapes || "shapes.bin", wholeShapes]] : []), speedTold = new Promise((resolve) => { tellSpeed = resolve; });
+  const toldBy = (loading) => loading.then(() => (usualSpeed() ? null : Promise.all(shapeFiles.values()))).then(tellSpeed).catch(() => {});
+  if (wholeShapes) toldBy(wholeShapes);
+  function shapeFileOf(region) {
+    const file = index.regions[region].shape || index.shapes || "shapes.bin";
+    if (!shapeFiles.has(file)) { const loading = fetchDataFile(folder + file).then(readContainerDirectory); shapeFiles.set(file, loading); toldBy(loading); }
+    return shapeFiles.get(file);
+  }
   const shapes = new Map();                          // region -> { positions, kinds } (kinds: bit 0 small, bit 1 in Germany), or the promise of it
   function loadShape(region) {
     if (!shapes.has(region)) shapes.set(region, (async () => {
-      const bytes = await unpackStream(await shapesLoading, String(region)), count = bytes.length / 4, positions = new Uint32Array(count);
+      const bytes = await unpackStream(await shapeFileOf(region), String(region)), count = bytes.length / 4, positions = new Uint32Array(count);
       for (let tile = 0, position = 0; tile < count; tile++) positions[tile] = position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16);
       const shape = { positions, kinds: bytes.slice(0, count) }; release(bytes); shapes.set(region, shape); return shape;
     })());
@@ -209,7 +220,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // On a slow line every file that is not needed yet stands in the way of those a new place needs. So there the walks of the view come one file
   // at a time while nothing is searched, and with a place the finer ones wait until its times for their region are there.
   // The first large file tells the speed. Until it is there, the rule holds.
-  let isSpeedKnown = false; shapesLoading.then(() => { isSpeedKnown = true; look(); }).catch(() => {});
+  let isSpeedKnown = false; speedTold.then(() => { isSpeedKnown = true; look(); });
   const isSlowLine = () => { const speed = usualSpeed(); return speed > 0 && speed < settings.slowLineBytesPerSecond; };
   function mayLoad(region, name, isQuiet) {
     if (isSpeedKnown && !isSlowLine()) return true;
@@ -955,6 +966,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, region.cities, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
       for (const set of regions.tileSets || []) found.push(folder + set.order);
       for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
+      found.push(...new Set(ownShapeFiles.map((file) => folder + file)));
       return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
     },
     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.

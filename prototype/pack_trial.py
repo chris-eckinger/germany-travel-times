@@ -15,6 +15,7 @@ if target.exists() and any(target.iterdir()): sys.exit("The target folder is not
 
 manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
 if not (regions / "summits.json").exists(): sys.exit("The points of the trial \"minutes on the map\" are missing: node prototype/fit_summits.mjs <region folder>")
+if any(one["tiles"] and not one.get("shape") for one in index["regions"]): sys.exit("The shapes by region are missing: node prototype/split_shapes.mjs <region folder>")
 if not index.get("names"): sys.exit("The names by region are missing: node prototype/names_by_region.mjs <site folder> <region folder> web")
 # Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
 sets = {one["key"]: (json.loads((regions / f"set-{one['key']}.json").read_text()), json.loads((site / f"regions-set-{one['key']}.json").read_text())) for one in countries.get("sets", []) if (regions / f"set-{one['key']}.json").exists()}

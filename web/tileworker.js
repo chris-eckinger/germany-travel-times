@@ -50,7 +50,7 @@ async function shapeOf(region) {
   const loading = (async () => {
     await h3Ready; await myTurn();
     try {
-      const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+      const bytes = await unpackStream(await containerOf(index.regions[region].shape || index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
       let position = 0, last7 = -1, last8 = -1;
       for (let tile = 0; tile < count; tile++) {
         position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
@@ -143,7 +143,7 @@ function nearestOf({ count, offsets, stations }, needs) {
   for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]], needs);
   return firstStation;
 }
-// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
+// Where the tiles of a class lie and which size they have needs only the file with its shapes: the page can draw them long before their walks are here.
 async function sendOutline(region, name) {
   const shape = await shapeOf(region); if (sent.has(region + name)) return;
   const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);

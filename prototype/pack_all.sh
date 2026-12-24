@@ -12,6 +12,7 @@ node --max-old-space-size=9000 "$here/prototype/build_regions.mjs" "$site" "$reg
 for key in $(python3 -Ic 'import json, sys; print(*(one["key"] for one in json.load(open(sys.argv[1])).get("sets", [])))' "$site/countries.json"); do
   node --max-old-space-size=9000 "$here/prototype/build_set_regions.mjs" "$site" "$regions" "$regions" "$key"      # the walks to its stops: needs index.json of the step before
 done
+node "$here/prototype/split_shapes.mjs" "$regions"                                                           # which tiles there are, one file per large area
 node "$here/prototype/names_by_region.mjs" "$site" "$regions" "$here/web"                                    # the names of the stops, one file per region
 node "$here/prototype/fit_summits.mjs" "$regions"                                                            # trial "minutes on the map": needs the files of the sets
 python3 "$here/prototype/pack_trial.py" "$site" "$regions" "$packed" --other-days                            # also writes trains*.json for the station search
