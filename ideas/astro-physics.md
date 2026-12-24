@@ -49,6 +49,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **43. The area around a spot** | Aperture photometry: a star is measured by all the light in a circle | **Works, trial ready, a suggestion for the owner.** The time of the typical home within 500 m to 5 km: the centre of Bad Homburg has 50 min, its homes within 2 km typically 57 |
 | **44. First colours from what is there anyway** | The first level of a particle trigger | **Promising, tested by calculation, not built.** After the shared table (0.06 s) 92 to 99% of the stops could have the right colour, without a new timetable file. In Germany 7 of 10 far stops are safe to show at once (99.3% right); in other countries fewer, and single places fail where trips take nearly a day |
 | **45. The same for long lists** | Many rough measurements make a good one | **Promising, tested by calculation, not built.** After about a third of the searching 98 to 99% of the stops are right for 47 random places, but only 95 to 97% for 47 real cities |
+| **46. The most doubtful region first** | How a telescope chooses its next field | **Works, too small to notice.** 98% right after about half of the work instead of 55 to 60%; the present order is already good |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1454,6 +1455,31 @@ So 95 to 97% instead of 99%. Beyond 20 cities it hardly gets better: what is lef
 
 **Verdict.** Lists profit more than single places: more accurate and more time to save. Worth building only if the comparison on tiles, which the session on regions is making, confirms it.
 
+## 46. The most doubtful region first: the next field of a telescope
+
+**In astronomy.** The DESI survey picks the next field two minutes before the present one is finished: every open field gets a score, and the highest is next. Progress is counted not in minutes but in "effective time", that is in how much certainty was gained; when the goal is reached, the shutter closes ([Schlafly and others 2023](https://arxiv.org/abs/2306.06309), the parts on planning, effective time, next field and exposure read; the rest not).
+
+**Here (a method).** After the first level (idea 44) every far stop has a quick colour and a chance of being wrong. The exact search then goes region by region: those in view first, then the nearest. The score instead: **expected number of wrong colours in the region, divided by the work it takes**. Nothing is left out, only the order changes.
+
+**Test** (`first_level_order.py`): 96 places each, share of all stops with the right colour. "Work" is the number of judged stops in a region, not measured seconds. "Nearest" means nearest in travel time, a stand-in for the page's straight-line order; what is in view was not considered.
+
+| | order | at the start | after 1/4 of the work | 1/2 | 3/4 | work until 98% are right |
+|---|---|---|---|---|---|---|
+| Germany, to | nearest | 93.6% | 96.1% | 97.7% | 98.9% | 60% |
+| | doubtful first | 93.6% | 96.3% | 98.0% | 99.3% | **53%** |
+| Germany, from | nearest | 94.0% | 96.5% | 97.9% | 99.0% | 55% |
+| | doubtful first | 94.0% | 96.7% | 98.2% | 99.3% | **49%** |
+| France, from | nearest | 94.8% | 96.3% | 97.7% | 98.9% | 59% |
+| | doubtful first | 94.8% | 96.7% | 98.1% | 99.3% | **52%** |
+
+**Why so little?** The nearest regions are the doubtful ones anyway: short trips have narrow colour steps. The present order is already good.
+
+**A by-product.** In 9 to 19% of the cases a region expects fewer than 2% wrong colours, and there really only 0.6 to 0.8% were wrong. Such regions can safely come last. Leaving them out is not an option, `SPEC.md` wants every tile exact.
+
+**Where the comparison breaks down.** A telescope may stop at "good enough". This map may not.
+
+**Verdict.** Works, but 0.2 to 0.4 points at any moment are nothing a visitor would see. **Not worth building by itself**; if idea 44 is ever built, it is a cheap addition. The regions in view must stay first in any case.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1576,6 +1602,7 @@ So 95 to 97% instead of 99%. Beyond 20 cities it hardly gets better: what is lef
 | Choosing targets, planning a night | [Panek and others 2026](https://arxiv.org/abs/2601.21020) (main parts): the easiest targets are all alike, the odd ones miss the typical; a mix of number and variety is best. Six tools for planning a night (for example [astroplan](https://arxiv.org/abs/1712.09631)), summaries only | not tried; could guide the choice of test tiles |
 | Measuring light in a circle | [2209.03015](https://arxiv.org/abs/2209.03015) read in full; ten newer papers seen as summaries only | idea 43 |
 | Quality of quick decisions | [1901.10767](https://arxiv.org/abs/1901.10767) read in full; 14 more on triggers seen as summaries only | idea 44 |
+| Which field next | [2306.06309](https://arxiv.org/abs/2306.06309), parts on planning, effective time, next field and exposure | idea 46 |
 | Sky removal and telescope planning, short papers | [2312.06761](https://arxiv.org/abs/2312.06761) (English) and [2504.03666](https://arxiv.org/abs/2504.03666) (French), both read in full | nothing new. The first splits a night sky into a few basic patterns. The second plans nights that may be clouded out; planning again after each night gained only about 0.3% over one good plan |
 
 ## How to run it
@@ -1633,6 +1660,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `first_level.py`, `first_level_judge.py` | Idea 44: makes a Node program from the page's search, then judges its output; needs numpy |
 | `first_level_lists.py`, `first_level_time.py` | Ideas 44 and 45: the rule per stop and the lists; the time for a list |
 | `first_level_hours.py`, `first_level_hours_judge.py`, `first_level_cities.py` | Ideas 44 and 45: the extra time hour by hour; lists of real cities |
+| `first_level_order.py` | Idea 46: order of the regions after the first level |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
