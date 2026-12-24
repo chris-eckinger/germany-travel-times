@@ -7,3 +7,7 @@ node_modules/
 /site/
 /walking/target
 /data
+# paths near borders and ports, 1.1 GB: made again in minutes, country-data/README.md
+/country-data/*/border-strip*.bin
+/country-data/germany/paths/*.bin
+/country-data/romania/paths/german-stops.bin
