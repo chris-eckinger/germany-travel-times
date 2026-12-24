@@ -1173,9 +1173,20 @@ Close to the line the two trips differ by 3 to 14 minutes in the middle. So the 
 **Where it breaks down.**
 - The line is no recommendation. Along it nobody is worse off than the other, but both may travel far. The colours say that.
 - It moves a little with the zoom, because it is smoothed on the screen.
-- With more than three places it may become a net. Four to six were not looked at.
+- With four to six places it stays readable on a phone, as mostly the outer places have the longest trip. Six at most.
 - No person has tried it. Some may take the line for a border or a railway.
-- The patch fits 56b66084 with the third list of trials joined. The page must keep the times of the single places for it; how much memory that takes on a phone is not measured.
+- It costs memory, see below.
+
+**What it costs in memory** (`front-memory.js`, phone size, 3 places, memory of the page's process, Chromium, two runs each).
+
+| Way | At rest after six views | A small move of the country view |
+|---|---|---|
+| without the line | 673 to 677 MB | as ever |
+| the page keeps all hours of every place | about 250 MB more (measured before the rest) | no extra time |
+| hours fetched for each line and let go | about 100 MB more | about 8 s more |
+| **one time a tile and place is kept, 2 bytes instead of 48** | **about 50 MB more** | **no extra time, nothing is fetched again** |
+
+The last way is built in. For a moment after several quick jumps it can be about 200 MB more, as the page packs only when it is quiet. The highest use, in the country view, is not measurably higher; it varies by 200 MB from run to run.
 
 ## Reading: what is read and what is open
 

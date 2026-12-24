@@ -1,4 +1,5 @@
 // How true is the smoothed line for single tiles?    node front-truth.js SITE [FOLDER OF THE PAGE]
+// Needs two hooks in main.js of the page: front: () => frontNow() beside isReady, and in what frontNow returns also even: { times, even } when wantsFields is set.
 const fs = require("fs"), path = require("path"), http = require("http"), { chromium } = require("playwright"), [, , folder, sub = ""] = process.argv;
 const T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
 const server = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); r.end(b); }); });
