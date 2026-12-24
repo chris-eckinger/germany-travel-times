@@ -38,10 +38,10 @@ index 4cdc849b..7ed5827d 100644
        const seen = await tab.evaluate(async ([center, zoom]) => { const { map } = germanyTravelTimes; const moved = new Promise((done) => map.once("moveend", done)); map.jumpTo({ center, zoom }); await moved; await new Promise((done) => setTimeout(done, 150));
 diff --git a/checks/site/start_map_check.js b/checks/site/start_map_check.js
 new file mode 100644
-index 00000000..fe5f7295
+index 00000000..a062a9b0
 --- /dev/null
 +++ b/checks/site/start_map_check.js
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,49 @@
 +// The start map: colours and a legend of its own while there is no place, the average of a tapped tile in the card, the usual colours after a place, and a whole page without its file.
 +//     node checks/site/start_map_check.js <folder with the packed page, vendor/ in it> [laptop|phone] [folder for pictures]
 +const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), [root, size = "laptop", pictures] = process.argv.slice(2), isPhone = size === "phone", path = require("path");
@@ -66,6 +66,7 @@ index 00000000..fe5f7295
 +  const painted = (page) => page.evaluate(() => { const canvas = germanyTravelTimes.mapView.hexagonCanvas, data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data, found = {}; for (let at = 0; at < data.length; at += 64) if (data[at + 3] > 250) { const key = [data[at], data[at + 1], data[at + 2]].map((one) => one.toString(16).padStart(2, "0")).join(""); found["#" + key] = (found["#" + key] || 0) + 1; } return found; });
 +
 +  let page = await open(); await isStart(page); await page.waitForTimeout(1500); let now = await shows(page); await picture(page, "1-start");
++  right(await page.evaluate(() => !germanyTravelTimes.state.places.length), "a place stands there although nobody chose one");
 +  right(!now.usual, "the usual scale stands beside that of the start map"); right(/22 countries/.test(now.text) && /count as 24 h/.test(now.text), "the legend does not say what the map shows: " + now.text);
 +  let colours = await painted(page); const own = await page.evaluate(() => [...germanyTravelTimes.settings.startMap.colours, germanyTravelTimes.settings.noConnectionColour]);
 +  right(own.slice(0, 9).every((colour) => colours[colour]), "colours missing on the map: " + own.filter((colour) => !colours[colour])); right(!(colours["#c9c8c2"] > 200), "tiles stayed grey");
@@ -110,10 +111,10 @@ index 00000000..5e86304a
 +name = f"start-map.{hashlib.sha256(data).hexdigest()[:10]}.bin"; (folder / name).write_bytes(data)
 +index["startMap"] = name; (folder / "index.json").write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False)); print(name, len(data), "bytes")
 diff --git a/web/README.md b/web/README.md
-index 314c1bdd..9d5405fc 100644
+index 5ebc88ee..17763c00 100644
 --- a/web/README.md
 +++ b/web/README.md
-@@ -101,7 +101,8 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
+@@ -102,7 +102,8 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
  - **Lists:** the Places section loads a prestored list (`lists.json`) or an own one; loading replaces the current places and asks first when they are not stored in any list. "Save as…" keeps the current places under a name in this browser only, next to the other settings; own lists can be renamed and deleted. With a list loaded and the direction "to the places", a hint offers "from the places" with one tap, which is what fits a meeting place. A tile names up to 6 places; with more it says how many count.
  - **Value of a tile:** weighted mean over places of the weighted mean over dayparts of the mean over the daypart's hours. An hour without a usable connection counts as 24 hours; a tile with no usable connection to one of the places in any counted hour (every counted hour at 24 hours) belongs to the last step, "> 24 h".
  - **Zoom:** every tile is drawn at every zoom, each in the colour of its own value; nothing is averaged into larger hexagons.
@@ -124,18 +125,18 @@ index 314c1bdd..9d5405fc 100644
  
  ## Neighbouring countries
 diff --git a/web/main.js b/web/main.js
-index 9f45798c..6ad4a056 100644
+index b571994c..85710dac 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -9,6 +9,7 @@ import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutl
- import { hourShares, minutesOfTile, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+@@ -13,6 +13,7 @@ import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutl
+ import { hourShares, minutesOfTile, restGreyFor, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
  import { createRegionMap, isPhoneDevice } from "./regionmap.js";
  import { timetableMark } from "./regions.js";
 +import { openStartMap, START_COLOURS, START_WAITING } from "./startmap.js";
  import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
  import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
  import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
-@@ -462,14 +463,43 @@ function refreshAfterThisFrame() {
+@@ -514,14 +515,43 @@ function refreshAfterThisFrame() {
  let refreshScheduled = false;
  function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
  
@@ -181,7 +182,7 @@ index 9f45798c..6ad4a056 100644
    if (!whileMoving) renderLegend();
  }
  // All times the filter slider could stop at (finer than the borders of the colour steps).
-@@ -547,7 +577,7 @@ function renderLegend() {
+@@ -614,7 +644,7 @@ function renderLegend() {
    renderFilter(); renderAlone(); renderFront();
    const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
    const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + nameInSentence(state.dayparts[state.activeDaypart].name);
@@ -190,16 +191,16 @@ index 9f45798c..6ad4a056 100644
    // One place by its name when that is short, several as what they are, an average.
    const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
    // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
-@@ -556,7 +586,7 @@ function renderLegend() {
+@@ -623,7 +653,7 @@ function renderLegend() {
    const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
-     : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
+     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
    // Before the first place the heading says what the map is about.
--  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
-+  title.textContent = showsStartMap() ? "How far everyone is: average travel time from each spot" : !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
+-  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : quickestShown() ? "Quickest place compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
++  title.textContent = showsStartMap() ? "How far everyone is: average travel time from each spot" : !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : quickestShown() ? "Quickest place compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
    if (state.places.length && fairnessShown()) title.textContent = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (title.textContent[0].toLowerCase() + title.textContent.slice(1)).replace(/^average /, "");
    // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
    // Trial "legendunits": the numbers under a range have the unit of the words above it: 40 and 50 stand under "30–60 min", not under "½–1 h"; "1½" as on a clock, not "1.5".
-@@ -584,6 +614,7 @@ function renderLegend() {
+@@ -651,6 +681,7 @@ function renderLegend() {
    apart.hidden = !isApart && !hasGrey && !isFarOut;
    if (!apart.hidden) apart.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : (hasGrey ? "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> " : "") + (hasGrey ? "or without" : "Without") + " colour: no travel times here yet.";
    if (isApart) { note.textContent = ""; return; }
@@ -207,16 +208,16 @@ index 9f45798c..6ad4a056 100644
    if (!hasValues()) {
      note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
      if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
-@@ -1471,7 +1502,7 @@ function renderSelection() {
+@@ -1629,7 +1660,7 @@ function renderSelection() {
    markLegend(selection.tile); if (selection.isFromMap) sawTimeOf(selection.tile);
    const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
    element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
 -  const isAbout = hasValues() && answersAtOnce(selection.tile), lines = valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
 +  const isAbout = hasValues() && answersAtOnce(selection.tile), startLine = showsStartMap() ? startMapLine(selection.tile, true) : "", lines = startLine ? [startLine] : valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
    const dayparts = placeNumber < 0 && lines.length && !isComparing() ? daypartLineOf(selection.tile, false, isAbout && "whole") : "", wait = waitLineOf(selection.tile) ? "<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>" : "", isShort = isShortCard() && lines.length > 0, walk = placeNumber < 0 && longWalkLineOf(selection.tile) ? "<span class=\"quietText\">" + escapeText(longWalkLineOf(selection.tile)) + "</span>" : "";
-   const changes = lines.length ? changesLineOf(selection.tile) : "";      // the heading of the "less" and "more" beside the places, so it stands right above them
-   if (isTidy() && !isShort && wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
-@@ -1507,7 +1538,7 @@ function renderSelection() {
+   const chart = placeNumber < 0 && lines.length ? hoursChartOf(selection.tile) : "";
+   const limits = lines.length ? limitsLineOf(selection.tile) : "";
+@@ -1667,7 +1698,7 @@ function renderSelection() {
    const start = element("selectionValues").querySelector(".startWait"); const rows = start ? [...start.getClientRects()].map((one) => one.top) : []; if (rows.length && Math.max(...rows) - Math.min(...rows) > 4) start.lastElementChild.remove();      // narrow phones: one line
    if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; element("side").scrollTop = 0; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
    const button = element("addPlaceButton");
@@ -224,8 +225,17 @@ index 9f45798c..6ad4a056 100644
 +  button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : (state.places.length && !example) || startLine ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
    const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
    compare.disabled = isComing; compare.hidden = Boolean(fairnessShown()) || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
-   renderText(); renderAround();
-@@ -1650,7 +1681,7 @@ function showTooltip(latitude, longitude, x, y, aboveFinger) {
+   renderMeet(); renderText(); renderAround(); renderTripLines();
+@@ -1826,7 +1857,7 @@ function tellWhenApart() {
+ function keepsUsualView() { try { const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}; return [[kept.direction, DIRECTIONS], [kept.kindOfDay, KINDS_OF_DAY], [kept.ticketMode, TICKET_MODES]].every(([value, options]) => value === undefined || value === options[0].key); } catch (error) { return true; } }
+ // Whoever comes without a place or a list sees the map at work, like an arcade machine that plays by itself until somebody does. The times come ready-made
+ // with the site (regionmap.js, bringExample); without that file, or with data saving on, the map starts empty. The example is never kept. "#example=off" leaves it out, for the checks.
+-const wantsExample = () => new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
++const wantsExample = () => settings.startsWithExample && new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
+ const exampleNote = () => "An example: how long it takes " + state.direction + " " + settings.examplePlace.name + ". Now search or tap your own place.";
+ // The part of the map the ready-made times cover fills every screen: a large one comes closer.
+ function showExampleView() {
+@@ -1913,7 +1944,7 @@ function showTooltip(latitude, longitude, x, y, aboveFinger) {
    if (index < 0) { tooltip.hidden = true; return; }
    markLegend(index, true); sawTimeOf(index);
    const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
@@ -235,10 +245,10 @@ index 9f45798c..6ad4a056 100644
    const mapBox = element("map").getBoundingClientRect();
    tooltip.style.left = Math.min(mapBox.left + x + 14, window.innerWidth - tooltip.offsetWidth - 8) + "px";
 diff --git a/web/regionmap.js b/web/regionmap.js
-index c201d32a..0d552929 100644
+index 5b093a9a..630b28bb 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -905,6 +905,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -937,6 +937,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
  
    // ---- painting -----------------------------------------------------------------------------------------------------
    let drawn = null, held = null;
@@ -249,7 +259,7 @@ index c201d32a..0d552929 100644
    // The lists handed to the painter, made once and used again: a picture a second would otherwise leave tens of megabytes behind.
    function roomFor(count) {
      if (!held || held.size < count) { const size = Math.ceil(count * 1.25); held = { size, longitudes: new Int32Array(size), heights: new Float64Array(size), numbers: new Uint8Array(size), kinds: new Uint8Array(size) }; }
-@@ -931,7 +935,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -963,7 +967,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
        if (!own.heights) { own.heights = new Float32Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); release(own.latitudeE7); own.latitudeE7 = null; }
        longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
@@ -258,7 +268,7 @@ index c201d32a..0d552929 100644
        if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
        owners.push([at, chunk, ready]); at += length;
      }
-@@ -1035,6 +1039,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1068,6 +1072,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    }
    return {
      index, folder, tiles, state, chunks, isApartAt,
@@ -268,16 +278,16 @@ index c201d32a..0d552929 100644
      // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
      nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
-@@ -1070,6 +1077,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1104,6 +1111,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        const found = [], collect = (value) => { if (typeof value === "string") { if (value.startsWith("data/")) found.push(...value.split(" ")); } else if (value && typeof value === "object") Object.values(value).forEach(collect); }; collect(regions);
        for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, region.cities, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
        for (const set of regions.tileSets || []) found.push(folder + set.order);
 +      if (index.startMap) found.push(folder + index.startMap);
        for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
        found.push(...new Set(ownShapeFiles.map((file) => folder + file)));
-       return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
+       if (index.example) found.push(folder + index.example);
 diff --git a/web/settings.js b/web/settings.js
-index 41fe1db6..0367eca4 100644
+index 66624f48..5886809b 100644
 --- a/web/settings.js
 +++ b/web/settings.js
 @@ -46,6 +46,13 @@ export const settings = {
@@ -294,6 +304,14 @@ index 41fe1db6..0367eca4 100644
    noConnectionLabel: "over 24 h",
    // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
    // zoom at least this share of the tile's area stays free of it.
+@@ -131,6 +138,7 @@ export const settings = {
+   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
+   // has looked at.
+   // The example before the first own place: a main station. box: west, south, east, north of the part its ready-made times cover (prototype/make_example.mjs); after a change make them again.
++  startsWithExample: false,                          // the start map (startMap above) stands in its place
+   examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8, box: [11.97, 51.87, 14.77, 53.17] },
+   resultStorageName: "germany-travel-times-results-v1",
+   resultStorageMegabytes: 600,
 diff --git a/web/startmap.js b/web/startmap.js
 new file mode 100644
 index 00000000..f855dc68
@@ -335,7 +353,7 @@ index 00000000..f855dc68
 +  };
 +}
 diff --git a/web/style.css b/web/style.css
-index 780b0c37..d8ed96e4 100644
+index 3ef43dc7..e5a2f475 100644
 --- a/web/style.css
 +++ b/web/style.css
 @@ -110,6 +110,18 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
