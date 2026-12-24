@@ -1,0 +1,17 @@
+// node stuck_probe.cjs <served folder> <attempts> <first place> <second place> [exit: wait|move|day|turn|reload]
+const path=require("path"),{chromium}=require("playwright"),{serve,address}=require("./serve.js");
+const [folder,tries,A,B,way="wait",short=""]=process.argv.slice(2),P={"București":[44.4465,26.0745],"Berlin":[52.525,13.369],"Paris":[48.88,2.355],"Praha":[50.083,14.435],"Stockholm":[59.33,18.058]};
+(async()=>{const server=await serve(path.resolve(folder)),browser=await chromium.launch();
+for(let n=1;n<=tries;n++){const page=await(await browser.newContext({viewport:{width:1366,height:800}})).newPage();const log=[];page.on("console",m=>/error|warn/.test(m.type())&&log.push(m.text().slice(0,160)));page.on("pageerror",e=>log.push("PAGE "+e.message.slice(0,160)));
+ await page.goto(address);await page.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:90000});
+ await page.route(u=>u.hostname==="photon.komoot.io",r=>{const q=new URL(r.request().url()).searchParams.get("q"),f=P[q]?[[q,...P[q]]]:[];return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify({type:"FeatureCollection",features:f.map(([name,a,b])=>({type:"Feature",geometry:{type:"Point",coordinates:[b,a]},properties:{name,osm_value:"city",type:"city",countrycode:"DE"}}))})})});
+ const add=async n=>{await page.fill("#searchInput",n);await page.waitForSelector("#searchResults .addResult",{timeout:15000});await page.evaluate(()=>document.querySelector("#searchResults .addResult").click())},w=t=>page.waitForTimeout(t),click=v=>page.evaluate(v=>document.querySelector(`#directionSwitch button[data-value="${v}"], #kindOfDaySwitch button[data-value="${v}"]`).click(),v),move=(a,b,z)=>page.evaluate(([a,b,z])=>germanyTravelTimes.map.jumpTo({center:[b,a],zoom:z}),[a,b,z]);
+ const ok=t=>page.waitForFunction(()=>{const g=germanyTravelTimes;return g.isComplete()&&!g.regionMap.searchesLeft()&&g.countedPlaces()===g.state.places.length},null,{timeout:t,polling:100}).then(()=>true,()=>false);
+ const steps=short||"+A 800 to 60 sunday 60 m 800 from 800 to 1300 +B 800 saturday";
+ for(const x of steps.split(" "))if(x==="+A")await add(A);else if(x==="+B")await add(B);else if(x==="m")await move(48.2,11.5,8);else if(/^\d+$/.test(x))await w(Number(x));else await click(x);
+ const t=Date.now(),good=await ok(30000),line=()=>page.evaluate(()=>[document.getElementById("statusLine").innerText.slice(0,60),germanyTravelTimes.countedPlaces(),germanyTravelTimes.regionMap.searchesLeft()]);
+ let end=good?"fine after "+((Date.now()-t)/1000).toFixed(1)+" s":"STUCK "+JSON.stringify(await line());
+ if(!good){const f=Date.now();if(way==="move")await move(50,12,6);if(way==="day")await click("friday");if(way==="remove")await page.click('button[aria-label="Remove place 2"]');if(way==="turn")await click("from");if(way==="reload"){await page.reload();await page.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady())}
+  const out=await ok(way==="wait"?150000:30000);end+=` | ${way}: ${out?"free after "+((Date.now()-f)/1000).toFixed(1)+" s":"still stuck "+JSON.stringify(await line())}`}
+ console.log(`${A}+${B} ${n}: ${end} ${log.filter(x=>!/GPU stall|Expected value/.test(x)).slice(0,3).join(" / ")}`);await page.context().close()}
+await browser.close();server.kill();process.exit(0)})().catch(e=>{console.log("BROKEN",e.message.slice(0,300));process.exit(1)});
