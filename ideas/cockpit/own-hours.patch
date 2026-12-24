@@ -1,0 +1,38 @@
+--- a/web/main.js
++++ b/web/main.js
+@@ -255,6 +255,8 @@
+ // it by itself. With a weight of its own it counts like any other part.
+ const isNightPart = (daypart) => daypart.hours.filter((hour) => hour === 23 || hour < 5).length > daypart.hours.length / 2;
+ const nightsApart = () => state.dayparts.filter((daypart) => !(daypart.weight > 0) && isNightPart(daypart));
++// Hours or weights that are not the page's own: then "all hours" or "morning" would say something else than what is shown.
++const hoursAreOwn = () => { const part = state.dayparts[state.activeDaypart], usual = part && DEFAULT_DAYPARTS.find((daypart) => daypart.name === part.name), before = state.dayparts.filter((daypart) => !daypart.isNow); return part ? Boolean(usual) && !part.isNow && !sameDayparts([{ ...part, weight: 0 }], [{ ...usual, weight: 0 }]) : !sameDayparts(before, DEFAULT_DAYPARTS) && !sameDayparts(before, EARLIER_DAYPARTS); };
+ const nightIsApart = () => state.activeDaypart < 0 && Boolean(shares) && !nightCounts() && nightsApart().length > 0;
+ // The card names the night with the other parts of the day (daypartLineOf); this line is for "Longest trip".
+ function nightLineOf(tile) {
+@@ -555,7 +557,7 @@
+ function renderLegend() {
+   renderFilter(); renderAlone(); renderFront();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+-  const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
++  const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + nameInSentence(state.dayparts[state.activeDaypart].name);
+   renderCompareLegend(); renderWindowLegend(); renderFairnessLegend();
+   // ON TRIAL (legendwords): one place by its name when that is short, several as what they are, an average.
+   const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
+@@ -1192,7 +1194,7 @@
+   const fair = fairnessShown(), own = isFairnessOn() && isSeveralOn(counted.length) ? fairTimesAt(tile, counted, orShown) : null, main = detailed && (own || fair !== "fairness") ? "<b class=\"mainTime\" style=\"--here:" + colourOnMap(value, own ? own.fairness : NaN) + "\">" : "<b>";
+   const fairnessLine = !own ? "" : own.fairness === own.fairness ? "Fairness " + (fair === "fairness" ? main : "<b>") + Math.round(own.fairness) + "%</b>" : NO_FAIRNESS;
+   if (fair === "fairness" && own) lines.push(fairnessLine);
+-  lines.push((orShown && value === value && (orShown === "whole" || regionMap.isStandIn(tile)) ? "about " : "") + (fair && value === value ? "<b>" : main) + minutesText(fair === "fair" && own && value === value ? own.average : value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nowPart() ? ", " + nowPart().name : nightCounts() ? ", nights included" : nightIsApart() && !isShortCard() ? " by day" : "") : ""));
++  lines.push((orShown && value === value && (orShown === "whole" || regionMap.isStandIn(tile)) ? "about " : "") + (fair && value === value ? "<b>" : main) + minutesText(fair === "fair" && own && value === value ? own.average : value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nowPart() ? ", " + nowPart().name : state.activeDaypart < 0 && hoursAreOwn() ? ", your own hours" : nightCounts() ? ", nights included" : nightIsApart() && !isShortCard() ? " by day" : "") : ""));
+   if (fair === "fair" && own && value === value) lines.push("counts as " + main + minutesText(value) + "</b>, as trips are unequal");
+   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
+   if (detailed && !isShortCard() && nightLineOf(tile)) lines.push(nightLineOf(tile));
+@@ -1775,7 +1777,7 @@
+     const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : state.places, names = shown.map((place) => (place.name ? nameToShare(place.name) : "Place " + (state.places.indexOf(place) + 1))), last = names[names.length - 1];
+     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
+-    const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
++    const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over hours chosen for this picture" : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", with hours chosen for this picture" : "");
+     const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
+     if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Average of all places, some count more than others." : "Average of all places.");
+     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
