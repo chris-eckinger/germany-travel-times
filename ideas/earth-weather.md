@@ -1172,6 +1172,46 @@ Program: `earth-weather/catchment/sure.py`.
 - Place moved a little: medical imaging 5 and astrophysics 1 (98% at 1 km, 96 to 98% at 3 km).
 - Another day or direction: astrophysics 14.
 
+## 29. Do the catchments hold on Sundays, when the small lines dry up? (works: the stations stay, only the table is new)
+
+**Principle.** In dry weather a network of streams shrinks. In a small Swiss valley the water then needs 6.5 days instead of 1 to get out, nearly all of it on the slope down to the next stream and almost nothing in the stream itself ([2019](https://hess.copernicus.org/articles/23/4825/2019/), most of the text). On Sundays many small bus lines are missing. Do homes then drain through other stations, and where does the Sunday loss arise?
+
+**Trial** (`catchment/dry.py`). The 800 stations of section 26 with a table of their own for Sunday (Monday behind it); 59 places never used, 24,000 tiles, over 60 km away, 6 to 20 h, my own search.
+
+| First picture of a Sunday, no search | Right colour | Worst place |
+|---|---|---|
+| the weekday's true times shown as Sunday's | 74% | 3% |
+| stations and minutes of the week, only the table from Sunday | 89% | 82% |
+| stations of the week, minutes and table from Sunday | 92% | 83% |
+| everything learnt anew | 93% | 84% |
+| for comparison: a weekday with the weekday's table | 93% | 91% |
+
+- **The list "tile → station" is needed only once.** For three quarters of the tiles the station of the week is as good on Sunday, within a minute. A further kind of day costs one table (for the week that was about 230 KB with 800 stations) and, if wanted, the minutes.
+- **Where the Sunday loss arises:** mostly at the ends of the trip, as with the streams.
+
+| Station to station, over 60 km | Sunday takes longer by |
+|---|---|
+| between the 60 busiest | 7 min |
+| from any of the 800 to the 60 busiest | 13 min |
+| from the 60 busiest to any of the 800 | 18 min |
+| between any two of the 800 | 24 min |
+
+- It simply adds up: 7 on the main lines, 6 for leaving a small place, 11 for getting to one, together 24.
+- From a village it can be much more: from the judged places to the busiest stations 17 minutes in the middle, 41 for a quarter of them.
+
+**Limits.**
+- 7 of the 59 places have hours on Sunday from which nothing is reached within 24 hours. They were left out, and they are the driest ones, so the true loss is larger.
+- Saturday, Friday and the other direction were not tried. Germany only.
+
+**Proposal:** if the regions session takes the table of section 26, let all kinds of day share one list of stations.
+
+**Found on the way, not tried**
+- **A forecast corrected once is expected to move on in the same direction** ([five studies, 2015](https://doi.org/10.1017/s1930297500005568), abstract). For us: when estimates turn into exact times, they should not all move the same way, or people will add something to every time in their head.
+- **Two forecasts that differ do not cost trust, a wrong one does** ([2020](https://doi.org/10.1175/wcas-d-19-0089.1), abstract). Speaks for showing an estimate early, as long as it is close.
+- **A few watched points give the whole network, also in another situation, if they are chosen well** ([2026](https://arxiv.org/abs/2609.27968), abstract, introduction and part of the results). The same finding as here, from epidemics and food webs; chance choices were clearly worse there too.
+- **Let all river cells calculate at once with slightly old values and repeat** ([2026](https://arxiv.org/abs/2612.27261), abstract, introduction, extracts). Fast on graphics cards. Not for our search: an old arrival time that is too early never corrects itself.
+- **The town whose climate today is yours tomorrow** ([2019](https://doi.org/10.1371/journal.pone.0217592), abstract). Exists as "Connected like ..." in living navigation, section 10.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1241,6 +1281,10 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Flood and avalanche maps for lay people | 73 titles counted, 10 seen, 4 read in part | **28**: supports what is there |
 | Early warning from the first seconds | 38 titles counted, 8 seen, 1 abstract; full text refused by a robot check | **27** |
 | Moving the last radar picture on | 247 titles counted, 8 seen, 2 read in part | **28**: done by others or not needed |
+| Rivers in dry and wet times, flood waves meeting | stream network 2019 (most of the text), German confluences [2020](https://hess.copernicus.org/articles/24/1633/2020/), Thames width function [1992](https://doi.org/10.1080/02626669209492561) (abstracts) | **29** |
+| Climate networks, watched points | 6 titles and abstracts, 2026 (part of the text) | 29, supports 26 |
+| Climate twins shown to lay people | 8 titles and abstracts | Already in living navigation 10 |
+| Epicentre from the order of arrival | [1981](https://doi.org/10.1785/bssa0710020541) (title only), 7 abstracts | Nothing for the map |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
