@@ -71,9 +71,40 @@ function startNow() {
   state.dayparts = [...state.dayparts, { name: "leaving " + hour + ":00\u2013" + (hour + 1) + ":00", hours: [hour], weight: 1, isNow: true }];
   state.activeDaypart = state.dayparts.length - 1; state.kindOfDay = kindOfDay;
 }
+// Trial "day": a slider under the colours goes through the day, an hour at a step from 4:00 to 3:00 in the night; at its left end stands the whole day again. It is a part of
+// the day for the moment, like "Now", and nothing of it is kept. The hours are those of the clock at the places; where that is not one clock, or not the start, the page's own.
+const FIRST_HOUR_OF_SLIDER = 4; let hourWanted = null, hourTimer = 0;
+const slidPart = () => { const part = nowPart(); return part && part.isSlid ? part : null; };
+function clockOfSlider() {
+  const shifts = new Set(state.places.map((place) => clockShiftAt(place.tile))); if (shifts.size === 1 && (state.direction === "from" || shifts.has(0))) return { shift: [...shifts][0], text: "" };
+  return { shift: 0, text: " (Central European Time)" };
+}
+function slideTo(step) {
+  const before = slidPart(), from = before ? beforeNow : { kindOfDay: state.kindOfDay, activeDaypart: nowPart() ? beforeNow.activeDaypart : state.activeDaypart }; endNow(true);
+  if (step) {
+    const { shift, text } = clockOfSlider(), local = (FIRST_HOUR_OF_SLIDER + step - 1) % 24, hour = (local - shift + 24) % 24;
+    beforeNow = { ...from, kindOfDay: state.kindOfDay };
+    state.dayparts = [...state.dayparts, { name: "leaving " + local + ":00\u2013" + (local + 1) + ":00" + text, hours: [hour], weight: 1, isNow: true, isSlid: true, step }]; state.activeDaypart = state.dayparts.length - 1;
+  }
+  renderDayparts(); refreshValues(); renderDaySlider();
+}
+// While a finger slides, the map takes the latest hour as soon as it has finished the one before; the words beside the slider follow at once.
+function slideSoon() {
+  clearTimeout(hourTimer); if (hourWanted === null) return;
+  const { step, at } = hourWanted; if (regionMap.isComplete() || performance.now() - at > 1000) { hourWanted = null; slideTo(step); return; }
+  hourTimer = setTimeout(slideSoon, 30);
+}
+function renderDaySlider() {
+  const row = element("dayRow"), slider = element("daySlider"), isOn = trialChoice("day") === "on"; if (!isOn && slidPart()) { endNow(true); renderDayparts(); }
+  row.hidden = !isOn || !state.places.length || !regionMap; if (row.hidden) return;
+  if (hourWanted === null) slider.value = String(slidPart() ? slidPart().step : 0);
+  const step = Number(slider.value), local = (FIRST_HOUR_OF_SLIDER + step - 1) % 24, text = step ? "from " + local + ":00 to " + (local + 1) + ":00" : "all day";
+  element("dayValue").textContent = text; slider.setAttribute("aria-valuetext", text);
+  slider.oninput = () => { hourWanted = { step: Number(slider.value), at: performance.now() }; renderDaySlider(); slideSoon(); };
+}
 // Whoever comes back to the page later gets the hour that runs then.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !nowPart()) return;
+  if (document.hidden || !nowPart() || slidPart()) return;
   const { hour, kindOfDay } = momentNow();
   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
 });
@@ -686,7 +717,7 @@ function renderStatus() {
     else if (saysTapForTime()) text = ["By public transport · tap a spot for its time", "Public transport · tap for a time"].find((one, last) => last || fitsOnOneLine(line, one));
     else if (example && isPlainPicture()) text = "Example: by public transport " + state.direction + " " + example.name;
     else if (isPlainPicture()) text = plainPictureText(line);
-    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && !nowPart() ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
+    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() && !slidPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && (!nowPart() || slidPart()) ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
   }
   // On a phone the open panel covers the legend: this line then is all that says what the map shows, the time filter too.
   line.textContent = text + (!busy && regionMap && rangeInForce() ? ", " + rangeText(rangeInForce()) : "");
@@ -1095,7 +1126,7 @@ function renderTrials() {
 const narrowScreen = matchMedia("(max-width: 700px)");
 function placePanelParts() {
   const row = document.querySelector(".filterRow"), show = element("showSection"), isNarrow = narrowScreen.matches;
-  if (isNarrow) { if (!row.closest("#legend")) element("legendScale").after(row); } else if (!row.closest("#showSection")) show.append(row);
+  if (isNarrow) { if (!row.closest("#legend")) element("legendScale").after(row, element("dayRow")); } else if (!row.closest("#showSection")) show.append(row, element("dayRow"));
   if (isNarrow !== (element("panelBody").firstElementChild === show)) { if (isNarrow) element("panelBody").prepend(show); else element("placesSection").after(show); }
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
@@ -1963,14 +1994,15 @@ function renderSwitch(container, options, current, choose) {
 function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   const isNowOffered = trialChoice("now") === "on";
-  if (!isNowOffered && nowPart()) { endNow(); renderDayparts(); }
-  renderSwitch(element("kindOfDaySwitch"), isNowOffered ? [{ key: "now", label: "Now" }, ...KINDS_OF_DAY] : KINDS_OF_DAY, nowPart() ? "now" : state.kindOfDay, (key) => {
-    if (key === "now") startNow(); else { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; }
+  if (!isNowOffered && nowPart() && !slidPart()) { endNow(); renderDayparts(); }
+  renderDaySlider();
+  renderSwitch(element("kindOfDaySwitch"), isNowOffered ? [{ key: "now", label: "Now" }, ...KINDS_OF_DAY] : KINDS_OF_DAY, nowPart() && !slidPart() ? "now" : state.kindOfDay, (key) => {
+    if (key === "now") startNow(); else { if (slidPart()) beforeNow.kindOfDay = key; else endNow(); delete setAside.kindOfDay; state.kindOfDay = key; }
     renderDayparts(); switchesChanged();
   });
   let note = document.getElementById("nowNote");
   if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("kindOfDaySwitch").after(note); }
-  note.hidden = !nowPart();
+  note.hidden = !nowPart() || Boolean(slidPart());
   note.textContent = nowPart() ? "Trips that set out between " + nowPart().hours[0] + ":00 and " + (nowPart().hours[0] + 1) + ":00 on an ordinary day (" + kindLabel(state.kindOfDay) + "). Delays, closures and holidays are not in it." : "";
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { delete setAside.ticketMode; state.ticketMode = key; switchesChanged(); });
   renderTicketSwitch();

@@ -45,6 +45,7 @@ export const GUIDES = {
   rhythm: { places: ["Lyon"], tap: [[5.72, 45.19]], point: "#tripLines", needs: { least: 1, most: 1 } },
   nearest: { places: THREE, set: { across: "quickest" }, point: "#acrossSwitch", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], point: "#compareButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+  day: { places: ["Tübingen"], point: "#dayRow", needs: { least: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 
