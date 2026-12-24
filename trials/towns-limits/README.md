@@ -54,7 +54,7 @@ Open: Neu-Isenburg counts with Dreieich, not Frankfurt (forest between). In the 
 
 # Second step: minutes to the nearest city, prepared
 
-`prototype/city_goals.mjs` (in the bundle) writes the goals per band of city sizes, one H3 id per line, in about 5 seconds. Run it again after the walks are rebuilt; these numbers are for today's tiles:
+`prototype/city_goals.mjs` (in the bundle) writes the goals per band of city sizes, one H3 id per line, in about 5 seconds. `city-goals.tar.gz` holds the five lists, made from the new data (docs/ of 5c4d0a52, regions built with 5c9a2152; the same as with the tiles before):
 
 | Band | Cities | Goal tiles |
 |---|---|---|
