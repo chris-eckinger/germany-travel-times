@@ -560,6 +560,12 @@ The last column counts the published version; "–" means that the file is not i
 - Seven bus stops on the mainland more than 500 m from a path were linked to the network (`walking/connect_stops.py`), none with trains. Small islands count with 10 nodes of path or more (`--island-component-nodes 10`): three did.
 - Border strips: `border-strip-north.bin` and `border-strip-south.bin` (25 km along the land border, cut at latitude 46.5) and `border-strip-ports.bin` (25 km around 18 ports with ferries abroad or to Corsica, `france-ports.txt`); one file would have been 122 MB. `timetable.zip` is packed with bzip2, which `unzip` and Python read; `land.geojson` is rounded to about a metre. Each is read by itself; they overlap where they meet, so no walk is lost.
 
+## For the next version
+
+- **Load again in January** (only the Christmas holidays, or a December week, stood in the file): Compiègne, Vitrolles, Salon-de-Provence, Morlaix, Monaco; also Tulle, whose file ends on 31 December 2026.
+- **Leave out** line TEST1 (operator "Agence Ruban", 20 trips on a weekday).
+- **Town buses of Tulle, Guéret, Foix and Lons-le-Saunier: looked at on 24 December 2026, nothing missing.** They have few buses for a prefecture, but the days hold every trip of the published files (82379, 79483, 25381, 82415), line by line: Tulle 77 trips on a weekday, 48 on Saturday; Guéret 65, none; Foix 116, 62; Lons-le-Saunier 52, 33 (47 on a weekday other than Thursday). None runs on Sunday. The catalogue has no second town file for them. Not in any published file: the buses on demand of Guéret, and at Lons-le-Saunier the school lines S1 and S2 and a few special lines that a travel app lists.
+
 ## Joining
 
 **To repeat it.** Built data of Germany, Luxembourg, the Netherlands and Belgium are needed first, each with `stations.raw.bin`, `hops-<kind>.bin` and its walking graph. Put the French timetable file at `data/france/raw/timetable.zip`, then:
