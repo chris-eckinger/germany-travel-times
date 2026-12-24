@@ -2,12 +2,12 @@
 
 **The mistake.** The walking tables tie every station to the one path point that lies nearest to its point in the timetable. A train station's point often lies on the tracks, and the nearest path may be behind a fence. Platforms are not paths for us, so they do not help. On the live map a tile 300 m from Berlin Südkreuz has a walk of 20 minutes to the station.
 
-**The remedy is one patch, `walks.patch`** (applies to common-rebuild at 34c6d1b7 and to always-on-timetables at 2cebaf99):
+**The remedy is one patch, `walks.patch`** (applies to common-rebuild at 34c6d1b7). For always-on-timetables at 05dc4191, which has its first version already, `houses-out-of-heights.patch` adds the rest:
 
 1. *Platforms are paths* (`extract_walk_graph.rs`), indoor corridors too. New file `platforms.bin` in the graph folder: the platforms of trains.
 2. *Stairs that end on a platform are joined to it* (same program). On the map they often stop on the platform's area without sharing a point with its outline. Without this step Berlin Schichauweg got 4 minutes worse. Germany: 1,381 ends.
 3. *A better point* (`station_points.py`, new): all platforms within 150 m of a train station decide together. The station moves to the point whose walks come nearest to the average over the platforms. Writes `stations.walk.bin` beside `stations.raw.bin`; `make_station_input.py` takes the positions from there, for borders too, and stops if that file is older than the stations. The page keeps its points.
-4. *The slope rule* (`add_slopes.py`): the factor fitted to recorded walks instead of Tobler's rule, which adds nearly twice too much (`trials/what-slows-a-walk`). It also works in parts now: for all of Germany the program was killed at 15 GB of memory. Same result to the byte on a small graph.
+4. *The slope rule* (`add_slopes.py`): the factor fitted to recorded walks instead of Tobler's rule, which adds nearly twice too much (`trials/what-slows-a-walk`). It also works in parts now: for all of Germany the program was killed at 15 GB of memory. Same result to the byte on a small graph. *Houses are taken out of the heights first*, see below.
 
 Order: `extract_walk_graph`, `add_slopes.py` (where there are height tiles), `station_points.py`, `make_station_input.py`, `build_walking_tables`. `build_country.sh`, `build_country_alone.sh` and the commands in `walking/README.md` have it. The walking graph has to be extracted anew; an old one has no `platforms.bin`, and then every station keeps its point.
 
@@ -56,7 +56,7 @@ Ten looked at one by one on the map data (platforms, stairs, levels): the first 
 
 Of all 16,426 judged stations with at least five tiles around, 31 stay over 90 s. Nearly all have two platforms on the two sides of the line and a crossing far away, for example Burscough Bridge (418 s), Knutsford, Guide Bridge, Piešťany. That needs a point per direction, not a better one.
 
-**Is a longer walk a real way round, or a hole in the map?** In Germany walks grow by over a minute on average at 744 stations. At 444 of them today's point already lies at one platform; what is added is the way along it or to the others. At 204 a track, building, fence or water lies between. At 96 (11% of the residents around those stations) nothing is drawn between: there the map may lack a path, for example Berlin Buckower Chaussee. Known from before: Frankfurt airport Terminal 1 to its Skytrain stop, Köln/Bonn airport. `keep_earlier_walks.py` must not run over the new walks: it would put wrong short ones back.
+**Is a longer walk a real way round, or a hole in the map?** In Germany walks grow by over a minute on average at 744 stations. At 444 of them today's point already lies at one platform; what is added is the way along it or to the others. At 204 a track, building, fence or water lies between. At 96 (11% of the residents around those stations) nothing is drawn between: there the map may lack a path, for example Berlin Buckower Chaussee. Known from before: Frankfurt airport Terminal 1 to its Skytrain stop, Köln/Bonn airport. `keep_earlier_walks.py` needs `--network` then (always-on-timetables from 2cebaf99): it times the walks that come back on the new paths. With `--same-paths` it would put wrong short ones back.
 
 ## Buses and trams
 
@@ -73,6 +73,26 @@ Both tables with the real builder, the live timetable and the live engine; 7,681
 - Seen from the middle one of the 40 places, 51 tiles (21,000 residents) get at least two minutes faster, around Südkreuz, Grunewald and in the far south-east, and 46 tiles (18,000 residents) at least two minutes slower.
 
 So the average picture hardly changes, but some neighbourhoods do a lot.
+
+## Houses in the heights
+
+The heights are those of the surface, so a dense, flat city looks hilly. Remedy in `add_slopes.py`: every point gets the lowest height within a square of 150 m, then the highest of these within the same square. What is narrower goes (houses), hills stay. How much longer all ways within 1 km of a centre get, and in brackets how far the factor of an edge is off on average:
+
+| Centre | Official ground | Before | After |
+|---|---|---|---|
+| Munich | 0.2% | 1.3% (1.37) | 0.3% (0.43) |
+| Augsburg | 0.5% | 1.1% (1.37) | 0.2% (0.65) |
+| Nuremberg | 1.5% | 1.3% (1.84) | 0.6% (1.43) |
+| Würzburg | 0.7% | 1.2% (1.19) | 0.6% (0.73) |
+| Füssen | 6.3% | 7.7% (6.34) | 5.1% (6.29) |
+| Hamburg | | 2.3% | 0.9% |
+| Leipzig | | 2.2% | 0.7% |
+| Cologne | | 2.2% | 0.5% |
+| Wuppertal | | 5.7% | 4.6% |
+
+The single edges come nearer to the ground in all five; in three the sum is now a little low instead of too high. Ten other treatments were compared: the lowest height alone flattens hills more (Füssen 3.7%), and "no slope where the ground is flat" leaves more of the houses. With the finished program in whole tiles: Hamburg 1.2%, Leipzig 0.7%, Wuppertal 4.6%, Füssen 5.0%, Munich 0.2%, Cologne 0.5%.
+
+Ground: Bayerische Vermessungsverwaltung (www.geodaten.bayern.de), digital terrain model 1 m, only compared with. Surface: Copernicus GLO-30.
 
 ## Not run
 
