@@ -300,6 +300,11 @@ body.shortCard.showsWindow #compareButton { width: 100%; } body.shortCard.showsW
 .resultRow .searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
 .spotPicture { width: 34px; height: 40px; grid-row: 1 / span 2; align-self: center; }
 .hasPicture small { align-self: start; } .hasPicture span { align-self: end; }
+/* With trial "times" as well: the name has the whole width, the time stands in the line below it; so no row is higher than with the time alone. */
+.resultRow .searchResult.hasPicture.isTimed { grid-template-columns: 34px minmax(0, 1fr) 64px; column-gap: 7px; padding: 5px 4px 5px 10px; }
+.hasPicture.isTimed > span:not(.resultTime) { grid-column: 2 / span 2; }
+.hasPicture.isTimed .resultTime { position: static; transform: none; width: auto; align-self: start; padding-left: 5px; line-height: 16px; white-space: nowrap; }
+.hasPicture.isTimed .resultTime.isWord { border-left: 0; padding-left: 0; font-size: 12px; }
 /* ON TRIAL (marks): the visitor's own marks, with the time to them; the edge has the colour of the tile. */
 .markSign { height: auto; min-height: 0; padding: 1px 7px; border: 2px solid var(--muted); border-radius: 9px; background: #fff; color: #000; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }
 /* ON TRIAL (alone): the map of all places or of one of them. */
