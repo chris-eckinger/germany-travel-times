@@ -8,7 +8,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 |---|---|---|---|---|
 | 1 | **The kitchen starts before the order:** calculate while the visitor is still choosing | method | first colours after 0.8 s instead of 3.9 s; in the new page 0.1 to 0.2 s instead of 2.6 to 2.9 s | works, trial in the page's code on this branch (section 6) |
 | 2 | **Serve the whole table at once:** calculate a list together and show a region only when all its places are in | inspiration, became a method | whole view after 2.2 to 2.9 s instead of 4.6 to 5.6 s, same travel times. In the new page, 3 places a search: 12 places 15.8 instead of 22.6 s | works, trial in the page's code on this branch (section 6b) |
-| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.06 to 0.09 s instead of 2.9 to 3.3 s, three places 0.12 s, same values | works, trial in the page's code on this branch |
+| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.06 to 0.09 s instead of 2.9 to 3.3 s, three places 0.12 s, same values | decided for everyone by the owner; patches/other-direction.patch for 30e45236 |
 | 8 | **Wait only for what the dish needs:** a region of the map waits only for the stations its tiles walk to (section 6b) | method | Frankfurt, first colours 1.2 to 1.3 s instead of 1.5 to 1.6 s; same values | in the page's code on this branch, always on |
 | 9 | **Laid out before the guests come:** the station list and the kept searches are opened while nobody waits (section 6b) | method | first colours 1.1 to 1.4 s instead of 1.5 to 1.8 s | in the page's code on this branch, always on |
 | 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | trial "Estimate first" built: 49 places striped after 2 to 3 s, exact after 15 to 16 s; 95% already in the final colour |
@@ -235,6 +235,29 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 **A fault found on the way.** A tile worker sends the tiles of a region once. When it needed them for a place's walks before the page had asked, the page threw them away, and that region stayed empty with the view never complete. It showed in the trial with a search suggestion; on the page without the trial I could not bring it about. The tiles are now kept (`receive` in `web/regionmap.js`).
 
 **Where the comparison breaks down.** In the experiments people looked for one change in a photo; here a third of the map changes. That visitors understand more by it was not tested. Other days and D-Ticket are not covered: they need other timetable files, and the trial data has only Mon-Thu, all connections.
+
+### For everyone (24 December)
+
+`patches/other-direction.patch`, made for 30e45236, puts this into the page, not as a trial. The work begins 1 s after the map is complete, or 2.5 s after the last action. Any key, wheel or touch stops it at once, except the press on "from/to" itself. A computer prepares up to three places, a phone one.
+
+**It does not begin** with data saving, on a mobile or slow line, with a battery below a third that is not charging, with 4 GB of memory or less, with more places than that, in a hidden tab, while two maps are compared, while a trial shows itself, or while the card has questions of its own (`aside.js`). A phone prepares only if the browser tells its memory, a wifi connection and its battery. iPhones do not tell, so nothing changes there.
+
+Measured with the published trial data, the whole of Germany in view, Chromium, on 7eed0417 before and after. One run each:
+
+| | before | after |
+|---|---|---|
+| laptop size, one place, press until complete | 7.1 s | 0.13 s |
+| phone size, one place, press until complete | 6.2 s | 0.09 s |
+| phone size, most memory while waiting | 879 MB | 910 MB |
+| phone size, memory at rest | 669 MB | 704 MB |
+| phone size, most memory overall | 904 MB | 917 MB |
+| phone size, computing before the press | 11.3 s | 21.5 s |
+
+Three runs each on b76d6155, on a calmer machine: laptop 4.5 to 4.9 s before, 0.10 to 0.12 s after; phone 4.2 to 4.5 s before, 0.04 to 0.05 s after. Three places at laptop size there, one run: 13.8 s before, 0.12 s after, with 1,726 instead of 1,607 MB at the peak.
+
+**The price:** about 10 s more computing for every map somebody looks at long enough, also if they never press. A second place added in the very moment of the preparation took about 0.5 to 1 s longer than without it; another day took the same time.
+
+**Checked** with the new `checks/site/ahead_check.js`: every brake, the stop by any action, every value in view the same as on a page that prepared nothing, 36 random changes on 30e45236 without a wrong value or an unfinished map, the four days of the trial "week" on the card. Late walks, kept searches and "week" pass as before. `stopped_search_check.js` has one failed line ("most clicks came while tiles were under way") without the patch as well; no value differs. `way_back_check.js` broke off at its first step on 7eed0417, with and without the patch; not run again. `two_tabs_check.js` did not finish here on 0db21335, with and without. Not tried: a real phone, Firefox, Safari.
 
 ## 6b. The whole table in the page, and a waste found on the way
 
