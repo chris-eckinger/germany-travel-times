@@ -84,3 +84,9 @@ Chromium on a server, not a real phone; a large download ran beside it, for both
 [earlier.patch](earlier-spot/earlier.patch) now goes on top of [cities.patch](city-names/cities.patch), both for `56b66084`. Its check passes, 17 of 17.
 
 The new page loads names by region, a moment after the tap. Whoever tapped on quickly saw the earlier spot by its coordinates ("Before: 50.9721° N …"). It now takes the name as soon as it is there.
+
+## Second look, 24 December 2026: comparing two spots by colour
+
+Nothing new for the page. The studies that fit best were already in [window-legend.md](window-legend.md): the further apart two areas lie, the harder their colours are to tell apart, and a colour distance of 10 is called safe. The ordinary scale has at least 10.9 between neighbouring steps, so it needs no change. The card gives the exact time for both spots anyway.
+
+Searched: OpenAlex by meaning (two distant areas, colour distance, surrounding colours; first 15 of 50 seen); web, one search each in Chinese (分级统计地图 颜色距离 空间距离), German (Simultankontrast, Farbabstand) and Czech (barevná vzdálenost, kartogram), because much of this work comes from Olomouc.
