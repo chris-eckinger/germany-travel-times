@@ -34,10 +34,6 @@ Afterwards, separately: `single-bar.patch`, one line, made to go on top of the p
 
 `views-first.patch`, `main.js`, `regionmap.js`, `regionsearch.js` and `settings.js`, made for bf030026, two trials, off by default: `viewsfirst=on` finishes the view for every place before anything out of view, `evenbar=on` lets the bar count what is coloured (section 35). To see it: two places, zoom in on one of them, change the direction. Touches the order of the searches, so it needs the site's own checks before it goes live, and a look at memory on a real iPhone.
 
-**hear-the-map.patch** (decided for everyone, the harp, not a trial): new files `hear.js` and `checks/site/hear_check.js`, a few lines in `main.js`, `index.html` and `style.css`, in `web/` and `docs/trial/`. Made for 30e45236; goes in before or after `other-direction.patch`. Section 38.
+**hear-the-map.patch** (decided for everyone, the harp, not a trial): new files `hear.js` and `checks/site/hear_check.js`, a few lines in `main.js`, `index.html` and `style.css`, in `web/` and `docs/trial/`. The notes follow the arrow keys too. Made for c44c3b41; goes in before or after `other-direction.patch`, without a clash. Section 38.
 
-**hear-keys.patch**: two small changes in `web/main.js`, only after `hear-the-map.patch` and the browser session's `2-words-and-keys.patch`: the notes follow the arrow keys, and the hint says so.
-
-With all of them there is one clash, in `main.js`, the line `if (what === "done") {`: both `renderWordsSoon();` and `ahead.viewIsComplete();` belong in it.
-
-**other-direction.patch** (decided for everyone, not a trial): new files `ahead.js` and `checks/site/ahead_check.js`, changes in `main.js`, `regionmap.js` and `settings.js`, in `web/` and `docs/trial/`. Made for 30e45236. If `regionmap.js` or `main.js` changes, `docs/trial` must be packed again from `web/`. To see it: one place, wait about ten seconds, press "to". Section 6.
+**other-direction.patch** (decided for everyone, not a trial): new files `ahead.js` and `checks/site/ahead_check.js`, changes in `main.js`, `regionmap.js` and `settings.js`, in `web/` and `docs/trial/`. Made for c44c3b41. If `regionmap.js` or `main.js` changes, `docs/trial` must be packed again from `web/`. To see it: one place, wait about ten seconds, press "to". Section 6.

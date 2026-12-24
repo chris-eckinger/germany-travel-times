@@ -1,11 +1,11 @@
 diff --git a/checks/README.md b/checks/README.md
-index 67e0e4ff..7cfddf6f 100644
+index cbc0c807..dc427a29 100644
 --- a/checks/README.md
 +++ b/checks/README.md
-@@ -67,6 +67,7 @@ sh engine/build.sh
- | `site/slow_storage_check.js` | The browser's storage slow or silent: the map is finished all the same, also with a place taken out and put back meanwhile. `<site folder> [page] [browser]` |
- | `site/laptop_card_check.js` | Trial `card=map`: the controls stay in place, a spot under the card comes out in one move, elsewhere the map stays. `<site folder> <page>` |
- | `site/slider_note_check.js` | "Show tiles": the note when hardly any tile is left, on one line at 390, 320 and 1366 pixels; a reload, a new visit; the word of trial `before` when the area is too small for a line. `<site folder> <page> [folder for pictures]` |
+@@ -74,6 +74,7 @@ sh engine/build.sh
+ | `site/names_shared_check.js` | House numbers in the ways of writing of the countries on the map; none, and no "My location", in the saved picture, the printed sheet and the copied text. `<site folder> <page> [folder for pictures]` |
+ | `site/for_everyone_check.js` | What became regular on 24 Dec 2026, by real finger and real mouse: first tap, ring and name, short card, card on the map, minutes under the finger, "Show tiles" under the colours, the hint when nothing lies in the range, "Clear". `<site folder> <page> phone\|small\|laptop [folder for pictures]` |
+ | `site/slider_note_check.js` | "Show tiles": the hint on the map when no tile in view is left, at 390, 320 and 1366 pixels; a reload, a new visit; the word of trial `before` when the area is too small for a line. `<site folder> <page> [folder for pictures]` |
 +| `node checks/site/hear_check.js <served folder> [page in it] [laptop\|phone]` | "Hear the map": nothing loaded and no sound device before the press; sound while moving; silent at rest, over land without times, in a hidden tab and after Stop; the longer the trip the lower, over 24 hours one very low note; off again at the next visit. |
  | `site/example_check.js` | The Berlin example at the start: marked as one, never kept, gone with the first own place, not with own places, a list link or data saving. The other checks start without it (`serve.js`). `<site folder> <page> <phone or laptop>` |
  | `site/come_back_check.js` | The view and the card after a reload; places searched before, with times, and "Forget"; "changed" beside a list; the legend's labels whole; nothing left of the trials taken out. `<site folder> <page> <phone or laptop>` |
@@ -166,22 +166,30 @@ index 00000000..40356594
 +  };
 +}
 diff --git a/docs/trial/index.html b/docs/trial/index.html
-index 371fdef0..100b17f5 100644
+index baa0d67a..ce0b3496 100644
 --- a/docs/trial/index.html
 +++ b/docs/trial/index.html
-@@ -150,6 +150,7 @@
+@@ -147,6 +147,7 @@
+         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
+         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
          <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-         <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
-         <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
 +        <div id="hearRow"><button id="hearButton" type="button" class="quiet" aria-pressed="false">Hear the map</button> <label id="hearVolumeLabel" hidden>Volume <input type="range" id="hearVolume" min="0" max="100" value="60"></label><div id="hearHint" class="note" role="status"></div></div>
-       </section>
-       <section id="countriesSection" hidden>
-         <h2>Countries</h2>
+         <div id="townListRow" hidden>
+           <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
+           <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
 diff --git a/docs/trial/main.js b/docs/trial/main.js
-index c4e89244..223aae7d 100644
+index 743526e2..fe2522fd 100644
 --- a/docs/trial/main.js
 +++ b/docs/trial/main.js
-@@ -1403,7 +1403,7 @@ let latestPoint = null;
+@@ -839,6 +839,7 @@ async function tellMiddle(withWay) {
+     await pause(150);
+   }
+   if (round !== walkRound) return;
++  hearTile(tile, element("map").clientWidth / 2, true);
+   const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
+   // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
+   let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
+@@ -1457,7 +1458,7 @@ let latestPoint = null;
  async function selectTapped(latitude, longitude) {
    if (!(await selectPoint(latitude, longitude, "", false))) return;
    const selection = state.selection; if (!selection) return;
@@ -190,7 +198,7 @@ index c4e89244..223aae7d 100644
    selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
    for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
  }
-@@ -1921,12 +1921,28 @@ function renderOverview() {
+@@ -1971,12 +1972,28 @@ function renderOverview() {
  function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
  
  let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
@@ -198,8 +206,8 @@ index c4e89244..223aae7d 100644
 +let hearing = null;
 +function hearTile(tile, x, isTap = false) { if (hearing && !isComparing()) hearing.point(tile >= 0 && hasValues() ? valueAt(tile, true) ?? null : null, 2 * x / Math.max(1, element("map").clientWidth) - 1, isTap); }
 +function renderHearing(failure = "") {
-+  element("hearButton").textContent = hearing ? "Stop the sound" : "Hear the map"; element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
-+  element("hearHint").textContent = failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : "");
++  writeText(element("hearButton"), hearing ? "Stop the sound" : "Hear the map"); element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
++  writeText(element("hearHint"), failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map, or use the arrow keys on it.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : ""));
 +}
 +async function switchHearing() {
 +  if (hearing) { hearing.stop(); hearing = null; renderHearing(); return; }
@@ -220,23 +228,14 @@ index c4e89244..223aae7d 100644
    mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
    if (index < 0) { tooltip.hidden = true; return; }
    markLegend(index, true); sawTimeOf(index);
-@@ -2490,7 +2506,7 @@ async function start() {
-   });
-   // Trial "slide" (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it. "buzz": the phone ticks when the finger comes into another of the five colours.
-   let readTile = -1, readRange = null;
--  followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide !== "off",
-+  followRestingFinger(element("map"), { isWanted: () => tiles && (trial.choices.slide !== "off" || hearing),
-     onPoint: (x, y) => {
-       const { lat, lng } = mapView.map.unproject([x, y]), tile = tiles.at(lat, lng); showTooltip(lat, lng, x, y, true);
-       if (tile === readTile) return;
 diff --git a/docs/trial/style.css b/docs/trial/style.css
-index 0aa4dc89..5ffacfae 100644
+index 26f0f23d..1174670b 100644
 --- a/docs/trial/style.css
 +++ b/docs/trial/style.css
-@@ -454,3 +454,4 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -501,3 +501,4 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
+ #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
  #backLine { color: var(--ink); }
- /* ON TRIAL (ticket) */
- #ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }
 +#hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
 diff --git a/web/hear.js b/web/hear.js
 new file mode 100644
@@ -337,22 +336,30 @@ index 00000000..40356594
 +  };
 +}
 diff --git a/web/index.html b/web/index.html
-index f93469ed..c9f8b962 100644
+index 92491669..f26ced94 100644
 --- a/web/index.html
 +++ b/web/index.html
-@@ -157,6 +157,7 @@
+@@ -154,6 +154,7 @@
+         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
+         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
          <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-         <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
-         <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
 +        <div id="hearRow"><button id="hearButton" type="button" class="quiet" aria-pressed="false">Hear the map</button> <label id="hearVolumeLabel" hidden>Volume <input type="range" id="hearVolume" min="0" max="100" value="60"></label><div id="hearHint" class="note" role="status"></div></div>
-       </section>
-       <section id="countriesSection" hidden>
-         <h2>Countries</h2>
+         <div id="townListRow" hidden>
+           <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
+           <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
 diff --git a/web/main.js b/web/main.js
-index 4cdf2000..823fc927 100644
+index 900c3f05..81f96e5f 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1403,7 +1403,7 @@ let latestPoint = null;
+@@ -839,6 +839,7 @@ async function tellMiddle(withWay) {
+     await pause(150);
+   }
+   if (round !== walkRound) return;
++  hearTile(tile, element("map").clientWidth / 2, true);
+   const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
+   // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
+   let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
+@@ -1457,7 +1458,7 @@ let latestPoint = null;
  async function selectTapped(latitude, longitude) {
    if (!(await selectPoint(latitude, longitude, "", false))) return;
    const selection = state.selection; if (!selection) return;
@@ -361,7 +368,7 @@ index 4cdf2000..823fc927 100644
    selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
    for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
  }
-@@ -1921,12 +1921,28 @@ function renderOverview() {
+@@ -1971,12 +1972,28 @@ function renderOverview() {
  function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
  
  let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
@@ -369,8 +376,8 @@ index 4cdf2000..823fc927 100644
 +let hearing = null;
 +function hearTile(tile, x, isTap = false) { if (hearing && !isComparing()) hearing.point(tile >= 0 && hasValues() ? valueAt(tile, true) ?? null : null, 2 * x / Math.max(1, element("map").clientWidth) - 1, isTap); }
 +function renderHearing(failure = "") {
-+  element("hearButton").textContent = hearing ? "Stop the sound" : "Hear the map"; element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
-+  element("hearHint").textContent = failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : "");
++  writeText(element("hearButton"), hearing ? "Stop the sound" : "Hear the map"); element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
++  writeText(element("hearHint"), failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map, or use the arrow keys on it.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : ""));
 +}
 +async function switchHearing() {
 +  if (hearing) { hearing.stop(); hearing = null; renderHearing(); return; }
@@ -391,21 +398,12 @@ index 4cdf2000..823fc927 100644
    mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
    if (index < 0) { tooltip.hidden = true; return; }
    markLegend(index, true); sawTimeOf(index);
-@@ -2490,7 +2506,7 @@ async function start() {
-   });
-   // Trial "slide" (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it. "buzz": the phone ticks when the finger comes into another of the five colours.
-   let readTile = -1, readRange = null;
--  followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide !== "off",
-+  followRestingFinger(element("map"), { isWanted: () => tiles && (trial.choices.slide !== "off" || hearing),
-     onPoint: (x, y) => {
-       const { lat, lng } = mapView.map.unproject([x, y]), tile = tiles.at(lat, lng); showTooltip(lat, lng, x, y, true);
-       if (tile === readTile) return;
 diff --git a/web/style.css b/web/style.css
-index 0aa4dc89..5ffacfae 100644
+index 26f0f23d..1174670b 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -454,3 +454,4 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -501,3 +501,4 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
+ #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
  #backLine { color: var(--ink); }
- /* ON TRIAL (ticket) */
- #ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }
 +#hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
