@@ -40,6 +40,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 33 | **One voice in front:** the time on the card large, the rest quiet | method (film sound), suggestion, trial built | today six things on the card are bold and the main time is as small as the residents; with the trial two are, and the time carries its colour from the map |
 | 34 | **Save slots:** the page knows which list one is working on | method (saved games), small fault found, repair ready | after one place is added to a kept list its name is gone and has to be typed again, letter by letter, to update the list; now "“Friends”, changed" stands there and "Save as…" suggests the name |
 | 35 | **Taught by the level, not by text:** which sentences could go? | method, no new trial needed | phone: 51 words on the first screen, nothing to cut; laptop: 201, a third of them in two notes on hours that say nothing yet. The trial of 26 already removes both |
+| 36 | **Own marks on the map:** find a spot again and see its time change | method (map pins in open-world games), suggestion, trial built | in a small test with simulated readers all ten looked for a way to remember a spot, and several would have made it a place by mistake, which changes every average |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1051,6 +1052,28 @@ These seconds come from a slow test computer without a graphics chip; how long i
 **Result:** no new trial. The count is one more reason for `level`. Together with the example (section 31) the first screen would show instead of explain.
 
 **Limits.** Words were counted, not reading time or understanding. The study is about games, not about maps.
+
+## 36. Own marks on the map (open-world games; a literal method)
+
+**The principle.** In games with a large map players set signs of their own: here I want to come back. The game does not judge them, it only keeps them. (General knowledge, no source read.)
+
+**The gap.** Ten language-model helpers in the roles of first-time users were shown the card (not people; `research/card-words.md`, branch `claude/research-reading-maps`). All ten looked for a way to remember the spot, and several would have pressed "＋ Add as place" for it. That does something else: the spot becomes a further place and changes every average.
+
+**Trial** (key `marks`, off by default, `marks.patch` for the interface state 4ab0d4b7). A small button on the card, "☆ Mark this spot". On the map then stands a sign with a star and the time, its edge in the colour of the tile.
+
+![The card; three marks by day; the same three at night](../trials/games-film/marks.jpg)
+
+- **The times change with the switches.** From Frankfurt three marks show 43, 35 and 37 minutes by day and 1 h 10, 45 and 57 minutes at night. Without marks one would tap three times and keep the numbers in mind.
+- **A tap on a sign** opens its card; there "★ Marked · remove" takes it away.
+- **Fits the owner's decisions:** the page picks nothing, sorts nothing and compares nothing; only what the visitor marks is there. Marks are kept in this browser and never travel in a link.
+
+**Checked** (`marks.js`, phone and laptop size): marking, day and night, tapping, removing, reload, switched off; no script errors.
+
+**Would a visitor notice it, and miss it?** Notice: a button on every card. Miss: whoever looks at flats or compares several towns, yes; whoever wants one time, no.
+
+**Limits.** Not tried with people. A sign covers the name of the town below it; two marks close together cover each other when zoomed out. With all buttons the card gets one row higher. Not tried with many marks, a second trial at the same time, or on the dark page. If it is taken over, the privacy page needs a sentence on what is kept.
+
+**Relief light, the first plan for this number, was dropped unbuilt:** the astronomy session had tried travel time as a shaded landscape (`ideas/astro-physics.md`, idea 37): the colours look smudged, and one sees hills where there are none. Walking the map with the arrow keys is there too (idea 38).
 
 ## Reading: what is read and what is open
 
