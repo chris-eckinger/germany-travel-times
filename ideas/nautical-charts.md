@@ -34,7 +34,7 @@ Our known gaps stand in sentences. Our "check that decides" is the slider "Show 
 
 - **Not** a pattern or a layer on the map: seven countries carry a gap, and for most of them nobody knows where exactly.
 - **Not** the margin: the colour would say "inside" while the card says 36 minutes.
-- **Perhaps**, in the trial `gaps=near`, when a limit is set and the tile is at most 10 minutes over it: "... real trips are often 5 to 10 minutes quicker, **so this may be within your 30 min**."
+- **Perhaps**, in the trial `gaps=near`, when a limit is set and the tile is only a little over it: "... real trips are 0 to 15 minutes quicker, **so this may be within your 30 min**." (Why "0 to 15": `court-evidence.md`.)
 - It does not change the advice of `research/time-limit.md` to keep the limit sharp in general. There the time is right and the limit strict; here the time itself is wrong.
 
 **Would a visitor miss it?** Hardly: it is about 31 known towns, and 11 of them are to get their buses. Its value is as a rule for later: **a known error belongs into every place where the page decides by itself**, not only into the text beside it. Until now that is this slider; a list of best places, if it ever comes, would be the next.

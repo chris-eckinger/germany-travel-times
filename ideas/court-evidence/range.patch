@@ -1,0 +1,13 @@
+diff --git a/web/main.js b/web/main.js
+index 51d66e7..473573a 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -882,7 +882,7 @@ function townGapLineOf(tile) {
+   const ends = [tile, ...countedJobs.map((job) => job.tile)], townsOf = (list) => ends.map((one) => townOf(one, list)).filter(Boolean), names = (towns) => [...new Set(towns.map(({ name }) => name))];
+   const missing = townsOf(TOWNS_WITHOUT_BUSES), sure = names(missing), perhaps = names(townsOf(TOWNS_PERHAPS_WITHOUT_BUSES)).filter((name) => !sure.includes(name)), said = (list) => list.map(escapeText).join(" and ");
+   const here = townOf(tile, TOWNS_WITHOUT_BUSES), isOnlyHere = sure.length === 1 && here && here.name === sure[0], parts = [];
+-  if (sure.length) parts.push("<b>" + (isOnlyHere ? "Town buses are missing here:" : "The town buses of " + said(sure) + " are missing on this map:") + "</b> real trips are often " + (missing.some(({ far }) => far) ? "5 to 10" : "a few") + " minutes quicker.");
++  if (sure.length) parts.push("<b>" + (isOnlyHere ? "Town buses are missing here:" : "The town buses of " + said(sure) + " are missing on this map:") + "</b> real trips are 0 to " + (missing.some(({ far }) => far) ? "15" : "5") + " minutes quicker.");
+   if (perhaps.length) parts.push("Some bus lines around " + said(perhaps) + " may be missing on this map. Real trips can be quicker.");
+   return parts.join(" ");
+ }
