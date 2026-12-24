@@ -108,23 +108,39 @@ Part II of the same British book gives timetables of the best expresses abroad. 
 
 **Find: the way to a coast, not to a town.** In 1885 the geographer F. G. Hahn proposed to start travel-time lines from the whole coast of a country instead of one city (told by Riedel, pages 10 and 74 to 76). Two small maps followed: Maenß 1890 for Germany from its northern ports, Friedrich for Asia Minor. Riedel in 1911: "eine äußerst dankbare Arbeit, die noch immer auf die allgemeine Anwendung harrt". A question everybody understands: *how long do I need to the sea?*
 
-**Trial** (`sea.py`, `to_the_sea.c`, `sea_picture.py`): Germany, France, Great Britain, Ireland, the Netherlands, Belgium, Denmark and Luxembourg in one calculation of 22 seconds. Every stop within half an hour's walk of the sea is a goal at once; each tile gets the average of a weekday, waiting included, as on the page.
+**Trial** (`clocks.mjs`, `sea.py`, `to_the_sea.c`, `sea_picture.py`): all 22 countries and regions of the live site in one calculation of 40 seconds, trains across the borders included. Every stop within half an hour's walk of the sea is a goal at once; each tile gets the average of a weekday from 6 to 20 h by its own clock, waiting included, as on the page.
 
-| From the middle of | to the coast, straight line | by bus and train |
-|---|---|---|
-| Paris | 149 km | 3 h 02 |
-| **Lyon** | **252 km** | **2 h 37** |
-| Berlin | 142 km | 2 h 54 |
-| Birmingham | 98 km | 1 h 54 |
-| London | 44 km | 1 h 22 |
-| Köln | 195 km (Dutch coast) | 4 h 05 |
-| München | 297 km (Adriatic) | 7 h 42, to a coast in this map |
+**What counts as the sea:** every shore of the open sea, also a harbour, a fjord or a mud flat; river mouths and lagoons do not count beyond a line between two named places (23 lines in `sea.py`, e.g. Cuxhaven to Friedrichskoog, Royan to Le Verdon).
 
-- **Lyon is nearer to the sea than Paris,** although it lies 100 km farther away: the fast line to the Mediterranean.
-- In Germany 9% of the residents reach the sea within 2 hours and 23% within 4.
-- **Would a visitor notice it, and miss it?** As a picture beside the page: yes, it works for every country with a coast and needs no explanation. As a function nobody would miss it. The same calculation answers "to the nearest airport, national park, ski lift" for any list of goals; choosing among places of one's own is already on another branch ("Quickest place", `astro-physics.md`).
-- **Limits.** Winter timetable; summer trains to the beach are missing. Coasts of Italy, Croatia, Spain and Poland are not in it, so the south and east of the map may be nearer to the sea than shown. "The sea" is any shore, also a harbour or mud flat; river mouths are cut off about 3 km inland. Large orange areas in France and Scotland often mean: hardly any bus. Building works were not looked up, so do not tell a story about one slow town without doing so.
-- **Not to be told:** Maenß found about a third of Germany within 5 hours of the sea in 1890 (told by Riedel, second-hand), and today's figure is also about a third. But his Germany was larger, with a longer coast, and he counted no waiting as we do.
+| From | to the coast, straight line | by bus and train | where it mostly ends |
+|---|---|---|---|
+| Paris | 149 km | 2 h 58 | bay of the Somme, Dieppe |
+| **Lyon** | **252 km** | **2 h 37** | Marseille |
+| Bordeaux | 41 km | 1 h 13 | bay of Arcachon |
+| Madrid | 304 km | 3 h 26 | Alicante, Valencia |
+| Berlin | 143 km | 2 h 56 | Wismar, Warnemünde |
+| Köln | 215 km | 4 h 05 | Dutch coast, Belgian coast |
+| Strasbourg | 417 km | 5 h 32 | Channel and Belgian coast |
+| Birmingham | 129 km | 2 h 39 | North Wales, Cardiff, Lancashire |
+| Östersund | 154 km | 3 h 35 | Sundsvall side |
+| Vilnius | 260 km | 5 h 01 | Klaipėda |
+| București | 201 km | 3 h 17 | the Black Sea coast |
+
+- **Lyon is nearer to the sea than Paris,** although it lies 100 km farther away: the fast line to the Mediterranean. **The same elsewhere:** Madrid, 304 km inland, is nearer to the sea than Köln with 215 km.
+- **München goes three ways:** in turn to Rostock, to Kiel and to Koper in Slovenia, depending on the hour.
+- **Would a visitor notice it, and miss it?** As a picture beside the page: yes, everybody looks for their own place. As a function nobody would miss it. The same calculation answers "to the nearest airport, national park, ski lift"; choosing among places of one's own is already on another branch ("Quickest place", `astro-physics.md`).
+
+**Checked**
+
+- **Corrected after the first version (eight countries):** the coast ran up the rivers. Bordeaux stood 19 km from "the sea", which was the Gironde; Hamburg 23 km, which was the Elbe; Berlin's was the Oder lagoon; Birmingham ended in Newport and Flint. Hamburg now goes to Kiel (1 h 28; Kiel's station lies on the fjord), Bordeaux to Arcachon. Ireland and Great Britain were counted by the German clock.
+- **City transport of Paris and Lyon is in the calculation** and has a licence of its own, the Mobility Data Licence. It is named in the picture. No joined data are stored here, only the picture and its figures. The first version, `from_paris.png`, `three_countries.png` and `nine_lines.png` had used the same data without naming it; now all name it.
+- **Building works, looked up on 24 December 2026, one search each, mostly search results and not the pages themselves:** nothing found for 7 January on the ways from Paris, Lyon, Madrid, Berlin, Hamburg, Vilnius, Tampere, București, Birmingham, Praha, Luxembourg, Östersund. That is no proof. Known: between Ljubljana and Logatec buses replace trains until 14 March 2027, on the way to Koper. The Tauern line, München's way to Koper, closes [from 8 February to 9 July 2027](https://presse-oebb.at/news-oebb-zweite-bauetappe-im-tauerntunnel-von-februar-bis-juli-2027?id=241079&menueid=0&l=deutsch), after our day. Not looked up: the other towns.
+
+**Limits**
+
+- **Coasts of countries without timetables here are missing** (Italy, Poland, Croatia and others). So Slovakia has colours but no named town: Košice came out at 18 h 24, Bratislava at 12 h 59, which nobody should be told. South Tyrol and Trentino are left grey for the same reason (Bozen 13 h 20, by way of Germany). München (7 h 56) and Praha (8 h 42) are upper limits as well.
+- **Spain has only part of its buses, Romania only trains.** Orange there, and in France, Scotland and the north, often means: no bus in the data, or hardly any.
+- Winter timetable; summer trains to the beach are missing. No ranking of countries.
 
 **The other forgotten kinds** (Riedel's last chapter, pages 63 to 78, read in the text of the scan; Galton 1881 and Banse 1912 read in the original):
 
@@ -170,4 +186,4 @@ Read by a helper in the texts, not checked again unless marked above.
 1. `three_countries.png`: inputs with Germany and Great Britain (`export_inputs.mjs`, see `fair-division.md`, "Running it"), `stations.c` (compiled like `whole_day.c`), then the three steps in the first lines of `then_and_today.py`.
 2. `leipzig.png`: put `inputs.h` beside `whole_day.c`, `cc -O3 -march=native whole_day.c -lm -o whole_day`, then the steps in the first lines of `leipzig.py` (6 seconds).
 3. `nine_lines.png`: inputs with the nine countries (two exports are enough), then the two steps in the first lines of `nine_lines.py` (one minute).
-4. `sea.png`: inputs with the eight countries, the coast and the land outline (osmdata.openstreetmap.de, Natural Earth), `sea.py`, `to_the_sea.c` (compiled like `whole_day.c`), `sea_picture.py`; three minutes in all.
+4. `sea.png`: `export_inputs.mjs` with `all`; `node clocks.mjs`; the coast (osmdata.openstreetmap.de), land and lakes (Natural Earth, 1:10 million); `sea.py`; `to_the_sea.c` (compiled like `whole_day.c`; with tile numbers behind the clocks it prints which coast each of them reaches); `sea_picture.py`. Five minutes in all.

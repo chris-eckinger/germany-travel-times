@@ -47,5 +47,6 @@ g.text(.03, .94, 'Three countries, then and today', fontsize=21, weight='bold', 
 g.text(.03, .02, 'Then: Album de statistique graphique, Paris 1900. Schjerning, Studien über Isochronenkarten, Berlin 1903. Foxwell and Farrer, Express Trains, London 1889 (average of the expresses).\n'
     'Today: shortest trip on Thursday, 7 January 2027. France: SNCF, regions, cities and operators, via transport.data.gouv.fr, ODbL 1.0. Great Britain: contains public sector information licensed under the\n'
     'Open Government Licence v3.0 (Department for Transport, Network Rail). Germany: DELFI e.V., provided by gtfs.de, CC BY 4.0. Data modified.\n'
-    'Building works until December 2027: trains from Berlin to Hannover and to Görlitz take a longer way. Towns as in the old tables; three from Berlin, now in Poland and Russia, are left out.', fontsize=8.6, color=soft, linespacing=1.5, va='bottom')
+    'Contains information from Réseaux urbains et interurbains d’Île-de-France Mobilités (IDFM) and from Réseau urbain TCL, currently made available under the terms of the “Mobility Data Licence”.\n'
+    'Building works until December 2027: trains from Berlin to Hannover and to Görlitz take a longer way. Towns as in the old tables; three from Berlin, now in Poland and Russia, are left out.', fontsize=8.2, color=soft, linespacing=1.4, va='bottom')
 g.savefig(sys.argv[5], dpi=160, facecolor=paper)

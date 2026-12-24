@@ -43,5 +43,7 @@ g.text(.034, .012, '1888: Foxwell and Farrer, Express Trains, English and Foreig
     'Today: a Thursday in January 2027. Timetables: Rejseplan (CC BY 4.0), Oběhy with PID, IDS JMK and DELFI (CC BY 4.0), De Lijn, STIB-MIVB, LETEC, NMBS-SNCB (CC BY 4.0),\n'
     'OVapi (CC0), Samtrafiken/Trafiklab (CC0), National Transport Authority (CC BY 4.0), DELFI e.V. provided by gtfs.de (CC BY 4.0), France: transport.data.gouv.fr (ODbL 1.0).\n'
     'Contains public sector information licensed under the Open Government Licence v3.0. Data modified.\n'
-    'Denmark: because of works the railway announces about 15 minutes more until 31 January 2027.', fontsize=8.4, color=soft, linespacing=1.5, va='bottom')
+    'Contains information from Réseaux urbains et interurbains d’Île-de-France Mobilités (IDFM) and from Réseau urbain TCL,\n'
+    'currently made available under the terms of the “Mobility Data Licence”.\n'
+    'Denmark: because of works the railway announces about 15 minutes more until 31 January 2027.', fontsize=7.8, color=soft, linespacing=1.35, va='bottom')
 g.savefig(sys.argv[-1], dpi=160, facecolor=paper)
