@@ -3,9 +3,9 @@
 //      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
 //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
 //      { type: "sets", tileSets }         the additional sets (regionsets.js), once, before any work for a place
-//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
-//          a region of profiles without its times: the worker still has them; counts and pairs may hold only some stations and are added to what it has
-//      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
+//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, stations, numbers, bytes } (shorttimes.js) or { region, packed }, ...] }   of the regions in needs, in their order
+//          a region of profiles without its times: the worker still has them; bytes may hold only some stations and are added to what it has
+//      { type: "pack", place, region, stations, numbers, bytes }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
 //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findPicture", version }      answered by { type: "picture", found }: the colours of the last visit (keptpicture.js), or null
@@ -20,6 +20,7 @@ import { openKeptSearches } from "./keptsearches.js";
 import { packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
 import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+import { readTimes } from "./shorttimes.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
@@ -207,46 +208,25 @@ function fillDirectWalk(place, walks, block, kinds, directWalk) {
 
 let floor = 0;
 const room = (bytes) => { const pointer = engine.allocate(Math.max(16, bytes)); if (!pointer) throw new Error("too little memory"); return pointer; };
-// Short numbers: seven bits a byte. Both numbers of a pair fall along a list; the last seven bits of the arrival often stay the same.
-async function pack({ place, region, counts, pairs }) {
-  let bytes = new Uint8Array(1024 + 5 * counts.length + 12 * (pairs.length >> 1)), at = 0, pair = 0;
-  const put = (number) => { while (number > 127) { bytes[at++] = (number & 127) | 128; number >>>= 7; } bytes[at++] = number; }, signed = (number) => ((number << 1) ^ (number >> 31)) >>> 0;
-  for (const count of counts) {
-    put(count);
-    let leave = 0, arrive = 0, rest = -1;
-    for (let one = 0; one < count; one++, pair += 2) {
-      const nextLeave = pairs[pair], nextArrive = pairs[pair + 1] >> 7, nextRest = pairs[pair + 1] & 127, isOther = nextRest === rest ? 0 : 1;
-      put(signed(leave - nextLeave)); put(2 * signed(arrive - nextArrive) + isOther); if (isOther) bytes[at++] = nextRest;
-      leave = nextLeave; arrive = nextArrive; rest = nextRest;
-    }
-    pair += 2 * (count & 1);
-  }
-  const stream = new Blob([new Uint32Array([counts.length, pairs.length]), bytes.subarray(0, at)]).stream(); release(bytes, counts, pairs);      // the blob has a copy
-  bytes = new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+// The times at the stations of a region for keeping: the short form (shorttimes.js) with two numbers before it, compressed.
+async function pack({ place, region, stations, numbers, bytes: short }) {
+  const stream = new Blob([new Uint32Array([stations, numbers]), short]).stream(); release(short);      // the blob has a copy
+  const bytes = new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
   postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
 }
 async function unpack(packed) {
   const stream = new DecompressionStream("deflate-raw"), writer = stream.writable.getWriter(), given = packed instanceof Blob ? new Uint8Array(await packed.arrayBuffer()) : packed;     // from the store of kept searches it is a Blob
   writer.write(given).catch(() => {}); writer.close().catch(() => {});                          // not through new Blob().stream(): that is slow in WebKit while the page is busy
-  const buffer = await new Response(stream.readable).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+  const buffer = await new Response(stream.readable).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2);
   release(packed);                                                   // a copy of the page's, made for this message
-  let at = 0, pair = 0;
-  // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
-  const get = () => { let byte = bytes[at++]; if (byte < 128) return byte; let number = byte & 127, shift = 7; do { byte = bytes[at++]; number |= (byte & 127) << shift; shift += 7; } while (byte > 127); return number >>> 0; }, unsigned = (number) => (number >>> 1) ^ -(number & 1);
-  for (let station = 0; station < stations; station++) {
-    const count = counts[station] = get();
-    let leave = 0, arrive = 0, rest = 0;
-    for (let one = 0; one < count; one++, pair += 2) { leave -= unsigned(get()); const step = get(); arrive -= unsigned(step >>> 1); if (step & 1) rest = bytes[at++]; pairs[pair] = leave; pairs[pair + 1] = arrive * 128 + rest; }
-    pair += 2 * (count & 1);
-  }
-  release(bytes);
-  return { counts, pairs };
+  return read({ stations, numbers, bytes: new Uint8Array(buffer, 8) });
 }
+const read = (short) => { const times = readTimes(short); release(short.bytes); return times; };
 // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
 // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, one); if (both !== had) release(had.counts, had.pairs); if (both !== one) release(one.counts, one.pairs); return both; }) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.bytes) { const own = read(one); piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, own); if (both !== had) release(had.counts, had.pairs); if (both !== own) release(own.counts, own.pairs); return both; }) : own; } else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
 }

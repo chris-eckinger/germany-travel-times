@@ -265,10 +265,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const one = state.searching; if (!one || data.identifier !== one.identifier) return;
     // The surroundings searched alone come first and can still improve: left out, so that no value changes on the screen.
     if (data.type === "profiles" && data.isFinal) {
-      const starts = new Uint32Array(data.counts.length + 1); for (let station = 0; station < data.counts.length; station++) starts[station + 1] = starts[station] + data.counts[station] + (data.counts[station] & 1);
-      const before = one.raw[data.region]; one.raw[data.region] = { counts: data.counts, pairs: data.pairs, starts }; if (before) replaced(one, data.region, before); look();
+      const before = one.raw[data.region]; one.raw[data.region] = { counts: data.counts, bytes: data.bytes, starts: data.starts }; if (before) replaced(one, data.region, before); look();
     }
-    if (data.type === "profiles" && !data.isFinal) release(data.counts, data.pairs);
+    if (data.type === "profiles" && !data.isFinal) release(data.counts, data.bytes, data.starts);
     if (data.type === "improved") for (const part of data.regions) lateParts.add(part);
     if (data.type === "searched" && !data.isStopped) { one.isSearched = true; state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; state.searching = null; look(); searchNext(); packWhenQuiet(); onChange("search"); }
   }
@@ -280,12 +279,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (const [need, { firstStation, stations }] of index.regions.entries()) for (let station = firstStation; station < firstStation + stations; station++) {
       const today = order[station]; if (partOfStation[today] === part && !isSameAt(before, now, numberInPart[today])) { changed.add(need); break; }
     }
-    release(before.counts, before.pairs, before.starts); if (changed.size) outdate(one, changed);
+    release(before.counts, before.bytes, before.starts); if (changed.size) outdate(one, changed);
   }
   function isSameAt(before, now, station) {
-    const count = now.counts[station]; if (before.counts[station] !== count) return false;
-    const first = 2 * before.starts[station], second = 2 * now.starts[station];
-    for (let at = 0; at < 2 * count; at++) if (before.pairs[first + at] !== now.pairs[second + at]) return false;
+    const first = before.starts[station], second = now.starts[station], length = now.starts[station + 1] - second;
+    if (before.starts[station + 1] - first !== length) return false;
+    for (let at = 0; at < length; at++) if (before.bytes[first + at] !== now.bytes[second + at]) return false;
     return true;
   }
   // changed: the regions whose stations have other times of arrival than those the workers got.
@@ -307,15 +306,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // list: the stations that are meant, in their order; the others are left empty. Without it all are.
   function profileOf(one, region, list) {
     if (one.packed[region]) return { region, packed: one.packed[region] };
-    const { firstStation, stations } = index.regions[region], counts = new Uint32Array(stations), length = list ? list.length : stations; let total = 0;
-    for (let number = 0; number < length; number++) { const station = list ? list[number] : number, today = order[firstStation + station], count = one.raw[partOfStation[today]].counts[numberInPart[today]]; counts[station] = count; total += count + (count & 1); }
-    const pairs = new Int32Array(2 * total);
-    for (let number = 0, at = 0; number < length; number++) {
-      const station = list ? list[number] : number, count = counts[station]; if (!count) continue;
-      const today = order[firstStation + station], part = one.raw[partOfStation[today]], from = 2 * part.starts[numberInPart[today]];
-      pairs.set(part.pairs.subarray(from, from + 2 * count), at); at += 2 * (count + (count & 1));
+    const { firstStation, stations } = index.regions[region], length = list ? list.length : stations; let numbers = 0, size = stations - length;
+    for (let number = 0; number < length; number++) { const today = order[firstStation + (list ? list[number] : number)], { counts, starts } = one.raw[partOfStation[today]], station = numberInPart[today], count = counts[station]; numbers += 2 * (count + (count & 1)); size += starts[station + 1] - starts[station]; }
+    const bytes = new Uint8Array(size);
+    for (let number = 0, at = 0, next = 0; number < length; number++, next++) {
+      if (list) { at += list[number] - next; next = list[number]; }                     // a station that is not asked for: one byte, 0
+      const today = order[firstStation + (list ? list[number] : number)], part = one.raw[partOfStation[today]], station = numberInPart[today], from = part.starts[station], to = part.starts[station + 1];
+      if (to - from < 32) for (let byte = from; byte < to; byte++) bytes[at++] = part.bytes[byte]; else { bytes.set(part.bytes.subarray(from, to), at); at += to - from; }
     }
-    return { region, counts, pairs };
+    return { region, stations, numbers, bytes };
   }
   // A worker gets the times of a place once, and only at the stations its tiles walk to; it adds what comes later to what it has and keeps
   // the latest regions. heldBy[worker]: place and region -> 1 for every station it has. Both sides follow the same rule in the same order
@@ -330,7 +329,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (geometries.every(Boolean)) for (const { reached } of geometries) for (let at = firstAtLeast(reached, firstStation); at < reached.length && reached[at] < firstStation + stations; at++) add(reached[at] - firstStation);
       else for (let station = 0; station < stations; station++) add(station);         // its tiles are not here yet
       if (had && !missing.length) return { region: need };
-      const profile = profileOf(one, need, missing.sort((first, second) => first - second)); if (profile.counts) buffers.push(profile.counts.buffer, profile.pairs.buffer); else has.fill(1); if (isAnew) profile.isAnew = true; return profile;
+      const profile = profileOf(one, need, missing.sort((first, second) => first - second)); if (profile.bytes) buffers.push(profile.bytes.buffer); else has.fill(1); if (isAnew) profile.isAnew = true; return profile;
     });
     while (held.size > limits.unpacked) held.delete(held.keys().next().value);
     worker.postMessage({ place: one.identifier, region, classes, profiles, ...more }, buffers);
@@ -362,13 +361,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const last = (region) => (touched[region].length ? touched[region][touched[region].length - 1] : -1);
     return packing = { of: partOfStation, touched, openIn, sorted: touched.map((parts, region) => region).sort((first, second) => last(first) - last(second) || first - second) };
   }
-  function partPacked(one, region) { for (const part of packingOrder().touched[region]) if (!--one.partsOpen[part]) { const raw = one.raw[part]; one.raw[part] = undefined; if (raw) release(raw.counts, raw.pairs, raw.starts); } }
+  function partPacked(one, region) { for (const part of packingOrder().touched[region]) if (!--one.partsOpen[part]) { const raw = one.raw[part]; one.raw[part] = undefined; if (raw) release(raw.counts, raw.bytes, raw.starts); } }
   // A few regions at a time: each one handed over is a copy.
   function packNext(one) {
     if (!one.toPack || searches.get(one.key) !== one) return;
-    const region = packingOrder().sorted[--one.toPack], { counts, pairs } = profileOf(one, region); workers[region % workers.length].postMessage({ type: "pack", place: one.identifier, region, counts, pairs }, [counts.buffer, pairs.buffer]);
+    const region = packingOrder().sorted[--one.toPack], profile = profileOf(one, region); workers[region % workers.length].postMessage({ type: "pack", place: one.identifier, ...profile }, [profile.bytes.buffer]);
   }
-  const releaseRaw = (one) => { for (const part of one.raw) if (part) release(part.counts, part.pairs, part.starts); one.raw = []; };
+  const releaseRaw = (one) => { for (const part of one.raw) if (part) release(part.counts, part.bytes, part.starts); one.raw = []; };
   const byIdentifier = (identifier) => { for (const one of searches.values()) if (one.identifier === identifier) return one; return null; };
   // A long list goes on with the sums that are there, so nothing may be left in them of a search that is broken off: better times could still have
   // come. The place itself is needed further on; under a new number no worker takes its former times for the present ones.
