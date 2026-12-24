@@ -1,0 +1,28 @@
+--- a/prep/select_service_days.py	2026-12-24 05:40:50.176749045 +0000
++++ b/prep/select_service_days.py	2026-12-24 05:40:50.191298344 +0000
+@@ -56,6 +56,13 @@
+ from wrong_places import correct
+ 
+ KINDS = ["weekday", "friday", "saturday", "sunday"]
++# Lines for a match, a fair or a show on our date alone: {(kind, date): [(operator, line)]}. Found with only_ours.py, each looked at by hand; a new date needs a new list.
++EVENT_LINES = {
++    ("weekday", "20270113"): [("Freiburger Verkehrs AG", "SC")],                  # trams to the stadium, 17:29 to 1:15
++    ("saturday", "20270116"): [("Karlsruher Verkehrsverbund", "M"),              # express to the trade fair
++                               ("Hamburger Verkehrsverbund", "386(Shuttle)"),    # to the arenas, 13:00 to 19:00
++                               *(("Verkehrsgesellschaft Paderborn/Höxter", line) for line in ("SC1", "SC2", "P+R", "E4"))],   # to the match
++}
+ LATEST_DEPARTURE_SECONDS = 72 * 3600
+ RAIL, BUS = 2, 3
+ RAIL_LINE_NAME = "^(S|RE|RB|RS|IRE|MEX|R|RT|IC|ICE|FEX)[0-9]+[A-Z]?$"
+@@ -140,6 +147,11 @@
+     "CREATE OR REPLACE TABLE stop_station AS "
+     "SELECT stop_id, coalesce(nullif(parent_station,''), stop_id) AS station_id FROM stops"
+ )
++for (kind, date), lines in EVENT_LINES.items():
++    for operator, line in lines if choices[kind][0] == date else []:
++        gone = connection.execute("""DELETE FROM service_day_trips WHERE kind = ? AND trip_id IN (SELECT trip_id FROM trips JOIN routes USING(route_id) JOIN agency USING(agency_id)
++                                     WHERE agency_name = ? AND route_short_name = ?)""", [kind, operator, line]).fetchone()[0]
++        print(f"{kind}: {gone} trips of line {line} ({operator}) left out, they run for an event on {date}")
+ fill(connection, choices, fill_operators, other_fills)                   # lines that the feed loses although nothing replaces them take the fill day's trips
+ for kind, lines in line_days.items():       # single lines with trips of another date; after filling, so that nothing is added to them
+     for route, what in sorted(lines.items()):

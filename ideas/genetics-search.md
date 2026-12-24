@@ -1305,3 +1305,17 @@ The number of tiles explains the time only in part (correlation 0.86 and 0.62): 
 **Found on the way.** All six stumbled over the same thing in the legend: the small numbers under the colours (15, 40, 50, 1.5, 3, 4, 5, 8, 12, 18) have no unit and change from minutes to hours. Two of them took the numbers for counts of something.
 
 **Tried at once: a unit behind the last number of each group** ("40 50 min", "3 4 5 h"). No gain. Two further helpers saw it on the phone picture (in an unfinished setting, unit in italics and close to the number): one still called the numbers unclear, the other cramped, and unclear which border they mark. On a laptop there is no room: "40 50 min" ran together to "4050min". So the missing unit is probably not the whole trouble; that the numbers mark the borders between two shades is not seen either. No change suggested.
+
+## Trams to the match (genetics: variants seen in one person only; a small real find)
+
+**There.** A DNA sample can hold a little of somebody else's DNA. It then shows variants that are not its own. According to PubMed, contamination from about 1% on can be detected and estimated: "Detecting and estimating contamination of human DNA samples in sequencing and array-based genotype data", https://doi.org/10.1016/j.ajhg.2012.09.004 (abstract read). A variant that no other sample has deserves a second look; that part is general knowledge, no paper read for it.
+
+**Here.** One Wednesday stands for all days from Monday to Thursday. Which of its trips run on that Wednesday only? A trip is the same if all stops and minutes are the same.
+
+- **Our Wednesday is very ordinary.** Of 749,154 different trips without trains, 787 (0.1%) run on it alone and not on the four other working days from 11 to 18 January. 97.5% run on all five. 818 trips (0.1%) are missing on it alone, mostly shopping and citizens' buses that really pause on Wednesdays.
+- **Saturday and Sunday:** 0.9 and 1.0% do not run on the same day a week before.
+- **But among the few are whole lines for one event** (`trials/event-lines/`): 74 stadium trams in Freiburg on our Mon-Thu, and on our Saturday 278 buses to a match in Paderborn, a trade fair in Karlsruhe and a show in Hamburg. At the Karlsruhe fair 45 direct buses leave on the map's Saturday; on an ordinary one there would be 14 departures.
+
+**What follows.** Leave the seven lines out. Patch and check are ready, tried on the whole step. The map changes only near these places, in Freiburg only in the evening. How many minutes was not calculated. Whenever new dates are chosen, run the check once and read its list, about 20 lines for Germany.
+
+**Seen on the way, nothing done:** Berlin's tram M17 is in our weekends, but not in our Mon-Thu. The trams there run differently until about 1 March 2027 because of track works (search summary of the operator's page). At weekends the M17 is filled in from 19 and 20 December, together with the replacement bus of those two days. Our Sunday also gets a replacement bus 27 (229 trips) beside the tram 27, whose own works were over by 4 January.
