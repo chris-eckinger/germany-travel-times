@@ -71,6 +71,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **65. The epoch** | every star catalogue says for which date its positions hold | **A pattern found, one line suggested.** In Germany 25 and 26 December and 1 January run like a Sunday; 24 and 31 December like a Saturday until about 15:00, then the buses thin out. The page does not say this near the map |
 | **66. The mirror test** | null tests: a comparison whose result must be zero; turned round, the motions of the stars should look the same | **Passed: the timetables are sound.** Trains need the same time there and back, apart from reasons one can name. A bus that crawls one way only: about 0.1% of the trips in Germany, few in most countries. Four stops are worth a look |
 | **67. Farther, but sooner** | unknown distances are explained with known ones | **Promising; picture, not built.** The core is from the session on games and film (its section 14). One line on the card: "Mannheim, 3 times as far away, is quicker to reach: 2 h 11". Silent under an hour, true for about half of the homes at 1½ to 2 hours from Frankfurt or Bamberg |
+| **68. How deep does your home sit?** | gravity wells: leaving costs the same, wherever one goes afterwards | **Works as a picture and a rule of thumb; nothing to build.** A home adds much the same minutes to most far trips; the time to the main station tells roughly how many |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2263,6 +2264,38 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 
 **Verdict.** A suggestion for the owner: it serves the feeling, not the exact time.
 
+## 68. How deep does your home sit? (works as a picture and a rule of thumb; nothing to build)
+
+![Extra minutes of homes around Göttingen and Frankfurt](astro-physics/well.png)
+
+**Principle.** A rocket must first climb out of the planet's gravity well. That costs the same whether it then flies to Mars or to Jupiter, so one number describes the well. (Textbook knowledge; the search for teaching studies gave nothing to use.)
+
+**Here.** Somebody choosing a home does not know yet where they will travel in ten years. Is there one number for all far trips, "from here everything takes 40 minutes longer than from the main station"?
+
+**Trial** (`well.js`, `well.py`; page of c5d0fa03, Monday to Thursday, usual hours). Times from 12 large German cities to all homes within 30 km of six main stations, 1,781 to 3,933 tiles each. Cities nearer than 100 km are left out. The extra is the time to the home minus the time to the main station.
+
+| Around | extra, middle resident | 10% / 90% of residents | one far city, guessed from the others: within 10 min | the same, guessed as "time to the main station + time from there to the home" |
+|---|---|---|---|---|
+| Frankfurt | 48 min | 22 / 73 | 80% | 81% |
+| Erfurt | 53 | 15 / 118 | 74% | 73% |
+| Göttingen | 66 | 21 / 112 | 68% | 64% |
+| Regensburg | 57 | 20 / 123 | 67% | 56% |
+| Bamberg | 64 | 27 / 131 | 55% | 49% |
+| Kassel | 39 | 5 / 80 | 76% | 41% |
+
+- **One number mostly holds.** Under 30 minutes extra it is right within 10 minutes for 91 to 100%, over an hour only for 45 to 66%: out there it depends on the direction and on which connection just fits.
+- **Kilometres say little.** Among homes 8 to 14 km out, a tenth has under 33 to 46 minutes extra and a tenth over 56 to 117, except around Kassel (28 and 68).
+- **The number needs no new calculation.** It is roughly the time between the main station and the home. The page shows that when the main station is entered as a place.
+- **Kassel is the exception that explains the rule:** many long-distance trains call at Wilhelmshöhe, not at the main station. The station has to be the one where the far trains stop.
+
+**What a visitor gets.** One sentence, for the help or for a post: "You don't know yet where you will travel? Enter the main station. What the map shows then is roughly what your home adds to every far trip."
+
+**Would a visitor notice it, and miss it?** The sentence helps people looking for a home. Nobody would miss it, and a switch of its own would show almost the same map as the main station does.
+
+**What others have.** The technical side is known here: near neighbours share the far field (1), and every home hangs on one station (`ideas/earth-weather.md`, 26). "Enter the main station" is advice in `ideas/living-navigation.md` too (49 and 57), for getting to know a region. New are the reason for far trips, the check and the picture.
+
+**Where it breaks down.** Only trips towards the home, by day, six cities in Germany. Homes near another good station, such as Hanau or Darmstadt, do not go through the main station at all; the number still holds on average. A rocket pays for speed, a traveller for walking and waiting: only the picture is borrowed.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2330,6 +2363,7 @@ Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hambu
 | Barrio and others 2016, Riederer and others 2018, comparisons beside numbers | abstracts and search excerpts; the full texts were not found | idea 67 |
 | Rector and others 2017, pictures of the sky for the public ([1703.00490](https://arxiv.org/abs/1703.00490)) | the pages on how people read pictures | no trial. Laypeople look at the beauty first and then want to understand; something familiar in the picture gives them a start; comparisons with everyday life and leading questions help. Supports 67 and the town names on the map |
 | Solen and others 2024, a museum screen on very long times ([2404.01488](https://arxiv.org/abs/2404.01488)) | design, results and discussion | no trial. Scales linked step by step, as in 37. Half of the visits in one museum lasted under 25 seconds by the logs; the buttons had to be made more visible |
+| Lochner and Bassett 2020, finding the interesting among the unusual ([2010.11202](https://arxiv.org/abs/2010.11202)) | method and results | no trial. The merely unusual is mostly dull or an error; what is interesting depends on the person, and about a hundred judgements double the yield. The page keeps no such judgements |
 | How people understand sizes in science ([Tretter, Jones and Minogue 2006](https://doi.org/10.1002/tea.20155)) | search excerpt | a related abstract: relative sizes are judged better than absolute ones |
 | Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
@@ -2490,6 +2524,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `holiday.py`, `holiday_hours.py` | 65: which kind of day a holiday follows; trips per hour on Christmas Eve |
 | `mirror.py`, `mirror_slow.py` | 66: ride times there and back; buses that crawl one way only |
 | `farther_sooner.js`, `farther_sooner.py`, `farther_sooner.jpg` | 67: how often a known city is much farther and still quicker |
+| `well.js`, `well.py`, `well_picture.py`, `well.png` | 68: the extra minutes of a home on far trips |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
