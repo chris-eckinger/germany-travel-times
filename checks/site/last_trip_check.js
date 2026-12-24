@@ -1,14 +1,14 @@
 // The sentence on the last trip under "More", there and back, for pairs of places over short and long distances, across borders and on rare lines, against the page's own single trips.
 // The rule is written here a second time, from the clock times on the card: the trip named exists; it is of about the usual length; nobody finds a trip of that length in the two hours
-// after it, unless none is known; the slower one exists, leaves later and is much slower. Usage: node last_trip_check.js <site folder> <page> [weekday|friday]
+// after it, unless none is known; the slower one exists, leaves later and is much slower. Usage: node last_trip_check.js <site folder> <page> [weekday|friday] [only these places, by a comma]
 const path = require("path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
-const [, , site, start = "trial/", kind = "weekday"] = process.argv;
+const [, , site, start = "trial/", kind = "weekday", only = ""] = process.argv;
 // name, latitude, longitude, name, latitude, longitude, how far their clocks are ahead of the page's, and what the card must not say or must say (there, back).
 const PAIRS = [["Freiburg", 47.9977, 7.8421, "Todtnauberg", 47.8519, 7.9416, 0, 0, /^Last trip 19:3/, /^Last trip 19:3/], ["Calais", 50.9535, 1.8506, "Dover", 51.1257, 1.3053, 0, -1, null, /^(?!.*13:18)/], ["Freiburg", 47.9977, 7.8421, "Colmar", 48.0728, 7.3469, 0, 0, /^(?!Last trip 23:07)/],
   ["Rovaniemi", 66.5039, 25.7294, "Inari", 68.905, 27.03, 1, 1], ["Köln", 50.943, 6.9587, "Bonn", 50.732, 7.0971, 0, 0], ["London", 51.5308, -0.1238, "Croydon", 51.3755, -0.0928, -1, -1], ["London", 51.5308, -0.1238, "Stranraer", 54.902, -5.027, -1, -1], ["London", 51.5308, -0.1238, "Paris", 48.8809, 2.3553, -1, 0],
   ["Helsinki", 60.1719, 24.9414, "Tampere", 61.4981, 23.773, 1, 1], ["Tallinn", 59.4401, 24.7374, "Tartu", 58.3737, 26.7067, 1, 1], ["Hannover", 52.3765, 9.741, "Hildesheim", 52.1505, 9.951, 0, 0], ["Hannover", 52.3765, 9.741, "Amsterdam", 52.3791, 4.9003, 0, 0], ["Berlin", 52.525, 13.3695, "Uckermark", 53.2, 13.75, 0, 0],
-  ["Berlin", 52.525, 13.3695, "München", 48.1402, 11.558, 0, 0], ["Praha", 50.0831, 14.4353, "Český Krumlov", 48.8127, 14.3175, 0, 0], ["Oslo", 59.9111, 10.7528, "Lillehammer", 61.1151, 10.4662, 0, 0], ["Stockholm", 59.33, 18.0586, "Uppsala", 59.8586, 17.6389, 0, 0], ["Wien", 48.185, 16.3747, "Bratislava", 48.1587, 17.1069, 0, 0],
-  ["Zürich", 47.3779, 8.5403, "Zermatt", 46.0207, 7.7491, 0, 0], ["Milano", 45.4861, 9.2042, "Bormio", 46.4689, 10.3706, 0, 0], ["Luxembourg", 49.6, 6.1342, "Trier", 49.7567, 6.652, 0, 0]];
+  ["Berlin", 52.525, 13.3695, "München", 48.1402, 11.558, 0, 0], ["Praha", 50.0831, 14.4353, "Český Krumlov", 48.8127, 14.3175, 0, 0], ["Oslo", 59.9111, 10.7528, "Lillehammer", 61.1151, 10.4662, 0, 0], ["Stockholm", 59.33, 18.0586, "Uppsala", 59.8586, 17.6389, 0, 0], ["Bratislava", 48.1587, 17.1069, "Košice", 48.7224, 21.2683, 0, 0],
+  ["Ljubljana", 46.0584, 14.5108, "Bled", 46.3683, 14.1146, 0, 0], ["Bolzano", 46.4966, 11.3583, "Mals", 46.6870, 10.5450, 0, 0], ["Luxembourg", 49.6, 6.1342, "Trier", 49.7567, 6.652, 0, 0]];
 let failed = 0, count = 0, silent = 0; const check = (what, isTrue, more = "") => { count++; if (!isTrue) failed++; console.log((isTrue ? "ok   " : "FAIL ") + what + (more ? ": " + more : "")); };
 const clock = (seconds, ahead) => { const minutes = (Math.floor(seconds / 60) + 60 * ahead + 2880) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
 // Why a sentence is wrong, or "".
@@ -25,7 +25,7 @@ function faultOf(sentence, flat, starts, ends) {
 }
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch();
-  for (const [name, latitude, longitude, other, otherLatitude, otherLongitude, here, there, wantedThere, wantedBack] of PAIRS) {
+  for (const [name, latitude, longitude, other, otherLatitude, otherLongitude, here, there, wantedThere, wantedBack] of PAIRS.filter((one) => !only || only.split(",").includes(one[0]))) {
     const context = await browser.newContext({ viewport: { width: 1200, height: 850 } }), tab = await context.newPage(); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
     try {
       await tab.goto(address + "privacy.html"); await tab.evaluate(([key, place]) => localStorage.setItem(key, JSON.stringify({ places: [place], lists: [] })), [start === "trial/" ? "travel-times-trial-v1" : "travel-times-v1", { identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }]); await tab.goto(address + start);
