@@ -1,0 +1,465 @@
+diff --git a/build_country.sh b/build_country.sh
+index 6abe932..bfee3d2 100755
+--- a/build_country.sh
++++ b/build_country.sh
+@@ -87,6 +87,8 @@ for step in $steps; do
+         tail -1 "$work/link-output-$other.txt"
+       done ;;
+     walking)     # the country's walking tables, and what crosses each of its borders
++      # train stations at the point that suits their platforms (a strip along the border alone has none: positions stay)
++      python3 -I walking/station_points.py "$work/walk_graph" "$data/built/stations.raw.bin" "$data/built/stations.walk.bin"
+       graphs=""; stations=""
+       for other in $partners; do
+         [ ! -e "$data/link-$other/link-stations.bin" ] || { [ ! -e "$(graph_of "$other")" ] || graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
+diff --git a/build_country_alone.sh b/build_country_alone.sh
+index a801a2b..5aa64db 100755
+--- a/build_country_alone.sh
++++ b/build_country_alone.sh
+@@ -51,6 +51,7 @@ for step in $steps; do
+     walking)
+       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
+       rm -rf "$work/walk"; mkdir -p "$work/walk"
++      python3 -I walking/station_points.py "$work/walk_graph" "$data/built/stations.raw.bin" "$data/built/stations.walk.bin"
+       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
+       walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
+       python3 -I walking/pack_country.py finish "$work/tiles_on_land" "$work/walk/own" "$data/tiles"
+diff --git a/walking/README.md b/walking/README.md
+index 20c29e0..181fa57 100644
+--- a/walking/README.md
++++ b/walking/README.md
+@@ -123,6 +123,7 @@ walking/target/release/extract_walk_graph data/osm/germany-latest.osm.pbf data/o
+ # 2. Tile lists and the station list.
+ python3 -I walking/make_tiles.py germany data/osm/walk_graph 51477 data/walking/work/tiles_germany.bin data/walking/work/germany_land.geojson
+ python3 -I walking/make_tiles.py frankfurt ../old-frankfurt-repository/artifacts/map.html data/walking/work/tiles_frankfurt.bin
++python3 -I walking/station_points.py data/osm/walk_graph data/built/native/stations.raw.bin data/built/native/stations.walk.bin
+ python3 -I walking/make_station_input.py stations data/built/native/stations.raw.bin data/walking/work/stations_input.bin
+ 
+ # 3. The tables. Germany: 5.3 minutes and 8.9 GB of memory. Frankfurt, with one list for all days as in step 1: 2 minutes and 5.0 GB.
+diff --git a/walking/add_slopes.py b/walking/add_slopes.py
+index 2ee9cd5..97eea9a 100644
+--- a/walking/add_slopes.py
++++ b/walking/add_slopes.py
+@@ -3,8 +3,8 @@
+   python3 -I walking/add_slopes.py <graph folder> <folder of height tiles (Copernicus GLO-30, .tif)> [<latitude,longitude> ...]
+ 
+ Walking times are length / 4.8 km/h everywhere, so an edge that takes longer is written as a longer one. The graph has one length per edge
+-for both directions, so it gets the mean of up and down by Tobler's rule (speed falls with exp(-3.5 x |slope + 0.05|)), set to 1 on the flat:
+-10 % slope 1.2 times, 20 % 1.7 times, 30 % 2.4 times as long; at most MOST times.
++for both directions, so it gets the mean of up and down by a curve fitted to 7,636 recorded walks (88,000 km on paved roads, arXiv 2303.16065), 1 on the flat:
++10 % slope 1.1 times, 20 % 1.4 times, 30 % 2.0 times as long; at most MOST times. (Tobler's rule, set to 1 on the flat, adds nearly twice as much.)
+ The heights are those of the surface, forests and houses included, every 30 m. They are smoothed over SMOOTH_METRES, and a slope below
+ IGNORED counts as flat. Bridges and tunnels (bridges_and_tunnels.bin) and edges without a height stay as they are.
+ The lengths as mapped are kept in edge_centimetres_flat.bin; a second run starts from them. Prints the mean factor around the given points (1 km).
+@@ -18,7 +18,7 @@ import sys
+ import numpy as np
+ import rasterio
+ 
+-SMOOTH_METRES, IGNORED, MOST, MISSING = 90, 0.04, 4.0, -2_147_483_648
++SMOOTH_METRES, IGNORED, MOST, MISSING, NODES_AT_ONCE = 90, 0.04, 4.0, -2_147_483_648, 5_000_000
+ folder, heights_folder = sys.argv[1:3]
+ places = [tuple(map(float, text.split(","))) for text in sys.argv[3:]]
+ flat_path = f"{folder}/edge_centimetres_flat.bin"
+@@ -57,20 +57,31 @@ for path in sorted(glob.glob(f"{heights_folder}/*.tif")):
+     height[inside] = (grid[top, left] * (1 - y) + grid[top + 1, left] * y) * (1 - x) + (grid[top, left + 1] * (1 - y) + grid[top + 1, left + 1] * y) * x
+ print(f"{np.isnan(height).sum():,} of {len(nodes):,} nodes without a height")
+ 
+-sources = np.repeat(np.arange(len(nodes), dtype=np.uint32), np.diff(offsets))
+-slope = np.abs(height[targets] - height[sources]) / np.maximum(lengths / 100, 1)
+-slope = np.where(np.isnan(slope) | (slope < IGNORED), 0, slope)
+-tobler = lambda value: np.exp(3.5 * np.abs(value + 0.05))
+-factor = np.minimum((tobler(slope) + tobler(-slope)) / (2 * tobler(0.0)), MOST)
+-factor = np.maximum(factor, 1)
+ raised = np.fromfile(f"{folder}/bridges_and_tunnels.bin", dtype="<i4")
+ first, second = raised[:-1], raised[1:]
+ both = (first >= 0) & (second >= 0)
+ key = lambda a, b: (np.minimum(a, b).astype(np.uint64) << np.uint64(32)) | np.maximum(a, b).astype(np.uint64)
+-on_a_bridge = np.isin(key(sources, targets), np.unique(key(first[both], second[both])))
+-factor[on_a_bridge] = 1
+-np.round(lengths * factor).astype("<u4").tofile(f"{folder}/edge_centimetres.bin")
+-print(f"{on_a_bridge.mean():.2%} of the edges on bridges or in tunnels; {(factor > 1.05).mean():.1%} more than 5 % longer; all ways together {(lengths * factor).sum() / lengths.sum():.3f} times as long")
+-for latitude, longitude in places:
+-    near = (np.abs(nodes[sources, 0] / 1e7 - latitude) < 0.009) & (np.abs(nodes[sources, 1] / 1e7 - longitude) < 0.013)
+-    print(f"around {latitude},{longitude}: {near.sum():,} edges, {(lengths[near] * factor[near]).sum() / max(lengths[near].sum(), 1):.3f} times as long")
++bridges = np.unique(key(first[both], second[both]))
++slowed = np.empty_like(lengths)
++on_bridges, longer, around = 0, 0, np.zeros((len(places), 3))
++# in parts: all edges of Germany at once need more than 15 GB
++for start in range(0, len(nodes), NODES_AT_ONCE):
++    end = min(start + NODES_AT_ONCE, len(nodes))
++    here = slice(offsets[start], offsets[end])
++    sources, ends, metres = np.repeat(np.arange(start, end, dtype=np.uint32), np.diff(offsets[start:end + 1])), targets[here], lengths[here]
++    slope = np.abs(height[ends] - height[sources]) / np.maximum(metres / 100, 1)
++    slope = np.where(np.isnan(slope) | (slope < IGNORED), 0, slope)
++    degrees = np.degrees(np.arctan(slope))
++    factor = np.minimum(np.exp(0.00218 * np.minimum(degrees, 45) ** 2 + 0.00389 * degrees) * np.cosh(0.00726 * degrees), MOST)
++    keys = key(sources, ends)
++    on_a_bridge = bridges[np.minimum(np.searchsorted(bridges, keys), len(bridges) - 1)] == keys if len(bridges) else np.zeros(len(keys), bool)
++    factor[on_a_bridge] = 1
++    slowed[here] = np.round(metres * factor)
++    on_bridges, longer = on_bridges + on_a_bridge.sum(), longer + (factor > 1.05).sum()
++    for number, (latitude, longitude) in enumerate(places):
++        near = (np.abs(nodes[sources, 0] / 1e7 - latitude) < 0.009) & (np.abs(nodes[sources, 1] / 1e7 - longitude) < 0.013)
++        around[number] += near.sum(), (metres[near] * factor[near]).sum(), metres[near].sum(dtype=np.float64)
++slowed.astype("<u4").tofile(f"{folder}/edge_centimetres.bin")
++print(f"{on_bridges / len(lengths):.2%} of the edges on bridges or in tunnels; {longer / len(lengths):.1%} more than 5 % longer; all ways together {slowed.sum(dtype=np.float64) / lengths.sum(dtype=np.float64):.3f} times as long")
++for (latitude, longitude), (edges, after, before) in zip(places, around):
++    print(f"around {latitude},{longitude}: {int(edges):,} edges, {after / max(before, 1):.3f} times as long")
+diff --git a/walking/make_station_input.py b/walking/make_station_input.py
+index 21670a9..f9aea97 100644
+--- a/walking/make_station_input.py
++++ b/walking/make_station_input.py
+@@ -4,6 +4,7 @@
+   python3 -I walking/make_station_input.py stations <stations.raw.bin or stations.bin from prep/> <stations_input.bin>
+       The stations of the project, in their numbering (prep/README.md). Needs the four service-day files beside them, and also writes
+       <stations_input.bin>.lines: which lines call at each station (station_lines.rs). build_walking_tables chooses farther stops by them.
++      Takes the positions of stations.walk.bin (station_points.py) if that file lies beside the stations.
+   python3 -I walking/make_station_input.py platforms <stops.txt of the feed> <stations_input.bin>
+       Every boarding point of the feed (platforms not merged), as the old Frankfurt pipeline used them. For checks only.
+ """
+@@ -13,12 +14,23 @@ import sys
+ 
+ import numpy as np
+ 
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
++from container import read_container
++
+ RECORD = np.dtype([("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
+ mode, source_path, output_path = sys.argv[1:4]
+ if mode == "stations":
+     program = os.path.join(os.path.dirname(os.path.abspath(__file__)), "target", "release", "station_lines")
+     subprocess.run([program, os.path.dirname(os.path.abspath(source_path)), output_path], check=True)
+     records = np.fromfile(output_path, dtype=RECORD)
++    walking_points = os.path.join(os.path.dirname(os.path.abspath(source_path)), "stations.walk.bin")
++    if os.path.exists(walking_points):       # station_points.py: train stations at the point that suits their platforms
++        if os.path.getmtime(walking_points) < os.path.getmtime(source_path):
++            sys.exit(f"{walking_points} is older than the stations: run station_points.py again")
++        moved = read_container(walking_points)[1]
++        assert len(moved["latitude_e7"]) == len(records), "stations.walk.bin belongs to other stations"
++        records["latitude"], records["longitude"] = moved["latitude_e7"] / 1e7, moved["longitude_e7"] / 1e7
++        records.tofile(output_path)
+ elif mode == "platforms":
+     import duckdb
+ 
+diff --git a/walking/src/bin/extract_walk_graph.rs b/walking/src/bin/extract_walk_graph.rs
+index b6c12e1..d712a27 100644
+--- a/walking/src/bin/extract_walk_graph.rs
++++ b/walking/src/bin/extract_walk_graph.rs
+@@ -14,9 +14,9 @@ use std::sync::Mutex;
+ use std::time::Instant;
+ use walking::{distance_centimetres, write_array, MISSING_COORDINATE};
+ 
+-const WALKABLE_HIGHWAY: [&str; 18] = [
++const WALKABLE_HIGHWAY: [&str; 20] = [
+     "footway", "path", "pedestrian", "steps", "living_street", "residential", "service", "track", "unclassified",
+-    "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing",
++    "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing", "platform", "corridor",
+ ];
+ 
+ /// Ends one way in the flat list of node references.
+@@ -26,7 +26,8 @@ fn is_walkable<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
+     let mut walkable_highway = false;
+     for (key, value) in tags {
+         match key {
+-            "highway" => walkable_highway = WALKABLE_HIGHWAY.contains(&value),
++            "highway" => walkable_highway |= WALKABLE_HIGHWAY.contains(&value),
++            "railway" | "public_transport" if value == "platform" => walkable_highway = true, // without them a station hangs on whatever path lies nearest, often beyond a fence
+             "foot" | "access" if value == "no" || value == "private" => return false,
+             _ => {}
+         }
+@@ -34,6 +35,73 @@ fn is_walkable<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
+     walkable_highway
+ }
+ 
++/// A platform, and one that trains, S-Bahn or nothing named use: station_points.py reads those.
++fn platform<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> (bool, bool) {
++    let (mut platform, mut boarding, mut train, mut other, mut closed) = (false, false, false, false, false);
++    for (key, value) in tags {
++        match (key, value) {
++            ("railway", "platform") => platform = true,
++            ("public_transport", "platform") => boarding = true,
++            ("train" | "light_rail", "yes") => train = true,
++            ("tram" | "bus" | "subway" | "ferry", "yes") => other = true,
++            ("foot" | "access", "no" | "private") => closed = true,
++            _ => {}
++        }
++    }
++    ((platform || boarding) && !closed, !closed && (train && (platform || boarding) || platform && !other))
++}
++
++/// Joins stairs and footpaths that end at a platform of trains to it. On the map they often stop on its area without sharing a point with
++/// its outline: a walk would then go round to the far end of the platform (Berlin Schichauweg: 413 s instead of a few).
++/// Returns new edges: from ends that nothing else continues, inside a platform, within 1.5 m of it, or within 6 m where stairs end.
++fn links_to_platforms(platform_nodes: &[i32], path_ends: &[(u32, bool)], coordinates: &[i32]) -> Vec<u64> {
++    const CELL: i32 = 5_000; // 1e-7 degrees, about 50 m
++    const METRES: f64 = 111_195.0 / 1e7;
++    let mut cells: HashMap<(i32, i32), Vec<(u32, bool)>> = HashMap::new();
++    for &(node, stairs) in path_ends {
++        cells.entry((coordinates[node as usize * 2] / CELL, coordinates[node as usize * 2 + 1] / CELL)).or_default().push((node, stairs));
++    }
++    let mut links = Vec::new();
++    for platform in platform_nodes.split(|&node| node == -1) {
++        let outline: Vec<usize> = platform.iter().map(|&node| node as usize).filter(|&node| coordinates[node * 2] != MISSING_COORDINATE).collect();
++        if outline.len() < 2 {
++            continue;
++        }
++        let range = |axis: usize| {
++            let values = outline.iter().map(|&node| coordinates[node * 2 + axis]);
++            (values.clone().min().unwrap() / CELL - 1)..=(values.max().unwrap() / CELL + 1)
++        };
++        for row in range(0) {
++            for column in range(1) {
++                for &(end, stairs) in cells.get(&(row, column)).into_iter().flatten() {
++                    if outline.contains(&(end as usize)) {
++                        continue;
++                    }
++                    let (latitude, longitude) = (coordinates[end as usize * 2], coordinates[end as usize * 2 + 1]);
++                    let narrower = (latitude as f64 / 1e7).to_radians().cos();
++                    let place = |node: usize| ((coordinates[node * 2] - latitude) as f64 * METRES, (coordinates[node * 2 + 1] - longitude) as f64 * METRES * narrower);
++                    let (mut distance, mut inside) = (f64::MAX, false);
++                    for pair in outline.windows(2) {
++                        let ((up, right), (next_up, next_right)) = (place(pair[0]), place(pair[1]));
++                        let (rise, run) = (next_up - up, next_right - right);
++                        let part = (-(up * rise + right * run) / (rise * rise + run * run).max(1e-9)).clamp(0.0, 1.0);
++                        distance = distance.min((up + part * rise).hypot(right + part * run));
++                        if (up > 0.0) != (next_up > 0.0) && right - up * run / rise > 0.0 {
++                            inside = !inside;
++                        }
++                    }
++                    if inside && outline[0] == outline[outline.len() - 1] || distance < if stairs { 6.0 } else { 1.5 } {
++                        let far = |node: usize| place(node).0.hypot(place(node).1);
++                        let nearest = *outline.iter().min_by(|&&one, &&other| far(one).total_cmp(&far(other))).unwrap() as u64;
++                        links.push((nearest.min(end as u64) << 32) | nearest.max(end as u64));
++                    }
++                }
++            }
++        }
++    }
++    links
++}
++
+ /// Decodes every data block of the extract on all cores and hands it to `handle`.
+ fn for_each_block(extract_path: &Path, handle: impl Fn(&PrimitiveBlock) + Sync) {
+     let reader = BlobReader::from_path(extract_path).expect("cannot open the extract");
+@@ -52,9 +120,26 @@ fn main() {
+     std::fs::create_dir_all(output_folder).unwrap();
+     let start = Instant::now();
+ 
++    // Pass 0: the ways of platforms that are drawn as an area of several ways; the tags stand at the area. true: used by trains.
++    let platform_ways: Mutex<HashMap<i64, bool>> = Mutex::new(HashMap::new());
++    for_each_block(extract_path, |block| {
++        for relation in block.groups().flat_map(|group| group.relations()) {
++            let (open, trains) = platform(relation.tags());
++            if open {
++                let mut ways = platform_ways.lock().unwrap();
++                for member in relation.members().filter(|member| member.member_type == RelMemberType::Way) {
++                    *ways.entry(member.member_id).or_insert(false) |= trains;
++                }
++            }
++        }
++    });
++    let platform_ways = platform_ways.into_inner().unwrap();
++
+     // Pass 1: node references of walkable ways; member ways of the outline relations.
+     let way_references: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+     let raised_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // bridges and tunnels, for add_slopes.py: the ground says nothing about their height
++    let platform_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // per platform of trains: its nodes, WAY_END
++    let path_end_references: Mutex<Vec<(i64, bool)>> = Mutex::new(Vec::new()); // first and last node of stairs (true) and footpaths
+     let walkable_way_count = Mutex::new(0u64);
+     let relation_member_ways: Mutex<HashMap<i64, Vec<(i64, String)>>> = Mutex::new(HashMap::new());
+     let coastline_way_nodes: Mutex<HashMap<i64, Vec<i64>>> = Mutex::new(HashMap::new());
+@@ -63,9 +148,18 @@ fn main() {
+         let mut ways = 0u64;
+         for group in block.groups() {
+             for way in group.ways() {
+-                if is_walkable(way.tags()) {
++                let part_of_platform = platform_ways.get(&way.id());
++                if is_walkable(way.tags()) || part_of_platform.is_some() {
+                     references.extend(way.refs());
+                     references.push(WAY_END);
++                    if let Some((_, kind)) = way.tags().find(|(key, value)| *key == "highway" && ["steps", "corridor", "footway", "path", "pedestrian"].contains(value)) {
++                        path_end_references.lock().unwrap().extend(way.refs().next().into_iter().chain(way.refs().last()).map(|node| (node, kind == "steps")));
++                    }
++                    if part_of_platform == Some(&true) || platform(way.tags()).1 {
++                        let mut platforms = platform_references.lock().unwrap();
++                        platforms.extend(way.refs());
++                        platforms.push(WAY_END);
++                    }
+                     if way.tags().any(|(key, value)| (key == "bridge" || key == "tunnel") && value != "no") {
+                         let mut raised = raised_references.lock().unwrap();
+                         raised.extend(way.refs());
+@@ -204,6 +298,10 @@ fn main() {
+     let raised_nodes: Vec<i32> = raised_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
+     let raised_bytes: Vec<u8> = raised_nodes.iter().flat_map(|node| node.to_le_bytes()).collect();
+     std::fs::write(output_folder.join("bridges_and_tunnels.bin"), raised_bytes).unwrap();
++    // platforms.bin: i32 per platform of trains its nodes, -1
++    let platform_nodes: Vec<i32> = platform_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
++    std::fs::write(output_folder.join("platforms.bin"), platform_nodes.iter().flat_map(|node| node.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
++    let mut path_ends: Vec<(u32, bool)> = path_end_references.into_inner().unwrap().iter().map(|&(reference, stairs)| (node_ids.binary_search(&reference).unwrap() as u32, stairs)).filter(|&(node, _)| node_coordinates[node as usize * 2] != MISSING_COORDINATE).collect();
+     drop(node_ids);
+ 
+     // Undirected edges between consecutive nodes of a way, each once: (smaller node, larger node) packed into one number.
+@@ -223,6 +321,16 @@ fn main() {
+     drop(way_references);
+     edges.par_sort_unstable();
+     edges.dedup();
++    let mut ways_at = vec![0u8; node_count];
++    for node in edges.iter().flat_map(|&edge| [(edge >> 32) as usize, (edge & 0xFFFF_FFFF) as usize]) {
++        ways_at[node] = ways_at[node].saturating_add(1);
++    }
++    path_ends.retain(|&(node, _)| ways_at[node as usize] == 1);
++    let links = links_to_platforms(&platform_nodes, &path_ends, &node_coordinates);
++    eprintln!("{} ends of stairs and footpaths joined to platforms", links.len());
++    edges.extend(links);
++    edges.par_sort_unstable();
++    edges.dedup();
+     let edge_count = edges.len();
+ 
+     let mut edge_offsets = vec![0u32; node_count + 1];
+diff --git a/walking/station_points.py b/walking/station_points.py
+new file mode 100644
+index 0000000..6acf874
+--- /dev/null
++++ b/walking/station_points.py
+@@ -0,0 +1,142 @@
++"""Moves train stations, for walking only, to the point that suits all their platforms.
++
++  python3 -I walking/station_points.py <walk graph folder> <stations.raw.bin> <stations.walk.bin>
++
++Run it after extract_walk_graph and add_slopes.py, with the country's own graph. The new file is the old one with other positions; every
++program of the walking step reads it instead of stations.raw.bin. The page keeps the old one.
++
++build_walking_tables ties a station to the one path node nearest to its point in the timetable. That point often lies on the tracks, and the
++nearest path behind a fence: Berlin Südkreuz hung on a path from which the way round took 20 minutes instead of a few. Here all platforms within
++NEAR metres of the point count (platforms.bin of the graph: those marked for trains or for nothing): for up to RING nodes
++between INNER and OUTER metres away the walk to every platform is worked out, and the station moves to the node whose walks come nearest to
++the average over the platforms. Stations without a platform that streets reach keep their point. Changes nothing but the positions, and only
++where the new point is better by at least GAIN seconds on average. Other stops stay as they are. A graph without platforms.bin (only the
++strip along a border): the file is copied. Also takes the input of build_walking_tables (make_station_input.py) and copies its .lines.
++"""
++import multiprocessing
++import os
++import shutil
++import sys
++
++import numpy as np
++from scipy.sparse import csr_matrix
++from scipy.sparse.csgraph import connected_components, dijkstra
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
++from container import MAGIC, read_container, write_container
++
++NEAR, REACH, INNER, OUTER, RING, CHOICE, CLOSE, GAIN, LARGE, SPEED = 150, 1300, 200, 800, 40, 150, 200, 5, 1000, 4.8 / 3.6
++CELL = 200_000                      # 1e-7 degrees
++METRES = 111195 / 1e7
++graph, source, target = sys.argv[1:4]
++if not os.path.exists(f"{graph}/platforms.bin") or not os.path.getsize(f"{graph}/platforms.bin"):
++    shutil.copyfile(source, target)
++    print("no platforms in this graph: every station keeps its point")
++    sys.exit()
++nodes = np.fromfile(f"{graph}/node_latitude_longitude.bin", "<i4").reshape(-1, 2)
++offsets = np.fromfile(f"{graph}/edge_offsets.bin", "<u4").astype(np.int64)
++targets, lengths = (np.memmap(f"{graph}/{name}.bin", "<u4", "r") for name in ("edge_targets", "edge_centimetres"))
++header = None
++with open(source, "rb") as file:
++    is_container = file.read(8) == MAGIC
++if is_container:
++    header, streams = read_container(source)
++    stations = np.zeros(len(streams["latitude_e7"]), dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
++    stations["latitude"], stations["longitude"], stations["flag"] = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7, streams["train_station"]
++else:
++    stations = np.fromfile(source, dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
++
++
++def metres(points, point):
++    return METRES * np.hypot(points[:, 0] - point[0], (points[:, 1] - point[1]) * np.cos(np.radians(point[0] / 1e7)))
++
++
++def cells(latitude, longitude):
++    return (np.asarray(latitude, np.int64) // CELL + 10_000) * 100_000 + np.asarray(longitude, np.int64) // CELL + 50_000
++
++
++def around(keys, order, point):
++    """Entries of the sorted cells within REACH metres of the point, and some beyond."""
++    rows = int(np.ceil(REACH / METRES / CELL))
++    columns = int(np.ceil(REACH / METRES / CELL / np.cos(np.radians(point[0] / 1e7))))
++    middle = int(cells(point[0], point[1]))
++    parts = [order[np.searchsorted(keys, middle + row * 100_000 - columns):np.searchsorted(keys, middle + row * 100_000 + columns, "right")] for row in range(-rows, rows + 1)]
++    return np.concatenate(parts)
++
++
++numbers = np.fromfile(f"{graph}/platforms.bin", "<i4")
++ends = np.flatnonzero(numbers == -1)
++starts = np.r_[0, ends[:-1] + 1]
++platforms = [numbers[start:end] for start, end in zip(starts, ends)]
++platform_of = np.repeat(np.arange(len(platforms)), [len(platform) for platform in platforms])
++platform_node = np.concatenate(platforms)
++
++
++def new_point(station):
++    point = np.array([round(stations["latitude"][station] * 1e7), round(stations["longitude"][station] * 1e7)], np.float64)
++    box = (np.abs(platform_latitude - point[0]) < NEAR / METRES) & (np.abs(platform_longitude - point[1]) < 2 * NEAR / METRES)
++    hit = np.flatnonzero(box)
++    near = np.unique(platform_of[hit[metres(np.c_[platform_latitude[hit], platform_longitude[hit]], point) < NEAR]]) if len(hit) else []
++    if not len(near):
++        return None
++    here = around(keys, order, point)
++    here = np.sort(here[metres(nodes[here].astype(np.float64), point) < REACH])
++    count = offsets[here + 1] - offsets[here]
++    edges = np.repeat(offsets[here], count) + np.arange(count.sum()) - np.repeat(np.cumsum(count) - count, count)
++    start, end = np.repeat(np.arange(len(here)), count), np.minimum(np.searchsorted(here, targets[edges]), len(here) - 1)
++    inside = here[end] == targets[edges]
++    ways = csr_matrix((lengths[edges][inside] / 100, (start[inside], end[inside])), shape=(len(here),) * 2)
++    away = metres(nodes[here].astype(np.float64), point)
++    _, piece = connected_components(ways, directed=False)
++    large = is_large[here]
++    if not large.any():
++        return None
++    main = np.bincount(piece[large]).argmax()
++    usable = piece == main
++    local = [np.searchsorted(here, platforms[number]) for number in near]
++    local = [place for number, place in zip(near, local) if (place < len(here)).all() and (here[place] == platforms[number]).all() and usable[place].all()]
++    ring = np.flatnonzero(usable & (away > INNER) & (away < OUTER))
++    if not local or len(ring) < 20:
++        return None
++    ring = np.sort(np.random.default_rng(station).choice(ring, min(RING, len(ring)), replace=False))
++    close = np.flatnonzero(usable & (away < CLOSE))
++    choice = np.unique(np.r_[np.concatenate(local), close[np.argsort(away[close])[:CHOICE]]])
++    walks = dijkstra(ways, directed=False, indices=ring)
++    wanted = np.mean([walks[:, place[len(place) // 2]] for place in local], axis=0)
++    today = int(np.where(large, away, np.inf).argmin())
++    before = np.abs(walks[:, today] + away[today] - wanted).mean()
++    error = np.abs(walks[:, choice] - wanted[:, None]).mean(axis=0)
++    best = int(choice[error.argmin()])
++    if not before - error.min() >= GAIN * SPEED:
++        return None
++    return station, int(nodes[here[best], 0]), int(nodes[here[best], 1]), before / SPEED, error.min() / SPEED
++
++
++def work(part):
++    return [found for station in part if (found := new_point(station))]
++
++
++_, piece = connected_components(csr_matrix((np.ones(len(targets), np.int8), np.asarray(targets).astype(np.int32), offsets), shape=(len(nodes),) * 2), directed=False)
++is_large = np.bincount(piece)[piece] >= LARGE
++keys = cells(nodes[:, 0], nodes[:, 1])
++order = np.argsort(keys, kind="stable")
++keys = keys[order]
++platform_latitude, platform_longitude = nodes[platform_node, 0].astype(np.float64), nodes[platform_node, 1].astype(np.float64)
++trains = np.flatnonzero(stations["flag"] & 1)
++with multiprocessing.get_context("fork").Pool() as pool:
++    found = [one for part in pool.imap_unordered(work, np.array_split(trains, 200)) for one in part]
++if is_container:
++    for name, place in (("latitude_e7", 1), ("longitude_e7", 2)):
++        streams[name] = streams[name].copy()
++        streams[name][[one[0] for one in found]] = [one[place] for one in found]
++    write_container(target, header["content"], streams, bool(header["compression"]), **{name: header[name] for name in ("service_date", "fill_date", "train_date", "station_count", "trip_count", "hop_count")})
++else:
++    moved = stations.copy()
++    for station, latitude, longitude, _, _ in found:
++        moved["latitude"][station], moved["longitude"][station] = latitude / 1e7, longitude / 1e7
++    moved.tofile(target)
++if os.path.exists(f"{source}.lines") and os.path.abspath(source) != os.path.abspath(target):
++    shutil.copyfile(f"{source}.lines", f"{target}.lines")
++before, after = np.array([one[3] for one in found]), np.array([one[4] for one in found])
++print(f"{len(found):,} of {len(trains):,} train stations moved; walks differed from the average over the platforms by {np.nanmean(np.minimum(before, 3600)) if len(found) else 0:.0f} s, now {after.mean() if len(found) else 0:.0f} s; "
++      f"by more than 2 minutes at {(before > 120).sum():,} stations, now at {(after > 120).sum():,}")
