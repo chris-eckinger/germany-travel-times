@@ -2,6 +2,7 @@
 // with the hours around it. The hours are those of setting off (or of arriving); a stretch is { from, length }, it may run over midnight. While the picker is on, its own parts of
 // the day stand in for the visitor's, which stay as they are (main.js: settleWhen). This file draws it and does its sums; it changes nothing by itself.
 const HOURS = 24, clock = (hour) => (hour % HOURS) + ":00", lastMinute = ({ from, length }) => (from + length - 1) % HOURS + ":59";      // the hour 18 lasts until 18:59; "to 19:00" made people wonder at ± 1 h around 17:00
+const spanOf = (one) => clock(one.from) + "\u2013" + lastMinute(one);
 export const hoursOf = (from, length) => Array.from({ length }, (_, at) => (from + at) % HOURS);
 // "Any time" alone has a weight: without a part chosen the average is that of its hours, every hour alike. The others are there for the card, which names those that stand out.
 export const START_HOURS = hoursOf(6, 15);               // 6 to 20: practically the map of the page without the trial (trials/interface/when/start-hours.md)
@@ -21,22 +22,21 @@ export function hoursFromAddress(text) {
   const parts = String(text || "").split(".").map((part) => /^(\d{1,2})-(\d{1,2})$/.exec(part)); if (!parts.every((part) => part && part[1] < HOURS && part[2] < HOURS)) return null;
   return cleanHours(parts.flatMap(([, first, last]) => hoursOf(Number(first), (last - first + HOURS) % HOURS + 1)));
 }
-export const nameOfHours = (hours, isArriving) => { const all = stretchesOf(hours); return !all.length ? "no hour" : all[0].length === HOURS ? "day and night" : (isArriving ? "arriving " : "leaving ") + all.map((one) => clock(one.from) + "\u2013" + (isArriving ? clock(one.from + one.length) : lastMinute(one))).join(", "); };
+export const nameOfHours = (hours, isArriving) => { const all = stretchesOf(hours); return !all.length ? "no hour" : all[0].length === HOURS ? "day and night" : (isArriving ? "arriving " : "leaving ") + all.map(spanOf).join(", "); };
 const DAY_WORDS = { weekday: "Monday to Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
 export function whenInWords(hours, kindOfDay, isArriving) {
   const all = stretchesOf(hours), day = ", " + (DAY_WORDS[kindOfDay] || kindOfDay); if (!all.length) return "No hour is chosen, so the map has no times.";
-  return (isArriving ? "There " : "Setting off ") + (all[0].length === HOURS ? "at any hour, day and night" : isArriving ? "between " + all.map((one) => clock(one.from) + " and " + clock(one.from + one.length)).join(", or between ") : "from " + all.map((one) => clock(one.from) + " to " + lastMinute(one)).join(", or from ")) + day;
+  return (isArriving ? "Arriving " : "Setting off ") + (all[0].length === HOURS ? "at any hour, day and night" : "from " + all.map((one) => clock(one.from) + " to " + lastMinute(one)).join(", or from ")) + day;
 }
-// One stretch of an odd number of hours has a middle hour: { middle, spread }; anything else, such as hours with gaps, null. Whoever has to be there by 17:00 can be early, never late:
-// for arriving the hours reach only backwards, "middle" is the last one, and any length will do.
-function aroundOf(hours, isArriving) { const all = stretchesOf(hours), { from, length } = all[0] || {}; if (isArriving) return all.length === 1 && length < HOURS ? { middle: (from + length - 1) % HOURS, spread: length - 1 } : null; return all.length === 1 && length % 2 && length < HOURS ? { middle: (from + (length - 1) / 2) % HOURS, spread: (length - 1) / 2 } : null; }
-export const hoursAround = (middle, spread, isArriving) => (isArriving ? hoursOf((middle - spread + 2 * HOURS) % HOURS, spread + 1) : hoursOf((middle - spread + 2 * HOURS) % HOURS, 2 * spread + 1));
-// "Arrive by 9:00" is the hour before it, between 8:00 and 9:00; "Leave at 9:00" the hour after it.
-const shownHour = (middle, isArriving) => (middle + (isArriving ? 1 : 0)) % HOURS, hourMeant = (shown, isArriving) => (shown - (isArriving ? 1 : 0) + HOURS) % HOURS;
-const spreadWords = (spread, isArriving) => (isArriving ? spread + 1 + " h early" : spread ? "± " + spread + " h" : "Exact hour");      // the hour 16 is "by 17:00, up to 1 h early": two readers wondered at "1 h earlier" for two hours
+// One stretch of an odd number of hours has a middle hour: { middle, spread }; anything else, such as hours with gaps, null. A range means the same for arriving as for leaving, so there is one rule.
+export function aroundOf(hours) { const all = stretchesOf(hours), { from, length } = all[0] || {}; return all.length === 1 && length % 2 && length < HOURS ? { middle: (from + (length - 1) / 2) % HOURS, spread: (length - 1) / 2 } : null; }
+export const hoursAround = (middle, spread) => (2 * spread + 1 >= HOURS ? hoursOf(0, HOURS) : hoursOf((middle - spread + HOURS) % HOURS, 2 * spread + 1));
+const spreadWords = (spread) => (spread ? "± " + spread + " h" : "Exact hour");
+// "17:00 ± 1 h", "14:00–22:59", "day and night": the hours in a line.
+const hoursInFigures = (hours) => { const around = aroundOf(hours), all = stretchesOf(hours); return around && around.spread <= 3 ? clock(around.middle) + (around.spread ? " " + spreadWords(around.spread) : "") : all[0].length === HOURS ? "day and night" : all.map(spanOf).join(", "); };
+export const hoursInLine = (hours, isArriving) => (!hours.length ? "no hour chosen" : hours.length === HOURS ? "day and night" : (isArriving ? "arrive " : "leave ") + hoursInFigures(hours));
 export function whenInLine({ hours, kindLabel, isNow, isOwn, isArriving }) {
-  const around = aroundOf(hours, isArriving), all = stretchesOf(hours);
-  return (isOwn ? "Your own hours" : isNow ? "Leave now" : !isArriving && sameHours(hours, START_HOURS) ? "Any time except night" : !all.length ? "No hour chosen" : (isArriving ? "Arrive " : "Leave ") + (around && isArriving && !around.spread ? "by " + clock(around.middle + 1) : around && !isArriving && around.spread <= 3 ? clock(around.middle) + (around.spread ? " " + spreadWords(around.spread) : "") : all[0].length === HOURS ? "day and night" : all.map((one) => clock(one.from) + "\u2013" + (isArriving ? clock(one.from + one.length) : lastMinute(one))).join(", "))) + " · " + kindLabel;
+  return (isOwn ? "Your own hours" : isNow ? "Leave now" : !isArriving && sameHours(hours, START_HOURS) ? "Any time except night" : !hours.length ? "No hour chosen" : (isArriving ? "Arrive " : "Leave ") + hoursInFigures(hours)) + " · " + kindLabel;
 }
 
 const make = (tag, className, text) => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
@@ -56,9 +56,9 @@ function hourDial({ turned, rested, picked, turning }) {
   const measure = () => { isRow = getComputedStyle(roll).flexDirection === "row"; const one = cells[0].getBoundingClientRect(), all = roll.getBoundingClientRect(); size = isRow ? one.width : one.height; half = size ? Math.round(((isRow ? all.width : all.height) / size - 1) / 2) : 0; return size > 0; };
   // A busy page hears of the last movement late: what the dial shows counts, so it is only at rest when it stands where it stood and that hour is known.
   const follow = () => { const hour = middleCell() % HOURS; if (hour !== last) { last = hour; turned(hour); return true; } return false; };
-  const stopSoon = () => { clearTimeout(timer); const stood = place(); timer = setTimeout(() => { if (isHeld || drag) { timer = 0; return; } if (Math.abs(place() - stood) >= 1 || follow()) { stopSoon(); return; } timer = 0; if (measure()) goTo((HOURS + last - half) * size); turning(false); rested(); }, 160); };
-  roll.addEventListener("scroll", () => { if (!size || Math.abs(place() - set) < 1) return; set = -1; turning(true); follow(); stopSoon(); }, { passive: true });
-  roll.addEventListener("touchstart", () => { isHeld = true; }, { passive: true }); for (const end of ["touchend", "touchcancel"]) roll.addEventListener(end, () => { isHeld = false; if (set < 0) stopSoon(); }, { passive: true });
+  const REST = "onscrollend" in window ? 1000 : 160, stopSoon = (wait = REST) => { clearTimeout(timer); const stood = place(); timer = setTimeout(() => { if (isHeld || drag) { timer = 0; return; } if (Math.abs(place() - stood) >= 1 || follow()) { stopSoon(160); return; } timer = 0; if (measure()) goTo((HOURS + last - half) * size); turning(false); rested(); }, wait); };
+  roll.addEventListener("scroll", () => { if (!size || Math.abs(place() - set) < 1) return; set = -1; turning(true); stopSoon(); if (follow()) stopSoon(); }, { passive: true }); roll.addEventListener("scrollend", () => { if (set < 0) stopSoon(60); }, { passive: true });
+  roll.addEventListener("touchstart", () => { isHeld = true; }, { passive: true }); for (const end of ["touchend", "touchcancel"]) roll.addEventListener(end, () => { isHeld = false; if (set < 0) stopSoon(300); }, { passive: true });
   roll.onclick = (event) => { const cell = event.target.closest("[data-hour]"); if (cell && !(drag && drag.isMoved)) picked(Number(cell.dataset.hour)); };
   // A mouse cannot push what scrolls, so it is done here; its wheel goes hour by hour.
   roll.onpointerdown = (event) => { if (event.pointerType !== "mouse" || event.button) return; event.preventDefault(); input.focus({ preventScroll: true }); drag = { from: isRow ? event.clientX : event.clientY, at: place(), isMoved: false }; };
@@ -67,12 +67,12 @@ function hourDial({ turned, rested, picked, turning }) {
   box.addEventListener("wheel", (event) => { if (!isRow || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; event.preventDefault(); wheeled += event.deltaMode ? 100 * Math.sign(event.deltaY) : event.deltaY; if (Math.abs(wheeled) < 40) return; picked((last + Math.sign(wheeled) + HOURS) % HOURS); wheeled = 0; }, { passive: false });
   input.oninput = () => picked((Number(input.value) + HOURS) % HOURS);
   // hours: those of the cells that count; spread: null if they do not lie evenly around the middle one.
-  return { box, input, draw: (middle, hours, spread, isBackwards) => {
+  return { box, input, draw: (middle, hours, spread) => {
     if (!measure()) return; const isTurning = Boolean(timer || isHeld || drag);
     // Chosen elsewhere: it goes there. While it turns by itself, never.
     if (middle !== last || !isTurning && (set < 0 || middleCell() % HOURS !== middle)) { clearTimeout(timer); timer = 0; turning(false); goTo((HOURS + middle - half) * size); } last = middle; input.value = String(middle);
-    band.hidden = spread === null; band.style.setProperty("--before", String((spread || 0) + (isBackwards ? 1 : 0))); band.style.setProperty("--after", String(isBackwards ? 0 : spread || 0)); roll.classList.toggle("isUneven", spread === null);
-    cells.forEach((cell, at) => { const hour = at % HOURS; cell.className = (hours.includes(hour) || isBackwards && hours.includes((hour + 1) % HOURS) ? "in" : "") + (hour === middle && spread !== null ? " middle" : ""); });
+    band.hidden = spread === null; band.style.setProperty("--before", String(spread || 0)); band.style.setProperty("--after", String(spread || 0)); roll.classList.toggle("isUneven", spread === null);
+    cells.forEach((cell, at) => { const hour = at % HOURS; cell.className = (hours.includes(hour) ? "in" : "") + (hour === middle && spread !== null ? " middle" : ""); });
   } };
 }
 
@@ -85,15 +85,13 @@ export function tripPicker(box, acts) {
   for (const [one, label] of [[tabs, "Leave or arrive"], [days, "Kind of day"], [spreads, "How many hours around it"], [presets, "Part of the day"], [grid, "Single hours"]]) { one.setAttribute("role", "group"); one.setAttribute("aria-label", label); }
   words.setAttribute("role", "status"); soon.setAttribute("role", "status"); soon.hidden = more.hidden = true;
   let view = null, isOpen = false, lastHours = null, placeNow = "";
-  const choose = (hours) => { soon.hidden = true; acts.choose(hours); }, spreadNow = () => { const around = aroundOf(view.hours, view.isArriving); return around && around.spread <= 3 && !view.isNow ? around.spread : 1; }, atHour = (shown) => hoursAround(hourMeant(shown, view.isArriving), spreadNow(), view.isArriving);
+  const choose = (hours) => { soon.hidden = true; acts.choose(hours); }, spreadNow = () => { const around = aroundOf(view.hours); return around && around.spread <= 3 && !view.isNow ? around.spread : 1; }, atHour = (hour) => hoursAround(hour, spreadNow());
   const isAny = () => !view.isOwn && !view.isNow && !view.isArriving && sameHours(view.hours, START_HOURS), isTurning = () => !view.isOwn && !view.isNow && !isAny();
   const dial = hourDial({ turned: (hour) => acts.move(atHour(hour)), rested: () => acts.rest(), picked: (hour) => choose(atHour(hour)), turning: (isOn) => sheet.classList.toggle("isTurning", isOn) });
-  const wanted = (isArriving) => (lastHours ? lastHours : hoursAround(acts.hourNow(), isArriving ? 0 : 1, isArriving));
-  // From "Leave at 17:00" to "Arrive by 17:00" and back: the time in large stays.
-  const asOther = (isArriving) => { const around = aroundOf(view.hours, view.isArriving); return around ? hoursAround(hourMeant(shownHour(around.middle, view.isArriving), isArriving), Math.min(3, Math.max(0, around.spread + (isArriving ? -1 : 1))), isArriving) : view.hours; };
-  const tabOnes = [["any", "Any time", () => choose([...START_HOURS])], ["now", "Leave now", () => { soon.hidden = true; acts.now(); }], ["leave", "Leave at", () => { if (view.isArriving) acts.arrive(false, asOther(false)); else if (!isTurning()) choose(wanted()); }],
-    ["arrive", "Arrive by", () => { if (view.whyNoArriving) { soon.textContent = view.whyNoArriving; soon.hidden = !soon.hidden; } else if (!view.isArriving) acts.arrive(true, isTurning() ? asOther(true) : wanted(true)); }]].map(([key, label, act]) => { const one = button(label); one.dataset.value = key; one.onclick = act; tabs.append(one); return one; });
-  const spreadOnes = SPREADS.map((spread) => { const one = button(spreadWords(spread)); one.onclick = () => { const around = aroundOf(view.hours, view.isArriving), all = stretchesOf(view.hours); choose(hoursAround(around ? around.middle : all.length ? (all[0].from + Math.floor(all[0].length / 2)) % HOURS : 12, spread, view.isArriving)); }; spreads.append(one); return one; });
+  const wanted = () => lastHours || hoursAround(acts.hourNow(), 1);
+  const tabOnes = [["any", "Any time", () => choose([...START_HOURS])], ["now", "Leave now", () => { soon.hidden = true; acts.now(); }], ["leave", "Leave at", () => { if (view.isArriving) acts.arrive(false, view.hours); else if (!isTurning()) choose(wanted()); }],
+    ["arrive", "Arrive by", () => { if (view.whyNoArriving) { soon.textContent = view.whyNoArriving; soon.hidden = !soon.hidden; } else if (!view.isArriving) acts.arrive(true, isTurning() ? view.hours : wanted()); }]].map(([key, label, act]) => { const one = button(label); one.dataset.value = key; one.onclick = act; tabs.append(one); return one; });
+  const spreadOnes = SPREADS.map((spread) => { const one = button(spreadWords(spread)); one.onclick = () => { const around = aroundOf(view.hours), all = stretchesOf(view.hours); choose(hoursAround(around ? around.middle : all.length ? (all[0].from + Math.floor(all[0].length / 2)) % HOURS : 12, spread)); }; spreads.append(one); return one; });
   const presetOnes = PRESETS.map(({ name, hours }) => { const one = button(name); one.onclick = () => choose([...hours]); presets.append(one); return { one, hours }; }), moreButton = button("More"); presets.append(moreButton); moreButton.id = "whenMoreButton"; moreButton.setAttribute("aria-controls", "whenMore");
   moreButton.onclick = () => { more.hidden = !more.hidden; draw(view); if (!more.hidden) more.scrollIntoView({ block: "nearest" }); };
   for (let hour = 0; hour < HOURS; hour++) { const one = button(String(hour).padStart(2, "0")); one.title = clock(hour) + " to " + clock(hour + 1); one.setAttribute("aria-label", one.title); one.onclick = () => choose(view.hours.includes(hour) ? view.hours.filter((other) => other !== hour) : [...view.hours, hour]); grid.append(one); }
@@ -109,15 +107,15 @@ export function tripPicker(box, acts) {
   function toggle(isWanted, keepsFocus) { if (isOpen === isWanted) return; isOpen = isWanted; sheet.hidden = !isOpen; soon.hidden = true; line.setAttribute("aria-expanded", String(isOpen)); line.classList.toggle("isOpen", isOpen); if (!isOpen) more.hidden = true; acts.toggled(); if (view) draw(view); if (isOpen && placeNow === "inside") sheet.scrollIntoView({ block: "nearest" }); if (!keepsFocus) (isOpen ? tabs.querySelector(".on") || tabs.firstChild : line).focus({ preventScroll: true }); }
   line.onclick = () => toggle(!isOpen); done.onclick = () => toggle(false); sheet.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); toggle(false); } }); addEventListener("resize", () => { if (view) draw(view); });
   function draw(next) {
-    view = next; const { hours, kindOfDay, isNow, isOwn, isArriving } = view, around = aroundOf(hours, isArriving), all = stretchesOf(hours), day = view.days.find((one) => one.key === kindOfDay), isTurned = isTurning(); if (isTurned && hours.length) lastHours = [...hours];
+    view = next; const { hours, kindOfDay, isNow, isOwn, isArriving } = view, around = aroundOf(hours), all = stretchesOf(hours), day = view.days.find((one) => one.key === kindOfDay), isTurned = isTurning(); if (isTurned && hours.length) lastHours = [...hours];
     const text = whenInLine({ ...view, kindLabel: day ? day.label : kindOfDay }); if (lineText.textContent !== text) { lineText.textContent = text; line.setAttribute("aria-label", "When: " + text); } if (!isOpen) return; settle();
     if (days.childElementCount !== view.days.length) { days.textContent = ""; for (const { key, label } of view.days) { const one = button(label); one.dataset.value = key; one.title = DAY_WORDS[key] || ""; one.onclick = () => acts.day(key); days.append(one); } }
     for (const one of days.children) press(one, one.dataset.value === kindOfDay);
     const tab = isOwn ? "" : isNow ? "now" : isAny() ? "any" : isArriving ? "arrive" : "leave"; for (const one of tabOnes) press(one, one.dataset.value === tab); tabOnes[3].classList.toggle("isWaiting", Boolean(view.whyNoArriving)); if (view.whyNoArriving) tabOnes[3].setAttribute("aria-disabled", "true"); else tabOnes[3].removeAttribute("aria-disabled");
     turn.hidden = !isTurned; presets.hidden = isNow; for (const { one, hours: ofIt } of presetOnes) press(one, isTurned && sameHours(hours, ofIt)); moreButton.setAttribute("aria-expanded", String(!more.hidden)); if (isNow) more.hidden = true;
-    spreadOnes.forEach((one, spread) => { press(one, Boolean(around) && around.spread === spread); one.textContent = spreadWords(spread, isArriving); }); [...grid.children].forEach((one, hour) => press(one, !isOwn && hours.includes(hour)));
+    spreadOnes.forEach((one, spread) => { press(one, Boolean(around) && around.spread === spread); one.textContent = spreadWords(spread); }); [...grid.children].forEach((one, hour) => press(one, !isOwn && hours.includes(hour)));
     const sentence = isOwn ? "Your own parts of the day count. You change them under “Hours that count”." : (isAny() ? "Every hour from 6:00 to 20:59 counts alike, the night does not. " + (DAY_WORDS[kindOfDay] || "") : whenInWords(hours, kindOfDay, isArriving)) + "."; if (words.textContent !== sentence) words.textContent = sentence;
-    if (isTurned) { const middle = around ? around.middle : all.length ? (all[0].from + Math.floor((all[0].length - 1) / 2)) % HOURS : 12; dial.draw(shownHour(middle, isArriving), hours.map((hour) => shownHour(hour, isArriving)), around ? around.spread : null, isArriving); dial.input.setAttribute("aria-label", isArriving ? "Arrive by" : "Leave at"); dial.input.setAttribute("aria-valuetext", clock(shownHour(middle, isArriving)) + ". " + sentence); }
+    if (isTurned) { const middle = around ? around.middle : all.length ? (all[0].from + Math.floor((all[0].length - 1) / 2)) % HOURS : 12; dial.draw(middle, hours, around ? around.spread : null); dial.input.setAttribute("aria-label", isArriving ? "Arrive by" : "Leave at"); dial.input.setAttribute("aria-valuetext", clock(middle) + ". " + sentence); }
     settle();
   }
   return { draw, open: (keepsFocus) => toggle(true, keepsFocus), close: (keepsFocus) => toggle(false, keepsFocus), isOpen: () => isOpen, notes, own };
