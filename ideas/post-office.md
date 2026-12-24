@@ -43,6 +43,7 @@
 **Checked** (trial page of c5d0fa03, Chromium).
 - 1,480 station names: typed alone, the same answer as before for 1,479; the other found nothing before and is found now. "Name + station" leads to the same first station as the name for 1,266 (before: 56), "gare de + name" for 1,463 (before: 3). Of the rest many carry such a word already.
 - About 95 questions in the languages above by hand; 21 with answers of the address search put back in, one of them written by hand after an earlier answer (Orsay); 12 with the search itself.
+- The 60 short forms of `medical-imaging/short_forms.js`: the four that went wrong are right, "Hbf Ulm" gets a second entry below, the other 55 are unchanged.
 - Checks of the project: `search_order` and `pasted_links` pass, `station_order` gives the same as before.
 - No script error; a few questions on an emulated phone. A question costs 5 ms instead of 3.
 
