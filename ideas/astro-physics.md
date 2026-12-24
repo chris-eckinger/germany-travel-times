@@ -55,6 +55,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **49. Another arrangement before packing** | Column formats of detectors | **No gain for tiles and timetables**, they are arranged well already. Station files 22% smaller: found earlier by the session on walks and tiles, confirmed |
 | **50. The map must not wait for the names** | Trigger with a fixed time | **On a slow line: search results after 3 instead of 6 s, view complete after 15 instead of 20 s.** Tried in a copy; own station names may be missing in the first search |
 | **51. There before dark** | Almanacs: sunset for every place | **Works on numbers, not in the page; a suggestion for the owner.** Leaving Frankfurt at 8, 31% of the tiles still have 4 hours of daylight on 21 December, 99% in June; one line in the card would do |
+| **52. A small record of everything** | Data scouting at CMS | **Lossless, calculated, not built.** What the page keeps for a list of 49 places shrinks from 89 to 26 MB of memory, packed to 7; keeping it between visits is hardly worth it |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1615,6 +1616,31 @@ Times count from the touch on the search field, 1.1 s of typing and 1.2 s before
 
 **Verdict.** Easy to understand and cheap; for the owner to decide.
 
+## 52. A small record of everything
+
+**In particle physics.** The CMS detector can keep only few collisions in full. For many more it keeps a small record of what the trigger had worked out anyway, 100 to 1,000 times smaller ("data scouting", [Mukherjee 2017](https://arxiv.org/abs/1708.06925), read in full). **Here (a method):** what is the smallest record of a place from which its colours come back?
+
+**The page has such a record already.** For each place of a long list it keeps the values at the points where trains cross from one region to another. When the map moves, only the regions in view are searched again. But the record is stored wastefully, and it is gone after the visit. Measured with the search of the page in use (version `29edef6`, all countries) for 50 places, 49 of them ESN towns:
+
+| | from the places | to the places |
+|---|---|---|
+| Kept now (16 bytes per value) | 89 MB | 86 MB |
+| **Crossing and clock once for all places, 4 bytes per place** | **26 MB** | **26 MB** |
+| Packed (differences, deflate) | 7.1 MB | 5.7 MB |
+| Unpacking all 50 | 0.04 s | 0.04 s |
+
+Crossing and clock say the same for every place: the time stands in the key already, up to whole days. That held for all of 1.6 million values looked at (every seventh). So nothing is lost.
+
+**What it brings.**
+
+- **Lighter:** about 60 MB less while a long list is open, 80 MB if packed. This memory stays occupied when the search helpers have gone to rest. The newer page on the branch of the walks and tiles keeps the values in the same form (read in its code, not measured there).
+- **Keeping it between visits: hardly worth it.** It would save about 8 s on one core, 2 s on four (reckoned from 0.15 s per place and loading 12 regions). The areas seen before come back from storage already; only moving to a new area after a reload would gain.
+- **As a file for the ready-made lists: no.** 6 to 7 MB per list, direction and kind of day is more than the page loads for the calculation itself.
+
+**Limits.** Sizes calculated, not built into the page; memory in the browser not measured. On a phone lists count as long from 7 places on; there the gain is 1.3 MB per place.
+
+**Verdict.** A small, safe repair for long lists on weak devices, not urgent.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1672,6 +1698,7 @@ Times count from the touch on the search field, 1.1 s of typing and 1.2 s before
 | [Doytcheva and others 2024, control variates](https://arxiv.org/abs/2410.14546) | Most of it | Method for idea 5 |
 | [Grosso and others 2026, the look-elsewhere effect](https://arxiv.org/abs/2611.34888) | In part | Inspiration for idea 6 |
 | [Gross and Vitells 2010, trial factors](https://arxiv.org/abs/1005.1891) | In full | The basis of idea 6: the number of independent regions counts, not the number of points |
+| [Mukherjee 2017, data scouting](https://arxiv.org/abs/1708.06925) | In full | Idea 52 |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -1803,6 +1830,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `order_walks.py`, `columns.py` | Idea 49: order of the stops in the tile files; arrangements of single columns |
 | `slow_search.js` | Idea 50: first place by search or tap on a slow line, station files held back or not |
 | `daylight.py` | Idea 51: daylight left on arrival |
+| `list_record.js` | Idea 52: size of what is kept per place of a long list |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
