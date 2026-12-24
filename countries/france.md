@@ -85,7 +85,7 @@ Buses, trams, metros: Thursday 7, Friday 8, Saturday 9 and Sunday 10 January 202
 The town networks came in (see "Gaps"), the days follow the common rules (`prep/wrong_places.py`), the walks are chosen by line.
 
 - **Numbers:** 135,416 stations instead of 116,340, numbered anew. Trips Monday to Thursday / Friday / Saturday / Sunday: 321,122 / 324,551 / 215,872 / 86,216 instead of 275,721 / 279,157 / 181,135 / 72,505. No trip of the version before was lost to a file that came in.
-- **On-demand buses:** trips that list a whole area at one minute come back with times that can be driven; 0 trips stay closed. Left out are 200 trips whose lists put more stops into one minute than a bus reaches in 90 minutes (mostly ZOU lines around Apt, Pertuis and Vaison-la-Romaine).
+- **On-demand buses:** trips that list a whole area at one minute come back with times that can be driven; 0 trips stay closed. Left out are 200 trips whose lists put more stops into one minute than a bus reaches in 90 minutes (mostly ZOU lines around Apt, Pertuis and Vaison-la-Romaine). Most of them are back since 24 December, see below.
 - **Rule 4 has a form for France alone** (`EVEN_PACE=yes`): stops that count on by the same one or two minutes at more than 60 km/h are a list as well. Trains are left out by the rule; coaches do not match, their rides take longer.
 - **Sundays:** a December Sunday stands in only for a file without any January trips. Vitré, Fougères, Haguenau, Niort and Riom have buses on the Sundays of Advent only. One network lost real Sunday service that way: Hop Bus (Cœur de Flandre), 10 trips; put right in the settings, takes effect with the next build.
 - **Check-in** of long ferries (`prep/ship_check_in.py`): Transmanche Ferries and Brittany Ferries 45 minutes, Corsica Linea 90. **Eurostar** between France and London 30 minutes: only the boarding for the other side of the Channel is earlier, and at a stop on the way (Lille, Brussels) only as far as the train stands there. `built/ship-check-in.json` says that it is in: never apply it a second time.
@@ -560,7 +560,22 @@ The last column counts the published version; "–" means that the file is not i
 - Seven bus stops on the mainland more than 500 m from a path were linked to the network (`walking/connect_stops.py`), none with trains. Small islands count with 10 nodes of path or more (`--island-component-nodes 10`): three did.
 - Border strips: `border-strip-north.bin` and `border-strip-south.bin` (25 km along the land border, cut at latitude 46.5) and `border-strip-ports.bin` (25 km around 18 ports with ferries abroad or to Corsica, `france-ports.txt`); one file would have been 122 MB. `timetable.zip` is packed with bzip2, which `unzip` and Python read; `land.geojson` is rounded to about a metre. Each is read by itself; they overlap where they meet, so no walk is lost.
 
+## On-demand buses put back on 24 December 2026
+
+About 43,000 residents in five squares had their nearest stop much farther away on foot than in the version before. The reason in four of them: on-demand buses whose list puts a whole area into one minute. The days were built before the common rule cut such lists into parts (`LISTED_PART` in `prep/wrong_places.py`); the older rule left them out. No bus or train with a fixed route was lost with them.
+
+- **Put back** with `prep/listed_parts.py` and `countries/france-listed-parts.json`, by the common rule: 2,683 parts of trips on Monday to Thursday, Friday and Saturday each, 105 on Sunday. Lines 983 (Pays d'Aigues, Pertuis) and 989 (Pays d'Apt) of ZOU, the on-demand buses around Vire, and those of Transp'Or (Mauguio). The departures are those of the file, on the hour; the way between the stops is driven at 40 km/h in a straight line. One has to book.
+- **Numbers:** 61 new stations behind number 136933, all new trips behind the last one, everything before unchanged. So the links and the additional set stay valid; `prep/refit_links.py` gave them the new fingerprints.
+- **Walks:** `walking/part_of_tiles.py` computed only the 44,090 tiles within 15 km of a stop concerned, on the same path graph (without `connect_stops.py` for the new stops). 110,196 walks and 132 changes on foot came in, none went.
+- **Line 983:** departures at 5:00, 6:00 and 20:00 stay out, because the [operator's sheet](https://zou.maregionsud.fr/public/media/file/2026-08/fh_ligne_983_web.pdf) names 7:00 to 19:00.
+- **Line 984 (Vaison-la-Romaine) stays out:** its only trip in the file stands at 0:00. The [sheet](https://zou.maregionsud.fr/public/media/file/2026-08/fh_ligne_984_web.pdf) names 9:00 to 16:00 and 18:00 to 19:00, Monday to Friday, and the operator sets the time after the booking, so there is no departure to show. That is the reason for the square north of Orange (Cairanne, about 8,400 residents) and the one near Vaison (about 1,300): the version before counted a stop there that had this one bus at midnight.
+- **School lines** 9303, 9304, 9400, 9401 and 9403 serve these villages at fixed times (file 82136). They are left out, because it is not known whether everybody may ride.
+- **Loiret (about 2,400 residents):** nothing lost. The stop Place Ythier (47.713, 2.212) of line TAD 45-46 was in the version before, but nobody could get on or off. Now it is left out of its four trips, because the file puts it 2 minutes from a stop 14 km away.
+
 ## For the next version
+
+- **After a new build** the common rule brings the on-demand buses back by itself, with line 984 at midnight and line 983 at 5:00, 6:00 and 20:00: leave these out again.
+- **Look at Place Ythier** (TAD 45-46): the 10 minutes to Tigy fit its place, so the 2 minutes on the other side are probably what is wrong.
 
 - **Load again in January** (only the Christmas holidays, or a December week, stood in the file): Compiègne, Vitrolles, Salon-de-Provence, Morlaix, Monaco; also Tulle, whose file ends on 31 December 2026.
 - **Leave out** line TEST1 (operator "Agence Ruban", 20 trips on a weekday).
