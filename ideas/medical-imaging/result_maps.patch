@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index 7d185350..a3f8d9a7 100644
+index d74a5253..528c916b 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -1,4 +1,5 @@
@@ -8,7 +8,7 @@ index 7d185350..a3f8d9a7 100644
  import { borderOfPicture } from "./beforeline.js";
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
  import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
-@@ -1221,7 +1222,7 @@ function setUpSearch() {
+@@ -1237,7 +1238,7 @@ function setUpSearch() {
        button.append(label, detail); button.onclick = () => pick(result);
        const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
        add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
@@ -18,10 +18,10 @@ index 7d185350..a3f8d9a7 100644
      if (isWaiting) { const line = document.createElement("div"); line.className = "searchMore"; line.textContent = "Searching addresses…"; box.append(line); }
      box.hidden = !box.childElementCount;
 diff --git a/web/settings.js b/web/settings.js
-index 85b9f501..469f88e1 100644
+index f12c1e0d..3366ca9f 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -201,6 +201,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+@@ -203,6 +203,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
  // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
  // look: what to look for, one short sentence.
  export const TRIALS = [
@@ -85,15 +85,17 @@ index 00000000..2c6c63e7
 +  return canvas;
 +}
 diff --git a/web/style.css b/web/style.css
-index 32fad5f4..bca3ca12 100644
+index 9cab7364..7db3d92d 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -279,3 +279,8 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
- @media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
- /* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
- @media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
-+
+@@ -213,6 +213,10 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
+ .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
+ .resultRow:last-child { border-bottom: 0; }
+ .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
 +/* ON TRIAL (resultmaps): the outline of the country with a dot, beside a result of the search. */
-+.searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
++.resultRow .searchResult.hasPicture { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-content: center; padding-top: 5px; padding-bottom: 5px; }
 +.spotPicture { width: 34px; height: 40px; grid-row: 1 / span 2; align-self: center; }
 +.hasPicture small { align-self: start; } .hasPicture span { align-self: end; }
+ .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
+ .addResult:hover { background: var(--page); }
+ /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */

@@ -1,0 +1,37 @@
+diff --git a/web/main.js b/web/main.js
+index d74a5253..9a4a733c 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -512,9 +512,10 @@ function renderStatus() {
+       fraction = batchTotal > 1 ? (number - 0.5) / batchTotal : null; busy = true;
+     } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
+     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
+-    else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
++    else text = (longestShown() ? "Longest trip " + (state.direction === "to" ? "to " : "from ") : state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && !nowPart() ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
+   }
+-  line.textContent = text;
++  // On a phone the open panel covers the legend: this line then is all that says what the map shows, the time filter too.
++  line.textContent = text + (!busy && regionMap && filterInForce() ? ", within " + timeText(filterInForce()) : "");
+   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
+   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
+   document.body.dataset.busy = busy ? "yes" : "no";
+@@ -1372,6 +1373,7 @@ function renderFilter() {
+   if (fairnessShown() === "fairness" && choices.length > 1) slider.style.setProperty("--track", "#8f8e88");       // travel-time colours below the scale of fairness would be taken for its own
+   renderFilterValue();
+   renderPlay();
++  if (regionMap && !playing) renderStatus();
+   slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); renderFilter(); showValues(true); drawHexagons(true); };
+ }
+ // Trial "picture": a button under "Show". Only a finished map becomes a picture, so that none goes round with half of its colours.
+diff --git a/web/style.css b/web/style.css
+index 9cab7364..c4c1fa8d 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -43,6 +43,7 @@ button.quiet { align-self: flex-start; border: 1px solid var(--border); backgrou
+ #panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+ #panelHeader { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px 8px; text-align: left; background: none; border: 0; font-weight: 600; cursor: default; }
+ #statusLine { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++body[data-busy="no"] #statusLine { white-space: normal; }          /* all is calculated: the whole sentence, on two lines if need be */
+ #panelArrow { display: none; color: var(--muted); }
+ #progressBar { height: 3px; background: transparent; overflow: hidden; }
+ #progressBar.busy { background: var(--grid); }

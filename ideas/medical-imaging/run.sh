@@ -147,3 +147,8 @@ node $OLDPWD/ideas/medical-imaging/counted_to_the_end.js $PAGE $REPOSITORY
 # an outline with a dot beside each search result (after result_maps.patch in web/ and docs/trial/): pictures into $PICTURES, and what it costs
 node $OLDPWD/ideas/medical-imaging/result_maps.js $PAGE $REPOSITORY $PICTURES
 node $OLDPWD/ideas/medical-imaging/result_maps_cost.js $PAGE $REPOSITORY
+# does every control answer when it is pressed? (laptop or phone, places to add first; OUT keeps the pictures for the count)
+node $OLDPWD/ideas/medical-imaging/does_it_answer.js $PAGE $REPOSITORY laptop Halle,Jena
+OUT=$PICTURES node $OLDPWD/ideas/medical-imaging/does_it_answer.js $PAGE $REPOSITORY phone Halle,Jena; python3 $OLDPWD/ideas/medical-imaging/does_it_answer.py $PICTURES
+# what the heading of the panel says after each setting (before and after panel_says.patch)
+node $OLDPWD/ideas/medical-imaging/panel_says.js $PAGE $REPOSITORY phone

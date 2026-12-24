@@ -54,6 +54,7 @@
 | 5zp | **Handed over completely?** Does whoever opens a link see what the sender saw? From handing over patients between shifts | check and repair, in the page | "Longest trip" and the time filter are lost without a word, and an old filter of the receiver changes the sent map; small repair, all cases right after it |
 | 5zq | **Does the count come out?** Counting to the end, as with the sponges before a wound is closed | check and repair, in the page | in three of the six ready-made lists the finished map keeps saying "at least 7 of your 8 places so far"; one line, right after it |
 | 5zr | **A photo beside the name.** Search results with a small outline of the country and a dot, as hospitals show the patient's photo so that nobody mixes up two people | trial, in the page | works on laptop and phone for all countries, no extra data; which "Mühlhausen" is meant is seen without reading |
+| 5zs | **Which mode am I in?** Every setting that changes the map is named in the heading of the panel. From a defibrillator that did nothing and did not say why | check and repair, in the page | every control answers when pressed; but on a phone with the panel open nothing named the part of the day, "Longest trip" or the time filter; now the heading does |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1636,6 +1637,31 @@ Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [lap
 
 **Limits.** No test with people. Only the search among stops was seen, because the address search was cut off in the test; its results take the same way through the program. Chromium only; not looked at on the dark page. The names of the countries stay for screen readers and for everybody else.
 
+## 5zs. Which mode am I in? (a literal method)
+
+**Principle.** A device can be in different modes, and the same button then does different things. Who does not see the mode makes a mistake that looks like their own fault but is the device's.
+
+**Source.** From PubMed, abstract: [Fairbanks and Caplan 2004](https://doi.org/10.1016/s1549-3741(04)30068-7), a case put together from real events: a paramedic presses the button of a defibrillator, and nothing happens. The device was in another mode and did not tell why it held back.
+
+**Two questions to the page** (state 2f23ef95).
+
+1. **Does every control answer when it is pressed?** `does_it_answer.js` presses every button without a place, with one and with two, on a laptop, and with two on a phone with the panel open, and compares words and picture 0.9 seconds later; `does_it_answer.py` counts how much of the screen has changed apart from the button. **Yes.** Only what is already chosen stays silent. Not pressed: buttons that remove something, the lists, the slider; one link at the foot could not be reached by the program on the phone.
+2. **Is it said which setting is on?** On a phone the open panel covers the legend, and its heading is all that names the view. It named direction, places, day and ticket. **It left out three settings that change the colours.**
+
+| Phone, panel open, after | Heading today | With the repair |
+|---|---|---|
+| Morning | From 2 places, Mon–Thu | From 2 places, Mon–Thu, morning |
+| Longest trip | the same | Longest trip from 2 places, Mon–Thu, morning |
+| D-Ticket only, and tiles within 10 h | From 2 places, Mon–Thu, D-Ticket only | Longest trip from 2 places, Mon–Thu, morning, D-Ticket only, within 10 h |
+
+The switches show the setting too, but most are out of sight as soon as the panel is scrolled. Picture: `panel_says.png` (left today, right repaired).
+
+**Repair** (`panel_says.patch` for `web/`, also fits `docs/trial/`): the heading names all of them. When everything is calculated it may take two lines; while calculating it stays on one, as now. "Overall" and "On average" are the standard and not named, so for most visitors nothing changes. Screen readers hear the time filter from the legend as before, not twice.
+
+**Where the comparison breaks down.** Nobody's life hangs on it. But "why does my map look so different from yours?" is the same question.
+
+**Limits.** Chromium, two places. "Fairness", "Now" and the other trials were not tried with it; "Now" keeps its own word.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1837,6 +1863,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Labels in the picture or beside it (anatomy teaching) | two searches, one abstract, from PubMed: [2023](https://doi.org/10.1007/s10339-022-01123-z), names far from the picture cost memory; realistic detail helps less than people believe | the minutes beside the towns on the map (session on astronomy) already do this |
 | Roadmaps for catheters | one search, one abstract, from PubMed: [2013](https://doi.org/10.1016/j.jvir.2013.07.013), an earlier picture under the live one: 17 of 20 vessels reached without new contrast agent | the same thought as keyhole pictures, already in the page as kept pictures |
 | Unseen parts in endoscopy; telephone triage; light pictures for poor lines; prostheses; rehabilitation robots; genetic counselling | one to two searches each; mostly nothing, or not on the subject from the numbers and one abstract | open |
+| Modes and buttons of medical devices | one search (70 found), one abstract | 5zs |
+| Left and right mixed up; side marks on X-rays; drop-down lists; standard settings in order forms | one to two searches each, three abstracts, from PubMed: a [shorter list made from what is chosen most often](https://doi.org/10.1016/j.cmpb.2014.06.019) (calculated, not tried on people); the others off the subject | nothing yet; standard settings open (six studies found, not read) |
+| Loading pictures ahead; interrupted readers; how pictures are hung | one search each with 5 to 6 words: nothing | to be repeated with fewer words |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
