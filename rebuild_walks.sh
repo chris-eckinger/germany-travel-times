@@ -22,6 +22,9 @@ join_neighbours() {          # ways that cross the border and come back; sets gr
     for other in germany $(python3 -I -c "import json, sys; every = json.load(open('countries.json'))['neighbours']; print(*[name for name, one in every.items() if sys.argv[1] in one.get('links', []) or name in every.get(sys.argv[1], {}).get('links', [])])" "$country"); do
       [ "$other" != "$country" ] || continue
       strip=country-data/$other/border-strip.bin; [ "$other" != germany ] || strip=country-data/germany/paths/$country.bin
+      # France has three strips instead of one, each for other neighbours
+      [ "$other" != france ] || case $country in spain) strip=country-data/france/border-strip-south.bin ;; belgium|luxembourg|germany|netherlands) strip=country-data/france/border-strip-north.bin ;; *) strip=country-data/france/border-strip-ports.bin ;; esac
+      [ -e "$strip" ] || [ ! -e "${strip%.bin}.cells" ] || { echo "STOPPED: $strip is missing, make it first (STRIPS=... ./rebuild_paths.sh $other)"; exit 1; }
       [ -e "$strip" ] || continue
       python3 -I walking/border_strip.py unpack "$strip" "$work/strip-$other"; strips=${strips:+$strips,}$work/strip-$other
     done
