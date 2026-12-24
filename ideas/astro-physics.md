@@ -53,6 +53,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **47. Correct instead of searching again** | Kalman filter in track fitting | **Promising part of 44 and 45, tested by calculation.** Own region 96% right instead of 94% (Germany) and 96 to 97% instead of 92% (France) without a second search; long lists save about a third of the quick calculation |
 | **48. Packing for a thin line** | How radio telescopes pack their data | **Worth doing, tested in the page.** Region files 9%, tile files 6% smaller in the same format, page unchanged; about 2 of 19.5 s less at 8 Mbit/s |
 | **49. Another arrangement before packing** | Column formats of detectors | **No gain for tiles and timetables**, they are arranged well already. Station files 22% smaller: found earlier by the session on walks and tiles, confirmed |
+| **50. The map must not wait for the names** | Trigger with a fixed time | **On a slow line: search results after 3 instead of 6 s, view complete after 15 instead of 20 s.** Tried in a copy; own station names may be missing in the first search |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1563,6 +1564,32 @@ So nearly 2 seconds on such a line, and the tile files are not even in it. On a 
 
 **Verdict.** Nothing to build for the tiles. For the stations, the other session's proposal is confirmed.
 
+## 50. The map must not wait for the names
+
+**In particle physics.** The first trigger level decides within a fixed time from the fast detectors. The slow ones are read later, and only for events that were kept. (General knowledge, no paper read for this section.) **Here (a method):** which files does the first view load that it does not need, and who waits for whom?
+
+**Found.** The names of all stations (13 MB with all countries, 3.7 MB for Germany alone) share the line with the timetables of the first place.
+
+- **Published page:** they are asked for when a tile is tapped. Held back until the line is free, the view is complete after **14.9 instead of 19.2 s** (three runs each, every run better).
+- **Newer page** (branch of the walks and tiles, `docs/trial`): tapping no longer loads them. **Touching the search field still does.** In addition, a finished address answer waits up to 4 s for the names.
+
+Tried in a copy of the newer page: name files are only asked for while the view is complete, and the answer waits 1 s instead of 4.
+
+| 8 Mbit/s, "Frankfurt" typed, first result taken | today | tried |
+|---|---|---|
+| Results shown, visitor waited until all was loaded | 6.0 s | **3.0 s** |
+| View complete | 20.0 s | **15.0 s** |
+| Results shown, visitor typed at once | 10.2 s | **6.6 s** |
+| View complete | 45.2 s | **41.3 s** |
+
+Times count from the touch on the search field, 1.1 s of typing and 1.2 s before the choice included. Today: two runs (waited) and three (at once). Tried: one and three.
+
+**What it costs.** In the first search of a visit our own station names may be missing from the list; the address search knows many stops, but not all. How often one is missed was not measured. If the address search does not answer, the names must be loaded at once. The tried version does not do that yet: it would wait for the map.
+
+**Limits.** The address search was answered by the test program at once; the real one takes longer. The test line serves files in the order asked and knows no priorities, a real server may do better. Only laptop size, one place.
+
+**Verdict.** Worth building for the first search, with the exception for a silent address search. For the session on walks and tiles.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1619,6 +1646,7 @@ So nearly 2 seconds on such a line, and the tile files are not even in it. On a 
 | [CMS, data scouting](https://arxiv.org/abs/1808.00902) | Nearly all | Inspiration for idea 7 and the comparison stream |
 | [Doytcheva and others 2024, control variates](https://arxiv.org/abs/2410.14546) | Most of it | Method for idea 5 |
 | [Grosso and others 2026, the look-elsewhere effect](https://arxiv.org/abs/2611.34888) | In part | Inspiration for idea 6 |
+| [Gross and Vitells 2010, trial factors](https://arxiv.org/abs/1005.1891) | In full | The basis of idea 6: the number of independent regions counts, not the number of points |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -1748,6 +1776,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `first_level_own.py`, `first_level_own_judge.py`, `first_level_own_lists.py` | Idea 47: the own region after one search, corrected, and in lists |
 | `repack.py`, `slow_line.js` | Idea 48: packs finished files again and compares; time until the view is complete on a slow line |
 | `order_walks.py`, `columns.py` | Idea 49: order of the stops in the tile files; arrangements of single columns |
+| `slow_search.js` | Idea 50: first place by search or tap on a slow line, station files held back or not |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
