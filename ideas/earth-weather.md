@@ -794,6 +794,8 @@ Programs: `ideas/earth-weather/day-rule/` (`day.c`, `look2.py`, `rule.py`).
 
 ## 19. The whole country from its border stops (works: a file of about 0.25 MB; for the regions session)
 
+*Better way of choosing the patterns: 22. By hours and direction: 21. Which regions still to load: 20.*
+
 **Principle.** A weather service never measures the whole sky. It has a few stations and knows from years of past weather how everything in between goes along with them. New readings come in, and at once there is a map of the whole country. The same is done for flows of water and air.
 
 **Sources**
@@ -925,6 +927,60 @@ Program: `earth-weather/border-stops/target.py`.
 
 Programs: `earth-weather/border-stops/parts.c`, `turn.py`, `hours.py`.
 
+## 22. Choose the patterns by the tiles, not by the stops (works: better at the same size; improves 19)
+
+**Principle.** To forecast rain from air pressure one can use the main patterns of the pressure, or the patterns of the pressure that say most about the rain. The second needs fewer.
+
+**Source.** [Sparse sensor placement](https://arxiv.org/abs/1701.07569) (2017, main parts read): with well chosen measuring points, far fewer are needed than at random; sea temperatures and faces as examples.
+
+**Here.** Idea 19 took the main patterns of the arrival times at the border stops. Now the patterns are those that explain most of the tiles' times (reduced-rank regression). Same places and tiles, own region left out, steps of 2 minutes, packed:
+
+| Stops used | Patterns | File | Right colour | Worst place | Under 6 h |
+|---|---|---|---|---|---|
+| own region, as in 19 | 32 | 0.25 MB | 93.6% | 85% | 86% |
+| **own region, new** | 16 | **0.17 MB** | **94.2%** | 88% | 88% |
+| **own region, new** | 32 | 0.25 MB | **94.6%** | 88% | 89% |
+| all border stops of the country, new | 16 | 0.35 MB | 94.9% | 87% | 90% |
+| **all border stops of the country, new** | 32 | 0.62 MB | **95.6%** | 87% | 91% |
+
+- The first picture itself reaches the 95% if every region may use all border stops of the country, 1,134 of them.
+- The table of stops needs one byte per number; with 5 bits the gain is gone (92 to 93%).
+
+**How many stops are needed?** With a random choice of border stops (not packed): 10 give 84%, 20 give 88%, 80 give 93%, 320 give 95%, all 96.5%. Choosing them by the method of the paper was no better than chance here, and for 80 and more worse (91% with 80). Probably it picks odd stops with rare trains, whose times say little about the land around.
+
+**Where it breaks down**
+- Everything named in 19 and 21 holds: Germany, calculated, own simple search, one file per situation.
+- The new and the old way use slightly different damping (30 and 50); it was not tuned for either.
+- With "all stops of the country" the page must know the arrivals at all of them. It should after the shared table (so the comments in the code of the page's search say; not tried).
+
+Program: `earth-weather/border-stops/few.py`.
+
+## 23. How patient must one be? (exploration: a limit on waiting hardly changes the map)
+
+**Principle.** Network research asks when a network falls apart if nobody waits long at a node, as with an infection that only lasts so long. There the reach breaks down suddenly below a certain waiting time.
+
+**Source.** [Directed percolation in temporal networks](https://doi.org/10.1103/PhysRevResearch.4.L022047) (2022, abstract only; the full text could not be fetched).
+
+**Here.** 40 random places, weekday, leaving with any departure from 8 to 9. A change needs 3 minutes. How far does one get if the wait on top of that may never be longer than a limit?
+
+| Longest wait on top | Residents reached in 6 h | in 12 h | Trips up to 6 h that get longer |
+|---|---|---|---|
+| 0 min | 17% | 51% | |
+| 1 | 26% | 77% | |
+| 3 | 37% | 94% | |
+| 5 | 43% | 97% | 36% |
+| **10** | **49%** | 97% | **11%** |
+| 15 | 49% | 97% | 6% |
+| 20 | 50% | 97% | 2% |
+| no limit | 50% | 100% | |
+
+- **The edge is sharp and lies between 0 and 5 minutes.** From 10 minutes on the network behaves almost as if waiting were free.
+- **For the page: nothing to build.** A switch "no long waits" would show nearly the same map. That is a good answer in itself: on a weekday by day, long waits are nearly always avoidable, by leaving at another time within the hour or by another way.
+
+**Limits.** Morning of a weekday only. At one of the 40 places nothing leaves between 8 and 9, which explains nearly all of the last 3%. The search may ride one stop on and back instead of waiting; how often it does was not counted. The evening, when waits are long, was not tried.
+
+Programs: `earth-weather/patience/wait.c`, `look.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -984,6 +1040,8 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Climate twins, climate velocity | 28 titles, abstracts | Both exist already in living navigation (10 and 22); nothing new |
 | Constant delay of a measuring station | 8 abstracts | "Which street is quicker, whatever the goal": the same question was dropped in living navigation 22; not tried |
 | Networks that change with time (buses, flights) | 22 titles, 10 abstracts; the Helsinki paper refused the full text | Nothing new for the page: best, mean and worst time per pair are known measures |
+| Where to put few measuring stations | 1 paper (main parts), 53 titles counted, 23 seen as abstracts | **22**: patterns chosen by the tiles; well placed stops were no better than random ones |
+| Reach with limited waiting | 1 abstract | **23**: the edge lies below 5 minutes; nothing to build |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
