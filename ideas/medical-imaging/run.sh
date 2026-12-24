@@ -167,3 +167,6 @@ node $OLDPWD/ideas/medical-imaging/connection_drill.js $PAGE $REPOSITORY
 # Typing: busy time per letter without an answer of the address search; and whether every answer stays the same (some minutes)
 node $OLDPWD/ideas/medical-imaging/typing.js $PAGE $REPOSITORY 4 no
 node $OLDPWD/ideas/medical-imaging/same_letters.js $PAGE $REPOSITORY
+# A tunnel of 40 s in which the browser still says "connected"; then one file (part of its address) that stays broken
+node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITORY 40 50
+BROKEN=tiles/b-831f node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITORY 330 5

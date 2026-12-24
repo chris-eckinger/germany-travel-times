@@ -57,7 +57,7 @@
 | 5zs | **Which mode am I in?** Every setting that changes the map is named in the heading of the panel. From a defibrillator that did nothing and did not say why | check and repair, in the page | every control answers when pressed; but on a phone with the panel open nothing named the part of the day, "Longest trip" or the time filter; now the heading does |
 | 5zt | **The window of a CT image:** a step of the filter slider only changes a small colour table, no tile is looked at again | method, quicker, in the page | a step holds a slow phone for 37 to 49 instead of 121 to 173 ms; 696 steps in seven settings, every picture the same |
 | 5zu | Zooming out: a wide picture underneath, and rough painting while the map moves | both | **tried, not taken over.** After three seconds of rest nothing is empty when zooming out by three steps (0 of 3 runs), so there is little to repair; rough painting halves the time of a painting (68 to 30 ms), but the page as a whole became no smoother on a computer without a graphics chip. Worth one try on a real phone |
-| 5zv | A drill for the day the system fails: the connection goes in the middle of a visit | method | **a gap found, repair ready.** Today the page stays on "Stopped" when the connection is back, until somebody presses "Try again", and the red note hides the first search result. With `goes_on_by_itself.patch` it goes on by itself |
+| 5zv | A drill for the day the system fails: the connection goes in the middle of a visit | method | **a gap found, repair ready.** Today the page stays on "Stopped" when the connection is back, until somebody presses "Try again", and the red note hides the first search result. With `goes_on_by_itself.patch` it goes on by itself, also after a tunnel in which the browser noticed nothing |
 | 5zw | Letter by letter only among what fitted before | literal | **works, small:** when the address search does not answer, each further letter costs 0 instead of about 500 ms (computer slowed four times), 1,388 answers the same. When it answers, typing was already free |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
@@ -1753,11 +1753,13 @@ Zooming out and the letters of the search have been looked at since (5zu, 5zw).
 
 ![Left today: the note hides the search result. Right: with the repair](medical-imaging/goes_on_by_itself.png)
 
-**The repair** (`goes_on_by_itself.patch`, 9 lines, for `web/` and `docs/trial/` of 0ec65d18; on 11fcd0d2 and later only checked that it fits): when the browser reports the connection, or the visitor comes back to the page, it does what "Try again" does.
+**The repair** (`goes_on_by_itself.patch`, for `web/` and `docs/trial/` of 0ec65d18): when the browser reports the connection, or the visitor comes back to the page, it does what "Try again" does.
+
+**Second drill: the tunnel** (`tunnel.js`). In a tunnel a phone often still says "connected", and no sign comes at its end. For 40 s nothing arrives, the browser says "connected" all the time. The first version of the repair failed here: "Stopped" after 8 s and still 45 s after the tunnel. The patch now also asks unseen, after 5 s and then with longer pauses up to a minute, whether the site answers. With it the map goes on 8 s after the end of the tunnel and is ready 1 s later. A file that is really broken (the site answers, this file does not) is asked for five times within about 80 s, then the page stays on "Stopped", for the four minutes watched. One run each.
 
 **Where the comparison breaks down.** Nobody is harmed here, and a map without a connection can simply wait.
 
-**Limits.** One route, one run before the repair and two with it, a clean cut by the test program. A very weak connection that the browser still calls a connection sends no such signal; then coming back to the page or the button helps. Safari and Firefox not tried.
+**Limits.** One route, one run before the repair and two with it, a clean cut by the test program. The tunnel too is one made by the test program, no real train. After a long tunnel up to a minute can pass before the page asks again. Safari and Firefox not tried.
 
 ### 5zw. Typing: letter by letter only among what fitted before
 
