@@ -10,6 +10,8 @@ let failed = 0; const check = (what, isGood, detail = "") => { if (!isGood) fail
   check("else the latest one before it", say(tightnessOf(last, flat("20:29-22:49", "20:52-24:13", "23:07-26:32"), "from", true)) === "Last trip 21:32, arrives 0:13, with a tight change. Safer: 20:52, arrives 0:13.");
   check("one that arrives in the morning is not safer", say(tightnessOf(last, flat("20:29-22:49", "20:52-30:05"), "from", true)).endsWith("Safer: 20:29, arrives 22:49."));
   check("none before it: only the warning", say(tightnessOf(last, flat("23:07-30:32"), "from", true)) === "Last trip 21:32, arrives 0:13, with a tight change.");
+  check("a safer one 9 minutes earlier is named alone, without a warning", say(tightnessOf(last, flat("20:29-22:49", "21:23-24:13"), "from", true)) === "Last trip 21:23, arrives 0:13.");
+  check("10 minutes earlier: both, with the warning", say(tightnessOf(last, flat("20:29-22:49", "21:22-24:13"), "from", true)) === "Last trip 21:32, arrives 0:13, with a tight change. Safer: 21:22, arrives 0:13.");
   check("a last trip after midnight is found again the next night", tightnessOf([at("24:07"), at("25:10")], flat("0:07-1:10", "22:00-23:10"), "from", true) === null);
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 850 } }), tab = await context.newPage(), errors = [];
   tab.on("pageerror", (error) => errors.push(error.message)); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());

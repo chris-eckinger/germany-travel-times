@@ -1648,29 +1648,31 @@ function laterPart(name, load) {
 const clockShiftAt = (tile) => { const key = keyOfTile(tile); return key && key !== HOME_KEY ? hoursAhead(key) : 0; };
 const WALK_INSTEAD_MINUTES = 60, LEAVE_BY_HOUR = 22;
 // The last trip is looked at once more with 15 more minutes for each change: one more search for this spot (aside.js), and only for the place whose last trip is named. "there", "back": for
-// which line; the jobs wait here until renderBesideMap asks for them.
-const carefulJobs = { there: null, back: null }, viewNow = () => [state.direction, state.kindOfDay, state.ticketMode, state.changeTime].join();
+// which line ("leaveby": the trip that is still there by 22:00); the jobs wait here until renderBesideMap asks for them.
+const carefulJobs = { there: null, back: null, leaveby: null }, viewNow = () => [state.direction, state.kindOfDay, state.ticketMode, state.changeTime].join();
 function carefulTrips(line, job, tile) {
   if (job.changes === "longer") return null;
   const careful = { ...job, changes: "longer" }; careful.key = keyOf(careful); carefulJobs[line] = { tile, job: careful, view: viewNow() };
   return (regionMap.tripsAt(careful.key, tile) || {}).trips || null;
 }
 function tripLinesOf(tile) {
-  carefulJobs.there = null;
+  carefulJobs.there = carefulJobs.leaveby = null;
   const counted = jobsAt(tile), isOnly = wantedJobs().length === 1;      // with several places everybody has minutes of their own
   const wantsLeaveBy = isOnCard("leaveby") && hasCode("leaveby") && state.direction === "from" && !placeAlone(), wantsMore = showsMore && counted.length <= settings.placesNamedPerTile;
   if (!(wantsMore || wantsLeaveBy) || secondShown() || !(valueAt(tile) > 0) || isComparing() || !counted.length || counted.length > settings.severalMostPlaces || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return [];
   const found = counted.map((job) => regionMap.tripsAt(keyOf(job), tile)), hours = counted.map((job) => regionMap.hoursAt(keyOf(job), tile)), make = laterPart("trips", () => import("./trips.js"));
   if (!make || found.some((one) => !one) || hours.some((one) => !one)) return [];
-  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there, careful: () => carefulTrips("there", job, tile) }; });
+  const here = clockShiftAt(tile), places = counted.map((job, at) => { const there = clockShiftAt(job.tile); return { name: rowNameOf(job), trips: found[at].trips, directWalk: found[at].directWalk, isNear: Math.max(...hours[at]) <= WALK_INSTEAD_MINUTES, start: job.direction === "from" ? there : here, end: job.direction === "from" ? here : there, careful: (line = "there") => carefulTrips(line, job, tile) }; });
   const far = places.filter((place) => !place.isNear);          // where one is home within the hour at any time, no trip is the last
   const last = wantsMore && far.length ? make.lastTripLine(far, places.length > 1, state.direction, state.kindOfDay === "weekday") : "";
-  return [wantsLeaveBy ? leaveByLine(places, LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly && !/^Only trip/.test(last) ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", last].filter(Boolean);
+  return [wantsLeaveBy && far.length ? leaveByLine(places.map((place) => ({ ...place, careful: () => place.careful("leaveby") })), LEAVE_BY_HOUR, state.kindOfDay, kindLabel(state.kindOfDay)) : "", wantsMore && isOnly && !/^Only trip/.test(last) ? make.rhythmLine(places[0], state.direction === "to" ? "here" : places[0].name) : "", last].filter(Boolean);
 }
 function renderTripLines() {
   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
   if (!box) { if (!lines.length) return; box = document.createElement("div"); box.id = "tripLines"; box.className = "note"; element("selectionCard").append(box); }
   box.hidden = !lines.length; writeHtml(box, lines.map((text) => "<div>" + markNames(escapeText(text)) + "</div>").join(""));
+  // The search with longer changes is asked for beside the map, which may have been drawn before this line was.
+  if ([carefulJobs.there, carefulJobs.leaveby].some((one) => one && !regionMap.asideKeys().includes(one.job.key))) queueMicrotask(renderBesideMap);
 }
 function renderHours() {
   let box = document.getElementById("hoursBox"); const { selection } = state, chart = selection && hasValues() && !state.places.some((place) => place !== example && place.tile === selection.tile) ? hoursChartOf(selection.tile) : "";
@@ -1957,6 +1959,7 @@ function renderSelection() {
   watchClosing();
   renderMarks();
   const card = element("selectionCard"), selection = state.selection;
+  if (selection && !selection.named && isCoordinates(selection.name)) nameSelection();      // tapped before the walks were there: only they tell which stop's name to ask for
   if (card.hidden !== !selection) { card.hidden = !selection; if (!hasSeenTime) renderStatus(); }
  
   if (example && selection) showFinderNote("");      // the visitor goes on by themselves

@@ -5,6 +5,11 @@ const HOUR = 3600, NOON = 12 * HOUR, MIDNIGHT = 24 * HOUR, NIGHT_END = 27 * HOUR
 export const clockText = (seconds, shift = 0) => { const minutes = (Math.floor(seconds / 60) + 60 * shift + 2880) % 1440; return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"); };
 
 export const leavesInTheEvening = (flat) => flat.some((leaves, at) => at % 2 === 0 && leaves >= NOON && leaves < MIDNIGHT);
+// How long a trip may take and still be of the usual length; NaN without trips. trips: [[leaves, arrives], ...].
+export function longestUsual(trips) {
+  const ofDay = trips.filter(([leaves]) => leaves >= 6 * HOUR && leaves < 20 * HOUR), lengths = (ofDay.length ? ofDay : trips.filter(([leaves]) => leaves < MIDNIGHT)).map(([leaves, arrives]) => arrives - leaves).sort((one, other) => one - other);
+  const usual = lengths[Math.floor((lengths.length - 1) / 2)]; return lengths.length ? Math.max(1.5 * usual, usual + SLOWER_SECONDS) : NaN;
+}
 // Until when one can leave in the evening. Only trips of about the usual length decide: a trip counts as slow if it takes half as long again as the middle one of the day, and half an
 // hour more. The last trip is the one before the longest time without a departure, if that is two hours or more and lies in the night (at least an hour of it between 0:00 and 5:00
 // where one leaves); a gap in the afternoon is none. { last: [leaves, arrives], slower: the next slow one after it, or null, countSlower }, { isAllNight }: trips of usual length leave from 22:00 to 4:00, never two hours apart,
@@ -13,11 +18,10 @@ export const leavesInTheEvening = (flat) => flat.some((leaves, at) => at % 2 ===
 // the clocks where one leaves and arrives are ahead of the page's.
 export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) {
   const trips = []; for (let at = 0; at < flat.length; at += 2) trips.push([flat[at], flat[at + 1]]);
-  const ofDay = trips.filter(([leaves]) => leaves >= 6 * HOUR && leaves < 20 * HOUR), lengths = (ofDay.length ? ofDay : trips.filter(([leaves]) => leaves < MIDNIGHT)).map(([leaves, arrives]) => arrives - leaves).sort((one, other) => one - other);
-  if (!lengths.length) return null;
+  const longest = longestUsual(trips); if (longest !== longest) return null;
   const today = trips.filter(([leaves]) => leaves >= 0 && leaves < MIDNIGHT), inNight = trips.some(([leaves, arrives]) => leaves >= MIDNIGHT && (direction === "from" ? arrives + end * HOUR : leaves + start * HOUR) < MORNING);
   if (today.length === 1) return inNight ? null : { only: today[0] };
-  const usual = lengths[Math.floor((lengths.length - 1) / 2)], longest = Math.max(1.5 * usual, usual + SLOWER_SECONDS), isSlow = ([leaves, arrives]) => arrives - leaves > longest;
+  const isSlow = ([leaves, arrives]) => arrives - leaves > longest;
   let known = trips.filter(([leaves]) => leaves >= NOON), joined = null;
   if (direction === "from") {
     // The search joins all ways of leaving after midnight to one at 24:00: when it arrives is known, when it leaves is not.
@@ -56,12 +60,16 @@ export function tightnessOf([leaves, arrives], careful, direction, isLikeTomorro
   if (trips.some(([from, to]) => from >= leaves - ALIKE_SECONDS && to <= arrives + LATER_AT_MOST && to + end * HOUR < MORNING)) return null;
   return { safer: trips.filter(([from, to]) => from < leaves && to <= arrives + SLOWER_SECONDS).sort((one, other) => other[0] - one[0])[0] || null };
 }
+// A safer trip that leaves only a few minutes earlier is simply named instead, without a word on the tight one after it. safer, trip: [leaves, arrives].
+const SAFER_ALONE_WITHIN = 600;
+export const isSaferAlone = (safer, trip) => Boolean(safer) && trip[0] - safer[0] < SAFER_ALONE_WITHIN && safer[1] - trip[1] <= SLOWER_SECONDS;
 // "Last trip 19:38, arrives 20:45. Later only slow ones, the next 20:03, arrives 22:48." or "Later only a slow one: …". start, end: the shifts of the clocks. where: " from Köln" of several places, else "".
 // tight: "Last trip 21:32, arrives 0:13, with a tight change. Safer: 20:52, arrives 0:13."
 export function lastTripText(found, start, end, where = "", tight = null) {
   if (!found) return ""; if (found.isLate) return "Trips go on after midnight."; if (found.isAllNight) return "Trips all night.";
   const said = ([leaves, arrives], place) => clockText(leaves, start) + place + ", arrives " + clockText(arrives, end) + (leaves + start * HOUR < MIDNIGHT && arrives + end * HOUR >= MORNING ? " next day" : "");
   const hint = tight ? ", with a tight change." + (tight.safer ? " Safer: " + said(tight.safer, "") + "." : "") : "";
+  if (tight && isSaferAlone(tight.safer, found.only || found.last)) return (found.only ? "Only trip " : "Last trip ") + said(tight.safer, where) + ".";
   if (found.only) return "Only trip " + said(found.only, where) + (hint || ".");
   if (hint) return "Last trip " + said(found.last, where) + hint;
   return "Last trip " + said(found.last, where) + "." + (found.slower ? (found.countSlower > 1 ? " Later only slow ones, the next " : " Later only a slow one: ") + said(found.slower, "") + "." : "");
