@@ -16,6 +16,12 @@ Collected findings; none is in the data yet.
 
 ## The walks of all countries made again (plan, nothing built)
 
+**Decided on 24 December:** one rebuild with everything in it. It starts only when the version of 24 December is live, the step for the train stations is handed over for all countries, and the lead has said go. Before it, in this order:
+
+- The exception for the two programs that put walks back (point 3), with a test: the known wrong walk at Berlin Südkreuz (20 minutes for 300 m) must stay gone.
+- What the heights of all countries cost. Slopes count in all countries alike or in none: above a few extra hours in total, or if one country has no usable heights, they stay out and the station repair goes ahead without them.
+- The page stays under 930 MB while the old and the new files lie there side by side.
+
 **Into the same rebuild**
 
 1. **Train stations at their platforms:** `trials/station-points/` (above). Its author measures the other countries and hands over one finished step.
