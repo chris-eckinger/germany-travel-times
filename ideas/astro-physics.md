@@ -50,6 +50,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **44. First colours from what is there anyway** | The first level of a particle trigger | **Promising, tested by calculation, not built.** After the shared table (0.06 s) 92 to 99% of the stops could have the right colour, without a new timetable file. In Germany 7 of 10 far stops are safe to show at once (99.3% right); in other countries fewer, and single places fail where trips take nearly a day |
 | **45. The same for long lists** | Many rough measurements make a good one | **Promising, tested by calculation, not built.** After about a third of the searching 98 to 99% of the stops are right for 47 random places, but only 95 to 97% for 47 real cities |
 | **46. The most doubtful region first** | How a telescope chooses its next field | **Works, too small to notice.** 98% right after about half of the work instead of 55 to 60%; the present order is already good |
+| **47. Correct instead of searching again** | Kalman filter in track fitting | **Promising part of 44 and 45, tested by calculation.** Own region 96% right instead of 94% (Germany) and 96 to 97% instead of 92% (France) without a second search; long lists save about a third of the quick calculation |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1480,6 +1481,33 @@ So 95 to 97% instead of 99%. Beyond 20 cities it hardly gets better: what is lef
 
 **Verdict.** Works, but 0.2 to 0.4 points at any moment are nothing a visitor would see. **Not worth building by itself**; if idea 44 is ever built, it is a cheap addition. The regions in view must stay first in any case.
 
+## 47. Correct the first result instead of searching again: the Kalman filter
+
+**In particle physics.** The track of a particle is fitted hit by hit. When a new hit arrives, the finished fit is not thrown away: old result and new measurement are combined, each weighted by how uncertain it is. (Textbook knowledge; no paper read for this idea.)
+
+**Here (a method).** The place's own region is searched twice: first alone, then again with everything that comes back over the shared table, for trips that leave the region and return, mostly by fast train. For long lists the two searches take two thirds of the first level's time (section 45). Can the first result be corrected instead?
+
+**Is the second search needed at all?** Yes. For 96 random places per country, all stops of the own region: in Germany 28 to 30% of the stops get a shorter average by it and **8% another colour**, in France 6 to 7%, Norway 4%, Sweden 3 to 4%, Spain 1 to 2%. Half of these stops become quicker by more than 1.5 to 2.5 hours in Germany, France, Sweden (Norway half an hour). At single places nearly the whole region is wrong.
+
+**The correction.** The trick of idea 44, now inside the own region: time at one stop of the shared table + stored extra time. It replaces the first result only where it is quicker by more than **three times its usual error**. Right colours in the own region, to / from:
+
+| | first search alone | corrected | worst place, before | after |
+|---|---|---|---|---|
+| Germany | 93.7 / 94.3% | **95.9 / 96.1%** | 40 / 49% | 71 / 67% |
+| France | 91.6 / 91.7% | **96.0 / 96.9%** | 1 / 1% | 47 / 72% |
+| Sweden | 96.5 / 96.5% | **98.1 / 98.6%** | 44 / 38% | 90 / 89% |
+| Norway | 96.6 / 96.0% | 95.8 / 96.1% | 73 / 59% | 77 / 68% |
+
+Without the threshold the average gets worse in places (Germany "to" 90%). I tried once, twice and three times the error and chose three from these same figures, so they are a little flattering. Norway "to" loses.
+
+**This also concerns the page as it is today.** Its very first colours are those of the own region alone (`regionsearch.js`, step 1); the final ones follow a moment later. With the correction they would be right more often, but only after the shared table, so a little later. The figures count all stops of the region; the page shows first what is in view, near the place, where the first search should do better. Not measured.
+
+**For long lists** the second search can simply be left out of the first level. Error from that alone, everything else exact: 99.2 to 99.7% of the stops keep their colour with 47 places in Germany, 99.3% in France, 98.7% in Sweden (a list is spread over many regions, so each stop is rarely in the own one). From the times in section 45, 47 places would take about **6.7 / 5.2 s instead of 10.6 / 7.9 s**, against 34 / 25 s for the full search. Reckoned, not measured.
+
+**Where the comparison breaks down.** The Kalman filter's combined result is the best possible one. Here it is an estimate, and the exact search must still follow.
+
+**Verdict.** Useful as part of idea 44 and 45: a third less work for lists, and fewer gross errors near the place. Nothing to build by itself.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1661,6 +1689,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `first_level_lists.py`, `first_level_time.py` | Ideas 44 and 45: the rule per stop and the lists; the time for a list |
 | `first_level_hours.py`, `first_level_hours_judge.py`, `first_level_cities.py` | Ideas 44 and 45: the extra time hour by hour; lists of real cities |
 | `first_level_order.py` | Idea 46: order of the regions after the first level |
+| `first_level_own.py`, `first_level_own_judge.py`, `first_level_own_lists.py` | Idea 47: the own region after one search, corrected, and in lists |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
