@@ -471,7 +471,8 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
 #whenTrack i.first { border-radius: 7px 0 0 7px; } #whenTrack i.last { border-radius: 0 7px 7px 0; } #whenTrack i.first.last { border-radius: 7px; }
 #whenTrack input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 #whenTrack:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-#whenAxis:not([hidden]) { display: flex; justify-content: space-between; margin-top: -6px; color: var(--muted); font-size: 11.5px; }
+#whenAxis:not([hidden]) { display: block; position: relative; height: 14px; margin-top: -6px; color: var(--muted); font-size: 11.5px; line-height: 14px; }
+#whenAxis span { position: absolute; transform: translateX(-50%); } #whenAxis span:first-child { transform: none; } #whenAxis span:last-child { transform: translateX(-100%); }
 #whenWords { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
 #whenSingle summary { cursor: pointer; font-size: 13px; color: var(--ink2); }
 .hourButtons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 6px 0; }

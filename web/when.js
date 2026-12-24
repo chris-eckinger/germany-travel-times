@@ -45,7 +45,7 @@ export function whenElement(box, acts) {
   days.id = "whenDays"; quick.id = "whenQuick"; row.id = "whenRow"; track.id = "whenTrack"; width.id = "whenWidth"; axis.id = "whenAxis"; words.id = "whenWords"; single.id = "whenSingle"; grid.className = "hourButtons"; input.id = "whenHour"; less.id = "whenLess"; more.id = "whenMore";
   for (const [one, label] of [[days, "Kind of day"], [quick, "Part of the day"], [grid, "Single hours of setting off"]]) { one.setAttribute("role", "group"); one.setAttribute("aria-label", label); }
   Object.assign(input, { type: "range", min: "-1", max: "24", step: "1" }); input.dataset.set = "yes"; input.setAttribute("aria-label", "Hour of setting off, the middle"); less.setAttribute("aria-label", "Fewer hours around it"); more.setAttribute("aria-label", "More hours around it");
-  const fields = Array.from({ length: HOURS }, () => track.appendChild(make("i"))); track.append(input); for (const hour of [0, 6, 12, 18, 24]) axis.append(make("span", "", String(hour)));
+  const fields = Array.from({ length: HOURS }, () => track.appendChild(make("i"))); track.append(input); for (const hour of [0, 6, 12, 18, 24]) { const one = make("span", "", String(hour)); one.style.left = 100 * hour / HOURS + "%"; axis.append(one); }
   const single_ = make("summary", "", "Choose single hours"), ownNote = button("Your parts of the day, with weights", "quiet"); single.append(single_, grid, ownNote); ownNote.id = "whenOwn"; ownNote.onclick = () => acts.own();
   row.append(words, less, width, more); box.append(days, quick, track, axis, row, single); words.setAttribute("role", "status");
   let view = null, held = null, isTouched = false;
