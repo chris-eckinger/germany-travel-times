@@ -1,26 +1,26 @@
-From 894f5bb65d0c2357f03749bbd8cac67f6a51d619 Mon Sep 17 00:00:00 2001
+From e700c331b9f45fe7e1a3a86d42476885a1f4ff9d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 12:20:39 +0000
 Subject: [PATCH 1/4] Trial: hours together on a day out, a line on the card
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- checks/site/together_check.js | 52 +++++++++++++++++++++++++++++++++++
- web/main.js                   | 26 ++++++++++++++++--
+ checks/site/together_check.js | 59 +++++++++++++++++++++++++++++++++++
+ web/main.js                   | 30 +++++++++++++++---
  web/settings.js               |  1 +
  web/style.css                 |  2 ++
- web/together.js               | 22 +++++++++++++++
+ web/together.js               | 22 +++++++++++++
  web/trialguide.js             |  1 +
- 6 files changed, 101 insertions(+), 3 deletions(-)
+ 6 files changed, 111 insertions(+), 4 deletions(-)
  create mode 100644 checks/site/together_check.js
  create mode 100644 web/together.js
 
 diff --git a/checks/site/together_check.js b/checks/site/together_check.js
 new file mode 100644
-index 00000000..bd371091
+index 00000000..c03c0987
 --- /dev/null
 +++ b/checks/site/together_check.js
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,59 @@
 +// Browser check of the trial "together" (web/together.js):   node checks/site/together_check.js <served folder> <page in it> [laptop|phone]     SHOTS=<folder> for pictures
 +// The line is compared with a plain recount: minute by minute, who can be there and who has to be gone; the single trips behind it with the page's hourly minutes.
 +const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path"), [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.length || options.includes(one)), shots = process.env.SHOTS;
@@ -69,15 +69,31 @@ index 00000000..bd371091
 +      if (shots) { await tab.waitForTimeout(500); await tab.click("#togetherFold > summary"); await tab.waitForTimeout(400); await tab.screenshot({ path: `${shots}/together-${size}-${GROUPS.indexOf(group)}-${group.spots.indexOf(spot)}.png` }); await tab.click("#togetherFold > summary"); }
 +    }
 +    if (group === GROUPS[0]) { const first = await tab.evaluate(() => document.getElementById("togetherLine").textContent); await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((button) => button.textContent.includes("to the places")).click()); await done(); await tab.waitForFunction(() => document.getElementById("togetherWhy").textContent, null, { timeout: 120000 }).catch(() => {}); const second = await tab.evaluate(() => document.getElementById("togetherLine").textContent); check(`${size}: the same with the map the other way round`, first === second, first + " / " + second); }
++    // With "What is a trip there good for?" switched on as well: never "Better stay the night" beside hours together on a day out. Without it the line is back.
++    for (const spot of group === GROUPS[0] ? [] : group.spots) {
++      const both = () => tab.evaluate(() => { const good = document.querySelector(".goodforLine"), box = document.getElementById("togetherBox"); return { good: good ? good.textContent : "", hours: box && !box.hidden ? document.getElementById("togetherLine").textContent : "", searches: germanyTravelTimes.regionMap.asideKeys().length }; });
++      await tab.evaluate(() => { location.hash = "#trials=1&together=on&goodfor=on"; }); await tab.waitForTimeout(800); await spotOf(spot); await done(); await tab.waitForSelector(".goodforLine", { timeout: 60000 }).catch(() => {}); await tab.waitForTimeout(1500);
++      const shown = await both(), isNight = shown.good.startsWith("Better stay the night"); check(`${size}: ${group.name}: ${spot[0]}: one of the two lines when a night is better, else both`, Boolean(shown.good) && isNight === !shown.hours && (!isNight || !shown.searches), `${shown.good} | ${shown.hours || "no line"}`);
++      await tab.evaluate(() => { location.hash = "#trials=1&together=on&goodfor=off"; }); await tab.waitForTimeout(800); await spotOf(spot); await done(); await tab.waitForFunction(() => { const why = document.getElementById("togetherWhy"); return why && why.textContent; }, null, { timeout: 120000 }).catch(() => {}); const alone = await both(); check(`${size}: ${group.name}: ${spot[0]}: the line is back without the other trial`, Boolean(alone.hours) && !alone.good, alone.hours);
++    }
 +    check(`${size}: ${group.name}: no script errors`, !errors.length, errors.slice(0, 2).join(" / ")); await context.close();
 +  }
 +  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
 +})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
 diff --git a/web/main.js b/web/main.js
-index d3bd5588..3cb7a599 100644
+index 32937e7e..8bebf365 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1752,7 +1752,7 @@ function changesLineOf(tile) {
+@@ -1656,7 +1656,7 @@ function goodforLineOf(tile) {
+   if (trialChoice("goodfor") !== "on" || !hasCode("goodfor") || isComparing() || isTheOnlyPlace(tile) || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return NO_LINE;
+   const all = counted.map((job) => { const walks = regionMap.endWalksAt(keyOf(job), tile); return walks && goodFor(walks.trips, walks.onFoot, clocksOf(job, tile)[0]); }); if (all.some((one) => !one)) return NO_LINE;
+   const order = ["evening", "day", "short", "night"], last = all.sort((one, other) => order.indexOf(other.kind) - order.indexOf(one.kind) || one.stay - other.stay)[0];
+-  return { html: "<span class=\"quietText goodforLine\">" + goodForWords(last) + (all.length > 1 && last.kind !== "night" ? ", for everyone" : "") + "</span>", unusual: 0 };
++  return { html: "<span class=\"quietText goodforLine\">" + goodForWords(last) + (all.length > 1 && last.kind !== "night" ? ", for everyone" : "") + "</span>", unusual: 0, isNight: last.kind === "night" };
+ }
+ // Trial "overnight" (overnight.js): until when one has to leave to arrive the same day. With several places the one where it is over first.
+ function overnightLineOf(tile) {
+@@ -1768,7 +1768,7 @@ function changesLineOf(tile) {
  // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
  let showsMore = false, moreFor = -1;
  // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
@@ -86,26 +102,28 @@ index d3bd5588..3cb7a599 100644
  function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
  const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
  // "Hamburg has the longest trip at all good places": under the choice between the average and the longest trip, from three places on. Only when the times that are in memory anyway show
-@@ -1967,9 +1967,10 @@ function renderBesideMap() {
+@@ -1983,9 +1983,10 @@ function renderBesideMap() {
    const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
    const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [], share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
    const company = isCompanyOn() && companyFor === state.selection.tile ? companyOfSpot() : null;
--  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...Object.values(carefulJobs).filter((one) => one && state.selection && one.tile === state.selection.tile && one.view === viewNow()).map((one) => one.job), ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
 +  const together = isTogetherOn() ? togetherJobs() : null, isTogetherHeld = Boolean(together) && regionMap.isMetered() && togetherFor !== state.selection.tile, bothWays = together && !isTogetherHeld ? [...together.there, ...together.back].filter(({ key }) => ![...back, ...home].some((job) => job.key === key)) : [];
-+  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...bothWays, ...back, ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
++  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...bothWays, ...back, ...Object.values(carefulJobs).filter((one) => one && state.selection && one.tile === state.selection.tile && one.view === viewNow()).map((one) => one.job), ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
    const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
 -  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderShare(share); renderEnd(home); renderCompany(company);
 +  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderShare(share); renderEnd(home); renderCompany(company); renderTogether(together, isTogetherHeld);
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -2114,6 +2115,25 @@ function renderEnd(jobs) {
+@@ -2131,6 +2132,27 @@ function renderEnd(jobs) {
    const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600, clockShiftAt(tile)) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
    writeHtml(element("endLine"), markNames(escapeText(text)));
  }
 +// Trial "together": how long everybody can be at this spot on one day (together.js). It needs the single trips both ways, so it is worked out for the tapped spot alone.
 +let togetherFor = -1;                                // on mobile data the spot for which it was asked
-+const isTogetherOn = () => isOnCard("together") && state.selection && hasValues() && shares && !isComparing() && isSeveralOn(wantedJobs().length) && !regionMap.isApartAt(state.selection.tile);
++// "Better stay the night" (trial goodfor) and hours together on a day out would contradict each other: then only the first shows, and no trips are searched for the second.
++const saysNight = () => Boolean(state.selection) && goodforLineOf(state.selection.tile).isNight === true;
++const isTogetherOn = () => isOnCard("together") && !saysNight() && state.selection && hasValues() && shares && !isComparing() && isSeveralOn(wantedJobs().length) && !regionMap.isApartAt(state.selection.tile);
 +const togetherJobs = () => ({ there: jobsOfView({ direction: "from" }), back: jobsOfView({ direction: "to" }) });
 +function renderTogether(jobs, isHeld) {
 +  let box = document.getElementById("togetherBox"); if (!box && !jobs) return;

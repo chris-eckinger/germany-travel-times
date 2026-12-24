@@ -1,6 +1,6 @@
 # Three trials from fair division
 
-Four patches for `claude/equal-countries-ui` at `1a2a7dce`. In that branch: `git am trials/three/*.patch`, in this order, then pack the page as usual. They change `web/` and `checks/site/`, not the packed page in `docs/trial/`. New files: `web/together.js` (loaded on first use), `web/suits.js` and `web/second.js` (both small, loaded with the page).
+Four patches for `claude/equal-countries-ui` at `4ddf1dd8`. In that branch: `git am trials/three/*.patch`, in this order, then pack the page as usual. They change `web/` and `checks/site/`, not the packed page in `docs/trial/`. New files: `web/together.js` (loaded on first use), `web/suits.js` and `web/second.js` (both small, loaded with the page).
 
 All are off by default and have their sentence and their example for "Show me".
 
@@ -20,7 +20,7 @@ The pictures contain data from many countries, France among them (Mobility Data 
 
 ## Checked (Chromium, laptop and phone size)
 
-All on `1a2a7dce` with the four patches:
+All on `4ddf1dd8` with the four patches:
 
 - `together`: the line for six spots is that of a plain recount.
 - `suits`: every tile compared is in the colour of the recount, 16,679 at laptop size and 19,630 at phone size.
@@ -28,7 +28,10 @@ All on `1a2a7dce` with the four patches:
 - "Show me" for all trials, and `trial_names` (no house number of a searched address and no "My location" in saved pictures and on paper).
 - `together`, `second` and "How many travel together?" on one card: each says the same as alone, and comes back after a second meeting place was asked for. All trials switched on together: no script errors.
 
-On `78276720` with the same patches: `for_everyone`, `several_places` and `second_list` at both sizes, `ranges_and_towns`, `card_lines_long_list`.
+- "Better stay the night" (trial `goodfor`) and the line of `together` never stand on one card: only the first shows then, and no trips are searched for the second.
+- The three trials load their own code only when switched on. `several_places` at both sizes.
+
+On `78276720` with an earlier state of the patches: `for_everyone` and `second_list` at both sizes, `ranges_and_towns`, `card_lines_long_list`.
 
 `week_list` (laptop) finds one hour in 240 that is a minute off, for Hamburg on a Saturday. It finds the same one without these patches. The pictures were taken on `3f4ca01b`.
 
