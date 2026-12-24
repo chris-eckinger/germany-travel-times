@@ -56,6 +56,7 @@
 | 5zr | **A photo beside the name.** Search results with a small outline of the country and a dot, as hospitals show the patient's photo so that nobody mixes up two people | trial, in the page | works on laptop and phone for all countries, no extra data; which "Mühlhausen" is meant is seen without reading |
 | 5zs | **Which mode am I in?** Every setting that changes the map is named in the heading of the panel. From a defibrillator that did nothing and did not say why | check and repair, in the page | every control answers when pressed; but on a phone with the panel open nothing named the part of the day, "Longest trip" or the time filter; now the heading does |
 | 5zt | **The window of a CT image:** a step of the filter slider only changes a small colour table, no tile is looked at again | method, quicker, in the page | a step holds a slow phone for 37 to 49 instead of 121 to 173 ms; 696 steps in seven settings, every picture the same |
+| 5zu | Zooming out: a wide picture underneath, and rough painting while the map moves | both | **tried, not taken over.** After three seconds of rest nothing is empty when zooming out by three steps (0 of 3 runs), so there is little to repair; rough painting halves the time of a painting (68 to 30 ms), but the page as a whole became no smoother on a computer without a graphics chip. Worth one try on a real phone |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1707,7 +1708,32 @@ The trial "Play" shows 19 instead of 13 pictures in its six seconds (three place
 
 **Dropped on the way:** the page works out today's date in Germany at the start, 45 ms on the slowed computer. Without it the first tiles came no earlier (five openings each).
 
-**Open, in this order:** zooming out (hand over a few regions per picture instead of all at once), then the letters of the search.
+**Open:** the letters of the search. Zooming out has been looked at since (5zu).
+
+### 5zu. Zooming out: what is empty, and for how long
+
+**The principle.** A pathologist moves through a scanned slice of tissue that is far too large to load at once; the viewer keeps small pictures of the wider surroundings ready, so that zooming out never ends in white. Viewers for CT volumes paint coarsely while the body is being turned and sharply once it stands still.
+
+**Read.** From PubMed, abstracts only: a viewer that loads the neighbouring pieces in advance ([2019](https://doi.org/10.1016/j.cmpb.2019.104983)); pathologists in three laboratories rated the delay when zooming 2.39 of 3 ([2018](https://doi.org/10.1111/his.13673)); adaptive detail for large volumes ([2011](https://doi.org/10.1109/TVCG.2011.214)). From OpenAlex, abstract only: low resolution while the direction of view changes, full resolution once it is fixed ([2001](https://doi.org/10.1117/12.428090)).
+
+**What was measured.** Phone size, two places, from zoom 9 to 6 in 0.7 s, computer slowed four times, state 0ec65d18 with the colour table of 5zt.
+
+| Rest before the zoom | Part of the screen without colours, at worst |
+|---|---|
+| about 1 s | 33 to 41% (for about 0.3 s) |
+| 3 s | **0** in all three runs |
+| 8 s | **0** in all three runs |
+
+- **The page already does what the pathologists' viewers do:** while it rests it fetches the surroundings and the coarsest tiles.
+- **A wide picture underneath** (`wide_picture.patch`): the last finished wider picture fills the edges. In the first second it helped in some runs only (0, 15 and 40% empty), because the next exact painting takes it away again. Dropped.
+- **Rough painting while moving** (`rough_while_moving.patch`, made for 502b4f62): one pixel per point of the screen while the map moves, sharp when it rests or the finger holds still. One painting costs 30 instead of 68 ms at zoom 9, and about half at the four other zooms tried; the picture at rest is the same. But the longest silence when zooming out stayed the same (334 to 472 ms before, 407 to 504 ms with it; six runs each), and so did dragging (three runs each). Without a graphics chip most of the time goes into the background map.
+- **Handing over the times** to the helpers, the first suspicion, takes about 0.1 s and is the same in 502b4f62. Spreading it over several pictures would gain at most that.
+
+**Where the comparison breaks down.** Tissue lies finished on a server; our tiles have to be worked out first.
+
+**A mistake on the way.** My first test at the sharpness of a phone showed a silence of a whole second. That was the test itself: it had the whole map object handed back at the end of the zoom.
+
+**Limits.** The computer was slowed only after the rest, and only the page itself, not its helpers: on a slow phone, or with a slow line, three seconds may not be enough. No graphics chip. Real phone, Safari, Firefox: not tried. **Open:** the rough painting on a real phone, where the background map costs little.
 
 ## 6. Tried and dropped
 
@@ -1916,6 +1942,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Standard settings in order forms and shops | 4 abstracts, from PubMed: [what stands first is taken more often](https://doi.org/10.1016/j.appet.2023.107072) | nothing for us |
 | Colour tables of image displays; delays in operating from afar | two searches, 8 abstracts | 5zt |
 | Newest reconstruction papers (autumn 2026) | 13 titles; [errors told from the steps on the way to the picture](https://arxiv.org/abs/2610.26558), title and first lines only | open |
+| Viewers for scanned tissue and CT volumes | PubMed: five searches, eleven abstracts; OpenAlex: two searches, one fitting abstract | 5zu: the page already loads the surroundings; painting roughly while moving halves one painting, without a gain that could be shown here |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

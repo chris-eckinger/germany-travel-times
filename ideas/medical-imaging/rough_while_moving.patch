@@ -1,0 +1,82 @@
+diff --git a/web/mapview.js b/web/mapview.js
+index 5ddfe0dd..b9b0ad6b 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -212,8 +212,9 @@ export function createMapView(container, handlers) {
+     },
+     // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
+     // The size of the picture for a box, and its pixels per degree of longitude.
+-    pictureOf(box) {
+-      const container = map.getContainer(), sharpness = Math.min(window.devicePixelRatio || 1, 2), marginFactor = (box.east - box.west) / Math.max(1e-9, map.getBounds().getEast() - map.getBounds().getWest());
++    // isRough: one pixel per point of the screen, for the pictures that are only seen in passing.
++    pictureOf(box, isRough) {
++      const container = map.getContainer(), sharpness = isRough ? 1 : Math.min(window.devicePixelRatio || 1, 2), marginFactor = (box.east - box.west) / Math.max(1e-9, map.getBounds().getEast() - map.getBounds().getWest());
+       let width = container.clientWidth * marginFactor * sharpness, height = container.clientHeight * marginFactor * sharpness;
+       const shrink = Math.min(1, settings.largestCanvasSide / Math.max(width, height));
+       width = Math.max(2, Math.round(width * shrink)); height = Math.max(2, Math.round(height * shrink));
+@@ -230,9 +231,9 @@ export function createMapView(container, handlers) {
+     // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
+     // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
+     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
+-    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
++    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven, isRough) {
+       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+-      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
++      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box, isRough), downFactor = height / (top - bottom);
+       hexagonCanvas.width = width; hexagonCanvas.height = height;
+       const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
+       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
+diff --git a/web/regionmap.js b/web/regionmap.js
+index a5d5e37e..8eb17471 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -570,7 +570,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const around = (one, other) => ({ west: Math.min(one.west, other.west), east: Math.max(one.east, other.east), south: Math.min(one.south, other.south), north: Math.max(one.north, other.north) });
+   const contains = (outer, inner) => inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north;
+   function moving() {
+-    const now = performance.now(); track.push({ at: now, view: mapView.box(0), zoom: mapView.map.getZoom() });
++    movesNow(); const now = performance.now(); track.push({ at: now, view: mapView.box(0), zoom: mapView.map.getZoom() });
+     while (track.length > 2 && now - track[1].at > 100) track.shift();
+     if (heading || isLong() || now - leadAt < 80) return;
+     leadAt = now;
+@@ -611,7 +611,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }, lead ? 0 : 30);
+   }
+   // moved: the visitor has moved the map; the time until everything is there counts from here.
+-  function moved() { heading = lead = null; track = []; state.marks.movedAt = performance.now(); state.isDone = false; look(); }
++  // While the map moves it is painted at one pixel per point of the screen, in less than half the time; when it rests, or the finger holds still, sharp.
++  let isOnTheMove = false, stillTimer = 0;
++  function movesNow() { isOnTheMove = true; clearTimeout(stillTimer); stillTimer = setTimeout(() => { isOnTheMove = false; if (drawn && drawn.isRough) onChange("tiles"); }, 250); }
++  function moved() { isOnTheMove = false; clearTimeout(stillTimer); heading = lead = null; track = []; state.marks.movedAt = performance.now(); state.isDone = false; look(); }
+   // headsFor: a flight begins; what its end needs is asked for at once, not after landing.
+   function headsFor(view) { heading = view; lead = null; state.isDone = false; look(); }
+   const needsMinutes = (chunk, key) => !chunk.minutes.has(key) && !(chunk.sums && chunk.sums.weightOf(key) === target.get(key).weight);
+@@ -758,8 +761,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // colours: the list of colours; its number waitingNumber is for tiles without a value yet. Returns whether it painted.
+   function paint({ colours, waitingNumber, oldFrom }, evenIfUnmoved, whileMoving) {
+     const zoom = mapView.map.getZoom(), isAhead = whileMoving && track.length > 0, visible = isAhead ? around(mapView.box(0), viewIn(200, 0.2)) : mapView.box(0);
+-    if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom) && contains(drawn.box, visible)) return false;
+-    const began = performance.now(), into = isAhead ? boxAhead() : mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = [];
++    if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom && !drawn.isRough) && contains(drawn.box, visible)) return false;
++    const began = performance.now(), into = isAhead ? boxAhead() : mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = []; let isRough = false;
+     // Every region as fine as it is ready, at most as fine as the zoom asks; coarser cells are painted first.
+     for (const region of regionsIn(into)) {
+       const held = chunks.get(region); if (!held) continue;
+@@ -780,7 +783,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     const cellAt = (tile, resolution) => { let owner = owners.length - 1; while (owners[owner][0] > tile) owner--; const [first, chunk] = owners[owner], cell = idOf(chunk, tile - first); return resolution ? h3.cellToParent(cell, resolution) : cell; };
+     const cornersOfTile = (tile) => cornersOfCell(cellAt(tile, [7, 8, 0][kinds[tile]]));
+-    if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
++    if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) { isRough = isOnTheMove && window.devicePixelRatio > 1; mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds, undefined, isRough); }
+     else {
+       const under = new Map(), coarse = new Map(), fine = new Map(), top = mercatorHeight(into.north), bottom = mercatorHeight(into.south), put = (layer, colour, corners) => { if (!layer.has(colour)) layer.set(colour, []); layer.get(colour).push(corners); };
+       under.withoutLines = true;
+@@ -795,7 +798,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       }
+       mapView.paintHexagons(into, [under, coarse, fine], zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
+     }
+-    drawn = { box: into, zoom, count, coloured, at: performance.now() };
++    drawn = { box: into, zoom, count, coloured, at: performance.now(), isRough };
+     const { marks } = state; marks.paints.push(performance.now() - began); if (marks.paints.length > 200) marks.paints.shift();
+     if (count && !marks.firstTiles) marks.firstTiles = performance.now(); if (coloured && !marks.firstColours) marks.firstColours = performance.now();
+     if (state.isDone && target.size && !marks.finished) marks.finished = performance.now();

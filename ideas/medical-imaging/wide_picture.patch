@@ -1,0 +1,148 @@
+diff --git a/web/main.js b/web/main.js
+index c4ea6c63..d87d9fe3 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -531,7 +531,10 @@ const SHOWN_COLOURS = [...NEW_COLOURS, ...NEW_COLOURS.map(fadedColour)];
+ const timeText = (minutes) => (minutes >= 60 && minutes % 60 === 0 ? minutes / 60 + " h" : minutesText(minutes));
+ // While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
+ // long as the last painting took, except when the view has left the painted picture.
+-function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPaintMilliseconds || regionMap.isOverEdge()) drawHexagons(false, true); }
++function drawWhileMoving() {
++  if (regionMap.layOverWide()) { drawn = regionMap.drawn(); lastPaintEnd = performance.now(); return; }
++  if (performance.now() - lastPaintEnd >= 2 * lastPaintMilliseconds || regionMap.isOverEdge()) drawHexagons(false, true);
++}
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // Legend, status, calculation list
+diff --git a/web/mapview.js b/web/mapview.js
+index 6f894d06..d249e94c 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -41,6 +41,8 @@ export function createMapView(container, handlers) {
+   let lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: [] } };
+   const hexagonCanvas = document.createElement("canvas");
+   hexagonCanvas.width = hexagonCanvas.height = 2;
++  const wideCanvas = document.createElement("canvas"), laidCanvas = document.createElement("canvas"); let wideBox = null;       // see keepWide
++  wideCanvas.width = wideCanvas.height = laidCanvas.width = laidCanvas.height = 1;
+   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
+   const markers = [];
+   let stamped = new Uint32Array(0);                                  // room for the numbers of the tiles in a picture, used again
+@@ -435,6 +437,22 @@ export function createMapView(container, handlers) {
+       this.showPicture(box);
+       return found.length;
+     },
++    // The wide picture: a copy of the painted one at half its size, kept for the moment in which the view runs over the edge of a later, smaller picture.
++    keepWide(box) {
++      wideCanvas.width = Math.ceil(hexagonCanvas.width / 2); wideCanvas.height = Math.ceil(hexagonCanvas.height / 2);
++      const context = wideCanvas.getContext("2d"); context.imageSmoothingEnabled = false;             // no mixed colours: they would mean other times
++      context.drawImage(hexagonCanvas, 0, 0, wideCanvas.width, wideCanvas.height); wideBox = box;
++    },
++    // Lays the painted picture (of the box from) on top of the wide one, both stretched into a new box: a hundred times less work than painting.
++    layOverWide(from, into) {
++      const { width, height } = this.pictureOf(into), mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)), top = mercator(into.north), down = height / (top - mercator(into.south)), across = width / (into.east - into.west);
++      const placeOf = (box) => { const x = Math.round((box.west - into.west) * across), y = Math.round((top - mercator(box.north)) * down); return [x, y, Math.round((box.east - into.west) * across) - x, Math.round((top - mercator(box.south)) * down) - y]; };
++      laidCanvas.width = width; laidCanvas.height = height;
++      const laid = laidCanvas.getContext("2d"), here = placeOf(from); laid.imageSmoothingEnabled = false;
++      laid.drawImage(wideCanvas, ...placeOf(wideBox)); laid.clearRect(...here); laid.drawImage(hexagonCanvas, ...here);
++      hexagonCanvas.width = width; hexagonCanvas.height = height; hexagonCanvas.getContext("2d").drawImage(laidCanvas, 0, 0);
++      laidCanvas.width = laidCanvas.height = 1; this.showPicture(into);
++    },
+     // Puts the painted picture on the map at the place of the box.
+     showPicture(box) {
+       hexagonCorners = [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]];
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 2c692df2..00f5a200 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -320,7 +320,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   // changed: the regions whose stations have other times of arrival than those the workers got.
+   function outdate(one, changed) {
+-    one.changedNeeds = new Set([...(one.changedNeeds || []), ...changed]); one.sentAgain = new Set(); waitsOfTiles.clear(); state.isDone = false; keptAs = ""; seen = { mark: "" };
++    one.changedNeeds = new Set([...(one.changedNeeds || []), ...changed]); one.sentAgain = new Set(); waitsOfTiles.clear(); state.isDone = false; keptAs = ""; wide = null; seen = { mark: "" };
+     for (const chunk of everyChunk()) if (index.regions[chunk.region].needs.some((need) => changed.has(need))) { if (chunk.asked.has(one.key)) chunk.outdated.add(one.key); forgetWork(chunk, one.key); }
+   }
+   function forgetWork(chunk, key) {
+@@ -883,6 +883,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+ 
+   // ---- painting -----------------------------------------------------------------------------------------------------
+   let drawn = null, held = null;
++  // As in viewers for scanned tissue, a small picture of the whole waits under the one in view: the last finished picture that showed more than the one
++  // of now. When the map is zoomed out or thrown farther than was painted, it fills the edges until the exact tiles are painted. Only finished times of
++  // the very same choice: contents says which. wide: { box, contents }.
++  let wide = null;
++  const contentsNow = () => viewName + "\n" + shown.mark + "\n" + shown.coloursMark + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
++  const shareOf = (box, view) => Math.max(0, Math.min(box.east, view.east) - Math.max(box.west, view.west)) / (view.east - view.west) * Math.max(0, Math.min(box.north, view.north) - Math.max(box.south, view.south)) / (view.north - view.south);
++  function keepWide(into) {
++    if (!drawn || !drawn.isWhole || into.east - into.west > 0.9 * (drawn.box.east - drawn.box.west)) return;
++    const contents = contentsNow(); if (drawn.contents !== contents || (wide && wide.contents === contents && contains(wide.box, drawn.box))) return;
++    mapView.keepWide(drawn.box); wide = { box: drawn.box, contents };
++  }
++  // Whether it helped: the view is over the edge, and the wide picture shows more of it.
++  function layOverWide() {
++    const view = mapView.box(0), contents = contentsNow();
++    if (!wide || !drawn || !target.size || drawn.contents !== contents || wide.contents !== contents || contains(drawn.box, view) || shareOf(wide.box, view) < shareOf(drawn.box, view) + 0.02) return false;
++    const into = around(boxAhead(), drawn.box); mapView.layOverWide(drawn.box, into);
++    drawn = Object.assign({}, drawn, { box: into, isWhole: false, isLaid: true }); state.marks.laid = (state.marks.laid || 0) + 1; return true;
++  }
+   // The lists handed to the painter, made once and used again: a picture a second would otherwise leave tens of megabytes behind.
+   function roomFor(count) {
+     if (!held || held.size < count) { const size = Math.ceil(count * 1.25); held = { size, longitudes: new Int32Array(size), heights: new Float64Array(size), numbers: new Uint8Array(size), kinds: new Uint8Array(size) }; }
+@@ -892,7 +910,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // stops: instead of painting, sort the pixels by the stops of the filter slider (sortPixels); returns the sorted picture, or null where that is not possible.
+   function paint({ colours, waitingNumber, oldFrom }, evenIfUnmoved, whileMoving, stops = null) {
+     const zoom = mapView.map.getZoom(), isAhead = whileMoving && track.length > 0, visible = isAhead ? around(mapView.box(0), viewIn(200, 0.2)) : mapView.box(0);
+-    if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom) && contains(drawn.box, visible)) return false;
++    if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom && !drawn.isLaid) && contains(drawn.box, visible)) return false;
+     const began = performance.now(), into = stops ? drawn.box : isAhead ? boxAhead() : mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = [];
+     // Every region as fine as it is ready, at most as fine as the zoom asks; coarser cells are painted first.
+     for (const region of regionsIn(into)) {
+@@ -915,6 +933,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     const cellAt = (tile, resolution) => { let owner = owners.length - 1; while (owners[owner][0] > tile) owner--; const [first, chunk] = owners[owner], cell = idOf(chunk, tile - first); return resolution ? h3.cellToParent(cell, resolution) : cell; };
+     const cornersOfTile = (tile) => cornersOfCell(cellAt(tile, [7, 8, 0][kinds[tile]]));
++    if (!stops) keepWide(into);
+     if (stops) return mapView.paintStamps(into, longitudes, heights, numbers, null, cornersOfTile, kinds);
+     if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
+     else {
+@@ -931,7 +950,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       }
+       mapView.paintHexagons(into, [under, coarse, fine], zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
+     }
+-    drawn = { box: into, zoom, count, coloured, at: performance.now() };
++    drawn = { box: into, zoom, count, coloured, at: performance.now(), contents: contentsNow(), isWhole: coloured === count && count > 0 && !pieces.some(({ chunk, isOld }) => isOld || !isUpToDate(chunk)) };
+     const { marks } = state; marks.paints.push(performance.now() - began); if (marks.paints.length > 200) marks.paints.shift();
+     if (count && !marks.firstTiles) marks.firstTiles = performance.now(); if (coloured && !marks.firstColours) marks.firstColours = performance.now();
+     if (state.isDone && target.size && !marks.finished) marks.finished = performance.now();
+@@ -951,11 +970,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   // Shows the picture that is there with the filter of now. false: not possible here, paint as always.
+   function repaintAtStops({ colours, waitingNumber }, stops) {
+-    if (!drawn || !target.size || track.length || drawn.zoom !== mapView.map.getZoom()) return false;
++    if (!drawn || drawn.isLaid || !target.size || track.length || drawn.zoom !== mapView.map.getZoom()) return false;
+     if (!sorted && !(sorted = paint({ colours, waitingNumber }, true, false, stops))) return false;
+     const numbers = shown.coloursOf(Float64Array.from([0, ...stops, NaN]));
+     clearTimeout(sortedTimer); sortedTimer = setTimeout(() => { sorted = null; }, 3000);
+-    mapView.recolour(sorted, [...Array.from(numbers, (number) => colours[number]), colours[waitingNumber], colours[shown.apartNumber]]); return true;
++    drawn.contents = contentsNow(); mapView.recolour(sorted, [...Array.from(numbers, (number) => colours[number]), colours[waitingNumber], colours[shown.apartNumber]]); return true;
+   }
+ 
+   // ---- the workers -----------------------------------------------------------------------------------------------------
+@@ -1012,7 +1031,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, layOverWide, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
+     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
+@@ -1035,7 +1054,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     chunksInView: () => [...neededChunks()],
+     listProgress: () => lists.progress(), describeList: () => lists.describe(),
+     searchesLeft: () => state.waitingSearches + (state.searching && !isResting() ? 1 : 0),
+-    drawn: () => drawn, limits,
++    drawn: () => drawn, wide: () => wide, limits,
+     // Every file of the tiles and of the timetables in this version, or null when the timetables' list could not be read: what is kept besides them is outdated.
+     async currentFiles() {
+       const regions = await loadingRegions().catch(() => null); if (!regions) return null;

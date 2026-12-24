@@ -158,3 +158,7 @@ node $OLDPWD/ideas/medical-imaging/how_long_deaf.js $PAGE $REPOSITORY 4 Halle,Je
 node $OLDPWD/ideas/medical-imaging/slider_steps.js $PAGE $REPOSITORY $PICTURES/steps.json phone 4 Halle,Jena
 # "Play" and the memory of the page's process around sixty steps of the slider (three places, phone size; Linux only)
 node $OLDPWD/ideas/medical-imaging/slider_play_memory.js $PAGE $REPOSITORY
+# Zooming out: empty part of the screen after a rest; cost of one painting by sharpness; zooming and dragging at the sharpness of a phone (one after the other, never two at once)
+REST=3000 node $OLDPWD/ideas/medical-imaging/zooming_out.js $PAGE $REPOSITORY 4 Halle,Jena 3 3
+node $OLDPWD/ideas/medical-imaging/painting_cost.js $PAGE $REPOSITORY
+node $OLDPWD/ideas/medical-imaging/moving_picture.js $PAGE $REPOSITORY 4 3
