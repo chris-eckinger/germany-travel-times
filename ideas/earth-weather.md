@@ -1235,7 +1235,7 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Would a visitor notice?** Not on the map. It is a sentence for a story or a post: "300 km north to south takes half an hour less than 300 km east to west."
 
-**Limits.** Straight-line distance, so hills and rivers are part of the result. The country is longer than wide; the middle alone gives a smaller figure, and that is the careful one. Bars at the edge of the picture rest on few pairs and are uncertain by 20 to 35°. One kind of day. The cause (the old lines, the former border, the Rhine valley) was not looked into.
+**Limits.** Straight-line distance, so hills and rivers are part of the result. The country is longer than wide; the middle alone gives a smaller figure, and that is the careful one. Bars at the edge of the picture rest on few pairs and are uncertain by up to 30°. One kind of day. The cause (the old lines, the former border, the Rhine valley) was not looked into.
 
 **Files:** `earth-weather/direction/fast.py`, `regions.py`.
 
@@ -1266,6 +1266,27 @@ Program: `earth-weather/catchment/sure.py`.
 | Filling in between two radar pictures: moving along the flow beats plain blending by up to 20% ([2022](https://arxiv.org/abs/2203.01277), summary) | Not needed: every hour is calculated |
 
 **Files:** `earth-weather/careful/careful.py`.
+
+## 32. A place as stripes (works as a picture; a suggestion for a post or the card)
+
+**From climate research.** The warming stripes show a century as a row of colours, without numbers, and everybody knows them.
+
+**Carried over.** All residents of Germany stand in a row, the nearest in time first, each in the colour the map gives their home. The width of a colour is the share of residents. One stripe per place, in the colours the visitor has just learnt.
+
+![Nineteen main stations as stripes](earth-weather/stripes/stripes.png)
+
+- Seen at a glance: Frankfurt and Hanover are in the middle of everything (half of all residents within 4:00 and 4:12 h), Berlin has most people within an hour (4.9%) and still needs 5:54 h for half of them, Görlitz 8:54 h.
+- **With words, not without.** A test with 315 people found that bare stripes added no knowledge; with years and temperatures beside them, 53 of 100 judged the past temperature rightly, against 26 without ([Dawson and others 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12857600/), first third read, rest as a summary). So "a quarter, half, three quarters" stand below.
+
+**Related:** the growth chart of medical imaging (5o there) shows the same numbers as a line between bands and is better for exact reading; its table agrees with mine within about 20 minutes. New here is only the form.
+
+**Would a visitor notice?** As a picture to share, probably; on the map nobody would miss it. **In the page** it needs no search, only the residents per tile, which the card already uses. Not built.
+
+**Limits.** Weekday, mean of 6 to 20 h, from one platform or stop of each main station. The dark red and the pale violet next to each other look like a break in quality; that is the map's own scale.
+
+**Dropped:** finding a home from a few travel times, as an earthquake is found from arrival times. Medical imaging (4 there) has it.
+
+**Files:** `earth-weather/stripes/data.py`, `stripes.py` (start places calculated with `border-stops/obs.c`).
 
 ## More transfers from this round, not tried
 
