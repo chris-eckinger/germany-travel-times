@@ -470,21 +470,27 @@ fn main() {
     }
     let usable_node = |node: usize| in_large_piece(node) || (graph.node_latitude[node] != MISSING_COORDINATE && island_pieces.contains(&component[node]));
     let unusable_node_count = (0..node_count).filter(|&node| !usable_node(node)).count();
+    let start_nodes: Vec<bool> = if graph_folder.join("no_tile_starts.bin").exists() { (0..node_count).map(|node| usable_node(node)).collect() } else { Vec::new() };
     let node_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, usable_node);
     drop(component_size);
     drop(component);
-    let snap = |latitude: &[i32], longitude: &[i32], limit: f64| -> (Vec<u32>, Vec<u32>) {
+    // no_tile_starts.bin (walking/own_starts.py): nodes no tile is joined to, the neighbours' paths in a country's own graph
+    let not_a_start: Vec<u8> = std::fs::read(graph_folder.join("no_tile_starts.bin")).unwrap_or_default();
+    let tile_grid = if not_a_start.is_empty() { None } else {
+        Some(PointGrid::build(&graph.node_latitude, &graph.node_longitude, |node| start_nodes[node] && not_a_start.get(node).map_or(true, |&value| value == 0)))
+    };
+    let snap = |grid: &PointGrid, latitude: &[i32], longitude: &[i32], limit: f64| -> (Vec<u32>, Vec<u32>) {
         let found: Vec<(u32, u32)> = (0..latitude.len())
             .into_par_iter()
-            .map(|point| match node_grid.nearest(latitude[point], longitude[point], &graph.node_latitude, &graph.node_longitude, 1, limit).first() {
+            .map(|point| match grid.nearest(latitude[point], longitude[point], &graph.node_latitude, &graph.node_longitude, 1, limit).first() {
                 Some(&(centimetres, node)) => (node, centimetres.round() as u32),
                 None => (UNREACHED, UNREACHED),
             })
             .collect();
         (found.iter().map(|pair| pair.0).collect(), found.iter().map(|pair| pair.1).collect())
     };
-    let (station_node, station_snap) = snap(&station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
-    let (tile_node, tile_snap) = snap(&tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
+    let (station_node, station_snap) = snap(&node_grid, &station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
+    let (tile_node, tile_snap) = snap(tile_grid.as_ref().unwrap_or(&node_grid), &tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
     drop(node_grid);
     let snapped_station_count = station_node.iter().filter(|&&node| node != UNREACHED).count();
     let snapped_tile_count = tile_node.iter().filter(|&&node| node != UNREACHED).count();

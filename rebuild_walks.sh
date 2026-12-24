@@ -52,7 +52,7 @@ PYTHON
     done
     graph=$work/walk_graph
     [ -z "$strips" ] || python3 -I walking/only_beyond_border.py "$work/land.geojson" ${strips//,/ }
-    if [ -n "$strips" ]; then python3 -I walking/merge_walk_graphs.py "$graph" "$strips" 0.35 "$work/joint_graph"; graph=$work/joint_graph; fi
+    if [ -n "$strips" ]; then python3 -I walking/merge_walk_graphs.py "$graph" "$strips" 0.35 "$work/joint_graph"; python3 -I walking/own_starts.py "$work/walk_graph" "$work/joint_graph"; graph=$work/joint_graph; fi
     tiles=$work/unpacked/work/tiles_on_land; rm -rf "$work/walk" "$work/missing" "$work/connected_graph"
     mkdir -p "$work/walk"; python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
     # a coast: no walk over the sea. Land is this country and those around it; stops far from a path are linked to it over land, small islands count with their own paths
