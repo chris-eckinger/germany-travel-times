@@ -72,6 +72,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 64 | **"Which number should I tell somebody else?"** | finding, a sentence for the page | not the average: for three people in four it is more than 30 minutes off their own time |
 | 65 | **When the map in the head is wrong** (sailors, birds, taxi drivers) | finding, a sentence for the page | people test a map with a trip they know; ours then says 6 to 15 minutes more, because it counts the wait. Say so first |
 | 66 | **Two maps joined into one** (grid cells, taxi drivers, the wall in the head) | finding, a sentence for a story | the border is in the timetable too: at about the same distance the way across takes 8 to 28 minutes longer; seven comparisons |
+| 67 | **When animals stop searching** (house-hunting ants, people under time pressure) | two sentences and a picture | look around before you must; two workplaces 15 to 60 km apart: ten more minutes each give five times the homes |
+| 68 | **How large is an hour?** (bees, ants, tides) | finding, one sentence for explaining | the first hour takes you about 20 km, the second 40 more, each later one about 60; the colour steps already grow with the time |
 
 ## 1. A map in the head
 
@@ -641,6 +643,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Messages retold from person to person | search excerpts | idea 64 |
 | Noticing one's own error: ships' crews, warblers | search excerpt; one abstract | idea 65 |
 | Joining maps: grid cells, London taxi drivers, distances across the former border | three abstracts; more from search excerpts | idea 66 |
+| When to stop searching: ants moving house, people choosing one offer after another | three abstracts | idea 67 |
+| Distance or time: ants on stilts, bees' own scale, grid cells on a treadmill, springtails and the tide | five abstracts; travel time in Italian cities as search excerpt | idea 68 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -2052,6 +2056,69 @@ Program: `measure/words/known_trip.py`.
 **City and region: nothing to build.** What joins the two is the corridor, here the main station, and section 49 says to enter it. The trial "Your places when zoomed out: a dot" keeps one known point in view while zooming; that fits what is known, without proof that it helps.
 
 **Limits.** Seven comparisons, chosen by me, no sample. A missing cross-border bus in our data would look like a border.
+
+## 67. When animals stop searching, and what makes them content
+
+Section 32 has the basic rule (leave when the place gives less than the surroundings). New here: searching with little time.
+
+**What is known** (found through PubMed, abstracts)
+- **Ants that look for a new nest** decide either fast or well. One thing gives both: colonies that could explore the nest sites for a week *before* they had to move were faster, chose better and stayed together better ([Stroeymeyt and others 2010](https://doi.org/10.1371/journal.pone.0013059)).
+- **People who see one offer after another** and cannot go back lower their demands step by step, about evenly, as the end comes nearer ([Baumann and others 2020](https://doi.org/10.1073/pnas.2002312117)). Whoever looks for a flat does the same.
+
+**First transfer: look around before you must.** "Moving next year? Look at the map together now. When a flat comes up, you will know at once whether it lies well." It needs no function: two places and a link to share exist. It fits the start page or a message to people who move.
+- **Notice:** as a sentence, yes. **Miss:** no; it is a reason to come, not a part of the page.
+
+**Second transfer: which demand to lower first?** The session on fair division has shown that ten more minutes can double the homes, and triple them for two workplaces within 10 km (its section 65). Not yet looked at: workplaces far apart, the case of couples who search longest.
+
+Trial: Germany, Mon-Thu, average by day with the wait; 94 pairs of stations 15 to 60 km apart; residents stand for homes. Middle values:
+
+| Both may travel at most | Residents within reach | with ten minutes more for both |
+|---|---|---|
+| 45 min | 58,000 | **5.2 times** |
+| 50 min | 158,000 | 3.3 times |
+| 60 min | 495,000 | 2.3 times |
+| 75 min | 1,539,000 | 1.7 times |
+| one workplace only, 45 min | 774,000 | 1.5 times |
+
+- In 14 of the 94 pairs there is next to nothing within 45 minutes (under 1,000 residents), and something within 55 in all 14.
+- **If only one of the two gives way by ten minutes,** that gives 3.0 times the homes if it is the right one, 1.7 times if the other. Five minutes from each give 2.6 times.
+
+![Frankfurt and Wiesbaden: both within 45 minutes, a few spots; both within 55 minutes, nine times the residents](living-navigation/ten-more.jpg)
+
+**A sentence:** "Two workplaces in two cities? Ten more minutes for each of you can mean five times as many homes to choose from." With the picture it explains at once what the map is for.
+- **Notice:** the picture, yes. **Miss:** on the page no, because whoever moves the slider sees it. In a story or in the help it is worth its place.
+
+**Limits.** Residents are not free flats. Only stations with a time to more than half of the inhabited tiles count (39 of 80); the pairs lie mostly in the Rhine and Ruhr area. Pairs with under 1,000 residents within the lower limit are left out of the "times", which makes them rather too small.
+
+Programs: `measure/words/hours.py`, `ten_more.py`.
+
+## 68. How large is an hour?
+
+**Do animals navigate by time?** Mostly not, and that is the first answer (found through PubMed, abstracts):
+- **Desert ants count steps.** With longer legs (stilts) or shorter ones (stumps) they misjudged how far they had walked ([Wittlinger and others 2006](https://doi.org/10.1126/science.1126912)).
+- **Bees code the distance as a duration** in the dance, but each bee has a scale of her own. Dancer and follower can be up to 50% apart ([Schürch and others 2016](https://doi.org/10.1242/jeb.134874)).
+- **In rats running on the spot** most grid cells signalled a mixture of distance and time ([Kraus and others 2015](https://doi.org/10.1016/j.neuron.2015.09.031)).
+- **Where time is what counts, animals keep a deadline, not a distance.** Springtails on a salt marsh go underground at least an hour before the tide returns ([Foster and Moreton 1981](https://doi.org/10.1007/BF00348049)). For us that is the last trip home (section 27).
+- **People** seem to feel travel time in proportion: a model of car trips in 24 Italian cities works with a scale like that ([Gallotti and others 2015](https://arxiv.org/abs/1510.00074), search excerpt). Ten minutes more matter at 20, hardly at 200.
+
+**What this says about the colour scale.** Its borders are 15, 30, 40, 50, 60, 90 minutes, then 2, 3, 4, 5, 6, 8, 12 and 18 hours. Each is 1.2 to 2 times the one before. So the steps already grow with the time, as it is felt. **Nothing to change.**
+
+**How large is an hour on the map?** 39 stations, all inhabited tiles that are about so many minutes away; straight-line distance, middle value:
+
+| Minutes | 30 | 60 | 120 | 180 | 240 | 300 | 360 |
+|---|---|---|---|---|---|---|---|
+| km | 6 | 19 | 62 | 122 | 182 | 246 | 303 |
+
+**The first hour takes you about 20 km, the second about 40 more, every later one about 60.** The wait, the walk and the bus sit in the first hour, the fast train in the later ones. On the map the area out to one hour is therefore about a tenth of the area out to two.
+
+**Transfer,** one sentence for explaining: **"The first hour takes you about 20 kilometres, later ones about 60 each. That is why the map is no set of circles with equal gaps."**
+- **Notice:** as a story, yes. **Miss:** on the page, no.
+
+**Tried and dropped: "kilometres as minutes, plus an hour".** It fits the table above, but not single trips: at 100 to 200 km only 41% come within 30 minutes of it. The session on medical imaging has the better rule, which asks for the size of the town at each end (its section 5zd).
+
+**No second transfer.** The bees' private scales support section 65: a minute on the map means something only beside a trip one knows.
+
+Program: `measure/words/hours.py`.
 
 # Check of the conversion factor (24 December)
 
