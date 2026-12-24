@@ -130,7 +130,8 @@ export const settings = {
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
   // has looked at.
-  examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8 },      // the main station
+  // The example before the first own place: a main station. box: west, south, east, north of the part its ready-made times cover (prototype/make_example.mjs); after a change make them again.
+  examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8, box: [11.97, 51.87, 14.77, 53.17] },
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
   recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back

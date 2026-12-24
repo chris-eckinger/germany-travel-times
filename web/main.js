@@ -184,7 +184,7 @@ const kindLabel = (key) => KINDS_OF_DAY.find((kind) => kind.key === key).label;
 const arrow = (direction) => (direction === "to" ? "→" : "←");
 const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
 // A view: one direction, one kind of day and one ticket setting. The one on screen is in state.
-const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode });
+const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode, ...(place === example ? { isExample: true } : {}) });
 // ON TRIAL (alone): the map of one of the visitor's places alone, until "All" is pressed again. Only for looking: nothing of it is kept, and results prepared for other views stay those of all places.
 let alone = null;
 const MOST_FOR_ALONE = 6;
@@ -444,7 +444,7 @@ function keepLineBefore() {
   if (!regionMap.state.isDone) { return; }       // an unfinished picture has no true border: an earlier line stays
   if (!range || !picture) { setLineBefore([], ""); return; }
   const { west, east } = mapView.box(0), width = mapView.map.getContainer().clientWidth * (picture.box.east - picture.box.west) / (east - west);
-  const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [SHOWN_COLOURS[ALL_COLOURS.length], settings.notCalculatedYetColour]);
+  const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [SHOWN_COLOURS[ALL_COLOURS.length], settings.notCalculatedYetColour, settings.notYetWithFilterColour]);
   setLineBefore(lines, lines.isTooSmall ? BEFORE_TOO_SMALL : !lines.length ? "" : "Line: " + changed.map(([key, options]) => options.find((option) => option.key === last[key]).label.replace(/^[←→] /, "")).join(", ") + ", " + rangeText(range));
 }
 function refreshValues() {
@@ -569,7 +569,7 @@ function renderLegend() {
   const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
   const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && nameThatFits(title, listText, start, ending);
   const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
-    : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
+    : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
   // Before the first place the heading says what the map is about.
   title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
   if (state.places.length && fairnessShown()) title.textContent = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (title.textContent[0].toLowerCase() + title.textContent.slice(1)).replace(/^average /, "");
@@ -665,6 +665,7 @@ function renderStatus() {
     } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating travel times by public transport"; fraction = done || null; busy = true;
     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating travel times by public transport" : "Working out the tiles in view…"; busy = true; fraction = null; }
     else if (saysTapForTime()) text = ["By public transport · tap a spot for its time", "Public transport · tap for a time"].find((one, last) => last || fitsOnOneLine(line, one));
+    else if (example && isPlainPicture()) text = "Example: by public transport " + state.direction + " " + example.name;
     else if (isPlainPicture()) text = plainPictureText(line);
     else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && !nowPart() ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
   }
@@ -702,8 +703,9 @@ function renderCalculations() {
 
 // Trial "level": until the first place of this visit the panel keeps back what does nothing yet: direction, day, hours, saving and clearing. Once shown, it stays.
 let hadPlaces = false;
+const hasOwnPlaces = () => state.places.some((place) => place !== example);
 function renderLevel() {
-  hadPlaces = hadPlaces || state.places.length > 0; document.body.classList.toggle("firstLevel", (trialChoice("level") === "first" || isTidy()) && !hadPlaces);
+  hadPlaces = hadPlaces || hasOwnPlaces(); document.body.classList.toggle("firstLevel", (trialChoice("level") === "first" || isTidy()) && !hadPlaces);
   if (document.body.classList.contains("tidy") !== isTidy()) { document.body.classList.toggle("tidy", isTidy()); element("aboutFold").open = !isTidy(); }
 }
 // Trial "tidy": each thing where it is decided. The card of an added place closes once its map is there, the card says only what concerns this trip,
@@ -733,6 +735,7 @@ function renderPlaces() {
   renderTicketSwitch();
   const list = element("placesList"); list.textContent = "";
   state.places.forEach((place, index) => {
+    if (place === example) return;
     const row = document.createElement("div"); row.className = "placeRow";
     const badge = document.createElement("span"); badge.className = "placeBadge"; badge.textContent = String(index + 1);
     const name = document.createElement("input"); name.type = "text"; name.value = place.name; name.title = "Name"; name.setAttribute("aria-label", "Name of place " + (index + 1));
@@ -749,9 +752,9 @@ function renderPlaces() {
   });
   const placeCount = wantedJobs().length;
   const manyNote = regionMap && placeCount > 1 && !isSeveralOn(placeCount) ? " With this many places a tile does not name the single ones." + (placeCount >= settings.placesThatTakeAWhile ? " The first calculation takes a while; keep the page open." : "") : "";
-  element("placesHint").textContent = placesAreApart() ? APART_TEXT : state.places.length ? "Places stay in this browser only." + manyNote
+  element("placesHint").textContent = placesAreApart() ? APART_TEXT : hasOwnPlaces() ? "Places stay in this browser only." + manyNote
     : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile the travel time to your places, or from them.";
-  element("weightsHint").hidden = state.places.length < (isTidy() ? 2 : 1);
+  element("weightsHint").hidden = !hasOwnPlaces() || state.places.length < (isTidy() ? 2 : 1);
   const held = element("heldBackNote"); held.hidden = !heldBack;
   renderAwayNote();
 }
@@ -789,7 +792,7 @@ function renderLists() {
   element("listLink").hidden = !(current && !current.own);
   followAddress();
   select.value = current ? (current.own ? "own-" : "prestored-") + current.index : "";
-  element("listSave").disabled = !state.places.length; element("placesClear").disabled = !state.places.length && !state.awayPlaces.length;
+  element("listSave").disabled = !hasOwnPlaces(); element("placesClear").disabled = !hasOwnPlaces() && !state.awayPlaces.length;
   element("listRename").hidden = element("listDelete").hidden = !(current && current.own);
   // A loaded list is most often a group of people looking for a place to meet: they travel from their places to the tile.
   element("meetingHint").hidden = !(current && state.places.length > 1 && state.direction === "to");
@@ -988,7 +991,7 @@ const isWide = () => !narrowScreen.matches;
 function renderStrip() {
   if (!element("trialStrip")) return;
   const entry = strip && TRIALS.find((one) => one.key === strip.keys[strip.at]);
-  drawStrip(element("trialStrip"), entry ? { entry, number: strip.at + 1, count: strip.keys.length, lacking: lackingFor(entry.key, state.places.length, !isWide()), isExample: Boolean(guided), isBusy: strip.isBusy } : null,
+  drawStrip(element("trialStrip"), entry ? { entry, number: strip.at + 1, count: strip.keys.length, lacking: lackingFor(entry.key, state.places.filter((place) => place !== example).length, !isWide()), isExample: Boolean(guided), isBusy: strip.isBusy } : null,
     { show: () => showGuide(entry.key), back: () => { endGuide(); renderStrip(); }, close: () => { endGuide(); strip = null; renderStrip(); try { sessionStorage.setItem(STRIP_CLOSED, location.hash); } catch (error) { /* no storage: it comes back */ } }, next: () => { const isShown = Boolean(guided); strip.at = (strip.at + 1) % strip.keys.length; if (isShown) showGuide(strip.keys[strip.at]); else renderStrip(); } });
 }
 // Closed in this tab, it does not come back when the page is only loaded again.
@@ -1071,7 +1074,7 @@ function openLinkedList(linked) {
   const list = listOfLinkName(String(linked.get("list")).toLowerCase());
   if (!list) { showFinderNote("This link names a list this page does not have (“" + String(linked.get("list")).slice(0, 40) + "”). Choose one under “Load a list…”.", true); return false; }
   const isLoaded = listSignatureOf(list.places) === listSignatureOf(state.places);
-  if (!isLoaded && state.places.length && !currentList() && !confirm("This link opens “" + list.name + "” (" + list.places.length + " places). Replace your " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + "? They are not saved as a list.")) {
+  if (!isLoaded && hasOwnPlaces() && !currentList() && !confirm("This link opens “" + list.name + "” (" + list.places.length + " places). Replace your " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + "? They are not saved as a list.")) {
     showFinderNote("The link was not opened; your places are as they were."); return false;
   }
   const chosen = (options, value) => (options.some((option) => option.key === value) ? value : options[0].key);
@@ -1148,7 +1151,7 @@ function setUpLists() {
   select.onchange = () => {
     const [kind, index] = select.value.split("-"), list = (kind === "own" ? state.ownLists : prestoredLists)[Number(index)];
     if (!list) return;
-    if (state.places.length && !currentList() && !confirm("Replace the " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + " with \u201c" + list.name + "\u201d (" + list.places.length + " places)? The current ones are not saved as a list.")) { renderLists(); return; }
+    if (hasOwnPlaces() && !currentList() && !confirm("Replace the " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + " with \u201c" + list.name + "\u201d (" + list.places.length + " places)? The current ones are not saved as a list.")) { renderLists(); return; }
     loadList(list);
   };
   element("listLink").onclick = copyLink;
@@ -1203,7 +1206,7 @@ function renderMarkers() {
   document.body.classList.toggle("cardOnMap", trialChoice("card") === "map"); document.body.classList.toggle("shortCard", isShortCard());
   document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
 }
-function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) example = null; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Selecting a tile
@@ -1618,15 +1621,29 @@ function tellWhenApart() {
   addedLast = null; renderPlaces();
   if (state.places.includes(place) && placesAreApart()) showFinderNote("Nothing connects " + place.name + " with the other places on this map yet, so the map stays grey.", true, { label: "Take it out again", run: () => { showFinderNote(""); state.places = state.places.filter((other) => other !== place); placesChanged(); } });
 }
-// The place shown as an example while there is no own one.
-async function showExample() {
-  const { name, latitude, longitude, zoom } = settings.examplePlace;
-  if (!(await selectPoint(latitude, longitude, name, false)) || state.places.length) return;
-  addSelectionAsPlace(); [example] = state.places; persist();
-  state.selection = null; renderSelection();
-  mapView.map.jumpTo({ center: [longitude, latitude], zoom });
-  showFinderNote("An example: how long it takes from " + name + ". Now search or tap your own place.", true);
+// The example's times are ready for the view the page starts with, so somebody who left the page with another one starts without it, as before.
+function keepsUsualView() { try { const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}; return [[kept.direction, DIRECTIONS], [kept.kindOfDay, KINDS_OF_DAY], [kept.ticketMode, TICKET_MODES]].every(([value, options]) => value === undefined || value === options[0].key); } catch (error) { return true; } }
+// Whoever comes without a place or a list sees the map at work, like an arcade machine that plays by itself until somebody does. The times come ready-made
+// with the site (regionmap.js, bringExample); without that file, or with data saving on, the map starts empty. The example is never kept. "#example=off" leaves it out, for the checks.
+const wantsExample = () => new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
+const exampleNote = () => "An example: how long it takes " + state.direction + " " + settings.examplePlace.name + ". Now search or tap your own place.";
+// The part of the map the ready-made times cover fills every screen: a large one comes closer.
+function showExampleView() {
+  const [west, south, east, north] = settings.examplePlace.box, { clientWidth, clientHeight } = element("map"), heightOf = (latitude) => Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)) * 180 / Math.PI;
+  const zoom = Math.max(settings.examplePlace.zoom, Math.log2(clientWidth * 360 / (512 * (east - west))), Math.log2(clientHeight * 360 / (512 * (heightOf(north) - heightOf(south)))));
+  mapView.map.jumpTo({ center: [settings.examplePlace.longitude, settings.examplePlace.latitude], zoom });
 }
+async function showExample() {
+  const { name, latitude, longitude } = settings.examplePlace;
+  await tiles.bring([[latitude, longitude]]); const tile = tiles.at(latitude, longitude); if (tile < 0) return false;
+  const place = { identifierText: tiles.idText(tile), tile, name, weight: 1 };
+  const isHere = await regionMap.bringExample([place.identifierText, DIRECTIONS[0].key, KINDS_OF_DAY[0].key, TICKET_MODES[0].key].join("|")).catch(() => false);
+  if (!isHere || guided || state.places.length || state.awayPlaces.length || state.selection) return false;
+  state.places.push(example = place); renderPlaces(); renderLists(); renderMarkers(); refreshValues();
+  if (element("finderNote").hidden) showFinderNote(exampleNote(), true);
+  return true;
+}
+function endExample() { example = null; if (element("finderNote").textContent.startsWith("An example:")) showFinderNote(""); }
 // Two places of the same name in the list both say where they are, as hospitals mark two patients of one name on a ward: "Kassel, Bahnhofstraße 5",
 // "Neustadt (Schleswig-Holstein)". Only what the search has said about them; a name without a namesake stays as it is.
 const apartOf = ({ label, apart, detail }) => { const near = / near (.+)$/.exec(detail || ""), said = apart || (near ? { near: near[1] } : null); return said && { ...said, name: label }; };
@@ -1641,7 +1658,7 @@ function addSelectionAsPlace() {
   if (!selection || state.places.some((place) => place !== example && place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
   const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1, ...nearOf(selection.named ? selection : { near: { isTapped: true } }) };
   addedLast = placesAreApart() ? null : place;
-  if (example) { state.places = state.places.filter((other) => other !== example); showFinderNote(""); }
+  if (example) { state.places = state.places.filter((other) => other !== example); endExample(); }
   state.places.push(place); closesWithTheMap = isTidy() ? place : null;
   tellNamesakesApart(place);
   placesChanged();
@@ -2032,7 +2049,7 @@ async function openScale() {
       loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
   } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
 }
-function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshAfterThisFrame(); }
+function switchesChanged() { if (example && element("finderNote").textContent.startsWith("An example:")) showFinderNote(exampleNote(), true); persist(); renderSwitches(); renderLists(); refreshAfterThisFrame(); }
 
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";
@@ -2265,7 +2282,7 @@ async function start() {
   const places = keptPlacePoints(true);
   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
   else if (cameBack) mapView.map.jumpTo({ center: cameBack.center, zoom: cameBack.zoom });
-  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: 80, maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else showAllCountries();
+  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: 80, maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else if (wantsExample()) showExampleView(); else showAllCountries();
   // Until the tiles are there, the countries show as rough grey shapes.
   let shapes = null;
   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
@@ -2317,7 +2334,8 @@ async function start() {
     if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain && !cameBack) showPlaces(80, 0); }
   }
   addressFollows = true; renderLists();
-  (cameBack && cameBack.card && !state.selection ? selectPoint(...cameBack.card, false) : Promise.resolve()).catch(() => { /* the card stays closed */ }).then(() => { viewIsKept = true; keepView(); });
+  const exampleStands = wantsExample() && !state.places.length ? showExample().then((isShown) => { if (!isShown && !cameBack && !guided && !state.places.length && !state.selection) showAllCountries(); }) : Promise.resolve();
+  exampleStands.then(() => cameBack && cameBack.card && !state.selection ? selectPoint(...cameBack.card, false) : null).catch(() => { /* the card stays closed */ }).then(() => { viewIsKept = true; keepView(); });
   addEventListener("pagehide", keepView); document.addEventListener("visibilitychange", keepView);
   listsLoaded.then(() => renderLists());
   refreshValues();
