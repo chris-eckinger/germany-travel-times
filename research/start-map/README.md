@@ -32,3 +32,16 @@ With hourly shades, two samples of 256 give 6% of the tiles another shade, never
 **Size of the file.** One shade per large tile: 0.06 MB. Minutes, for the number at a tile: 0.31 MB in steps of 5, 0.50 MB exact. The tiles' outlines are loaded at the start anyway. Smaller tiles would show the value of their large tile when zoomed in.
 
 **Not tested:** anything in the page; the smaller tiles; other days.
+
+## The steps chosen (decision of 24 December 2026: finer purple, own legend)
+
+`chosen-steps.png`: borders at 14, 16, 18, 20, 22, 23, 23.5, 23.7, 23.8 and 23.9 hours, eleven purples of equal distance, the same everywhere. Mauve `#886078`: over 24 hours to almost everyone.
+
+- **Why so fine at the end:** the averages of the Baltic countries lie within about 20 minutes (23.6 to 23.9 hours), those of Finland and Romania within 25 to 35. With these steps the largest shade covers 33% (Sweden, Norway), 35% (Spain), 37% (Finland), 40% (Romania), 53 to 63% (Baltic countries) and 45% (Germany) of a country.
+- **Not just noise:** two samples of 256 differ there by 1 to 3 minutes for the middle tile, the finest steps are 6 minutes. 18% (Finland), 22% (Latvia) and 35% (Romania) of the tiles change their shade between two such samples, almost none by two shades. With 512 it should be less; not measured. The lines and towns are real, the exact place of a border is not.
+- **But small:** 6 minutes of the average is what 0.4% more residents within reach, on average instantly, would give. Dark areas differ in shade by little, and the legend shows it.
+- **Colour blindness** (reckoned, not tested with people): neighbours differ by 11 to 13 (CIE 1976 Lab), without green or red cones by at least 8, without blue cones (very rare) by 5 to 6 between the darkest three. Mauve is at least 42 from the darkest three, at least 28 from every purple, and 15 without blue cones.
+
+## The circles in Spain
+
+`spain-circles.png` (rainbow colours, only to see the shapes). Each circle has a railway station in its middle, for example Cuenca: 22.1 hours at the station, 23.7 at 50 km. In between people walk. The walk to the nearest stop is over two hours for 72% of Spain's large tiles, against 1% in Germany and 11% in France; also Romania 67%, Finland 47%, Slovakia 42%, Sweden 39%. In Spain the country buses are missing from the timetables (known gap, `COUNTRY-RESEARCH.md`). So it is no fault of the search. It concerns every map with places in Spain. `trials/start-map/walk.py` has the figures of all countries; which of the other countries lack buses, and which are simply empty, was not looked at.
