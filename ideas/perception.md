@@ -38,6 +38,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 31 | **Two tables, one order book:** a list saved in one tab vanishes when anything is pressed in another (section 29) | inspiration, found a fault | list lost for good, without a word; with the repair it stays | ready as a patch |
 | 32 | **The changed programme:** who comes back after an update is told once that times have changed (section 30) | inspiration | with the next update 24 to 31% of points in Germany change by ten minutes or more, without a word; the note is right in 12 of 12 cases | suggestion for the owner, built as a trial |
 | 33 | **A steady beat:** does the same press always take equally long (section 31) | inspiration, a check | laptop 3.6 to 4.4 s after the first place; coming back is quick, on a phone for up to nine places | nothing to build |
+| 34 | **The note nobody plays:** does the map show times no trip takes (section 32) | inspiration, a check | up to 8 h at most 4% of points have hardly any departure near the time shown; over 8 h 12 to 17% | nothing to build |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -821,6 +822,25 @@ After the first place the waits lie close together. The first is about 3 to 4 s 
 **The edge.** With 12 places in turn, a slowed phone took the full 5.5 to 7 s every time. A phone keeps 200 MB, a place takes 21 MB: room for nine. What was used longest ago goes first, so in a round of twelve every place is thrown out just before its turn. Nothing to build: few people will go round ten or more places on a phone, and somebody who returns to a few favourites is served well by the rule.
 
 **Limits.** One computer, Chromium only; the slowing does not reach the helpers that calculate. That uneven waits feel worse is taken from the reading, not asked of visitors here.
+
+## 32. The note nobody plays: does the map show times that no trip takes? (rarely, and only far away; nothing to build)
+
+**The thought.** The average of a high and a low note is a note that nobody plays. A tile with 5½ hours in the morning and 12 in the evening says "8 h 14 on average", and no trip takes that long. How often does that happen?
+
+**Measured** (`measure/chord.mjs`, page 9ecfc044, Mon-Thu, from Frankfurt, Rostock, Meiningen and Bad Tölz, 1,969 points each, spread evenly over Germany). For every point: which share of the counted hours, 6 to 19 with the weights of the parts of the day, lies within 15% of the time shown (at least 10 minutes)? "Hardly any" means less than a quarter.
+
+| Time shown | Points with hardly any hour near it | No hour near it at all |
+|---|---|---|
+| Up to 2 h | none | none |
+| 2 to 4 h | 0 to 3% | none |
+| 4 to 8 h | 1 to 4% | 0 to 1% |
+| Over 8 h | 12 to 17% | 0 to 3% |
+
+**Why far away.** In the examples printed, late departures only arrive the next morning. One: 5½ hours for ten departures in a row, over 11 for the last two before 8 pm.
+
+**So:** the average is a fair sign for the trips people compare. For the long ones the card already shows the parts of the day one below the other. The weather session's "How sure is this time?" asks a related question. Nothing to build.
+
+**Limits.** 15% and a quarter are my own choice. Germany only, one direction, one kind of day. Up to 2 h there were only 4 to 35 points per place.
 
 ## Reading map
 
