@@ -40,6 +40,7 @@ function takeChoice(name, options, value, standard) {
   if (!isKnown && typeof value === "string" && /^[a-z]{1,40}$/.test(value)) setAside[name] = value; else delete setAside[name];
 }
 const LONG_RUN_MARK = settings.storageKey + "-long-run";
+const startMode = globalThis.startMode || { isCareful: false, isAfterClosure: false };                // startguard.js
 
 // ---------------------------------------------------------------------------------------------------------------------
 // What the visitor has set, kept in this browser only.
@@ -1852,7 +1853,7 @@ function renderStartNote() {
   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
   // An additional set whose files are missing: the page goes on without it, but not without a word.
   const missing = countryIndex ? countryIndex.sets.filter((set) => countryIndex.setsLeftOut.has(set.key)) : [];
-  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : "");
+  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : startMode.isAfterClosure ? "The browser had closed the page, so it now calculates more slowly, with less memory." : "");
   if (isSlow || missing.length) addTryAgain();
 }
 function addTryAgain() {
@@ -1948,7 +1949,7 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, kindNow: () => state.kindOfDay,
+    mapView, isPhone: isPhoneDevice(), isCareful: startMode.isCareful, ticketNow: () => state.ticketMode, kindNow: () => state.kindOfDay,
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (!regionMap) return;
@@ -1957,7 +1958,7 @@ async function start() {
       if (what === "waits") { renderSelection(); return; }
       if (what === "values" || what === "done") { showValuesSoon(); showSightsSoon(); }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+      if (what === "done") { triedAgain = false; if (startMode.isAfterClosure && state.places.length) setTimeout(() => { startMode.isAfterClosure = false; renderStartNote(); }, 10000); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
       renderStatus();
     },
   });
