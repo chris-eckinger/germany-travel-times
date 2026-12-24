@@ -1361,7 +1361,7 @@ Program: `measure/words/marks.py`.
 **Limits**
 - **Not tried on a real phone, nor in Safari,** where a long press has a life of its own.
 - A gesture nobody sees must be told: one short line at the first tap, or in the trial's note. Not built.
-- A long press chose the tile before. With the trial on it only shows the time.
+- Whether a long press alone chose a tile before was not checked; with the trial on it only shows the time.
 - The finger covers the tile it reads. An outline around that tile would help.
 - The box may cover the card at the top of the screen.
 
@@ -1380,7 +1380,7 @@ Patch for the page: `slide.patch` (three files in `web/`, 34 new lines). Check: 
 | 75 to 200 km | 38% | 11% | 62% | 9% |
 
 - **Half of the striking borders near the place are no obstacle,** just the point where 30 or 60 minutes are passed. That is true of every map with steps.
-- **Real jumps are rare** (about 1 pair in 100) and mostly show as another shade of the same hue.
+- **Real jumps are rare** (at most about 1 pair in 100) and mostly show as another shade of the same hue.
 - **No proposal for the colours:** they are decided, and moving the borders to the jumps would give every place another scale. Whoever slides a finger across (idea 40) sees "58, 59, 61" and knows.
 
 Program: `measure/words/edges.py`.
