@@ -37,27 +37,8 @@ function watchTrickling() {
   if (!running.size) { clearInterval(watch); watch = null; }
 }
 
-// What has arrived of a file whose download broke off: the next try asks only for the rest ("If-Range": the whole file if it has changed meanwhile).
-// Only for files with a fingerprint in their name (the first ten digits of their SHA-256): what is put together from two tries is checked against it, and
-// if it does not fit, the file is loaded anew from the start, past the browser's cache, and never in pieces again. (Browsers join the pieces of a broken
-// download in their cache by themselves; so after a broken try the file is checked in any case.) What arrives counts unpacked; browsers ask for a rest without compression.
-const FINGERPRINT = /[-.]([0-9a-f]{10})\.[a-z]+$/;
-const emptyPart = (address) => ({ pieces: [], length: 0, etag: null, isJoined: false, hasBroken: false, inDoubt: false, fingerprint: globalThis.crypto && crypto.subtle ? (FINGERPRINT.exec(address) || [])[1] || null : null });
-const forget = (part) => { part.pieces = []; part.length = 0; part.etag = null; part.isJoined = false; };
-const doubt = (part) => { forget(part); part.inDoubt = true; };
-const asksForRest = (part) => Boolean(part.fingerprint && !part.inDoubt && part.length && part.etag);
-function isTheRest(response, part) {
-  const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get("content-range") || "");
-  return Boolean(range) && Number(range[1]) === part.length && Number(range[2]) === Number(range[3]) - 1;
-}
-async function isWhole(bytes, part) {
-  if (!part.fingerprint || !part.isJoined && !part.hasBroken) return true;
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  return Array.from(digest.subarray(0, 5), (one) => one.toString(16).padStart(2, "0")).join("") === part.fingerprint;
-}
-
 // One request. Its clock starts afresh with every piece that arrives; only silence ends it.
-function request(address, options, part) {
+function request(address, options) {
   const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes, run = { started: performance.now(), arrivals: [], stop: () => control.abort() };
   let timer = null, due = 0, stalled = false;
   const restartClock = () => { clearTimeout(timer); due = Date.now() + wait; timer = setTimeout(expired, wait); };
@@ -66,22 +47,20 @@ function request(address, options, part) {
   const receive = async () => {
     restartClock(); running.add(run); if (!watch) watch = setInterval(watchTrickling, 1000);
     try {
-      const isAsked = asksForRest(part), response = await fetch(address, { ...options, ...(part.inDoubt ? { cache: "reload" } : {}), ...(isAsked ? { headers: { Range: "bytes=" + part.length + "-", "If-Range": part.etag } } : {}), signal: control.signal });
-      if (isAsked && (response.status === 416 || response.status === 206 && !isTheRest(response, part))) { control.abort(); doubt(part); return { status: 0, reason: "the rest of the file did not fit" }; }
+      const response = await fetch(address, { ...options, signal: control.signal });
       if (!response.ok) { control.abort(); return { status: response.status }; }
-      if (response.status === 206) part.isJoined = true; else { forget(part); part.etag = (response.headers.get("etag") || "").replace(/^W\//, "") || null; }      // a file compressed on the way has a weak mark
-      const reader = response.body.getReader(), before = part.length;
+      const pieces = [], reader = response.body.getReader();
+      let length = 0;
       for (;;) {
         restartClock();
         const { done, value } = await reader.read();
         if (done) break;
-        part.pieces.push(value); part.length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
+        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
       }
-      if (part.length - before >= settings.downloadBytesThatTellSpeed) visitSpeeds.push((part.length - before) / Math.max(0.05, (performance.now() - run.started) / 1000));
-      const bytes = new Uint8Array(part.length);
+      if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
+      const bytes = new Uint8Array(length);
       let position = 0;
-      for (const piece of part.pieces) { bytes.set(piece, position); position += piece.length; }
-      if (!(await isWhole(bytes, part))) { doubt(part); return { status: 0, reason: "the pieces of the file did not fit" }; }
+      for (const piece of pieces) { bytes.set(piece, position); position += piece.length; }
       return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
     } catch (error) {
       return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
@@ -93,9 +72,9 @@ function request(address, options, part) {
 
 // One try. While the file comes far slower than the others of this visit did, a second request for it runs beside the
 // first, which goes on: what is complete first counts. A second request that trickles too is replaced a few times.
-function downloadOnce(address, options, part) {
+function downloadOnce(address, options) {
   return new Promise((resolve) => {
-    const first = request(address, options, part);
+    const first = request(address, options);
     let extra = null, extrasLeft = settings.downloadExtraRequests, openCount = 1, failure = null;
     // Silence (no byte at all) is left to the clock of the request.
     const isFarTooSlow = (run) => { const speed = recentSpeed(run); return speed > 0 && speed < settings.downloadSlowBytesPerSecond && usualSpeed() >= 10 * Math.max(1, speed); };
@@ -110,7 +89,7 @@ function downloadOnce(address, options, part) {
       if (extra && isFarTooSlow(extra) && extrasLeft) { extra.stop(); return; }              // the next look starts another
       if (extra || !extrasLeft || extraRequests >= settings.downloadExtraRequestsAtOnce || !isFarTooSlow(first)) return;
       // Past the browser's cache: there a second request for the same address would wait for the first.
-      extrasLeft--; extraRequests++; openCount++; extra = request(address, { ...options, cache: "no-store" }, { ...part, pieces: [...part.pieces] }); settle(extra);
+      extrasLeft--; extraRequests++; openCount++; extra = request(address, { ...options, cache: "no-store" }); settle(extra);
     }, 1000);
     const finish = (result) => { clearInterval(look); first.stop(); if (extra) extra.stop(); resolve(result); };
     settle(first);
@@ -129,12 +108,10 @@ async function inTurn(work) {
 // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
 // A file the site does not have (status 404 and the like) is not asked for twice.
 export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
-  const address = new URL(file, import.meta.url).href, part = emptyPart(address);
+  const address = new URL(file, import.meta.url).href;
   for (let attempt = 0; ; attempt++) {
-    const before = part.length, result = await inTurn(() => downloadOnce(address, fetchOptions, part));
+    const result = await inTurn(() => downloadOnce(address, fetchOptions));
     if (result.buffer) return result;
-    part.hasBroken = true;
-    if (part.isJoined && part.length > before) attempt = 0;                   // it gets on, piece by piece: the tries count from here
     const reason = result.status ? "status " + result.status : result.reason, mayPass = !result.status || result.status >= 500 || result.status === 429 || result.status === 408;
     if (!mayPass || attempt >= pauses.length) throw new DownloadError(file, reason);
     await new Promise((resolve) => setTimeout(resolve, pauses[attempt]));
