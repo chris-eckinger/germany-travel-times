@@ -68,6 +68,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **62. Is every timetable on the right clock?** | two radio telescopes find their clock error by sliding one recording along the other | **Works, found an error.** The same trips in two countries' files must lie on top of each other. All trains tested agree. Britain's coaches from the Continent to London run one hour late in our data, 17 a day; those from London are right. Reported |
 | **63. The map on paper** | printed finding charts, which must carry scale and marks to be of use at the telescope | **A fault of today's page, repair ready.** Whoever prints the page gets the menu, a legend without colours and a white hole for the map. With one small file the sheet shows map, place, scale, legend and date; nothing changes on the screen |
 | **64. First light** | a new telescope is tried out in a fixed order before anybody observes with it | **Three faults found, repair ready.** An iPhone opened sideways gets a laptop's limits (200 instead of 8 MB kept, three helpers instead of two); its menu has 22 pixels left; with Windows' high contrast the legend has no colours. Translation and the back button are fine |
+| **65. The epoch** | every star catalogue says for which date its positions hold | **A pattern found, one line suggested.** In Germany 25 and 26 December and 1 January run like a Sunday; 24 and 31 December like a Saturday until about 15:00, then the buses thin out. The page does not say this near the map |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2139,6 +2140,50 @@ Upright the words stand below the map, sideways beside it.
 
 **Verdict.** A repair, for the session that builds the interface.
 
+## 65. The epoch: for which day does the map hold? (a pattern found, one line suggested)
+
+**Principle.** Stars move, so every catalogue states its epoch, the date for which its positions hold; whoever observes on another date has to convert. (General knowledge; no source read for this.)
+
+**Here.** The map holds for a normal week. The dates stand far down in the text on sources; nothing near the map speaks of holidays. Somebody who opens it on Christmas Day and wants to leave sees "Mon-Thu".
+
+**Trial** (`holiday.py`, `holiday_hours.py`; Germany's timetable of gtfs.de, file of 19 December 2026. Data: DELFI e.V., provided by gtfs.de, CC BY 4.0). Every trip of a holiday was compared with a normal day of each kind (14 to 17 January). Trips in common, buses / trains:
+
+| Day | Mon-Thu | Saturday | Sunday | Runs like |
+|---|---|---|---|---|
+| Thu 24 December | 10 / 58% | **49 / 73%** | 10 / 65% | Saturday, in part |
+| Fri 25 December | 4 / 51% | 11 / 72% | **70 / 80%** | Sunday |
+| Sat 26 December | 4 / 52% | 12 / 76% | **72 / 84%** | Sunday |
+| *Sun 27 December, for comparison* | 4 / 54% | 11 / 76% | 74 / 88% | an ordinary Sunday |
+| Thu 31 December | 11 / 61% | **52 / 74%** | 11 / 65% | Saturday, in part |
+| Fri 1 January | 5 / 52% | 13 / 73% | **80 / 81%** | Sunday |
+| Wed 6 January (holiday in three states) | **59 / 78%** | 11 / 61% | 24 / 61% | mixed |
+
+**When does it end on Christmas Eve?** Trips that set out in the hour, compared with a normal Saturday:
+
+| Hour | Buses 24 Dec | Buses 31 Dec | Trams and city rail 24 Dec | Trains 24 Dec |
+|---|---|---|---|---|
+| 12:00 | 107% | 108% | 98% | 99% |
+| 15:00 | 102% | 104% | 89% | 99% |
+| 17:00 | 80% | 96% | 79% | 96% |
+| 18:00 | 69% | 94% | 75% | 92% |
+| 20:00 | 67% | 90% | 75% | 86% |
+| 23:00 | 66% | 68% | 84% | 89% |
+
+So nothing stops altogether: in the evening of the 24th about every third bus is missing, of the trains about every tenth.
+
+**Would a visitor notice it, and miss it?** Whoever looks for a home or a meeting place: no, the normal week is right for them. Whoever wants to leave today: on most tiles hardly. According to `ideas/perception.md` Sunday takes 2 to 5 minutes longer in the middle up to two hours away, and over 30 minutes longer for 4% or fewer. For those few it matters.
+
+**Suggestion, for the owner.** Only on such days one line under the days of the week: "Today is a holiday: buses and trains run as on a Sunday." On 24 and 31 December: "Today runs like a Saturday, with fewer trips from the afternoon on." Nothing is chosen for the visitor and no button moves. The dates can be calculated on the device (fixed days and Easter), so there is no list to keep up.
+
+**Where it breaks down.**
+- Only Germany was counted, and only these days; Easter and the other holidays are assumed to be alike.
+- Other countries differ. Britain runs hardly any trains on 25 December (general knowledge, not checked in our data), so the line must depend on the country.
+- Holidays of single states need the state.
+- "In common" counts trips with the same number in the file; where a company files the same trip anew it counts as different. An ordinary Sunday therefore reaches only 74%, not 100%.
+- Late changes of the railway are not in it.
+
+**Verdict.** Small and cheap; useful on about ten days a year. Not built.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2357,6 +2402,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `fringe.py`, `fringe_twins.py`, `fringe_trips.py`, `fringe_ends.py`, `clocks.py` | 62: two files slid over each other by stop and by whole trip; trips across the Channel; Britain's coaches abroad; first departures by country |
 | `print.js`, `trials/printing/printing.patch` | 63: prints the page to PDF as it is; the repair with its check |
 | `first_light.js`, `phone_rule.js`, `trials/first-light/first-light.patch` | 64: phone sideways, high contrast, translation, back button, limits by device; the repair |
+| `holiday.py`, `holiday_hours.py` | 65: which kind of day a holiday follows; trips per hour on Christmas Eve |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
