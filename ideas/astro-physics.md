@@ -59,6 +59,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **53. Faults planted on purpose** | Fake signals in gravitational-wave detectors | **Works, a gap found.** The check before publishing sees missing buses and trains, but not doubled buses or rides that are all too quick; two small rules would |
 | **54. Leave out what cannot matter** | Needless hits thrown away before the search for tracks | **Not worth it.** For one place 4 of 10 rides change nothing, and the neighbours' search tells which. Leaving them out saves only 14 to 21% of the search: those rides cost hardly anything already. |
 | **55. How many cities in one day?** | The Messier marathon: a hundred sky objects in one night | **Works, a story to share.** 7 state capitals between 6 and 22 o'clock with an hour in each, 6 with the D-Ticket; all 16 in 46 h 29 |
+| **56. Lines that drive too fast** | Removing the stripes from a telescope's scans | **Works, a real fault found.** 47 bus lines in Germany do 60 km/h or more in a straight line, 25 of them around Parchim, Ludwigslust and Hagenow; there 5 to 17% of the residents are shown 10 minutes or more too quick |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1778,6 +1779,44 @@ The seven with an hour each: Berlin 6:20, Potsdam 7:50, Magdeburg 9:58, Hanover 
 
 **Limits.** Timetable without delays; one late train breaks the chain. The weekday is repeated for trips over 24 hours. An hour counts from the arrival at the station to the next departure wished for, so waiting comes on top. The connections were not looked up at the railway. Which nights are open to walk around in was not asked.
 
+## 56. Lines that drive too fast: stripes in the scans
+
+**In astronomy.** An infrared telescope sweeps over the sky, and its detectors drift, so every sweep is a little too bright or too dark: the picture gets stripes. The same piece of sky is therefore swept in two directions; where sweeps cross they must agree, and from the differences each sweep's own error is found without knowing the sky. Source: Graciá-Carpio, Wetzstein and Roussel, "The JScanam Map-Maker Method Applied to Herschel/PACS Photometer Observations" ([1512.03252](https://arxiv.org/abs/1512.03252), full text).
+
+**Here.** A line is a sweep, the ride between two neighbouring stops a piece of sky. Many lines share such rides. `destripe.py` gives every line one factor and every ride one time, in turns, until both fit. A line at 0.4 needs less than half of the time that the others need on the same roads. This closes part of the gap of idea 53, where the check before publishing did not see rides that are too fast.
+
+**Germany, Monday to Thursday** (state of 24 December): 18,293 of 21,671 lines share enough rides. Half of them lie between 0.95 and 1.06. 80 are at 0.67 or below. Being quicker can be right (express buses), so the speed in a straight line stands beside it: **47 of the 80 do 60 km/h or more over all their rides, 26 do 80 or more.** The middle line does 26.
+
+- **25 of the 47 belong to one company, Verkehrsgesellschaft Mecklenburg Vorpommern** (28 of its 487 lines are among the 80, these: 703, 708, 801 to 813, 816, 821, 822, 826, 830, 832, 839, 840, 846, 848, 91, 5504, 5505). Example, line 807: Brunow, Platschow, Pampin, Drefahl at 10:36, 10:37, 10:38, 10:39.
+- The others: Regionalbus Ostbayern 8224, 8225, 8226, 8228, 8404, 8405, 8408, 8411; Rhein-Neckar 9839, 9852, 8944; Landsberg 8940, 8170; NVV - Faisy 242, 389; Schwäbisch Hall R55, R66N; Neckar-Donau A25; Federl 558; Calw BW1; Omnibusverkehr Franken 529.2; Augsburg AST 243.
+- They look like lines on demand, whose lists have too few minutes, as in the ten lines already repaired (`countries/germany-drivable.json`); none of the 47 stands there. That they are on demand was not looked up.
+
+**Would a visitor notice?** Yes, there. The named lines were slowed to the pace of the others and the homes within 40 km reached again, leaving at every full hour from 6 to 20 o'clock (middle of the 15 starts):
+
+| From | 5 minutes or more too quick | 10 or more |
+|---|---|---|
+| Parchim | 19% of the residents | **17%** |
+| Hagenow | 14% | 12% |
+| Ludwigslust | 13% | 10% |
+| Schwerin | 8% | 5% |
+| Bad König (one named line) | 0% | 0% |
+
+**Other countries.** Names worth a look, not checked: Estonia GoBus 80B (107 km/h), Finland Ihastjärven Linja 7039 (73), France ILEVIA 75F (61). In the others the named lines mostly have ordinary speeds, so they are express lines or loops, not faults. Netherlands: Transdev Flex, 500 trips, takes five times as long as the others.
+
+**Does it find planted faults?** In Germany 2% of the ordinary lines (363) were made faster or slower:
+
+| Rides times | 0.3 | 0.45 | 0.6 | 1.8 |
+|---|---|---|---|---|
+| Found | 292 | 270 | 59 | 262 |
+
+Of the 17,834 others 3 to 5 were named. So it sees gross faults, not a line that is a third too quick.
+
+**Suggestion.** The repair of times that can be driven (40 km/h in a straight line, already decided for lists on demand) also for these lines, after a look at each; and `destripe.py` once per new timetable.
+
+**Limits.** The limits 0.67 and 1.67 and the way of averaging were set after a first run in which too many ordinary lines were named; the planted test ran on the same timetable. If all lines on a road have the same fault, nothing shows. Only Monday to Thursday, trains left out. The effect was worked out with a small search of its own, not with the engine: straight walks, 2 minutes for a change, only trips within 60 km. An attempt with the engine failed, because the prepared input at hand was older and mostly lacks these trips.
+
+**Where the comparison breaks down.** The sky is the same for every sweep; an express bus really is quicker than the bus that stops everywhere. So a factor is a question, not a fault.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1841,6 +1880,7 @@ The seven with an hour each: Berlin 6:20, Potsdam 7:50, Magdeburg 9:58, Hanover 
 | Coccaro, Schiavi, Zaio 2026, filtering hits ([2604.11648](https://arxiv.org/abs/2604.11648)) | in full | idea 54 |
 | Rahab Lacroix and others 2026, telescope nights ([2603.18730](https://arxiv.org/abs/2603.18730)) | in full | idea 55 |
 | Bucur 2022, constellation line figures ([2110.12329](https://arxiv.org/abs/2110.12329)) | introduction and first results | no trial: pictures of this kind exist here and on other branches |
+| Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -1976,6 +2016,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `injections.py`, `new_rules.py`, `check_update.patch`, `check_test.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
 | `hits.py`, `hits.c`, `hits_error.py` | 54: which rides matter for a place, and a search with only these |
 | `marathon.py`, `marathon.c`, `marathon_picture.py` | 55: the most state capitals in a day (needs a run of `hits.py` first), and the picture |
+| `destripe.py`, `destripe_effect.py` | 56: names lines that are steadily too quick or too slow (any finished country, about 5 seconds for Germany), and what it does to travel times around five towns |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
