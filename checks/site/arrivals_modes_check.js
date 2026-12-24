@@ -1,7 +1,7 @@
-// "Arrive by" feeds everything that is made of the hourly values: node checks/site/arrivals_modes_check.js <served folder> <page in it> [laptop|phone]
+// "Arrive by" feeds everything that is made of the hourly values: node checks/site/arrivals_modes_check.js <served folder> <page in it> [laptop|phone] [friday|saturday|sunday]
 // The average, one place alone, the longest trip, the fairness and the share within a time, each against a plain sum over the hours of arrival of about 200 tiles in view;
 // and after a turn to other hours and back to leaving nothing worked out for the other kind of time is left.
-const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, size = "laptop"] = process.argv.slice(2);
+const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [folder, page, size = "laptop", kindOfDay = "weekday"] = process.argv.slice(2);
 let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
 const PLACES = [["Frankfurt", 50.1071, 8.6632, 1], ["Amsterdam", 52.3791, 4.9003, 2], ["Praha", 50.0833, 14.4357, 1]].map(([name, latitude, longitude, weight]) => ({ identifierText: "", name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }));
 (async () => {
@@ -18,7 +18,7 @@ const PLACES = [["Frankfurt", 50.1071, 8.6632, 1], ["Amsterdam", 52.3791, 4.9003
     }
     return { tiles, apart, places: shown.length, mean: sum.reduce((a, b) => a + b, 0) / sum.length, time: regionMap.timeIs(), sum };
   }, [hours, isLongest]);
-  const start = async (more, kept = {}) => { await tab.goto("about:blank"); await tab.goto(address + page); await tab.evaluate((all) => { localStorage.clear(); localStorage.setItem("travel-times-trial-v1", JSON.stringify(all)); }, { places: PLACES, direction: "from", when: { hours: [7, 8, 9] }, timeIs: "arriving", ...kept }); await tab.goto("about:blank"); await tab.goto(address + page + "#trials=1&when=on" + more); await settled(); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.0079, 53.5527], zoom: 9 })); await settled(); };
+  const start = async (more, kept = {}) => { await tab.goto("about:blank"); await tab.goto(address + page); await tab.evaluate((all) => { localStorage.clear(); localStorage.setItem("travel-times-trial-v1", JSON.stringify(all)); }, { places: PLACES, direction: "from", kindOfDay, when: { hours: [7, 8, 9] }, timeIs: "arriving", ...kept }); await tab.goto("about:blank"); await tab.goto(address + page + "#trials=1&when=on" + more); await settled(); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.0079, 53.5527], zoom: 9 })); await settled(); };
   const good = ({ tiles, apart, time }) => tiles > 60 && apart < 1.01 && time === "arriving", tell = ({ tiles, apart, mean }) => `${tiles} tiles, at most ${apart.toFixed(2)} min apart, mean ${mean.toFixed(0)}`;
   await start(""); const average = await compare([7, 8, 9]); check("average of three places, one counting twice", good(average) && average.places === 3, tell(average));
   await tab.evaluate(() => [...document.querySelectorAll("#aloneSwitch button")].find((button) => /Praha/.test(button.textContent)).click()); await settled(1); const alone = await tab.evaluate(() => { const { regionMap, map } = germanyTravelTimes, tile = regionMap.tiles.at(map.getCenter().lat, map.getCenter().lng), value = regionMap.valueAt(tile); return { value, all: [...regionMap.countedInView()].map((key) => { const own = regionMap.hoursAt(key, tile); return own ? (own[7] + own[8] + own[9]) / 3 : NaN; }), time: regionMap.timeIs() }; });

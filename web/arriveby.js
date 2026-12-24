@@ -1,7 +1,6 @@
 // "Arrive by": the time of being there is given, and what counts is how late one can leave. Idea of the line: ideas/fair-division.md, section 20.
 // Which hours of arrival the page has so far: "" when it has them, else the sentence for the visitor. places: how many count; most: how many a short list has.
-export function arrivingNotHere({ kindOfDay, places, most }) {
-  if (kindOfDay !== "weekday") return "“Arrive by” works from Monday to Thursday so far.";
+export function arrivingNotHere({ places, most }) {
   return places > most ? "“Arrive by” works with up to " + most + " places so far." : "";
 }
 // ON TRIAL (leaveby): a line on the card, read from the trips of the tapped tile (tripsAt in regionmap.js), so it needs no search.
