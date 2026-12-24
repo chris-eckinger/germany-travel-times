@@ -106,4 +106,4 @@ The grey tiles without a tap: at 10 Mbit/s after 11.6 and 11.7 instead of 6.1 an
 | The one step that failed: "before any place the tiles are grey" | With the slow way forced it has to fail, as the grey comes later by design. Without, it failed once while other tests kept the machine busy, and passed 2 of 2 times when nothing else ran |
 | WebKit, phone size, slow way forced, against Chromium | first and return visit with three places 2 of 2, 14 places 1 of 1, no value different |
 
-Not measured: memory with the patch; the versions of the page that open with an example (since b76d6155), where a file of 6 MB wants the same line.
+Not measured: memory with the patch. The page opened with an example (6 MB) from b76d6155 on and no longer does since 7eed0417; the two together were not measured either. The patch applies on 7eed0417, but was not run there.

@@ -1,8 +1,8 @@
 diff --git a/web/index.html b/web/index.html
-index d1aea886..9a966a6c 100644
+index 300d5771..f1f8c1a7 100644
 --- a/web/index.html
 +++ b/web/index.html
-@@ -201,6 +201,7 @@
+@@ -202,6 +202,7 @@
    </div>
  </div>
  
@@ -11,10 +11,10 @@ index d1aea886..9a966a6c 100644
    <div id="legendTitle"></div>
    <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div>
 diff --git a/web/main.js b/web/main.js
-index bc6adfab..a409399b 100644
+index a5c4e16d..05fbad60 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -581,6 +581,7 @@ function renderFairnessLegend() {
+@@ -602,6 +602,7 @@ function renderFairnessLegend() {
    box.innerHTML = "<div class=\"fairnessSteps\"><div class=\"compareWords\"><span>unequal</span><span>equally long</span></div>" + fields(FAIRNESS_COLOURS) + "<div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + FAIRNESS_BORDERS.map((border) => "<span>" + border + "%</span>").join("") +
      "</div></div><div class=\"fairnessNone\"><div class=\"compareWords\"><span>" + settings.noConnectionLabel + "</span></div>" + fields([NO_CONNECTION_COLOUR]) + "</div>";
  }
@@ -22,7 +22,7 @@ index bc6adfab..a409399b 100644
  const OLD_COLOURS_TEXT = " Faded: as before the change.";
  // While a list is being calculated, the heading says of how many places the map already shows the average.
  // Two places on one tile share a search: the picture is whole when all searches are in, not when they are as many as the places.
-@@ -591,6 +592,7 @@ function openListText() {
+@@ -612,6 +613,7 @@ function openListText() {
    const name = String((current.own ? state.ownLists : prestoredLists)[current.index].name), short = name.replace(/\s*\([^)]*\)$/, "") || name;
    return (short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short) + " (" + state.places.length + " places)";
  }
@@ -30,9 +30,9 @@ index bc6adfab..a409399b 100644
  function renderLegend() {
    renderFilter(); renderAlone(); renderFront();
    const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
-@@ -607,10 +609,11 @@ function renderLegend() {
-   let titleText = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
-   if (showsWindow()) titleText = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
+@@ -627,10 +629,11 @@ function renderLegend() {
+   // Before the first place the heading says what the map is about.
+   let titleText = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : quickestShown() ? "Quickest place compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
    if (state.places.length && fairnessShown()) titleText = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (titleText[0].toLowerCase() + titleText.slice(1)).replace(/^average /, "");
 -  writeText(title, titleText);
 +  writeText(title, legendTitleText = titleText); renderWordsSoon();
@@ -43,7 +43,7 @@ index bc6adfab..a409399b 100644
    if (!scale.childElementCount) {
      for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
        const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
-@@ -711,9 +714,82 @@ function renderStatus() {
+@@ -733,9 +736,82 @@ function renderStatus() {
    if (!loadingText) announceStatus(text, busy, heard);
  }
  
@@ -74,7 +74,7 @@ index bc6adfab..a409399b 100644
 +    const points = countedJobs.map((job) => tiles.point(job.tile).map((degrees) => degrees / 1e7)), weights = countedJobs.reduce((sum, job) => sum + job.weight, 0), middle = [0, 1].map((axis) => points.reduce((sum, point, number) => sum + countedJobs[number].weight * point[axis], 0) / weights);
 +    const isClose = points.every((point) => Math.hypot(point[0] - middle[0], (point[1] - middle[1]) * Math.cos(middle[0] * Math.PI / 180)) * 111.2 <= WORDS_CLOSE_KILOMETRES);
 +    const said = describe({ each: regionMap.eachInView, box: mapView.box(0), middle: isClose ? middle : null, isOnePlace: countedJobs.length === 1, towns: towns.flat(), differenceTo: hereValue(), longest: settings.noConnectionMinutes });
-+    const names = countedJobs.length > settings.placesNamedPerTile ? "" : (countedJobs.length === 1 ? "Your place: " : "Your places: ") + countedJobs.map((job) => nameText(nameOfJob(job))).join("; ") + ".", paragraph = (html) => "<p>" + html + "</p>";
++    const names = countedJobs.length > settings.placesNamedPerTile ? "" : (example ? "Example place, until you choose your own: " : countedJobs.length === 1 ? "Your place: " : "Your places: ") + countedJobs.map((job) => nameText(nameOfJob(job))).join("; ") + ".", paragraph = (html) => "<p>" + html + "</p>";
 +    writeHtml(box, [markNames(escapeText(spokenText(legendTitleText) + ".")), names, ...said.sentences.map(escapeText)].filter(Boolean).map(paragraph).join("") + said.lists.map(({ heading, areNames, entries }) => paragraph(heading) + "<ul>" + entries.map(([name, time]) => "<li>" + (areNames ? nameText(name) : name) + ": " + time + "</li>").join("") + "</ul>").join(""));
 +    wordsAbout = about;
 +  } catch (error) { console.error(error); writeText(box, "The description could not be loaded. Press the button again to try once more."); }
@@ -127,7 +127,7 @@ index bc6adfab..a409399b 100644
  function announceStatus(text, busy, heard) { announce(busy ? heard : text); }
  
  function renderCalculations() {
-@@ -2308,6 +2384,8 @@ async function start() {
+@@ -2533,6 +2609,8 @@ async function start() {
      onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
      onBackground: (isAvailable) => { if (!isAvailable) showFinderNote(NO_BACKGROUND, true); else if (finderNoteText === NO_BACKGROUND) showFinderNote(""); },
    });
@@ -136,9 +136,9 @@ index bc6adfab..a409399b 100644
    // Trial "slide" (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it. "buzz": the phone ticks when the finger comes into another of the five colours.
    let readTile = -1, readRange = null;
    followRestingFinger(element("map"), { isWanted: () => tiles && trial.choices.slide !== "off",
-@@ -2360,7 +2438,7 @@ async function start() {
-       if (what === "waits") { renderSelection(); return; }
-       if (what === "values" || what === "done") { showValuesSoon(); showSightsSoon(); }
+@@ -2587,7 +2665,7 @@ async function start() {
+       if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
+       if (what === "values" || what === "done") showValuesSoon();
        if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
 -      if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
 +      if (what === "done") { renderWordsSoon(); triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
@@ -241,12 +241,12 @@ index 00000000..8f940375
 +  return { sentences: sentences.filter(Boolean), lists: lists.filter(({ entries }) => entries.length) };
 +}
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 640b8226..64360e8b 100644
+index 5b093a9a..dc5cd378 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -637,6 +637,19 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -669,6 +669,19 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      }
-     return all ? quicker / all : null;
+     return all ? between / all : null;
    }
 +  // Every inhabited tile of the visible part of the map that is there (mapinwords.js): visit(latitude, longitude, residents, minutes); NaN without a connection.
 +  function eachInView(visit) {
@@ -264,20 +264,20 @@ index 640b8226..64360e8b 100644
    // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
    function shortestIn(bounds) {
      if (!target.size || !isComplete()) return null;
-@@ -1038,7 +1051,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1071,7 +1084,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
      nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
--    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
-+    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, eachInView, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareBetween, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareBetween, eachInView, paint, repaintAtStops, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
      // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
      // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
      time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
 diff --git a/web/style.css b/web/style.css
-index eaa57f59..da8d93a9 100644
+index 9e59c7c8..1b41c4a9 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -360,6 +360,17 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+@@ -361,6 +361,17 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
    #panel { max-height: 78%; }
    #legend { left: auto; right: 44px; width: 300px; box-sizing: border-box; }
  }

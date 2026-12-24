@@ -1,8 +1,8 @@
 diff --git a/web/style.css b/web/style.css
-index da8d93a9..89702512 100644
+index 1b41c4a9..b10c77a7 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -343,9 +343,39 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+@@ -344,9 +344,39 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
    .legendRange, .legendRange * { color: CanvasText; }
    .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
    #progressFill { forced-color-adjust: none; background: Highlight; }
@@ -42,7 +42,7 @@ index da8d93a9..89702512 100644
    #side { overflow-y: auto; -webkit-overflow-scrolling: touch; }
    #finder, #panel, #panelBody { flex: none; }
    #panelBody { overflow: visible; }
-@@ -354,11 +384,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+@@ -355,11 +385,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
    #legendNote { display: none; }
  }
  @media (max-height: 500px) and (max-width: 700px) {   /* small phones: card and legend side by side */
