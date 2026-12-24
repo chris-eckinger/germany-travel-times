@@ -25,7 +25,7 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
 
   await theme("a tapped town", "tapped=visible&where=on", [LEIPZIG], async (tab) => {
     await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 9 }), LONDON_END); await settled(tab, 1); await choose(tab, LONDON_END); await tab.waitForFunction(() => document.getElementById("selectionWhere"), null, { timeout: 15000 });
-    const where = await textOf(tab, "selectionWhere"); check("a tapped town: the card says where", /^\d+ km south-east of Coventry$/.test(where), where); await close(tab);
+    const where = await textOf(tab, "selectionWhere"); check("a tapped town: the card says where", /^\d+ km south-east of Royal Leamington Spa$/.test(where), where); await close(tab);
     if (!isPhone) return;
     // A finger beside the coast, where the card will lie: the nearest tile is chosen and comes out from under the card.
     await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 54.1], zoom: 8 })); await settled(tab, 1); await tab.waitForTimeout(1500);

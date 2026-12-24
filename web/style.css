@@ -383,6 +383,12 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   #printSheet > * { grid-column: 2; min-width: 0; }
   #printSheet canvas { grid-column: 1; grid-row: 1 / span 12; max-width: 190mm; max-height: 88vh; margin: 0; }
 }
+/* Trial "townlist": the names of the towns within the limit. */
+#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #townListText { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); resize: vertical; }
+@media (pointer: fine) { #townListText { font-size: 13px; } }
+/* Trial "limits": "at most" under every place. */
+.limitRow { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px 28px; font-size: 13px; color: var(--ink2); } .limitRow select { height: 32px; padding: 0 6px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
+@media (max-width: 700px) { .limitRow select { height: 40px; font-size: 16px; } }
 /* The strip of a trial: under the search on a phone, at the top of the map on a laptop. */
 #trialStrip { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--accent, #1f5fae); border-radius: 8px; padding: 8px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); font-size: 13px; line-height: 1.35; }
 #trialStrip[hidden] { display: none; }
