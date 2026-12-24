@@ -3,8 +3,8 @@
   python3 -I walking/add_slopes.py <graph folder> <folder of height tiles (Copernicus GLO-30, .tif)> [<latitude,longitude> ...]
 
 Walking times are length / 4.8 km/h everywhere, so an edge that takes longer is written as a longer one. The graph has one length per edge
-for both directions, so it gets the mean of up and down by Tobler's rule (speed falls with exp(-3.5 x |slope + 0.05|)), set to 1 on the flat:
-10 % slope 1.2 times, 20 % 1.7 times, 30 % 2.4 times as long; at most MOST times.
+for both directions, so it gets the mean of up and down by a curve fitted to 7,636 recorded walks (88,000 km on paved roads, arXiv 2303.16065), 1 on the flat:
+10 % slope 1.1 times, 20 % 1.4 times, 30 % 2.0 times as long; at most MOST times. (Tobler's rule, set to 1 on the flat, adds nearly twice as much.)
 The heights are those of the surface, forests and houses included, every 30 m. They are smoothed over SMOOTH_METRES, and a slope below
 IGNORED counts as flat. Bridges and tunnels (bridges_and_tunnels.bin) and edges without a height stay as they are.
 The lengths as mapped are kept in edge_centimetres_flat.bin; a second run starts from them. Prints the mean factor around the given points (1 km).
@@ -18,7 +18,7 @@ import sys
 import numpy as np
 import rasterio
 
-SMOOTH_METRES, IGNORED, MOST, MISSING = 90, 0.04, 4.0, -2_147_483_648
+SMOOTH_METRES, IGNORED, MOST, MISSING, NODES_AT_ONCE = 90, 0.04, 4.0, -2_147_483_648, 5_000_000
 folder, heights_folder = sys.argv[1:3]
 places = [tuple(map(float, text.split(","))) for text in sys.argv[3:]]
 flat_path = f"{folder}/edge_centimetres_flat.bin"
@@ -57,20 +57,31 @@ for path in sorted(glob.glob(f"{heights_folder}/*.tif")):
     height[inside] = (grid[top, left] * (1 - y) + grid[top + 1, left] * y) * (1 - x) + (grid[top, left + 1] * (1 - y) + grid[top + 1, left + 1] * y) * x
 print(f"{np.isnan(height).sum():,} of {len(nodes):,} nodes without a height")
 
-sources = np.repeat(np.arange(len(nodes), dtype=np.uint32), np.diff(offsets))
-slope = np.abs(height[targets] - height[sources]) / np.maximum(lengths / 100, 1)
-slope = np.where(np.isnan(slope) | (slope < IGNORED), 0, slope)
-tobler = lambda value: np.exp(3.5 * np.abs(value + 0.05))
-factor = np.minimum((tobler(slope) + tobler(-slope)) / (2 * tobler(0.0)), MOST)
-factor = np.maximum(factor, 1)
 raised = np.fromfile(f"{folder}/bridges_and_tunnels.bin", dtype="<i4")
 first, second = raised[:-1], raised[1:]
 both = (first >= 0) & (second >= 0)
 key = lambda a, b: (np.minimum(a, b).astype(np.uint64) << np.uint64(32)) | np.maximum(a, b).astype(np.uint64)
-on_a_bridge = np.isin(key(sources, targets), np.unique(key(first[both], second[both])))
-factor[on_a_bridge] = 1
-np.round(lengths * factor).astype("<u4").tofile(f"{folder}/edge_centimetres.bin")
-print(f"{on_a_bridge.mean():.2%} of the edges on bridges or in tunnels; {(factor > 1.05).mean():.1%} more than 5 % longer; all ways together {(lengths * factor).sum() / lengths.sum():.3f} times as long")
-for latitude, longitude in places:
-    near = (np.abs(nodes[sources, 0] / 1e7 - latitude) < 0.009) & (np.abs(nodes[sources, 1] / 1e7 - longitude) < 0.013)
-    print(f"around {latitude},{longitude}: {near.sum():,} edges, {(lengths[near] * factor[near]).sum() / max(lengths[near].sum(), 1):.3f} times as long")
+bridges = np.unique(key(first[both], second[both]))
+slowed = np.empty_like(lengths)
+on_bridges, longer, around = 0, 0, np.zeros((len(places), 3))
+# in parts: all edges of Germany at once need more than 15 GB
+for start in range(0, len(nodes), NODES_AT_ONCE):
+    end = min(start + NODES_AT_ONCE, len(nodes))
+    here = slice(offsets[start], offsets[end])
+    sources, ends, metres = np.repeat(np.arange(start, end, dtype=np.uint32), np.diff(offsets[start:end + 1])), targets[here], lengths[here]
+    slope = np.abs(height[ends] - height[sources]) / np.maximum(metres / 100, 1)
+    slope = np.where(np.isnan(slope) | (slope < IGNORED), 0, slope)
+    degrees = np.degrees(np.arctan(slope))
+    factor = np.minimum(np.exp(0.00218 * np.minimum(degrees, 45) ** 2 + 0.00389 * degrees) * np.cosh(0.00726 * degrees), MOST)
+    keys = key(sources, ends)
+    on_a_bridge = bridges[np.minimum(np.searchsorted(bridges, keys), len(bridges) - 1)] == keys if len(bridges) else np.zeros(len(keys), bool)
+    factor[on_a_bridge] = 1
+    slowed[here] = np.round(metres * factor)
+    on_bridges, longer = on_bridges + on_a_bridge.sum(), longer + (factor > 1.05).sum()
+    for number, (latitude, longitude) in enumerate(places):
+        near = (np.abs(nodes[sources, 0] / 1e7 - latitude) < 0.009) & (np.abs(nodes[sources, 1] / 1e7 - longitude) < 0.013)
+        around[number] += near.sum(), (metres[near] * factor[near]).sum(), metres[near].sum(dtype=np.float64)
+slowed.astype("<u4").tofile(f"{folder}/edge_centimetres.bin")
+print(f"{on_bridges / len(lengths):.2%} of the edges on bridges or in tunnels; {longer / len(lengths):.1%} more than 5 % longer; all ways together {slowed.sum(dtype=np.float64) / lengths.sum(dtype=np.float64):.3f} times as long")
+for (latitude, longitude), (edges, after, before) in zip(places, around):
+    print(f"around {latitude},{longitude}: {int(edges):,} edges, {after / max(before, 1):.3f} times as long")

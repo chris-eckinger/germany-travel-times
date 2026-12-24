@@ -87,6 +87,8 @@ for step in $steps; do
         tail -1 "$work/link-output-$other.txt"
       done ;;
     walking)     # the country's walking tables, and what crosses each of its borders
+      # train stations at the point that suits their platforms (a strip along the border alone has none: positions stay)
+      python3 -I walking/station_points.py "$work/walk_graph" "$data/built/stations.raw.bin" "$data/built/stations.walk.bin"
       graphs=""; stations=""
       for other in $partners; do
         [ ! -e "$data/link-$other/link-stations.bin" ] || { [ ! -e "$(graph_of "$other")" ] || graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }

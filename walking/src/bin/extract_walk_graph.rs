@@ -14,9 +14,9 @@ use std::sync::Mutex;
 use std::time::Instant;
 use walking::{distance_centimetres, write_array, MISSING_COORDINATE};
 
-const WALKABLE_HIGHWAY: [&str; 18] = [
+const WALKABLE_HIGHWAY: [&str; 20] = [
     "footway", "path", "pedestrian", "steps", "living_street", "residential", "service", "track", "unclassified",
-    "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing",
+    "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link", "cycleway", "bridleway", "crossing", "platform", "corridor",
 ];
 
 /// Ends one way in the flat list of node references.
@@ -26,12 +26,80 @@ fn is_walkable<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
     let mut walkable_highway = false;
     for (key, value) in tags {
         match key {
-            "highway" => walkable_highway = WALKABLE_HIGHWAY.contains(&value),
+            "highway" => walkable_highway |= WALKABLE_HIGHWAY.contains(&value),
+            "railway" | "public_transport" if value == "platform" => walkable_highway = true, // without them a station hangs on whatever path lies nearest, often beyond a fence
             "foot" | "access" if value == "no" || value == "private" => return false,
             _ => {}
         }
     }
     walkable_highway
+}
+
+/// A platform, and one that trains, S-Bahn or nothing named use: station_points.py reads those.
+fn platform<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> (bool, bool) {
+    let (mut platform, mut boarding, mut train, mut other, mut closed) = (false, false, false, false, false);
+    for (key, value) in tags {
+        match (key, value) {
+            ("railway", "platform") => platform = true,
+            ("public_transport", "platform") => boarding = true,
+            ("train" | "light_rail", "yes") => train = true,
+            ("tram" | "bus" | "subway" | "ferry", "yes") => other = true,
+            ("foot" | "access", "no" | "private") => closed = true,
+            _ => {}
+        }
+    }
+    ((platform || boarding) && !closed, !closed && (train && (platform || boarding) || platform && !other))
+}
+
+/// Joins stairs and footpaths that end at a platform of trains to it. On the map they often stop on its area without sharing a point with
+/// its outline: a walk would then go round to the far end of the platform (Berlin Schichauweg: 413 s instead of a few).
+/// Returns new edges: from ends that nothing else continues, inside a platform, within 1.5 m of it, or within 6 m where stairs end.
+fn links_to_platforms(platform_nodes: &[i32], path_ends: &[(u32, bool)], coordinates: &[i32]) -> Vec<u64> {
+    const CELL: i32 = 5_000; // 1e-7 degrees, about 50 m
+    const METRES: f64 = 111_195.0 / 1e7;
+    let mut cells: HashMap<(i32, i32), Vec<(u32, bool)>> = HashMap::new();
+    for &(node, stairs) in path_ends {
+        cells.entry((coordinates[node as usize * 2] / CELL, coordinates[node as usize * 2 + 1] / CELL)).or_default().push((node, stairs));
+    }
+    let mut links = Vec::new();
+    for platform in platform_nodes.split(|&node| node == -1) {
+        let outline: Vec<usize> = platform.iter().map(|&node| node as usize).filter(|&node| coordinates[node * 2] != MISSING_COORDINATE).collect();
+        if outline.len() < 2 {
+            continue;
+        }
+        let range = |axis: usize| {
+            let values = outline.iter().map(|&node| coordinates[node * 2 + axis]);
+            (values.clone().min().unwrap() / CELL - 1)..=(values.max().unwrap() / CELL + 1)
+        };
+        for row in range(0) {
+            for column in range(1) {
+                for &(end, stairs) in cells.get(&(row, column)).into_iter().flatten() {
+                    if outline.contains(&(end as usize)) {
+                        continue;
+                    }
+                    let (latitude, longitude) = (coordinates[end as usize * 2], coordinates[end as usize * 2 + 1]);
+                    let narrower = (latitude as f64 / 1e7).to_radians().cos();
+                    let place = |node: usize| ((coordinates[node * 2] - latitude) as f64 * METRES, (coordinates[node * 2 + 1] - longitude) as f64 * METRES * narrower);
+                    let (mut distance, mut inside) = (f64::MAX, false);
+                    for pair in outline.windows(2) {
+                        let ((up, right), (next_up, next_right)) = (place(pair[0]), place(pair[1]));
+                        let (rise, run) = (next_up - up, next_right - right);
+                        let part = (-(up * rise + right * run) / (rise * rise + run * run).max(1e-9)).clamp(0.0, 1.0);
+                        distance = distance.min((up + part * rise).hypot(right + part * run));
+                        if (up > 0.0) != (next_up > 0.0) && right - up * run / rise > 0.0 {
+                            inside = !inside;
+                        }
+                    }
+                    if inside && outline[0] == outline[outline.len() - 1] || distance < if stairs { 6.0 } else { 1.5 } {
+                        let far = |node: usize| place(node).0.hypot(place(node).1);
+                        let nearest = *outline.iter().min_by(|&&one, &&other| far(one).total_cmp(&far(other))).unwrap() as u64;
+                        links.push((nearest.min(end as u64) << 32) | nearest.max(end as u64));
+                    }
+                }
+            }
+        }
+    }
+    links
 }
 
 /// Decodes every data block of the extract on all cores and hands it to `handle`.
@@ -52,9 +120,26 @@ fn main() {
     std::fs::create_dir_all(output_folder).unwrap();
     let start = Instant::now();
 
+    // Pass 0: the ways of platforms that are drawn as an area of several ways; the tags stand at the area. true: used by trains.
+    let platform_ways: Mutex<HashMap<i64, bool>> = Mutex::new(HashMap::new());
+    for_each_block(extract_path, |block| {
+        for relation in block.groups().flat_map(|group| group.relations()) {
+            let (open, trains) = platform(relation.tags());
+            if open {
+                let mut ways = platform_ways.lock().unwrap();
+                for member in relation.members().filter(|member| member.member_type == RelMemberType::Way) {
+                    *ways.entry(member.member_id).or_insert(false) |= trains;
+                }
+            }
+        }
+    });
+    let platform_ways = platform_ways.into_inner().unwrap();
+
     // Pass 1: node references of walkable ways; member ways of the outline relations.
     let way_references: Mutex<Vec<i64>> = Mutex::new(Vec::new());
     let raised_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // bridges and tunnels, for add_slopes.py: the ground says nothing about their height
+    let platform_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // per platform of trains: its nodes, WAY_END
+    let path_end_references: Mutex<Vec<(i64, bool)>> = Mutex::new(Vec::new()); // first and last node of stairs (true) and footpaths
     let walkable_way_count = Mutex::new(0u64);
     let relation_member_ways: Mutex<HashMap<i64, Vec<(i64, String)>>> = Mutex::new(HashMap::new());
     let coastline_way_nodes: Mutex<HashMap<i64, Vec<i64>>> = Mutex::new(HashMap::new());
@@ -63,9 +148,18 @@ fn main() {
         let mut ways = 0u64;
         for group in block.groups() {
             for way in group.ways() {
-                if is_walkable(way.tags()) {
+                let part_of_platform = platform_ways.get(&way.id());
+                if is_walkable(way.tags()) || part_of_platform.is_some() {
                     references.extend(way.refs());
                     references.push(WAY_END);
+                    if let Some((_, kind)) = way.tags().find(|(key, value)| *key == "highway" && ["steps", "corridor", "footway", "path", "pedestrian"].contains(value)) {
+                        path_end_references.lock().unwrap().extend(way.refs().next().into_iter().chain(way.refs().last()).map(|node| (node, kind == "steps")));
+                    }
+                    if part_of_platform == Some(&true) || platform(way.tags()).1 {
+                        let mut platforms = platform_references.lock().unwrap();
+                        platforms.extend(way.refs());
+                        platforms.push(WAY_END);
+                    }
                     if way.tags().any(|(key, value)| (key == "bridge" || key == "tunnel") && value != "no") {
                         let mut raised = raised_references.lock().unwrap();
                         raised.extend(way.refs());
@@ -204,6 +298,10 @@ fn main() {
     let raised_nodes: Vec<i32> = raised_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
     let raised_bytes: Vec<u8> = raised_nodes.iter().flat_map(|node| node.to_le_bytes()).collect();
     std::fs::write(output_folder.join("bridges_and_tunnels.bin"), raised_bytes).unwrap();
+    // platforms.bin: i32 per platform of trains its nodes, -1
+    let platform_nodes: Vec<i32> = platform_references.into_inner().unwrap().iter().map(|&reference| if reference == WAY_END { -1 } else { node_ids.binary_search(&reference).unwrap() as i32 }).collect();
+    std::fs::write(output_folder.join("platforms.bin"), platform_nodes.iter().flat_map(|node| node.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
+    let mut path_ends: Vec<(u32, bool)> = path_end_references.into_inner().unwrap().iter().map(|&(reference, stairs)| (node_ids.binary_search(&reference).unwrap() as u32, stairs)).filter(|&(node, _)| node_coordinates[node as usize * 2] != MISSING_COORDINATE).collect();
     drop(node_ids);
 
     // Undirected edges between consecutive nodes of a way, each once: (smaller node, larger node) packed into one number.
@@ -221,6 +319,16 @@ fn main() {
         previous = reference;
     }
     drop(way_references);
+    edges.par_sort_unstable();
+    edges.dedup();
+    let mut ways_at = vec![0u8; node_count];
+    for node in edges.iter().flat_map(|&edge| [(edge >> 32) as usize, (edge & 0xFFFF_FFFF) as usize]) {
+        ways_at[node] = ways_at[node].saturating_add(1);
+    }
+    path_ends.retain(|&(node, _)| ways_at[node as usize] == 1);
+    let links = links_to_platforms(&platform_nodes, &path_ends, &node_coordinates);
+    eprintln!("{} ends of stairs and footpaths joined to platforms", links.len());
+    edges.extend(links);
     edges.par_sort_unstable();
     edges.dedup();
     let edge_count = edges.len();

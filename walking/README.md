@@ -123,6 +123,7 @@ walking/target/release/extract_walk_graph data/osm/germany-latest.osm.pbf data/o
 # 2. Tile lists and the station list.
 python3 -I walking/make_tiles.py germany data/osm/walk_graph 51477 data/walking/work/tiles_germany.bin data/walking/work/germany_land.geojson
 python3 -I walking/make_tiles.py frankfurt ../old-frankfurt-repository/artifacts/map.html data/walking/work/tiles_frankfurt.bin
+python3 -I walking/station_points.py data/osm/walk_graph data/built/native/stations.raw.bin data/built/native/stations.walk.bin
 python3 -I walking/make_station_input.py stations data/built/native/stations.raw.bin data/walking/work/stations_input.bin
 
 # 3. The tables. Germany: 5.3 minutes and 8.9 GB of memory. Frankfurt, with one list for all days as in step 1: 2 minutes and 5.0 GB.
