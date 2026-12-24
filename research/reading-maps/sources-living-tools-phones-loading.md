@@ -60,6 +60,16 @@ A SNIPPET number should be checked in the original before it is quoted anywhere.
   US panel: movers from cities with long commutes first choose longer commutes, then shorten them when they move again. People judge time against what they are used to. Supports fixed colour steps over steps that rescale to each query (inference).
 - **"Weighting bias"** (extra room against longer commute; Dijksterhuis): only a popular retelling found [SNIPPET] https://insight.kellogg.northwestern.edu/article/the_downside_of_deliberating . The related "deliberation without attention" work has reported failed replications. Weak; do not build on it.
 
+### Second look, 24 December 2026: nothing that changes the page
+
+Asked: are there newer tests (2022 to 2026) of travel-time maps for people looking for a home? None found that tests such a map on real or simulated home choices. Guo & Peeta stays the best one; of the 47 works since 2022 that cite it, I looked through the newest 30.
+
+- **Liu, Bao, Liu 2025**, Xi'an, renters who commute, randomised online [ABSTRACT] https://doi.org/10.3390/land14061165 : three kinds of nudges, one of them a visualisation. All together moved people towards walking and cycling; telling them what others do worked best. About the way of travelling, not about a map.
+- **Akbari & Habib 2018**, Toronto region, homes with two workers, hypothetical choices [ABSTRACT] https://doi.org/10.1177/0361198118797203 : the more unequal the two commutes, the shorter the total. Couples accept that one travels further. Fits the average as the default and each person's time on the card.
+- **Recruit (SUUMO), slides 2020**, Japanese [PAGE] https://speakerdeck.com/recruitengineers/suumo-sumo-gati-gong-suru-di-tu-karatan-su-zhu-maitan-siti-yan-falsexin-tanaqu-rizu-mi : a map search for homes led to more enquiries than the list, no figures given. Four people interviewed; people who saw no use in a map beforehand tended to like it after trying. A reach map was only a plan.
+- **Weng et al. 2018**, home finder with reach to several places [ABSTRACT] https://doi.org/10.1145/3173574.3173821 : the closest academic tool. The full text could not be opened, so its user findings are unknown to me.
+- **Meeting places:** no new user study found either. Bentley et al. 2015 [ABSTRACT] https://doi.org/10.1145/2702123.2702208 : 20 people shared live travel times with friends and family for 21 days and found meeting up less stressful. That is about being on the way, not about choosing a place.
+
 ### Limits and shape of tolerance
 
 - **Yang et al. 2022**, Kunming, n=405, English/Chinese setting [ABSTRACT] https://doi.org/10.1155/2022/4802814 : value of commute time is not linear; about 5-25 min is even positive, then drops steeply past a personal limit.
@@ -203,3 +213,8 @@ What rivals do better: named saved places; time to each place; own mode per plac
 - Harrison, Dey, Hudson 2010 on progressive IMAGE loading: seen only in a reference list. Probably relevant to coarse-to-fine tiles; unread.
 - No live tool was operated; feature claims rest on descriptions, some by the vendor.
 - Chinese, Japanese, Dutch and French coverage is of tools, not of user studies in those languages.
+| OpenAlex (meaning), 24 Dec | travel time information in housing search; map for home seekers with several destinations; friends agreeing on a meeting place | en | partly |
+| OpenAlex, 24 Dec | commute + housing search + experiment; group decision + venue + distance + fairness; two-worker homes + compromise | en | no / none / yes |
+| Web, 24 Dec | Wohnstandortwahl Informationstool Wirkung; woonlocatiekeuze reistijd experiment | de, nl | no |
+| Web, 24 Dec | 通勤圈 找房 用户 实验; 双职工 两地通勤 居住地选择 用户研究 | zh | no |
+| Web, 24 Dec | 住まい探し 通勤時間 複数の目的地 利用者評価 | ja | partly (SUUMO) |

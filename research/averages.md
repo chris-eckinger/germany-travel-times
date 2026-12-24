@@ -29,9 +29,12 @@ So the wait explains most of the gap. The rest is slower trains and worse hours.
 | Source | What it says for us | How good |
 |---|---|---|
 | [Van Exel & Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), English, read in full | Asked for the door-to-door time by public transport, drivers who use it regularly said 75 minutes where the timetable gave 68, so about 10% more. Drivers who say they could not have gone by public transport: 109 against 68 | 6,318 drivers near Amsterdam, year 2000, 392 of them regular users. The calculated time has walks but no wait for the first departure. That people think in timetable times is my conclusion |
+| [Peer and others 2025](https://doi.org/10.1016/j.trip.2025.101560), English, main part read | Told "30 minutes by public transport" by Google Maps, people expected to need 33 on average. Among the reasons they wrote down: waiting and changing. When they then had to choose how to travel, they mostly took the shown number as it was | 1,321 people in Vienna, 2022, online panel; invented short city trips. Nobody was asked whether the wait is in the number |
 | [Brands and others 2022](https://doi.org/10.1007/s12469-022-00298-0), English, read in full | People's own times were 11% above the measured ones and nearer to the timetable. The survey had to ask for the wait separately | 1,055 trips in Amsterdam; only time in the vehicle was compared, and short city trips |
 | [KiM 2023](https://www.kimnet.nl/publicaties/publicaties/2023/03/21/digitale-reisinformatie-gebruik-en-gepercipieerde-effecten-bij-auto--en-ov-reizen), Dutch, passages of the brochure read | 90% of public transport travellers at least sometimes use travel information on their phone, so most know a planner's number | Online survey, 1,657 people, 2022 |
 | [MapRecorder 2020](https://doi.org/10.1080/0144929x.2020.1714733), English, results read | In interviews, people with local knowledge compared what the app said with their own trips | 8 people interviewed |
+
+The Vienna study adds a second risk (my inference): someone who does not know that the wait is in our number may add it once more. Then a place looks even further away than it is.
 
 **Against it:** regular users in the first study may also have a wait in mind. Then 10% more would be the wait, and our gap would still be larger.
 
