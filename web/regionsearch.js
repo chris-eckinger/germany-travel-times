@@ -452,7 +452,7 @@ async function searchProfiles(message) {
       if (values) keepBetter(used.get(region), values, direction);
       working.set(helper, doRegion(helper, region, () => !waiting.includes(region)).catch(failed).then(() => { running.delete(region); working.delete(helper); fill(); }));
     };
-    const fill = () => { for (const helper of helpers) if (!working.has(helper)) next(helper); };
+    const fill = () => { if (ofRegion) for (const helper of helpers) if (!working.has(helper)) next(helper); };                  // before the table's first answer nothing can begin; onTable calls again
     const onTable = (values) => {
       ofRegion = values;
       for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
