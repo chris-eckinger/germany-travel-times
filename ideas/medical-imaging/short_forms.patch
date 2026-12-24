@@ -1,0 +1,26 @@
+diff --git a/web/search.js b/web/search.js
+index 1f46a824..cea47c6b 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -194,6 +194,21 @@ const loadCities = () => downloadJson("cities.json").then(readCities).catch(() =
+ // The timetable may write a town without its small words: "Frankfurt am Main" is "Frankfurt (Main)" there. They are left out when nothing is found with them.
+ const SMALL_WORDS = /\b(an der|ob der|vor der|in der|a d|am|an|in|im|bei)\b/g;
+ export function searchStations(stations, question, isOnMap, onlyTrains = false) {
++  const found = stationsSearched(stations, question, isOnMap, onlyTrains);
++  return found.length ? found : stationsInShort(stations, simplified(question), isOnMap);
++}
++// Nothing is called so, but a word asks for a station: "Göttingen Bf", "München Ostbf". Then the stations of the trains without that word,
++// only those whose name begins so: "Göttingen Bf" must not lead to Hattingen Bf.
++const JOINED_STATION = /\b(ost|west|nord|sud|stadt)b(h)?f\b/;
++function stationsInShort(stations, asked, isOnMap) {
++  const whole = asked.replace(JOINED_STATION, "$1bahnhof"), place = asked.replace(ASKS_FOR_STATION, " ").replace(/ +/g, " ").trim();
++  const begun = (words) => stationsSearched(stations, words, isOnMap, true).filter((station) => station.begins);
++  let found = whole !== asked ? begun(whole) : [];
++  const plain = (text) => text.replace(/([aou])e/g, "$1"), isWhole = (station) => (plain(simplified(station.stopName)) + " ").startsWith(plain(place) + " ");      // "Old Station" is not Oldenburg
++  if (!found.length && place && place !== asked) found = begun(place).filter(isWhole);
++  return found;
++}
++function stationsSearched(stations, question, isOnMap, onlyTrains) {
+   const asked = simplified(question), found = stationsAsWritten(stations, asked, isOnMap, onlyTrains), own = ownNameOf(asked, !found.length);
+   if (!own) return found;
+   const isTyped = (result) => result.detail === "train station" && (simplified(result.label) + " ").startsWith(asked + " ");

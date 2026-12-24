@@ -172,3 +172,5 @@ node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITORY 40 50
 BROKEN=tiles/b-831f node $OLDPWD/ideas/medical-imaging/tunnel.js $PAGE $REPOSITORY 330 5
 # Does "about N min left" come true? Every state line with its time, for lists of 8 and 20 places
 node $OLDPWD/ideas/medical-imaging/countdown.js $PAGE $REPOSITORY 1 8 20
+# Short forms of town and station names, typed while the address search is silent (some minutes)
+node $OLDPWD/ideas/medical-imaging/short_forms.js $PAGE $REPOSITORY

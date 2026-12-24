@@ -60,6 +60,7 @@
 | 5zv | A drill for the day the system fails: the connection goes in the middle of a visit | method | **a gap found, repair ready.** Today the page stays on "Stopped" when the connection is back, until somebody presses "Try again", and the red note hides the first search result. With `goes_on_by_itself.patch` it goes on by itself, also after a tunnel in which the browser noticed nothing |
 | 5zw | Letter by letter only among what fitted before | literal | **works, small:** when the address search does not answer, each further letter costs 0 instead of about 500 ms (computer slowed four times), 1,388 answers the same. When it answers, typing was already free |
 | 5zx | A wait announced too short annoys: does "about 2 min left" come true? | check | yes, as far as seen: the rule was never more than a second or two short. Nothing to change |
+| 5zy | Short forms: "Göttingen Bf" led to Hattingen. From abbreviations in patient records | method, small repair | 60 short forms typed while the address search is silent; four that led to the wrong town or nowhere now find their station |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1791,6 +1792,32 @@ On the page it read "under a minute left" all the time, which was true.
 
 **Limits.** A quick computer; a wait of several minutes, for which the forecast was made, was not seen here. The seconds in the table are worked out from the measured times, the page shows only minutes.
 
+### 5zy. Short forms: "Göttingen Bf" led to Hattingen
+
+**The principle.** In hospitals, short forms are written quickly and read wrongly. Whoever reads must know what the writer meant, or ask.
+
+**Read.** Full text: 60 patients read ten common short forms from health records. With the short forms they understood 62%, with the words written out 95% ([2022](https://doi.org/10.1001/jamanetworkopen.2022.12320)). From PubMed, abstracts: three hospitals, error-prone short forms at 77% of the patients ([2012](https://doi.org/10.1111/j.1445-5994.2011.02697.x)); a Danish study: writing them saved 20 seconds, reading them cost 12 to 85 ([2022, PubMed 36510812](https://pubmed.ncbi.nlm.nih.gov/36510812/)). One search in Japanese (nothing fitting on the first page), one in German (no hit).
+
+**What it means here.** People write towns in short: "Frankfurt/M", "Rothenburg o.d.T.", "Göttingen Bf". `short_forms.js` types 60 such forms into the search (state c646b15d) while the address search is silent. Most work. These did not:
+
+| Typed | Today | With the patch |
+|---|---|---|
+| Göttingen Bf | **Hattingen Bf., Mettingen Bf** | Göttingen |
+| Göttingen Bhf., Bhf Göttingen | **Hettingen Bhf** | Göttingen |
+| München Ostbf | nothing | München, Ostbahnhof |
+
+Why: the timetable says only "Göttingen", without a word for station. Nothing fits, and then the help for typing errors takes the nearest name.
+
+**The patch** (`short_forms.patch`, for `web/` and `docs/trial/` of c646b15d; does not fit the older search of the other branches). Only when nothing is found and a word asks for a station: "Ostbf" is read as "Ostbahnhof", or the word is left out and the train stations whose name begins with the rest are shown.
+
+**Tried and dropped:** taking only the first word for "Mülheim/Ruhr Hbf". It found Mülheim, but it also led "Neustadt/Holst. Hbf" to the Neustadt on the Weinstraße. Nothing is better than the wrong town.
+
+**Left open:** nothing for "Mülheim/Ruhr Hbf", "Ludwigshafen/Rh. Hbf", "Ffm Hbf", "HH Hbf"; stops in other places for "Marburg/Lahn", "Landsberg a. Lech", "Weiden/Opf.".
+
+**Checked.** In the list of short forms only these four answers changed. Typing letter by letter still gives the same answers as typing at once (`same_letters.js`: 0 of 1,388 differ).
+
+**Limits.** The forms are my own list, not what visitors really type. The address search could not be reached from here. When it answers, it may know these forms itself; when it answers with nothing, the page falls back on its own names, and then the wrong town appears too (read in the code, not tried).
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2008,6 +2035,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Colour vision of doctors | PubMed: one search, three abstracts | nothing new; other branches have checked our colours for this |
 | Errors told from the course of the calculation, second look | [2026](https://arxiv.org/abs/2610.26558), abstract and introduction | how a picture changes while it is calculated tells how hard the case is, but with other data the sign can turn round. Agrees with 5w; no new test |
 | Overlooking things on screens, Japanese; readable displays, French | OpenAlex: one search each, 7 and 4 hits | nothing on the subject; other words needed |
+| Abbreviations in patient records | PubMed: three searches, one full text, two abstracts; one search each in Japanese and German | 5zy |
+| Prostheses that are not used; robots that help only as much as needed | PubMed: one search each, one abstract each ([2024](https://doi.org/10.1097/PXR.0000000000000223), [2024](https://doi.org/10.1001/jamanetworkopen.2024.22625)) | cost was a reason for giving up; children walked a little better after training with a robot that only assists. Nothing to carry over yet |
+| Checklists nobody reads any more | PubMed: two searches, one abstract of a review ([2018](https://doi.org/10.1213/ANE.0000000000002286)) | lists fail when they repeat other checks or do not fit the work; the review also plans for retiring a list. Idea, not tried: do the hints on the page have an end? |
+| Genetic counselling: how a risk is said | PubMed: one search, one abstract, off the subject | open |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
