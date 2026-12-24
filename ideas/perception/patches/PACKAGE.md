@@ -23,3 +23,5 @@ Afterwards, separately: `single-bar.patch`, one line, made to go on top of the p
 `own-first.patch`, three lines in `regionmap.js`, after the two above. With a single place the area around it gets its colours first (section 27). To see it: whole Germany in view, tap Rostock. Accepted; goes into the step after the interface step. It fits 9ecfc044 as it is, without the two patches above.
 
 `link-hours.patch`, `main.js`, made for 9ecfc044 (`link-hours-interface.patch`: the same for the interface page 56b66084, where it also covers the trial "Now"; run there: all four cases and "Now" as they should be): a note when a copied link shows other times than the sender sees (section 28). To see it: load a ready-made list, change a part of the day, press "Copy link". Accepted, goes in together with `own-first.patch`.
+
+`two-tabs.patch`, `main.js`, made for 56b66084: a list saved in one tab no longer vanishes when something is pressed in another (section 29). To see it: open the page twice, save a list in the first tab, press To in the second, reload. Waits for a yes.

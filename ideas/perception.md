@@ -35,6 +35,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 28 | **The silence in the middle of the phrase:** with one place the bar stands at 50% (section 26) | inspiration, found a fault | on a slow line 31 of 37 s, while the map fills steadily | moving bar ready as a patch, one line; a true share was dropped |
 | 29 | **The own area first:** with one place, the region around it comes before the middle of the view (section 27) | method | own area after 1.4 to 2.4 instead of 2.7 to 4.3 s, on a slow line 8 to 14 instead of 15 to 19 s; same values, same end | ready as a patch, three lines |
 | 30 | **The exchanged choice:** a copied link silently drops changed parts of the day (section 28) | inspiration, found a fault | the receiver sees times that differ by an hour or more on half of the tiles, and nobody is told | two notes ready as a patch |
+| 31 | **Two tables, one order book:** a list saved in one tab vanishes when anything is pressed in another (section 29) | inspiration, found a fault | list lost for good, without a word; with the repair it stays | ready as a patch |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -760,6 +761,18 @@ Whoever has changed nothing sees nothing new. Checked in all four cases (`measur
 
 **Where it breaks down.** The laboratory trick exchanged faces, chosen in seconds; a traveller who knows the journey might notice. How many visitors change the parts of the day is not known.
 
+## 29. Two tables, one order book: a list saved in one tab vanishes in the other (a fault; repaired as a patch)
+
+**From the same reading as section 28,** asked once more: where does something the visitor has decided change without a word?
+
+**Found** on the interface page 56b66084, laptop size. Two tabs of the page are open. In the first, somebody marks two places and saves them as the list "My friends". In the second, which was open before, somebody presses only "To". The list is gone from the browser for good. The first tab still shows it, so nobody notices until it is closed. The reason: every tab writes everything it knows at each change, also the lists as they were when it was opened.
+
+**Repair** (`patches/two-tabs.patch`, `web/main.js`): the lists belong to the browser, not to one tab. A tab takes over what another one has saved at once, and once more when it becomes visible again, because a sleeping tab hears nothing. Its own places and its view stay its own.
+
+**Checked** (`measure/tabs.mjs`): saved in one tab, the list appears in the other, can be opened there, survives presses in both; a second list saved in the other tab joins it; a list deleted in one tab does not come back through the other; opened again, the page has the right lists.
+
+**Where it breaks down.** The places on the map and the view still are those of the tab that changed something last; that is a choice, two tabs may show two things. Changed parts of the day are overwritten the same way; left alone, because they are quickly set again. Not tried: Safari and Firefox, phones that put tabs to sleep, two tabs of which one has a country switched off.
+
 ## Reading map
 
 | Branch | State | Gave |
@@ -783,6 +796,7 @@ Whoever has changed nothing sees nothing new. Checked in all four cases (`measur
 | Changes too slow to see | [Simons, Franconeri and Reimer 2000](https://doi.org/10.1068/p3104), abstract: a change that comes gradually is often missed, even without any interruption | when the colours change their meaning (other direction, other day), the map must not fade from one to the other. It switches at once already, which is right |
 | How long people think public transport takes | [Van Exel and Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), abstract, drivers around Amsterdam: they put it at 2.3 times the car journey; about half of the difference was misjudged. Against it: [Kickner, thesis on Karlsruhe](https://trid.trb.org/View/964098), German, search excerpt of the summary only: could not confirm that drivers overestimate public transport | the studies disagree, so nothing to claim on the page |
 | Stage magic, French, 1894 | [Binet, La psychologie de la prestidigitation](https://fr.wikisource.org/wiki/La_Psychologie_de_la_Prestidigitation), read through a summary of the full text: whoever sees the beginning of an action completes the rest in the mind; what looks insignificant is not noticed | a warning for honesty: a half-coloured map can be taken for the whole, and a small note about missing data for nothing. Led to section 10 |
+| The Japanese "ma", the interval that belongs to the piece | [Kitagawa 2010](https://doi.org/10.32287/td00025221), Japanese, abstract: among shamisen players it means plain rhythm, timing and beat, nothing mystical. [Hochin and Nomiya 2013](https://doi.org/10.1109/snpd.2013.35), abstract: sorts pauses in tea ceremony, craft and kabuki; there are also harmful ones | our harmful pauses are the still moments of sections 25 and 26; nothing new to build |
 | How a wait ends | [Cockburn and others 2015](https://doi.org/10.1145/2702123.2702139), abstract: moving effort away from only the hardest moment or only the end changed nothing; both together did. [Sears and others 2018](https://doi.org/10.1177/0305735618803676), abstract: listeners expect the end more and more strongly before it comes | the longest still moment goes first (sections 25 to 27), then the end; nothing new to build |
 | Endings in music | [Svanås-Hoh and others 2023](https://doi.org/10.1037/aca0000474), abstract, 123 people: the verdict on a recital of six pieces followed the average of the pieces, not the strongest moment and the end | fits showing an average over the day; it is about music, not journeys |
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
