@@ -93,7 +93,10 @@ function persist() {
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
   if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
   followAddress();
+  try { localStorage.setItem(settings.storageKey + "-address", location.hash); } catch (error) { /* only the note about changed hours needs it */ }
 }
+// Whether this browser wrote the address itself: then it is the visitor's own page again, not a link from somebody.
+const isOwnAddress = () => { try { return localStorage.getItem(settings.storageKey + "-address") === location.hash; } catch (error) { return false; } };
 // A place as it is kept in the browser: the id of the cell of resolution 8 around it, its name, its weight and its point (the
 // middle of its tile). What visitors kept before the fine tiles came has no point; the middle of that cell then stands for it.
 function keptPlace(place) {
@@ -746,7 +749,8 @@ function linkFragment() {
   if (ticketMode !== TICKET_MODES[0].key) parts.push("ticket=" + ticketMode);
   const daypart = standardDaypartName(state.dayparts[(beforeNow || state).activeDaypart]);
   if (daypart) parts.push("daypart=" + daypart);
-  if (acrossPlaces === "longest" || (acrossPlaces !== "average" && trialChoice("fairness") === "on")) parts.push("trip=" + acrossPlaces);
+  // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
+  if ((!regionMap || isSeveralOn(wantedJobs().length)) && (acrossPlaces === "longest" || (acrossPlaces !== "average" && trialChoice("fairness") === "on"))) parts.push("trip=" + acrossPlaces);
   const within = playing ? playing.before : state.filterMinutes; if (within) parts.push("within=" + within);
   return "#" + parts.join("&");
 }
@@ -932,7 +936,7 @@ function openLinkedList(linked) {
   endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
   const daypartName = String(linked.get("daypart") || "").toLowerCase();
   state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
-  if (daypartName && state.activeDaypart < 0 || !hoursAreUsual()) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
+  if (!isOwnAddress() && (daypartName && state.activeDaypart < 0 || !hoursAreUsual())) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
   // Whoever opens the link sees what the sender saw. A part left out means the page's standard, not what an earlier visit left behind.
   acrossPlaces = ["longest", ...Object.keys(FAIRNESS_SENTENCES)].includes(linked.get("trip")) ? linked.get("trip") : "average";
   const within = Math.round(Number(linked.get("within"))); state.filterMinutes = within > 0 && within <= 1440 ? within : 0;
