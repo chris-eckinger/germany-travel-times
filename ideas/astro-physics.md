@@ -67,6 +67,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **61. How the towns hang together** | the web of galaxies, drawn as the shortest tree through all of them | **Works as a picture for a post, and found a gap.** 1,385 towns, each tied on by its quickest link. Most of the country hangs together with links of up to an hour; the area from Berlin to Erfurt and the Harz joins last. Bad Marienberg, with at least four bus lines in the 2026 timetable book, has one bus call a day in our data |
 | **62. Is every timetable on the right clock?** | two radio telescopes find their clock error by sliding one recording along the other | **Works, found an error.** The same trips in two countries' files must lie on top of each other. All trains tested agree. Britain's coaches from the Continent to London run one hour late in our data, 17 a day; those from London are right. Reported |
 | **63. The map on paper** | printed finding charts, which must carry scale and marks to be of use at the telescope | **A fault of today's page, repair ready.** Whoever prints the page gets the menu, a legend without colours and a white hole for the map. With one small file the sheet shows map, place, scale, legend and date; nothing changes on the screen |
+| **64. First light** | a new telescope is tried out in a fixed order before anybody observes with it | **Three faults found, repair ready.** An iPhone opened sideways gets a laptop's limits (200 instead of 8 MB kept, three helpers instead of two); its menu has 22 pixels left; with Windows' high contrast the legend has no colours. Translation and the back button are fine |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2105,6 +2106,38 @@ Upright the words stand below the map, sideways beside it.
 
 **Verdict.** A repair for the page; handed to the session that builds the interface on 24 December.
 
+## 64. First light: trying the page as visitors use it (three faults, repair ready)
+
+**Principle.** Before a new telescope observes, it is commissioned: everything is tried in a fixed order under the conditions of real nights, not only on the test bench. (General knowledge; no source read for this.)
+
+**Here.** Printing (63) was a fault nobody had seen because nobody had tried. So: what else do ordinary visitors do that no check of ours covers? (`first_light.js`, page of c5d0fa03, simulated devices in Chromium.)
+
+| Tried | Result |
+|---|---|
+| **Opening on an iPhone held sideways** | **Fault.** The page knows a phone by a width of up to 700 points; sideways it is 844. It then takes a laptop's limits: 200 MB instead of 8 for whole results, 40 searches in memory instead of 6, three helpers instead of two. Android phones that report 4 GB or less are not affected, iPhones report nothing |
+| **Phone sideways, card open** | **Fault.** The menu has 22 pixels of height left to scroll in; on the smallest phones the card lies over the legend |
+| **High contrast (Windows)** | **Fault.** The system removes all background colours: the legend shows 1 colour instead of 16, and which direction and day are chosen cannot be seen |
+| Page translated by the browser (imitated: every text exchanged, new ones too) | works; day, card, legend and status go on |
+| Back button and forward again | works; the places are there again |
+
+![Today and with the repair](astro-physics/first_light.jpg)
+
+**Repair** (`trials/first-light/first-light.patch`, goes on top of the printing patch; style, one line in `main.js`, one in `regionmap.js`):
+- a touch screen less than 500 points high counts as a phone too;
+- sideways the left side scrolls as one and returns to its top when a tile is tapped; the legend is shorter;
+- on the smallest phones the card stands beside the legend;
+- in high contrast the legend, the swatches and the slider keep their colours, and what is chosen takes the system's colour.
+
+**Checked:** iPhone sideways now has phone limits; iPhone upright, iPad, laptop and a low laptop window have the same as before. Legend 16 colours, light and dark. The printing check still passes.
+
+**Not checked:** a real iPhone (whether it ran out of memory sideways is a guess, not seen), real Windows, the site's full check. A phone turned after opening keeps the limits it started with; that is right for one opened upright.
+
+**Would a visitor notice it, and miss it?** Sideways: yes, whoever turns the phone. High contrast: few, but for them the map is not readable without its legend.
+
+**Looked up before:** enlarged text was tested by the session for reading maps (`research/large-text.md`); none of the five points above.
+
+**Verdict.** A repair, for the session that builds the interface.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2322,6 +2355,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `web.c`, `web.py`, `web_picture.py`, `web_gaps.py` | 61: minutes between all towns (after `hits.py` has built), the tree and its picture, towns with hardly any bus |
 | `fringe.py`, `fringe_twins.py`, `fringe_trips.py`, `fringe_ends.py`, `clocks.py` | 62: two files slid over each other by stop and by whole trip; trips across the Channel; Britain's coaches abroad; first departures by country |
 | `print.js`, `trials/printing/printing.patch` | 63: prints the page to PDF as it is; the repair with its check |
+| `first_light.js`, `trials/first-light/first-light.patch` | 64: phone sideways, high contrast, translation, back button, limits by device; the repair |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
