@@ -1,0 +1,11 @@
+// node zoom.js SITE REPOSITORY laptop|phone ZOOM...   one place, a view at each zoom, then Friday: seconds to first colours and complete; NARROWEST in points; pictures to OUT
+const path=require('path'),{chromium}=require('playwright'),[,,site,repo,size,...zooms]=process.argv,{serve,address}=require(path.join(repo,'checks/site/serve.js'));const N=process.env.NARROWEST||'1.9';
+(async()=>{const s=await serve(site);try{for(const zoom of zooms){const b=await chromium.launch(),c=await b.newContext(size==='phone'?{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true}:{viewport:{width:1366,height:800}}),p=await c.newPage();p.on('pageerror',e=>console.log('err',e.message));await c.route(u=>u.hostname!=='localhost',r=>r.abort());let hits=0;
+await c.route('**/trial/regionmap.js*',async r=>{const a=await r.fetch(),t=await a.text(),o='settings.narrowestCellPoints || 1.9';if(!t.includes(o))throw new Error('not found');hits++;r.fulfill({response:a,body:t.replace(o,N)})});
+await c.addInitScript(()=>{if(location.protocol!=='about:')for(const key of ['germany-travel-times-v1','travel-times-trial-v1'])localStorage.setItem(key,JSON.stringify({places:[{identifierText:'',name:'A',weight:1,point:[515300000,99300000]}]}))});
+await p.goto(address+'trial/');await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.state.places.length,null,{timeout:120000});
+const done=()=>p.waitForFunction(()=>germanyTravelTimes.isComplete(),null,{timeout:200000,polling:20});await done();
+await p.evaluate(z=>germanyTravelTimes.map.jumpTo({center:[9.6,51.4],zoom:z}),+zoom);const t1=Date.now();await p.waitForTimeout(60);await done();const view=Date.now()-t1;await p.waitForTimeout(3000);
+const t=Date.now();await p.evaluate(()=>[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Friday').click());await p.waitForTimeout(60);await done();const friday=Date.now()-t;await p.waitForTimeout(1500);
+if(process.env.OUT)await p.screenshot({path:path.join(process.env.OUT,`${size}-${zoom}-${N}.png`)});
+console.log(size,'zoom',zoom,'narrowest',N,hits?'':'NOT SET','moved there',view,'| Friday',friday,'|',await p.evaluate(()=>germanyTravelTimes.pictureMark()));await b.close()}}finally{s.kill()}})()

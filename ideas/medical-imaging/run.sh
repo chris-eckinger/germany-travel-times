@@ -126,3 +126,5 @@ for MOST in "" 1; do MOST=$MOST node $OLDPWD/ideas/medical-imaging/all_at_once_c
 # idea 5zk, one limit changed at a time (here: three search helpers on phones, all places at once); idle.js: the next step after 5 s of rest
 NAME=three EDITS='[["regionmap.js","helpers: 2","helpers: 3"],["settings.js","severalMostPlaces: 12, severalMostPlacesOnPhones: 6","severalMostPlaces: 1, severalMostPlacesOnPhones: 1"]]' node $OLDPWD/ideas/medical-imaging/limits.js $SITE $REPOSITORY phone 1 5
 NAME=kept EDITS='[["regionmap.js","idleMilliseconds: 1500","idleMilliseconds: 60000"]]' node $OLDPWD/ideas/medical-imaging/idle.js $SITE $REPOSITORY phone
+# not finer than the screen shows (dropped): PAGE is the folder docs of the checkout
+for NARROWEST in 1.9 3; do NARROWEST=$NARROWEST node $OLDPWD/ideas/medical-imaging/finer_than_the_screen.js $PAGE $REPOSITORY laptop 7 8.4; done
