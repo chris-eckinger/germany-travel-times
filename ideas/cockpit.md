@@ -39,4 +39,4 @@ The card of a tile said "1 h 29 on average, nights included" where only the nigh
 
 All abstracts only: [Sarter 2008, mode errors](https://doi.org/10.1518/001872008x312233); [Sellen and others 1992, pedal and switch](https://doi.org/10.1207/s15327051hci0702_1); [Imbert and others 2014, notices for controllers](https://doi.org/10.1080/00140139.2014.952680); [Lazaro and others 2021, decluttering](https://doi.org/10.1080/10447318.2021.1890491); [Alexander and others 2008, what pilots call clutter](https://doi.org/10.1177/154193120805201806).
 
-**Open:** checklists; trend lines; how doubt is shown.
+**Closed on 24 December 2026.** Showing doubt and rounding are answered in other notes (`medical-imaging.md`, "Showing doubt"; `perception.md`, 15: next-door tiles differ by about 3 minutes, so rounding would hide what matters). Checklists are for our own work, not for the map. Trend lines: not read.
