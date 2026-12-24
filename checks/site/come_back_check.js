@@ -1,0 +1,32 @@
+// What the page remembers and offers again:   node checks/site/come_back_check.js <site folder> <page, such as trial/> <phone|laptop>
+// The view and the open card after a reload, places searched before with their times, the name of a changed list; and nothing is left of the trials taken out.
+const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, size] = process.argv;
+let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
+(async () => {
+  const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), errors = [];
+  await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
+  const tab = await context.newPage(); tab.on("dialog", (dialog) => dialog.accept()); tab.on("pageerror", (error) => errors.push(error.message));
+  const ready = async (number) => { await tab.waitForFunction((number) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === number && (!number || germanyTravelTimes.isComplete()), number, { timeout: 150000 }); await tab.waitForTimeout(700); };
+  const search = async (words) => { await tab.fill("#searchInput", words); await tab.waitForSelector(".searchResult", { timeout: 60000 }); await tab.waitForTimeout(1500); await tab.click(".searchResult"); await tab.waitForFunction(() => !document.getElementById("selectionCard").hidden, null, { timeout: 20000 }); await tab.waitForTimeout(700); };
+  const offered = () => tab.evaluate(() => [...document.querySelectorAll("#searchResults .searchResult")].map((one) => ({ name: one.firstElementChild.textContent, time: one.querySelector(".resultTime") ? one.querySelector(".resultTime").textContent : "" })));
+  const press = (id) => tab.evaluate((id) => document.getElementById(id).click(), id), where = () => tab.evaluate(() => { const { map, state } = germanyTravelTimes, { lng, lat } = map.getCenter(); return { lng, lat, zoom: map.getZoom(), tile: state.selection ? state.selection.tile : -1, name: document.getElementById("selectionName").textContent, isOpen: !document.getElementById("selectionCard").hidden }; });
+  await tab.goto(address + start); await ready(0);
+  await tab.click("#searchInput"); await tab.waitForTimeout(400); check("nothing searched yet: nothing offered", !(await offered()).length);
+  await search("Utrecht Centraal"); await press("addPlaceButton"); await ready(1); await press("selectionClose");
+  await search("Bruxelles-Midi"); await press("selectionClose"); await search("Köln Hbf"); await ready(1);
+  const before = await where(); await tab.waitForTimeout(500); await tab.reload(); await ready(1); await tab.waitForTimeout(1500); const after = await where();
+  check("after a reload the same view", Math.hypot(before.lng - after.lng, before.lat - after.lat) < 0.01 && Math.abs(before.zoom - after.zoom) < 0.05, JSON.stringify([before, after]));
+  check("and the same card", after.isOpen && after.tile === before.tile && after.name === before.name, after.name);
+  await press("selectionClose"); await tab.fill("#searchInput", ""); await tab.evaluate(() => document.activeElement.blur()); await tab.click("#searchInput"); await tab.waitForFunction(() => { const all = [...document.querySelectorAll("#searchResults .resultTime")]; return all.length > 1 && all.every((one) => /\d/.test(one.textContent)); }, null, { timeout: 40000 }).catch(() => { /* said below */ }); let list = await offered();
+  check("the empty search field offers what was searched, the newest first, without the place on the map", list.length === 2 && /Köln/.test(list[0].name) && /Bru/.test(list[1].name), JSON.stringify(list));
+  // A phone that does not name its network loads nothing for this: only what the map already has stands there (sparesData).
+  check("with their travel times", list.length > 0 && list[size === "phone" ? "some" : "every"]((one) => /\d/.test(one.time)), JSON.stringify(list.map((one) => one.time)));
+  await tab.evaluate(() => [...document.querySelectorAll(".searchedLine button")][0].click()); await tab.waitForTimeout(400); check("“Forget” empties it", !(await offered()).length && await tab.evaluate(() => !Object.keys(localStorage).some((key) => key.endsWith("-searched"))));
+  await tab.evaluate(() => document.activeElement.blur());
+  const options = await tab.evaluate(() => { const { state } = germanyTravelTimes, select = document.getElementById("listSelect"), first = [...select.options].find((one) => one.value); select.value = first.value; select.dispatchEvent(new Event("change")); return { name: first.textContent, places: state.places.length }; });
+  await tab.waitForTimeout(2500); await tab.evaluate(() => { const remove = [...document.querySelectorAll("#placesSection button")].find((one) => one.textContent.trim() === "✕"); remove.click(); }); await tab.waitForTimeout(800);
+  const said = await tab.evaluate(() => { const select = document.getElementById("listSelect"); return select.selectedOptions[0].textContent; }); check("a list with a place taken out: its name and “changed”", /^“.+”, changed$/.test(said), said + " / " + options.name);
+  const left = await tab.evaluate(() => ["windowSwitch", "windowLegend", "spotButton", "playSpread", "exampleButton"].filter((id) => document.getElementById(id))); check("nothing is left of the trials taken out", !left.length, left.join());
+  const label = await tab.evaluate(() => { const range = document.querySelector("[data-range=beyond]"), name = range.querySelector(".legendRangeLabel"); return { text: name.textContent, fits: [...document.querySelectorAll("#legendScale .legendRangeLabel")].every((one) => one.scrollWidth <= one.clientWidth + 1) }; }); check("the legend says “over 24 h”, every label whole", label.text === "over 24 h" && label.fits, JSON.stringify(label));
+  check("no script errors", !errors.length, errors.join(" / ").slice(0, 300)); console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
+})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });

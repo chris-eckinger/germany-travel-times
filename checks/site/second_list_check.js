@@ -19,16 +19,11 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
     try { await add(tab, spots); await todo(tab); } catch (error) { check(name + ": runs through", false, error.message.slice(0, 160)); }
     await tab.evaluate(() => [...document.querySelectorAll("button")].find((one) => one.textContent.trim() === "Reset trials").click()); await tab.waitForTimeout(1500);
     await tab.waitForFunction(() => { const { map } = germanyTravelTimes; return !map.getLayer("summit-minutes") || !map.queryRenderedFeatures({ layers: ["summit-minutes"] }).length; }, null, { timeout: 10000 }).catch(() => {});      // the picture follows the data; on a busy machine later than 1.5 s
-    const left = await tab.evaluate(() => ({ on: ["night"].filter((one) => document.documentElement.classList.contains(one)).concat(["showsWindow", "firstLevel"].filter((one) => document.body.classList.contains(one))), extra: ["selectionWhere", "nowNote", "legendBefore"].filter((id) => { const one = document.getElementById(id); return one && one.getClientRects().length > 0; }), names: germanyTravelTimes.map.getStyle().layers.some((layer) => layer.id === "summit-minutes") && germanyTravelTimes.map.queryRenderedFeatures({ layers: ["summit-minutes"] }).length, buttons: document.querySelectorAll("#kindOfDaySwitch button").length }));
+    const left = await tab.evaluate(() => ({ on: ["night"].filter((one) => document.documentElement.classList.contains(one)).concat(["firstLevel"].filter((one) => document.body.classList.contains(one))), extra: ["selectionWhere", "nowNote", "legendBefore"].filter((id) => { const one = document.getElementById(id); return one && one.getClientRects().length > 0; }), names: germanyTravelTimes.map.getStyle().layers.some((layer) => layer.id === "summit-minutes") && germanyTravelTimes.map.queryRenderedFeatures({ layers: ["summit-minutes"] }).length, buttons: document.querySelectorAll("#kindOfDaySwitch button").length }));
     check(name + ": \"Reset trials\" takes everything back", !left.on.length && !left.extra.length && !left.names && left.buttons === 4, JSON.stringify(left)); check(name + ": no script errors", !errors.length, errors.join(" | ").slice(0, 200)); await tab.context().close();
   };
 
-  await theme("where to meet", "window=on&dots=on", [LEIPZIG, ERFURT], async (tab) => {
-    await press(tab, "Best areas in detail", 2); await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [11.5, 51.1], zoom: 7 }));
-    await tab.waitForFunction(() => germanyTravelTimes.map.getLayer("summit-minutes") && germanyTravelTimes.map.queryRenderedFeatures({ layers: ["summit-minutes"] }).length > 2, null, { timeout: 60000 });
-    check("where to meet: the view with its own scale and towns with minutes", /shortest/.test(await tab.evaluate(() => document.getElementById("legend").innerText)));
-  });
-  await theme("a tapped town", "tapped=visible&where=on&cardtime=large", [LEIPZIG], async (tab) => {
+  await theme("a tapped town", "tapped=visible&where=on", [LEIPZIG], async (tab) => {
     await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 9 }), LONDON_END); await settled(tab, 1); await choose(tab, LONDON_END); await tab.waitForFunction(() => document.getElementById("selectionWhere"), null, { timeout: 15000 });
     const where = await textOf(tab, "selectionWhere"); check("a tapped town: the card says where", /^\d+ km south-east of Coventry$/.test(where), where); await close(tab);
     if (!isPhone) return;
@@ -47,12 +42,11 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
       const pixel = canvas.getContext("2d").getImageData(Math.floor((lng - box.west) / (box.east - box.west) * canvas.width), Math.floor((up(box.north) - up(lat)) / (up(box.north) - up(box.south)) * canvas.height), 1, 1).data, main = document.querySelector("#selectionValues .mainTime"); return { tile: "#" + [...pixel.slice(0, 3)].map((one) => one.toString(16).padStart(2, "0")).join(""), field: main && asHex(main.style.getPropertyValue("--here").trim()), time: main && main.innerText }; });
     check("the large time: " + what, Boolean(found.field) && found.field === found.tile && (!shouldBe || found.field === shouldBe), JSON.stringify(found));
   };
-  await theme("the large time", "cardtime=large&window=on&night=on", [LEIPZIG, ERFURT], async (tab) => {
+  await theme("the large time", "night=on", [LEIPZIG, ERFURT], async (tab) => {
     const go = async (spot) => { await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 11 }), spot); await settled(tab, 2); await choose(tab, spot); };
     await go(FULDA); await sameColour(tab, "same colour as its tile"); await press(tab, "Longest trip", 2); await sameColour(tab, "same colour, longest trip"); await press(tab, "On average", 2);
     await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); slider.value = 1; slider.dispatchEvent(new Event("input")); }); await sameColour(tab, "same colour beyond the filter"); await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); slider.value = slider.max; slider.dispatchEvent(new Event("input")); });
     await tab.evaluate(() => document.getElementById("compareButton").click()); await go([9.9, 50.6]); await sameColour(tab, "same colour while comparing"); await tab.evaluate(() => [...document.querySelectorAll("button")].find((one) => one.textContent === "Back to travel times").click()); await tab.waitForTimeout(500);
-    await press(tab, "Best areas in detail", 2); await tab.waitForTimeout(6000); await sameColour(tab, "same colour in \"Best areas in detail\""); await press(tab, "Usual colours", 2);
     await go([25.7, 66.5]); await sameColour(tab, "same colour with more than 24 h");
   });
   await theme("another time", "now=on&before=on", [LEIPZIG], async (tab) => {
@@ -66,7 +60,7 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
     const shown = () => tab.evaluate(() => [getComputedStyle(document.getElementById("showSection")).display !== "none", getComputedStyle(document.getElementById("levelHint")).display !== "none"].join()), before = await shown(); await add(tab, [LEIPZIG]);
     const after = await shown(); check("the first visit: choices come with the first place", before === "false,true" && after === "true,false", before + " then " + after);
   });
-  await theme("in the evening", "night=on&where=on&cardtime=large", [LEIPZIG, ERFURT], async (tab) => {
+  await theme("in the evening", "night=on&where=on", [LEIPZIG, ERFURT], async (tab) => {
     await choose(tab, FULDA); await tab.waitForTimeout(2500);
     // Contrast of every text on the card and in the legend against the panel behind it; 4.5 is the usual minimum.
     const weakest = () => tab.evaluate(() => { const parts = (colour) => colour.match(/[\d.]+/g).map(Number), light = ([r, g, b]) => [r, g, b].map((one) => { one /= 255; return one <= 0.03928 ? one / 12.92 : ((one + 0.055) / 1.055) ** 2.4; }).reduce((sum, one, at) => sum + one * [0.2126, 0.7152, 0.0722][at], 0); let worst = [99, ""];

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Travel Times</title>
+<title>Travel Times: door to door by public transport, on a map</title>
 <meta name="description" content="How long it takes by public transport, door to door, from or to any place on the map, for every hour of the day: for one place or a whole list of places, shown on a map.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Travel Times">
+<meta property="og:title" content="Travel Times: door to door by public transport, on a map">
 <meta property="og:description" content="How long it takes by public transport, door to door, from or to any place on the map, for every hour of the day: for one place or a whole list of places, shown on a map.">
 <meta property="og:url" content="https://chris-eckinger.github.io/germany-travel-times/">
-<meta property="og:image" content="https://chris-eckinger.github.io/germany-travel-times/preview-2.png">
+<meta property="og:image" content="https://chris-eckinger.github.io/germany-travel-times/preview-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -116,10 +116,9 @@
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
-      <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
       <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
       <button id="moreButton" type="button" aria-expanded="false" aria-controls="selectionValues" hidden>More</button>
-      <div id="textBox" hidden><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
+      <div id="textBox" hidden><span class="note">The names of your places and their times. You can change it first.</span><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
     </div>
   </div>
 
@@ -152,7 +151,6 @@
         <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
         <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
-        <div class="segments" id="windowSwitch" role="group" aria-label="What the colours show" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
         <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
@@ -208,7 +206,6 @@
   <div id="legendBefore" hidden></div>
   <div id="legendFront" hidden></div>
   <div id="compareLegend" hidden></div>
-  <div id="windowLegend" hidden></div>
   <div id="legendNote"></div>
   <div id="legendApart" hidden></div>
   <div id="legendCredits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · OpenFreeMap © OpenMapTiles<div id="legendSources"><button id="creditsButton" type="button">timetables and all sources</button></div></div>
