@@ -17,14 +17,15 @@ const spreadWords = (spread) => (spread >= WHOLE ? "24 hours" : spread ? "± " +
 // The browser does the scrolling, with its own swing and its own stop at an hour. Nothing here writes the place of the row while it can still be moving: such writes ended the swing in Safari and left
 // the row at a wrong hour. So the day stands there many times over instead of being put back to the middle at every rest.
 function hourDial({ turned, rested, picked, turning }) {
-  const DAYS = 21, HALF = 4, box = make("div"), band = make("i"), roll = make("div"), input = make("input"), cells = []; box.className = "whenDial"; band.className = "whenBand"; roll.className = "whenRoll"; input.className = "whenHour";
+  const DAYS = 21, SEEN = 9, HALF = 4, box = make("div"), band = make("i"), roll = make("div"), input = make("input"), cells = []; box.className = "whenDial"; band.className = "whenBand"; roll.className = "whenRoll"; input.className = "whenHour";
   Object.assign(input, { type: "range", min: "-1", max: "24", step: "1" }); input.dataset.set = "yes"; roll.setAttribute("aria-hidden", "true"); roll.tabIndex = -1;
   for (let at = 0; at < DAYS * HOURS; at++) { const cell = make("span", "", String(at % HOURS)); cell.dataset.hour = String(at % HOURS); cells.push(cell); roll.append(cell); }
   box.append(band, roll, input);
   let size = 0, last = 0, timer = 0, isMoving = false, isHeld = false, drag = null, wheeled = 0, written = -1, goal = -1, goalTimer = 0, between = 0, looks = "";
   const cellNow = () => Math.min(cells.length - 1, Math.max(0, Math.round(roll.scrollLeft / size) + HALF)), isBetween = () => Math.abs(roll.scrollLeft / size - Math.round(roll.scrollLeft / size)) > 0.05;
-  // The browser rounds the width of a cell a little, which after ten days of hours is a tenth of a cell: so the width comes from where the cells stand.
-  const measure = () => { size = (cells[cells.length - 1].getBoundingClientRect().left - cells[0].getBoundingClientRect().left) / (cells.length - 1); return size > 0; };
+  // A cell is a whole number of pixels wide, so the row rests exactly at an hour in every browser. With broken widths it rested up to two pixels beside it, and after ten days of hours
+  // the browser's own rounding came to a tenth of a cell.
+  const measure = () => { const wide = Math.floor(box.clientWidth / SEEN); if (wide > 0 && wide !== size) { size = wide; box.style.setProperty("--cell", wide + "px"); written = -1; } return wide > 0; };
   // To an hour, by the shortest way from where the row stands, and never near its ends.
   function goTo(hour) {
     const from = cellNow(), day = Math.floor(from / HOURS), near = [day - 1, day, day + 1].map((one) => one * HOURS + hour).sort((one, other) => Math.abs(one - from) - Math.abs(other - from))[0];
