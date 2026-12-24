@@ -1,0 +1,29 @@
+diff --git a/web/search.js b/web/search.js
+index aa09956..a27f152 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -159,9 +159,14 @@ function fullNameOf(stations, station) {
+ // start with the question, train stations before stops.
+ // The timetable may write a town without its small words: "Frankfurt am Main" is "Frankfurt (Main)" there. They are left out when nothing is found with them.
+ const SMALL_WORDS = /\b(an der|ob der|vor der|in der|a d|am|an|in|im|bei)\b/g;
++// "Dijon train station", "Gare de Dijon", "Stazione di Milano": few stations have the word in their name. Only asked when nothing has the whole question.
++const STATION_IN_WORDS = /^(near|at) (the )?|\b((railway|train|main|central) )?(station|hauptbahnhof|bahnhof|hbf|gare( sncf)?|stazione|estacion)( (de|du|d|di|of))?\b/g;
+ export function searchStations(stations, question, isOnMap, onlyTrains = false) {
+   const asked = simplified(question), without = asked.replace(SMALL_WORDS, " ").replace(/ +/g, " ").trim(), found = stationsNamed(stations, asked, isOnMap, onlyTrains);
+-  return found.length || without === asked || !without.includes(" ") ? found : stationsNamed(stations, without, isOnMap, onlyTrains);
++  const named = found.length || without === asked || !without.includes(" ") ? found : stationsNamed(stations, without, isOnMap, onlyTrains);
++  if (named.length) return named;
++  const town = asked.replace(STATION_IN_WORDS, " ").replace(/ +/g, " ").trim();
++  return town === asked || town.length < 3 ? named : stationsNamed(stations, town, isOnMap, true);
+ }
+ function stationsNamed(stations, question, isOnMap, onlyTrains) {
+   const words = question.replace(/^the (?=hague\b)/, "").split(" ").filter(Boolean).map(spellingsOf);
+@@ -263,7 +268,7 @@ export function withOwnStation(results, stations, question, isOnMap) {
+ // Nothing has this name: stations whose name is nearly that, for typing errors. Resolves to null when a newer search has begun.
+ async function nearlyNamed(stations, question, isOnMap, isStillWanted) {
+   const asked = simplified(question).replace(SMALL_WORDS, " ").replace(/ +/g, " ").trim();
+-  if (!asked) return [];
++  if (!/[a-z]{3}/.test(asked)) return [];      // a postcode with another digit is another place, not a typing error
+   const numbers = await tolerantSearchInSteps(stations.simplifiedNames, asked, (station) => (stations.trainStation[station] ? 0 : 3), isStillWanted, settings.searchResultCount);
+   return numbers && entriesOf(stations, numbers.map((station) => [0, station, false, false]), isOnMap);
+ }
