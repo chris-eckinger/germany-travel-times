@@ -41,8 +41,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "
   check("no edge is harder to see than before", cases.every((one) => one.now > one.before - 0.5 && one.nowBlind > one.beforeBlind - 1)); check("every edge differs at a glance", cases.every((one) => one.now >= 10));
   const light = (colour) => { const [r, g, b] = colour.map(linear); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, contrast = (one, other) => { const [high, low] = [light(one), light(other)].sort((a, b) => b - a); return (high + 0.05) / (low + 0.05); };
   for (const grey of settings.restGreys.colours) {
-    const names = Math.min(...["land", "forest"].map((ground) => contrast(over(parts(grey), GROUNDS[ground]), [51, 51, 51]))), bare = difference(labOf(over(parts(grey), GROUNDS.land)), labOf(GROUNDS.land)), waiting = worst(grey, settings.notCalculatedYetColour, ["usual"]), none = worst(grey, settings.noConnectionColour, ["usual"]);
-    check(grey + ": place names readable, apart from land without tiles, from tiles still calculating and from “> 24 h”", names >= 4.5 && bare >= 3 && waiting >= 2.9 && none >= 9, `names ${names.toFixed(1)} : 1, land ${bare.toFixed(1)}, calculating ${waiting.toFixed(1)}, > 24 h ${none.toFixed(1)}`);
+    const names = Math.min(...["land", "forest"].map((ground) => contrast(over(parts(grey), GROUNDS[ground]), [51, 51, 51]))), bare = difference(labOf(over(parts(grey), GROUNDS.land)), labOf(GROUNDS.land)), waiting = worst(grey, grey === settings.restGreys.colours[0] ? settings.notYetWithFilterColour : settings.notCalculatedYetColour, ["usual"]), none = worst(grey, settings.noConnectionColour, ["usual"]);
+    check(grey + ": place names readable, apart from land without tiles, from tiles still calculating and from “> 24 h”", names >= 4.5 && bare >= 3 && waiting >= 8 && none >= 9, `names ${names.toFixed(1)} : 1, land ${bare.toFixed(1)}, calculating ${waiting.toFixed(1)}, > 24 h ${none.toFixed(1)}`);
   }
   process.exit(failed ? 1 : 0);
 }
