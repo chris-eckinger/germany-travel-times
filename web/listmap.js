@@ -11,7 +11,7 @@ const HOURS = 24;
 // page: what regionmap.js lends:
 //   workers, target(): Map key -> job, searches: Map key -> { identifier, access }, neededChunks(), chunkAt(region, name), workerNumberFor(region)
 //   rowsOf(region): { partOfRow, numberOfRow }, searchWorkerFor(job): Promise of the search worker, stationsReady(), placeOf(tile) -> { chunk, at }
-//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone()
+//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone(), second(): { mark, shares, first: Map key -> minutes } while every tile shows the average with a second meeting place, else null
 //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
 export function createListMap(page) {
   let running = null, nextPass = 1, nextList = 1, restTimer = 0, worker = null;
@@ -36,7 +36,7 @@ export function createListMap(page) {
     const jobs = [...page.target().values()]; if (!jobs.length || jobs.some((job) => !page.searches.get(job.key).access)) return;
     const mark = wantedMark();
     if (running) {
-      if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
+      if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.second && running.second.mark !== (page.second() || {}).mark) { /* another question by now */ } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
       stop();
     }
     let changes = null, signature = ""; const chunks = [];
@@ -49,9 +49,15 @@ export function createListMap(page) {
     }
     if (chunks.length) { begin({ mark, changes, chunks }); return; }
     const tile = page.watchedTiles().find((one) => one >= 0 && !hoursKnown(one, mark)), place = tile === undefined ? null : page.placeOf(tile);
-    if (place) begin({ mark, tile, only: { at: place.at }, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); else rest();
+    if (place) begin({ mark, tile, only: { at: place.at }, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); else if (!lookAtSecond(jobs, mark)) rest();
   }
 
+  // Trial "second": when the sums and the chosen tiles are there, one more pass over the view, with one number a tile instead of 24.
+  function lookAtSecond(jobs, mark) {
+    const second = page.second(); if (!second) return false; const lacking = [];
+    for (const [region, name] of page.neededChunks()) { const chunk = page.chunkAt(region, name); if (chunk && !(chunk.second && chunk.second.mark === second.mark) && !lacking.some((one) => one.chunk === chunk)) lacking.push({ region, name, chunk, isDone: false }); }
+    if (lacking.length) begin({ mark, second, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: lacking }); return lacking.length > 0;
+  }
   function begin(pass) {
     holdGroup(); clearTimeout(restTimer); running = pass;
     const { workers } = page, regions = new Map(), used = Math.min(pass.changes.length, pass.only ? 1 : workers.length);
@@ -65,7 +71,7 @@ export function createListMap(page) {
       if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
       prepare(pass);
       for (let number = 0; number < used; number++) {
-        workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
+        workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change, ...(pass.second ? { first: pass.second.first.get(key) } : {}) })), ...(pass.second ? { shares: pass.second.shares } : {}) });
         for (const [region, classes] of regions) workers[number].postMessage({ type: "listRegion", pass: pass.number, region, classes, ...page.rowsOf(region), isOwner: page.workerNumberFor(region) === number, tellsParts: number === 0, only: pass.only || null });
       }
     }).catch((error) => page.fail(error.message || error));
@@ -154,6 +160,10 @@ export function createListMap(page) {
     parts.forEach(({ name }, position) => {
       const entry = pass.chunks.find((one) => one.region === region && one.name === name), { chunk } = entry; entry.isDone = true;
       if (page.chunkAt(region, name) !== chunk) return;                    // out of view and forgotten meanwhile
+      if (pass.second) {
+        const values = new Float32Array(partials[0][position].sums.length), all = pass.changes.reduce((sum, { weight }) => sum + weight, 0); for (const own of partials) own[position].sums.forEach((sum, tile) => { values[tile] += sum; });
+        for (let tile = 0; tile < values.length; tile++) values[tile] /= all; chunk.second = { mark: pass.second.mark, values }; chunk.valuesFor = ""; return;
+      }
       if (!chunk.sums) chunk.sums = createAccumulator(partials[0][position].sums.length / HOURS);
       chunk.sums.addList(partials.map((own) => own[position].sums), pass.changes.map(({ key, job, weight }, index) => { const { tiles, hours } = partials[index % pass.used][position].gaps[Math.floor(index / pass.used)]; return { key, job, weight, gapTiles: tiles, gapHours: hours }; }));
       chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.placesMark = pass.mark; chunk.valuesFor = "";

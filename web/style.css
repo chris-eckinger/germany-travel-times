@@ -137,6 +137,7 @@ body.showsStartMap #legendScale { display: none; }
 .startBuses { display: none; }
 @media (max-width: 700px) { .startMore { display: none; } .startBuses { display: inline; } }      /* a phone has the line about the buses in the card: the legend would cover Spain */
 body.comparing #legendScale, body.comparing .filterRow { display: none; }
+#secondRow { margin: 5px 0; line-height: 1.35; } #secondRow[hidden] { display: none; } #secondEnd { margin-top: 5px; }
 body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #suitsRow[hidden] { display: none; }
 .suitHead, .suitName { display: flex; align-items: center; gap: 8px; } .suitHead { font-size: 10.5px; } .suitHead span:first-child, .suitWho { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suitHead span:not(:first-child) { width: 56px; } .suitHead span:last-child { text-align: right; } .suitName { margin-bottom: 3px; } .suitName .legendBar { flex: none; width: 120px; } .suitWords { line-height: 1.35; margin: 5px 0; }
