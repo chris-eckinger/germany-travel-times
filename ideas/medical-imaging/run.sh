@@ -128,3 +128,5 @@ NAME=three EDITS='[["regionmap.js","helpers: 2","helpers: 3"],["settings.js","se
 NAME=kept EDITS='[["regionmap.js","idleMilliseconds: 1500","idleMilliseconds: 60000"]]' node $OLDPWD/ideas/medical-imaging/idle.js $SITE $REPOSITORY phone
 # not finer than the screen shows (dropped): PAGE is the folder docs of the checkout
 for NARROWEST in 1.9 3; do NARROWEST=$NARROWEST node $OLDPWD/ideas/medical-imaging/finer_than_the_screen.js $PAGE $REPOSITORY laptop 7 8.4; done
+# does a new day start from nothing?
+node $OLDPWD/ideas/medical-imaging/new_day.js $PAGE $REPOSITORY laptop 10
