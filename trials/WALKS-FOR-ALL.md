@@ -24,7 +24,7 @@ The border strips are not in git any more in their new state (1.1 GB, made again
 |---|---|
 | 1 | Denmark, Belgium, Czechia, Netherlands, South Tyrol, France, Slovakia, Finland, Sweden, Norway |
 | 2 | Germany, Sweden, Finland, Luxembourg, France, Great Britain |
-| 3 | Germany, Norway, Denmark, Estonia, Latvia, Lithuania |
+| 3 | Germany, Norway, Denmark (the Baltic coast opposite is too far away to matter; its old strips stay) |
 | 4 | Germany, Belgium, Luxembourg, Netherlands, Spain, Great Britain, Ireland |
 | 5 | France, Belgium, Netherlands |
 
