@@ -1777,7 +1777,11 @@ The seven with an hour each: Berlin 6:20, Potsdam 7:50, Magdeburg 9:58, Hanover 
 
 **Where the comparison breaks down.** A star is seen from the telescope without a trip; here the trip is the point. Nobody spends an hour in Hanover and has seen it.
 
-**Limits.** Timetable without delays; one late train breaks the chain. The weekday is repeated for trips over 24 hours. An hour counts from the arrival at the station to the next departure wished for, so waiting comes on top. The connections were not looked up at the railway. Which nights are open to walk around in was not asked.
+**Limits.** Timetable without delays; one late train breaks the chain. The weekday is repeated for trips over 24 hours. An hour counts from the arrival at the station to the next departure wished for, so waiting comes on top. The connections were not looked up at the railway, but both routes hold to the minute in the finished day of 24 December 2026 (trains of 7 January 2027, trains only, 5 minutes for a change; `marathon_check.py` prints every train).
+
+**Building works, looked up on 24 December 2026.** The line Berlin to Hanover is being rebuilt from 2 October 2026 to 11 December 2027 and long-distance trains go by Magdeburg ([Deutsche Bahn](https://lehrte-berlin.deutschebahn.com/verkehrskonzept/fernverkehr.html), read by the session of the old maps). The left route takes these trains from Potsdam to Magdeburg and on to Hanover, so **it may not hold after that**; the picture says so. For the other stretches the search found no closure in the first days of January 2027; between Hamburg and Kiel some are announced from 14 March to 27 August 2027 (search result only, not read). The 24-hour and all-16 routes in the table were not checked.
+
+Which nights are open to walk around in was not asked.
 
 ## 56. Lines that drive too fast: stripes in the scans
 
@@ -2033,7 +2037,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `list_record.js` | Idea 52: size of what is kept per place of a long list |
 | `injections.py`, `new_rules.py`, `check_update.patch`, `check_test.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
 | `hits.py`, `hits.c`, `hits_error.py` | 54: which rides matter for a place, and a search with only these |
-| `marathon.py`, `marathon.c`, `marathon_picture.py` | 55: the most state capitals in a day (needs a run of `hits.py` first), and the picture |
+| `marathon.py`, `marathon.c`, `marathon_picture.py`, `marathon_check.py` | 55: the most state capitals in a day (needs a run of `hits.py` first), the picture, and the check of its trains |
 | `too_quick.py`, `drivable/`, `drivable_check.py` | 56: the list for a repair, the files for it, and the check that nothing gets earlier |
 | `destripe.py`, `destripe_effect.py` | 56: names lines that are steadily too quick or too slow (any finished country, about 5 seconds for Germany), and what it does to travel times around five towns |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
