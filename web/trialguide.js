@@ -47,6 +47,9 @@ export const GUIDES = {
   whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], point: "#compareButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   day: { places: ["Tübingen"], point: "#dayRow", needs: { least: 1 } },
   overview: { places: TWO, centre: [9.4896, 51.3183], zoom: 10.5, point: "#overviewButton", needs: { least: 1 } },
+  week: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#weekBox", needs: { least: 1 } },
+  back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
+  ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 

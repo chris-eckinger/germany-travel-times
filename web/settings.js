@@ -244,6 +244,9 @@ export const TRIALS = [
   { key: "whom", label: "Quicker for everybody?", options: [{ key: "off", label: "Only on average, as now" }, { key: "on", label: "Grey where one place loses" }], default: "off", look: "Tap a town, press “Where is it quicker than here?”: grey is quicker on average, but much longer for one place." },
   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
   { key: "overview", label: "All places and back", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under + and −" }], default: "off", look: "Zoom in until a place is out of view: a button under + and − shows all your places, and then leads back." },
+  { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
+  { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
+  { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
