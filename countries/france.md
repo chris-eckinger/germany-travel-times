@@ -37,6 +37,21 @@ Values stay everywhere: where a bus is missing, a time is an upper limit.
 9. `walks-france.bin`: walks on real paths, up to 500 m, between a stop of the set and one of France: `footpath_offsets` (u32, by the set's stops, plus 1), `footpath_targets` (i32, France's station numbers), `footpath_seconds` (u16); as long in either direction, stored once. A pair that is not listed has no walk within the limit: no straight line in its place (of 2,731 pairs within 400 m in a straight line, 407 have none, mostly because of railways, rivers or walls [the cause was not looked at one by one]). Only where a page does not read this file does it estimate these walks: 30 seconds plus 1.2 x the straight line at 4.8 km/h, up to 500 m of path (fitted by the page's build to the real walks of 15 countries). `built_for.stations` is the content hash of France's `built/stations.bin`.
 10. The switch is "additional_sets" in France's entry of `countries.json`.
 
+**Walks alone made again (24 December 2026).** After the walks of France were made again (`trials/WALKS-FOR-ALL.md`), the set got new walks on the same paths; its stations and days stayed byte for byte. `F` is `data/france/full`, `T` is `$F/unpacked/work/tiles_on_land/tiles.bin`, `O` the set's `own_stations.bin` with its `.lines` from the step `set`, `W` a new folder:
+
+    export SECOND_PATHS=$(cat $F/main_roads/ready); B=country-data/france; S=$B/set-paris-lyon
+    python3 -I prep/france_set.py tiles $O $B/built/stations.bin $B/tiles $T $W/tiles.bin $W/numbers.npy
+    python3 -I walking/station_points.py $F/walk_graph $O $W/own_stations.bin
+    python3 -I walking/connect_stops.py $F/walk_graph $W/own_stations.bin $F/land_around.geojson $W/connected_graph
+    cp $F/connected_graph/tile_starts.bin $W/connected_graph/
+    walking/target/release/build_walking_tables $W/connected_graph $W/tiles.bin $W/own_stations.bin $W/own --tiles-per-part 400000
+    python3 -I prep/france_set.py walks $S $W/own $W/numbers.npy $B/built/stations.bin $B/tiles $W/connected_graph $W/own_stations.bin $T
+    python3 -I prep/france_set.py stops $F/walk/own_stations.bin $W/own_stations.bin $W/tiles.bin $W/cross
+    walking/target/release/build_walking_tables $F/connected_graph $W/cross/tile.bin $W/cross/stations.bin $W/cross/out
+    python3 -I prep/france_set.py changes $W/cross/out/station_footpaths.bin $B/built/stations.bin $S $F/connected_graph $W/cross/stations.bin
+
+Eight minutes. Every earlier walk is still there: 87,633 from tiles and 3,914 changes on foot were put back with the time on the new paths, none had no way. 412 of 471 train stations moved to the point that suits their platforms.
+
 **How to undo it.** Everything: take the name out of "additional_sets" and delete the folder. Only the walks: delete `walks-*.bin` and `footpaths.bin` and let the browser work the walks out in a straight line; the page needs that way built first.
 
 **Build:** `VERSION=paris ./build_france.sh timetable days check set` (after France's own walks). Lyon's file has to be fetched with an account; it goes to `data/france/raw/feeds/65812/feed.zip`.
