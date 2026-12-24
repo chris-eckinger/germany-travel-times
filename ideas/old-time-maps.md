@@ -1,0 +1,88 @@
+# Old travel-time maps, 1800 to 1950
+
+What did the makers of the first travel-time maps know, and which of their tables can be set beside today? Everything "today" is from the page's own data for Thursday, 7 January 2027. Nothing on the page was changed.
+
+## Decisions waiting
+
+Two pictures are ready as stories beside the page: `three_countries.png` (section 2) and `leipzig.png` (section 1). Whether and when to use them is the owner's choice.
+
+## 1. Our measure is from 1911 (a find, checked in the original)
+
+J. Riedel, a geographer in Leipzig, wrote in his [dissertation of 1911](https://archive.org/details/ldpd_6044064_000) (German, parts read in the scan; stated there: "available with no restrictions") what this page does today:
+
+- **For every moment of the day** he took the arrival minus that moment and averaged it, and called it "mittlere Reisedauer" (pages 36 to 38). By hand: every quarter of an hour near Leipzig, every half hour or hour farther out.
+- **He rejected the simple way**, ride plus half the gap between trains (page 35), because trains are not evenly spaced and slow ones are overtaken.
+- **He kept the night in:** "Unser Verkehrsleben ruht ja auch in den Nachtstunden nicht, es pulsiert nur mit geringerer Stärke" (page 39). The page leaves the night out of "Overall". [Hassinger 1910](https://www.zobodat.at/pdf/Mitt-Oesterr-Geograph-Ges_53_0005-0088.pdf) in Vienna counted only 5 to 24 h (second reading by a helper). So the question is as old as the measure.
+- **What surprised him** (page 71): near the centre the wait is on average longer than the ride, far away it is the other way round.
+- **Maps of the fastest train** he called better suited to a timetable book than to geography (page 45).
+
+**Then and today in the same measure** (`whole_day.c`, `leipzig.py`, picture `leipzig.png`). Pages 60 and 61 list averages for more than a hundred places from the timetables of summer 1909, starting at the market square. Same start, same average over 24 hours, 100 towns within today's Germany:
+
+| | 1909 | today |
+|---|---|---|
+| Halle | 1 h 52 | 0 h 55 |
+| Dresden | 3 h 30 | 2 h 08 |
+| Erfurt | 3 h 55 | 1 h 39 |
+| Berlin | 4 h 14 | 2 h 29 |
+| Nürnberg | 7 h 39 | 3 h 28 |
+| Frankfurt | 9 h 21 | 4 h 16 |
+| München | 10 h 56 | 4 h 49 |
+
+- In the middle of all towns the trip is 1.7 times as fast as in 1909. The order of the towns has hardly changed (rank agreement 0.90).
+- Land within 3 hours on average: 2,240 km² in 1909 (his table, page 71), about 11,400 km² today, five times as much. Within 1 hour 158 and about 490 km², within 2 hours 571 and about 2,800 km².
+
+**A false story avoided.** Reichenbach, Plauen, Hof, Zwickau, Werdau and Glauchau came out as hardly faster than in 1909, Reichenbach even slower. The line is closed between Gößnitz and Werdau until 20 February 2027 ([Deutsche Bahn, 16 December 2026](https://www.deutschebahn.com/de/presse/presse-regional/pr-leipzig-de/aktuell/presseinformationen/Sachsen-Franken-Magistrale-DB-nennt-neuen-Termin-fuer-Inbetriebnahme-in-Werdau-14118402)). They are not in the picture and nothing is claimed about them. Lesson: before a "then and today" story, look up building works for every town that stands out.
+
+**Where the comparison breaks.** He starts by motor cab to the station (3 minutes for the ticket), we walk or take the tram. His time ends at the station; ours is the best tile within 2.5 km of the town's centre. He walks at 4 km/h. Areas today are tiles times the average size of a tile (0.22 km²).
+
+**What it means here.** A sentence for a page about the method or for a talk: "A geographer in Leipzig worked out such a map by hand in 1911." It also supports the choice to count waiting. Literal method, nothing to build.
+
+## 2. Three countries, then and today (picture `three_countries.png`)
+
+One look and one scale for France (Paris 1900), Great Britain (London 1888) and Germany (Berlin 1903), after the French map of 1888 (`epidemics.md`, section 6). Shortest trips, the wait before the start not counted.
+
+| From | To | then | today |
+|---|---|---|---|
+| Paris | Nice | 17 h 28 | 6 h 02 |
+| Paris | Strasbourg | 7 h 19 | 1 h 58 |
+| London | Edinburgh | 8 h 30 | 4 h 23 |
+| London | Plymouth | 6 h 13 | 3 h 19 |
+| London | Brighton | 1 h 12 | 1 h 08 |
+| Berlin | Hamburg | 3 h 27 | 1 h 40 |
+| Berlin | Dresden | 2 h 44 | 1 h 36 |
+| Berlin | Görlitz | 3 h 19 | 3 h 16 |
+
+- **Germany:** W. Schjerning, [Studien über Isochronenkarten, 1903](https://archive.org/details/bub_gb_teABAAAAYAAJ), page 776, table 5 (public domain; every figure compared with the scan). It has eight years from 1819 to 1903. Stettin, Breslau and Königsberg are left out: no cleared timetables.
+- **Great Britain:** E. Foxwell and T. C. Farrer, [Express Trains, English and Foreign, 1889](https://archive.org/details/expresstrainsen00foxwgoog) (not in copyright; the figures used were read in the scan). They are **averages of the expresses** of August 1888, so the fastest train was a little quicker than drawn. Edinburgh is the time from September 1888.
+- **Coaches before the railway:** London 1750s to 1830s in W. T. Jackman, [The Development of Transportation in Modern England, 1916](https://archive.org/details/developmentoftra02jackuoft), appendix 5 (single trips; read by a helper, not checked again): Edinburgh 10 days in the summer of 1754, 45½ hours in 1836.
+
+**Limits.** Berlin to Hannover takes 2 h 50 instead of less than two hours, because the direct line is closed until December 2027; that is said in the picture. For Görlitz building works were not looked up, so it should not be told as a story. The countries are not a race: each old table chose its own towns, at different distances.
+
+**More countries.** Part II of the British book lists the best expresses of most European countries in 1888. Best next source for the same picture elsewhere.
+
+## 3. Other ideas of the old makers
+
+Read by a helper in the texts, not checked again unless marked above.
+
+| Maker | Idea | Here |
+|---|---|---|
+| Schjerning 1903 | one map for four years: land within 5 hours in 1819 white, land added later in darker reds | good form for a map with time in it; needs old values everywhere, which we lack |
+| Schjerning 1903 | a train opens land only in points, each station starts a new walk | what the page does |
+| Riedel 1911, pages 76 and 77 | two cities on one map: blue where Leipzig is sooner, red where Halle is, the shade shows the lead | the comparison of two places; look at the existing trials before proposing it |
+| Galton 1881 | waiting left out on purpose, "friends have prepared everything" | the opposite choice |
+| Paullin 1932 | land beyond six weeks stays without lines: "No effort has been made to estimate the time" | fits "say it when we do not know" |
+| Hassinger 1910 | the same steps and scale for all cities, so that they can be compared | what the page does |
+| several starting places on one map | rare: goods traffic 1888, all seaports 1890 (both second-hand) | our main use was hardly ever drawn |
+
+## Map of the reading
+
+- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 56 to 62, 67 to 72), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain).
+- **Read by a helper:** Hassinger 1910, Galton 1881, Paullin 1932 (scan CC BY-NC-SA, not to be shown), Bartholomew 1906 (the same), Jackman 1916.
+- **Open:** part II of Foxwell and Farrer; Penck 1887, Krauske 1901, Lorenz 1908 (Königsberg 1819, 1868, 1907), a Czech map of Bohemia 1904 (originals not found); Riedel's and Schjerning's own coloured maps (missing in the scans).
+- **Found nothing (single searches):** maps from Sweden, Finland, Russia, Italy; tables for Norway, Denmark, Finland, the Netherlands, Belgium.
+- **Refused automated access, left alone:** HathiTrust, Gallica, doria.fi.
+
+## Running it
+
+1. `three_countries.png`: inputs with Germany and Great Britain (`export_inputs.mjs`, see `fair-division.md`, "Running it"), GeoNames files DE, GB and FR, then the three steps in the first lines of `then_and_today.py`.
+2. `leipzig.png`: put `inputs.h` beside `whole_day.c`, `cc -O3 -march=native whole_day.c -lm -o whole_day`, then the steps in the first lines of `leipzig.py` (6 seconds).
