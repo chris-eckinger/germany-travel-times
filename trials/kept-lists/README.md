@@ -26,11 +26,15 @@
 | Chromium, phone size, highest memory, first visit | 1,824 MB | 1,922 MB |
 | The same, later visits | 1,634 to 1,715 MB | 901 to 942 MB |
 
-- The first visit in WebKit was about 6 s longer with the patch, in two runs each that were not taken in turns. Whether that is the patch or the machine is open.
+- The first visit in WebKit: measured again in turns, 67.0, 72.4 and 77.0 s with the patch, 65.9, 73.3 and 75.3 s without. No difference; the machine got slower with time.
 - The rows for Chromium were measured before the last two changes (the visit without Paris and Lyon; tile files through a Blob again), those for WebKit after them.
 - 14 places in WebKit: 10 of 10 reloads from the storage, 1.8 to 2.2 s; 0 of 15 visits stopped.
 
 Checks on 9ecfc044 with the patch, in Chromium: kept lists 20 of 20 at laptop and at phone size (sums and gaps bit for bit as worked out anew), kept searches 15 of 15, region map with what is kept 10 of 10, picture of the last visit 19 of 19. In WebKit, on step A with the patch: long lists 9 of 9.
+
+**Joined** with the lower memory of phones (fbaf2b13) and the third list of trials (53ce9620): commit ea892c69, checked in Chromium at laptop and phone size. Kept lists 20 of 20 each, two open tabs 7 of 7 each, stopped searches 12 of 12 each, the check of the third list. Before the third list was joined also: moves right after adding a place, shortest times, second list, failing files, Paris and Lyon failing, kept searches, region map, kept picture. WebKit was not run on the joined state.
+
+The check with two tabs found a fault of the page itself: a redraw stopped when kept sums arrived before the shapes of their tiles. It is cured there.
 
 ## Tried and taken back
 
