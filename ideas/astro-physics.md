@@ -57,6 +57,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **51. There before dark** | Almanacs: sunset for every place | **Works on numbers, not in the page; a suggestion for the owner.** Leaving Frankfurt at 8, 31% of the tiles still have 4 hours of daylight on 21 December, 99% in June; one line in the card would do |
 | **52. A small record of everything** | Data scouting at CMS | **Lossless, calculated, not built.** What the page keeps for a list of 49 places shrinks from 89 to 26 MB of memory, packed to 7; keeping it between visits is hardly worth it |
 | **53. Faults planted on purpose** | Fake signals in gravitational-wave detectors | **Works, a gap found.** The check before publishing sees missing buses and trains, but not doubled buses or rides that are all too quick; two small rules would |
+| **54. Leave out what cannot matter** |  | For one place 4 of 10 rides change nothing, and the neighbours' search tells which. Leaving them out saves only 14 to 21% of the search: those rides cost hardly anything already. Not built. |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1715,6 +1716,41 @@ An alarm from 3% on for the ride times and from 15% more calls on would have sta
 
 **Limits.** A small company among many others stays unseen. Exact copies (same minute) are not seen, but the search is not misled by them either. A Saturday held against a weekday names 16 of 22 countries: the rule supposes the same sort of day. The check takes longer; how much was not measured cleanly.
 
+## 54. Leave out what cannot matter: filtering hits before the search
+
+**Principle.** A particle detector sees thousands of hits, and few of them belong to an interesting track. The search for tracks tries combinations, so every needless hit costs time. A quick filter that throws needless hits away beforehand keeps 99% of the good ones. Source: Coccaro, Schiavi, Zaio, "Filtering hits for speeding up online track reconstruction at hadron colliders" ([2604.11648](https://arxiv.org/abs/2604.11648), full text; simulated data, and the authors have not yet measured the time saved in a whole chain).
+
+**Here.** The hits are the rides from stop to stop. A trip matters for a place if at least one of its boardings improves the result of some station. Is that the same for the neighbours? Then the first search in a town would be the filter for the next ones.
+
+**Trial.** Germany, Monday to Thursday, engine of the coming page, one core.
+
+| Place | Rides of trips that matter, "to" | within 50 km | beyond 200 km |
+|---|---|---|---|
+| Munich | 59% | 91% | 55% |
+| Hamburg | 58% | 91% | 55% |
+| Fulda | 54% | 79% | 52% |
+| village near Bamberg | 42% | 55% | 41% |
+| at least one of eight places | 82% | | |
+
+"From" looks the same. The neighbours agree: of the rides that matter 4 km from Munich's middle, 99.9% matter for Munich too; for Augsburg 96%, for Hamburg 77%.
+
+Then the search with only the rides that mattered for others (6 places each, 8,000 homes drawn by residents, "to"):
+
+| Learned from | Used for | A minute or more too slow, Munich / Hamburg | 5 or more | Other colour |
+|---|---|---|---|---|
+| the place itself | itself | 0 / 0 | 0 / 0 | 0 / 0 |
+| the middle of the town | 0 to 10 km | 6.0% / 18.6% | 0 / 0.04% | 0.3 / 0.6% |
+| the middle and four more | 0 to 10 km | 0.9% / 0.8% | 0 / 0 | 0.1 / 0.1% |
+| the middle of the town | 20 to 40 km | 80% / 83% | 28% / 80% | 3% / 32% |
+
+**Not worth it.** The search fell from about 1.25 to 1.05 s, 14 to 21% (one run was slower throughout), although 41% of the rides were gone. The rides that change nothing are dismissed after a glance; the time goes into those that do change something. Against it stand the work of building a smaller table and results that are slightly too slow.
+
+**What it is good for.** It says where the search still has something to save: not in fewer rides, but in the work done for each improvement (walks to neighbouring stops, lists of departures). And a far region needs only half its rides for one place; as a smaller file that would need one file per direction, which nobody has tried.
+
+**Where the comparison breaks down.** In the detector a lost track is one of many. Here a lost ride makes a whole village slower than it is.
+
+**Limits.** "From" was measured for the shares only, not for time and error. Leipzig and the village were not finished (time limit). A first run gave nonsense (99% of homes wrong), because the engine numbers the trips by their start and the file does not; repaired, and the first line of the second table is the check for it.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1775,6 +1811,7 @@ An alarm from 3% on for the ride times and from 15% more calls on would have sta
 | [Mukherjee 2017, data scouting](https://arxiv.org/abs/1708.06925) | In full | Idea 52 |
 | [Saha and others 2024, gravitational lenses](https://arxiv.org/abs/2401.04165) | Sections 1 and 2 | Nothing new: the way through between two places and the second way that is as quick are done elsewhere |
 | [Fong and others 2026](https://arxiv.org/abs/2602.21615), [Biwer and others 2016](https://arxiv.org/abs/1612.07864) | Summaries | Idea 53 |
+| Coccaro, Schiavi, Zaio 2026, filtering hits ([2604.11648](https://arxiv.org/abs/2604.11648)) | in full | idea 54 |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
@@ -1908,6 +1945,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `daylight.py` | Idea 51: daylight left on arrival |
 | `list_record.js` | Idea 52: size of what is kept per place of a long list |
 | `injections.py`, `new_rules.py`, `check_update.patch`, `check_test.py` | Idea 53: planted faults against the check of a new timetable; two more rules (the second needs the first on its path) |
+| `hits.py`, `hits.c`, `hits_error.py` | 54: which rides matter for a place, and a search with only these |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
