@@ -60,4 +60,17 @@ Looked at with `looks.js` in Chromium at 844 x 390 and 667 x 375 with a notch of
 | `slider_note_check` | 27 passed |
 | `tidy_check` | 47 of 50; the same three steps fail without the patches, because the card now has the start map's line where they expect none |
 
-In WebKit the keys were sent by script, not pressed. Not run on this state: `fairness_page_check` (15 passed on an earlier one) and `printing_check` (passed on eabdeb21; later one step failed because a calculation ended during it, and then it ran into my time limit with and without the patches). On 3d2cb054 `short_card_check` on a laptop and one step of `picture_words_check` failed with and without the patches. `street_map_first.patch` from `../slow-start` goes in after these three as well; the four together were not run.
+In WebKit the keys were sent by script, not pressed. Not run on this state: `fairness_page_check` (15 passed on an earlier one) and `printing_check` (passed on eabdeb21; later one step failed because a calculation ended during it, and then it ran into my time limit with and without the patches). On 3d2cb054 `short_card_check` on a laptop and one step of `picture_words_check` failed with and without the patches. 
+## Together with the street map first, on 30e45236
+
+`street_map_first.patch` from `../slow-start` goes in after these three.
+
+| Check of all four together | Result |
+|---|---|
+| `start_walk.js`: before the first place the arrow keys read out the start map's time, near Kassel, near Lyon and in Lapland | 6 of 6 the same as the map's own value, laptop and phone, Chromium and WebKit |
+| `words_walk.js`, laptop and phone, Chromium and WebKit | passed |
+| `translated.js`, Chrome's way, phone | all the same |
+| `region_page_check.js`, phone | 40 of 43; the same three fail without any patch (see `../slow-start`) |
+| Slow phone at 10 Mbit/s, two visits each | street map after 10.1 to 11.5 seconds; own colours after 15.4 and 15.8 with an early tap, 22.1 and 22.6 with a late one. With the street map patch alone, one visit each: 14.8 and 21.1 |
+
+Where a spot has no name the keys read out its coordinates, "51.3069° N, 9.8684° E". That is long to listen to, and could be left out.
