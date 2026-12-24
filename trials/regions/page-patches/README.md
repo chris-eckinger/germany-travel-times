@@ -11,3 +11,4 @@ All need Playwright and block everything outside the own computer. Do not block 
 - With PLACE=longitude,latitude and TO=1 `time_view.js` takes another place or direction. With METERED=1 it, `same_values.js` and `cases.js` pretend to be on mobile data.
 - `cases.js <port> <output> places=3|places=14|zoomout|switches [phone]` does the same after several places, zooming out at once, or quick changes during the search.
 - `same_values.py <names>` compares `M_<name>.json` with `N_<name>.json`.
+- `move_at_once.js <port> [phone]`: the map moved, or a second place added, 0 to 1500 ms after a search begins. `kept_part.js <port> [phone] [to]`: a place searched only in part, over six visits.

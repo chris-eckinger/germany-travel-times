@@ -284,7 +284,13 @@ Phone size, simulated mobile connection, files from the same computer, Frankfurt
 
 Without the street map, which was blocked. 96,304 values compared in five cases (three with nine views; quick changes; three places), none different. `stopped_search_check.js` passes 12 of 12 with the rule at phone size, and at computer size without it.
 
-**Limits:** such a place is not kept for the next visit, because its search never ends; it is searched again then, with files that are already there. With several places all but the last are still searched completely. The memory at rest was not measured, nor a real phone.
+**Kept for the next visit, as far as it was searched** (24 December). About a second after the last region is done, the searched regions go into the browser's store, marked as a part. The next visit begins with them and searches only what the view lacks. A whole search, once there is one, takes the place of the part. Tested over six visits (`page-patches/kept_part.js`; phone size from the place, computer size to the place): 9 of 49 regions kept after the first visit (9.5 MB), 15 and 19 after the next two; the fourth needed no search at all; the fifth, on another line, searched the rest. All values the same as after one whole search. Far out, some tiles had a value on one side only, because a fine tile there has one only if it was looked at before.
+
+**Limits:** with several places all but the last are still searched completely. The memory at rest was not measured, nor a real phone.
+
+### A fault in the three patches, found and repaired (24 December)
+
+Whoever moved the map within about a second of adding a place could end the search with "Stopped": a region was asked for before the shared table had answered. 10 of 12 quick moves did so on a busy machine. Now such a region waits for the first answer: 23 of 23 pass (`page-patches/move_at_once.js`). The earlier checks had always waited for the view before moving.
 
 ### Tried and dropped: shorter rounds for Paris and Lyon
 
