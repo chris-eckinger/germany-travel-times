@@ -855,3 +855,22 @@ Program: `trials/home-by-hour/`.
 - Not tested: a real phone, Safari, Firefox, a complete run of `pack_all.sh`.
 
 **Is there a second such wait in the search? No.** Before it shows results, the page also makes sure that the map around every result is known. With eight places named Neustadt all over Germany and beyond this costs only two borders of countries, 64 kB: the results stand after 0.8 s at 8 and at 50 Mbit/s, after 1.9 s at 2 Mbit/s (live page with the small file, address search as a stand-in). Nothing to repair. What the map itself waits for is the subject of other sessions and was not looked at again.
+
+## Why grey? Nothing is grey (web search; 24 December)
+
+**Principle.** A shop's search that finds nothing loses the customer. Databases have a remedy: name the one condition that shut everything out, so that it can be dropped. Read: only titles and abstracts, among them "Query Rewriting for Voice Shopping Null Queries" ([10.1145/3397271.3401052](https://doi.org/10.1145/3397271.3401052)), which replaces a failed question by a similar one that works.
+
+**Here.** A tile without a value would be such a failed question. The card could say why: no stop within reach, no trip on that day, or no way onward.
+
+**Trial.** 82 million residents of Germany; 4,000 homes to 12 places, every hour of the day, Mon-Thu and Sunday. **Not one tile without a value.** Every inhabited tile has a stop in its table, if need be hours away, and every such home has one with trips on Sunday too. Nothing to explain, idea dropped.
+
+| Nearest stop on foot | Residents |
+|---|---|
+| up to 10 min | 95.2% |
+| 10 to 20 min | 3.9% |
+| 20 to 30 min | 0.5% |
+| more | 0.5% |
+
+About one trip in eight takes more than 12 hours, all hours of the day and night counted, between two homes drawn anywhere in Germany. Why a time is long is answered elsewhere (waiting for the departure: "Splits" of the session on games and film).
+
+**Limits.** Germany only; islands of other countries were not looked at.
