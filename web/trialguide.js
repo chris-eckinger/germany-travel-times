@@ -41,6 +41,7 @@ export const GUIDES = {
   townlist: { places: THREE, set: { filterMinutes: 180 }, press: "#townListButton", point: "#townListText", needs: { least: 1 } },
   lasttrip: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#tripLines", needs: { least: 1 } },
   meet: { places: THREE, tap: [[5.6909, 50.8503]], point: "#meetButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+  hours: { places: ["Lyon"], tap: [[7.262, 43.7045]], point: ".hoursChart", needs: { least: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 
