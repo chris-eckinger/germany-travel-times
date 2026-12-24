@@ -198,3 +198,9 @@ python3 $OLDPWD/ideas/medical-imaging/quicker_next_door.py $W
 # idea 5zzg: known walks as bounds for the direct walk (W/strip from station_places.mjs, see idea 5t); then on the map, HOMES = tile numbers
 for a in 0 240; do python3 $OLDPWD/ideas/medical-imaging/known_walks.py $W $a; done
 (cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -w -I. -I$T/../.. -o $W/known_walks_map ideas/medical-imaging/known_walks_map.c -lm); $W/known_walks_map $W/in 0 $HOMES
+# the same in other countries: F from export_fine.mjs (tiles, then days weekday)
+for c in netherlands norway france; do python3 $OLDPWD/ideas/medical-imaging/known_walks.py $W 240 $F $c 12000; done
+# from home to home: G = border strips of claude/always-on-timetables and claude/always-on-tiles, unpacked with walking/border_strip.py, two countries joined with walking/merge_walk_graphs.py
+(cd $OLDPWD && gcc -O2 -o $W/walks_between_homes ideas/medical-imaging/walks_between_homes.c); python3 $OLDPWD/ideas/medical-imaging/walks_between_homes.py $F $G/nl-be $W/walks_between_homes 200 netherlands,belgium
+# the patch in a page: apply known_walks.patch to web/ and engine/, and its web part to docs/trial (git apply --directory=docs/trial -p2); P = that working copy
+(cd $P && node $OLDPWD/ideas/medical-imaging/known_walks_page.js docs . $W/same to && node --max-old-space-size=11000 checks/site/full_search.mjs docs $W/same/questions.json $W/same/answers.json && node $OLDPWD/ideas/medical-imaging/known_walks_same.mjs $W/same/page.json $W/same/answers.json && node $OLDPWD/ideas/medical-imaging/known_walks_list.js docs . && node $OLDPWD/ideas/medical-imaging/known_walks_cost.js docs . 7)

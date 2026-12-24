@@ -1,0 +1,341 @@
+diff --git a/engine/list_results.c b/engine/list_results.c
+index d1b68b58..763122e5 100644
+--- a/engine/list_results.c
++++ b/engine/list_results.c
+@@ -167,7 +167,7 @@ int main(int argument_count, char **arguments) {
+     fprintf(stderr, "loaded in %.1f s: %d stations, %d tiles with %d access entries, %d places, %s\n", now_seconds() - started, stations, tile_count, entry_count, place_count,
+             deutschlandticket_only ? "Deutschlandticket only" : "all connections");
+ 
+-    int32_t *direct_walk = malloc(sizeof(int32_t) * (size_t)tile_count);
++    int32_t *direct_walk = malloc(sizeof(int32_t) * (size_t)tile_count), *walk_from_place = malloc(sizeof(int32_t) * (size_t)stations);
+     uint16_t *minutes = malloc(sizeof(uint16_t) * 24 * (size_t)tile_count);
+     const double to_radians = M_PI / 180e7, earth_radius_metres = 6371008.8, metres_per_second = 4.8 / 3.6, detour_factor = 1.33;
+     int32_t calculations = 0;
+@@ -188,6 +188,20 @@ int main(int argument_count, char **arguments) {
+                 const double seconds = ceil(metres * detour_factor / metres_per_second);
+                 direct_walk[tile] = seconds < DAY_SECONDS && !no_direct_walk ? (int32_t)seconds : NEVER;
+             }
++            // The walks to the stops that both ends share say more than the straight line (web/directwalk.js, keepWithinKnownWalks).
++            for (int32_t station = 0; station < stations; station++) walk_from_place[station] = -1;
++            for (int32_t entry = access_offsets[place]; entry < access_offsets[place + 1]; entry++) walk_from_place[access_stations[entry]] = access_seconds[entry];
++            if (!no_direct_walk) for (int32_t tile = 0; tile < tile_count; tile++) {
++                int32_t least = 0, most = NEVER;
++                for (int32_t entry = access_offsets[tile]; entry < access_offsets[tile + 1]; entry++) {
++                    const int32_t own = walk_from_place[access_stations[entry]], other = access_seconds[entry]; if (own < 0) continue;
++                    if (own + other < most) most = own + other;
++                    const int32_t apart = own > other ? own - other : other - own; if (apart > least) least = apart;
++                }
++                if (most == NEVER) continue;
++                const int32_t at_least = direct_walk[tile] < least ? least : direct_walk[tile], within = at_least > most ? most : at_least;
++                direct_walk[tile] = within < DAY_SECONDS ? within : NEVER;
++            }
+             int32_t result = scan(direction, access_offsets[place + 1] - access_offsets[place], access_stations + access_offsets[place], access_seconds + access_offsets[place], 1);
+             if (result < 0) { fprintf(stderr, "scan failed for tile %d: %d\n", place, result); return 1; }
+             evaluate_tiles(tile_count, access_offsets, access_stations, access_seconds, direct_walk, 0, minutes);
+diff --git a/web/directwalk.js b/web/directwalk.js
+index 91733bf6..8424c585 100644
+--- a/web/directwalk.js
++++ b/web/directwalk.js
+@@ -62,3 +62,24 @@ export function walkFrom(placeLatitudeE7, placeLongitudeE7, placeIsAbroad, gaps)
+     return seconds;
+   };
+ }
++
++// The walks to the stops that both ends share say more than the straight line: with the stop 5 minutes from one end and 20 from the
++// other, the ends are at least 15 and at most 25 minutes apart, whatever river or railway lies in between. directWalk is kept within that.
++// Where the two contradict each other (walks of different files), the way by the stop counts: somebody can walk it.
++// secondsFrom: the place's walking seconds by station (walksByStation), -1 for those not on its list. offsets, stations, seconds: the walks of the tiles.
++export function keepWithinKnownWalks(directWalk, count, offsets, stations, seconds, secondsFrom) {
++  for (let tile = 0; tile < count; tile++) {
++    let least = 0, most = NEVER;
++    for (let entry = offsets[tile]; entry < offsets[tile + 1]; entry++) {
++      const own = secondsFrom[stations[entry]]; if (own < 0) continue;
++      const other = seconds[entry]; if (own + other < most) most = own + other;
++      const apart = own > other ? own - other : other - own; if (apart > least) least = apart;
++    }
++    if (most === NEVER) continue;                                    // no stop in common
++    const within = Math.min(Math.max(directWalk[tile], least), most); directWalk[tile] = within < DAY_SECONDS ? within : NEVER;
++  }
++}
++export function walksByStation(stationCount, { stations, seconds }) {
++  const secondsFrom = new Int32Array(stationCount).fill(-1); for (let entry = 0; entry < stations.length; entry++) secondsFrom[stations[entry]] = seconds[entry];
++  return secondsFrom;
++}
+diff --git a/web/listwork.js b/web/listwork.js
+index 956ff841..de0fb9a1 100644
+--- a/web/listwork.js
++++ b/web/listwork.js
+@@ -32,7 +32,7 @@ export function createListWork(base) {
+       const rows = []; localOf.fill(-1);
+       eachTile(({ offsets, stations }, tile, at) => { if (groupOfTile[at] === group.part) for (let entry = offsets[tile]; entry < offsets[tile + 1]; entry++) if (localOf[stations[entry]] < 0) { localOf[stations[entry]] = 0; rows.push(stations[entry]); } });
+       rows.sort((one, other) => partOfRow[one] - partOfRow[other] || one - other); rows.forEach((row, local) => { localOf[row] = local; });
+-      Object.assign(group, { stationCount: rows.length, partsOfStations: [], tiles: new Uint32Array(group.count), numbers: new Uint32Array(group.count), latitudeE7: new Int32Array(group.count), longitudeE7: new Int32Array(group.count), offsets: new Int32Array(group.count + 1), stations: new Int32Array(group.entries), seconds: new Int32Array(group.entries) });
++      Object.assign(group, { rows: Int32Array.from(rows), stationCount: rows.length, partsOfStations: [], tiles: new Uint32Array(group.count), numbers: new Uint32Array(group.count), latitudeE7: new Int32Array(group.count), longitudeE7: new Int32Array(group.count), offsets: new Int32Array(group.count + 1), stations: new Int32Array(group.entries), seconds: new Int32Array(group.entries) });
+       for (let from = 0; from < rows.length;) { const part = partOfRow[rows[from]]; let to = from; while (to < rows.length && partOfRow[rows[to]] === part) to++; group.partsOfStations.push({ part, numbers: Uint32Array.from(rows.slice(from, to), (row) => numberOfRow[row]) }); parts.add(part); from = to; }
+       let next = 0, entryAt = 0;
+       eachTile((block, tile, at) => {
+@@ -95,7 +95,7 @@ export function createListWork(base) {
+     engine.use_profiles(known.direction === "from" ? 1 : 0, base.index().mostTakenOff, group.stationCount, countsAt, pairsAt, states);
+     new Int32Array(buffer, offsetsAt, count + 1).set(group.offsets); new Int32Array(buffer, stationsAt, group.stations.length).set(group.stations); new Int32Array(buffer, secondsAt, group.seconds.length).set(group.seconds);
+     const directWalk = new Int32Array(buffer, directWalkAt, count);
+-    if (work.isFar[place]) directWalk.fill(base.never); else base.fillDirectWalk(known, walks, group, work.kinds, directWalk);
++    if (work.isFar[place]) directWalk.fill(base.never); else base.fillDirectWalk(known, walks, work.region, group, work.kinds, directWalk);
+     engine.evaluate_tiles(count, offsetsAt, stationsAt, secondsAt, directWalkAt, 0, minutesAt);
+     const minutes = new Uint16Array(engine.memory.buffer, minutesAt, HOURS * count);
+     if (work.only) { const hours = minutes.slice(); postMessage({ type: "listHours", pass, place, hours }, [hours.buffer]); work.left--; return; }
+diff --git a/web/regionhelper.js b/web/regionhelper.js
+index 992fa273..8040cddc 100644
+--- a/web/regionhelper.js
++++ b/web/regionhelper.js
+@@ -4,7 +4,7 @@
+ import { settings } from "./settings.js";
+ import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
+ import { ofFeed } from "./countries.js";
+-import { walkFrom } from "./directwalk.js";
++import { keepWithinKnownWalks, walkFrom, walksByStation } from "./directwalk.js";
+ import { withWalks } from "./regions.js";
+ import { writeTimes } from "./shorttimes.js";
+ 
+@@ -167,8 +167,9 @@ function valuesAt(part, direction, list) {
+ }
+ 
+ // Door to door, 24 minutes for every tile. tiles: { count, latitudeE7, longitudeE7, isAbroad, offsets, stations, seconds }; place: { latitudeE7, longitudeE7, isAbroad, gaps }.
+-// The steps are cut so that neither the tiles nor their walking lists outgrow the room.
+-function evaluate(room, tiles, place) {
++// access: { stations, seconds } of the place, in the numbers of the tiles' stations, or null. The steps are cut so that neither the tiles nor their walking lists outgrow the room.
++function evaluate(room, tiles, place, access) {
++  const known = access && walksByStation(tiles.stations.reduce((most, station) => Math.max(most, station + 1), access.stations.reduce((most, station) => Math.max(most, station + 1), 0)), access);
+   const walk = walkFrom(place.latitudeE7, place.longitudeE7, place.isAbroad, place.gaps), minutes = new Uint16Array(tiles.count * HOURS);
+   for (let first = 0; first < tiles.count;) {
+     const from = tiles.offsets[first];
+@@ -178,6 +179,7 @@ function evaluate(room, tiles, place) {
+     for (let index = 0; index <= count; index++) offsets[index] = tiles.offsets[first + index] - from;
+     integers(room.stations, to - from).set(tiles.stations.subarray(from, to)); integers(room.seconds, to - from).set(tiles.seconds.subarray(from, to));
+     for (let index = 0; index < count; index++) walks[index] = walk(tiles.latitudeE7[first + index], tiles.longitudeE7[first + index], tiles.isAbroad[first + index] === 1);
++    if (known) keepWithinKnownWalks(walks, count, offsets, integers(room.stations, to - from), integers(room.seconds, to - from), known);
+     engine.evaluate_tiles(count, room.offsets, room.stations, room.seconds, room.walks, EXACT_RULE, room.minutes);
+     minutes.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
+     first += count;
+@@ -197,7 +199,7 @@ const jobs = {
+   async surroundings({ part: wanted, direction, access, tiles, place }) {
+     const part = await load(wanted);
+     search(part, 0, direction, access, []);
+-    return { values: valuesAt(part, direction, leavingCrossings(part, direction)), minutes: tiles ? evaluate(part.room, tiles, place) : null };
++    return { values: valuesAt(part, direction, leavingCrossings(part, direction)), minutes: tiles ? evaluate(part.room, tiles, place, access) : null };
+   },
+   // withLeaving: also the values it has for the crossings where rides leave a region.
+   async shared({ part: wanted, direction, given, regionsOfPairs, withLeaving = false }) {
+@@ -212,13 +214,13 @@ const jobs = {
+     const started = performance.now(), part = await load(wanted), loaded = performance.now();
+     search(part, direction === FROM_PLACE ? 1 : 0, direction, access, [given]);
+     passed = token;
+-    return { values: valuesAt(part, direction, leavingCrossings(part, direction)), minutes: tiles ? evaluate(part.room, tiles, place) : null, loadSeconds: (loaded - started) / 1000, searchSeconds: (performance.now() - loaded) / 1000 };
++    return { values: valuesAt(part, direction, leavingCrossings(part, direction)), minutes: tiles ? evaluate(part.room, tiles, place, access) : null, loadSeconds: (loaded - started) / 1000, searchSeconds: (performance.now() - loaded) / 1000 };
+   },
+   // handOver: stations of this region whose profiles are needed for tiles that reach stations of several regions.
+   async region({ part: wanted, direction, access, given, tiles, place, handOver, token = 0 }) {
+     const started = performance.now(), before = held, part = await load(wanted), isDone = token > 0 && token === passed && before === part;
+     if (!isDone) search(part, direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
+-    const searched = performance.now(), minutes = evaluate(part.room, tiles, place);
++    const searched = performance.now(), minutes = evaluate(part.room, tiles, place, access);
+     let profiles = null;
+     if (handOver.length) {
+       const list = put(handOver), lengths = allocate(4 * handOver.length), total = engine.gather_profiles(handOver.length, list, lengths, 0), pairs = allocate(8 * total);
+@@ -261,7 +263,7 @@ const jobs = {
+     return { profiles };
+   },
+   // The tiles that reach stations of several regions: no timetable, only the profiles the regions handed over, one list after another.
+-  async between({ direction, profiles, tiles, place, mostEntries }) {
++  async between({ direction, profiles, tiles, place, access, mostEntries }) {
+     held = null; engine.reset_engine();
+     const count = profiles.reduce((sum, { lengths }) => sum + lengths.length, 0);
+     check(engine.set_stations(count, put(new Int32Array(count + 1)), put([0]), put([0]))); check(engine.set_change_times(put(new Int32Array((count >> 2) + 1)), rows.length / 4, put(rows)));      // the real change times: their longest says how far the engine looks for an earlier arrival
+@@ -269,7 +271,7 @@ const jobs = {
+     engine.clear_profiles(direction);
+     let first = 0;
+     for (const [length, lengths, pairs] of lists) { check(engine.put_profiles(first, length, lengths, pairs)); first += length; }
+-    return { minutes: evaluate(room, tiles, place) };
++    return { minutes: evaluate(room, tiles, place, access) };
+   },
+ };
+ // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
+diff --git a/web/regionmap.js b/web/regionmap.js
+index df019d63..1212a3e9 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -541,7 +541,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     if (one.isLookedUp) { for (const [part, times] of raw.entries()) if (times && !one.raw[part]) one.raw[part] = times; return; }      // the store was slow and a search is under way: these are final already
+     Object.assign(one, { raw, keptParts: parts, isPart: true, isLookedUp: true, position: about.position, isHome: about.isHome, access: about.access }); announcePlace(one);
+   }
+-  const announcePlace = (one) => workers.forEach((worker, number) => worker.postMessage({ type: "place", place: one.identifier, position: one.position, direction: one.job.direction, isHome: one.isHome, worksOutWalks: number === one.identifier % workers.length }));
++  const announcePlace = (one) => workers.forEach((worker, number) => worker.postMessage({ type: "place", place: one.identifier, position: one.position, access: one.access, direction: one.job.direction, isHome: one.isHome, worksOutWalks: number === one.identifier % workers.length }));
+ 
+   // Only once the sets are known: a worker would wait for them, and everything behind it too.
+   function askAccess(one) { const region = regionOf(one.job.tile); loadingRegions().then(() => workerFor(region).postMessage({ type: "accessOf", place: one.identifier, region, candidates: [[positionOf(one.job.tile), isSmallTile(one.job.tile) ? 9 : 8]] })).catch((error) => fail(error.message || error)); }
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 7d5fcd66..188fc2ec 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -286,6 +286,13 @@ function accessOfPlace(tile) {
+   return access;
+ }
+ 
++// The place's walks in the numbers of the group of tiles between regions; null when it has none to a station of that group.
++function accessBetween(access) {
++  const stations = [], seconds = [];
++  groups[regions.regions.length].global.forEach((station, number) => { const own = access.get(regionOfStation[station]), at = own ? own.stations.indexOf(numberInRegion[station]) : -1; if (at >= 0) { stations.push(number); seconds.push(own.seconds[at]); } });
++  return stations.length ? { stations, seconds } : null;
++}
++
+ async function calculate(message) {
+   const { identifier, tile } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, between = regions.regions.length;
+   const direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessOfPlace(tile);
+@@ -381,7 +388,7 @@ async function calculate(message) {
+   }
+ 
+   // 4. The tiles between regions.
+-  if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, mostEntries: groups[between].mostEntries })).minutes);
++  if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, access: accessBetween(access), mostEntries: groups[between].mostEntries })).minutes);
+   const all = seconds(), share = searchSeconds / Math.max(searchSeconds + tilesSeconds, 1e-9);     // the helpers work side by side: their times stand for shares
+   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
+   report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes(), ...(joins.size ? { rounds } : {}) }, [minutes.buffer]);
+diff --git a/web/settings.js b/web/settings.js
+index 19ceedd9..2a5e06c6 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -72,7 +72,7 @@ export const settings = {
+   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
+   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
+-  resultsNumber: 2,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
++  resultsNumber: 3,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
+   nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
+   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+diff --git a/web/tileworker.js b/web/tileworker.js
+index a58af97d..310fdc07 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -1,6 +1,6 @@
+ // Works out the tiles of some regions for the page, from the profiles of the places. Holds no timetable.
+ // In:  { type: "start", index, folder, engineFile, unpackedMost, widestGap, walkingKilometresPerHour, detourFactor }
+-//      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
++//      { type: "place", place, position: [latitudeE7, longitudeE7], access: { stations, seconds }, direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
+ //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
+ //      { type: "sets", tileSets }         the additional sets (regionsets.js), once, before any work for a place
+ //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, stations, numbers, bytes } (shorttimes.js) or { region, packed }, ...] }   of the regions in needs, in their order
+@@ -13,6 +13,7 @@
+ //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
+ //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
+ // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
++import { keepWithinKnownWalks } from "./directwalk.js";
+ import { createListWork } from "./listwork.js";
+ import { download, fetchDataFile, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+@@ -190,8 +191,22 @@ async function walksFrom([placeLatitude, placeLongitude], isHome) {
+   }
+   return { reached, rays, metresPerUnit, eastPerUnit };
+ }
+-// kinds: those of all tiles of the region, for a list's groups; a block brings its own.
+-function fillDirectWalk(place, walks, block, kinds, directWalk) {
++// The place's walking seconds to the stations a region can reach, by their number there; null when it reaches none of them. One table for all, cleared by the next call.
++let secondsFrom = new Int32Array(0), filled = [];
++function walksInRegion(place, region) {
++  for (const station of filled) secondsFrom[station] = -1; filled = [];
++  const { needs } = index.regions[region]; let before = 0;
++  for (const need of needs) {
++    const { firstStation, stations } = index.regions[need];
++    place.access.stations.forEach((station, at) => { if (station >= firstStation && station < firstStation + stations) filled.push([before + station - firstStation, place.access.seconds[at]]); });
++    before += stations;
++  }
++  if (secondsFrom.length < before) secondsFrom = new Int32Array(before).fill(-1);
++  filled = filled.map(([station, seconds]) => { secondsFrom[station] = seconds; return station; });
++  return filled.length ? secondsFrom : null;
++}
++// kinds: those of all tiles of the region, for a list's groups; a block brings its own. A group also has rows: the number in the region of each of its stations.
++function fillDirectWalk(place, walks, region, block, kinds, directWalk) {
+   const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6, [placeLatitudeE7, placeLongitudeE7] = place.position, placeLatitude = placeLatitudeE7 * toRadians, placeLongitude = placeLongitudeE7 * toRadians, placeCosine = Math.cos(placeLatitude);
+   for (let tile = 0; tile < block.count; tile++) {
+     const latitude = block.latitudeE7[tile] * toRadians, longitude = block.longitudeE7[tile] * toRadians;
+@@ -204,6 +219,9 @@ function fillDirectWalk(place, walks, block, kinds, directWalk) {
+       if (Math.hypot(north, east) > walks.reached[ray] + 530) directWalk[tile] = NEVER;
+     }
+   }
++  const known = place.access && walksInRegion(place, region); if (!known) return;
++  const own = block.rows ? block.rows.map((row) => known[row]) : known;
++  if (!block.rows || own.some((seconds) => seconds >= 0)) keepWithinKnownWalks(directWalk, block.count, block.offsets, block.stations, block.seconds, own);
+ }
+ 
+ let floor = 0;
+@@ -255,7 +273,7 @@ async function work({ place: name, region, classes, profiles }) {
+     engine.release_from(blocksFloor);
+     const { count } = block, offsets = room(4 * count + 4), stations = room(4 * block.stations.length), seconds = room(4 * block.seconds.length), directWalk = room(4 * count), minutes = room(48 * count), memory = engine.memory.buffer;
+     new Int32Array(memory, offsets, count + 1).set(block.offsets); new Int32Array(memory, stations, block.stations.length).set(block.stations); new Int32Array(memory, seconds, block.seconds.length).set(block.seconds);
+-    fillDirectWalk(place, walks, block, null, new Int32Array(memory, directWalk, count));
++    fillDirectWalk(place, walks, region, block, null, new Int32Array(memory, directWalk, count));
+     engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
+     parts[classes[position]] = new Uint16Array(memory, minutes, 24 * count).slice();
+   });
+@@ -272,7 +290,7 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
+   new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
+   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
+   const directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
+-  fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
++  fillDirectWalk(place, walks, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+   engine.waits_of_tile(entries, stations, seconds, directWalk[0], out);
+   postMessage({ type: "waits", place: name, tile, seconds: new Int32Array(memory, out, 24).slice() });
+ }
+@@ -283,7 +301,7 @@ const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 1
+ async function endWalks({ place: name, region, classes: [own], at, tile, profiles }) {
+   const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from";
+   const begin = block.offsets[at], walks = Array.from(block.seconds.subarray(begin, block.offsets[at + 1])), directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
+-  fillDirectWalk(place, known, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
++  fillDirectWalk(place, known, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+   // Each station as its rides in the order of the last moment to set out: until, the moment; arrival, at the other end.
+   const takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
+   const rides = walks.map((walk, entry) => {
+diff --git a/web/worker.js b/web/worker.js
+index cc9a3024..d0647e4d 100644
+--- a/web/worker.js
++++ b/web/worker.js
+@@ -230,7 +230,19 @@ function lookForGaps(placeTile) {
+   return gaps;
+ }
+ 
+-function fillDirectWalk(placeTile, first, count, chosen) {
++// known: the place's walking seconds by station (a Map), see keepWithinKnownWalks in directwalk.js. The walks of the tiles lie packed in the engine.
++function keepWithinWalksOf(tile, seconds, known) {
++  const count = engine.walks_of(tile, room.placeStations, room.placeSeconds), { buffer } = engine.memory, stations = new Int32Array(buffer, room.placeStations, Math.max(count, 0)), walks = new Int32Array(buffer, room.placeSeconds, Math.max(count, 0));
++  let least = 0, most = NEVER;
++  for (let entry = 0; entry < count; entry++) { const own = known.get(stations[entry]); if (own === undefined) continue; const other = walks[entry]; most = Math.min(most, own + other); least = Math.max(least, Math.abs(own - other)); }
++  if (most === NEVER) return seconds;
++  const within = Math.min(Math.max(seconds, least), most); return within < DAY_SECONDS ? within : NEVER;
++}
++function walksOfPlace(tile) {
++  const count = engine.walks_of(tile, room.placeStations, room.placeSeconds), stations = new Int32Array(engine.memory.buffer, room.placeStations, Math.max(count, 0)), seconds = new Int32Array(engine.memory.buffer, room.placeSeconds, Math.max(count, 0));
++  return new Map(Array.from(stations, (station, entry) => [station, seconds[entry]]));
++}
++function fillDirectWalk(placeTile, first, count, chosen, known) {
+   const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6;
+   const placeLatitude = tiles.latitudeE7[placeTile] * toRadians, placeLongitude = tiles.longitudeE7[placeTile] * toRadians, placeCosine = Math.cos(placeLatitude);
+   const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count);
+@@ -250,16 +262,17 @@ function fillDirectWalk(placeTile, first, count, chosen) {
+       const ray = Math.round((Math.atan2(north, east) / (2 * Math.PI) + 1) * rays) % rays;
+       if (Math.hypot(north, east) > reached[ray] + 530) directWalk[index] = NEVER;                  // the middle of a tile may lie a little behind its edge
+     }
++    if (known.size && seconds < DAY_SECONDS) directWalk[index] = keepWithinWalksOf(tile, directWalk[index], known);
+   }
+ }
+ 
+ // Door to door by the exact rule, in steps. chosen: a list of tiles in any order, or null for all tiles. minutes gets 24 values per tile, in the list's order.
+ function evaluate(placeTile, chosen, minutes, reportProgress) {
+-  const total = chosen ? chosen.length : tiles.count, step = settings.tilesPerEvaluationStep;
++  const total = chosen ? chosen.length : tiles.count, step = settings.tilesPerEvaluationStep, known = walksOfPlace(placeTile);
+   for (let first = 0; first < total; first += step) {
+     const count = Math.min(step, total - first);
+     if (chosen) new Int32Array(engine.memory.buffer, room.chosen, count).set(chosen.subarray(first, first + count));
+-    fillDirectWalk(placeTile, first, count, chosen);
++    fillDirectWalk(placeTile, first, count, chosen, known);
+     if (engine.evaluate_walks(count, chosen ? room.chosen : 0, first, room.directWalk, room.minutes) !== 0) throw new Error("The tiles do not fit the engine");
+     minutes.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
+     if (reportProgress) reportProgress(first + count);

@@ -1,4 +1,4 @@
-// node --max-old-space-size=11000 export_fine.mjs SITE OUT [tiles]: as export_inputs.mjs (branch claude/research-search), with small tiles in all countries, their H3 ids, and two or three kinds of day. Lies beside a folder "web" of the page (branch claude/equal-countries-ui).
+// node --max-old-space-size=11000 export_fine.mjs SITE OUT [tiles|days] [KIND,KIND...]: as export_inputs.mjs (branch claude/research-search), with small tiles in all countries, their H3 ids, and two or three kinds of day. Lies beside a folder "web" of the page (branch claude/equal-countries-ui).
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const site = path.resolve(process.argv[2]), output = path.resolve(process.argv[3]), web = path.join(path.dirname(fileURLToPath(import.meta.url)), "web");
 fs.mkdirSync(output, { recursive: true });
@@ -24,7 +24,7 @@ const read = async (file) => { const container = D.readContainerDirectory(await 
 const manifest = JSON.parse(fs.readFileSync(site + "/manifest.json")), index = await C.loadCountryIndex(manifest); index.sets = [];
 const countries = C.describeCountries(index, Object.keys(index.countries), manifest, true), canonical = await C.loadCanonicalStations(countries); console.log(countries.keys.join(" "));
 if (process.argv[4] !== "tiles") {
-  for (const kind of ["weekday", "saturday", "sunday"]) {
+  for (const kind of (process.argv[5] || "weekday,saturday,sunday").split(",").filter(Boolean)) {
     const joined = await C.openJoinedTimetable(countries, manifest.days[kind].file.file, kind, canonical, "all"), arrays = {};
     const lists = await joined.fill((name, type, count) => { arrays[name] = new type(count); return () => arrays[name]; });
     for (const [name, values] of Object.entries(lists)) arrays[name] = Int32Array.from(values);
@@ -32,6 +32,10 @@ if (process.argv[4] !== "tiles") {
   }
   const paths = await C.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes = await C.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
   write("footpaths.bin", { footpath_offsets: paths.offsets, footpath_targets: paths.targets, footpath_seconds: Uint16Array.from(paths.seconds) });
+  const lat = new Int32Array(countries.stationCount), lon = new Int32Array(countries.stationCount);
+  const own = await read(manifest.stations.file.file); lat.set(own.latitude_e7); lon.set(own.longitude_e7);
+  for (const part of countries.parts) { const one = await read(part.stations.file || part.stations.file.file); const at = part.offset ?? part.stationOffset; if (at === undefined) throw new Error(Object.keys(part).join()); lat.set(one.latitude_e7, at); lon.set(one.longitude_e7, at); }
+  write("where.bin", { latitude_e7: lat, longitude_e7: lon }); fs.writeFileSync(output + "/parts.json", JSON.stringify(countries.parts.map((part) => [part.key, part.offset ?? part.stationOffset])));
   write("stations.bin", { change_row: changes.stationRows, change_rows: changes.rows });
 } else {
   const tiles = await T.addCountryTiles(await T.loadTiles(manifest, () => {}, "mixed"), countries, canonical, () => {});

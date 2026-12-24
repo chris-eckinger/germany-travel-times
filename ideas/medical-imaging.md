@@ -68,7 +68,7 @@
 | 5zzd | The same grey looks different beside other colours | calculation, confirms the trial `legendcolours=map` of the reading-maps session | today half of the colours on open land are nearest to a shorter time in the legend; with that trial none |
 | 5zze | The warning that comes every time (medicine warnings in hospitals) | support for the trial `gaps=near` of the astronomy ideas | the sentence about Delmenhorst takes a third of the card's text, in Göttingen too; a study with 112 doctors and nurses shows that repeated warnings are heeded less |
 | 5zzf | **Other hours for each place of a list,** as neighbouring slices in MRI leave out different lines | method, works, but no gain over the golden order (5b) | one hour for each of 47 places: 93 to 95% of the colours right, with the same hour for all 88 to 92%; the golden order gets there with 6 searches |
-| 5zzg | **Known walks tell when something is in the way:** the direct walk from door to door (line × 1.33) kept between what the known walks to shared stops allow | method, truer times, no new data | 1 to 3 km: off by over 5 minutes in 6.7 instead of 14.5% of the walks; for 25 of 96 homes ten or more tiles change by 5 minutes or more |
+| 5zzg | **Known walks tell when something is in the way:** the direct walk from door to door (line × 1.33) kept between what the known walks to shared stops allow | method, truer times, no new data | 1 to 3 km: off by over 5 minutes in 6.7 instead of 14.5% of the walks; for 25 of 96 homes ten or more tiles change by 5 minutes or more. From home to home, in three countries: 21 to 24 instead of 28 to 33%. **Built, as a patch** |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1971,14 +1971,37 @@ In fewer than 1 of 10,000 pairs a real walk broke a bound by more than 20 second
 
 **What it changes on the map** (`known_walks_map.c`; "to", Monday to Thursday, "Overall"; 96 homes drawn by where people live). It is very uneven. For 25 of the 96 homes ten or more tiles change by at least 5 minutes; for 36 not a single one does. On average 81 tiles change by a minute or more, 27 by five or more, 14 get another colour. It is mostly homes in thinly settled country (173 tiles within an hour's walk in the middle case, against 318 for the others), probably because in a city a bus or train is quicker anyway. Largest changes: 31 minutes slower, 24 quicker.
 
-**What it would take.** A few lines in the engine, where it goes through each tile's walks to stops anyway: with the place's own walks at hand, keep the direct walk between the largest difference and the smallest sum. The page gives its copy of the walks back once the engine has them, so it cannot be done in the page alone. Ready-made lists would have to be calculated again, or they differ by these tiles.
+**In other countries, and from home to home** (`walks_between_homes.py`, `walks_between_homes.c`). A stop lies on better paths than a home does. So the test was repeated between tiles, with the real walks calculated over the path data kept for the borders. Homes drawn by residents, up to 400 tiles within 12 km each, only pairs with a shared stop:
+
+| Where | Pairs | Share with a stop in common | Off by over 5 minutes at 1 to 3 km: line / between the bounds | At up to 1 km | A real walk broke a bound by over 2 minutes |
+|---|---|---|---|---|---|
+| Netherlands, near the border and the ferry ports | 50,074 | 63% | 28.2 / 21.4% | 16.2 / 10.4% | 0.04% |
+| Norway, near the border and the ports | 12,946 | 54 | 29.8 / 22.9 | 19.8 / 12.4 | 0.06 |
+| Northern France, near the border | 71,137 | 89 | 32.6 / 24.4 | 23.2 / 13.8 | 0.12 |
+| From the Netherlands to Belgium and back | 45,638 | 74 | 47.5 / 39.3 | 56 pairs only | 0.00 |
+| From Norway to Sweden and back | 3,938 (16 homes) | 97 | 44 pairs only | none | 0.00 |
+
+So between homes about a quarter of the large errors go, not half as between stop and home. It helps with small tiles and with medium ones alike.
+
+**When the bounds contradict each other** (the lower above the upper, from rounding or walks of different files): in 0.00 to 0.04% of the pairs between homes, 0.03 to 0.09% in the test with stops. Fixed rule: the way by the stop counts. In 1,194 such pairs its middle error was 0.4 (Netherlands), 0.6 (Norway) and 0.8 minutes (France), against 2.0, 1.7 and 3.9 for the straight line.
+
+**Built** (`known_walks.patch`, against 714e386e; it also fits c5d0fa03). The first version of this note said it needs the engine. That holds only for the older page; the page of today has the walks at hand. No line of the engine changes, only the direct walks handed to it: in the map's worker, in long lists, in the search by regions, in the older page and in the native program for ready-made lists.
+- *Same values everywhere.* 8 places in the Netherlands, Belgium, Norway, France and Germany, four of them at a border, both directions, 8,720 tiles around them, 24 hours: the page and the search without regions agree in all 418,560 values. Six places as an ordinary and as a long list: the same in 2,520 tiles. The native program agrees at five of the eight places. At the other three (Ålesund, Halden, Flensburg) it differs where the straight line crosses open water: it never had the page's rule for that.
+- *Cost at phone size.* 6 to 25 ms more for all tiles of the picture together (90,000 to 198,000). First colours changed by -0.2 to +0.3 s, which is the usual spread of this measurement; memory is the same. Not measured on a real phone.
+- *What browsers have kept* is calculated anew: the patch raises `resultsNumber`.
+
+**Where it shows most: at night by the water.** Where the straight line crosses open water, the page used to offer no walk at all. If both ends share a stop, there is a way round, and now it counts. Near Ålesund a tile was 5 hours 5 minutes away at midnight, because one had to wait for the first bus; on foot it is 1 hour 9.
+
+**Uphill and downhill.** The walks with slopes store the mean of up and down for both directions, so the bounds stay right. If the two ever differ, the place's walk to the stop and the tile's walk from it must be taken in the direction of the trip.
+
+**If walks one day start at the houses** instead of the middle of a tile, the straight line must start at the same point.
 
 **Where it breaks down**
 - Only tiles that share a listed stop with the home gain (listed are all stops within 800 m, the 3 nearest beyond, and the nearest train station). The others keep the line.
 - The bounds are not the exact walk. Of the walks with something in the way, about every fifth is still off by over 5 minutes.
-- It takes the walk there and back as equally long.
-- A stop is not a home. Pairs beyond 3 km are mostly a tile and one of its nearest stops, which favours short ways: that the line is 7 minutes too long there is no reason to change the 1.33.
-- Not tried: other countries, the small tiles, the time it costs in the browser.
+- In the first table pairs beyond 3 km are mostly a tile and one of its nearest stops, which favours short ways: that the line is 7 minutes too long there is no reason to change the 1.33.
+- A station that two countries share has two points, one from each timetable, in the middle case 20 m apart. That was not looked at alone; the border tests above include such stations.
+- `engine/tile_matrix.c` and `checks/tiles_host.mjs` have a direct walk of their own, without this rule.
 
 ## 6. Tried and dropped
 
