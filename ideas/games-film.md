@@ -43,6 +43,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 36 | **Own marks on the map:** find a spot again and see its time change | method (map pins in open-world games), suggestion, trial built | in a small test with simulated readers all ten looked for a way to remember a spot, and several would have made it a place by mistake, which changes every average |
 | 37 | **One place alone:** see the map through one of the group, and back | method (switching between the characters of a group), suggestion, trial built | today only by setting the weights of all others to 0; with the trial one tap, the new map stands after 0.5 to 1.0 s |
 | 38 | **"Why did I lose?"** One line that explains a surprisingly long time | method (the replay after a defeat), measured, dropped | 3 to 7% of inhabited spots take much longer than usual for their distance; the two reasons the page could name explain only 33 to 46% of these |
+| 39 | **"What do you want to play?"** Doors at the start: a place to meet, a place to live, a day trip | method (choice of scenario in strategy games), looked up, dropped | the page already starts with the settings for meeting; the other doors would change one switch each, and the map only a little |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1124,6 +1125,22 @@ These seconds come from a slow test computer without a graphics chip; how long i
 **Limits.** Few surprising spots (52 in all), three cities, one direction and day. The limits "1.5 times" and "half" are my choice.
 
 **Next to it:** which places are surprisingly near or far for their distance is measured in `ideas/medical-imaging.md`, 5l.
+
+## 39. "What do you want to play?" Doors at the start (strategy games): dropped
+
+**The principle.** Many strategy games open with a few scenarios. Whoever picks one gets the right settings and need not know the switches. (General knowledge, no source read.)
+
+**Here.** Three doors before the first place: a place to meet, a place to live, a day trip.
+
+| Door | What it would have to set | Today |
+|---|---|---|
+| A place to meet | from the places, Monday to Thursday | is the setting at the start |
+| A place to live | to the places | one switch |
+| A day trip | Saturday or Sunday | one switch |
+
+**What the switches change** was measured by the session on astronomy (`ideas/astro-physics.md`, 14, not repeated here): for lists of 8 cities the map of the wrong direction still has 88% of the tiles in the right colour, that of the wrong day 85 to 89%.
+
+**Dropped.** A question before the first tap costs every visitor a step and spares some of them one switch. The way back exists already: whoever looks "to the places" with two or more places is asked whether they are looking for a place to meet.
 
 ## Reading: what is read and what is open
 
