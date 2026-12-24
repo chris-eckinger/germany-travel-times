@@ -47,3 +47,19 @@ Single trips read from the page itself (`long_card2.cjs`), compared with the sen
 | Calais, Dover | "Good hours to leave Calais: 23:00 to 7:00" | 15:00 is the quickest hour of all (2 h 45) |
 
 Fine: conversion of the clocks both ways (Calais, Dover, London), Cologne and Bonn, Tornio and Haparanda, rare trips to Durness and Inari without error, all four kinds of day and both directions switched with the card open, the card at 360 x 640 (scrolls, nothing cut off sideways).
+
+## The last trip again: 06dd562a (not live yet)
+
+31 pairs there and back, most of them not in the page's own check, some also on a Friday, Saturday or Sunday; sentences laid beside the page's single trips (`last_trips.cjs`, `last_trips_rare.cjs`; the rule alone: `last_trip_rule.mjs <trips.js>`).
+
+| Point | Result |
+|---|---|
+| Dover to Calais, 13:18 | repaired: no sentence, usual trips go on in the night |
+| Freiburg, Todtnauberg and Colmar | repaired: 19:37 there, 19:39 back; Colmar 21:32 there, 22:51 back |
+| After midnight (London, Cologne, Copenhagen on a Friday) | repaired: "Trips go on after midnight." |
+| Good hours (Inari, Calais) | repaired: no sentence where trips are rare or hours differ much |
+| Clocks (Calais, Dublin, Lulea and Tornio, Selfoss, Larnaca, Turda) | right at both ends |
+| **New: rare trips** | **"Trips all night." is wrong: Lairg to Durness (one trip in the afternoon, 16:16), Inari to Utsjoki (last one 17:06, 21 hours long), Lairg and Tongue** |
+| New: "Later only a slow one" | often there are several, and a late one is named: Todtnauberg to Freiburg names 22:09, arrives 4:07, but 20:12 arrives 22:58 |
+
+Cause of the wrong "all night": with fewer than two trips of usual length from noon on (or none after 18:00) the rule finds no wait at all and takes that for no long wait.

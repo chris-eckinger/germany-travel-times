@@ -1,0 +1,2 @@
+const {lastTripOf:f}=await import(process.argv[2]);const h=x=>x*3600,t=a=>a.flatMap(([l,d])=>[h(l),h(l+d)]);
+for(const [n,a] of [["one 14:00",[[14,2]]],["8:00 and 14:00",[[8,2],[14,2]]],["7,12,17",[[7,2],[12,2],[17,2]]],["15:00 usual, 20:00 slow",[[8,2],[15,2],[20,9]]]])console.log(n,"Mon-Thu:",JSON.stringify(f(t(a),"from",true)),"other day:",JSON.stringify(f(t(a),"from",false)),"to:",JSON.stringify(f(t([...a,...a.map(([l,d])=>[l+24,d])]),"to",true)));
