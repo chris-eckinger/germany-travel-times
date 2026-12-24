@@ -1,0 +1,26 @@
+{
+ "by_line": {
+  "germany": [
+   {"line": "S5", "company": "S-Bahn Hamburg", "station": "Hamburg, Neugraben", "source": "Stade - Neugraben - Elbgaustraße: de.wikipedia.org/wiki/Bahnhof_Hamburg-Neugraben"},
+   {"line": "S5", "company": "Die Länderbahn GmbH", "station": "Gößnitz", "source": "direct Leipzig - Glauchau - Zwickau while Werdau is closed, planned until 20 February 2027: laenderbahn.com/sbahnmitteldeutschland/reiseinformationen/werdau"},
+   {"line": "RB2", "company": "vogtlandbahn - Die Länderbahn GmbH DLB", "station": "Zwickau, Hauptbahnhof", "source": "one train in the operator's timetable of 13 December 2026: laenderbahn.com, 2026-12_RB-2_Web.pdf"},
+   {"line": "S31", "company": "Albtal-Verkehrs-Gesellschaft", "station": "Ubstadt Ort", "source": "S31 and S32 run coupled Karlsruhe - Ubstadt as a rule: KVV, Nahverkehrsplan 2026"},
+   {"line": "S32", "company": "Albtal-Verkehrs-Gesellschaft", "station": "Ubstadt Ort", "source": "the same"},
+   {"line": "RE22", "company": "agilis-Schnellzug", "station": "Regensburg Hbf", "source": "Nuremberg - Munich airport without a change: microsites.bahn.de, Flughafenverkehr"},
+   {"line": "RE22", "company": "800767 DB Regio AG Bayern", "station": "Regensburg Hbf", "source": "the same"}
+  ]
+ },
+ "by_numbers": {"czechia": "czechia-one-train.txt"},
+ "not_by_same_number": {"great-britain": "the numbers are headcodes, used several times a day"},
+ "refused": [
+  "Netherlands, S79 at Utrecht Centraal (18 weekday, 70 Saturday, 72 Sunday or so): in the evening and at the weekend Tiel - Utrecht and Utrecht - Leiden are two lines that end there (NS, Adviesaanvraag Dienstregeling 2027, list of lines)",
+  "Netherlands, RE6 at Winschoten (14 weekday): change needed Monday to Friday except the first two and last two trains, which the file has in one piece (treinreiziger.nl, 28 August 2026)",
+  "Netherlands, RS11 at Venlo (up to 5): late trains, works on the Maaslijn, changed numbers; no source found",
+  "Denmark, Tønder (8 weekday, 8 Saturday): starred 'Togskifte' in the operator's timetable 50 of 13 December 2026",
+  "Denmark, Skjern (14 weekday, 19 Saturday): timetable 51 marks trains that run through as 'Samme tog'; at Skjern none is marked",
+  "Germany, S5 at Berlin-Mahlsdorf (20 weekday, evening): the operator's timetable of 13 December 2026 tells passengers to change there",
+  "Germany, S5X at Gößnitz (2): ends there for now (operator)",
+  "Czechia, S6 at Frýdlant nad Ostravicí (16), M2 at Přerov (7), S9 at Praha hl. n. (3) and others: the line timetables name the trains that run through, these are not among them",
+  "All single cases that only fit by their times (Germany about 65 a day, France 14, Belgium 2, Netherlands 4, Spain R16): no source looked up"
+ ]
+}
