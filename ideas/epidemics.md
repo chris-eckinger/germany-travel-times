@@ -8,6 +8,9 @@ Working note, begun 24 December 2026. `SPEC.md` ranks above it. Nothing here is 
 |---|---|---|---|---|
 | 1 | **Effective distance:** measured along the main routes, a chaotic spread becomes a circle | answer to a question | our minutes *are* such a distance already; as a quick estimate it is clearly worse than the table of stations | dropped |
 | 2 | **Who is reached last?** In a group mostly the same person, at all good places | finding, better decisions | three people from all of Germany: the same person has the longest trip at every place within 15 min of the best in 74% of the groups; another one last costs everybody 28 min | a sentence on the tile's card could say it; suggestion |
+| 3 | **Forecast from the first few cases:** which calculated tiles tell most about the rest? | method, finding | ten well-chosen tiles give all others to 8 min; the best-linked places are the worst choice | for the sessions on estimates; not a speed-up by itself |
+| 4 | **Finding the origin:** how many travel times give away where somebody lives? | rule for anything shared | one time: about 200,000 residents fit; three times to the minute: about 450 | rule: share one spot, or round |
+| 5 | **The influenza of 1889 took the train** | story, tested | the French dates agree only weakly with today's travel times | dropped |
 
 **How the field thinks.** An outbreak looks chaotic on a map because people do not travel evenly in all directions. Measured by how closely places are linked, it becomes a simple wave: the closely linked are reached first, the edge last, almost wherever it begins. So the field asks less "how far?" than "how well linked is this place in general?".
 
@@ -67,6 +70,64 @@ The rows were measured on different samples; the distance between 23 and 2 minut
 
 **Would a visitor notice it, and miss it?** Notice yes, one line. Miss it probably not. It is worth a trial with readers only together with the difference per person on the card.
 
+## 3. Forecast from the first few cases: which tiles tell most about the rest?
+
+**Principle.** From the first places reached one forecasts the others, because the same places are always early or late together. Which places to watch is a question of its own.
+
+**Test** (`first_cases.py`). Germany, Mon-Thu average, 6,000 tiles drawn by residents. Learnt from 800 starts, judged on 400 others, only tiles over 60 km from the start. For a new start the exact times at a few tiles are known, all others are estimated from them.
+
+| Tiles known | Chosen one after the other: middle error (worst tenth from) | Drawn by residents | The best-linked ones |
+|---|---|---|---|
+| 1 | 66 min (172) | 73 (183) | 69 (170) |
+| 3 | 23 min (68) | 37 (121) | 70 (170) |
+| 5 | 13 min (44) | 21 (79) | 63 (160) |
+| **10** | **8 min (26)** | 11 (45) | **63 (157)** |
+| 20 | 6 min (18) | 6 (23) | 26 (83) |
+| 100 | 3 min (10) | 3 (10) | 12 (49) |
+
+- **Choosing well pays off up to about ten tiles.** From 20 on, drawing by residents is nearly as good.
+- **The best-linked places are the worst choice.** Most of them lie close together around Frankfurt and all say the same. The ten chosen ones are spread over the country, one per region: near Mannheim, Minden, Halle, Ingolstadt, Hamburg, Köln, Würzburg, the Black Forest, Dresden, Oldenburg.
+- The field is divided here. For the cholera in South Africa well-linked observers found the origin better than random ones ([Li and others 2020](https://arxiv.org/abs/2011.00138), main parts). [Colman and others 2019](https://doi.org/10.1371/journal.pcbi.1007517) advise spreading them out where a network falls into regions. Our map behaves like the second case.
+
+**What it means here.** `earth-weather.md`, 1d, already describes the country with 16 to 32 patterns, without any search. New is only the choice: *spread out, one after the other, never by importance*. This should hold for every place where few points stand for many: control tiles, landmarks, prepared stations. Whoever took the busiest stations can check that quickly.
+
+**Not a speed-up by itself.** One search gives a place's times to all tiles at once; ten tiles cost nearly as much as all.
+
+**Limits.** Average over the day only. Near the start, under 60 km, not judged. Minutes, not right colours.
+
+## 4. Finding the origin: how many travel times give away where somebody lives?
+
+**Principle.** From the arrival times at a few observers one works back to where an outbreak began. The same works with a person: whoever knows how long somebody travels to a few known places can look for the home that fits. Dating services that showed only distances were tricked in this way ([Polakis and others 2015](https://doi.org/10.1145/2810103.2813605), abstract).
+
+**Test** (`find_the_origin.py`). 300 homes drawn by residents among all inhabited tiles of Germany, the times to 23 large cities (Overall average); the known cities are drawn at random. Counted are the residents of all tiles whose times fit.
+
+| Known times | to the minute | in steps of 5 min | in steps of 15 min |
+|---|---|---|---|
+| 1 | 203,000 | 959,000 | 2,906,000 |
+| 2 | 1,400 | 30,000 | 242,000 |
+| **3** | **450** | 5,500 | **61,000** |
+| 8 | 350 | 1,800 | 14,000 |
+
+Middle of the 300 homes. With three times to the minute, half of the residents who fit live in the home's own tile.
+
+**What it means here.** `SPEC.md`: a visitor's places stay on their device. A picture of one card is harmless in this respect. A list "our five best towns, with everybody's minutes" is not: it holds the homes to within a village, even without names of streets. Rule for everything that is meant to be passed on: **one spot with minutes, or several spots rounded to 15 minutes, or only the average.** Friends know each other's homes anyway; the rule is for groups, forums and public pages.
+
+**Limits.** One has to know which view the times come from (day, hours, direction). The whole country counts as possible; whoever knows the region needs fewer times.
+
+## 5. The influenza of 1889 took the train (a story that does not hold)
+
+**The hope.** A picture for the launch: the influenza reached the cities in the order of today's travel times, not of kilometres. [Turquan 1893](https://www.numdam.org/item/JSFS_1893__34__80_0/) (French, the passage and its table) gives the day on which deaths began to rise in 38 cities after Paris and writes that the epidemic "gained the main centres by the railway lines".
+
+**Test** (`influenza_1889.py`, page's engine, time to the middle of Paris).
+
+| Order of the dates compared with | Agreement of the ranks | 95% range |
+|---|---|---|
+| kilometres to Paris | +0.22 | -0.10 to +0.49 |
+| today's minutes to Paris | +0.31 | +0.01 to +0.57 |
+| size of the city today | 0.27 (larger = earlier) | -0.06 to +0.56 |
+
+Avignon follows Paris after one day, Versailles after six, Lille after nineteen. The minutes are ahead of the kilometres, but by far less than the uncertainty. **Dropped:** the railway sentence rests on a table that hardly shows it. Today's timetable is also a poor stand-in for that of 1889, and the beginning of a rise in deaths is hard to date. [Le Goff 2011](https://doi.org/10.4402/genus-368) (abstract) had communes instead of cities in Switzerland and found the railway only after telling the companies apart.
+
 ## Looked at and dropped
 
 - **Sentinel places** (few places that tell about all others; [Leskovec and others 2007](https://doi.org/10.1145/1281192.1281239), abstract): the same question as "which 8 places stand for a long list?" (`astro-physics.md`, 5d and 5e, tried there). One thought remains open: [Colman and others 2019](https://doi.org/10.1371/journal.pcbi.1007517) (abstract) advise spreading the sentinels over the regions where a network falls into parts, and choosing the hubs where a few places dominate.
@@ -76,10 +137,14 @@ The rows were measured on different samples; the distance between 23 and 2 minut
 | Branch | Read | Open |
 |---|---|---|
 | Effective distance | Brockmann and Helbing 2013 (abstract), Jamieson-Lane and Blasius 2020 (main parts), [Klamser and others 2023](https://arxiv.org/abs/2304.12087) (main parts: each country seems to have its own pull, whatever the origin) | [Gautreau and others 2007](https://arxiv.org/abs/0801.1846), [Iannelli and others 2017](https://arxiv.org/abs/1608.06201) (many paths instead of one) |
-| Sentinels | Leskovec 2007, Colman 2019, [Christakis and Fowler 2010](https://doi.org/10.1371/journal.pone.0012948) (abstracts: friends of randomly chosen people fall ill 14 days earlier) | finding the origin of a wave from a few sensors ([Paluch and others 2020](https://doi.org/10.1016/j.future.2020.06.023)) |
-| History | abstracts: plague and trade routes in Europe ([Yue and others 2017](https://doi.org/10.1038/s41598-017-13481-2)); influenza of 1889 along the Swiss railways ([Le Goff 2011](https://doi.org/10.4402/genus-368)): the railway explains it only if the companies are told apart | places reached last in 1918; German, Chinese and French sources |
-| Rumours, ring vaccination, forecasts from the first cases | nothing yet | all |
+| Sentinels | Leskovec 2007, Colman 2019, [Christakis and Fowler 2010](https://doi.org/10.1371/journal.pone.0012948) (abstracts: friends of randomly chosen people fall ill 14 days earlier) | [a review of finding the origin 2026](https://arxiv.org/abs/2611.34652) |
+| History | Turquan 1893 (French, one passage); abstracts: [Valleron and others 2010](https://doi.org/10.1073/pnas.1000886107) (1889, round the earth in four months), [Le Goff 2011](https://doi.org/10.4402/genus-368), plague and trade routes in Europe ([Yue and others 2017](https://doi.org/10.1038/s41598-017-13481-2)), Pacific islands spared in 1918 by closing their harbours ([McLeod and others 2008](https://doi.org/10.3201/eid1403.07-0927)), the country less hard hit than towns in New Zealand ([McSweeny and others 2007](https://openalex.org/W2434011558)) | cholera and the railway in the Cher 1849 (French); German sources: nothing found with one search |
+| China | abstracts: fast trains and planes from Wuhan ([Zhu and Guo 2021](https://doi.org/10.1016/j.tmaid.2021.102097)); one Chinese search gave English papers only | sources in Chinese |
+| Rumours and news | abstracts: about 20% never hear a rumour ([Sudbury 1985](https://doi.org/10.1017/s0021900200037906)); post and news became three times as fast from 1820 to 1860, before the telegraph ([Kaukiainen 2001](https://doi.org/10.1017/s1361491601000016)) | speed of news as a story next to travel times |
+| Ring vaccination | abstract: fewer doses per case avoided than vaccinating everybody ([Halloran and others 2002](https://doi.org/10.1126/science.1074674)) | what it means here: after a change of timetable, calculate only around the change; already with the session on regions |
 
 ## Running it
 
 1. `own_share.py <folder>` and `last_reached.py <folder>`: the folder holds the homes, workplaces and times of `workplaces.c` (`fair-division.md`, "Running it", point 56); under a minute each.
+2. `first_cases.py <folder>`: the same folder. `find_the_origin.py <numbers>`: the folder with the times to 23 cities (`fair-division.md`, "Running it"). A minute each.
+3. `influenza_1889.py`: three steps, in its first lines; needs the engine inputs with France and the GeoNames file of France.
