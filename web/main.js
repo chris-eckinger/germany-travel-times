@@ -584,8 +584,8 @@ function renderLegend() {
   const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
   // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
   const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
-  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = start + listText;
-  const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : listText && fitsOnOneLine(title, withName + ending) ? withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
+  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && nameThatFits(title, listText, start, ending);
+  const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
     : isClearer && onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
   // Before the first place the heading says what the map is about.
   title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
@@ -616,7 +616,7 @@ function renderLegend() {
     if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet." + (regionMap && regionMap.hasOld() ? OLD_COLOURS_TEXT : "");
     return;
   }
-  const parts = showsWindow() ? [] : [nightCounts() ? "Average travel time by public transport from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by public transport from door to door, with walking and waiting."];
+  const parts = showsWindow() ? [] : [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
   if (wantsWindow() && !showsWindow() && regionMap.best() === null) parts.unshift("Looking for the shortest time…");
   if (longestShown() && !showsWindow()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (fairnessShown() === "fairness") parts[0] = "Fairness compares the average travel times of the places, from door to door.";
@@ -643,10 +643,12 @@ function fitsOnOneLine(box, text) {
   if (room > 0 && document.fonts.status === "loaded") { if (oneLineAnswers.size > 60) oneLineAnswers.clear(); oneLineAnswers.set(key, answer); }
   return answer;
 }
+// The name of the open list with the number of its places, or without it, or nothing: what has room on one line.
+const nameThatFits = (box, name, start, end) => [name, name.replace(/ \(\d+ places\)$/, "")].find((text) => fitsOnOneLine(box, start + text + end));
 function plainPictureText(line) {
   const start = "By public transport " + (state.direction === "to" ? "to " : "from "), end = ", " + kindLabel(state.kindOfDay), name = openListText(), number = state.places.length + (state.places.length === 1 ? " place" : " places");
   if (!name) return start + number + end;
-  return [name, name.replace(/ \(\d+ places\)$/, "")].map((text) => start + text + end).find((text) => fitsOnOneLine(line, text)) || start + number + end;
+  return start + (nameThatFits(line, name, start, end) || number) + end;
 }
 function renderStatus() {
   const line = element("statusLine"), fill = element("progressFill"), bar = element("progressBar");

@@ -23,7 +23,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
   await received.close(); received = await open(third, now.hash); now = await shown(received); check("the same page again: no note", !now.note.startsWith("You have changed"), now.note);
   // The legend names the open list until its places are changed.
   const heading = async (tab) => { await tab.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 150000 }); await tab.waitForTimeout(1200); return tab.evaluate(() => document.getElementById("legendTitle").textContent); };
-  const fourth = await visitor(); received = await open(fourth, "#list=esn-north&day=friday", 10); let words = await heading(received); check("the legend names the open list", words.startsWith("Average from ESN North (10 places), Friday"), words);
+  const fourth = await visitor(); received = await open(fourth, "#list=esn-north&day=friday", 10); let words = await heading(received); check("the legend names the open list", /^Average from ESN North( \(10 places\))?, Friday/.test(words), words);
   await received.evaluate(() => document.querySelector("[aria-label^='Remove place']").click()); await received.waitForTimeout(800); words = await heading(received); check("a place less: today's words", !words.includes("ESN"), words);
   // The line over the panel says what the map is about, and whose list it shows, on one line.
   for (const [width, list, places] of [[390, "esn-north", 10], [390, "esn-south-east", 8], [320, "esn-north", 10], [1366, "esn-north", 10]]) {
