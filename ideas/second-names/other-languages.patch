@@ -1,0 +1,24 @@
+diff --git a/web/search.js b/web/search.js
+index 1fac20d..4d85cc2 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -73,6 +73,10 @@ async function askPhoton(asked, mapCentre, isStillWanted, area) {
+   } finally { clearTimeout(timer); }
+ }
+ 
++// Names of towns in other languages, each with the town's own name (townnames.json, 8 KB packed). Without the file the search goes on as before.
++let otherNamesPromise = null;
++const namesInOtherLanguages = () => (otherNamesPromise = otherNamesPromise || downloadJson("townnames.json").then(({ towns }) => Object.fromEntries(Object.entries(towns).flatMap(([town, names]) => names.map((name) => [name, town])))).catch(() => { otherNamesPromise = null; return {}; }));
++
+ // ---- the site's own station names ----
+ let stationsPromise = null;
+ // countries, canonical: the other countries in use and the numbers their stations go by (countries.js), if any.
+@@ -279,6 +283,8 @@ export function belowShown(shown, results) {
+ // stay the first entries of the full answer.
+ export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
+   const ticket = (runningRequest = {});
++  question = (await namesInOtherLanguages())[simplified(question)] || question;      // "Londres", "Keulen", "Parigi": the town, by its own name
++  if (ticket !== runningRequest) return null;
+   let results = null;
+   const names = loadTrainStations().catch(() => loadNames()).catch(() => null);
+   let shown = [], isAnswered = false;

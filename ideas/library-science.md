@@ -30,12 +30,37 @@
 
 **Left out on purpose:** names that are also a place of their own: Brünn, Löwen, Reichenberg, Karlsbad, Bergen (for Mons).
 
-**Limits.** Chromium only. Spanish, Italian, French and other visitors' names for foreign towns ("Londres", "Monaco di Baviera") are still not known to the page's own search; the address search was not tried with them. The patch fits `web/` of `claude/equal-countries-ui` and `claude/always-on-tiles`; `web/` of the published branch is older and does not take it.
+**Limits.** Chromium only. Other languages: see the next section. The patch fits `web/` of `claude/equal-countries-ui` and `claude/always-on-tiles`; `web/` of the published branch is older and does not take it.
 
-# Two fields that gave nothing new
+## The same in seventeen more languages: "Parigi", "Keulen", "Stoccolma"
+
+**Result (24 December 2026): works in the published page of that morning; ready as `second-names/other-languages.patch` and `second-names/townnames.json`. A suggestion, not built in.**
+
+**Why.** The map covers 22 countries, but the address search we use knows a town by its own name and in English, German or French at best. Whoever types another language's name gets something else:
+
+| Typed | Published page | With the table |
+|---|---|---|
+| Londres (Spanish, French) | a stop near Alicante, then London | London and its stations |
+| Parigi (Italian) | a café in Paris | Paris, then a station |
+| Keulen (Dutch) | an address in Limburg | Cologne, then Köln Hbf |
+| Stoccolma (Italian) | St. Colman's Church in Great Britain | Stockholm, then its main station |
+| Monaco di Baviera (Italian) | nothing | Munich, then München Hbf |
+| Tukholma (Finnish) | a street in Turku | Stockholm, then its main station |
+
+**How.** One table, 1,184 names of 497 towns, 8 KB packed. If the whole question is one of these names, the page goes on with the town's own name, in the address search and in its own stations. Without the file the search works as before.
+
+**The table** comes from Wikidata (CC0): places with over 70,000 residents in the countries on the map, names in 20 languages. Left out: names that the page finds already, names of under four letters, names that a train station elsewhere begins with (Bergen, Valence, Tolosa), names that mean two towns, names of districts and municipalities.
+
+**Checked.** The six names above, with the address search and without it. For all 497 towns the town's own name leads to a train station within 12 km of it.
+
+**Limits.** Chromium only. Only the whole name counts: "Parigi Nord" goes the old way. A village with a listed name is no longer found by it alone (the Londres in France, for example). Missing: Greek, Turkish, Russian, Ukrainian and Arabic. The table does not take the place of the first patch: that one also helps with smaller towns and with names that have a word added.
+
+# Fields that gave nothing new
 
 | Field | Principle | Why nothing to do |
 |---|---|---|
 | **Archaeology: putting finds in order** ([overview 2010](https://doi.org/10.1002/sam.10071), [survey 2016](https://doi.org/10.1111/cgf.12935), abstracts) | Rows in the right order show a pattern that the alphabet hides | The card already puts the longest trip first, with a bar for each place |
 | **Archaeology: the land within an hour's walk of a settlement** | Reach is counted in time, not in distance | That is the map itself; hills are handled in `genetics-search.md` |
+| **Science of measurement: two instruments, one piece** (search only) | Measure the same thing in two ways | Exists: both directions are compared (`checks/symmetry.mjs`), a second program calculates independently, faults are planted |
+| **Insurance: the rare bad case** (search only) | Say "one in ten", not a percentage | Other notes have it (bad days, longest trips) |
 | **Calculating charts** (search only, nothing read) | Read a result off instead of calculating it | The colours and the slider do this |
