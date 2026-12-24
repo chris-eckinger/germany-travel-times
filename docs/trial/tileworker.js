@@ -291,7 +291,7 @@ async function hours({ place: name, region, classes: [own], at, tile, profiles }
   new Int32Array(memory, offsets, 2).set([0, entries]); new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
   const one = (values) => values.subarray(at, at + 1);
-  fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, new Int32Array(memory, directWalk, 1));
+  fillDirectWalk(place, walks, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, new Int32Array(memory, directWalk, 1));
   engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
   postMessage({ type: "hours", place: name, tile, found: new Uint16Array(memory, out, 24).slice() });
 }
@@ -345,7 +345,7 @@ async function endWalks({ place: name, region, classes: [own], at, tile, profile
 async function trips({ place: name, region, classes: [own], at, tile, profiles }) {
   const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from", found = [];
   const directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1), takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
-  fillDirectWalk(place, known, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+  fillDirectWalk(place, known, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
   for (let entry = block.offsets[at]; entry < block.offsets[at + 1]; entry++) {
     let station = block.stations[entry], piece = 0, from = 0; const walk = block.seconds[entry]; while (station >= pieces[piece].counts.length) station -= pieces[piece++].counts.length;
     const { counts, pairs } = pieces[piece]; for (let before = 0; before < station; before++) from += 2 * (counts[before] + (counts[before] & 1));
