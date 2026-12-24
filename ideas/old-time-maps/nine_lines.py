@@ -35,8 +35,8 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as p
 ink, soft, red, blue, paper = '#0b0b0b', '#52514e', '#eb6834', '#0d366b', '#fcfcfb'; g, a = p.subplots(figsize=(10.4, 6.9), facecolor=paper); a.set_facecolor(paper)
 for y, c in enumerate(sorted(L)):
     o, q = L[c][2] / 60, now[c] / 60; a.plot([q, o], [y, y], color='#c9c8c2', lw=2.5, zorder=1); a.plot(o, y, 'o', ms=9, color=blue, zorder=3); a.plot(q, y, 'o', ms=9, color=red, zorder=3); a.text(o + .2, y, f(o * 60), fontsize=11, color=soft, va='center'); a.text(q - .2, y, f(q * 60), fontsize=11, color=soft, va='center', ha='right')
-    a.text(-6.6, y - .02, c, fontsize=12, weight='bold', color=ink, va='center'); a.text(-4.25, y - .02, f'{L[c][0]} to {L[c][1]}', fontsize=12, color=ink, va='center')
-a.set_xlim(-6.7, 14.4); a.set_ylim(len(L) - .5, -.6); a.axis('off'); g.subplots_adjust(.03, .2, .99, .8)
+    a.text(-7.3, y - .02, c, fontsize=12, weight='bold', color=ink, va='center'); a.text(-4.85, y - .02, f'{L[c][0]} to {L[c][1]}', fontsize=12, color=ink, va='center')
+a.set_xlim(-7.4, 14.6); a.set_ylim(len(L) - .5, -.6); a.axis('off'); g.subplots_adjust(.03, .2, .99, .8)
 g.text(.034, .93, 'One line per country, 1888 and today', fontsize=20, weight='bold', color=ink); g.text(.034, .888, 'The best express of 1888 and the fastest direct train today, station to station, in hours and minutes.', fontsize=12, color=soft)
 for x, col, w in ((.042, blue, '1888'), (.13, red, 'today')): a.plot(x, .838, 'o', ms=9, color=col, transform=g.transFigure, clip_on=False); g.text(x + .014, .838, w, fontsize=12, color=ink, va='center')
 g.text(.034, .02, '1888: Foxwell and Farrer, Express Trains, English and Foreign, London 1889. Denmark: with a ship across the Great Belt. France: a luxury train, twice a week.\n'
