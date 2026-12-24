@@ -45,3 +45,11 @@ With hourly shades, two samples of 256 give 6% of the tiles another shade, never
 ## The circles in Spain
 
 `spain-circles.png` (rainbow colours, only to see the shapes). Each circle has a railway station in its middle, for example Cuenca: 22.1 hours at the station, 23.7 at 50 km. In between people walk. The walk to the nearest stop is over two hours for 72% of Spain's large tiles, against 1% in Germany and 11% in France; also Romania 67%, Finland 47%, Slovakia 42%, Sweden 39%. In Spain the country buses are missing from the timetables (known gap, `COUNTRY-RESEARCH.md`). So it is no fault of the search. It concerns every map with places in Spain. `trials/start-map/walk.py` has the figures of all countries; which of the other countries lack buses, and which are simply empty, was not looked at.
+
+## In the page
+
+`page.png` shows it, `trials/start-map/page/` has the patch, the file (0.36 MB) and how to exchange the numbers.
+
+- The file is asked for once the first tiles are painted, and not with data saving on. At 10 Mbit/s the first tiles come as early as without it (laptop 11.0 to 11.4 seconds against 10.9 to 11.2, phone 8.2 to 8.5 against 8.1 to 8.6; five runs each, measured on commit `0684a515`, before the patch moved to a newer one). Their colours follow about 2 seconds later. A second visit has the file already.
+- The number at a tile is that of the large tile around it, also zoomed in.
+- `checks/site/start_map_check.js` (in the patch) passes at laptop and phone size in Chromium. **Not tested:** other browsers, a real phone, the night colours, the printed page.

@@ -1,0 +1,347 @@
+diff --git a/checks/site/picture_words_check.js b/checks/site/picture_words_check.js
+index 19f016ef..ae477162 100644
+--- a/checks/site/picture_words_check.js
++++ b/checks/site/picture_words_check.js
+@@ -18,7 +18,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
+   await add(9.9340, 51.5340, "Mia"); let now = await save("words-one.png");
+   check("one place: no word about several trips", !/Each colour|Average of/.test(now.all) && now.all.includes("average over the day")); check("one place: no number on the marker", now.written.includes("Mia") && !now.written.includes("1"));
+   check("how to make one's own, with the address once and no slash at its end", now.all.includes("Make a map like this for your own place: " + own + " Estimates from published timetables; made on "), now.written.slice(-9, -5).join(" / "));
+-  const expected = await tab.evaluate(() => { const strength = germanyTravelTimes.settings.hexagonOpacity, mix = (hex) => [0, 1, 2].map((at) => Math.round(strength * parseInt(hex.slice(1 + 2 * at, 3 + 2 * at), 16) + (1 - strength) * [232, 231, 227][at])); return { strength, darkest: mix("#42000b"), beyond: mix("#8a6d5b") }; });
++  const expected = await tab.evaluate(() => { const strength = germanyTravelTimes.settings.hexagonOpacity, mix = (hex) => [0, 1, 2].map((at) => Math.round(strength * parseInt(hex.slice(1 + 2 * at, 3 + 2 * at), 16) + (1 - strength) * [232, 231, 227][at])); return { strength, darkest: mix("#42000b"), beyond: mix("#886078") }; });
+   const has = (colour) => now.painted.some((one) => one.every((value, at) => Math.abs(value - colour[at]) <= 2)); check("the scale is as strong as the tiles", expected.strength < 1 && has(expected.darkest) && has(expected.beyond), "strength " + expected.strength);
+   check("the timetable sources of all countries in the picture", ["gtfs.de (CC BY 4.0)", "Rejseplan (CC BY 4.0)", "OVapi", "transport.data.gouv.fr (ODbL)", "opendatacommons.org", "All sources: "].every((one) => now.all.includes(one)), now.written.slice(-7).join(" / "));
+   await add(10.0060, 53.5530, "Lena"); await add(6.9580, 50.9430, "Tom"); now = await save("words-three.png");
+diff --git a/checks/site/site_check.js b/checks/site/site_check.js
+index 8355a2d2..c470c028 100644
+--- a/checks/site/site_check.js
++++ b/checks/site/site_check.js
+@@ -233,7 +233,7 @@ async function runSize(sizeName, browser, memory) {
+   const stepColours = scale.steps.map((step) => step.inside);
+   check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; \"> 24 h\" has a colour of its own",
+     scale.steps.length >= 4 && new Set(stepColours).size === stepColours.length && scale.steps.every((step) => step.atStart === step.inside && step.beforeEnd === step.inside) &&
+-    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#8a6d5b" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
++    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#886078" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
+     scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
+   check("legend: one labelled bar per range with one field per step, in the colours of the map, and \"> 24 h\" as the last; no switch for a percentile view", scale.last === "> 24 h 1" && scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
+     (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
+diff --git a/checks/site/start_map_check.js b/checks/site/start_map_check.js
+new file mode 100644
+index 00000000..fe5f7295
+--- /dev/null
++++ b/checks/site/start_map_check.js
+@@ -0,0 +1,48 @@
++// The start map: colours and a legend of its own while there is no place, the average of a tapped tile in the card, the usual colours after a place, and a whole page without its file.
++//     node checks/site/start_map_check.js <folder with the packed page, vendor/ in it> [laptop|phone] [folder for pictures]
++const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), [root, size = "laptop", pictures] = process.argv.slice(2), isPhone = size === "phone", path = require("path");
++(async () => {
++  const wrong = []; let count = 0; const right = (is, text) => { count++; if (!is) wrong.push(text); };
++  const server = await serve(root), browser = await chromium.launch(), errors = [];
++  const open = async (options = {}, prepare = null, hash = "") => {
++    const context = await browser.newContext({ ...(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }), ...options }), page = await context.newPage();
++    page.on("pageerror", (error) => errors.push(error.message)); if (prepare) await prepare(page);
++    await page.goto(address + "trial/" + hash); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 90000 }); return page;
++  };
++  const shows = (page) => page.evaluate(() => ({ is: document.body.classList.contains("showsStartMap"), usual: getComputedStyle(document.querySelector("#legendScale")).display !== "none", title: document.querySelector("#legendTitle").textContent, text: (document.querySelector("#startText") || {}).textContent || "" }));
++  const picture = (page, name) => pictures && page.screenshot({ path: path.join(pictures, `start-map-${size}-${name}.png`) });
++  const isStart = (page) => page.waitForFunction(() => document.body.classList.contains("showsStartMap"), null, { timeout: 30000 });
++  const tap = async (page, [latitude, longitude], zoom) => {
++    await page.evaluate(([lat, lng, zoom]) => { const { map } = germanyTravelTimes; if (zoom) map.jumpTo({ center: [lng, lat], zoom }); }, [latitude, longitude, zoom]); await page.waitForTimeout(1500);
++    await page.evaluate(([lat, lng]) => { const { map } = germanyTravelTimes, point = { lng, lat }; map.fire("click", { lngLat: point, point: map.project(point), originalEvent: new MouseEvent("click") }); }, [latitude, longitude]);
++    await page.waitForFunction(() => germanyTravelTimes.state.selection, null, { timeout: 20000 });
++  };
++  const card = (page) => page.evaluate(() => document.querySelector("#selectionValues").innerText);
++  // What is painted, by colour: the share of pixels that are neither land nor empty.
++  const painted = (page) => page.evaluate(() => { const canvas = germanyTravelTimes.mapView.hexagonCanvas, data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data, found = {}; for (let at = 0; at < data.length; at += 64) if (data[at + 3] > 250) { const key = [data[at], data[at + 1], data[at + 2]].map((one) => one.toString(16).padStart(2, "0")).join(""); found["#" + key] = (found["#" + key] || 0) + 1; } return found; });
++
++  let page = await open(); await isStart(page); await page.waitForTimeout(1500); let now = await shows(page); await picture(page, "1-start");
++  right(!now.usual, "the usual scale stands beside that of the start map"); right(/22 countries/.test(now.text) && /count as 24 h/.test(now.text), "the legend does not say what the map shows: " + now.text);
++  let colours = await painted(page); const own = await page.evaluate(() => [...germanyTravelTimes.settings.startMap.colours, germanyTravelTimes.settings.noConnectionColour]);
++  right(own.slice(0, 9).every((colour) => colours[colour]), "colours missing on the map: " + own.filter((colour) => !colours[colour])); right(!(colours["#c9c8c2"] > 200), "tiles stayed grey");
++  for (const [name, at, least, most, zoom] of [["Paris", [48.8765, 2.357], 11.5, 12.5, 8], ["Paris, small tiles", [48.8765, 2.357], 11.5, 12.5, 13], ["Berlin", [52.525, 13.369], 14.8, 15.6, 9], ["Madrid", [40.407, -3.69], 20.8, 21.6, 6]]) {
++    await tap(page, at, zoom); const text = await card(page), found = /about (\d+) h (\d+)/.exec(text), hours = found ? Number(found[1]) + found[2] / 60 : NaN;
++    right(hours >= least && hours <= most, `${name}: the card says ${JSON.stringify(text)}`); right((await page.textContent("#addPlaceButton")).includes("Add as place"), name + ": no “Add as place”"); if (name === "Berlin") await picture(page, "2-card");
++  }
++  await tap(page, [64.14, -21.92], 7); right(/over 24 h/.test(await card(page)), "Reykjavik: " + await card(page));
++  await tap(page, [52.525, 13.369], 8); await page.evaluate(() => document.querySelector("#addPlaceButton").click()); await page.waitForTimeout(100); now = await shows(page);
++  right(!now.is && now.usual, "the start map stays after a place was added");
++  await page.waitForFunction(() => germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === 1, null, { timeout: 90000 }); await page.waitForTimeout(500); colours = await painted(page); await picture(page, "3-place");
++  right(!own.slice(0, 11).some((colour) => colours[colour] > 20), "colours of the start map are left on the map of a place"); right(!/everyone/.test(await card(page)), "the card still speaks of everyone");
++  await page.evaluate(() => { germanyTravelTimes.state.selection = null; }); await page.evaluate(() => { const button = document.querySelector("#places .remove, .placeRow .remove, [aria-label^='Remove']"); if (button) button.click(); });
++  if (await page.evaluate(() => !germanyTravelTimes.state.places.length)) { await isStart(page); await page.waitForTimeout(500); right((await painted(page))[own[2]] > 0, "the start map is not back after the last place was taken out"); } else right(false, "the place could not be taken out");
++  await page.reload(); await isStart(page).catch(() => right(false, "no start map on the second visit"));
++  await page.context().close();
++
++  page = await open({}, (one) => one.route("**/start-map.*", (route) => route.abort())); await page.waitForTimeout(4000); now = await shows(page); right(!now.is && now.usual, "without its file the page does not start as before"); await page.context().close();
++  page = await open({}, (one) => one.route("**/shapes*", (route) => setTimeout(() => route.continue(), 5000))); await isStart(page).catch(() => right(false, "no start map when the tiles come late: by then the page has added regions to its list")); count++; await page.context().close();
++  let asked = 0; page = await open({}, async (one) => { one.on("request", (request) => { if (/start-map/.test(request.url())) asked++; }); await one.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true, addEventListener() {} } })); }); await page.waitForTimeout(3000); right(!asked, "data saving is on and the file was asked for"); await page.context().close();
++  right(!errors.length, "errors: " + errors.join("; "));
++  for (const one of wrong) console.log("FAILED  " + one);
++  console.log(wrong.length ? `${wrong.length} of ${count} FAILED` : `PASSED: ${count} (${size})`); await browser.close(); server.kill(); process.exit(wrong.length ? 1 : 0);
++})();
+diff --git a/prototype/add_start_map.py b/prototype/add_start_map.py
+new file mode 100644
+index 00000000..5e86304a
+--- /dev/null
++++ b/prototype/add_start_map.py
+@@ -0,0 +1,13 @@
++"""Puts the file of the start map (the average time from every large tile to everyone on the map) beside the regions, before pack_trial.py:
++    python3 -I prototype/add_start_map.py <start-map.bin> <region folder>
++It must have been worked out for these regions. New numbers: run it again, the earlier file goes."""
++import array, hashlib, json, pathlib, sys, zlib
++source, folder = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); data = source.read_bytes(); index = json.loads((folder / "index.json").read_text())
++raw = zlib.decompress(data); count = len(raw) // 4; head, number = [], 0
++for at in range(9):
++    step = sum(raw[plane * count + at] << (8 * plane) for plane in range(4)); number = (number + ((step >> 1) ^ -(step & 1)) + 2 ** 31) % 2 ** 32 - 2 ** 31; head.append(number)
++if head[0] != 1: sys.exit("The start map has another layout")
++if head[8] != len(index["regions"]) or head[2] != zlib.crc32(",".join(one["cell"] for one in index["regions"]).encode()) & 0x7FFFFFFF: sys.exit("The start map was worked out for other regions")
++for old in folder.glob("start-map.*.bin"): old.unlink()
++name = f"start-map.{hashlib.sha256(data).hexdigest()[:10]}.bin"; (folder / name).write_bytes(data)
++index["startMap"] = name; (folder / "index.json").write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False)); print(name, len(data), "bytes")
+diff --git a/web/README.md b/web/README.md
+index 314c1bdd..9d5405fc 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -101,7 +101,8 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
+ - **Lists:** the Places section loads a prestored list (`lists.json`) or an own one; loading replaces the current places and asks first when they are not stored in any list. "Save as…" keeps the current places under a name in this browser only, next to the other settings; own lists can be renamed and deleted. With a list loaded and the direction "to the places", a hint offers "from the places" with one tap, which is what fits a meeting place. A tile names up to 6 places; with more it says how many count.
+ - **Value of a tile:** weighted mean over places of the weighted mean over dayparts of the mean over the daypart's hours. An hour without a usable connection counts as 24 hours; a tile with no usable connection to one of the places in any counted hour (every counted hour at 24 hours) belongs to the last step, "> 24 h".
+ - **Zoom:** every tile is drawn at every zoom, each in the colour of its own value; nothing is averaged into larger hexagons.
+-- **Colours:** fixed, the same everywhere and at every zoom. Five ranges, each with its own hue (`colourRanges` in `settings.js`): up to 30 min green, 30 min to 1 h blue, 1 to 2 h amber, 2 to 6 h red, 6 to 24 h violet. Inside a range the time runs in a few steps from pale (shortest) to strong (longest), with the borders named in the legend; the last range ends at the 24-hour cap. Tiles without a connection within 24 hours have a step of their own after it, "> 24 h", in brown (`noConnectionColour`); the card says "more than 24 h". Grey is only for tiles still being calculated and for what the filter hides. The owner decided this scale (`DECISIONS.md`). The measurements for colour-blind vision that stood here belonged to an earlier scale of four ranges. A first measurement of today's scale found that 30 to 40 minutes and 6 to 8 hours look the same to red-blind eyes; by the owner's decision that is fine as long as another colour lies between them (`DECISIONS.md`).
++- **Colours:** fixed, the same everywhere and at every zoom. Five ranges, each with its own hue (`colourRanges` in `settings.js`): up to 30 min green, 30 min to 1 h blue, 1 to 2 h amber, 2 to 6 h red, 6 to 24 h violet. Inside a range the time runs in a few steps from pale (shortest) to strong (longest), with the borders named in the legend; the last range ends at the 24-hour cap. Tiles without a connection within 24 hours have a step of their own after it, "> 24 h", in mauve (`noConnectionColour`); the card says "more than 24 h". Grey is only for tiles still being calculated and for what the filter hides. The owner decided this scale (`DECISIONS.md`). The measurements for colour-blind vision that stood here belonged to an earlier scale of four ranges. A first measurement of today's scale found that 30 to 40 minutes and 6 to 8 hours look the same to red-blind eyes; by the owner's decision that is fine as long as another colour lies between them (`DECISIONS.md`).
++- **Start map** (`startmap.js`): before any place is chosen, the tiles show their average travel time to all residents of the countries on the map (Monday to Thursday by day, from the tile), in purple steps with a legend of their own (`startMap` in `settings.js`; owner's decision, 24 December 2026). The numbers are worked out beforehand (`research/start-map/` and `trials/start-map/` say how) for the large tiles; a smaller tile shows that of the large one around it. `python3 -I prototype/add_start_map.py <start-map.bin> <region folder>` puts the file beside the regions, after `split_shapes.mjs` and before `pack_trial.py`; it refuses a file made for other regions. The page asks for it once the first tiles are painted, and not with data saving on. Without it the page starts with grey tiles. The number of countries in the sentence is the one the file was worked out for. `checks/site/start_map_check.js` checks all this.
+ - **Without the map service or the search service** the page keeps working: plain background, search over station names.
+ 
+ ## Neighbouring countries
+diff --git a/web/main.js b/web/main.js
+index 9f45798c..6ad4a056 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -9,6 +9,7 @@ import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutl
+ import { hourShares, minutesOfTile, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+ import { createRegionMap, isPhoneDevice } from "./regionmap.js";
+ import { timetableMark } from "./regions.js";
++import { openStartMap, START_COLOURS, START_WAITING } from "./startmap.js";
+ import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
+ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+ import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from "./search.js";
+@@ -462,14 +463,43 @@ function refreshAfterThisFrame() {
+ let refreshScheduled = false;
+ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
+ 
++// The start map (startmap.js): as long as there is no place, the tiles show the average time to everyone. Its file is asked for once the first tiles are
++// painted, so nothing waits for it, and not with data saving on. Without it the page starts with grey tiles.
++let startMap = null, startMapAsked = false;
++const mayShowStartMap = () => !state.places.length && !state.awayPlaces.length, showsStartMap = () => Boolean(startMap) && mayShowStartMap();
++function bringStartMap() {
++  const file = regionMap.index.startMap;
++  if (startMapAsked || !file || !mayShowStartMap() || !drawn || !drawn.count || (navigator.connection && navigator.connection.saveData)) return;
++  startMapAsked = true;
++  openStartMap(regionMap.folder + file, regionMap.index.regions.length).then((opened) => { startMap = opened; if (showsStartMap()) { drawHexagons(true); renderSelection(); } }).catch(() => { /* the page is whole without it */ });
++}
++const startMapWords = () => "to everyone in the " + startMap.countries + " countries on this map";
++function startMapLine(tile, detailed) {
++  const minutes = regionMap.startMinutesAt(tile); if (minutes !== minutes) return "";
++  const time = minutes === Infinity ? "over 24 h</b> to almost everyone in the " + startMap.countries + " countries on this map" : "about " + minutesText(5 * Math.round(minutes / 5)) + "</b> on average " + startMapWords();
++  return (detailed ? "<b class=\"mainTime\" style=\"--here:" + startMap.colourOfMinutes(minutes) + "\">" : "<b>") + time + (detailed ? ", Monday to Thursday by day<br><span class=\"quietText\">People over 24 h away count as 24 h.<span class=\"startBuses\"> Where buses are missing in the timetables, places look farther than they are.</span></span>" : "");
++}
++function renderStartLegend() {
++  const isStart = showsStartMap(); let box = element("startLegend"); document.body.classList.toggle("showsStartMap", isStart);
++  if (!isStart || (box && box.childElementCount)) return;
++  if (!box) { box = document.createElement("div"); box.id = "startLegend"; element("legendScale").after(box); }
++  const { borders, said } = settings.startMap, colours = START_COLOURS.slice(0, borders.length + 1), hours = (minutes) => minutesText(minutes);
++  const field = (colour, title) => "<span title=\"" + title + "\" style=\"background:" + colour + "\"></span>";
++  box.innerHTML = "<div id=\"startScale\"><div class=\"startPart\"><div class=\"legendBar\">" + colours.map((colour, at) => field(colour, at < borders.length ? "under " + hours(borders[at]) : "almost 24 h")).join("") + "</div><div class=\"startEnds\">" +
++    borders.map((border, at) => (said[border] ? "<span style=\"left:" + (100 * (at + 1) / colours.length).toFixed(2) + "%\">" + said[border] + "</span>" : "")).join("") + "<span class=\"last\">almost 24 h</span></div></div>" +
++    "<div class=\"startBeyond\"><div class=\"legendBar\">" + field(settings.noConnectionColour, "over 24 h to almost everyone") + "</div><div class=\"startEnds\"><span class=\"last\">over</span></div></div></div>" +
++    "<div id=\"startText\"><span class=\"startMore\">Hours by public transport. </span>Average over all residents of the " + startMap.countries + " countries on this map, Mon–Thu by day. People over 24 h away count as 24 h. <span class=\"startMore\">Where buses are missing in the timetables, places look farther than they are.</span></div>";
++}
++
+ // Paints the tiles of the visible part of the map and a margin around it. whileMoving: the map is still being dragged or
+ // zoomed; then a small change of zoom alone is no reason to paint again, as the picture is stretched with the map.
+ let lastPaintEnd = 0, lastPaintMilliseconds = 0;
+ function drawHexagons(evenIfUnmoved, whileMoving) {
+   if (!regionMap) return;
++  const isStart = showsStartMap(); regionMap.setStartMap(isStart ? startMap : null);
+   const start = performance.now();
+-  if (!regionMap.paint({ colours: SHOWN_COLOURS, waitingNumber: waitingNumber(), oldFrom: NEW_COLOURS.length }, evenIfUnmoved, whileMoving)) return;
+-  drawn = regionMap.drawn(); lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
++  if (!regionMap.paint(isStart ? { colours: START_COLOURS, waitingNumber: START_WAITING } : { colours: SHOWN_COLOURS, waitingNumber: waitingNumber(), oldFrom: NEW_COLOURS.length }, evenIfUnmoved, whileMoving)) return;
++  drawn = regionMap.drawn(); bringStartMap(); lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
+   if (!whileMoving) renderLegend();
+ }
+ // All times the filter slider could stop at (finer than the borders of the colour steps).
+@@ -547,7 +577,7 @@ function renderLegend() {
+   renderFilter(); renderAlone(); renderFront();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+   const daypartText = state.activeDaypart < 0 ? (hoursAreOwn() ? "your own hours" : nightIsApart() ? "except nights" : "all hours") : (hoursAreOwn() ? "your own " : "") + nameInSentence(state.dayparts[state.activeDaypart].name);
+-  renderCompareLegend(); renderFairnessLegend();
++  renderCompareLegend(); renderFairnessLegend(); renderStartLegend();
+   // One place by its name when that is short, several as what they are, an average.
+   const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
+   // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
+@@ -556,7 +586,7 @@ function renderLegend() {
+   const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
+     : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
+   // Before the first place the heading says what the map is about.
+-  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
++  title.textContent = showsStartMap() ? "How far everyone is: average travel time from each spot" : !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
+   if (state.places.length && fairnessShown()) title.textContent = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (title.textContent[0].toLowerCase() + title.textContent.slice(1)).replace(/^average /, "");
+   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
+   // Trial "legendunits": the numbers under a range have the unit of the words above it: 40 and 50 stand under "30–60 min", not under "½–1 h"; "1½" as on a clock, not "1.5".
+@@ -584,6 +614,7 @@ function renderLegend() {
+   apart.hidden = !isApart && !hasGrey && !isFarOut;
+   if (!apart.hidden) apart.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : (hasGrey ? "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> " : "") + (hasGrey ? "or without" : "Without") + " colour: no travel times here yet.";
+   if (isApart) { note.textContent = ""; return; }
++  if (showsStartMap()) { note.textContent = ""; return; }
+   if (!hasValues()) {
+     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
+     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
+@@ -1471,7 +1502,7 @@ function renderSelection() {
+   markLegend(selection.tile); if (selection.isFromMap) sawTimeOf(selection.tile);
+   const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+-  const isAbout = hasValues() && answersAtOnce(selection.tile), lines = valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
++  const isAbout = hasValues() && answersAtOnce(selection.tile), startLine = showsStartMap() ? startMapLine(selection.tile, true) : "", lines = startLine ? [startLine] : valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
+   const dayparts = placeNumber < 0 && lines.length && !isComparing() ? daypartLineOf(selection.tile, false, isAbout && "whole") : "", wait = waitLineOf(selection.tile) ? "<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>" : "", isShort = isShortCard() && lines.length > 0, walk = placeNumber < 0 && longWalkLineOf(selection.tile) ? "<span class=\"quietText\">" + escapeText(longWalkLineOf(selection.tile)) + "</span>" : "";
+   const changes = lines.length ? changesLineOf(selection.tile) : "";      // the heading of the "less" and "more" beside the places, so it stands right above them
+   if (isTidy() && !isShort && wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
+@@ -1507,7 +1538,7 @@ function renderSelection() {
+   const start = element("selectionValues").querySelector(".startWait"); const rows = start ? [...start.getClientRects()].map((one) => one.top) : []; if (rows.length && Math.max(...rows) - Math.min(...rows) > 4) start.lastElementChild.remove();      // narrow phones: one line
+   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; element("side").scrollTop = 0; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
+   const button = element("addPlaceButton");
+-  button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
++  button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : (state.places.length && !example) || startLine ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
+   compare.disabled = isComing; compare.hidden = Boolean(fairnessShown()) || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+   renderText(); renderAround();
+@@ -1650,7 +1681,7 @@ function showTooltip(latitude, longitude, x, y, aboveFinger) {
+   if (index < 0) { tooltip.hidden = true; return; }
+   markLegend(index, true); sawTimeOf(index);
+   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
+-  if (!hasValues()) lines.push(wantedJobs().length ? "calculating…" : "no travel times yet: add a place");
++  if (!hasValues()) lines.push(wantedJobs().length ? "calculating…" : (showsStartMap() && startMapLine(index)) || "no travel times yet: add a place");
+   tooltip.innerHTML = lines.join("<br>"); tooltip.hidden = false;
+   const mapBox = element("map").getBoundingClientRect();
+   tooltip.style.left = Math.min(mapBox.left + x + 14, window.innerWidth - tooltip.offsetWidth - 8) + "px";
+diff --git a/web/regionmap.js b/web/regionmap.js
+index c201d32a..0d552929 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -905,6 +905,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+ 
+   // ---- painting -----------------------------------------------------------------------------------------------------
+   let drawn = null, held = null;
++  // The start map (startmap.js), or null: colours for tiles while there is no place. Kept with the tiles, so they go together.
++  let startMap = null;
++  const largeTilesOf = (region) => { const chunk = chunks.get(region) && chunks.get(region).a; return chunk && chunk.geometry ? chunk.geometry.positions : null; };
++  const startNumbersOf = ({ region, geometry }) => geometry.startNumbers || (geometry.startNumbers = startMap.numbersOf(region, geometry.positions, largeTilesOf(region)));
+   // The lists handed to the painter, made once and used again: a picture a second would otherwise leave tens of megabytes behind.
+   function roomFor(count) {
+     if (!held || held.size < count) { const size = Math.ceil(count * 1.25); held = { size, longitudes: new Int32Array(size), heights: new Float64Array(size), numbers: new Uint8Array(size), kinds: new Uint8Array(size) }; }
+@@ -931,7 +935,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
+       if (!own.heights) { own.heights = new Float32Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); release(own.latitudeE7); own.latitudeE7 = null; }
+       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
+-      const ofChunk = stops ? stopNumbersOf(chunk, stops) : target.size ? pictureOf(chunk) || coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else if (isOld) for (let tile = 0; tile < length; tile++) numbers[at + tile] = oldFrom + chunk.oldColours[tile]; else numbers.fill(stops ? stops.length + 2 : waitingNumber, at, at + length);
++      const ofChunk = stops ? stopNumbersOf(chunk, stops) : target.size ? pictureOf(chunk) || coloursOf(chunk) : startMap ? startNumbersOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else if (isOld && !startMap) for (let tile = 0; tile < length; tile++) numbers[at + tile] = oldFrom + chunk.oldColours[tile]; else numbers.fill(stops ? stops.length + 2 : waitingNumber, at, at + length);
+       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
+       owners.push([at, chunk, ready]); at += length;
+     }
+@@ -1035,6 +1039,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
++    // what: the opened start map, or null. Resolves nothing and paints nothing: the page paints.
++    setStartMap(what) { startMap = what; },
++    startMinutesAt: (tile) => (startMap && tile >= 0 ? startMap.minutesAt(regionOf(tile), positionOf(tile), largeTilesOf(regionOf(tile))) : NaN),
+     // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
+     nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+@@ -1070,6 +1077,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       const found = [], collect = (value) => { if (typeof value === "string") { if (value.startsWith("data/")) found.push(...value.split(" ")); } else if (value && typeof value === "object") Object.values(value).forEach(collect); }; collect(regions);
+       for (const region of index.regions) for (const file of [region.a, region.b, region.c, region.s, region.names, region.cities, ...(region.setWalks || []).flatMap((walks) => [walks.coarse, walks.file])]) if (file) found.push(folder + file);
+       for (const set of regions.tileSets || []) found.push(folder + set.order);
++      if (index.startMap) found.push(folder + index.startMap);
+       for (const { file } of Object.values(index.summitsOfSets || {})) found.push(folder + file);
+       found.push(...new Set(ownShapeFiles.map((file) => folder + file)));
+       return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
+diff --git a/web/settings.js b/web/settings.js
+index 41fe1db6..0367eca4 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -46,6 +46,13 @@ export const settings = {
+   ],
+   // The step after the scale: tiles that cannot be reached within 24 hours ("no connection" in the code).
+   noConnectionColour: "#886078",
++  // The start map (startmap.js): the average time to everyone, while no place is chosen. Purple is the hue of "6–24 h"; the borders, in minutes, are fine near 24 h,
++  // where the averages of whole countries lie within half an hour. "said": the borders that the legend names; the others stand in the field's title.
++  startMap: {
++    borders: [840, 960, 1080, 1200, 1320, 1380, 1410, 1422, 1428, 1434],
++    said: { 840: "14", 960: "16", 1080: "18", 1200: "20", 1320: "22", 1380: "23" },
++    colours: ["#f3eafe", "#e4d3fa", "#d2baef", "#b99bdc", "#a17ec9", "#8260ac", "#644291", "#462473", "#2a0955", "#1d053c", "#14022c"],
++  },
+   noConnectionLabel: "over 24 h",
+   // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
+   // zoom at least this share of the tile's area stays free of it.
+diff --git a/web/startmap.js b/web/startmap.js
+new file mode 100644
+index 00000000..f855dc68
+--- /dev/null
++++ b/web/startmap.js
+@@ -0,0 +1,34 @@
++// The start map: before any place is chosen, every tile shows its average travel time to everyone on the map. Worked out beforehand for the large
++// tiles and kept in one small file (index.startMap); a smaller tile shows the number of the large one around it.
++import { settings } from "./settings.js";
++import { fetchDataFile, numbersOfSteps } from "./data.js";
++
++export const START_COLOURS = [...settings.startMap.colours, settings.noConnectionColour, settings.notCalculatedYetColour], START_WAITING = START_COLOURS.length - 1;
++const NEVER = START_WAITING - 1;
++
++// Resolves to { countries, numbersOf(region, positions, positionsOfLarge), minutesAt(...) }. A region whose tiles do not fit the file stays without colours.
++// The page adds regions at the end of its list when it knows the additional sets (regionsets.js); the file ends before them.
++export async function openStartMap(file, regionCount) {
++  const row = await numbersOfSteps(await fetchDataFile(file)), [version, countries, , low, coarse, fineFrom, fine, never, regions] = row, counts = row.subarray(9, 9 + regions);
++  if (version !== 1 || regions > regionCount) throw new Error("The start map does not belong to these tiles");
++  const starts = new Int32Array(regions + 1); starts[0] = 9 + regions; for (let region = 0; region < regions; region++) starts[region + 1] = starts[region] + counts[region];
++  if (starts[regions] !== row.length) throw new Error("The start map is damaged");
++  const steps = (fineFrom - low) / coarse, minutesOf = (number) => (number === never ? Infinity : number < steps ? low + coarse * number : fineFrom + fine * (number - steps));
++  const colourOf = Uint8Array.from({ length: never + 1 }, (_, number) => { const minutes = minutesOf(number), at = settings.startMap.borders.findIndex((border) => minutes < border); return number === never ? NEVER : at < 0 ? NEVER - 1 : at; });
++  const fits = (region, large) => Boolean(large) && large.length === counts[region];
++  // The large tile around a position: the last one that begins at or before it. The large tiles come in the order of their positions.
++  const find = (large, position) => { let below = 0, above = large.length; while (above - below > 1) { const middle = (below + above) >> 1; if (large[middle] >>> 6 <= position >>> 6) below = middle; else above = middle; } return large.length && large[below] >>> 6 === position >>> 6 ? below : -1; };
++  return {
++    countries,
++    // positions: of the tiles to colour; large: those of the region's large tiles. Both ascending.
++    numbersOf(region, positions, large) {
++      if (!fits(region, large)) return null;
++      const numbers = new Uint8Array(positions.length).fill(START_WAITING), start = starts[region]; let at = 0;
++      for (let tile = 0; tile < positions.length; tile++) { const group = positions[tile] >>> 6; while (at < large.length && large[at] >>> 6 < group) at++; if (at < large.length && large[at] >>> 6 === group) numbers[tile] = colourOf[row[start + at]]; }
++      return numbers;
++    },
++    // Minutes: Infinity where almost everyone is over 24 hours away, NaN where nothing is known.
++    minutesAt(region, position, large) { const at = fits(region, large) ? find(large, position) : -1; return at < 0 ? NaN : minutesOf(row[starts[region] + at]); },
++    colourOfMinutes: (minutes) => { const at = settings.startMap.borders.findIndex((border) => minutes < border); return START_COLOURS[minutes === Infinity ? NEVER : at < 0 ? NEVER - 1 : at]; },
++  };
++}
+diff --git a/web/style.css b/web/style.css
+index 780b0c37..d8ed96e4 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -110,6 +110,18 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
+ .savingButton { border: 0; padding: 4px 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+ #compareFramed { margin-top: 5px; line-height: 1.35; }
+ .frameSwatch { display: inline-block; width: 14px; height: 10px; margin-right: 3px; border: 2px solid #111; border-radius: 2px; }
++/* The start map: its own scale instead of the usual one, as long as there is no place. */
++#startLegend { display: none; }
++body.showsStartMap #startLegend { display: block; }
++body.showsStartMap #legendScale { display: none; }
++#startScale { display: flex; gap: 6px; }
++.startPart { flex: 1; min-width: 0; } .startBeyond { flex: 0 0 30px; }
++.startEnds { position: relative; height: 1.5em; margin-top: 1px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
++.startEnds span { position: absolute; top: 0; transform: translateX(-50%); }
++.startEnds .last { right: 0; transform: none; }
++#startText { margin-top: 3px; font-size: 11.5px; line-height: 1.35; }
++.startBuses { display: none; }
++@media (max-width: 700px) { .startMore { display: none; } .startBuses { display: inline; } }      /* a phone has the line about the buses in the card: the legend would cover Spain */
+ body.showsFairness #legendScale { display: none; }
+ #acrossSentence { line-height: 1.35; margin-bottom: 5px; }
+ #fairnessScale { display: flex; gap: 6px; }
