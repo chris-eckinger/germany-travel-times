@@ -1,0 +1,35 @@
+diff --git a/web/search.js b/web/search.js
+index 1fac20d..aa09956 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -164,7 +164,7 @@ export function searchStations(stations, question, isOnMap, onlyTrains = false)
+   return found.length || without === asked || !without.includes(" ") ? found : stationsNamed(stations, without, isOnMap, onlyTrains);
+ }
+ function stationsNamed(stations, question, isOnMap, onlyTrains) {
+-  const words = question.split(" ").filter(Boolean).map(spellingsOf);
++  const words = question.replace(/^the (?=hague\b)/, "").split(" ").filter(Boolean).map(spellingsOf);
+   if (!words.length) return [];
+   const names = stations.simplifiedNames || (stations.simplifiedNames = new Array(stations.count));       // filled as they are needed
+   const found = [], startsWithWord = (name, word) => word.some((spelling) => name.startsWith(spelling));
+diff --git a/web/settings.js b/web/settings.js
+index 39d9eb4..b3e5a7a 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -8,10 +8,15 @@ export const settings = {
+   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
+   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
+   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
+-  searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
++  searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens", helsingfors: "Helsinki", abo: "Turku" },
+   // For the site's own station names, which carry each town's own name: the English (and for some towns the German) one, simplified.
+   searchTownNames: { munich: "München", cologne: "Köln", nuremberg: "Nürnberg", hanover: "Hannover", brunswick: "Braunschweig", vienna: "Wien", brussels: "Bruxelles", antwerp: "Antwerpen", ghent: "Gent", bruges: "Brugge", liege: "Liège", luttich: "Liège",
+-    prague: "Praha", prag: "Praha", pilsen: "Plzeň", copenhagen: "København", kopenhagen: "København", gothenburg: "Göteborg", hague: "Haag", warsaw: "Warszawa", zurich: "Zürich", geneva: "Genève", basle: "Basel", milan: "Milano" },
++    prague: "Praha", prag: "Praha", pilsen: "Plzeň", copenhagen: "København", kopenhagen: "København", gothenburg: "Göteborg", hague: "Den Haag", warsaw: "Warszawa", zurich: "Zürich", geneva: "Genève", basle: "Basel", milan: "Milano",
++    // Second names of towns on the map: English, German, or the other language of the country (Swedish in Finland, French and Dutch in Belgium, Spanish).
++    bucharest: "București", bukarest: "București", kronstadt: "Brașov", hermannstadt: "Sibiu", klausenburg: "Cluj", temeswar: "Timișoara", seville: "Sevilla", saragossa: "Zaragoza", corunna: "Coruña", gerona: "Girona", orense: "Ourense", lerida: "Lleida",
++    strassburg: "Strasbourg", mulhausen: "Mulhouse", nizza: "Nice", dunkirk: "Dunkerque", constance: "Konstanz", trient: "Trento", olmutz: "Olomouc", budweis: "Budějovice", pressburg: "Bratislava", kaschau: "Košice", laibach: "Ljubljana", wilna: "Vilnius",
++    anvers: "Antwerpen", gand: "Gent", luik: "Liège", malines: "Mechelen", louvain: "Leuven", alost: "Aalst", ostend: "Oostende", namen: "Namur", arnheim: "Arnhem", nimwegen: "Nijmegen", herzogenbusch: "Hertogenbosch", flushing: "Vlissingen",
++    elsinore: "Helsingør", helsingfors: "Helsinki", abo: "Turku", tammerfors: "Tampere", uleaborg: "Oulu", esbo: "Espoo", bjorneborg: "Pori", vasa: "Vaasa", lahtis: "Lahti", villmanstrand: "Lappeenranta" },
+   // Main stations whose name in the timetable leaves out the town.
+   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }, { town: "Dublin", latitude: 53.3531, longitude: -6.2459 }],
+   searchTypingPauseMilliseconds: 400,
