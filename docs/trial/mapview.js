@@ -285,11 +285,12 @@ export function createMapView(container, handlers) {
     // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
     // colourList null: nothing is shown; the numbers themselves are painted, one byte per pixel, and returned as { box, numbers } for recolour.
+    // colourNumbers null as well: every pixel gets the number of its tile plus one, 0 where there is none, for recolourTiles.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
       if (colourList) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
-      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : new Uint8Array(width * height).fill(255);
+      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : colourNumbers ? new Uint8Array(width * height).fill(255) : new Uint32Array(width * height);
       const inks = colourList ? colourList.map(inkOf) : null;
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
       if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
@@ -327,7 +328,7 @@ export function createMapView(container, handlers) {
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
         for (let number = 0; number < tilesNow.length; number++) {
           const tile = tilesNow[number];
-          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers[tile];
+          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers ? colourNumbers[tile] : tile + 1;
           if (inks && !ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];
@@ -350,6 +351,15 @@ export function createMapView(container, handlers) {
       if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
       const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
       for (let at = 0; at < pixels.length; at++) pixels[at] = table[numbers[at]];
+      context.putImageData(image, 0, 0); this.showPicture(box);
+    },
+    // The same tiles in the same place, each with another colour: numbers per tile, colourList per number.
+    recolourTiles(sorted, numbers, colourList) {
+      const { box, width, height, numbers: tiles } = sorted, context = hexagonCanvas.getContext("2d"), inks = Uint32Array.from(colourList, (colour) => (colour ? inkOf(colour) : 0)), inkOfTile = new Uint32Array(numbers.length + 1);
+      for (let tile = 0; tile < numbers.length; tile++) inkOfTile[tile + 1] = inks[numbers[tile]];
+      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
+      for (let at = 0; at < pixels.length; at++) pixels[at] = inkOfTile[tiles[at]];
       context.putImageData(image, 0, 0); this.showPicture(box);
     },
     // The same with two of them: the pixels of `own` say which of the tiles pass (passing[number]), those of `base` what colour they have then. A tile of `base` with the

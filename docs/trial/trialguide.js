@@ -4,22 +4,27 @@
 
 // Example places in several countries, none of them special: [longitude, latitude] of a main station.
 const TOWNS = {
+  Frankfurt: [8.6632, 50.1071], Amsterdam: [4.9003, 52.3791], Malmö: [13.0007, 55.6092],
   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
   Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
 };
 // places: names from TOWNS, none for a trial about the empty page; or list: a ready-made list by its name in links; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
-// press: a button that is pressed at the end; slide: the step of the slider "Leaving";
+// press: a button that is pressed at the end; slide: the step of the slider "Leaving"; leaving: first hour and number of hours of the trip picker, which opens;
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
+  newdesign: { places: ["Kassel", "Leipzig", "Hannover"], point: ".nd-lines" },
   night: { places: ["Praha"], tap: [[15.77, 50.03]], point: CARD },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
   level: { places: [], now: "Your places are kept.", point: "#placesSection", needs: { most: 0 } },
   tidy: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
   resultmaps: { places: ["Köln"], point: "#searchInput" },
+  when: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1 } },
+  whenplace: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1, on: "laptop" } },
+  leaveby: { places: ["Frankfurt", "Amsterdam", "Malmö"], set: { kindOfDay: "friday" }, tap: [[10.00792, 53.55275]], point: "#tripLines", needs: { least: 1, most: 12, mostOnPhone: 6 } },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
   daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
@@ -51,10 +56,10 @@ export function drawStrip(strip, shown, acts) {
   strip.hidden = !shown; if (!shown) { strip.replaceChildren(); return; }
   const make = (tag, className, text) => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
   const button = (text, run, className = "quiet") => { const one = make("button", className, text); one.type = "button"; one.onclick = run; return one; };
-  const { entry, number, count, lacking, isExample, isBusy } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
+  const { entry, number, count, lacking, isExample, isBusy, isChanged } = shown, head = make("div", "trialStripHead"), say = make("div", "trialStripSay", entry.look), row = make("div", "trialStripRow"), close = button("✕", acts.close, "");
   close.id = "trialStripClose"; close.title = "Close"; close.setAttribute("aria-label", "Close this note");
   head.append(make("span", "", (entry.isShown ? "New: " : "Trial: ") + entry.label), close);
-  const state = isBusy ? "Calculating the example…" : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
+  const state = isBusy ? "Calculating the example…" : isChanged ? "Your own places are kept; these go when you go back." : isExample ? (GUIDES[entry.key] || {}).now || "Example places. Yours are kept." : lacking;
   if (state) say.append(" ", make("b", "", state));
   const show = button("Show me", acts.show, "primary"); show.id = "trialStripShow"; show.disabled = isBusy; if (!isExample || isBusy) row.append(show);
   if (isExample) { const back = button("Back to my places", acts.back); back.id = "trialStripBack"; row.append(back); }

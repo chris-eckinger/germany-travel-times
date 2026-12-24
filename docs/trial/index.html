@@ -83,6 +83,16 @@
   Promise.all([running, styles, arrive(modules)]).then(([{ all }]) => all.then(() => Promise.all(modules.map(run))).then(() => { if (!globalThis.travelTimesRuns) throw new Error("the program is not whole"); isOver = true; try { sessionStorage.removeItem(MARK); } catch (error) { /* no storage */ } }).catch(mend), fail);
 })();
 </script>
+<script>
+// Trial "newdesign": while it is on, the present layout stays out of sight until the new one stands (main.js: designStands). Nothing happens while it is off.
+try {
+  const parts = new URLSearchParams(location.hash.slice(1)), kept = JSON.parse(localStorage.getItem("travel-times-trial-v1-trials") || "{}");
+  if (parts.has("trials") && parts.has("newdesign") ? parts.get("newdesign") === "on" : kept.newdesign === "on") {
+    const style = document.createElement("style"); style.textContent = "html.designComing :is(#side, #finder, #panel, #legend, .maplibregl-control-container) { visibility: hidden; } html.designComing #startNote, html.designComing.newDesign #finder { visibility: visible; }";
+    document.head.append(style); document.documentElement.classList.add("designComing");
+  }
+} catch (error) { /* no storage: the present layout is seen for a moment */ }
+</script>
 <link rel="stylesheet" href="../vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -144,6 +154,7 @@
         <h2>Show</h2>
         <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
         <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
+        <div id="whenBox" role="group" aria-label="When you set off" hidden></div>
         <div id="holidayNote" class="note" hidden>On public holidays, times are often closer to Sunday’s.</div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
@@ -173,6 +184,11 @@
         </div>
         <div id="clockNote" class="note" hidden></div>
         <div id="overallHint" class="note"></div>
+      </section>
+      <section id="residentsSection" hidden>
+        <h2 id="residentsName">Residents nearby</h2>
+        <div id="residentsRow" role="group" aria-labelledby="residentsName"><span>Show tiles with</span> <span id="residentsValue" class="quietText"></span> <div id="residentsTrack" class="rangeTrack"><input type="range" id="residentsFrom" aria-label="Fewest residents nearby"><input type="range" id="residentsTo" aria-label="Most residents nearby"></div></div>
+        <div class="note">How many people live within 1 km of a tile, as the crow flies: few for quiet surroundings, many for lively ones.</div>
       </section>
       <section id="calculationsSection">
         <h2>Calculations</h2>
