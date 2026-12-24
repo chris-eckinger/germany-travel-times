@@ -1,8 +1,8 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings-7b252c7683.js?v=7b252c7683";
-import { bringStyle, openStreets } from "./streets-7b252c7683.js?v=7b252c7683";
-import { mercatorHeight } from "./tiles-7b252c7683.js?v=7b252c7683";
+import { settings } from "./settings-7fd5976a8d.js?v=7fd5976a8d";
+import { bringStyle, openStreets } from "./streets-7fd5976a8d.js?v=7fd5976a8d";
+import { mercatorHeight } from "./tiles-7fd5976a8d.js?v=7fd5976a8d";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -71,7 +71,7 @@ export function createMapView(container, handlers) {
     map.addSource("cover", { type: "geojson", data: coveredShapes });
     map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, aboveColours);
   }
-  // ON TRIAL (dots): a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
+  // The mark of a place while the map is zoomed out: a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
   // middle: the colour of the place's own tile, painted as the land shows it, so that ring and number agree; without one the ring is open.
   function dotPicture(colour, middle) {
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
@@ -85,14 +85,13 @@ export function createMapView(container, handlers) {
     for (const { properties: { dot } } of [{ properties: { dot: "place-dot" } }, ...placeDotData.features]) if (!map.hasImage(dot)) map.addImage(dot, dotPicture(markerColour, dot.slice("place-dot-".length)), { pixelRatio: 3 });
   }
   function addSummitPictures() { for (const { colour } of summitRows) if (!map.hasImage("summit-" + colour)) map.addImage("summit-" + colour, dotImage(colour), { pixelRatio: 2 }); }
-  // ON TRIAL (ground): woods, parks and hills of the background map lose their green while whole countries are in view, where
+  // Woods, parks and hills of the background map lose their green while whole countries are in view, where
   // pale green beside the tiles reads as "very near". Each colour changes back over one step of zoom.
-  let groundIsGrey = false; const groundBefore = new Map();
+  const groundBefore = new Map();
   function paintGround() {
-    if (!groundIsGrey && !groundBefore.size) return;
     const far = settings.countriesInViewZoom, set = (layer, name, grey, usual) => {
       const key = layer.id + " " + name; if (!groundBefore.has(key)) groundBefore.set(key, map.getPaintProperty(layer.id, name)); const before = groundBefore.get(key);
-      map.setPaintProperty(layer.id, name, groundIsGrey ? ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before] : before); };
+      map.setPaintProperty(layer.id, name, ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before]); };
     for (const layer of map.getStyle().layers) {
       if (layer.type === "background") set(layer, "background-color", settings.farGroundColour, "#f8f4f0");
       else if (layer.type === "raster" && layer.source !== "hexagons") set(layer, "raster-saturation", -1, 0);
@@ -464,7 +463,7 @@ export function createMapView(container, handlers) {
       element.append(stem, badge);
       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
-    // ON TRIAL (marks): spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
+    // Spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
     setMarks(marks, onPick) {
       while (markSigns.length > marks.length) markSigns.pop().remove();
       marks.forEach((mark, number) => {
@@ -477,7 +476,7 @@ export function createMapView(container, handlers) {
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
-    // Trial "front": the line and, on either side of it, who travels longer.
+    // "Who travels longer?": the line and, on either side of it, who travels longer.
     setFront(lines, names) { frontData = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } }, ...names.map((name) => ({ type: "Feature", properties: { text: name.text }, geometry: { type: "Point", coordinates: name.at } }))] }; const source = map.getSource("front"); if (source) source.setData(frontData); else addFront(); },
     setLineBefore(lines) {
       lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
@@ -487,8 +486,7 @@ export function createMapView(container, handlers) {
       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
     },
-    // ON TRIAL: a dot with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
-    setGroundIsGrey(isGrey) { if (groundIsGrey === isGrey) return; groundIsGrey = isGrey; if (map.getSource("hexagons")) paintGround(); },
+    // A ring with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
     setPlaceDots(places) {
       const isMany = places.length > 12;
       placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },

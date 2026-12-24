@@ -5,9 +5,9 @@
 //     of the cell; order: the file with the stop's number in the set for each place in that row
 //   the files with the walks: a stream per class of a region (prototype/build_set_regions.mjs)
 // In the index its stops stand behind all others, as regions that have stations and no tiles. So whatever works by region works for them, too.
-import { describeCountries } from "./countries-7b252c7683.js?v=7b252c7683";
-import { downloadJson, readContainerDirectory, unpackStream } from "./data-7b252c7683.js?v=7b252c7683";
-import { loadRegions } from "./regions-7b252c7683.js?v=7b252c7683";
+import { describeCountries } from "./countries-7fd5976a8d.js?v=7fd5976a8d";
+import { downloadJson, readContainerDirectory, unpackStream } from "./data-7fd5976a8d.js?v=7fd5976a8d";
+import { loadRegions } from "./regions-7fd5976a8d.js?v=7fd5976a8d";
 
 // The search files for this visit, with the countries they are for and what the map needs of each set in use (tileSets). A set of which something is
 // missing or made for other files is left out (setsLeftOut): the countries go on without it. mark: that of the map's index. Null: no search files.

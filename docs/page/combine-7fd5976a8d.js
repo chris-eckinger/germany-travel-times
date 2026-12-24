@@ -4,9 +4,9 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings-7b252c7683.js?v=7b252c7683";
-import { release } from "./data-7b252c7683.js?v=7b252c7683";
-import { spreadValues } from "./refine-7b252c7683.js?v=7b252c7683";
+import { settings } from "./settings-7fd5976a8d.js?v=7fd5976a8d";
+import { release } from "./data-7fd5976a8d.js?v=7fd5976a8d";
+import { spreadValues } from "./refine-7fd5976a8d.js?v=7fd5976a8d";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -206,6 +206,12 @@ export function colourOf(value) {
 export const COLOUR_LIST = [...COLOUR_RANGES.flatMap((range) => range.colours), NO_CONNECTION_COLOUR];
 // The upper ends of the fields of COLOUR_LIST, in minutes (the last field of the scale and "no connection" have none).
 export const FIELD_ENDS = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
+// The grey for the tiles a filter leaves out: the one whose nearest among these colours (numbers of the scale) is farthest. The first, light one has to be beaten clearly (favour), as it is the calmest.
+export function restGreyFor(colours) {
+  const { colours: greys, apart, favour } = settings.restGreys, nearest = greys.map((grey, at) => Math.min(...colours.map((colour) => apart[colour][at]))); let best = 0;
+  for (let at = 1; at < greys.length; at++) if (nearest[at] > nearest[best] + (best ? 0 : favour)) best = at;
+  return greys[best];
+}
 const borderList = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 export function colourNumbersOf(values) {
   const numbers = new Uint8Array(values.length);

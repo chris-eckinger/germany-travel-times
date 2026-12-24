@@ -1,14 +1,12 @@
-// Trial "picture": the map as a picture that can be read on its own, like the finding charts of astronomers: what it shows, from where, for which day,
+// The map as a picture that can be read on its own, like the finding charts of astronomers: what it shows, from where, for which day,
 // the colours with their times, sources and address. It shows the places the way the map does, by number and name; nothing is hidden in the file.
 const FONT = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 // The map's own canvas, copied at the moment it has been drawn (its content is gone afterwards).
-// Without the traced tiles of the visitor's places and of the chosen one.
-// Nor the exact minutes at several towns: from a few of them a place outside the picture could be worked out.
-const MARKS = ["summit-minutes", "place-outlines", "selection-halo", "selection-line"];
+// Without the mark of the tile that happens to be chosen, and without the rings: they carry the visitor's own names, an address perhaps. The picture writes the names to share itself.
+const MARKS = ["selection-halo", "selection-line", "place-dots"];
 async function copyOfMap(map) {
   const hidden = MARKS.filter((name) => map.getLayer(name) && map.getLayoutProperty(name, "visibility") !== "none");
   for (const name of hidden) map.setLayoutProperty(name, "visibility", "none");
-  if (hidden.includes("summit-minutes")) await new Promise((resolve) => { map.once("idle", resolve); setTimeout(resolve, 2500); });      // the background map writes its own names there again
   try { return await new Promise((resolve) => { map.once("render", () => { const from = map.getCanvas(), to = document.createElement("canvas"); to.width = from.width; to.height = from.height; to.getContext("2d").drawImage(from, 0, 0); resolve(to); }); map.triggerRepaint(); }); }
   finally { for (const name of hidden) map.setLayoutProperty(name, "visibility", "visible"); }
 }

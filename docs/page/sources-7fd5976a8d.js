@@ -2,7 +2,7 @@
 // All countries alike: a country is named when it is in view or a place of the visitor lies in it, the one that fills most of the view first.
 // Two licences ask that whoever sees the map learns where the data come from: ODbL (France) and the Mobility Data Licence (Paris, Lyon).
 // Where not all names fit into the line, these stay, with their licence, and "and others" or "more" leads to the full list.
-import { downloadJson } from "./data-7b252c7683.js?v=7b252c7683";
+import { downloadJson } from "./data-7fd5976a8d.js?v=7fd5976a8d";
 
 // Short names; the full ones with their licences are in countries.json and one tap away. A country without one here is named by its publisher.
 const SHORT_NAMES = {

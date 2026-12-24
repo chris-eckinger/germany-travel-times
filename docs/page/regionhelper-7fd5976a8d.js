@@ -1,12 +1,12 @@
 // One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
-import { settings } from "./settings-7b252c7683.js?v=7b252c7683";
-import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data-7b252c7683.js?v=7b252c7683";
-import { ofFeed } from "./countries-7b252c7683.js?v=7b252c7683";
-import { walkFrom } from "./directwalk-7b252c7683.js?v=7b252c7683";
-import { withWalks } from "./regions-7b252c7683.js?v=7b252c7683";
-import { writeTimes } from "./shorttimes-7b252c7683.js?v=7b252c7683";
+import { settings } from "./settings-7fd5976a8d.js?v=7fd5976a8d";
+import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data-7fd5976a8d.js?v=7fd5976a8d";
+import { ofFeed } from "./countries-7fd5976a8d.js?v=7fd5976a8d";
+import { walkFrom } from "./directwalk-7fd5976a8d.js?v=7fd5976a8d";
+import { withWalks } from "./regions-7fd5976a8d.js?v=7fd5976a8d";
+import { writeTimes } from "./shorttimes-7fd5976a8d.js?v=7fd5976a8d";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
