@@ -43,6 +43,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 36 | **The card answers at once:** "about 2 h 05" from the large tile, then the exact time (section 34) | method, from what draws the eye | first number after 0.03 s instead of 0.6 to 1.2 s; "Add as place" slides 18 instead of 73 pixels | built as a trial |
 | 37 | **The view first for every place,** then the rest (section 35) | method, found through the pace of the bar | with several places the view is finished a quarter to two fifths sooner (2 places on phone size 12.0 instead of 20.4 s); more memory on phones | built as a trial |
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
+| 39 | **An uneven beat:** does the map stutter while the page calculates? (section 36) | inspiration, a check | no; the map also fills while it is dragged, 95% after 3.5 instead of 2.4 s | nothing to build |
+| 40 | **How much faster is noticeably faster?** (section 37) | method, from hearing tempo | under about a fifth hardly anybody notices; most trials here are far above | rule of thumb for choosing |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -930,6 +932,48 @@ First colours come as early as before, except with six places on laptop size (0.
 **A real fault of the published page, met on the way.** One of those 14 visits never finished. The cause: one tile worker works out the walks around a place, and the page hands them to the others. If the place was dropped meanwhile (day or direction changed), the page threw them away, but the others were already waiting, and with them everything behind. `measure/walks_hang.mjs` holds that one message back for 3 seconds: then 34573cc0 hangs in 4 of 4 visits and e13d9c45 in 5 of 5; with the one line repaired, in none of 4 and none of 5. Another session had found and repaired the same before me, with the same line (714e386e). The published state e13d9c45 does not have it yet.
 
 **Where it breaks down.** With one place there is no gain. Long lists have their own way and are untouched. Other speeds of line, a second visit, mobile data, Safari and Firefox were not tested, nor the site's own checks.
+
+## 36. An uneven beat: does the map stutter under the finger while the page calculates? (no; nothing to build)
+
+**The principle.** An uneven beat stands out more than a slow one. In a game, swings of 12 ms between pictures made movement feel less smooth, swings of 4 ms hardly did ([Klein and others 2024](https://doi.org/10.1109/cog60054.2024.10645568), abstract).
+
+**Tried** (`measure/stutter.mjs`, live state e13d9c45, phone size, two places, the map dragged steadily with the mouse, 2 runs each). Time from one picture to the next, in ms:
+
+| | At rest, middle / 95% | While calculating, middle / 95% | Longest |
+|---|---|---|---|
+| This computer | 50 / 67 to 83 | 50 / 83 | 133 |
+| Page's thread slowed to a quarter | 67 / 100 | 67 / 117 | 233 |
+
+- Calculating adds next to nothing. Of 6 seconds of dragging, the page's own code takes a few percent; the rest is drawing. This computer draws without a graphics card, so the 50 ms themselves say nothing about a real phone.
+- A trap in measuring: moving the map with `jumpTo` in every picture reports a finished move each time and makes the page look slow. A finger does not do that.
+
+**Does the map fill while it is moved?** (`measure/dragfill.mjs`, one run each) Yes. 95% of the points in view have a time after 2.4 s with the map held still and after 3.4 to 3.5 s while it is dragged (one place); with two places after 2.9 and 3.7 s. Only the last touches and what lies out of view wait until the map rests.
+
+**Limits.** No real phone, no real finger, Chromium only.
+
+## 37. How much faster is noticeably faster? (a rule of thumb for the speed trials; nothing to build)
+
+**The principle.** Listeners notice a change of tempo only from a certain size on. Waits are similar.
+- Side by side, two short gaps (0.1 to 0.8 s) had to differ by about 20% ([van Erp and Werkhoven 2004](https://doi.org/10.1068/p5014), abstract).
+- With two search engines, one answering after 0.25 s, the other after 2 to 5 s, people called the fast one faster when the other took 5 s; they chose it more often from 4 s on ([Brutlag and others 2008](https://openalex.org/W2319502986), abstract).
+- From about 4 s on, longer delays hardly lowered performance and the wish to come back any further, from 8 s on also the opinion of the site ([Galletta and others 2004](https://doi.org/10.17705/1jais.00044), abstract, 196 students).
+
+**Rule of thumb, my own reading:** a gain under about a fifth is noticed by nobody. A gain is worth a visible price (memory, more code, a changed look) only above that, and best where it brings a wait below about 4 s. No study found tests this for waits of 5 to 30 s with people.
+
+**Applied to the trials here:**
+
+| Trial | Seconds | Shorter by | Noticeable? |
+|---|---|---|---|
+| Switch without a blank (6) | 2.9 to 0.1 | 97% | yes |
+| Calculate while choosing (1) | 3.9 to 0.8 | 79% | yes |
+| Own area first (27) | 2.7 to 1.4 | 48% | yes |
+| View first, 2 places on phone size (35) | 20.4 to 12.0 | 41% | yes, but still a long wait |
+| Laid out before the guests come (6b) | 1.5 to 1.1 | about 25% | hardly by itself |
+| Wait only for what the dish needs (6b) | 1.5 to 1.2 | about 20% | hardly by itself |
+| Region already on the workbench (7) | | 4% | no, rightly dropped |
+
+- Small gains still count when they come together: several of 10% make one that is felt. They should just cost nothing visible.
+- It works the other way too: that "view first" finishes everything up to 2.8 s later (32.5 s before) will hardly be noticed.
 
 ## Reading map
 
