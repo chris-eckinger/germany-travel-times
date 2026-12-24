@@ -34,6 +34,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 27 | **The long rest:** the bar stands still at 0% while a long list is prepared (section 25) | inspiration, found a fault | still for 27 of 58 s (46 places, laptop), 40 of 73 s (phone) | moving bar ready as a patch, one line |
 | 28 | **The silence in the middle of the phrase:** with one place the bar stands at 50% (section 26) | inspiration, found a fault | on a slow line 31 of 37 s, while the map fills steadily | moving bar ready as a patch, one line; a true share was dropped |
 | 29 | **The own area first:** with one place, the region around it comes before the middle of the view (section 27) | method | own area after 1.4 to 2.4 instead of 2.7 to 4.3 s, on a slow line 8 to 14 instead of 15 to 19 s; same values, same end | ready as a patch, three lines |
+| 30 | **The exchanged choice:** a copied link silently drops changed parts of the day (section 28) | inspiration, found a fault | the receiver sees times that differ by an hour or more on half of the tiles, and nobody is told | two notes ready as a patch |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -717,9 +718,47 @@ Before: state fa0cb389. After: 1757ce92 with the five patches of this folder; th
 - **The values are the same:** all 194,604 (laptop) and 264,206 (phone) values in view, four places, checked on the interface state e61d6e95 with the package. There the gain is the same (two runs each).
 - **With four places it brings nearly nothing** (own area of the first place 0.3 to 0.5 s sooner on a quick line, 0.6 s later on a slow one), so it is only for one place.
 
+**On the page with the new timetables of 22 countries (9ecfc044)** another change of the order is in: the view is finished first, regions out of view wait. The two help each other. Own area before / after (longer of two runs; 8 Mbit/s one run), measured on its first form 19bdc606:
+
+| Place | quick, laptop | quick, phone | 8 Mbit/s, phone |
+|---|---|---|---|
+| Freiburg | 3.6 / 1.8 | 3.0 / 2.2 | 17.7 / 8.7 |
+| Rostock | 3.4 / 1.7 | 3.5 / 1.1 | 20.5 / 10.3 |
+| Passau | 3.3 / 1.4 | 3.3 / 1.4 | 19.5 / 14.3 |
+| Kassel | 2.0 / 1.3 | 2.6 / 2.0 | 16.8 / 8.9 |
+
+Same values, the end between 0.4 s sooner and 0.5 s later. **No hanging:** 24 rounds of 4 to 12 quick actions (To/From, a place more or less, another place, the map moved) while it calculates, laptop and phone size: it always finished, with the values of a page left in peace (`measure/hang.mjs`).
+
 **A trap on the way.** My first run on the slow line showed the opposite: everything 9 s later. The cause was the test: exchanging a file in the browser switched off its cache for one of the two versions. Repeated with the same conditions for both.
 
 **Where it breaks down.** When a place is added by the search the map moves there, and it lies in the middle anyway; the gain is for places tapped on the map, kept places and a changed day or direction. A place out of view changes nothing. If somebody asks "how do I get from here to there", the far end matters more, and it then comes a moment later. Not tested on real devices, Safari or Firefox.
+
+## 28. The exchanged choice: a link that shows something else (a fault; three lines say it openly)
+
+**From magic.** In a card trick for the laboratory, people chose one of two faces and were handed the other. Most did not notice, and even gave reasons for a choice they had not made ([Johansson and others 2005](https://doi.org/10.1126/science.1111709), abstract; [2013](https://doi.org/10.1002/bdm.1807), abstract: at most a third of the exchanges were noticed). So a page must say it when the result is not what was chosen; the visitor will not find out alone.
+
+**Asked here:** where does the page itself exchange a choice without a word?
+
+**Found:** "Copy link" promises "the view shown now". Changed parts of the day do not travel with it, on purpose, because a name like "Morning" would then mean different hours to different people. But nobody is told. Tried with the ready-made list of 14 places in the south-west, Mon-Thu, phone size, sender and receiver in two separate browsers; difference between what the two see, in minutes:
+
+| Case | half of the tiles | one in ten | told until now |
+|---|---|---|---|
+| nothing changed | 0 | 0 | |
+| sender lets the night count | 11 or more | 19 or more | nobody |
+| sender looks at an own "Morning", 5 to 7 | 61 or more | 174 or more | nobody |
+| link says "Morning", receiver has changed theirs | 65 or more | 172 or more | nobody |
+
+Two people talking about "the same map" would talk past each other.
+
+**Repair** (`patches/link-hours.patch`, `web/main.js`, made for 9ecfc044): a note under the search field.
+- To the sender: "The link opens with the usual parts of the day, so others can see other times than you do now."
+- To the receiver: "You have changed the parts of the day, so your times can differ from those of the person who sent the link."
+
+Whoever has changed nothing sees nothing new. Checked in all four cases (`measure/link.mjs`); the receiver's note seen on a phone and a laptop size.
+
+**Not built:** sending the changed hours with the link. It would be better still, but then the link overwrites the receiver's own hours, and it needs a decision about what a link may change. From reading the code, not tried: a link already sets direction, day and ticket for the receiver, and they stay for the next visit; the switches show it.
+
+**Where it breaks down.** The laboratory trick exchanged faces, chosen in seconds; a traveller who knows the journey might notice. How many visitors change the parts of the day is not known.
 
 ## Reading map
 
@@ -744,6 +783,7 @@ Before: state fa0cb389. After: 1757ce92 with the five patches of this folder; th
 | Changes too slow to see | [Simons, Franconeri and Reimer 2000](https://doi.org/10.1068/p3104), abstract: a change that comes gradually is often missed, even without any interruption | when the colours change their meaning (other direction, other day), the map must not fade from one to the other. It switches at once already, which is right |
 | How long people think public transport takes | [Van Exel and Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), abstract, drivers around Amsterdam: they put it at 2.3 times the car journey; about half of the difference was misjudged. Against it: [Kickner, thesis on Karlsruhe](https://trid.trb.org/View/964098), German, search excerpt of the summary only: could not confirm that drivers overestimate public transport | the studies disagree, so nothing to claim on the page |
 | Stage magic, French, 1894 | [Binet, La psychologie de la prestidigitation](https://fr.wikisource.org/wiki/La_Psychologie_de_la_Prestidigitation), read through a summary of the full text: whoever sees the beginning of an action completes the rest in the mind; what looks insignificant is not noticed | a warning for honesty: a half-coloured map can be taken for the whole, and a small note about missing data for nothing. Led to section 10 |
+| How a wait ends | [Cockburn and others 2015](https://doi.org/10.1145/2702123.2702139), abstract: moving effort away from only the hardest moment or only the end changed nothing; both together did. [Sears and others 2018](https://doi.org/10.1177/0305735618803676), abstract: listeners expect the end more and more strongly before it comes | the longest still moment goes first (sections 25 to 27), then the end; nothing new to build |
 | Endings in music | [Svanås-Hoh and others 2023](https://doi.org/10.1037/aca0000474), abstract, 123 people: the verdict on a recital of six pieces followed the average of the pieces, not the strongest moment and the end | fits showing an average over the day; it is about music, not journeys |
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
 | Time perception | [Wearden and others 2007](https://doi.org/10.1037/0096-1523.33.3.716), abstract: a tone seems longer than an empty gap of the same length; the gap is judged at about 55 to 65% of it | short laboratory intervals with sounds, not a wait at a map. Still a warning: a busy animation does not by itself make a short wait feel shorter. Nothing to build |

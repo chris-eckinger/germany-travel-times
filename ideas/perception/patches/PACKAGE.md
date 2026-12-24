@@ -20,4 +20,6 @@ Not tested: Safari, Firefox, real devices. `come-back.patch` is not in it.
 
 Afterwards, separately: `single-bar.patch`, one line, made to go on top of the package, after it. With a single place the bar moves instead of standing at 50% (`measure/silence.mjs`, section 26). Accepted, it belongs to the package.
 
-`own-first.patch`, three lines in `regionmap.js`, after the two above. With a single place the area around it gets its colours first (section 27). To see it: whole Germany in view, tap Rostock. Waits for a yes.
+`own-first.patch`, three lines in `regionmap.js`, after the two above. With a single place the area around it gets its colours first (section 27). To see it: whole Germany in view, tap Rostock. Accepted; goes into the step after the interface step. It fits 9ecfc044 as it is, without the two patches above.
+
+`link-hours.patch`, `main.js`, made for 9ecfc044 (`link-hours-interface.patch`: the same for the interface page 56b66084, where it also covers the trial "Now"; only applied there, not run): a note when a copied link shows other times than the sender sees (section 28). To see it: load a ready-made list, change a part of the day, press "Copy link". Waits for a yes.

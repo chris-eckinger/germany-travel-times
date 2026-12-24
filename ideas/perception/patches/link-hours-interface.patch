@@ -1,0 +1,29 @@
+diff --git a/web/main.js b/web/main.js
+index 7fb7d94b..231b0573 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -573,6 +573,8 @@ function standardDaypartName(daypart) {
+   const standard = daypart && DEFAULT_DAYPARTS.find((candidate) => candidate.name === daypart.name);
+   return standard && standard.weight === daypart.weight && standard.hours.join() === daypart.hours.join() ? standard.name.toLowerCase() : "";
+ }
++// Whether everybody gets the times shown now from a link: hours or weights the visitor has changed stay in this browser.
++const hoursAreUsual = () => (state.activeDaypart >= 0 ? Boolean(standardDaypartName(state.dayparts[state.activeDaypart])) : sameDayparts(state.dayparts, DEFAULT_DAYPARTS));
+ // The address part for what is shown now: "#list=…" while a ready-made list is loaded unchanged, else "".
+ function linkFragment() {
+   const current = tiles && prestoredLists.length ? currentList() : null;
+@@ -758,6 +760,7 @@ function openLinkedList(linked) {
+   endNow(); state.direction = chosen(DIRECTIONS, linked.get("direction")); takeChoice("kindOfDay", KINDS_OF_DAY, linked.get("day"), KINDS_OF_DAY[0].key); takeChoice("ticketMode", TICKET_MODES, linked.get("ticket"), TICKET_MODES[0].key);
+   const daypartName = String(linked.get("daypart") || "").toLowerCase();
+   state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
++  if (daypartName && state.activeDaypart < 0 || !hoursAreUsual()) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
+   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight })); state.selection = null; }
+   return true;
+ }
+@@ -783,6 +786,7 @@ async function showSpot() {
+ }
+ async function copyLink() {
+   const link = linkToShownList(), button = element("listLink");
++  if (!hoursAreUsual()) showFinderNote("The link opens with the usual parts of the day, so others can see other times than you do now.", true);
+   let isCopied = false;
+   try { await navigator.clipboard.writeText(link); isCopied = true; } catch (error) { /* no clipboard: the link is shown to copy by hand */ }
+   if (!isCopied) { prompt("Copy this link:", link); return; }
