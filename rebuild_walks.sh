@@ -8,7 +8,8 @@
 # paths:   path network with platforms, slopes, train stations at their platforms (built/stations.walk.bin), border strip.  STRIPS="luxembourg ...": only these strips
 # tables:  the lists of tiles and the changes on foot, stops that tiles lack, earlier walks that the new lists lost (timed on the new paths), packed into country-data/<country>/tiles
 # main-roads:  after "tables", needs map and heights once more (STEP=main-roads ./rebuild_paths.sh <country> does it all). The paths leave out roads of the class "trunk", often the only
-#          road of a valley (Norway, Iceland, Romania). Earlier walks that have no way on the paths are timed on a second set with these roads, and the lists are packed again
+#          road of a valley (Norway, Iceland, Romania). Earlier walks that have no way on the paths, or a much longer one, are timed on a second set with these roads, and the lists
+#          are packed again. The second set stays in full/main_roads: once more needs neither map nor heights (./rebuild_walks.sh <country> main-roads)
 # One recipe for all countries; those with a coast get the steps against walks over the sea by themselves. Paths beyond a border come from the neighbours' strips.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -104,12 +105,14 @@ PYTHON
   main-roads)
     (cd walking && cargo build --release)          # an older program would not know MAIN_ROADS
     second=$work/main_roads; mkdir -p "$second"
-    [ -e "$second/slopes_done" ] || { MAIN_ROADS=1 walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$second/walk_graph" $(outline_relation)
+    [ -e "$second/slopes_done" ] || [ -e "$second/ready" ] || { MAIN_ROADS=1 walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$second/walk_graph" $(outline_relation)
       python3 -I walking/add_slopes.py "$second/walk_graph" "$data/raw/heights"; touch "$second/slopes_done"; }
     for name in land.geojson walk unpacked; do ln -sfn "$PWD/$work/$name" "$second/$name"; done
     tiles=$work/unpacked/work/tiles_on_land; earlier=$work/earlier
-    work=$second; join_neighbours; over_land; export SECOND_PATHS=$graph; rm -rf "$second"/strip-*          # options are the same as for "tables"
-    work=$data/full; for graph in "$work"/{island,connected,joint,walk}_graph; do [ ! -e "$graph" ] || break; done
+    if [ ! -e "$second/ready" ]; then work=$second; join_neighbours; over_land; echo "$graph" > "$second/ready"; rm -rf "$second"/strip-*; work=$data/full
+    else options=""; [ "$country" = sweden ] || [ ! -e "$work/connected_graph" ] || options="--island-component-nodes 10"; fi
+    export SECOND_PATHS=$(cat "$second/ready")
+    for graph in "$work"/{island,connected,joint,walk}_graph; do [ ! -e "$graph" ] || break; done
     pack_walks ;;
   *) echo "unknown step $step"; exit 1 ;;
 esac
