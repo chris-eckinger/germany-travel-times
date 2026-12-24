@@ -1000,8 +1000,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
 
   // ---- values and colours ---------------------------------------------------------------------------------------------
-  // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values) }.
-  // needsEachPlace: the value is not a sum, so every place's own times have to be there.
+  // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values, beside) }.
+  // needsEachPlace: the value is not a sum, so every place's own times have to be there. beside: { parts, valueOf(times, weights, count, keys) } makes another value of the
+  // places' own times for the colours only, while the values stay the average.
   function setShown(next) {
     const isOther = next.mark !== shown.mark, needsSummits = Boolean(next.summits && !shown.summits && summits), needsPlaces = Boolean(next.places && !shown.places); shown = next;
     if (needsPlaces && !isComplete()) { state.isDone = false; setTimeout(look, 0); }
@@ -1014,8 +1015,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const mark = shown.mark + "\n" + chunk.placesMark;
     if (chunk.valuesFor === mark) return chunk.values;
     const keys = chunk.sums.keys();
-    const hasOwn = keys.every((key) => chunk.minutes.has(key));
+    const hasOwn = keys.every((key) => chunk.minutes.has(key)), across = ({ parts, valueOf }) => timesOf(chunk, parts).across(keys, keys.map((key) => chunk.sums.weightOf(key)), parts, valueOf);
     chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts).longest(keys, shown.longest.parts) : chunk.sums.values(shown.shares);
+    chunk.beside = shown.beside && hasOwn ? across(shown.beside) : null;
     chunk.valuesFor = mark; chunk.coloursFor = ""; chunk.smallest = Infinity; chunk.largest = -Infinity; chunk.hasGaps = false;
     const { values } = chunk; for (let tile = 0; tile < values.length; tile++) { const value = values[tile]; if (value === value) { if (value < chunk.smallest) chunk.smallest = value; if (value > chunk.largest) chunk.largest = value; } else chunk.hasGaps = true; }
     return chunk.values;
@@ -1073,7 +1075,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const isApartWith = (station, region) => Boolean(stationNames && shown.isApart && shown.isApart(station >= 0 ? shown.groupOf(stationNames[station]) : groupOfRegion(region))), isApartIn = (chunk, at) => isApartWith(chunk.geometry.firstStation[at], chunk.region);
   function markApart(chunk, values, numbers = chunk.colours) { for (let tile = 0; tile < values.length; tile++) if (values[tile] !== values[tile] && isApartIn(chunk, tile)) { numbers[tile] = shown.apartNumber; chunk.hasApart = true; } }
   function isApartAt(tile) { const place = placeOf(tile); return place ? isApartIn(place.chunk, place.at) : tile >= 0 && isApartWith(-1, regionOf(tile)); }
-  function coloursOf(chunk) { const values = valuesOf(chunk); if (!values) return null; chunk.oldColours = null; const mark = shown.coloursMark; if (chunk.coloursFor !== mark || !chunk.colours) { chunk.colours = shown.coloursOf(values); chunk.coloursFor = mark; chunk.hasApart = false; if (chunk.hasGaps && shown.isApart && stationNames) markApart(chunk, values); sievePlaces(chunk, chunk.colours, shown.restNumber); } return chunk.colours; }
+  function coloursOf(chunk) { const values = valuesOf(chunk); if (!values) return null; chunk.oldColours = null; const mark = shown.coloursMark; if (chunk.coloursFor !== mark || !chunk.colours) { chunk.colours = shown.coloursOf(values, chunk.beside); chunk.coloursFor = mark; chunk.hasApart = false; if (chunk.hasGaps && shown.isApart && stationNames) markApart(chunk, values); sievePlaces(chunk, chunk.colours, shown.restNumber); } return chunk.colours; }
   // The shortest and the longest time among the tiles seen since the places or the view changed, so that moving the map only
   // ever widens it. hasGaps: some tile has no connection.
   let seen = { mark: "" };
