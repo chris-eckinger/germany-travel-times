@@ -1665,7 +1665,7 @@ function goodforLineOf(tile) {
   if (trialChoice("goodfor") !== "on" || !hasCode("goodfor") || isComparing() || isTheOnlyPlace(tile) || !counted.length || counted.length < wantedJobs().length || regionMap.isApartAt(tile)) return NO_LINE;
   const all = counted.map((job) => { const walks = regionMap.endWalksAt(keyOf(job), tile); return walks && goodFor(walks.trips, walks.onFoot, clocksOf(job, tile)[0]); }); if (all.some((one) => !one)) return NO_LINE;
   const order = ["evening", "day", "short", "night"], last = all.sort((one, other) => order.indexOf(other.kind) - order.indexOf(one.kind) || one.stay - other.stay)[0];
-  return { html: "<span class=\"quietText goodforLine\">" + goodForWords(last) + (all.length > 1 && last.kind !== "night" ? ", for everyone" : "") + "</span>", unusual: 0 };
+  return { html: "<span class=\"quietText goodforLine\">" + goodForWords(last) + (all.length > 1 && last.kind !== "night" ? ", for everyone" : "") + "</span>", unusual: 0, isNight: last.kind === "night" };
 }
 // Trial "overnight" (overnight.js): until when one has to leave to arrive the same day. With several places the one where it is over first.
 function overnightLineOf(tile) {
@@ -1777,7 +1777,7 @@ function changesLineOf(tile) {
 // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
 let showsMore = false, moreFor = -1;
 // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
-const CARD_TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without", "leaveby", "share", "company", "end"], MOST_ON_CARD = 2;
+const CARD_TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without", "leaveby", "share", "company", "end", "together"], MOST_ON_CARD = 2;
 function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
 const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
 // "Hamburg has the longest trip at all good places": under the choice between the average and the longest trip, from three places on. Only when the times that are in memory anyway show
@@ -1992,9 +1992,10 @@ function renderBesideMap() {
   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
   const home = isEndOn() && endFor === state.selection.tile ? jobsHome() : [], share = isShareOn() && shareFor === state.selection.tile ? shareOfSpot() : null;
   const company = isCompanyOn() && companyFor === state.selection.tile ? companyOfSpot() : null;
-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...Object.values(carefulJobs).filter((one) => one && state.selection && one.tile === state.selection.tile && one.view === viewNow()).map((one) => one.job), ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+  const together = isTogetherOn() ? togetherJobs() : null, isTogetherHeld = Boolean(together) && regionMap.isMetered() && togetherFor !== state.selection.tile, bothWays = together && !isTogetherHeld ? [...together.there, ...together.back].filter(({ key }) => ![...back, ...home].some((job) => job.key === key)) : [];
+  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...bothWays, ...back, ...Object.values(carefulJobs).filter((one) => one && state.selection && one.tile === state.selection.tile && one.view === viewNow()).map((one) => one.job), ...(company && company.job && !(share && share.job) ? [company.job] : []), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
   const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
-  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderShare(share); renderEnd(home); renderCompany(company);
+  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderShare(share); renderEnd(home); renderCompany(company); renderTogether(together, isTogetherHeld);
 }
 // Which day is being worked out, and how far it is with several places: never a silent wait.
 function comingText(others) {
@@ -2139,6 +2140,27 @@ function renderEnd(jobs) {
   const { tile } = state.selection, found = jobs.map((job) => regionMap.tripsAt(job.key, tile)), trips = found.map(pairsOf); element("endHour").querySelector("span").textContent = "It ends at " + endHour.end + ":00";
   const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600, clockShiftAt(tile)) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
   writeHtml(element("endLine"), markNames(escapeText(text)));
+}
+// Trial "together": how long everybody can be at this spot on one day (together.js). It needs the single trips both ways, so it is worked out for the tapped spot alone.
+let togetherFor = -1;                                // on mobile data the spot for which it was asked
+// "Better stay the night" (trial goodfor) and hours together on a day out would contradict each other: then only the first shows, and no trips are searched for the second.
+const saysNight = () => Boolean(state.selection) && goodforLineOf(state.selection.tile).isNight === true;
+const isTogetherOn = () => isOnCard("together") && !saysNight() && state.selection && hasValues() && shares && !isComparing() && isSeveralOn(wantedJobs().length) && !regionMap.isApartAt(state.selection.tile);
+const togetherJobs = () => ({ there: jobsOfView({ direction: "from" }), back: jobsOfView({ direction: "to" }) });
+function renderTogether(jobs, isHeld) {
+  let box = document.getElementById("togetherBox"); if (!box && !jobs) return;
+  if (!box) {
+    box = document.createElement("div"); box.id = "togetherBox"; box.innerHTML = "<button type=\"button\" id=\"togetherButton\" class=\"quiet\">How long together on one day?</button><details id=\"togetherFold\"><summary><span id=\"togetherLine\" role=\"status\"></span></summary><div id=\"togetherWhy\" class=\"note\"></div></details>";
+    element("selectionValues").after(box); element("togetherButton").onclick = () => { togetherFor = state.selection.tile; renderBesideMap(); };
+  }
+  box.hidden = !jobs; if (!jobs) return;
+  element("togetherButton").hidden = !isHeld; element("togetherFold").hidden = isHeld; if (isHeld) return;
+  const { tile } = state.selection, both = [...jobs.there, ...jobs.back], tripsOf = (list) => list.map((job) => regionMap.tripsAt(job.key, tile)), there = tripsOf(jobs.there), back = tripsOf(jobs.back);
+  const make = laterPart("together", () => Promise.all([import("./together.js"), import("./trips.js")]).then(([{ togetherOf, togetherText }, { clockText }]) => ({ togetherOf, togetherText, clockText })));
+  let shown = { line: both.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Time together: could not be loaded" : "Time together: calculating…", why: "" };
+  if (make && [...there, ...back].every(Boolean)) shown = make.togetherText(make.togetherOf(jobs.there.map((job, at) => ({ name: shortNameOf(nameOfJob(job)).split(",")[0], there: there[at], back: back[at], shift: clockShiftAt(job.tile) }))), { clockText: make.clockText, shift: clockShiftAt(tile), dayText: kindLabel(state.kindOfDay) });
+  writeText(element("togetherLine"), shown.line); writeText(element("togetherWhy"), shown.why);
+  element("togetherFold").classList.toggle("isEmpty", !shown.why);
 }
 // On a laptop the card lies on the map. When it, or the strip of a trial, covers the spot that was clicked, the map moves the shorter way out from under it.
 // The card grows while its times come in, so the map waits until the times are there and the height has stayed the same for a moment: one move, not three.

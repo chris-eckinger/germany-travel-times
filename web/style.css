@@ -515,3 +515,5 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
 #selectionCard > :is(#shareBox, #endBox, #companyBox) { width: 100%; margin: 0 0 4px; order: 6; } :is(#shareBox, #endBox, #companyBox)[hidden], :is(#shareBox, #endBox, #companyBox) [hidden] { display: none; }
 .hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
 #shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
+#togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
+#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
