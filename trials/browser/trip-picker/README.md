@@ -17,10 +17,10 @@ The page notes the turning first and draws then. Where the browser says itself t
 
 | `when_check.js` | Before | With the patch |
 |---|---|---|
-| WebKit | 86 passed, 18 failed before the last part | first run 102 and 3; second run 99 and 6 |
+| WebKit | 86 passed, 19 failed | first run 102 and 3, second run 99 and 6 |
 | Chromium | 111 passed (reported by its author) | 111 passed |
 
-Each run stops at the part on arriving, which needs a changed page; that part passed on its own (5 of 5). The failures with the patch, without that part:
+The WebKit figures are without the last part. Each run there stops at the part on arriving, which needs a changed page; that part passed on its own (5 of 5). The failures with the patch:
 
 - First run: an hour chosen last was missing after a reload; it did not come back in 8 tries. And one turn that WebKit began only after more than a second, while the check waits 0.9.
 - Second run: two of the turns at phone size stopped too early, the other failures follow from them. So the patch makes it much rarer, not impossible.
