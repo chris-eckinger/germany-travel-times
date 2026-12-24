@@ -49,7 +49,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 42 | **Small pictures of the choices** at the switches | tried, dropped | from cities, other days and the way back look the same |
 | 43 | **Everybody on the way:** a short film on the map, who has to leave first so that all arrive together | method (film), trial ready | nice to show around; the card has the same times already |
 | 44 | **What is this map about?** Opened by a list's link, no word on the screen says "public transport" | repair of five texts, patch ready | no switch, no more space |
-| 45 | **"Tap anywhere else":** after the first place nothing says that a second tap gives the exact time there | half a sentence on the card, patch ready | no switch; one line more on the phone's card |
+| 45 | **"Tap anywhere else":** after the first place nothing says that a second tap gives the exact time there | a sentence on the card, or in the line at the bottom when no card is open; patch ready | no switch; gone after the first tap |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1279,17 +1279,22 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 **Would a visitor notice it, and miss it?** Whoever knows the page: no. Whoever gets the link from a friend: yes. Not tried with people.
 
-## 45. "Tap anywhere else" (explainers; half a sentence, no new switch)
+## 45. "Tap anywhere else" (explainers; a sentence, no new switch)
 
 **The principle.** What a visitor is not told at the right moment stays unused: in three trials on news readers hardly anyone touched the filters (round eight), and [users of weather maps did not look for hidden functions, 34 people, 2019](https://doi.org/10.3390/ijgi8060256) (abstract). In puzzles a hint helps when it comes just when it is needed (round five).
 
-**Looked at** (`first.js`: a first visit on the newest page, open, choose a place, tap another spot; phone and laptop size). Until the first place everything is said ("Search or tap the map", "Show travel times from here"). Then the map is coloured, the card says "This is your place." and the guidance stops. **Nowhere, not on the map, the card or in "About", does it say that a tap on another spot gives the exact time there.** Whoever does not try it has only the colours.
+**Looked at** (a first visit on the newest page: open, choose a place, tap another spot; phone and laptop size). Until the first place everything is said ("Search or tap the map", "Show travel times from here"). Then the map is coloured, the card says "This is your place." and the guidance stops. **Nowhere, not on the map, the card or in "About", does it say that a tap on another spot gives the exact time there.** Whoever does not try it has only the colours.
 
-**Repair** (`tap-elsewhere.patch`, one line in `web/main.js`): the card says "This is your place. Tap anywhere else to see how long it takes to get there." (with "to the places": "from there"). Only with a single place and only on its own card, so exactly at that moment; whoever adds a second place no longer sees it.
+**Repair** (`tap-elsewhere.patch`, for 0ed5027a on `equal-countries-ui`; no switch). Two places, never both at once:
 
-![Left the card after the first place, right after the next tap](../trials/games-film/tap-elsewhere.jpg)
+- **The card of the only place is open:** "This is your place. Tap anywhere else to see how long it takes to get there." (with "to the places": "from there").
+- **No card is open:** the line where "Search or tap the map to choose a place" stood says **"By public transport · tap a spot for its time"**. While the page still calculates farther away: "Ready here · tap a spot for its time". This is the case after closing the card, after opening a list's link, and later if the trial `tidy` (`signs.md`) closes the card of the first place by itself.
 
-**Checked.** Chromium, phone and laptop size, one place, direction "from"; the card grows by one line on the phone. **Not tried:** with people; the other direction; whoever opens the link of a list gets no card and so no hint either.
+It ends with the first time the visitor has seen for a spot, by a tap or with the mouse over the map. Then the line says "By public transport from 14 places, Mon–Thu" as before. Nothing is stored: at the next visit it stands there once more until the first tap.
+
+![Left the card after the first place, right a list opened by its link](../trials/games-film/tap-elsewhere.jpg)
+
+**Checked** (`paths.js`): Chromium; phone 390 and 360 wide, laptop; one place "from" and "to", a list by its link. The line fits everywhere. In the first attempt the line was missing for lists, another sentence came before it; repaired. Not with a time filter, there the line names the filter. **Not tried:** with people; a real phone; `tidy` itself, which is not built yet (closing by hand stands for it). Two checks (`compare_check.js`, `site_check.js`) wait for the old line; the patch adapts them, read for errors but not run.
 
 **Would a visitor miss it?** Many try a second tap by themselves. Those who do not would never learn what the page can do.
 

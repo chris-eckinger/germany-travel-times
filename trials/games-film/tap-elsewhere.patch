@@ -1,7 +1,68 @@
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1235,3 +1235,3 @@
+@@ -650,2 +650,7 @@
+ }
++// That a tap gives the time of a spot is said nowhere else: until this visitor has seen one, by a tap or beside the mouse, the line under the map says it.
++// On the card of the only place the card says it itself. Not with a time filter, nor for the example.
++let hasSeenTime = false;
++const saysTapForTime = () => !hasSeenTime && !state.selection && !example && !filterInForce() && hasValues();
++function sawTimeOf(tile) { if (hasSeenTime || isTheOnlyPlace(tile) || !hasValues() || valueAt(tile) === null) return; hasSeenTime = true; renderStatus(); }
+ function renderStatus() {
+@@ -660,3 +665,3 @@
+     else if (!state.places.length) text = "Search or tap the map to choose a place";
+-    else if (open && isReady) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
++    else if (open && isReady) { text = saysTapForTime() ? "Ready here · tap a spot for its time" : "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
+     else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { heard = "Loading timetables"; text = heard + " · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
+@@ -670,2 +675,3 @@
+     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating travel times by public transport" : "Working out the tiles in view…"; busy = true; fraction = null; }
++    else if (saysTapForTime()) text = "By public transport · tap a spot for its time";
+     else if (isPlainPicture()) text = plainPictureText(line);
+@@ -1235,3 +1241,3 @@
    if (!hasValues()) return lines;
 -  if (isTheOnlyPlace(tile)) return ["This is your place."];
 +  if (isTheOnlyPlace(tile)) return ["This is your place. Tap anywhere else to see how long it takes " + (state.direction === "to" ? "from there." : "to get there.")];
    // Trial "cardnow": what the visitor has tapped is already coloured, so the card can say that much at once, until the exact value is there.
+@@ -1392,3 +1398,4 @@
+   const card = element("selectionCard"), selection = state.selection;
+-  card.hidden = !selection; renderExample();
++  if (card.hidden !== !selection) { card.hidden = !selection; if (!hasSeenTime) renderStatus(); }
++  renderExample();
+   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
+@@ -1397,3 +1404,3 @@
+   mapView.setSelection(tiles.outline(selection.tile));
+-  markLegend(selection.tile);
++  markLegend(selection.tile); sawTimeOf(selection.tile);
+   const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
+@@ -1571,3 +1578,3 @@
+   if (index < 0) { tooltip.hidden = true; return; }
+-  markLegend(index, true);
++  markLegend(index, true); sawTimeOf(index);
+   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
+--- a/checks/site/compare_check.js
++++ b/checks/site/compare_check.js
+@@ -15,3 +15,3 @@
+   await page.addInitScript((places) => { const key = "germany-travel-times-v1"; if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ places: places.map(([name, latitude, longitude]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction: "from", prepareViews: false })); }, PLACES);
+-  const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^(From|To|By public transport from|By public transport to) \d+ places, /.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
++  const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^(?:(?:From|To|By public transport from|By public transport to) \d+ places, |By public transport · tap a spot)/.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
+   const tap = async ([latitude, longitude]) => {
+--- a/checks/site/site_check.js
++++ b/checks/site/site_check.js
+@@ -798,3 +798,3 @@
+   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
+-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To|By public transport from|By public transport to) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
++  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(?:(?:From|To|By public transport from|By public transport to) 2 places, |By public transport · tap a spot)/.test(preparing.status) && preparing.finished === unsaved.finished,
+     preparing.note + " [" + preparing.button + "] | " + preparing.status);
+@@ -839,6 +839,6 @@
+   const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
+-    if (!/^(From|To|By public transport from|By public transport to) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
++    if (!/^(?:(?:From|To|By public transport from|By public transport to) 2 places, |By public transport · tap a spot)/.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+     if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
+   const resumedAfter = await pageState();
+-  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To|By public transport from|By public transport to) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
++  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(?:(?:From|To|By public transport from|By public transport to) 2 places, |By public transport · tap a spot)/.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
+   // --- an edit of the list ends it; the edit itself is served at once ---
+@@ -936,3 +936,3 @@
+   const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
+-  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^(From|By public transport from) 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
++  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^(?:(?:From|By public transport from) 1 place, Mon–Thu|By public transport · tap a spot)/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+     one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");
