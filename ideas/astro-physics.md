@@ -66,7 +66,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **60. Fine colours for a far city** | stretching the brightness of a picture until faint things show | **A real gap, shown as a picture; not built, because the colour scale stays.** From Berlin, Cologne is one single colour today (98% of its tiles). With steps fitted to the view one sees which parts are quicker. No gain in one's own city. Idea 16 (minutes at the quickest spots) answers part of it without new colours |
 | **61. How the towns hang together** | the web of galaxies, drawn as the shortest tree through all of them | **Works as a picture for a post, and found a gap.** 1,385 towns, each tied on by its quickest link. Most of the country hangs together with links of up to an hour; the area from Berlin to Erfurt and the Harz joins last. Bad Marienberg, with at least four bus lines in the 2026 timetable book, has one bus call a day in our data |
 | **62. Is every timetable on the right clock?** | two radio telescopes find their clock error by sliding one recording along the other | **Works, found an error.** The same trips in two countries' files must lie on top of each other. All trains tested agree. Britain's coaches from the Continent to London run one hour late in our data, 17 a day; those from London are right. Reported |
-| **63. The map on paper** | printed finding charts, which must carry scale and marks to be of use at the telescope | **A fault of today's page, repair ready.** Whoever prints the page gets the menu, a legend without colours and a white hole for the map. With 36 lines the sheet shows map, place, scale, legend and date; nothing changes on the screen |
+| **63. The map on paper** | printed finding charts, which must carry scale and marks to be of use at the telescope | **A fault of today's page, repair ready.** Whoever prints the page gets the menu, a legend without colours and a white hole for the map. With one small file the sheet shows map, place, scale, legend and date; nothing changes on the screen |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2083,23 +2083,27 @@ Example Hamburg to London: 12:55 in Germany's file, 13:55 in Britain's, and one 
 
 **Today the map is missing.** On all four sheets there are the menu, a legend without its colours, and white where the map should be. The reason is known from other maps: the graphics processor throws the picture away once it is on the screen, and a printer then finds nothing (reports for [Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=976173) and [WebKit](https://bugs.webkit.org/show_bug.cgi?id=95140), search excerpts). Keeping every picture would cure it, but the map software leaves that off for speed.
 
-**Repair** (`print_sheet.js`, 36 lines, nothing to load). When the browser says that printing begins, the map is drawn once more and copied in the same moment. The sheet then holds:
-- which way, which days, which places;
-- the map with its places and the scale;
-- the legend in colour, also when the browser's "background graphics" is off;
+**Repair** (`trials/printing/printing.patch`, made for c5d0fa03; one new file of 48 lines and some style). When the browser says that printing begins, the map is drawn once more and copied in the same moment. The sheet then holds:
+- which way, which days, which places, numbered as on the map;
+- the map with its places and a scale (the page hides its own scale on phones);
+- the legend in colour, also when the browser's "background graphics" is off, and undimmed in the dark version;
 - the tapped spot with its times, if a card is open;
 - the date, the address of the page and the credits;
 - **if the calculation is still going on, a line that says so.** Paper cannot finish later.
 
-**Checked.** All four sheets have the map, one page each; also with three places and an open card (its times stand below the map), and printed a few seconds after opening (the sentence about the unfinished calculation is there). The screen after printing differs from before only where it also does without the script (texts under "Calculations").
+Upright the words stand below the map, sideways beside it.
 
-**Not checked:** Firefox, Safari, a real printer, a phone's own print function, long lists of places. The map comes out as sharp as the screen, not sharper. Sideways a third of the sheet stays empty.
+**Checked** in Chromium (`checks/site/printing_check.js` in the patch): laptop and phone size, 1 and 49 places, upright and sideways, with and without an open card: always one sheet with the whole map. Afterwards the page is as before: same picture (up to 20 points of text smoothing allowed, one seen), same view, nothing stored, a tap opens the card.
+
+**What the check caught.** My first version changed the page: the map took the size of the paper for a new window and loaded other tiles; on the phone "all (up to 12 h)" became "up to 18 h". Now the map keeps its size while printing.
+
+**Not checked:** Firefox, Safari (neither is on this machine), a real printer, a phone's own print function. The map comes out as sharp as the screen, not sharper.
 
 **Would a visitor notice it, and miss it?** Few print, but whoever does gets a useless sheet today: for a school lesson, a housing talk, a club choosing where to meet. It costs nothing for all others: no button, no word on the page, no work until somebody prints.
 
 **Looked up before:** no other note mentions printing. My idea 19, "Save as picture", makes a picture to share and needs a button; this needs none.
 
-**Verdict.** Suggested for the page as a repair. Not built in; Firefox and Safari should be tried first.
+**Verdict.** A repair for the page; handed to the session that builds the interface on 24 December.
 
 ## What did not help
 
@@ -2317,7 +2321,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `view_colours.js`, `view_colours.py` | 60: the page's times in one view (`PAGE=. KEY=travel-times-v1` for the live page), painted with today's and with fitted steps |
 | `web.c`, `web.py`, `web_picture.py`, `web_gaps.py` | 61: minutes between all towns (after `hits.py` has built), the tree and its picture, towns with hardly any bus |
 | `fringe.py`, `fringe_twins.py`, `fringe_trips.py`, `fringe_ends.py`, `clocks.py` | 62: two files slid over each other by stop and by whole trip; trips across the Channel; Britain's coaches abroad; first departures by country |
-| `print.js`, `print_sheet.js` | 63: prints the page to PDF, without and with the repair; the repair itself |
+| `print.js`, `trials/printing/printing.patch` | 63: prints the page to PDF as it is; the repair with its check |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |

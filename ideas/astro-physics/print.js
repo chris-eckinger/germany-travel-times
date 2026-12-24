@@ -1,4 +1,4 @@
-// Idea 63: what comes out of the printer. node print.js <docs folder of the site> <out folder> [script to add: print_sheet.js]
+// Idea 63: what comes out of the printer. node print.js <docs folder of the site> <out folder> [script to add]
 // The live page with Frankfurt set, printed to PDF as Chromium's print button does: A4 upright and sideways, from a laptop window and a phone.
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const [folder, out, add] = process.argv.slice(2), T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
