@@ -110,6 +110,18 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .savingButton { border: 0; padding: 4px 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 #compareFramed { margin-top: 5px; line-height: 1.35; }
 .frameSwatch { display: inline-block; width: 14px; height: 10px; margin-right: 3px; border: 2px solid #111; border-radius: 2px; }
+/* The start map: its own scale instead of the usual one, as long as there is no place. */
+#startLegend { display: none; }
+body.showsStartMap #startLegend { display: block; }
+body.showsStartMap #legendScale { display: none; }
+#startScale { display: flex; gap: 6px; }
+.startPart { flex: 1; min-width: 0; } .startBeyond { flex: 0 0 30px; }
+.startEnds { position: relative; height: 1.5em; margin-top: 1px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.startEnds span { position: absolute; top: 0; transform: translateX(-50%); }
+.startEnds .last { right: 0; transform: none; }
+#startText { margin-top: 3px; font-size: 11.5px; line-height: 1.35; }
+.startBuses { display: none; }
+@media (max-width: 700px) { .startMore { display: none; } .startBuses { display: inline; } }      /* a phone has the line about the buses in the card: the legend would cover Spain */
 body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }
@@ -241,6 +253,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 #filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 /* ON TRIAL (level): what does nothing before the first place. */
+body.noPlaces :is(#showSection, #hoursSection, #legend .filterRow) { display: none; }
 body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #placesClear, #listSave) { display: none; }
 /* ON TRIAL (tidy): the text about the page behind one line; before the first place neither countries nor calculations, unless there is something to do there. */
 body:not(.tidy) #aboutFold > summary, body.tidy #aboutSection > h2, body.tidy.firstLevel #countriesSection,

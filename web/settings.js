@@ -46,6 +46,13 @@ export const settings = {
   ],
   // The step after the scale: tiles that cannot be reached within 24 hours ("no connection" in the code).
   noConnectionColour: "#886078",
+  // The start map (startmap.js): the average time to everyone, while no place is chosen. Purple is the hue of "6–24 h"; the borders, in minutes, are fine near 24 h,
+  // where the averages of whole countries lie within half an hour. "said": the borders that the legend names; the others stand in the field's title.
+  startMap: {
+    borders: [840, 960, 1080, 1200, 1320, 1380, 1410, 1422, 1428, 1434],
+    said: { 840: "14", 960: "16", 1080: "18", 1200: "20", 1320: "22", 1380: "23" },
+    colours: ["#f3eafe", "#e4d3fa", "#d2baef", "#b99bdc", "#a17ec9", "#8260ac", "#644291", "#462473", "#2a0955", "#1d053c", "#14022c"],
+  },
   noConnectionLabel: "over 24 h",
   // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
   // zoom at least this share of the tile's area stays free of it.
@@ -131,6 +138,7 @@ export const settings = {
   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
   // has looked at.
   // The example before the first own place: a main station. box: west, south, east, north of the part its ready-made times cover (prototype/make_example.mjs); after a change make them again.
+  startsWithExample: false,                          // the start map (startMap above) stands in its place
   examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8, box: [11.97, 51.87, 14.77, 53.17] },
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
