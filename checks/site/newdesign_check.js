@@ -5,7 +5,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
 const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }), KASSEL = place("Kassel", 51.3127, 9.4797), THREE = [KASSEL, place("Leipzig", 51.3397, 12.3731), place("Hanover", 52.3759, 9.7320)], KEY = "travel-times-trial-v1";
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), errors = [];
-  const settled = async (tab) => { await tab.waitForTimeout(250); await tab.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 240000 }); await tab.waitForTimeout(250); };
+  const settled = async (tab) => { await tab.waitForTimeout(250); await tab.waitForFunction(() => germanyTravelTimes.isComplete() || !germanyTravelTimes.state.places.length, null, { timeout: 240000 }); await tab.waitForTimeout(250); };
   const open = async (places, hash = "") => {
     const context = await browser.newContext({ viewport: { width, height: isPhone ? 844 : 800 }, ...(isPhone ? { isMobile: true, hasTouch: true } : {}) }), tab = await context.newPage(); tab.setDefaultTimeout(8000); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200))); tab.on("dialog", (dialog) => dialog.accept());
     await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
