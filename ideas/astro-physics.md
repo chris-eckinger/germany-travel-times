@@ -2423,6 +2423,10 @@ The same trick for trips that go *beyond* the missing country (`edge.js`, `edge_
 - On today's map this concerns Slovenia, behind Austria (from Ljubljana: Munich 7.8 h, Berlin 13.8 h). `countries/slovenia.md` says it already: no way from Germany by train, coaches only. How much too long that is cannot be measured from here without Austria's timetable. South Tyrol is joined by the through trains of the Brenner (Bolzano to Munich 5.2 h on the average of the day).
 - **For the order of the countries:** a country in the middle of others repairs more than its own map. Of the missing ones that is Austria first, then Switzerland. This is a conclusion from the map, only Czechia and Belgium were tested.
 
+## Built on request: poster, 3D print and paper ring
+
+The ring (70) and the 3D map of the medical imaging session (5m) became one line at the end of the panel, made from the visitor's own map. Patch, examples and what was checked: `trials/takeaway/`. Not tried on a real 3D printer.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.

@@ -1,0 +1,507 @@
+diff --git a/checks/site/relief_check.mjs b/checks/site/relief_check.mjs
+new file mode 100644
+index 00000000..6fe252cc
+--- /dev/null
++++ b/checks/site/relief_check.mjs
+@@ -0,0 +1,26 @@
++// The body for the 3D printer (web/relief.js): node checks/site/relief_check.mjs [file.stl ...]
++// Closed (every edge belongs to two triangles that run along it in opposite directions), no triangle without area, volume as the heights say, no overhang. Random fields, nasty ones, and the files named.
++import fs from "node:fs";
++import { makeRelief, stlOf } from "../../web/relief.js";
++let failed = 0; const say = (name, isRight, more = "") => { if (!isRight) failed++; console.log((isRight ? "ok      " : "FAILED  ") + name + (more ? "  " + more : "")); };
++export function look(bytes) {
++  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length), count = view.getUint32(80, true), edges = new Map(); let volume = 0, flat = 0, hanging = 0, turned = 0; const least = [1e9, 1e9, 1e9], most = [-1e9, -1e9, -1e9], names = new Map(), nameOf = (p) => { const text = p.map((one) => Math.round(one * 1000)).join(); if (!names.has(text)) names.set(text, names.size); return names.get(text); };
++  if (bytes.length !== 84 + 50 * count) return { count, wrong: "length" };
++  for (let at = 84; at < bytes.length; at += 50) {
++    const p = [0, 1, 2].map((corner) => [0, 1, 2].map((axis) => view.getFloat32(at + 12 + 12 * corner + 4 * axis, true))), [a, b, c] = p, u = b.map((one, i) => one - a[i]), v = c.map((one, i) => one - a[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
++    if (Math.hypot(...n) < 1e-6) flat++; if (n[2] < -1e-6 && p.some((one) => one[2] > 1e-6)) hanging++; if (n[0] * view.getFloat32(at, true) + n[1] * view.getFloat32(at + 4, true) + n[2] * view.getFloat32(at + 8, true) <= 0) turned++;
++    volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6; for (const one of p) one.forEach((value, axis) => { least[axis] = Math.min(least[axis], value); most[axis] = Math.max(most[axis], value); });
++    const ids = p.map(nameOf); for (let i = 0; i < 3; i++) { const key = ids[i] * 4194304 + ids[(i + 1) % 3]; edges.set(key, (edges.get(key) || 0) + 1); }
++  }
++  let open = 0; for (const [key, times] of edges) { const from = Math.floor(key / 4194304), to = key % 4194304; if (times !== 1 || edges.get(to * 4194304 + from) !== 1) open++; }
++  return { count, open, flat, hanging, turned, volume, size: most.map((one, axis) => one - least[axis]) };
++}
++const judge = (name, bytes, expected) => { const found = look(bytes), isRight = !found.wrong && !found.open && !found.flat && !found.hanging && !found.turned && found.volume > 0 && (expected === undefined || Math.abs(found.volume - expected) < 1e-3 * expected); say(name, isRight, `${found.count} triangles, ${(bytes.length / 1e6).toFixed(1)} MB, open edges ${found.open}, without area ${found.flat}, overhanging ${found.hanging}, ${(found.volume / 1000).toFixed(1)} cm³, ${found.size.map((one) => one.toFixed(1)).join(" x ")} mm`); };
++if (!process.argv[1].endsWith("relief_check.mjs")) { /* only look() is wanted */ }
++else if (process.argv.length > 2) for (const file of process.argv.slice(2)) judge(file, new Uint8Array(fs.readFileSync(file)));
++else {
++  let seed = 5; const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
++  const fields = { "all alike": () => 3, "nothing": () => -1, "chessboard": (x, y) => ((x >> 2) + (y >> 2)) % 2 * 5, "slanting stripes": (x, y) => ((x + y) >> 2) % 9, "noise": () => Math.floor(next() * 11) - 1, "patches": (x, y) => Math.floor(5 + 5 * Math.sin(x / 7) * Math.cos(y / 5 + x / 11)) };
++  for (const [name, one] of Object.entries(fields)) { const across = 90, down = 120, numbers = Int16Array.from({ length: across * down }, (_, at) => one(at % across, Math.floor(at / across))), made = makeRelief({ numbers, across, down, steps: 10, pegs: [{ x: 0.5, y: 0.5 }, { x: 0, y: 0 }, { x: 0.52, y: 0.5 }, { x: 1, y: 1 }] }); judge(name, stlOf(made.triangles, 0.5, "x"), made.field.reduce((sum, height) => sum + height * 0.2 * 0.25, 0)); }
++}
++if (process.argv[1].endsWith("relief_check.mjs")) process.exit(failed ? 1 : 0);
+diff --git a/checks/site/takeaway_check.js b/checks/site/takeaway_check.js
+new file mode 100644
+index 00000000..7aab6b75
+--- /dev/null
++++ b/checks/site/takeaway_check.js
+@@ -0,0 +1,42 @@
++// "Poster or 3D print of this map": node checks/site/takeaway_check.js [site folder] [page inside it, e.g. trial/] [folder for the files]
++// One place on a laptop, two places in two countries on a phone. Nothing is loaded before it is asked for; the files are whole, name their sources, and show at every point the time the map has there.
++const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
++const [folder = "site", inside = "", out = fs.mkdtempSync(path.join(require("os").tmpdir(), "takeaway-"))] = process.argv.slice(2), TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
++let failed = 0; const check = (name, isRight, more = "") => { if (!isRight) failed++; console.log((isRight ? "ok      " : "FAILED  ") + name + (more ? "  " + more : "")); };
++const unzip = (bytes) => { const files = {}; let at = 0; while (bytes.readUInt32LE(at) === 0x04034b50) { const way = bytes.readUInt16LE(at + 8), size = bytes.readUInt32LE(at + 18), name = bytes.readUInt16LE(at + 26), start = at + 30 + name, packed = bytes.subarray(start, start + size); files[bytes.subarray(at + 30, start).toString()] = way ? zlib.inflateRawSync(packed) : packed; at = start + size; } return files; };
++(async () => {
++  const { look } = await import("./relief_check.mjs");
++  const server = http.createServer((ask, answer) => { const file = path.join(folder, decodeURIComponent(new URL(ask.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(file, (error, data) => { answer.writeHead(error ? 404 : 200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }); answer.end(error ? "" : data); }); }).listen(0);
++  await new Promise((resolve) => server.once("listening", resolve)); const browser = await chromium.launch(), home = `http://127.0.0.1:${server.address().port}/${inside}`;
++  for (const [size, viewport, places, zoom, licences] of [["laptop", { width: 1280, height: 800 }, ["Frankfurt Hbf"], 7.6, [/CC BY 4\.0/]], ["phone", { width: 390, height: 844 }, ["Aachen Hbf", "Lille Flandres"], 6.6, [/CC BY 4\.0/, /ODbL/, /OVapi/]]]) {
++    const isPhone = size === "phone", context = await browser.newContext({ viewport, isMobile: isPhone, hasTouch: isPhone, acceptDownloads: true }), page = await context.newPage(), errors = [], asked = []; page.on("pageerror", (error) => errors.push(error.message)); page.on("request", (one) => asked.push(one.url()));
++    await page.goto(home); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 180000 });
++    await page.evaluate(() => document.getElementById("takeawayButton").click()); check(size + ": without a place it says so", (await page.textContent("#takeawayNote")).includes("Choose a place"));
++    for (const place of places) { await page.fill("#searchInput", place); await page.waitForSelector(".searchResult"); await page.click(".searchResult"); await page.waitForSelector("#addPlaceButton:visible"); await page.click("#addPlaceButton"); await page.waitForTimeout(400); }
++    const isFinished = () => page.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 300000 }); await isFinished();
++    await page.evaluate((zoom) => { const G = germanyTravelTimes, spots = G.state.places.map((place) => G.tiles.point(place.tile)), middle = (axis) => spots.reduce((sum, one) => sum + one[axis], 0) / spots.length / 1e7; G.map.jumpTo({ zoom, center: [middle(1), middle(0)] }); }, zoom); await page.waitForTimeout(1500); await isFinished(); await page.waitForTimeout(1000);
++    check(size + ": nothing loaded before it is asked for", !asked.some((one) => /takeaway|relief/.test(one)));
++    await page.evaluate(() => document.getElementById("takeawayButton").click()); await page.waitForSelector("#takeBox"); await page.waitForFunction(() => !document.querySelector("[data-kind=poster]").disabled, null, { timeout: 60000 });
++    const boxes = await page.evaluate(() => ["takeFrame", "takeBox"].map((id) => document.getElementById(id).getBoundingClientRect().toJSON())); check(size + ": frame and box beside each other, both in the window", boxes[0].bottom <= boxes[1].top && boxes.every((one) => one.top >= 0 && one.left >= 0 && one.right <= viewport.width && one.bottom <= viewport.height));
++    const files = {};
++    for (const kind of ["poster", "picture", "relief", ...(places.length === 1 ? ["ring"] : [])]) { const coming = page.waitForEvent("download", { timeout: 120000 }); await page.click(`[data-kind=${kind}]`); const file = await coming; files[kind] = path.join(out, size + "-" + file.suggestedFilename()); await file.saveAs(files[kind]); await page.waitForFunction(() => document.getElementById("takeNote").textContent.startsWith("Saved"), null, { timeout: 20000 }); }
++    if (places.length > 1) { await page.click("[data-kind=ring]"); await page.waitForFunction(() => document.getElementById("takeNote").textContent.includes("one place"), null, { timeout: 20000 }); check(size + ": the ring asks for one place", true); }
++    for (const kind of ["poster", "ring"].filter((one) => files[one])) { const pdf = fs.readFileSync(files[kind]).toString("latin1"); check(`${size}: ${kind} is one page`, pdf.startsWith("%PDF") && (pdf.match(/\/Type \/Page /g) || []).length === 1 && pdf.trimEnd().endsWith("%%EOF"), (pdf.length / 1e6).toFixed(1) + " MB"); }
++    const { "travel-times.stl": body, "read-me.txt": words } = unzip(fs.readFileSync(files.relief)), found = look(body), text = String(words);
++    check(size + ": the body is closed, without overhang", !found.open && !found.flat && !found.hanging && !found.turned && found.volume > 0, found.size.map((one) => one.toFixed(1)).join(" x ") + " mm, " + found.count + " triangles");
++    check(size + ": the text names map data and timetables", text.includes("OpenStreetMap") && licences.every((one) => one.test(text)) && text.includes("legal-notice"));
++    // 1,500 points of the frame: the colour in the picture is that of the time the page gives for a tile when it is chosen there (only tiles whose exact time the page holds).
++    const picture = "data:image/png;base64," + fs.readFileSync(files.picture).toString("base64"), same = await page.evaluate(async (picture) => {
++      const image = new Image(); image.src = picture; await image.decode(); const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const pen = canvas.getContext("2d"); pen.drawImage(image, 0, 0); const data = pen.getImageData(0, 0, image.width, image.height).data, at = (x, y) => { const spot = 4 * (Math.round(y) * image.width + Math.round(x)); return [data[spot], data[spot + 1], data[spot + 2]]; };
++      const G = germanyTravelTimes, frame = document.getElementById("takeFrame").getBoundingClientRect(), base = G.map.getContainer().getBoundingClientRect(), isLine = ([r, g, b]) => Math.abs(r - 0x99) < 14 && Math.abs(g - 0x99) < 14 && Math.abs(b - 0x99) < 14;
++      let left = 0, middle = image.height / 2; while (!isLine(at(left, middle))) left++; let right = image.width - 1; while (!isLine(at(right, middle))) right--; let top = Math.round(middle); while (!isLine(at((left + right) / 2 + 7, top)) || !isLine(at((left + right) / 2 - 90, top)) || !isLine(at(left + 40, top))) top--; const wide = right - left, high = wide * 4 / 3;
++      const combine = await import(new URL("combine.js", document.querySelector("script[type=module][src]")?.src || location.href).href); let right_ = 0, all = 0;
++      for (let tried = 0; tried < 60000 && all < 1500; tried++) { const x = 0.02 + 0.96 * Math.random(), y = 0.02 + 0.96 * Math.random(), { lat, lng } = G.map.unproject([frame.left - base.left + frame.width * x, frame.top - base.top + frame.height * y]), tile = G.tiles.at(lat, lng); if (!(tile >= 0)) continue; const time = G.regionMap.finalValueAt(tile); if (time === null) continue;
++        const wanted = combine.colourOf(time), ink = wanted.startsWith("#") ? [1, 3, 5].map((from) => parseInt(wanted.slice(from, from + 2), 16)) : wanted.match(/\d+/g).slice(0, 3).map(Number); let isSame = false; for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) { const seen = at(left + wide * x + dx, top + high * y + dy); if (seen.every((one, index) => Math.abs(one - ink[index]) < 3)) isSame = true; } all++; if (isSame) right_++; }
++      return { right: right_, all };
++    }, picture);
++    check(size + ": the colours are those of the page", same.all > 300 && same.right / same.all > 0.95, `${same.right} of ${same.all} points (the others lie under names)`);
++    await page.click("#takeClose"); check(size + ": closed, everything is back", await page.evaluate(() => !document.getElementById("takeFrame") && !document.body.classList.contains("takesAway") && getComputedStyle(document.getElementById("legend")).display !== "none")); check(size + ": no error", !errors.length, errors.join(" | ")); await context.close();
++  }
++  await browser.close(); server.close(); console.log(failed ? failed + " FAILED" : "all right"); process.exit(failed ? 1 : 0);
++})().catch((error) => { console.error(error); process.exit(1); });
+diff --git a/web/README.md b/web/README.md
+index a109f46c..db504475 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -68,6 +68,7 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
+ - **Direct links to the ready-made lists:** the part of the address after `#` names the list and the view: `#list=esn-east&direction=to&day=saturday&ticket=deutschlandticket&daypart=morning`. Only `list` is needed; a part left out means the standard (from the places, weekday, all connections, whole day); parts the page does not know are ignored, so later versions can add some. A list's link name is its name in small letters with hyphens (`linkNameFromListName`), or the short one in `listLinkNames` of `settings.js`; both open it. `openLinkedList` runs at the start, before anything is calculated, and on `hashchange`; `followAddress` keeps the address in step: the link while a ready-made list is loaded unchanged, nothing after an edit. A daypart travels only if it is one of the standard four, unchanged. The browser does not send this part of the address to any server.
+ - **Tile sets:** `loadTiles(manifest, progress, tileSet)` in `tiles.js`. "mixed" is the page's own: the coarse tiles (H3 resolution 8) without those where at least `manifest.finer_tiles.least_residents` people live, plus the seven fine children (resolution 9) of each of those (`loadMixedTiles`, `mergeInTreeOrder`). The tiles stand in the order of the hexagon tree, so the tiles of one coarser hexagon stay neighbours (the previews and the compact layout rely on that); `tiles.isFine` says which tiles are fine and `tiles.sortedNumbers` finds a tile by its id. `tileAt` looks for the fine tile at a point first. "coarse" is the coarse tiles alone, for devices short of memory (`chooseTileSet` in `main.js`): an exact part of the mixed set, since the middle child of a tile has the tile's point and walks; `tiles.mixedNumbers` says which tile of the mixed set each is, and with it `decodeSums` reads the site's ready-made list files (made for the mixed set) there too. Results of the coarse set carry its name (`keyOf` in `calculations.js`). Places are kept in the browser as the id of the coarse tile plus the point (`keptPlace`, `tileOfKept`), which both sets read. In the mixed set the stamps of the zoomed-out picture come in two sizes (`paintStamps`), and the zoomed-in picture is painted in three layers (`drawHexagons`).
+ - **On paper (`printing.js`, "On paper" in `style.css`):** the browser throws the map's picture away once it is on the screen, so printing gave a white hole. At `beforeprint` the map is drawn once more and copied onto a sheet of its own, with the places, a scale, the legend and the open card. While printing the map keeps its size, otherwise it takes the paper for a new window and loads other tiles. Checked by `checks/site/printing_check.js` (Chromium only; Firefox, Safari and a real printer were not tried).
++- **Poster, 3D print, paper ring (`takeaway.js`, `relief.js`):** one quiet line at the end of the panel; the two files are loaded when it is pressed. A frame on the map shows what goes along. Every point asks the page for its time (`valueAt(tile, "settled")`: only classes with all places in them; a finer class out of use keeps what it had with fewer places). A time still missing stops it. Poster: 297 x 420 mm, as PDF or PNG, with names and borders of the background map. 3D: 112.5 x 150 mm, one step per colour in whole layers of 0.2 mm, closed skin (every edge has two faces, no two bodies touch only at an edge), nothing narrower than 1.5 mm, a peg on each place, the north-western corner cut off; in a ZIP file with a text of heights, colours, sources and licences. Paper ring: one place only. Places stand as roughly as in "Save as picture". Checks: `checks/site/relief_check.mjs`, `checks/site/takeaway_check.js` (Chromium; not tried: a real 3D printer, Firefox, Safari).
+ - **Phone held sideways, high contrast:** below 500 px of height the left side scrolls as one (a menu of 22 px was left before) and goes to its top when a tile is tapped. With the system's high contrast the colours of the legend stay (`forced-colors` in `style.css`).
+ - **Trials:** for things the owner wants to compare before deciding. Those running now follow below. To add one: (1) an entry in `TRIALS` in `settings.js`, `{ key, label, options: [{ key, label }], default }`, where `default` is the option that is the page's own setting; (2) where the code decides, ask `trialChoice(key)` (`main.js`). That is all: the switch appears in the section "Trials", only when the address carries `trials` (`#trials=1`, or `#list=esn-east&trials=1`); a choice stands in the address (`&key=option`) and survives a reload; "Copy link" never carries it; without `trials`, and for parts that name no trial or option, the default applies. A choice repaints the map; a trial that needs more than that (other data, say) reloads the page from its own code. To end one: put the winner into the settings, remove the entry and the `trialChoice` call, and note it in `DECISIONS.md`. The checks try the mechanism with a made-up trial (`runTileSets` in `checks/site/site_check.js`).
+ - **All countries on (the standard):** no tick boxes; the start view holds all countries; `overview.json` (rough outlines, `trials/overview/build_overview.js`) draws every country in the same grey while tiles load; "Countries" says where timetables have known gaps (`coverage.js`, one sentence per country, also in the card of a tile there); "D-Ticket only" shows when a place lies where the ticket counts. A computer that reports 32 GB or more loads every country at the start (`holdsAllCountries`), unless the visitor had switched all of them off. Countries that no link joins to a place are grey (`tileRangesApart`). Other devices load the countries chosen or loaded before, those with a place, and for up to 6 places those within 50 km of one, as far as the memory limit allows (`keysNearby`, `megabyteLimit`); what is not loaded stays paler, and a tap offers to load it. Beyond the memory limit the page asks once. Countries that would exceed the engine's limits stay away, largest first, never one with a place. Another way of loading only has to call `setCountryState(keys, "waiting" | "ready" | "drawn")`. The way back for one round: `#trials=1&everywhere=off` brings the tick boxes. Check: `node checks/site/everywhere_check.js`.
+diff --git a/web/index.html b/web/index.html
+index 0ffb4776..ea2191a3 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -194,6 +194,7 @@
+           <div class="note" id="aboutText"></div>
+           <div class="note" id="creditsText" tabindex="-1"></div>
+         </details>
++        <div class="note"><button type="button" id="takeawayButton" class="quiet">Poster or 3D print of this map</button> <span id="takeawayNote" role="status"></span></div>
+         <div class="note"><a href="legal-notice.html">Legal notice</a> · <a href="privacy.html">Privacy</a></div>
+       </section>
+     </div>
+diff --git a/web/main.js b/web/main.js
+index 76c9cde1..012073e2 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1950,6 +1950,19 @@ function namesToShare(places) {
+ }
+ const spotToShare = (tile) => { const [latitude, longitude] = tiles.point(tile).map((degrees) => degrees / 1e7); return { latitude: (Math.floor(latitude / 0.02) + 0.5) * 0.02, longitude: (Math.floor(longitude / 0.03) + 0.5) * 0.03 }; };
+ const PICTURE_ZOOM = 10.5;
++// Title and first lines of a picture, a poster or a model; without house numbers (namesToShare).
++function titleToShare(shown) {
++  const names = namesToShare(shown), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
++  const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
++  const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
++  const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
++  const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
++  if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
++  if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
++  if (filterInForce()) lines.push("Only tiles within " + timeText(filterInForce()) + ".");
++  if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
++  return { names, title, lines };
++}
+ async function savePicture() {
+   const note = element("pictureNote"), button = element("pictureButton"); note.textContent = "";
+   if (!hasValues() || !regionMap.state.isDone || countedJobs.length < wantedJobs().length) { note.textContent = "Still calculating. Try again when the map is finished."; return; }
+@@ -1960,15 +1973,7 @@ async function savePicture() {
+   button.disabled = true;
+   try {
+     const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare(shown);
+-    const names = namesToShare(shown), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
+-    const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+-    const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
+-    const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
+-    const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + "."];
+-    if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
+-    if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
+-    if (filterInForce()) lines.push("Only tiles within " + timeText(filterInForce()) + ".");
+-    if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
++    const { names, title, lines } = titleToShare(shown);
+     const best = bestTime(), shortest = names.length > 1 ? Math.round(best / 15) * 15 : Math.round(best), ranges = showsWindow() ? [{ label: longestShown() ? "From the best place in this area (left) to worse ones (right)" : "From the shortest time in this area (left) to longer ones (right)", colours: WINDOW_COLOURS, widths: WINDOW_COLOURS.map((colour, number) => windowWidth(number)), opacity: settings.hexagonOpacity, times: WINDOW_LABELS.map((above) => ({ at: above / WINDOW_SPAN, text: minutesText(shortest + above) })) }] : [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+     const blob = await makePicture({ map: mapView.map, places: shown.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), title, lines, ranges,
+       tileStrength: settings.hexagonOpacity,
+@@ -1976,6 +1981,28 @@ async function savePicture() {
+     await handOver(blob, "travel-times.png");
+   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
+ }
++// "Poster or 3D print of this map" at the very end of the panel (takeaway.js, loaded when pressed). Only finished times go along, and the places as roughly as in the picture.
++async function openTakeawayBox() {
++  const note = element("takeawayNote"), problem = () => (!state.places.length || !hasValues() ? "Choose a place first." : isComparing() ? "End the comparison first." : showsWindow() ? "Choose the travel times first: “Best areas in detail” has colours of its own." : fairnessShown() ? "Choose “On average” or “Longest trip” first." : ""); note.textContent = problem(); if (note.textContent) return;
++  // The names of the background map; it knows its towns by importance. Without it, the page's own list.
++  const mapNames = () => { const { map } = mapView, layer = map.getStyle().layers.find((one) => one["source-layer"] === "place"), seen = new Map(); if (!layer) return [];
++    for (const { properties, geometry } of map.querySourceFeatures(layer.source, { sourceLayer: "place" })) { const name = properties["name:latin"] || properties.name_en || properties.name, order = ["city", "town", "village"].indexOf(properties.class); if (name && order >= 0 && geometry.type === "Point") seen.set(name + geometry.coordinates.map((one) => one.toFixed(1)), { name, longitude: geometry.coordinates[0], latitude: geometry.coordinates[1], order: 100 * order + (properties.rank || 99) }); }
++    return [...seen.values()].sort((one, other) => one.order - other.order); };
++  const borders = () => { const { map } = mapView, layer = map.getStyle().layers.find((one) => one["source-layer"] === "boundary"); if (!layer) return [];
++    return map.querySourceFeatures(layer.source, { sourceLayer: "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]] }).flatMap(({ geometry }) => (geometry.type === "LineString" ? [geometry.coordinates] : geometry.type === "MultiLineString" ? geometry.coordinates : [])); };
++  const townsOf = async () => { if (!towns) { loadTowns(); await townsLoading; } return towns ? towns.flatMap((list, isTown) => list.map((one) => ({ name: one.name, latitude: one.latitude, longitude: one.longitude, isCity: !isTown }))) : []; };
++  try {
++    const { openTakeaway } = await import(new URL("takeaway.js", import.meta.url).href);
++    openTakeaway({ map: mapView.map, problem, isComplete: () => regionMap.state.isDone && !refreshWaits && countedJobs.length >= wantedJobs().length, onClose: () => element("takeawayButton").focus({ preventScroll: true }),
++      timeAt: (latitude, longitude, tile) => { if (!(tile >= 0)) return tiles.isKnownAt(latitude, longitude) ? undefined : null; return valueAt(tile, "settled"); }, tileAt: (latitude, longitude) => tiles.at(latitude, longitude), bring: (points) => tiles.bring(points),
++      towns: townsOf, mapNames, borders,
++      words: async () => {
++        const shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare(shown); const { names, title, lines } = titleToShare(shown);
++        return { title, lines, within: filterInForce(), places: shown.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), colours: ALL_COLOURS, ends: FIELD_ENDS, ranges: [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], noColour: filterInForce() ? "sea, or more than " + timeText(filterInForce()) : "sea, or a country without timetables here",
++          address: (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), made: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), sources: sourcesText() };
++      } });
++  } catch (error) { console.error(error); note.textContent = "That could not be loaded. Try again with a connection."; }
++}
+ // Trial "between": all known towns by their time to each of two places (two_axes.js).
+ function renderBetweenButton() {
+   let row = element("betweenRow");
+@@ -2323,6 +2350,7 @@ async function start() {
+   addressFollows = true; renderLists();
+   listsLoaded.then(() => renderLists());
+   refreshValues();
++  element("takeawayButton").onclick = openTakeawayBox;
+   setUpPrinting({ mapView, places: () => state.places.map((place) => ({ name: place.name, latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
+   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
+     isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
+diff --git a/web/printing.js b/web/printing.js
+index 6da449b2..88627189 100644
+--- a/web/printing.js
++++ b/web/printing.js
+@@ -40,7 +40,7 @@ export function setUpPrinting(page) {
+     if (places.length && !page.isComplete()) add("p", "Printed while the map was still being calculated: some tiles are missing or not final.");
+     drawMap(places);
+     const legend = document.getElementById("legend").cloneNode(true); for (const one of legend.querySelectorAll("#legendTitle, #legendCredits, .filterRow")) one.remove(); sheet.append(legend);
+-    const spot = text("selectionName"), times = text("selectionValues"); if (spot || times) add("p", [spot, times].filter(Boolean).join(": "));
++    const spot = text("selectionName"), times = text("selectionValues"); if ((spot || times) && !/^This is your place/.test(times)) add("p", [spot, times].filter(Boolean).join(": "));
+     add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles. " + page.sources(), "sheetSmall");
+     // Not at "afterprint": some browsers send it before they have read the sheet.
+     addEventListener("pointerdown", clear, { once: true, capture: true });
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 640b8226..f46adf86 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -160,7 +160,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // The same, or the tile that stands for it on the map while the exact one is not there.
+   // want "whole": only one that holds all places that count.
+   function shownPlaceOf(tile, want = true) {
+-    const isWhole = (chunk) => want !== "whole" || hasOnlyValues(chunk) || hasSums(chunk), isFit = (chunk) => chunk.values && isWhole(chunk) && (want === "whole" || !wantsTimes || [...target.keys()].every((key) => chunk.minutes.has(key))), exact = placeOf(tile); if (exact && isFit(exact.chunk)) return exact;
++    const isWhole = (chunk) => want === "settled" ? isUpToDate(chunk) : want !== "whole" || hasOnlyValues(chunk) || hasSums(chunk), isFit = (chunk) => chunk.values && isWhole(chunk) && (want === "whole" || want === "settled" || !wantsTimes || [...target.keys()].every((key) => chunk.minutes.has(key))), exact = placeOf(tile); if (exact && isFit(exact.chunk)) return exact;
+     const held = chunks.get(regionOf(tile)); if (!held) return null;
+     for (const [name, rest] of [["b", 7], ["a", 63]]) {
+       const chunk = held[name]; if (!chunk || !chunk.geometry || !isFit(chunk)) continue;
+@@ -880,7 +880,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     for (const chunk of everyChunk()) if (chunk.name !== "s" && chunk.wasInView && isUpToDate(chunk) && valuesOf(chunk)) { seen.smallest = Math.min(seen.smallest, chunk.smallest); seen.largest = Math.max(seen.largest, chunk.largest); seen.hasGaps = seen.hasGaps || chunk.hasGaps; }
+     return seen;
+   }
+-  // The value of a tile: a number (NaN: no connection), or null while it is not there. orShown: that of the tile standing for it will do.
++  // The value of a tile: a number (NaN: no connection), or null while it is not there. orShown: that of the tile standing for it will do; "settled": but only one with all places in it (a finer class out of use keeps what it had).
+   function valueAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile), values = place && valuesOf(place.chunk); return values ? values[place.at] : null; }
+ 
+   // The same, but null until all places are in it: while they come in, the value is the mean of those that are there.
+diff --git a/web/relief.js b/web/relief.js
+new file mode 100644
+index 00000000..9c75b026
+--- /dev/null
++++ b/web/relief.js
+@@ -0,0 +1,61 @@
++// The map as a solid body for a 3D printer: every colour one step, the quickest on top. No page needed: also runs in node (checks/site/relief_check.mjs).
++// Heights are whole layers of 0.2 mm. A field of heights has no overhangs, so it prints without supports.
++const LAYER = 0.2, PLATE = 8, PEG = 12, NARROWEST = 3, PEG_RADIUS = 3.2, CORNER = 12;       // layers; the last three in cells
++
++// numbers: per cell the number of its colour (0: quickest), -1: none; rows from the north. steps: how many colours. pegs: [{ x, y }] from 0 to 1.
++export function makeRelief({ numbers, across, down, steps, pegs }) {
++  const STEP = steps > 10 ? 5 : 8;                                     // 1.6 mm, with many colours 1 mm
++  const layersOf = (number) => (number < 0 ? PLATE : PLATE + STEP * (steps - number)), wide = across + 2;
++  let field = Int32Array.from(numbers, layersOf);
++  // What is narrower than three cells goes: a printer would lose it, or it would break off.
++  const pass = (from, first, last, take) => { const to = new Int32Array(from.length); for (let row = 0; row < down; row++) for (let column = 0; column < across; column++) { let best = from[row * across + column]; for (let y = Math.max(0, row + first); y <= Math.min(down - 1, row + last); y++) for (let x = Math.max(0, column + first); x <= Math.min(across - 1, column + last); x++) best = take(best, from[y * across + x]); to[row * across + column] = best; } return to; };
++  const half = (NARROWEST - 1) / 2; field = pass(pass(field, -half, half, Math.min), -half, half, Math.max);
++  for (const { x, y } of pegs) {
++    const middleX = Math.min(across - 5, Math.max(5, x * across)), middleY = Math.min(down - 5, Math.max(5, y * down)), cells = [];
++    for (let row = Math.floor(middleY - 4); row < middleY + 4; row++) for (let column = Math.floor(middleX - 4); column < middleX + 4; column++) if (row >= 0 && column >= 0 && row < down && column < across && Math.hypot(column + 0.5 - middleX, row + 0.5 - middleY) < PEG_RADIUS) cells.push(row * across + column);
++    const top = Math.min(layersOf(0), Math.max(...cells.map((cell) => field[cell]))) + PEG; for (const cell of cells) field[cell] = top;                                  // pegs side by side do not grow on each other
++  }
++  // With an empty rim; the corner in the north-west is cut off, so that fingers find the north.
++  const all = new Int32Array(wide * (down + 2)); for (let row = 0; row < down; row++) for (let column = 0; column < across; column++) if (row + column >= CORNER) all[(row + 1) * wide + column + 1] = field[row * across + column];
++  // Two high cells that touch only at a corner would share an edge with four faces, which no printer program likes: the higher of the two low ones comes up.
++  for (let isChanged = true; isChanged;) { isChanged = false; for (let row = 0; row <= down; row++) for (let column = 0; column <= across; column++) { const at = row * wide + column, a = at, b = at + 1, c = at + wide, d = c + 1;
++    for (const [one, two, three, four] of [[a, d, b, c], [b, c, a, d]]) { const low = Math.max(all[three], all[four]), high = Math.min(all[one], all[two]); if (low < high) { all[all[three] >= all[four] ? three : four] = high; isChanged = true; } } } }
++  return { triangles: skinOf(all, wide, down + 2), top: LAYER * all.reduce((most, one) => Math.max(most, one), 0), heightOf: (number) => LAYER * layersOf(number), field: all };
++}
++
++// The skin as triangles, nine numbers each (x and y in cells, z in millimetres), y to the north. Every line between two rows has one list of corner points that all faces along it use:
++// so each edge belongs to exactly two triangles.
++function skinOf(field, wide, high) {
++  const heights = [...new Set(field)].sort((a, b) => a - b); let out = new Float32Array(1 << 20), used = 0;
++  const corner = (x, y, z) => { out[used++] = x - 1; out[used++] = high - 1 - y; out[used++] = z * LAYER; };
++  const triangle = (a, b, c) => { if (used + 9 > out.length) { const more = new Float32Array(out.length * 2); more.set(out); out = more; } corner(...a); corner(...b); corner(...c); };
++  const wall = (x0, y0, x1, y1, low, top) => { for (let at = heights.indexOf(low); heights[at] < top; at++) { const z = heights[at], up = heights[at + 1]; triangle([x0, y0, z], [x1, y1, z], [x1, y1, up]); triangle([x0, y0, z], [x1, y1, up], [x0, y0, up]); } };
++  const lines = Array.from({ length: high + 1 }, () => new Set()); for (let y = 0; y < high; y++) for (let x = 1; x < wide; x++) if (field[y * wide + x] !== field[y * wide + x - 1]) { lines[y].add(x); lines[y + 1].add(x); }
++  const points = lines.map((one) => [...one].sort((a, b) => a - b));
++  // A strip one row high between two of these lists. isTop: seen from above, else from below.
++  const strip = (y, from, to, z, isTop) => {
++    const north = points[y].filter((x) => x >= from && x <= to), south = points[y + 1].filter((x) => x >= from && x <= to); let i = 0, j = 0;
++    while (i < north.length - 1 || j < south.length - 1) { const goNorth = j === south.length - 1 || (i < north.length - 1 && north[i + 1] <= south[j + 1]), a = [north[i], y, z], b = [south[j], y + 1, z], c = goNorth ? [north[++i], y, z] : [south[++j], y + 1, z]; if (isTop) triangle(a, b, c); else triangle(a, c, b); }
++  };
++  for (let y = 0; y < high; y++) {
++    let start = 0, bottom = 0;
++    for (let x = 1; x <= wide; x++) {
++      const now = x < wide ? field[y * wide + x] : -1, before = field[y * wide + x - 1];
++      if (now !== before) { if (before > 0) strip(y, start, x, before, true); start = x; }
++      if (now > 0 !== before > 0) { if (before > 0) strip(y, bottom, x, 0, false); bottom = x; }
++      if (x < wide && now !== before) { if (before > now) wall(x, y + 1, x, y, now, before); else wall(x, y, x, y + 1, before, now); }
++    }
++    if (y) for (let at = 0; at < points[y].length - 1; at++) { const x0 = points[y][at], x1 = points[y][at + 1], north = field[(y - 1) * wide + x0], south = field[y * wide + x0]; if (north > south) wall(x0, y, x1, y, south, north); else if (south > north) wall(x1, y, x0, y, north, south); }
++  }
++  return out.subarray(0, used);
++}
++
++// Binary STL, in millimetres.
++export function stlOf(triangles, cell, title) {
++  const count = triangles.length / 9, bytes = new Uint8Array(84 + 50 * count), view = new DataView(bytes.buffer); bytes.set(new TextEncoder().encode(title.replace(/[^\x20-\x7e]/g, "?").replace(/^solid/i, "")).subarray(0, 80)); view.setUint32(80, count, true);
++  for (let number = 0, at = 84; number < count; number++, at += 50) {
++    const p = Array.from(triangles.subarray(9 * number, 9 * number + 9), (value, index) => (index % 3 < 2 ? value * cell : value)), u = [p[3] - p[0], p[4] - p[1], p[5] - p[2]], v = [p[6] - p[0], p[7] - p[1], p[8] - p[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], long = Math.hypot(...n) || 1;
++    n.forEach((value, index) => view.setFloat32(at + 4 * index, value / long, true)); p.forEach((value, index) => view.setFloat32(at + 12 + 4 * index, value, true));
++  }
++  return bytes;
++}
+diff --git a/web/style.css b/web/style.css
+index f719e1b1..a28d3a5e 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -360,6 +360,14 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+   #panel { max-height: 78%; }
+   #legend { left: auto; right: 44px; width: 300px; box-sizing: border-box; }
+ }
++/* A poster or a 3D print of the map (takeaway.js) */
++#takeFrame { position: absolute; z-index: 1; box-sizing: border-box; border: 2px solid #0b0b0b; outline: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 4000px rgba(60, 60, 58, 0.35); pointer-events: none; }
++#takeBox { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 8px; box-sizing: border-box; max-width: 620px; margin: 0 auto; padding: 10px 40px 10px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
++#takeBox .takeButtons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } #takeBox .takeButtons button { min-height: 36px; } #takeNote { min-height: 2.7em; }
++#takeClose { position: absolute; top: 2px; right: 2px; width: 38px; height: 38px; font-size: 20px; }
++#map:has(#takeFrame) { overflow: hidden; }
++body.takesAway :is(#legend, #selectionCard, #tooltip) { display: none !important; }
++@media (max-width: 700px) { body.takesAway :is(#panel, #finder) { display: none !important; } }
+ /* On paper (printing.js) */
+ #printSheet { display: none; }
+ @media print {
+diff --git a/web/takeaway.js b/web/takeaway.js
+new file mode 100644
+index 00000000..4ecebdd2
+--- /dev/null
++++ b/web/takeaway.js
+@@ -0,0 +1,198 @@
++// "Poster or 3D print": the visitor's own map as a poster (PDF or picture), as a file for a 3D printer, or as a paper ring. Loaded when somebody asks for it, not before.
++// A frame on the map shows what goes along; the times inside it are those the map shows. Everything is made in the browser, nothing is sent.
++import { makeRelief, stlOf } from "./relief.js";
++
++const FONT = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
++const WIDE = 3, HIGH = 4;                                        // the frame
++const DOTS = 250 / 25.4;                                         // dots of the poster per millimetre: A3 with 12 million, as much as phones allow
++const INK = "#1c1c1c", SOFT = "#5c5a55", EMPTY = "#eeede8";
++const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
++
++// page: { map, bring(points): loads what tileAt needs there; tileAt(latitude, longitude): a number, -1 without a tile; timeAt(latitude, longitude, tile): minutes, NaN (more than 24 h), undefined (no tile), null (not known yet); isComplete(); problem(): why it cannot be done now, or "";
++//   words(): { title, lines, within: the time filter or 0, places: [{ latitude, longitude, name }], colours: [quickest first, "more than 24 h" last], ends: [minutes], ranges, noColour, address, made, sources }; towns(): [{ name, latitude, longitude, isCity }]; mapNames(): [{ name, latitude, longitude, order }], the most important first; borders(): lines of [longitude, latitude] }
++let isOpen = false;
++export function openTakeaway(page) {
++  if (isOpen) return; isOpen = true;
++  const holder = page.map.getContainer(), frame = document.createElement("div"), box = document.createElement("div"); frame.id = "takeFrame"; box.id = "takeBox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Poster or 3D print");
++  box.innerHTML = '<button type="button" id="takeClose" class="quiet" aria-label="Close">×</button><div>Move the map until the frame shows what you want to take along.</div>' +
++    '<div class="takeButtons"><button type="button" data-kind="poster">Poster (PDF)</button> <button type="button" data-kind="picture">Large picture</button> <button type="button" data-kind="relief">3D print (STL)</button> <button type="button" data-kind="ring">Paper ring</button></div><div id="takeNote" class="note" role="status"></div>';
++  document.body.classList.add("takesAway"); holder.append(frame, box);
++  const note = box.querySelector("#takeNote"), buttons = [...box.querySelectorAll("[data-kind]")]; let isMaking = false, said = "";
++  const place = () => { const across = holder.clientWidth, down = holder.clientHeight - box.offsetHeight - 30, height = Math.max(120, Math.min(down, (across - 24) * HIGH / WIDE)), width = height * WIDE / HIGH; Object.assign(frame.style, { left: (across - width) / 2 + "px", top: 10 + (down - height) / 2 + "px", width: width + "px", height: height + "px" }); };
++  const show = () => { if (isMaking) return; const why = page.problem() || (page.isComplete() ? "" : "Still calculating. The buttons work as soon as the map is finished."); for (const one of buttons) one.disabled = Boolean(why); const text = why || said; if (note.textContent !== text) note.textContent = text; };
++  const watch = setInterval(show, 400), onMove = () => { said = ""; };
++  const close = () => { clearInterval(watch); removeEventListener("resize", place); removeEventListener("keydown", onKey, true); page.map.off("movestart", onMove); frame.remove(); box.remove(); document.body.classList.remove("takesAway"); isOpen = false; page.onClose(); };
++  const onKey = (event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } };
++  addEventListener("resize", place); addEventListener("keydown", onKey, true); page.map.on("movestart", onMove); box.querySelector("#takeClose").onclick = close; place(); show(); place(); box.querySelector("#takeClose").focus({ preventScroll: true });
++  for (const button of buttons) button.onclick = async () => {
++    isMaking = true; for (const one of buttons) one.disabled = true; note.textContent = "Making it… this can take a few seconds."; await new Promise((resolve) => setTimeout(resolve, 60));
++    try {
++      const left = parseFloat(frame.style.left), top = parseFloat(frame.style.top), first = page.map.unproject([left, top]), last = page.map.unproject([left + frame.offsetWidth, top + frame.offsetHeight]);
++      const area = areaOf(first, last), points = []; for (let row = 0; row <= 40; row++) for (let column = 0; column <= 30; column++) points.push(area.at(column / 30, row / 40)); await page.bring(points);      // a phone loads the names of the tiles only when they are asked for
++      said = await MAKERS[button.dataset.kind](page, area, { ...await page.words(), known: new Map() });
++    } catch (error) { console.error(error); said = error.isForVisitor ? error.message : "That did not work here."; }
++    isMaking = false; show();
++  };
++}
++const sorry = (text) => Object.assign(new Error(text), { isForVisitor: true });
++
++// The area in the map's own projection: x and y from 0 to 1, from the upper left.
++const heightOf = (latitude) => Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)), latitudeOf = (height) => Math.atan(Math.exp(height)) * 360 / Math.PI - 90;
++function areaOf(first, last) {
++  const north = heightOf(first.lat), south = heightOf(last.lat), west = first.lng, east = last.lng;
++  const at = (x, y) => [latitudeOf(north + (south - north) * y), west + (east - west) * x];
++  return { at, xOf: (longitude) => (longitude - west) / (east - west), yOf: (latitude) => (heightOf(latitude) - north) / (south - north), kilometres: (east - west) * 111.32 * Math.cos(at(0, 0.5)[0] * Math.PI / 180) };
++}
++// The number of the colour (0: quickest); -1: no colour there. A time still missing stops everything: nothing leaves the page half finished.
++const SEAM = [[0.0011, 0], [-0.0011, 0], [0, 0.0017], [0, -0.0017]];        // between small and large tiles are slits of some metres: what stands 120 m beside them counts
++function tileAt(page, latitude, longitude) { let tile = page.tileAt(latitude, longitude); for (let side = 0; !(tile >= 0) && side < SEAM.length; side++) tile = page.tileAt(latitude + SEAM[side][0], longitude + SEAM[side][1]); return tile; }
++function timeAt(page, words, latitude, longitude) { const tile = tileAt(page, latitude, longitude), time = page.timeAt(latitude, longitude, tile); return time !== null && time !== undefined && words.within && !(time <= words.within) ? undefined : time; }
++function colourNumber(page, words, latitude, longitude) {
++  const tile = tileAt(page, latitude, longitude); if (tile >= 0 && words.known.has(tile)) return words.known.get(tile);
++  const number = numberOf(words, page.timeAt(latitude, longitude, tile)); if (tile >= 0) words.known.set(tile, number); return number;
++}
++function numberOf(words, time) {
++  if (time === undefined || (time !== null && words.within && !(time <= words.within))) return -1; if (time === null) throw sorry("Some times are still missing. Wait until the map is finished.");
++  if (time !== time) return words.colours.length - 1; let number = 0; while (number < words.ends.length && time >= words.ends[number]) number++; return number;
++}
++
++// ---------------------------------------------------------------- 3D print
++const CELL = 0.5, ACROSS = 225, DOWN = 300;                      // 112.5 x 150 mm
++async function relief(page, area, words) {
++  const numbers = new Int16Array(ACROSS * DOWN); let coloured = 0;
++  for (let row = 0; row < DOWN; row++) { for (let column = 0; column < ACROSS; column++) { const number = colourNumber(page, words, ...area.at((column + 0.5) / ACROSS, (row + 0.5) / DOWN)); numbers[row * ACROSS + column] = number; if (number >= 0) coloured++; } if (row % 25 === 24) await pause(); }
++  if (!coloured) throw sorry("There is no colour in the frame.");
++  const inside = words.places.map((place) => ({ x: area.xOf(place.longitude), y: area.yOf(place.latitude) })).filter(({ x, y }) => x >= 0 && x <= 1 && y >= 0 && y <= 1);
++  const steps = numbers.reduce((most, one) => Math.max(most, one), 0) + 1, made = makeRelief({ numbers, across: ACROSS, down: DOWN, steps, pegs: inside }), names = words.places.map((place) => place.name), times = timesOf(words);
++  const millimetres = (value) => value.toFixed(1) + " mm", text = [
++    words.title, "", ...words.lines, "",
++    `The model: ${millimetres(ACROSS * CELL)} x ${millimetres(DOWN * CELL)}, ${millimetres(made.top)} high; one millimetre is about ${(area.kilometres / (ACROSS * CELL)).toFixed(area.kilometres > 200 ? 1 : 2)} km. The file is in millimetres.`,
++    "The higher, the shorter the trip. The cut corner is the north-west." + (inside.length ? ` The ${inside.length > 1 ? "round pegs mark the places" : "round peg marks the place"} (roughly): ${names.length > 12 ? names.length + " places" : names.join(", ")}.` : ""), "",
++    "Each colour of the map is one step. For colours, change the filament at these heights:",
++    `  0 to ${millimetres(made.heightOf(-1))}: the plate (${words.noColour})`,
++    ...words.colours.slice(0, steps).map((colour, number) => ({ colour: "#" + inkOf(colour).map((one) => one.toString(16).padStart(2, "0")).join(""), number })).reverse().map(({ colour, number }) => `  up to ${millimetres(made.heightOf(number))}: ${times[number]}, colour ${colour}`), "",
++    "Printing: lying flat as it is, no supports, layers of 0.2 mm (all heights are multiples of it). Areas narrower than 1.5 mm were left out.", "",
++    ...creditsOf(words), "", "Please keep this text with the file and with the printed model: the licences of the timetables ask for their names."].join("\r\n");
++  handOver(await zipOf([["travel-times.stl", stlOf(made.triangles, CELL, words.title)], ["read-me.txt", new TextEncoder().encode("\ufeff" + text)]]), "travel-times-3d.zip", "application/zip");
++  return "Saved: a ZIP file with the 3D model and a text with heights, colours and sources.";
++}
++const inkOf = (colour) => (colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).slice(0, 3).map(Number));
++function timesOf(words) {
++  const name = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + minutes % 60 : minutes / 60 + " h");
++  return words.colours.map((colour, number) => (number === words.colours.length - 1 ? "more than 24 h" : number ? (number < words.ends.length ? name(words.ends[number - 1]) + " to " + name(words.ends[number]) : name(words.ends[number - 1]) + " to 24 h") : "under " + name(words.ends[0])));
++}
++const creditsOf = (words) => ["Estimates from published timetables; made on " + words.made + " with " + words.address, "Map data © OpenStreetMap contributors (openstreetmap.org/copyright), OpenFreeMap © OpenMapTiles", words.sources];
++
++// ---------------------------------------------------------------- poster
++function linesOf(pen, text, width) { const lines = [""]; for (const word of text.split(" ")) { const now = lines[lines.length - 1], longer = now ? now + " " + word : word; if (now && pen.measureText(longer).width > width) lines.push(word); else lines[lines.length - 1] = longer; } return lines; }
++function sheetOf(wide, high, dots) { const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = Math.round(wide * dots); canvas.height = Math.round(high * dots); pen.scale(dots, dots); pen.fillStyle = "#fff"; pen.fillRect(0, 0, wide, high); return { canvas, pen }; }
++async function drawPoster(page, area, words) {
++  const { canvas, pen } = sheetOf(297, 420, DOTS), left = 18, wide = 261, high = wide * HIGH / WIDE; let y = 15;
++  pen.fillStyle = INK; pen.textBaseline = "alphabetic"; let size = 11; pen.font = FONT(700, size); while (size > 7 && linesOf(pen, words.title, wide).length > 1) pen.font = FONT(700, size -= 0.5);
++  for (const line of linesOf(pen, words.title, wide).slice(0, 3)) pen.fillText(line, left, y += size * (y > 15 ? 1.15 : 0.8));
++  pen.font = FONT(400, 3.9); pen.fillStyle = SOFT; y += 1.5; for (const line of words.lines.flatMap((one) => linesOf(pen, one, wide))) pen.fillText(line, left, y += 5.2);
++  const top = y + 5, bottom = 420 - 12;
++  // legend and credits first, to know how much height is left for the map
++  pen.font = FONT(400, 2.5); let small = 2.5, credits; do { pen.font = FONT(400, small); credits = creditsOf(words).flatMap((one) => linesOf(pen, one, wide)); } while (credits.length * small * 1.3 > 24 && (small -= 0.1) > 1.5);
++  const foot = 17 + credits.length * small * 1.3, scale = Math.min(1, (bottom - foot - top) / high), mapWide = wide * scale, mapHigh = high * scale, mapLeft = left + (wide - mapWide) / 2;
++  // the colours: every sixth dot is asked, and where the neighbours differ every second one
++  const COARSE = 6, FINE = 2, dotsWide = Math.floor(mapWide * DOTS / COARSE) * COARSE, dotsHigh = Math.floor(mapHigh * DOTS / COARSE) * COARSE, columns = dotsWide / COARSE, rows = dotsHigh / COARSE, coarse = new Int8Array((columns + 2) * (rows + 2)).fill(-2), started = performance.now();
++  const ask = (x, y) => colourNumber(page, words, ...area.at(x / dotsWide, y / dotsHigh));
++  for (let row = 0; row < rows; row++) { for (let column = 0; column < columns; column++) coarse[(row + 1) * (columns + 2) + column + 1] = ask((column + 0.5) * COARSE, (row + 0.5) * COARSE); if (row % 20 === 19) await pause(); }
++  if (coarse.every((one) => one < 0)) throw sorry("There is no colour in the frame.");
++  const inks = words.colours.map(inkOf), none = [1, 3, 5].map((at) => parseInt(EMPTY.slice(at, at + 2), 16)), image = pen.createImageData(dotsWide, dotsHigh), data = image.data;
++  const fill = (x0, y0, side, number) => { const [red, green, blue] = number < 0 ? none : inks[number]; for (let y = y0; y < y0 + side; y++) for (let x = x0, at = 4 * (y * dotsWide + x0); x < x0 + side; x++, at += 4) { data[at] = red; data[at + 1] = green; data[at + 2] = blue; data[at + 3] = 255; } };
++  for (let row = 0; row < rows; row++) {
++    for (let column = 0; column < columns; column++) {
++      const at = (row + 1) * (columns + 2) + column + 1, number = coarse[at]; let isEven = true; for (const step of [-1, 1, -columns - 2, columns + 2, -columns - 3, -columns - 1, columns + 1, columns + 3]) if (coarse[at + step] !== -2 && coarse[at + step] !== number) isEven = false;
++      if (isEven) fill(column * COARSE, row * COARSE, COARSE, number); else for (let y = 0; y < COARSE; y += FINE) for (let x = 0; x < COARSE; x += FINE) fill(column * COARSE + x, row * COARSE + y, FINE, ask(column * COARSE + x + FINE / 2, row * COARSE + y + FINE / 2));
++    }
++    if (row % 20 === 19) await pause();
++  }
++  pen.putImageData(image, Math.round(mapLeft * DOTS), Math.round(top * DOTS));
++  const shownWide = dotsWide / DOTS, shownHigh = dotsHigh / DOTS, spot = (latitude, longitude) => [mapLeft + area.xOf(longitude) * shownWide, top + area.yOf(latitude) * shownHigh];
++  pen.save(); pen.beginPath(); pen.rect(mapLeft, top, shownWide, shownHigh); pen.clip();
++  pen.strokeStyle = "rgba(0, 0, 0, 0.6)"; pen.lineWidth = 0.35; pen.lineJoin = "round"; for (const line of page.borders()) { pen.beginPath(); line.forEach(([longitude, latitude], number) => (number ? pen.lineTo(...spot(latitude, longitude)) : pen.moveTo(...spot(latitude, longitude)))); pen.stroke(); }
++  const taken = [], isFree = (box) => box[0] > mapLeft + 1 && box[2] < mapLeft + shownWide - 1 && box[1] > top + 1 && box[3] < top + shownHigh - 1 && !taken.some((other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1]);
++  const marks = words.places.map((place, number) => ({ ...place, number: number + 1, spot: spot(place.latitude, place.longitude) })).filter(({ spot: [x, y] }) => x > mapLeft && x < mapLeft + shownWide && y > top && y < top + shownHigh), many = words.places.length > 12;
++  for (const mark of marks) taken.push([mark.spot[0] - 2.4, mark.spot[1] - 2.4, mark.spot[0] + 2.4, mark.spot[1] + 2.4]);
++  const halo = (text, x, y) => { pen.lineJoin = "round"; pen.strokeStyle = "rgba(255, 255, 255, 0.9)"; pen.lineWidth = 0.9; pen.strokeText(text, x, y); pen.fillStyle = INK; pen.fillText(text, x, y); };
++  const nameBeside = ([x, y], text, size, weight, away) => { pen.font = FONT(weight, size); const long = pen.measureText(text).width; for (const from of [x + away, x - away - long]) { const box = [from - 0.8, y - size * 0.6, from + long + 0.8, y + size * 0.6]; if (isFree(box)) { taken.push(box); halo(text, from, y + size * 0.35); return true; } } return false; };
++  const namedAsPlace = new Set(); if (!many) for (const mark of marks) { const name = (words.places.length > 1 ? mark.number + " " : "") + mark.name; if (nameBeside(mark.spot, name.length > 34 ? name.slice(0, 32).trim() + "…" : name, 6, 700, 3.4)) namedAsPlace.add(mark.name); }
++  let named = 0; const most = 60;
++  const onMap = page.mapNames(), names = onMap.length > 5 ? onMap : (await page.towns()).filter((town) => town.isCity || area.kilometres < 250);
++  for (const town of names) {
++    if (named >= most) break; if ([...namedAsPlace].some((name) => name.startsWith(town.name))) continue;
++    const at = spot(town.latitude, town.longitude); if (!isFree([at[0] - 4, at[1] - 3, at[0] + 4, at[1] + 3])) continue;
++    if (!nameBeside(at, town.name, 4.2, 500, 1.6)) continue; named++; pen.beginPath(); pen.arc(...at, 0.7, 0, 7); pen.fillStyle = INK; pen.fill(); pen.strokeStyle = "#fff"; pen.lineWidth = 0.3; pen.stroke();
++  }
++  for (const { spot: [x, y] } of marks) { pen.beginPath(); pen.arc(x, y, many ? 1.4 : 2.2, 0, 7); pen.fillStyle = "#000"; pen.fill(); pen.strokeStyle = "#fff"; pen.lineWidth = 0.7; pen.stroke(); }
++  pen.restore(); pen.strokeStyle = "#999"; pen.lineWidth = 0.2; pen.strokeRect(mapLeft, top, shownWide, shownHigh);
++  // the scale, as in the legend of the page
++  const at = top + shownHigh + 5, count = words.ranges.reduce((sum, range) => sum + range.colours.length, 0), gap = 2, field = (wide * 0.72 - gap * (words.ranges.length - 1)) / count; let x = left; pen.textAlign = "left";
++  for (const range of words.ranges) {
++    pen.fillStyle = INK; pen.font = FONT(500, 3); pen.fillText(range.label, x, at + 2, Math.max(field * range.colours.length, 12));
++    range.colours.forEach((colour, number) => { pen.fillStyle = colour; pen.fillRect(x + number * field, at + 3.2, field + 0.05, 4); }); pen.fillStyle = SOFT; pen.font = FONT(400, 2.7); pen.textAlign = "center"; range.borders.forEach((border, number) => pen.fillText(String(border < 60 ? border : border / 60), x + (number + 1) * field, at + 10.3)); pen.textAlign = "left"; x += field * range.colours.length + gap;
++  }
++  pen.fillStyle = EMPTY; pen.fillRect(x + 1, at + 3.2, 6, 4); pen.fillStyle = SOFT; pen.font = FONT(400, 2.5); linesOf(pen, words.noColour, left + wide - x - 9).slice(0, 3).forEach((line, number) => pen.fillText(line, x + 9, at + 4.6 + number * 3.1));
++  pen.font = FONT(400, small); credits.forEach((line, number) => pen.fillText(line, left, at + 15 + number * small * 1.3));
++  return canvas;
++}
++const blobOf = (canvas, type, quality) => new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no picture"))), type, quality));
++async function poster(page, area, words) { handOver(await pdfOf(await drawPoster(page, area, words), 297, 420), "travel-times-poster.pdf", "application/pdf"); return "Saved: a poster for A3. It can be printed on A4 or A2 as well."; }
++async function picture(page, area, words) { handOver(await blobOf(await drawPoster(page, area, words), "image/png"), "travel-times-poster.png", "image/png"); return "Saved: the poster as a picture."; }
++
++// ---------------------------------------------------------------- paper ring: two strips of A4, glued with the print inside; every city in its true direction, higher when the trip is longer
++async function ring(page, area, words) {
++  if (words.places.length !== 1) throw sorry("The paper ring needs a map with one place.");
++  const [home] = words.places, HOURS = [2, 3, 4, 6, 8, 12, 16, 24], cities = [];
++  for (const town of await page.towns()) {
++    const x = area.xOf(town.longitude), y = area.yOf(town.latitude); if (x < 0 || x > 1 || y < 0 || y > 1) continue;
++    const time = timeAt(page, words, town.latitude, town.longitude); if (time === null) throw sorry("Some times are still missing. Wait until the map is finished."); if (time === undefined || time !== time) continue;
++    const north = town.latitude - home.latitude, east = (town.longitude - home.longitude) * Math.cos((town.latitude + home.latitude) * Math.PI / 360); if (Math.hypot(north, east) * 111.2 < Math.max(3, area.kilometres / 60)) continue;
++    cities.push({ ...town, time, turn: (Math.atan2(east, north) * 180 / Math.PI + 360) % 360 });
++  }
++  if (cities.length < 5) throw sorry("Too few towns with a time in the frame. Zoom out a little.");
++  const sorted = cities.filter((one) => one.isCity).map((one) => one.time).sort((a, b) => a - b), reach = sorted.length ? sorted[Math.floor(sorted.length * 0.9)] / 60 : 2, most = HOURS.find((one) => one >= reach) || 24, { canvas, pen } = sheetOf(297, 210, 300 / 25.4), wide = 270, tall = 76, left = 9;
++  pen.fillStyle = INK; pen.font = FONT(700, 6); pen.fillText("What lies around " + words.places[0].name, left, 13, wide); pen.fillStyle = SOFT; pen.font = FONT(400, 3.1);
++  pen.fillText("Cut out both strips and glue them to a ring with the print inside. Turn N to the north. Look in any direction: the higher a town stands, the longer the trip.", left, 18.5, 279); pen.fillText(words.lines[0], left, 23, 279);
++  [300, 120].forEach((from, part) => {
++    const top = 27 + part * (tall + 6); for (let hour = 0; hour < 4; hour++) { pen.fillStyle = hour % 2 ? "#f1f0eb" : "#fff"; pen.fillRect(left, top + tall - (hour + 1) * tall / 4, wide, tall / 4); pen.fillStyle = SOFT; pen.font = FONT(400, 2.5); const hours = (hour + 1) * most / 4; pen.fillText(hours % 1 ? hours * 60 + " min" : hours + " h", left + 1, top + tall - (hour + 1) * tall / 4 + 3); }
++    pen.strokeStyle = "#000"; pen.lineWidth = 0.3; pen.strokeRect(left, top, wide, tall); pen.setLineDash([1, 1]); pen.strokeStyle = "#999"; pen.strokeRect(left + wide, top, 9, tall); pen.setLineDash([]); pen.save(); pen.translate(left + wide + 5.4, top + tall / 2); pen.rotate(-Math.PI / 2); pen.textAlign = "center"; pen.fillStyle = SOFT; pen.fillText("glue", 0, 0); pen.restore();
++    pen.textAlign = "center"; pen.fillStyle = INK; pen.font = FONT(700, 5); [["NW", 315], ["N", 360], ["NE", 405], ["E", 450], ["SE", 135], ["S", 180], ["SW", 225], ["W", 270]].forEach(([name, turn]) => { if (turn >= from && turn < from + 180) pen.fillText(name, left + (turn - from) / 180 * wide, top + tall - 2.5); }); pen.textAlign = "left";
++    const taken = [[left, top + tall - 7.5, left + wide, top + tall], [left, top, left + 10, top + tall]], isFree = (box) => box[0] > left + 1 && box[2] < left + wide - 1 && box[1] > top && !taken.some((other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1]);
++    for (const town of cities) {
++      const turn = ((town.turn - from) % 360 + 360) % 360; if (turn >= 180 || town.time > most * 60) continue; const x = left + turn / 180 * wide, y = top + tall * (1 - town.time / 60 / most), size = town.isCity ? 3.2 : 2.6; pen.font = FONT(town.isCity ? 600 : 400, size); const long = pen.measureText(town.name).width;
++      for (const [start, end, word] of [[x - 1.2, x + 2 + long, x + 1.8], [x - 2 - long, x + 1.2, x - 1.8 - long]]) { const box = [start, y - 1.9, end, y + 1.9]; if (!isFree(box)) continue; taken.push(box); pen.fillStyle = "#2a78d6"; pen.beginPath(); pen.arc(x, y, 0.8, 0, 7); pen.fill(); pen.fillStyle = INK; pen.fillText(town.name, word, y + size * 0.35); break; }
++    }
++  });
++  let small = 2.4, credits; do { pen.font = FONT(400, small); credits = ["Print at 100% on A4; the ring is about 17 cm across. " + creditsOf(words).join(". ")].flatMap((one) => linesOf(pen, one, 279)); } while (credits.length * small * 1.25 > 16 && (small -= 0.1) > 1.2);
++  pen.fillStyle = SOFT; credits.forEach((line, number) => pen.fillText(line, left, 190 + number * small * 1.25)); handOver(await pdfOf(canvas, 297, 210), "travel-times-ring.pdf", "application/pdf"); return "Saved: one sheet for A4, to cut out and glue.";
++}
++const MAKERS = { poster, picture, relief, ring };
++
++// ---------------------------------------------------------------- files
++// One page with one picture, in millimetres.
++async function pdfOf(canvas, wide, high) {
++  const picture = new Uint8Array(await (await blobOf(canvas, "image/jpeg", 0.93)).arrayBuffer()), points = (value) => (value * 72 / 25.4).toFixed(2), parts = [], places = []; let length = 0;
++  const add = (part) => { const bytes = typeof part === "string" ? new TextEncoder().encode(part) : part; parts.push(bytes); length += bytes.length; }, object = (number, ...content) => { places[number] = length; add(number + " 0 obj\n"); content.forEach(add); add("\nendobj\n"); };
++  const draw = `q ${points(wide)} 0 0 ${points(high)} 0 0 cm /P Do Q`; add("%PDF-1.4\n");
++  object(1, "<< /Type /Catalog /Pages 2 0 R >>"); object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"); object(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${points(wide)} ${points(high)}] /Resources << /XObject << /P 5 0 R >> >> /Contents 4 0 R >>`);
++  object(4, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`); object(5, `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${picture.length} >>\nstream\n`, picture, "\nendstream");
++  const table = length; add("xref\n0 6\n0000000000 65535 f \n" + places.slice(1).map((place) => String(place).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${table}\n%%EOF\n`);
++  return new Blob(parts, { type: "application/pdf" });
++}
++const CHECK = Uint32Array.from({ length: 256 }, (_, number) => { for (let bit = 0; bit < 8; bit++) number = number & 1 ? (number >>> 1) ^ 0xedb88320 : number >>> 1; return number; });
++const checkOf = (bytes) => { let sum = 0xffffffff; for (let at = 0; at < bytes.length; at++) sum = CHECK[(sum ^ bytes[at]) & 255] ^ (sum >>> 8); return (sum ^ 0xffffffff) >>> 0; };
++export async function zipOf(files) {
++  const parts = [], list = []; let length = 0; const add = (bytes) => { parts.push(bytes); length += bytes.length; }, now = new Date(), day = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), time = (now.getHours() << 11) | (now.getMinutes() << 5);
++  for (const [name, bytes] of files) {
++    let packed = bytes, way = 0; try { packed = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); way = 8; } catch (error) { /* an older browser: as it is */ }
++    const title = new TextEncoder().encode(name), fields = [20, 0x800, way, time, day], sum = checkOf(bytes), from = length, head = new DataView(new ArrayBuffer(30)); head.setUint32(0, 0x04034b50, true); fields.forEach((one, at) => head.setUint16(4 + 2 * at, one, true)); [sum, packed.length, bytes.length].forEach((one, at) => head.setUint32(14 + 4 * at, one, true)); head.setUint16(26, title.length, true);
++    add(new Uint8Array(head.buffer)); add(title); add(packed);
++    const entry = new DataView(new ArrayBuffer(46)); entry.setUint32(0, 0x02014b50, true); entry.setUint16(4, 20, true); fields.forEach((one, at) => entry.setUint16(6 + 2 * at, one, true)); [sum, packed.length, bytes.length].forEach((one, at) => entry.setUint32(16 + 4 * at, one, true)); entry.setUint16(28, title.length, true); entry.setUint32(42, from, true); list.push(new Uint8Array(entry.buffer), title);
++  }
++  const start = length; list.forEach(add); const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, length - start, true); end.setUint32(16, start, true); add(new Uint8Array(end.buffer));
++  return new Blob(parts, { type: "application/zip" });
++}
++function handOver(blob, name, type) { const link = document.createElement("a"); link.href = URL.createObjectURL(new File([blob], name, { type })); link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000); }
