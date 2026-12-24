@@ -132,6 +132,8 @@ if not update:
 kept = published / PAGE / "files.json"             # the files of the version before; what is older goes
 if update and kept.exists():
     before = set(json.loads(kept.read_text()))
+    for one in sys.argv:                           # --keep-also=<files.json of an earlier version>: two updates soon after each other
+        if one.startswith("--keep-also="): before |= set(json.loads(pathlib.Path(one.split("=", 1)[1]).read_text())) - {"files.json"}
     for path in list((target / PAGE).rglob("*")):
         if path.is_file() and str(path.relative_to(target / PAGE)) not in before: path.unlink()
 files = []
@@ -150,11 +152,11 @@ if isNewGermany:                                   # Germany's credits come from
     ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/mapview.js").read_text())
     if not ours or MVV not in ours[0]: sys.exit("web/mapview.js does not credit the MVV")
     scripts["mapview.js"] = replaced(scripts["mapview.js"], line, lambda found: ours[0], 1)
-stamp = hashlib.sha256("".join([*scripts.values(), style, front]).encode()).hexdigest()[:10]
+stamp = hashlib.sha256("".join([*scripts.values(), style, front, pathlib.Path(__file__).read_text()]).encode()).hexdigest()[:10]
 own = f"-{stamp}" if update else ""                # main.js keeps its name: an open page looks for it in index.html to see whether the site has changed
 for name, text in scripts.items():
-    text = re.sub(r'(from\s+"\./[A-Za-z-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
-    text = re.sub(r'(new URL\("[a-z]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'((?:from\s+|import\(\s*|import\s+)"\./[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'(new URL\("(?:\./)?[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
     name = name if name == "main.js" else name.replace(".js", own + ".js"); write(f"{PAGE}/{name}", text); files.append(name)
 if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
@@ -172,6 +174,19 @@ if isNewGermany:
     if not ours or MVV not in ours[0]: sys.exit("web/legal-notice.html does not credit the MVV")
     write("legal-notice.html", replaced((target / "legal-notice.html").read_text(), line, lambda found: ours[0], 1)); allowed.add("legal-notice.html")
     print("new German timetable, the MVV is credited on the map and in the legal notice")
+
+# The notice names the sources of the new page, from page/countries.json: classic/ has fewer countries, and their sources are all among these. Licence texts lie beside that file.
+if update:
+    text = (target / "legal-notice.html").read_text()
+    if f'fetch("{PAGE}/countries.json")' not in text:
+        text = replaced(text, r'fetch\("countries\.json"\)', f'fetch("{PAGE}/countries.json")', 1); text = replaced(text, r'href="countries\.json"', f'href="{PAGE}/countries.json"', 2)
+        text = replaced(text, r"linkTo\(licenceAddress, licence\)", "linkTo(new URL(licenceAddress, answer.url), licence)", 1); write("legal-notice.html", text); allowed.add("legal-notice.html")
+    known = json.loads((target / PAGE / "countries.json").read_text())["countries"]
+    lost = [name for name in json.loads((published / "countries.json").read_text())["countries"] if name not in known]
+    if lost: sys.exit(f"classic/ has countries whose sources the notice would not name: {lost}")
+    for country in known.values():
+        for source in (country["timetable"], country["residents_source"]):
+            if ":" not in source["licence_url"] and not (target / PAGE / source["licence_url"]).exists(): sys.exit(f"A licence is missing: {source['licence_url']}")
 
 ticketPage = re.search(r'TICKET_PAGE = "([^"]*)"', scripts["settings.js"])
 if not ticketPage: sys.exit("The page has changed: TICKET_PAGE")

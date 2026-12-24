@@ -51,5 +51,12 @@ for path in sorted(glob.glob("country-data/*/set-*/set.json")):
     faults = [part for part in {"coarse", "split", *described["built_for"]} if described["built_for"].get(part) != now[part]]
     wrong += bool(faults)
     print(f"{country}, set {described['key']}:", "made for other " + ", ".join(faults) if faults else "fits")
+for path in sorted(glob.glob("countries/*-drivable.json")):                     # lines on demand whose times a last step corrects
+    country = os.path.basename(path).removesuffix("-drivable.json")
+    record = f"country-data/{country}/built/drivable-lines.json"
+    done = json.load(open(record)) if os.path.exists(record) else {}
+    late = [kind for kind in KINDS if done.get(kind, {}).get("after") != content_hash(f"country-data/{country}/built/service-day-{kind}.bin")]
+    wrong += bool(late)
+    print(f"{country}, lines on demand:", f"prep/drivable_lines.py {country} has not run on " + ", ".join(late) if late else "fits")
 print("FAILED" if wrong else "PASSED")
 sys.exit(1 if wrong else 0)

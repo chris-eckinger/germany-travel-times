@@ -2,9 +2,21 @@
 
 **`docs/` of the branch `claude/common-rebuild` is only for making the region files; never merge it into the live branch: `classic/` keeps today's timetables.**
 
+Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all countries, packaged with `package_all.sh`: 21 countries beside Germany (Romania new), 32 links, 5 groups, 529 MB. Region files are made from this state.
+
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 23 December 2026, evening (b231db8):** the new page at the root with "D-Ticket only", for Safari and iPhones too, with a net that leads to the previous version at `classic/` if the page stops there; quicker first colours. Next: new timetables for all countries on the branch `claude/common-rebuild`.
+**Live since 24 December 2026, 05:46 UTC (34573cc0):** the third list of trials and repairs to the interface; the site is 662 MB.
+
+**Before that, live from 24 December 2026, 03:15 UTC (3aab8e5c):** first colours sooner on a first visit, saved lists survive a second open tab, small repairs.
+
+**Before that, live from 24 December 2026, 02:31 UTC (f625adf7):** the second list of trials, light station names and repairs.
+
+**Before that, live from 24 December 2026, 01:42 UTC (80b7da03):** new timetables for 22 countries, Romania for the first time (trains only), and thinned walks.
+
+**Before that, live from 23 December 2026, 23:27 UTC (e5c1713f):** the new page at the root with "D-Ticket only", for Safari and iPhones too, with a net that leads to the previous version at `classic/` if the page stops there; long lists that finish after To/From and are kept between visits; first colours after a change of direction or day in 1.1 to 1.4 s instead of 2.1 to 2.8.
+
+**Open in WebKit (Safari's engine):** 1. a kept long list often comes back too late and is calculated again: the page waits 0.8 s for the storage (`keptlists.js`), the answer took up to 0.35 s longer (4 of 10 reloads with 14 places; 49 places came back in none of 3). 2. The page stopped once with "The I/O read operation failed." (first visit, busy machine), and the version before once with "the search stopped"; 15 quiet visits of the new one were clean. Probably WebKit's reading of temporary Blobs. Test: `checks/site/webkit_visits_check.py`.
 
 **Done**
 - Starter unpacked, committed, pushed. Regression check passes here (`cd starter && node checks/engine_regression.mjs`).
