@@ -1,0 +1,24 @@
+diff --git a/web/main.js b/web/main.js
+index 7fb7d94b..af49824f 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -70,7 +70,9 @@ document.addEventListener("visibilitychange", () => {
+   const { hour, kindOfDay } = momentNow();
+   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
+ });
++const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.storageKey)); } catch (error) { return false; } };
+ function persist() {
++  try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
+   try {
+     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
+       direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+@@ -117,7 +119,8 @@ function restore() {
+   }
+   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
+   takeChoice("kindOfDay", KINDS_OF_DAY, kept.kindOfDay); takeChoice("ticketMode", TICKET_MODES, kept.ticketMode);
+-  if (kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
++  // The slider "Show tiles" comes back in the same tab only: on another day a map that is mostly grey looks broken.
++  if (isSameTab() && kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
+   if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
+   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
+     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,

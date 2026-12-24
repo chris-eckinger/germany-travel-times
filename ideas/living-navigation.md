@@ -62,6 +62,10 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 54 | **"One of us may not come"** | finding, a sentence for the page | give that person half a weight: at most 4 minutes lost on average, whether they come or not |
 | 55 | **"We meet every month: same place or not?"** | finding, a sentence for the page | two people: two places in turn, almost the best average and fair over time; from three on it brings little |
 | 56 | **"What do my parents not understand?"** | finding, a repair to consider | the words that explain the colours are among the smallest on the page: 10.5 pixels on a phone |
+| 57 | **"I'm new in town and know two places. Which third one?"** | finding, a sentence for the page | rarely the main station: a place 25 to 45 minutes from the nearer of the two opens two to three times as much of the city as one nearby |
+| 58 | **"With a pram, a wheelchair or a suitcase: what changes for me?"** | finding, a sentence for the page | not the ride, the changes: count about 5 minutes more for each, on a direct trip nothing |
+| 59 | **"Everything is purple. What now?"** | finding, a sentence; a gap in the slider | normal for groups across the country; the slider "Show tiles" brings out the good area, but its first positions show an empty map |
+| 60 | **"I looked yesterday. What should the page remember?"** | repair, patch ready | the places yes, the slider no: whoever left it at the far left finds a grey map the next day |
 
 ## 1. A map in the head
 
@@ -622,6 +626,10 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | How young animals choose where to settle; how people search for homes; leaving the big city | four abstracts; three studies from search excerpts only | idea 53 |
 | Bats that share or split over a roost | search excerpts of two abstracts | idea 55 |
 | Older people, maps and charts | one abstract; one review searched for its passages on colour, type and memory | idea 56 |
+| How newcomers learn a city; how many places people visit | search excerpts | idea 57 |
+| Pace with luggage and prams | search excerpts, one abstract | idea 58 |
+| Leaving a patch without food; pages without results | search excerpts | idea 59 |
+| What people remember of a result list; finding things again | search excerpts | idea 60 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1752,3 +1760,113 @@ For comparison: half of all people in Germany have more than about 5,500 neighbo
 **What they probably do not understand** (guess, for the owner to try with real parents): that a colour is a time and not a price or a crowd; "tile"; "on average by day". Ten language-model readers stumbled over words of this kind (`research/card-words.md`, branch `claude/research-reading-maps`). The best test costs a minute: give them the phone, say nothing, and ask "What does the green mean?"
 
 **Would a visitor notice it, and miss it?** Nobody praises larger type; whoever cannot read it leaves.
+
+# Four more questions, second round
+
+All numbers: Germany, Mon-Thu, by day. Literature here only as search excerpts unless marked. Nobody was asked; "would a visitor notice it" is my judgement.
+
+## 57. "I'm new in town and only know two places. Which third one should I get to know?"
+
+**What is known**
+- People driven along the same new route once a week for ten weeks learnt it in radically different ways, and many never joined separately learnt routes into one picture (Ishikawa and Montello 2006, told in [later work](https://pmc.ncbi.nlm.nih.gov/articles/PMC8354890)).
+- Known places serve as anchors for the area around them (Couclelis and others 1987, from the same search).
+- In a study from Copenhagen people went to a new place every 4 or 5 stops, and saw about 70% of all places only once ([2017](https://epjdatascience.springeropen.com/articles/10.1140/epjds/s13688-017-0129-1/figures/6)). Nothing found on people who had just moved.
+
+**Calculated.** Four cities, 70 stops in each as possible places, a home and a workplace 20 to 50 minutes apart. How many residents live within 30 minutes of a known place, and how many more with a third one?
+
+| City | Two known | the main station adds | a chance place | the best one up to 45 min away |
+|---|---|---|---|---|
+| Berlin | 28% | 4 | 7 | 26 |
+| Hamburg | 41% | 7 | 8 | 25 |
+| Munich | 45% | 4 | 9 | 26 |
+| Cologne | 31% | 7 | 7 | 26 |
+
+By the time from the nearer of the two known places:
+
+| | 0 to 15 min | 15 to 25 | 25 to 35 | 35 to 45 | over 45 |
+|---|---|---|---|---|---|
+| adds (four cities) | 3 to 4 | 5 to 8 | **8 to 11** | **9 to 13** | 5 to 6 |
+
+- **The centre adds little,** because it is usually near what one knows already.
+- **Neither next door nor at the edge:** 25 to 45 minutes from the nearer of the two.
+
+**For the page,** one sentence, better for a story than for the help: **"New in town? Enter one place you know and tap where the blue begins, about half an hour away. That is where the city is still new to you."**
+
+**Would a visitor notice it, and miss it?** Notice: a nice thought for a story about the map. Miss: no. People go where friends are.
+
+**Where it breaks down.** "Opens" means within 30 minutes; whether anybody wants to go there is not in it. The best place of 70 is found by looking at all of them, so it is an upper limit; the second table is the fair one.
+
+## 58. "With a pram, a wheelchair or a suitcase: which part of the time changes for me?"
+
+**What is known**
+- Luggage slows people little: 2 to 3% with a small bag, 10 to 14% with a large one, 3 to 8% with a trolley case (about 1,000 measurements in Shanghai's metro); another study saw no difference, a third, in a bus station, a much larger one. (All three from one search summary that does not say clearly which paper each number is from; [one of them](https://trid.trb.org/View/1130690).)
+- Pushing a pram on the flat costs no more effort when walking, but clearly more uphill (found through PubMed: [Sandbakk 2020](https://doi.org/10.3389/fphys.2020.00574), abstract, 17 fit adults).
+- For wheelchairs nothing useful found.
+
+**Known already:** slow walking (section 30 and genetics, "Slow on foot"), longer changes (section 37). New is the split by changes, trips of 30 to 120 minutes, 20,000 homes to 80 stations:
+
+| Changes on the trip | Share | 8 instead of 3 minutes per change | 12 instead of 3 |
+|---|---|---|---|
+| none | 4% | 0 | 0 |
+| about 1 | 22% | +5 | +9 |
+| about 1½ | 23% | +6 | +11 |
+| about 2 | 23% | +9 | +16 |
+| 2½ to 3 | 20% | +12 | +19 |
+
+(Middle values; one trip in ten costs 10 to 18 minutes more in the middle column. The remaining 8% change now and then.)
+
+- **The ride and the first wait stay the same.** Of a trip of 60 to 90 minutes only about 9 are on foot; 14% slower is 1 minute.
+- **The changes are what counts:** about 5 minutes more for each one.
+
+**For the page,** one sentence in the help: **"With a pram, a wheelchair or heavy luggage, count about 5 minutes more for each change. The ride stays the same."** The page does not say how many changes there are, but its times keep their order (section 37).
+
+**Would a visitor notice it, and miss it?** Notice: those it concerns, at once; it says that somebody thought of them. Miss: yes, by them.
+
+**Where it breaks down, and it must be said:** the page does not know steps, lifts or low floors. For a wheelchair a stop without a lift is no stop at all, and no number of minutes covers that. The sentence must not promise more: "Whether a stop has a lift is not in the map."
+
+## 59. "The map is purple everywhere. What now?"
+
+**What is known.** Animals that find nothing leave after a while and make a larger move instead of searching on the spot ([overview](https://pmc.ncbi.nlm.nih.gov/articles/PMC9796321/)). Shops whose search finds nothing lose people if the page offers no next step; tips alone do not help ([Baymard](https://baymard.com/blog/no-results-page)).
+
+**How often?** Groups drawn from 80 stations all over Germany:
+
+| Places | Tiles over 6 h (purple) | One colour on over 80% of the country |
+|---|---|---|
+| 1 | 53% | 0% of the maps |
+| 2 | 58% | 2% |
+| 4 | 67% | 14% |
+| 6 | 72% | 24% |
+| 8 | 77% | 42% |
+
+- **It is normal and not a fault:** tiles far from a station are slow, and there are many of them. Only 38 to 62% of the residents live there.
+- **The next step is on the page already:** "Show tiles" to the left. What stays longest is the area that is quickest for all.
+- **But the far left shows nothing.** With 2 to 6 places the first position leaves about 1 square kilometre in the whole country, the second 8 to 16, the third 40 to 80. Zoomed out that cannot be seen. Whoever pulls the slider all the way finds an empty map: a dead end exactly where help was meant to be.
+
+![Four places in the corners of Germany: all tiles, the first position of the slider, the fourth](living-navigation/purple.jpg)
+
+**For the page**
+- One sentence: **"Far for everybody? Pull 'Show tiles' to the left. What stays longest is quickest for you all."**
+- When less than about 100 square kilometres are left in view, beside the time: **"hardly any tiles, a little more to the right"**. Not built. *Do not* cut off the first positions: whoever looks at a single city needs them.
+
+**Would a visitor notice it, and miss it?** Yes: groups see this map first, and nothing tells them it is normal.
+
+## 60. "I looked at it yesterday. What do I still remember, and what should the page remember for me?"
+
+**What is known**
+- What people still know of a list of results depends on what they clicked and where it stood (Teevan and others 2006, 119 people; [a later paper of the same author](https://people.csail.mit.edu/teevan/work/publications/papers/sigir07.pdf)). So: the towns they tapped, not the numbers.
+- When something has changed since the last visit, an explanation is often enough to calm people (the same author, 2004).
+- Data drawn as a map was remembered better than as a network diagram, still after four days ([Saket 2015](https://cns.iu.edu/docs/publications/2015-saket-recall.pdf)).
+
+**What the page remembers today** (56b66084, simulated phone): places, weights, lists, direction, day, ticket, hours, and the slider. Not the view and the tapped spot; for the same tab the session on perception has a patch ("back at the same bar").
+
+**One thing too many: the slider.** Four places, slider at the far left, page closed, opened the next day: the whole map is grey, no message. It looks broken. The direction and the day at least stand in the title.
+
+**Repair** (`living-navigation/fresh-slider.patch`, 4 lines in `web/main.js`, for 56b66084): the slider comes back after a reload in the same tab, and stands at "all" on a new visit. Tried with two places: set to "within 5 h 30"; after a reload "within 5 h 30"; in a new tab "all". Other browsers were not tried and the page's other checks not run.
+
+**It needs a decision:** `checks/site/switch_check.js` ("the time filter and Sunday stay") expects today's behaviour, so somebody wanted it. By reading the code, that line will fail with the repair and would have to change. The other way: keep the slider as it is and say beside it "set last time", so that the grey map is explained.
+
+**What it should remember in addition,** a suggestion only: the last three spots tapped, as a quiet line in the panel, "Looked at last time: Erfurt, Fulda, Kassel". That is what people themselves remember. Only on the device, as with the places; the privacy page would need half a sentence. For a search that lasts weeks it would help; for a quick look it is clutter.
+
+**Would a visitor notice it, and miss it?** The repair: only if it is missing. The last spots: those looking for a home, yes.
+
+Programs: `measure/words/third_place.py` (with `felt.c`), `purple.py`, `slider_empty.py`.
