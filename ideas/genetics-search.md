@@ -1210,7 +1210,7 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 
 **Here.** Which trips end at a stop where a trip of the same line starts within minutes and goes on, instead of back? Then the timetable has probably cut one ride in two. We already mend that where nobody may get on or off (`cut_trips.py`), but not at ordinary stations. There our map asks for a change (train to train 5 minutes), misses the second half and waits for the next train.
 
-**Found (Germany, weekday).** All S5 trains between Stade or Buxtehude and Hamburg are cut at Neugraben, with 2 minutes in between; it is so in the source. In reality the line runs through ([station article](https://de.wikipedia.org/wiki/Bahnhof_Hamburg-Neugraben)). Joined, mean of 6 to 22 o'clock:
+**Found (Germany, weekday).** All S5 trains between Stade or Buxtehude and Hamburg are cut at Neugraben, with 2 minutes in between; it is so in the source. In reality the line runs through. Joined, mean of 6 to 22 o'clock:
 
 | Way | Residents of the area with 1 minute or more too much | 3 or more | 5 or more | Most |
 |---|---|---|---|---|
@@ -1219,8 +1219,19 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 | from Leipzig main station to the Zwickau area (S5, cut at Gößnitz) | 362,000 | 338,000 | 281,000 | 20 min |
 | to Leipzig main station from there | 61,000 | 6,000 | 100 | 5 min |
 
-The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwickau 50.55–51.0° N, 12.1–12.75° E. Nobody got slower. That the trains run through is looked up for the Hamburg line only; for the others it is concluded from the timetable (same company, same line, 1 to 5 minutes, onwards and not back). Also cut: S31 and S32 at Ubstadt, RB2 at Zwickau, RE22 at Regensburg, and single trains elsewhere.
+The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwickau 50.55–51.0° N, 12.1–12.75° E. Nobody got slower.
 
-**Repair.** `trials/cut-lines/cut_trips.patch`: trains only, one company, one numbered line, at most 5 minutes, not turning back. If it is wrong somewhere, a real change of at most 5 minutes counts as staying seated. Not run: a whole build, and other countries.
+**Looked up, does the train really go on?**
+
+| Line and station | Answer |
+|---|---|
+| S5 at Hamburg-Neugraben | yes, the line runs Stade–Elbgaustraße ([station article](https://de.wikipedia.org/wiki/Bahnhof_Hamburg-Neugraben)) |
+| S5 at Gößnitz | yes, for now: every two hours a direct S5 Leipzig–Zwickau by way of Glauchau, while Werdau is closed, planned until 20 February 2027 ([operator](https://www.laenderbahn.com/sbahnmitteldeutschland/reiseinformationen/werdau/)). Our timetable has just these trains |
+| S5X at Gößnitz | **no**, it ends there for now (same page), although two trips fit by their times |
+| RB2 at Zwickau | yes, one column in the operator's timetable from 13 December 2026, minute for minute as in ours |
+| S31, S32 at Ubstadt | yes, as a rule: coupled between Karlsruhe and Ubstadt, says the transport association's plan of 2026 |
+| RE22 at Regensburg | yes, Nuremberg–Munich airport without a change ([railway](https://microsites.bahn.de/regional-de/regionen/bayern/ueber-uns/wir-und-unsere-partner/flughafenverkehr-regio-bayern)) |
+
+**Repair.** `trials/cut-lines/cut_trips.patch`: joins only places in a list with a source, and prints the others that fit. The S5X shows why the times alone are not enough. 256 trips on a weekday. Not run: a whole build, and other countries. The list has to be looked through with every new timetable, Gößnitz above all.
 
 **Buses.** There are far more such places, and most joins gain nothing. A few would gain a lot if the bus really goes on: line 500 Sigmaringen–Überlingen at Pfullendorf (1 minute in between), 691 in Solingen, 8 in Würzburg. The timetable does not say whether it does, so they are left out of the repair; the operator's own timetable would have to be looked at line by line.

@@ -1,5 +1,5 @@
 diff --git a/prep/README.md b/prep/README.md
-index 7df3201..aad9fd3 100644
+index 7df3201..f53d8c4 100644
 --- a/prep/README.md
 +++ b/prep/README.md
 @@ -87,7 +87,7 @@ In `data/built/native/`, under fixed names:
@@ -7,12 +7,12 @@ index 7df3201..aad9fd3 100644
  - **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`. A line (a part of a route that hangs together: some feeds give one route to the lines "1" of ten towns) with no trip there, or at most half as many as on `<fill_date>`, takes its trips from `<fill_date>` INSTEAD, when its pairs of neighbouring stops have at most half of their rides left, all lines together. Otherwise the network changed and nothing is filled. All conditions are in `thinned_lines.py`; they hold for every country with a fill date. A filled trip that repeats a trip of `<date>` hop for hop is left out.
  - **A country without a fill day** (its file has one ordinary week that holds everything) gives plain dates, `weekday=20270113`; then no line is filled, and the rules for places, times, on-demand lists and cut trips run all the same. A country whose file loses lines on another day than New Year names an ordinary day before the loss as the fill date; if its trains need no date of their own, leave `/<train_date>` out: then lost trains are filled too. The rule against Christmas specials only acts on weekend fill dates from 1 to 24 December, and only for operators that still run on the service date.
 -- **Cut trips:** a trip that ends where nobody may get off and one of the same line that starts there within 15 minutes, where nobody may get on, become one, unless the second turns back (`cut_trips.py`).
-+- **Cut trips:** a trip that ends where nobody may get off and one of the same line that starts there within 15 minutes, where nobody may get on, become one, unless the second turns back (`cut_trips.py`). Trains of one company and one numbered line also become one where people do get on and off, if the stop is no longer than 5 minutes (S5 Stade - Hamburg at Neugraben).
++- **Cut trips:** a trip that ends where nobody may get off and one of the same line that starts there within 15 minutes, where nobody may get on, become one, unless the second turns back (`cut_trips.py`). Trains also become one where people do get on and off, if the stop is no longer than 5 minutes and the place is in the list `OPEN_CUTS`, with a source that the train goes on (S5 Stade - Hamburg at Neugraben). Other places that fit are printed as "not joined"; look them up before adding them, and check the list with every new timetable.
  - **Repairs by hand:** `countries/germany-repairs.json` holds five stops whose right position is known from OpenStreetMap, and the times of seven on-demand trips (line 9840). `repair_built.py` does the same on finished files, except positions.
  - **Wrong places and times:** a stop 5 km or more from its parent station is a station of its own (or the one that stands there). A visit that no vehicle can reach moves to the station of the same name on the way, or is left out: nobody gets on or off there. A trip on demand that lists a whole area at one minute gets times that can be driven, and is split where it would take more than 90 minutes. Two distant stops at one minute get the time the way takes, and what follows is late until the timetable catches up. All limits are in `wrong_places.py`; the rules hold for every country. Afterwards `checks/wrong_stations_live.py` must end with nothing open; single stops the rules cannot settle go into `countries/<country>-repairs.json`.
  - **Footpaths (stand-in):** two stations are joined when straight-line distance × 1.25 is at most 500 m. Walking seconds = straight-line metres × 1.25 ÷ (4.8 km/h), rounded up. Every footpath is stored in both directions.
 diff --git a/prep/cut_trips.py b/prep/cut_trips.py
-index 79e5536..c8db83e 100644
+index 79e5536..25c8e05 100644
 --- a/prep/cut_trips.py
 +++ b/prep/cut_trips.py
 @@ -1,4 +1,4 @@
@@ -21,14 +21,15 @@ index 79e5536..c8db83e 100644
  
  Some feeds end a train at the border point and start it again there as another trip (RS4 Strasbourg - Offenburg at "Kehl(Gr)", U28 at "Schöna(Gr)").
  As nobody may get off or on there, a passenger could not cross. Two trips of one kind of day are one vehicle when
-@@ -6,23 +6,28 @@ As nobody may get off or on there, a passenger could not cross. Two trips of one
+@@ -6,23 +6,38 @@ As nobody may get off or on there, a passenger could not cross. Two trips of one
    - the second leaves 0 to LONGEST_STOP seconds after the first arrives, and no other trip fits better,
    - both have the same line name, up to its first space ("EC 62" goes on as "EC EC"), and the same kind of vehicle,
    - the second does not turn back: it calls at no station of the first again.
 +Trains are also cut at ordinary stations: every S5 Stade - Hamburg ends at Neugraben and starts there again two minutes later. Nobody
 +can change that quickly in our calculation, so everybody waited for the next train. Such trips count as one vehicle when, besides the last
-+two points, both are trains of one company with the same line name and a number in it ("CD 036" is the number of a printed table, not
-+of a line), and the stop is no longer than LONGEST_OPEN_STOP. Buses and trams are left alone: nothing tells whether the bus goes on.
++point, both are trains of one company with the same line name, the stop is no longer than LONGEST_OPEN_STOP, and line and station are in
++OPEN_CUTS, because an operator or a transport association says that the train goes on. All others are only printed ("not joined"): look
++them up before adding them, and look the list through with every new timetable. S5X at Gößnitz, for example, fits by its times, but ends there.
  
  join(connection) needs stop_times, stop_station and service_day_trips; it creates joined_trips(kind, trip_id, into_trip_id, later): the visits of
  trip_id follow those of into_trip_id, with `later` added to their stop_sequence.
@@ -37,6 +38,15 @@ index 79e5536..c8db83e 100644
  
 -LONGEST_STOP, LATER = 15 * 60, 100000
 +LONGEST_STOP, LONGEST_OPEN_STOP, LATER, TRAIN = 15 * 60, 5 * 60, 100000, 2
++# Line, part of the station's name: where it is said.
++OPEN_CUTS = {
++    ("S5", "Neugraben"): "Hamburg, Stade - Neugraben - Elbgaustraße: de.wikipedia.org/wiki/Bahnhof_Hamburg-Neugraben",
++    ("S5", "Gößnitz"): "every two hours without a change Leipzig - Glauchau - Zwickau, while Werdau is closed (planned until 20 February 2027): laenderbahn.com/sbahnmitteldeutschland/reiseinformationen/werdau",
++    ("RB2", "Zwickau"): "one train in the operator's timetable of 13 December 2026: laenderbahn.com, 2026-12_RB-2_Web.pdf",
++    ("S31", "Ubstadt Ort"): "S31 and S32 run coupled Karlsruhe - Ubstadt as a rule: KVV, Nahverkehrsplan 2026",
++    ("S32", "Ubstadt Ort"): "the same",
++    ("RE22", "Regensburg"): "without a change Nuremberg - Munich airport: microsites.bahn.de, Flughafenverkehr",
++}
  
  
  def join(connection):
@@ -54,21 +64,28 @@ index 79e5536..c8db83e 100644
      visits = collections.defaultdict(list)
      for kind, trip, line, route_type, *visit in rows:
          visits[kind, trip, line, route_type].append(visit)
-@@ -36,6 +41,17 @@ def join(connection):
+@@ -36,6 +51,24 @@ def join(connection):
              own = {stop[0] for stop in stops[:-1]}
              fitting += [(leaves - stops[-1][1], key, other) for leaves, other in starts[key[0], key[2].split(" ")[0], key[3], stops[-1][0]]
                          if other != key and 0 <= leaves - stops[-1][1] <= LONGEST_STOP and not own & {stop[0] for stop in visits[other][1:]}]
-+    # Trains cut at an ordinary station.
-+    starts = collections.defaultdict(list)
-+    numbered = lambda key: key[3] == TRAIN and any(sign.isdigit() for sign in key[2]) and not key[2].startswith("CD ")
++    # Trains cut at an ordinary station: joined where that is confirmed, printed where it is not.
++    names = dict(connection.execute("SELECT stop_id, stop_name FROM stops").fetchall())
++    starts, unsure = collections.defaultdict(list), collections.Counter()
 +    for key, stops in visits.items():
-+        if len(stops) > 1 and stops[0][3] and numbered(key):
++        if key[3] == TRAIN and len(stops) > 1 and stops[0][3]:
 +            starts[key[0], key[2], stops[0][5], stops[0][0]].append((stops[0][2], key))
 +    for key, stops in visits.items():
-+        if len(stops) > 1 and stops[-1][4] and numbered(key):
++        if key[3] == TRAIN and len(stops) > 1 and stops[-1][4] and key[2]:
 +            own = {stop[0] for stop in stops[:-1]}
-+            fitting += [(leaves - stops[-1][1], key, other) for leaves, other in starts[key[0], key[2], stops[-1][5], stops[-1][0]]
-+                        if other != key and 0 <= leaves - stops[-1][1] <= LONGEST_OPEN_STOP and not own & {stop[0] for stop in visits[other][1:]}]
++            for leaves, other in starts[key[0], key[2], stops[-1][5], stops[-1][0]]:
++                if other != key and 0 <= leaves - stops[-1][1] <= LONGEST_OPEN_STOP and not own & {stop[0] for stop in visits[other][1:]}:
++                    station = names[stops[-1][0]]
++                    if any(line == key[2] and part in station for line, part in OPEN_CUTS):
++                        fitting.append((leaves - stops[-1][1], key, other))
++                    else:
++                        unsure[key[0], key[2], station] += 1
++    for (kind, line, station), count in sorted(unsure.items()):
++        print(f"cut trips not joined, {kind}: {count} of line {line} at {station}")
      follows, taken = {}, set()
      for _, first, second in sorted(fitting):
          if first not in follows and second not in taken:
