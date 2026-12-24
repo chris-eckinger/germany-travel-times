@@ -1,11 +1,11 @@
-# lands.py GIT_REF WORK PREP OBS : the capital's main station of every live country (South Tyrol and Trentino: Bolzano) against the residents of its own country; for Germany also 19 cities. PREP = folder with container.py, OBS = border-stops/obs.c compiled
+# lands.py PAGE FILES WORK PREP OBS : the capital's main station of every live country (South Tyrol and Trentino: Bolzano) against the residents of its own country; for Germany also 19 cities. PAGE = git ref and folder of the live page's lists, REF:docs/page; FILES = the same for the timetable files they name (their names carry a fingerprint). PREP = folder with container.py, OBS = border-stops/obs.c compiled
 import sys,json,subprocess,os,numpy as np
 from scipy.spatial import cKDTree
 from concurrent.futures import ThreadPoolExecutor
-R,W,PREP,OBS=sys.argv[1:5];sys.path.insert(0,PREP);from container import read_container
-os.makedirs(W,exist_ok=True);git=lambda p:subprocess.run(['git','show',f'{R}:docs/{p}'],capture_output=True,check=True).stdout
+R,F,W,PREP,OBS=sys.argv[1:6];sys.path.insert(0,PREP);from container import read_container
+os.makedirs(W,exist_ok=True);git=lambda p,R=R:subprocess.run(['git','show',f'{R}/{p}'],capture_output=True,check=True).stdout
 def rd(p,t):
-    f=f'{W}/{t}.bin';open(f,'wb').write(git(p));s=read_container(f)[1];os.remove(f);return s
+    f=f'{W}/{t}.bin';open(f,'wb').write(git(p,F));s=read_container(f)[1];os.remove(f);return s
 C=json.loads(git('countries.json'))['countries'];M=json.loads(git('manifest.json'));M['name']='Germany';MP=M['tiles']['population']['file']['file'];M['tiles']={'coarse':{'parts':M['tiles']['parts']}};C['germany']=M
 # main station (or, without railways, the central bus station) of the capital
 AT=dict(germany=('Berlin',52.5251,13.3694),luxembourg=('Luxembourg',49.6000,6.1342),netherlands=('Amsterdam',52.3789,4.9003),denmark=('Copenhagen',55.6727,12.5646),belgium=('Brussels',50.8357,4.3365),czechia=('Prague',50.0830,14.4353),slovakia=('Bratislava',48.1588,17.1065),slovenia=('Ljubljana',46.0583,14.5108),ireland=('Dublin',53.3531,-6.2459),finland=('Helsinki',60.1719,24.9414),estonia=('Tallinn',59.4401,24.7369),latvia=('Riga',56.9466,24.1207),lithuania=('Vilnius',54.6703,25.2845),sweden=('Stockholm',59.3303,18.0586),norway=('Oslo',59.9109,10.7527),cyprus=('Nicosia',35.1713,33.3616),iceland=('Reykjavík',64.1437,-21.9145),france=('Paris',48.8809,2.3553),spain=('Madrid',40.4066,-3.6893))
@@ -15,7 +15,8 @@ def one(k):
     c=C[k];s=rd(c['stations']['file']['file'],k);ll=np.c_[s['latitude_e7'],s['longitude_e7']]/1e7;N=len(ll);o=s['name_offsets'];b=s['names_utf8'].tobytes();name=lambda i:b[o[i]:o[i+1]].decode()
     d=rd(c['days']['weekday']['file']['file'],k);L=d['trip_hops'].astype(np.int64);st=np.r_[0,np.cumsum(L)[:-1]];r=d['hop_ride'].astype(np.int64);w=d['hop_dwell'].astype(np.int64)
     if 'long_ride_hop' in d: r[d['long_ride_hop']]=d['long_ride_seconds'];w[d['long_dwell_hop']]=d['long_dwell_seconds']
-    w[st]=0;m=np.cumsum(r+w);a=m-np.repeat((m-r-w)[st],L)+np.repeat(d['trip_start_time'].astype(np.int64),L);g=d['hop_arrival_station'].astype(np.int64);f=np.r_[0,g[:-1]];f[st]=d['trip_first_station'];f[d['mismatch_hop']]=d['mismatch_station']
+    w[st]=0;m=np.cumsum(r+w);a=m-np.repeat((m-r-w)[st],L)+np.repeat(d['trip_start_time'].astype(np.int64)+(3600 if k=='romania' else 0),L);g=d['hop_arrival_station'].astype(np.int64);f=np.r_[0,g[:-1]];f[st]=d['trip_first_station'];f[d['mismatch_hop']]=d['mismatch_station']
+    # Romania's file runs on the German clock: one hour on, so that 6 to 20 h is local time everywhere
     X=np.c_[np.repeat(np.arange(len(L)),L),f,g,a-r,a,d['hop_flags']&3];cnt=np.bincount(X[(X[:,5]&1)>0,1],minlength=N);tr=(d['trip_mode'][X[:,0]]==2)&((X[:,5]&1)>0);ctr=np.bincount(X[tr,1],minlength=N)
     Y=X.copy();Y[:,3:5]+=86400;Y[:,0]+=len(L);X=np.r_[X,Y];X[np.lexsort((X[:,4],X[:,3]))].astype('<i4').tofile(f'{W}/{k}.con');T=len(L);del X,Y
     p=rd(c['footpaths']['file']['file'],k);q=np.c_[np.repeat(np.arange(N),np.diff(p['footpath_offsets'].astype(np.int64))),p['footpath_targets'],p['footpath_seconds']];q.astype('<i4').tofile(f'{W}/{k}.walks');np.zeros(N,'u1').tofile(f'{W}/{k}.reg')

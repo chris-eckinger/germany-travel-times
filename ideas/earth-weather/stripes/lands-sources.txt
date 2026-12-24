@@ -18,14 +18,15 @@ Lithuania: Lietuvos transporto saugos administracija (Lithuanian Transport Safet
 Luxembourg: Administration des transports publics, Luxembourg. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/
 Netherlands: OVapi. CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ . https://gtfs.ovapi.nl/
 Norway: Entur AS. NLOD 2.0, https://data.norge.no/nlod/no/2.0 . https://developer.entur.org/stops-and-timetable-data
-Slovakia: Železnice Slovenskej republiky; Dopravný podnik Bratislava, a. s.; Dopravný podnik mesta Prešov, akciová spoločnosť; gtfs.sk (merged and changed). CC BY 1.0, CC BY 4.0, MIT, https://chris-eckinger.github.io/germany-travel-times/licences-slovakia.txt . https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888
+Romania: S.C. Informatică Feroviară S.A. through data.gov.ro, converted by Jonah Brüchert; station positions by Vasile Coțovanu (changed). Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0. OGL-ROU-1.0, MIT, https://chris-eckinger.github.io/germany-travel-times/page/licences-romania.txt . https://jbb.ghsq.de/gtfs-feeds/
+Slovakia: Železnice Slovenskej republiky; Dopravný podnik Bratislava, a. s.; Dopravný podnik mesta Prešov, akciová spoločnosť; gtfs.sk (merged and changed). CC BY 1.0, CC BY 4.0, MIT, https://chris-eckinger.github.io/germany-travel-times/page/licences-slovakia.txt . https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888
 Slovenia: DUJPP (IJPP), changed: four sample days, stops merged into stations, trips joined with the German timetable (DELFI, CC BY 4.0). CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . https://www.nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d
 South Tyrol, Trentino: STA – Strutture Trasporto Alto Adige (CC0 1.0); Trentino trasporti S.p.A. (CC BY 4.0), files merged and cut to sample days. CC0 1.0, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . https://data.civis.bz.it/
-Spain: Renfe, FGC, Generalitat de Catalunya, Open Data Euskadi, Generalitat Valenciana and others (merged and changed). CC BY 4.0, open licence of Catalonia, https://chris-eckinger.github.io/germany-travel-times/licences-spain.txt . https://data.renfe.com/
+Spain: Renfe, FGC, Generalitat de Catalunya, Open Data Euskadi, Generalitat Valenciana and others (merged and changed). CC BY 4.0, open licence of Catalonia, https://chris-eckinger.github.io/germany-travel-times/page/licences-spain.txt . https://data.renfe.com/
 Sweden: Samtrafiken / Trafiklab (GTFS Sverige 2). CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ . https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/
 
 Walking paths: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
-Residents outside Germany (estimate): Kontur Population, CC BY 4.0, https://data.humdata.org/dataset/kontur-population-dataset
+Residents outside Germany (estimates, combined and changed): Eurostat, census grid 2021, copyright European Union, 2026; UK Centre for Ecology & Hydrology, UK gridded population 2021 (Carnell, Tomlinson, Reis 2025, https://doi.org/10.5285/7beefde9-c520-4ddf-897a-0167e8918595), Open Government Licence v3.0; Kontur Population, CC BY 4.0, https://data.humdata.org/dataset/kontur-population-dataset . Full notices: https://chris-eckinger.github.io/germany-travel-times/page/licences-residents.txt
 Residents of Germany: Statistische Ämter des Bundes und der Länder, Zensus 2022, dl-de/by-2-0, https://www.govdata.de/dl-de/by-2-0
 
 Stations: London (St Pancras), Paris (Gare du Nord), Nicosia (Solomos Square, bus), Reykjavík (a central bus stop); elsewhere the main railway station.

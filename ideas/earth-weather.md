@@ -1275,16 +1275,16 @@ Program: `earth-weather/catchment/sure.py`.
 
 ![Nineteen German cities as stripes](earth-weather/stripes/germany.png)
 
-- Seen at a glance: Frankfurt and Hanover are in the middle of everything (half of all residents within 4:03 and 4:10 h), Berlin has most people within an hour (4.8%) and still needs 5:55 h for half of them, Görlitz 8:54 h.
+- Seen at a glance: Frankfurt and Hanover are in the middle of everything (half of all residents within 4:03 and 4:10 h), Berlin has most people within an hour (4.8%) and still needs 5:54 h for half of them, Görlitz 8:53 h.
 
-**All 21 countries and regions of the page alike:** the capital's main station against the residents of its own country (South Tyrol and Trentino: Bolzano).
+**All 22 countries and regions of the page alike:** the capital's main station against the residents of its own country (South Tyrol and Trentino: Bolzano).
 
 ![The capitals of the live countries as stripes](earth-weather/stripes/lands.png)
 
-- Half of the residents are reached from Tallinn after 0:36 h, from Brussels and Amsterdam after about 1:50 h, from London 2:55 h, Prague 3:05 h, Paris 5:05 h, Berlin 5:55 h, Oslo 7:52 h. The picture is sorted by the name of the country, so that nobody reads it as a ranking: small countries are quick largely because they are small.
-- **Five countries carry a star** (Iceland, Slovakia, Spain, Slovenia, Latvia): whole kinds of buses are missing in their timetables, so the truth is quicker. Brown means that at least one of 21 departures finds no way within 24 hours: 23% of the residents in Iceland, 12% in Norway.
+- Half of the residents are reached from Amsterdam and Brussels after about 1:45 h, from Tallinn 2:28 h, London 2:55 h, Prague 3:03 h, Paris 4:50 h, Oslo 5:09 h, Berlin 5:54 h, Bucharest 9:23 h (trains only). The picture is sorted by the name of the country, so that nobody reads it as a ranking: small countries are quick largely because they are small.
+- **Seven countries carry a star** (France, Iceland, Latvia, Romania, Slovakia, Slovenia, Spain): many or all buses are missing in their timetables, so the truth is quicker. Brown means that at least one of 21 departures finds no way within 24 hours: 23% of the residents in Iceland, 9% in Norway.
 - **Before a post goes out:** the source lines of the second picture have to stay on it (they hold what the licences ask for; the full list is in `earth-weather/stripes/lands-sources.txt`), and the Slovenian timetable is under a share-alike licence (CC BY-SA 4.0). Whether that reaches a picture like this was not settled; without Slovenia the question is gone, or the picture itself is given out under that licence.
-- **Romania is not in it:** on 24 December, 04:40 UTC, the published page held Germany and 20 others without it. Once it is published, the same two commands add it (with a star: trains only).
+- **Which edition:** the lists of the live page (`docs/page/`) and the files they name. A first version used the older page at the root, with older timetables and residents that were an estimate from one source. That moved Tallinn most: 0:36 h then, 2:28 h with the census. A picture like this stands or falls with the residents.
 - **With words, not without.** A test with 315 people found that bare stripes added no knowledge; with years and temperatures beside them, 53 of 100 judged the past temperature rightly, against 26 without ([Dawson and others 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12857600/), first third read, rest as a summary). So "a quarter, half, three quarters" stand below.
 
 **Related:** the growth chart of medical imaging (5o there) shows the same numbers as a line between bands and is better for exact reading; its table agrees with mine within about 20 minutes for Frankfurt, Göttingen and Berlin. New here is only the form.
@@ -1295,7 +1295,7 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Dropped:** finding a home from a few travel times, as an earthquake is found from arrival times. The session on epidemics (4 there) has it.
 
-**Files:** `earth-weather/stripes/lands.py` (calculates, with `border-stops/obs.c`, 80 seconds), `draw_lands.py`, `look.py`.
+**Files:** `earth-weather/stripes/lands.py` (calculates, with `border-stops/obs.c`, 75 seconds), `draw_lands.py`, `look.py`.
 
 ## More transfers from this round, not tried
 
