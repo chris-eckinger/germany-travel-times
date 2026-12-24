@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index 62064e26..dd3df513 100644
+index 62064e26..8b113d35 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -96,8 +96,8 @@ function persist() {
@@ -23,6 +23,15 @@ index 62064e26..dd3df513 100644
  // The points of the places kept in this browser, those of the map and of the visitor's own lists. onlyOnMap: without the lists.
  function keptPlacePoints(onlyOnMap) {
    try {
+@@ -120,7 +121,7 @@ function listsOfKept(kept) {
+   for (const list of keptLists(kept)) {
+     // A list with places in a country that is not switched on stays as it was kept; loadList takes what it can.
+     if (list.name && Array.isArray(list.places) && list.places.some((place) => tileOfKept(place) < 0 && hasKeptPoint(place))) { lists.push({ name: String(list.name).slice(0, 60), places: list.places, isAway: true }); continue; }
+-    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight } = placeOfKept(place, tile); return { identifierText, name, weight }; });
++    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight, apart } = placeOfKept(place, tile); return { identifierText, name, weight, apart }; });
+     if (places.length && list.name) lists.push({ name: String(list.name).slice(0, 60), places });
+   }
+   return lists;
 @@ -925,7 +926,7 @@ function openLinkedList(linked) {
    const daypartName = String(linked.get("daypart") || "").toLowerCase();
    state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;

@@ -1839,7 +1839,7 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **The saved picture** leaves out house numbers, so number 5 in one town and number 7 in another had the same name there. Now it reads "How long from Bahnhofstraße (Kassel) and Bahnhofstraße (Göttingen)". A mark on the picture cuts long names: "Bahnhofstraße (Götting…".
 
-**Checked** (`namesakes_in_list.js`, one run): both ways of adding; a second place of the name added after loading the page again; a third Neustadt; two stations called Lens from the page's own names ("Lens near Sallaumines", "Lens near Jurbise"); a saved list cleared and loaded again; the words of the picture. `checks/site/remembered_check.js` passes.
+**Checked** (`namesakes_in_list.js`, one run): both ways of adding; a second place of the name added after loading the page again; a third Neustadt; two stations called Lens from the page's own names ("Lens near Sallaumines", "Lens near Jurbise"); a saved list cleared and loaded again; the words of the picture, before and after that. (The first version of the patch, fd6d57c1, lost the town in saved lists; this one keeps it.) `checks/site/remembered_check.js` passes.
 
 **Limits.** Places kept before this change have no town, so of two only the new one gets it. Names that are merely similar are left alone. Two streets of one name in the same town stay alike in the picture. The answers of the address search were made up in its format. How often it happens to visitors is not known.
 
