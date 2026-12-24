@@ -1,13 +1,13 @@
 diff --git a/web/main.js b/web/main.js
-index 066e7191..8f6d2733 100644
+index 90cf6a06..2decc923 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1532,6 +1532,12 @@ async function start() {
+@@ -1643,6 +1643,12 @@ async function start() {
    readTrials(); startedAgain = takeStartWithout();
    // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
    settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
 +  // The visitor looks at the switches: what they will probably press is worked out from files that are here already.
-+  const lookAhead = (view) => { if (countedJobs.length && targetOfPlaces().size <= 3) regionMap.foresee([...targetOfPlaces(Object.assign({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode }, view))].map(([key, { weight, job }]) => Object.assign({}, job, { key, weight }))); };
++  const lookAhead = (view) => { if (countedJobs.length && targetOfPlaces().size === 1) regionMap.foresee([...targetOfPlaces(Object.assign({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode }, view))].map(([key, { weight, job }]) => Object.assign({}, job, { key, weight }))); };
 +  const otherDirection = () => ({ direction: state.direction === "to" ? "from" : "to" });
 +  element("panelHeader").addEventListener("click", () => setTimeout(() => { if (!element("panel").classList.contains("collapsed")) lookAhead(otherDirection()); }, 0));
 +  element("directionSwitch").addEventListener("pointerover", (event) => { const key = event.target.dataset.value; if (key && key !== state.direction) lookAhead({ direction: key }); });
@@ -16,10 +16,10 @@ index 066e7191..8f6d2733 100644
    element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
    element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
 diff --git a/web/regionmap.js b/web/regionmap.js
-index a14e3a66..ba0fc1b8 100644
+index 33135b04..a22ffe50 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -246,7 +246,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -247,7 +247,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      // On a phone the next search begins once the last place is packed (13 MB instead of 70). That lowers the peak in WebKit by about 100 MB; a change of direction or day takes 2 to 3 s longer, first colours do not.
      if (limits.packsAtOnce && [...searches.values()].filter((one) => one.isSearched && one.raw.length).length) return;       // goes on when it is packed
      const next = open.find((one) => one.access);
@@ -28,7 +28,7 @@ index a14e3a66..ba0fc1b8 100644
      next.isBegun = true; state.searching = next; state.waitingSearches--;
      searchWorkerFor(next.job).then((worker) => {
        if (!worker || state.searching !== next) return;
-@@ -395,6 +395,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -396,6 +396,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false; loadedBytes = 0;
      const placesNow = jobs.map((job) => job.tile + "*" + job.weight).sort().join(), isSamePlaces = placesNow === placesBefore; placesBefore = placesNow;
      if (!isSamePlaces) for (const chunk of everyChunk()) chunk.oldColours = null;
@@ -36,7 +36,7 @@ index a14e3a66..ba0fc1b8 100644
      keptLists.leave(jobs); target = new Map(jobs.map((job) => [job.key, job]));
      // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
      if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { if (isSamePlaces && shown.keepsOld) chunk.oldColours = chunk.colours || chunk.oldColours; chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
-@@ -410,6 +411,21 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -411,6 +412,23 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      prepareSearch(); forgetOldSearches(); look(); searchNext();
    }
    // The search with its timetables is only started for a place that is not kept.
@@ -49,25 +49,27 @@ index a14e3a66..ba0fc1b8 100644
 +    if (!one.access || one.isBegun) return;
 +    if (limits.packsAtOnce && [...searches.values()].some((one) => one.isSearched && one.raw.length)) return;
 +    one.isBegun = one.isForeseen = true; state.searching = one; clearTimeout(idleTimer);
++    // Only the regions in view; the others wait for the press. If none comes, the guess goes and its memory with it.
++    foreseen = []; setTimeout(() => { if (state.searching !== one || target.has(one.key)) return; if (search) search.postMessage({ type: "stop", identifier: one.identifier }); dropSearch(one); state.searching = null; searchNext(); }, 20000);
 +    searchWorkerFor(one.job).then((worker) => {
 +      if (!worker || state.searching !== one) return;
-+      worker.postMessage({ type: "search", identifier: one.identifier, direction: one.job.direction, stations: one.access.stations.map((station) => order[station]), seconds: one.access.seconds, firstRegions: one.askedParts = partsNow(), restWaits: one.hasRestWaiting = false, foremost: 0, lateRegions: [...lateParts] });
++      worker.postMessage({ type: "search", identifier: one.identifier, direction: one.job.direction, stations: one.access.stations.map((station) => order[station]), seconds: one.access.seconds, firstRegions: one.askedParts = partsNow(), restWaits: one.hasRestWaiting = true, foremost: 0, lateRegions: [...lateParts] });
 +    }).catch(() => {});
 +  }
 +  let foreseen = [];
    function prepareSearch() { const next = [...target.values()].find((job) => { const one = searches.get(job.key); return one && one.isLookedUp && !one.isBegun && !isLong(); }); if (next && searchFor !== viewOf(next)) searchWorkerFor(next).catch((error) => fail(error.message || error)); }
  
    // ---- searches kept from earlier visits (keptsearches.js) ---------------------------------------------------------------
-@@ -898,7 +914,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -914,7 +932,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      workers.push(worker); loadOfWorker.push(0);
    }
    return {
 -    index, folder, tiles, state, chunks, isApartAt,
 +    index, folder, tiles, state, foresee(jobs) { foreseen = jobs; foresee(jobs); }, chunks, isApartAt,
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
-     hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
      // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
-@@ -920,7 +936,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -938,7 +956,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      isSearchReady: () => Boolean(search),
      chunksInView: () => [...neededChunks()],
      listProgress: () => lists.progress(), describeList: () => lists.describe(),

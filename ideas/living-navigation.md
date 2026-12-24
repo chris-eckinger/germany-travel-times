@@ -2142,7 +2142,7 @@ Program: `measure/words/hours.py`.
 
 Every timetable file holds both directions and all four kinds of day. So guessing direction or day costs **no mobile data at all**, only battery and memory. "D-Ticket only" is the one press that should not be guessed on a mobile line.
 
-**2. When to guess?** Not at the last moment: from the pointer on a button to the click there is only a fraction of a second (search excerpts, no proper study found). On a phone the switches lie in the folded panel. **Opening the panel is the glance at the fork.** Trial: opening it starts the search for the other direction; on a computer, the pointer on a direction or a day starts that one. Only with up to three places, only when the map is complete, one at a time; whatever is really asked for goes first.
+**2. When to guess?** Not at the last moment: from the pointer on a button to the click there is only a fraction of a second (search excerpts, no proper study found). On a phone the switches lie in the folded panel. **Opening the panel is the glance at the fork.** Trial: opening it starts the search for the other direction; on a computer, the pointer on a direction or a day starts that one. In this first form with up to three places, only when the map is complete, one at a time; whatever is really asked for goes first.
 
 One place, seconds from the press to the complete map (all runs):
 
@@ -2161,9 +2161,26 @@ One place, seconds from the press to the complete map (all runs):
 
 **Would a visitor notice it, and miss it?** Notice: probably, a few seconds less at a press many will try. Nobody would name the cause.
 
-**Where it breaks down.** Nobody knows how often a visitor who opens the panel presses "direction"; many open it to add a place. Then a phone has calculated some seconds for nothing. On a computer the pointer comes late, and there the other session's way (guess as soon as the map stands) is better. Memory was not measured; at most one search is held more than now, and a phone keeps up to six already. Phone size in Chromium, no real phone. Between opening and pressing I assume about 2.5 s.
+**Where it breaks down.** Nobody knows how often a visitor who opens the panel presses "direction"; many open it to add a place. Then a phone has calculated some seconds for nothing. On a computer the pointer comes late, and there the other session's way (guess as soon as the map stands) is better. Phone size in Chromium, no real phone. Between opening and pressing I assume about 2.5 s.
 
-**To build:** `patches/look-ahead.patch` (about 25 lines, applies to bf719b06, tried on 56b66084). It would go well as an addition to the existing trial "ahead": this is its rule for phones. Program: `measure/next-press/`.
+**What it costs** (phone size, whole Germany in view, page of 24 December a9e27331; computing is the sum over all processor cores; memory is that of the page's own process; two to four runs each). "All" is the first form above, "in view" searches only the regions in view and leaves the others for after the press:
+
+| One place | as now | guess: all | guess: in view |
+|---|---|---|---|
+| computing when the panel is opened | 0.2 to 0.8 s | 12 to 16 s | **6 to 7 s** |
+| computing for the press after it | 28 to 30 s | 16 to 17 s | 18 to 19 s |
+| most memory while guessing | 660 to 750 MB | 1,090 to 1,150 MB | **950 to 990 MB** |
+| most memory after the press | 1,050 to 1,090 MB | 1,210 to 1,430 MB | 1,090 to 1,140 MB |
+| press to complete map, guessed 6 s before | 5.1 to 6.6 s | 1.4 to 2.4 s | **1.3 s** |
+
+- **For scale:** the first map itself peaks at 990 to 1,110 MB, so the guess "in view" stays below what the phone has just managed.
+- **A right guess costs no extra computing** (about 25 instead of 28 to 30 s in all). A wrong or unused one wastes 6 to 7 s, about a quarter of one press.
+- **Three places:** with "all", 12 s of computing in the first 6 s and about 40 instead of 6 to 9 s when all three are guessed; peak 1,120 to 1,210 instead of 670 to 860 MB; and the press still took 15 to 17 instead of 21 to 23 s. **Not worth it: one place only.**
+- **Unused guess:** given up after 20 s. Afterwards the memory at rest is 580 to 620 MB instead of 480 to 490 (one run each way); pressing then takes as long as now.
+- **Never against a search the visitor asked for:** the panel opened during the first search starts no guess at all, with one and with three places. "Sunday" pressed during a guess ended the guess at once.
+- **Not measured:** battery, a real phone, Safari's own memory limits.
+
+**To build:** `patches/look-ahead.patch`, now in the form "in view", one place only, given up after 20 s (about 25 lines, made for a9e27331; tried as the same change on that state's packed trial page). It is the phone's rule for the existing trial "ahead". Program: `measure/next-press/`.
 
 ## 70. The right scouts first: in which order a list is calculated
 
