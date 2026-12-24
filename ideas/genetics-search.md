@@ -1248,3 +1248,13 @@ The areas are rectangles, for Hamburg 53.25–53.75° N, 9.0–9.95° E, for Zwi
 - the Skyline train in Frankfurt airport has no stop left in the middle, only its ends
 
 No station worth repairing among the 25 most frequent, nor among the 40 lines looked at. Not looked at: the rarer ones, and whether single trips are closed by mistake where all others are open.
+
+## Times slipped by one stop, stops in swapped order (tried: next to nothing)
+
+**There.** One missing letter in a gene moves everything after it by one place, a "frameshift". A program can notice it, because the text behind no longer looks like a gene. According to PubMed: "Frameshift detection in prokaryotic genomic sequences" ([DOI](https://doi.org/10.1504/IJBRA.2009.027519), only the abstract read). A piece built in the wrong way round is an "inversion" (textbook knowledge).
+
+**Here (Germany, weekday, 828,175 trips).**
+- **Slipped times:** do the minutes between stops fit the distances much better when moved by one stop? 822 trips (0.1%) are suspected. In the 25 most noticeable groups the misfit is mostly a minute or two per stop, as whole minutes and winding roads give anyway. One looks like a real slip: line 113 Bad Herrenalb–Moosbronn, two trips, 10 minutes on the short ride and 4 on the long one after it. Not looked up.
+- **Swapped stops:** is the way much shorter with two neighbouring stops exchanged? 105 places, 3,499 trips. Most frequent are taxi buses on call that list their area by the alphabet, all in one minute. The timetable build already takes such trips out when the stops lie more than 3 km apart. Only at 9 places, 106 trips, do other trips run in the sensible order.
+
+Not worth a repair or a check of its own.
