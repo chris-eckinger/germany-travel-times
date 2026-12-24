@@ -125,6 +125,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 #windowTimes { position: relative; height: 14px; margin-top: 1px; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #windowTimes span { position: absolute; transform: translateX(-50%); }
 #windowTimes span:first-child { left: 0; transform: none; }
+#areaButtons { display: flex; flex-wrap: wrap; gap: 6px; } #areaButtons button { margin-top: 6px; } #areaButtons button[hidden] { display: none; }
 #windowLegend .legendBar { background: #e8e7e3; }                    /* the land under the tiles: their colours are not drawn at full strength */
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }

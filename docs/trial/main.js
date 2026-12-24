@@ -212,10 +212,34 @@ function renderCompareLegend() {
 }
 // Trial "window": the colours start at the shortest time anywhere, a view one chooses (window.js). A comparison with a chosen tile goes first.
 let windowChosen = false;
-const windowOffered = () => trialChoice("window") === "on" && Boolean(shares) && targetOfPlaces().size > 1;
+const windowOffered = () => trialChoice("window") !== "off" && Boolean(shares) && targetOfPlaces().size > 1;
 const wantsWindow = () => windowChosen && windowOffered() && fairnessShown() !== "fairness" && !isComparing() && !placesAreApart();
 // Until the shortest time is known the map keeps the ordinary colours, and the legend theirs.
-const bestTime = () => { const best = wantsWindow() ? regionMap.best() : null; return best === Infinity ? null : best; };     // minutes; null while it is not known, or when no tile reaches all places
+// window=area: a button starts the colours at the shortest time of the area in view and holds them there, however the map is moved, until it is
+// pressed again: otherwise the colours would swim. { box, mark, value }; value null: other places or hours, not worked out yet.
+let areaHeld = null;
+const widthInKilometres = ({ west, east, south, north }) => (east - west) * 111.32 * Math.cos((south + north) * Math.PI / 360);
+const isAreaView = () => widthInKilometres(mapView.box(0)) <= settings.widestAreaForColours;
+function followArea(mark) {
+  if (areaHeld && (trialChoice("window") !== "area" || !wantsWindow())) areaHeld = null;
+  if (!areaHeld) return;
+  if (areaHeld.mark !== mark) Object.assign(areaHeld, { mark, value: null });
+  if (areaHeld.value !== null || !regionMap.isComplete()) return;
+  // The same area as long as it is on the map, else the one in view; from too far out the whole map again.
+  const view = mapView.box(0), { box } = areaHeld, isInView = box.west >= view.west && box.east <= view.east && box.south >= view.south && box.north <= view.north;
+  if (!isAreaView()) { areaHeld = null; return; }
+  if (!isInView) areaHeld.box = view;
+  const value = regionMap.shortestIn(areaHeld.box); if (value === null) return;
+  if (value === Infinity) { areaHeld = null; showFinderNote("No tile in this area reaches all your places."); return; }
+  areaHeld.value = value;
+}
+function renderAreaButtons() {
+  const here = element("areaHere"), all = element("areaAll"); if (!here) return;
+  const isOffered = trialChoice("window") === "area" && showsWindow() && isAreaView(), view = mapView.box(0), middle = [(view.west + view.east) / 2, (view.south + view.north) / 2], held = areaHeld && areaHeld.box;
+  const isSame = held && middle[0] > held.west && middle[0] < held.east && middle[1] > held.south && middle[1] < held.north && Math.abs(Math.log2((view.east - view.west) / (held.east - held.west))) < 0.6;
+  here.hidden = !isOffered || Boolean(isSame); here.disabled = !regionMap.isComplete(); all.hidden = !areaHeld;
+}
+const bestTime = () => { if (areaHeld) return wantsWindow() ? areaHeld.value : null; const best = wantsWindow() ? regionMap.best() : null; return best === Infinity ? null : best; };     // minutes; null while it is not known, or when no tile reaches all places
 const showsWindow = () => bestTime() !== null;
 // Where the shortest time is looked for: around the places, with some room.
 function boxAroundPlaces() {
@@ -226,8 +250,12 @@ function boxAroundPlaces() {
 function renderWindowLegend() {
   const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
   document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
-  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, number) => "<span style=\"flex:" + windowWidth(number) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
+  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, number) => "<span style=\"flex:" + windowWidth(number) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div><div id=\"areaButtons\"><button id=\"areaHere\" type=\"button\" class=\"quiet\" hidden>Colours for this area</button><button id=\"areaAll\" type=\"button\" class=\"quiet\" hidden>Colours for the whole map</button></div>";   // as the colours look on the map
   [...box.querySelectorAll(".compareWords span")].forEach((one, number) => { one.textContent = (longestShown() ? ["best", "worse"] : ["shortest", "longer"])[number]; });   // "shortest" under "Longest trip" reads like a contradiction
+  if (areaHeld) box.querySelector(".compareWords span").textContent += " here";
+  element("areaHere").onclick = () => { areaHeld = { box: mapView.box(0), mark: "", value: null }; showValues(); renderLegend(); };
+  element("areaAll").onclick = () => { areaHeld = null; showValues(); renderLegend(); };
+  renderAreaButtons();
   // Every time stands under its border; the first and the last one end with the bar.
   element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number ? " style=\"left:" + (100 * above / WINDOW_SPAN).toFixed(1) + "%\"" : "") + ">" + minutesText(Math.round(shortest) + above) + "</span>").join("");
 }
@@ -239,6 +267,7 @@ function showValues(quietly) {
   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
   const isLongest = longestShown(), fair = fairnessShown(), parts = isLongest || fair ? partsThatCount() : null;
   const shown = { needsEachPlace: isLongest || Boolean(fair), mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : fair ? "|" + fair : ""), shares, longest: isLongest ? { parts } : null, across: fair === "fair" ? { parts, valueOf: fairToAllOf } : null, beside: fair === "fairness" ? { parts, valueOf: fairnessOf } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: trialChoice("waiting") === "faded" };
+  followArea(JSON.stringify([shown.mark, state.direction, state.kindOfDay, state.ticketMode, [...targetOfPlaces()].map(([key, { weight }]) => key + weight)]));
   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
   regionMap.setShown(shown); if (wantsSummits()) loadSummits();
   regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
@@ -1517,7 +1546,7 @@ async function start() {
     onSelect: (latitude, longitude, byRestingFinger) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
-    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
+    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderAreaButtons(); renderStatus(); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },

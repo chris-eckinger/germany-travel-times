@@ -538,6 +538,20 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function* chunksForBest() { yield* missingForBest(); }
   function seekBest(next) { if (JSON.stringify(next) === JSON.stringify(bestBox)) return; bestBox = next; if (!next) return; if (isLong()) { state.isDone = false; look(); } else goOnQuietly(); }
   function best() { return !bestBox || !target.size || missingForBest().length ? null : Math.min(...bestFound.smallest.values()); }
+  // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
+  function shortestIn(bounds) {
+    if (!target.size || !isComplete()) return null;
+    const top = mercatorHeight(bounds.north), bottom = mercatorHeight(bounds.south); let shortest = Infinity;
+    for (const region of regionsIn(bounds)) for (const name of classesOfLevel(level)) {
+      const held = chunks.get(region), chunk = held && held[name], values = chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
+      const own = chunk.geometry.drawn[level];
+      for (let tile = 0; tile < values.length; tile++) if (values[tile] < shortest) {
+        const longitude = own.longitudeE7[tile] / 1e7, height = own.heights ? own.heights[tile] : mercatorHeight(own.latitudeE7[tile] / 1e7);
+        if (longitude >= bounds.west && longitude <= bounds.east && height >= bottom && height <= top) shortest = values[tile];
+      }
+    }
+    return shortest;
+  }
   function look() {
     if (!workers.length || lookingUp) return;
     if (lead) ({ box, level } = lead); else { box = mapView.box(settings.paintedMarginShare, heading); level = levelOfZoom(heading ? heading.zoom : mapView.map.getZoom()); }
@@ -886,7 +900,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   return {
     index, folder, tiles, state, chunks, isApartAt,
     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
