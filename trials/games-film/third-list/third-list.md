@@ -20,4 +20,5 @@ In the page, but in no link, as there is an open question about it: `sights=on`,
 - `third-list.patch` is the third list alone, for the two states joined.
 - `third-list-check.js` tries every link by itself, all at once, none, and "Reset trials", at phone and laptop size. All as it should be (Chromium), also the checks of `fairness`, `window=area`, `card=map` and of each trial by itself. `longwalk` came last: with it link 4, all at once and its own check were run again, the others not.
 - Not tried: other browsers, real phones, the second list's trials at the same time as the third's.
-- Nothing in these trials is shared: marks stay in the browser, and no link carries minutes.
+- What can be shared: links carry places and spots, never minutes; marks stay in the browser and are not in a saved picture. With `picture=on` (second list) beside "Best areas in detail", the saved picture showed exact minutes at up to 25 towns; from those a place outside the picture could be worked out. They are left out of the picture now (`picture.js`, tried with `picture-minutes.js`). The colours themselves still show roughly where a single place is.
+- Known and not repaired: a picture saved in "Best areas in detail" has the normal colour scale under it, not the one of that view.
