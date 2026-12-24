@@ -58,11 +58,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // Which tiles there are: with the whole map in view one file for all, as it is painted once then; with a city in view the few files of its large areas
   // (split_shapes.mjs). The first of some size tells the speed of the line.
   const ownShapeFiles = index.regions.map((region) => region.shape).filter(Boolean); if (isWide) for (const region of index.regions) delete region.shape;     // the workers get the index too
-  let tellSpeed = null; const shapeFiles = new Map(wholeShapes ? [[index.shapes || "shapes.bin", wholeShapes]] : []), speedTold = new Promise((resolve) => { tellSpeed = resolve; });
+  let tellSpeed = null; const shapeFiles = new Map(wholeShapes ? [[index.shapes || FIRST_FILES.shapes, wholeShapes]] : []), speedTold = new Promise((resolve) => { tellSpeed = resolve; });
   const toldBy = (loading) => loading.then(() => (usualSpeed() ? null : Promise.all(shapeFiles.values()))).then(tellSpeed).catch(() => {});
   if (wholeShapes) toldBy(wholeShapes);
   function shapeFileOf(region) {
-    const file = index.regions[region].shape || index.shapes || "shapes.bin";
+    const file = index.regions[region].shape || index.shapes || FIRST_FILES.shapes;
     if (!shapeFiles.has(file)) { const loading = fetchDataFile(folder + file).then(readContainerDirectory); shapeFiles.set(file, loading); toldBy(loading); }
     return shapeFiles.get(file);
   }
