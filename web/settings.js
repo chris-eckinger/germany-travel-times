@@ -131,6 +131,7 @@ export const settings = {
   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
   // has looked at.
   // The example before the first own place: a main station. box: west, south, east, north of the part its ready-made times cover (prototype/make_example.mjs); after a change make them again.
+  startsWithExample: false,                          // off: the start map will stand in its place
   examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8, box: [11.97, 51.87, 14.77, 53.17] },
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,

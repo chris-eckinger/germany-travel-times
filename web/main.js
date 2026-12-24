@@ -1831,7 +1831,7 @@ function tellWhenApart() {
 function keepsUsualView() { try { const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}; return [[kept.direction, DIRECTIONS], [kept.kindOfDay, KINDS_OF_DAY], [kept.ticketMode, TICKET_MODES]].every(([value, options]) => value === undefined || value === options[0].key); } catch (error) { return true; } }
 // Whoever comes without a place or a list sees the map at work, like an arcade machine that plays by itself until somebody does. The times come ready-made
 // with the site (regionmap.js, bringExample); without that file, or with data saving on, the map starts empty. The example is never kept. "#example=off" leaves it out, for the checks.
-const wantsExample = () => new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
+const wantsExample = () => settings.startsWithExample && new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
 const exampleNote = () => "An example: how long it takes " + state.direction + " " + settings.examplePlace.name + ". Now search or tap your own place.";
 // The part of the map the ready-made times cover fills every screen: a large one comes closer.
 function showExampleView() {
