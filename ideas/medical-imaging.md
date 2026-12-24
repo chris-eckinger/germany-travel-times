@@ -2031,6 +2031,23 @@ So between homes about a quarter of the large errors go, not half as between sto
 - The known walks help as much as before: they about halve the large errors. The new walks do not contradict each other in any of the three countries (in Belgium 0.004 % of the old ones did).
 - The straight line fits the new walks a little worse. Part of it may be that the line still begins at the middle of the tile and the new walk at the houses; not separated here. The new tables also hold more walks (Slovenia 16 % more pairs), so the two columns are not exactly the same walks.
 
+**On the packed page with the new walks** (claude/always-on-timetables 537a14a5): 8 places, both directions, laptop and phone size, 837,120 values against the search without regions, all equal.
+
+The direct walks of that page against real paths from house to house, the same 32,000 pairs of tiles per country on both pages (`walks_two_pages.py`; 80 homes drawn by residents, tiles within 12 km, near the border and, in some countries, near the ports). Off by more than 5 minutes:
+
+| Country | Up to 1 km: straight line | new page | 1 to 3 km: straight line | new page | Over 3 km: straight line | new page |
+|---|---|---|---|---|---|---|
+| Netherlands | 14 % | 8 % | 29 % | 21 % | 73 % | 66 % |
+| Belgium | 16 % | 8 % | 29 % | 19 % | 77 % | 70 % |
+| Luxembourg | 27 % | 12 % | 38 % | 27 % | 69 % | 66 % |
+| Northern France | 18 % | 9 % | 30 % | 20 % | 74 % | 65 % |
+| Norway | 19 % | 9 % | 33 % | 26 % | 77 % | 73 % |
+| Slovenia | 37 % | 23 % | 50 % | 36 % | 72 % | 65 % |
+
+- Over 3 km most of the direct walks stay off by more than 5 minutes: there few stops are shared.
+- The paths are those of the earlier border strips, without the slopes that the new walks count. So in hilly countries part of the difference is the hill, not an error of the page.
+- No way was found over these paths for 1,217 pairs in Norway and 213 in the Netherlands; they are left out.
+
 **Built** (`known_walks.patch`, now the version joined by the tiles session: claude/always-on-tiles b063e63d to 3381705c).
 
 - **Do not use the patch of 1e227bc9 or ac42fcfb.** It missed two of the five callers in `web/tileworker.js`: reading the hours of a tile stopped the map with an error. The check then compared only the tiles, not the card. Found and repaired by the tiles session, which also wrote a check for it (`checks/site/near_walks_check.js`).
