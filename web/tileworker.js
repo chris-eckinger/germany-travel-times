@@ -362,7 +362,7 @@ async function handle(message) {
     postMessage({ type: "access", place: message.place, found });
   } else if (message.type.startsWith("list")) await listWork(message);
   else if (message.type === "place") places.set(message.place, message);
-  else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
+  else if (message.type === "load") for (const name of message.classes) blockOf(message.region, name).then(() => { if (blocksOf.has(message.region) && blocksOf.get(message.region)[name]) wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }, (error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); });          // nobody waits for it: a place has its turn while a large file is on its way
   else if (message.type === "work") await work(message);
   else if (message.type === "waits") await waits(message);
   else if (message.type === "hours") await hours(message);

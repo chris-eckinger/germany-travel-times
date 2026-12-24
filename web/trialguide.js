@@ -10,7 +10,7 @@ const TOWNS = {
 // places: names from TOWNS, none for a trial about the empty page; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
-// limits: the longest trip of each place in minutes (trial "limits"); press: a button that is pressed at the end; slide: the step of the slider "Leaving";
+// press: a button that is pressed at the end; slide: the step of the slider "Leaving";
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
@@ -20,15 +20,13 @@ export const GUIDES = {
   tidy: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
   resultmaps: { places: ["Köln"], point: "#searchInput" },
-  limits: { places: THREE, limits: [180, 90, 180], tap: [[5.6909, 50.8503]], point: "#selectionValues", needs: { least: 1 } },
-  townlist: { places: THREE, set: { filterMinutes: 180 }, press: "#townListButton", point: "#townListText", needs: { least: 1 } },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
   daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
   overnight: { places: ["Praha"], tap: [[17.5747, 50.1575]], point: ".overnightLine", needs: { least: 1 } },
   usual: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".usualLine", needs: { least: 1 } },
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
-  without: { places: ["Praha"], tap: [[15.3593, 49.5415]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
+  without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
   openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));

@@ -141,6 +141,7 @@
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
         <div id="weightsHint" hidden>How many people, or how many trips, for each place? Only the ratio counts.</div>
+        <button type="button" id="placeRangesButton" class="quiet" aria-expanded="false" aria-controls="placesList" hidden>One slider for each place</button>
         <div id="placesList"></div>
         <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
         <div id="placesHint" class="note"></div>
@@ -153,6 +154,10 @@
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
+        <div id="townListRow" hidden>
+          <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
+          <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
+        </div>
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
@@ -200,11 +205,12 @@
 
 <div id="emptyHint" role="status" hidden><span id="emptyHintText"></span> <button type="button" id="emptyHintButton">Show all</button></div>
 
+<section id="mapWords" aria-label="The map in words"><button id="mapWordsButton" type="button" class="quiet">Describe the map in words</button><div id="mapWordsText" tabindex="-1"></div></section>
 <div id="legend">
   <div id="legendTitle"></div>
   
   <div id="legendScale"></div>
-  <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
+  <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack" class="rangeTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
   <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
   <div id="legendBefore" hidden></div>
   <div id="legendFront" hidden></div>

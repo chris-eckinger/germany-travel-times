@@ -80,7 +80,7 @@ It asks what a visitor would: is the map there, is the view coloured, are tile, 
 
 Proven on 23 December 2026 with faults put in on purpose: another walking speed, hours weighted wrongly and one missing tile file are each found. Not looked at: memory, speed limits, Firefox and WebKit, "D-Ticket only" (no page by regions offered it yet), links with a view, own lists, "Longest trip" and "Where is it quicker than here?".
 
-**Added on 24 Dec 2026, trials.** `townlist_check.js` (names of the towns within "Show tiles") and `limits_check.js` ("at most … h" for each place), each at phone and laptop size: `node checks/site/limits_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card and the picture name towns in Romania, Norway and Great Britain.
+**Added on 24 Dec 2026.** `ranges_and_towns_check.js` (the slider of every place, and the list of towns), at phone and laptop size: `node checks/site/ranges_and_towns_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card and the picture name towns in Romania, Norway and Great Britain.
 
 **Added on 24 Dec 2026, trial "What makes it slow".** `slow_check.js`: the line on the card and the button "Where does the time go?" in eleven scenes (Czechia, Romania, Norway, London to Paris and Canterbury, three places in Germany, Denmark and Sweden, "D-Ticket only", "Longest trip", inside the city networks of Paris and Lyon), whether the parts add up to the card, and whether it gives way to a calculation: `node checks/site/slow_check.js <served folder> <page in it> [folder for pictures] [only=<scene>]`.
 

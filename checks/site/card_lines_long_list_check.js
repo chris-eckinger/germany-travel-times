@@ -1,7 +1,7 @@
 // A long list (40 places on a laptop, 10 on a phone, which takes 12 at most: more than the page keeps trip by trip) with all trials of the card and of "Show tiles" on: the card and the panel say only what they can know, and nothing breaks.
 //   node checks/site/card_lines_long_list_check.js <served folder> [page in it] [folder for pictures] [phone]          needs 3 GB of free memory
 const { chromium, devices } = require("playwright"), { serve, address } = require("./serve.js"), path = require("path"), fs = require("fs");
-const rest = process.argv.slice(3), isPhone = rest.includes("phone"), [page = "", pictures] = rest.filter((one) => one !== "phone"), TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without", "openup", "townlist", "limits"];
+const rest = process.argv.slice(3), isPhone = rest.includes("phone"), [page = "", pictures] = rest.filter((one) => one !== "phone"), TRIALS = ["goodfor", "daylight", "overnight", "usual", "slow", "without", "openup"];
 let failed = 0, checked = 0; const check = (what, isRight, more = "") => { checked++; if (!isRight) failed++; console.log((isRight ? "ok      " : "FAILED  ") + what + (more ? "  (" + more + ")" : "")); };
 (async () => {
   const server = await serve(process.argv[2]), browser = await chromium.launch(), errors = [], count = isPhone ? 10 : 40;
