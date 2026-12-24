@@ -1,27 +1,30 @@
 # Several places: what is in view in one pass
 
-**Not released yet:** the final measurements and checks are still running. `joint-pass.patch` goes on 0db21335 (claude/equal-countries-ui): `git apply trials/joint-pass/joint-pass.patch`, then pack the trial page. The engine is unchanged.
+**Not released yet:** the final checks are still running. `joint-pass.patch` goes on 1b816bc2 (claude/equal-countries-ui): `git apply trials/joint-pass/joint-pass.patch`, then pack the trial page. The engine is unchanged.
 
 ## What it does
 
 - **Today** the page finishes one place, also far out of view, before it begins the next.
-- **New, on phones from 2 places and on laptops from 5:**
-  1. The first place alone, for the view only, so that colours come as early as today.
+- **New, on phones from 2 places and on laptops from 5, up to where the long-list way begins:**
+  1. The first place alone, for the view only, so that colours come about as early as today.
   2. All places in one pass for the view.
   3. Each place by itself, quietly. When this is done, a new weight, "Longest trip" and the card with every place's time need no pass any more.
-- **New, on laptops with 2 to 4 places:** the first place as above, then one search for all places at once that keeps each one's times.
-- **Whatever the visitor does** stops the quiet part at once. On phones it also rests while the page is hidden.
-- **On mobile data** the quiet part stays within the view and needs hardly any further download (0.3 MB in one run).
-- **Laptops whose browser reports 4 GB of memory or less** keep today's way. Safari and Firefox report nothing. This rule is built in but not tested.
-- **"Longest trip", "Short and fair", "Fairness %" and the summits** need each place's own times and do not use the pass.
+- **New, on laptops with 3 or 4 places:** the first place as above, then one search for all places at once that keeps each one's times.
+- **Laptops with 2 places** keep today's way: the gain was 11 % when opening and 1 % after a change of direction.
+- **The region under the mouse** comes first in the quiet part, so that the box can name every place soon.
+- **"One place alone"** and taking a place out: the search goes on with only the places that count.
+- **On mobile data** the quiet part stays within the view.
+- **Laptops that report 4 GB of memory or less** count as phones on this page already and get the phone version.
 
-The limits are `placesInOnePass`, `placesInOnePassOnPhones` and `placesPerJobOnPhones` in `web/settings.js`. They can still change with the final measurements.
+The limits are `placesInOneSearch`, `placesInOnePass`, `placesInOnePassOnPhones` and `placesPerJobOnPhones` in `web/settings.js`.
 
-## Faults found and repaired on the way
+## For whoever builds on it
 
-- **A change of direction in the middle of the pass, phone size, 5 places:** the page never finished. A pass for another direction, day or list now ends at once.
-- **All places were packed at the same moment:** after a change of direction the first colours came 0.7 s late on laptop size with 5 places. They are now packed one after the other.
-- **On mobile data** the status line stayed on "Calculating" although everything was there.
+After a pass the average of a tile is there before the times of the single places.
+
+- What needs every place's time for the whole view: make `needsEachPlace` in the object `shown` (`web/main.js`) true.
+- `regionMap.knowsTime(key, tile, orShown)` tells whether one place's time is known at a tile.
+- `regionMap.timesComing()` tells whether single times in view are still on their way; `onChange("times")` comes when they are there. The line "the longest trip changes here" waits for that.
 
 ## Not tested
 
