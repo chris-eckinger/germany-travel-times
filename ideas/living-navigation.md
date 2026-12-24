@@ -58,6 +58,10 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 50 | **The swarm's stop signal:** "We go back and forth between three places" | finding, a sentence for the page | the averages are mostly a tie, the people are not: between two such places one person gains or loses 22 minutes in a region, 34 to 93 across the country |
 | 51 | **"Does 48 minutes feel long?"** | finding, no feature | it depends on how often: daily to work 15 days a year, once a month less than one |
 | 52 | **"Which trips do I forget?"** | finding, a line of text | people leave out nearly half of what matters to them, and names of categories help; the rare trips move the best area little |
+| 53 | **"I only want somewhere quieter. Where do I start?"** | finding, a sentence for the page | start from the trip you make today and tap outwards from its edge; by public transport a village-like place starts at about 51 minutes from the centre of a large town |
+| 54 | **"One of us may not come"** | finding, a sentence for the page | give that person half a weight: at most 4 minutes lost on average, whether they come or not |
+| 55 | **"We meet every month: same place or not?"** | finding, a sentence for the page | two people: two places in turn, almost the best average and fair over time; from three on it brings little |
+| 56 | **"What do my parents not understand?"** | finding, a repair to consider | the words that explain the colours are among the smallest on the page: 10.5 pixels on a phone |
 
 ## 1. A map in the head
 
@@ -466,6 +470,16 @@ By plain average it is stronger still for two people: a second area in 83 to 88%
 
 I recommend the small one first.
 
+**The small one is built** (`living-navigation/changes.patch`, trial `changes`, for 56b66084). Another session had built a first form for an older page (`research/difference.md`, branch `claude/research-reading-maps`); this one is new and says first whether the average differs at all. Berlin, Munich and Freiburg; Erfurt tapped first, then Nuremberg:
+
+![Phone and laptop: on average about equal, 1 h 18 more for one, 1 h 17 less for another](living-navigation/changes.jpg)
+
+- "About equal" means up to 5 minutes apart; up to 2 where the average is under half an hour.
+- Each change stands in the person's own row, in place of the bar. A first form named everybody again in a sentence; on a phone that took up to five more lines.
+- Nothing is said about the visitor's own places as the spot before, with one place only, or while "Where is it quicker than here?" is on.
+- With `#trials=1&changes=on`; own check `checks/site/changes_check.js`, 19 of 19, on phone and laptop size (Chromium). No reader has tried it.
+- It overlaps with the trial `earlier` (the time of the spot before, and a tap back to it). One of the two is enough.
+
 **Where to live** (`measure/equal_home.py`, plain average, 300 random sets of places at most 60 km from the first): is there another home area at least 5 km away and at most 5 minutes slower on average? Of several, the one that differs most is taken.
 - **3 places to reach:** in 49% of cases. There one trip is 39 minutes longer and another 35 shorter; the colour is the same in 84%.
 - **2 places:** in 73%, with 88 minutes longer and 83 shorter. That is partly obvious: one lives near the one place or near the other.
@@ -605,6 +619,9 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | People who cannot decide between nearly equal things | one abstract; a reply to it seen only in a search excerpt | idea 50 |
 | Ideal and bearable way to work; how drivers misjudge public transport | three abstracts, one press release (excerpt) | idea 51 |
 | Forgotten goals, forgotten spending | four abstracts | idea 52 |
+| How young animals choose where to settle; how people search for homes; leaving the big city | four abstracts; three studies from search excerpts only | idea 53 |
+| Bats that share or split over a roost | search excerpts of two abstracts | idea 55 |
+| Older people, maps and charts | one abstract; one review searched for its passages on colour, type and memory | idea 56 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1629,3 +1646,109 @@ Examples: Arnstadt to Erlangen, 14 km farther at first; Bremen Borchsholt to Old
 **Would a visitor notice it, and miss it?** Notice: yes, it stands where one is typing. Miss: hardly, but whoever thinks "oh, the parents" has got more out of the map. For meeting friends the line would be wrong and in the way; so perhaps only in the explanation or an example for moving. For the owner to decide.
 
 **Where it breaks down.** Each added place dilutes the picture if the weights stay equal: with one friend entered the best home is mostly over an hour from work (fair division, 14). So the line belongs together with "how often", not without it.
+
+# Four more questions
+
+All numbers: Germany, Mon-Thu, average by day, `measure/words/four_more.py`. Nobody was asked; "would a visitor notice it" is my judgement.
+
+## 53. "I only know that I want to move somewhere quieter. Where do I start?"
+
+**What animals do.** Young animals that leave home often look for a place like the one they grew up in: squirrels ([Merrick and Koprowski 2016](https://doi.org/10.1098/rspb.2016.2106)), deer ([Hooven 2023](https://doi.org/10.1002/ece3.9794)). Young red kites first look at places like home, and then some settle in a quite different one ([Orgeret 2024](https://doi.org/10.1038/s41598-024-75815-1); all found through PubMed, abstracts). They start from what they know.
+
+**What people do.** They search around fixed points of their life, most intensely close to them (Huff 1986, Los Angeles; search excerpt). Families who left Sweden's large cities are mostly content ([2024](https://doaj.org/article/6d950696249f4e8ba48ad5e61640c064), search excerpt). Nothing found on regret over the longer way.
+
+**Calculated.** Quiet is taken as few residents within 1 km. 54 destinations in or near large towns; from which travel time do at least 3,000 people live with so few neighbours?
+
+| Neighbours within 1 km | from the centre, middle of the towns | eight of ten towns |
+|---|---|---|
+| under 5,000 | 25 min | 21 to 31 |
+| under 3,000 | 34 min | 28 to 42 |
+| under 1,500, like a village | 51 min | 42 to 61 |
+
+For comparison: half of all people in Germany have more than about 5,500 neighbours within 1 km, 18% fewer than 1,500. Of those 18%, 3% reach the nearest of the 54 destinations within an hour by public transport; of all people 41%.
+
+**What it says.** Somewhat quieter costs little time. Really quiet costs about an hour each way, without a car.
+
+**For the page,** one sentence: **"Looking for somewhere quieter? Enter the place you must still reach, set the longest trip you accept, and look along the edge."** The slider "Show tiles" does this already. The slider for few neighbours (trial `slide`) would show the quiet part directly.
+
+**Would a visitor notice it, and miss it?** Notice: those with no destination in mind. Miss: yes, as the page asks for a place and they have only a wish.
+
+**Where it breaks down.** Few neighbours is not quiet: a motorway, a railway or an airport is not in it. Whoever has a car has other times.
+
+## 54. "One of us can't come for sure. Does the meeting place still fit?"
+
+**Known already:** fair division, 26: from 8 people on one cancellation hardly matters, with 3 to 5 it often does. New is the question what to do about it beforehand.
+
+**Calculated.** 400 chance groups per row, one person uncertain, the place by the best average. Minutes lost per person against the best place for those who are there:
+
+| Group | Counted fully, does not come | Left out, comes after all | **Half a weight:** comes / does not |
+|---|---|---|---|
+| 3 across the country | 9 (over 15 min in 17%) | 35 (43%) | **1 / 4** |
+| 4 | 11 (24%) | 10 (14%) | **2 / 2** |
+| 5 | 4 (10%) | 11 (14%) | **1 / 2** |
+| 6 | 4 (12%) | 8 (7%) | **1 / 1** |
+| 8 | 2 (3%) | 2 (2%) | **0 / 0** |
+| 3 in a region | 6 (11%) | 5 (6%) | **1 / 2** |
+| 4 in a region | 4 (4%) | 2 (0%) | **1 / 0** |
+
+- **Half a weight is a good answer to "maybe".** Whichever way it goes, almost nothing is lost. Over 15 minutes only in 0 to 5% of the groups.
+- **It works on the page today:** the weight takes 0.5.
+
+**For the page,** one sentence beside the weights: **"Not sure someone will come? Give them 0.5."**
+
+**Would a visitor notice it, and miss it?** Notice: groups, and it explains at the same time what a weight is. Miss: hardly.
+
+**Where it breaks down.** By the average only; "Longest trip" knows no weights, there the uncertain person counts fully or not at all. (Places without any connection were counted as 24 hours.)
+
+## 55. "Our group meets every month. Always the same place, or should it move around?"
+
+**What animals do.** Bats of one species always agree on one roost. In another, those who would lose by the common choice often split off and sleep elsewhere ([Fleischmann and Kerth 2014](https://ideas.repec.org/a/oup/beheco/v25y2014i5p1240-1247..html), search excerpt). A place that is always bad for the same ones costs members.
+
+**Known already:** fair division, 2 (fair over all meetings together), 10 (visiting each other in turn), 32 (two regions). New here: take turns between two places that are **both** within 5 minutes of the best average (section 50).
+
+**Calculated.** 400 groups per row, minutes per trip: average / the person with the longest trips over time.
+
+| Group | Always the best average | Always "Short and fair" | Two such places in turn |
+|---|---|---|---|
+| 2 across the country | 113 / 192 | 120 / 135 | **114 / 142** |
+| 2 in a region | 35 / 56 | 38 / 47 | **36 / 41** |
+| 3 across the country | 129 / 237 | 141 / 198 | 130 / 232 |
+| 3 in a region | 39 / 63 | 40 / 60 | 40 / 58 |
+| 4 across the country | 137 / 258 | 142 / 223 | 138 / 239 |
+| 6 across the country | 146 / 279 | 152 / 251 | 146 / 268 |
+
+- **For two people, turns are the better answer:** the shortest average and nearly fair, or in a region even fairer than one fair place. In the middle case the two places are 106 km apart, in a region 26.
+- **From three people on, turns within the tie bring little.** One fair place does more.
+
+**For the page,** one sentence: **"You two meet often? Take turns between two places that are equally good on average: one is nearer to you, the other to me."** The trial `changes` shows which two belong together.
+
+**Would a visitor notice it, and miss it?** Couples and pairs of friends, yes, but many do it anyway. No function.
+
+**Where it breaks down.** Time only; a habit ("our café") is worth something too.
+
+## 56. "I show the map to my parents. What do they not understand in the first minute?"
+
+**What is known**
+- **Reading a map ages well.** Older people learnt the layout of a place worse than young ones when walking through it, but equally well when they saw it from above ([Yamamoto and DeGirolamo 2012](https://doi.org/10.3389/fnagi.2012.00014), found through PubMed, abstract). So the map as such is not the problem.
+- **Eyes and memory are:** small type, weak contrast, similar hues such as blue and violet or blue and green, and having to keep things in mind ([review by While and others 2024](https://arxiv.org/abs/2403.13173), only the passages on these points read).
+
+**Looked at on the page** (phone size, two places, one tile tapped):
+
+| Text | Size |
+|---|---|
+| the time ranges above the colours and the minutes below them | **10.5 pixels** |
+| title of the legend, "Show tiles" | 11.5 |
+| the card | 12.5 |
+| names and buttons | 14 |
+
+- **The key to all colours is written almost smallest of all.** Only the list of sources is smaller.
+- **The colours hold.** With a rough model of an older, yellowed lens the closest pairs keep about the distance they have for young eyes (smallest 14.0 against 13.6 of 100). The closest pairs are pale violet and grey for old eyes, pale blue (30 to 40 minutes) and pale violet (6 to 8 hours) for young ones. On the map those two hardly ever lie side by side. My estimate, no measured eyes.
+- **Larger type does not simply fit:** at 12.5 pixels "30 min" and "24 h" are cut off. The legend would have to be about 40 pixels wider; on a phone of 390 there is room.
+
+![The legend now and with larger type: two labels are cut off](living-navigation/legend-larger.jpg)
+
+**Proposal:** a wider legend on the phone with 12.5 pixels. A small repair for everybody, not a mode for older people.
+
+**What they probably do not understand** (guess, for the owner to try with real parents): that a colour is a time and not a price or a crowd; "tile"; "on average by day". Ten language-model readers stumbled over words of this kind (`research/card-words.md`, branch `claude/research-reading-maps`). The best test costs a minute: give them the phone, say nothing, and ask "What does the green mean?"
+
+**Would a visitor notice it, and miss it?** Nobody praises larger type; whoever cannot read it leaves.
