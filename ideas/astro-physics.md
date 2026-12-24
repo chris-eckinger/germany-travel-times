@@ -74,6 +74,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **68. How deep does your home sit?** | gravity wells: leaving costs the same, wherever one goes afterwards | **Works as a picture and a rule of thumb; nothing to build.** A home adds much the same minutes to most far trips; the time to the main station tells roughly how many |
 | **69. The bus that comes on Tuesdays** | the hunt for the rarest decays | **Passed, nothing to repair.** One timetable for Monday to Thursday could hide villages with a bus on single days only. In Germany there are about two dozen such spots among 180,000 |
 | **70. A paper ring around you** | a paper dome of the night sky, seen from inside | **Works as a sheet to print and cut out; a suggestion for a stand, a present or a post.** Every city in its true direction, higher when the trip is longer |
+| **71. A living map** | pupils walk the orbits of the planets on a floor plan | **A game sheet, not tried with people; a suggestion for a meeting.** Everybody stands where they come from, first by kilometres, then by travel time, and sees who moves |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2347,6 +2348,34 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 
 **Next step,** if wanted: print one, and hand it to somebody without a word.
 
+## 71. A living map (a game sheet; not tried with people yet)
+
+![Where everybody stands when the meeting is in Göttingen](astro-physics/living_map.png)
+
+**Principle.** In a "human orrery" pupils walk the orbits of the planets on a plan of 12 by 12 metres, one step at each clap, and so feel which planet is slow ([Rollinde and Decamp 2019](https://arxiv.org/abs/1909.01630), full text). Seven were built in France. The authors report a better understanding, and also call the effect on learning in their earlier study marginal. So: a good way to get people moving, no proof that they learn more.
+
+**Here.** At a meeting of people from many cities, one person stands in the middle and is the meeting place. North is pointed out.
+
+1. **First round, by kilometres:** everybody walks from the middle in the direction of their city, one step for every 30 km.
+2. **Second round, by travel time:** the same direction, now one step for every half hour by train and bus.
+3. Look who had to move. Who came closer has a fast line, who went back has a slow one.
+
+**Trial on paper** (`living_map.js`, `living_map.py`; times of the page, version c5d0fa03, from the meeting place to the main stations). The 47 cities are the page's own stored list. For [Göttingen](astro-physics/living_map_goettingen.md): Munich takes 4 steps inwards, Freiburg 4, Hamburg 3; Greifswald goes 3 to 4 outwards, Siegen 3, Jena 2. Jena is nearer than Hamburg by kilometres and farther by time: 3 h 22 against 2 h 23. 13 of 47 move by two steps or more; with Frankfurt as the meeting place 9, with Berlin 10. So most people hardly move, and the few who do are the story.
+
+**What others have.** Standing on an imagined map by origin is a known warm-up game ([SessionLab, "The Group Map"](https://www.sessionlab.com/methods/icebreaker-the-group-map), read: 10 to 20 minutes, 5 to 15 people). It knows geography only. The second round by travel time is what I add; I found no example of it, after a short search. Idea 67 (near on the map, far by train) has the same surprise as a line of text.
+
+**Would a visitor notice it, and miss it?** Not on the page. At a meeting it needs no screen and no printer, only the table.
+
+**Where it breaks down.**
+- Nobody has played it. Whether it is fun is a guess.
+- With steps it needs a lawn: Greifswald stands 16 steps out. Indoors, shoe lengths fit into a room of about 10 metres.
+- Neighbouring cities (the Ruhr area) crowd together.
+- The scale is chosen so that half the people hardly move; with another scale all would move the same way.
+- Times are from the meeting place outwards; the way there can differ.
+- Some people do not want to say where they come from. Ask for "where did you travel from today" instead.
+
+**Next step,** if wanted: play it once, with the sheet for that meeting's town.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2416,6 +2445,9 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 | Solen and others 2024, a museum screen on very long times ([2404.01488](https://arxiv.org/abs/2404.01488)) | design, results and discussion | no trial. Scales linked step by step, as in 37. Half of the visits in one museum lasted under 25 seconds by the logs; the buttons had to be made more visible |
 | Lochner and Bassett 2020, finding the interesting among the unusual ([2010.11202](https://arxiv.org/abs/2010.11202)) | method and results | no trial. The merely unusual is mostly dull or an error; what is interesting depends on the person, and about a hundred judgements double the yield. The page keeps no such judgements |
 | Bessa 2025, a paper dome of the sky ([2508.21195](https://arxiv.org/abs/2508.21195)) | in full | idea 70 |
+| Rollinde and Decamp 2019, pupils as planets ([1909.01630](https://arxiv.org/abs/1909.01630)) | in full | idea 71 |
+| Pössel 2017, measuring distances by parallax in the classroom ([1706.06555](https://arxiv.org/abs/1706.06555)) | in full | nothing to carry over |
+| Lewis and others 2026, planets to touch ([2611.41709](https://arxiv.org/abs/2611.41709)) | in full | areas without data are left smooth and labelled "no data", which made the five blind and low-vision testers curious; for the printed relief of the medical imaging session |
 | How people understand sizes in science ([Tretter, Jones and Minogue 2006](https://doi.org/10.1002/tea.20155)) | search excerpt | a related abstract: relative sizes are judged better than absolute ones |
 | Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
@@ -2579,6 +2611,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `well.js`, `well.py`, `well_picture.py`, `well.png` | 68: the extra minutes of a home on far trips |
 | `rare.py`, `rare_places.py` | 69: places with a departure on some weekdays only |
 | `ring.py`, `ring.jpg`, `ring_goettingen.pdf`, `ring_frankfurt.pdf` | 70: the sheet for the paper ring; reads what `farther_sooner.js` writes |
+| `living_map.js`, `living_map.py`, `living_map.png`, `living_map_goettingen.md` | 71: times from a meeting place to the stored list of cities, the picture and the table with everybody's steps |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
