@@ -405,6 +405,7 @@ for kind in KINDS:
 for chosen, days in files.items():
     if not any(wholes for wholes, _ in days.values()):
         continue
+    days = {kind: days.get(kind, ([], [])) for kind in KINDS}            # a train that does not run on a kind of day: a file without trips, as the packing wants all four
     folder = f"{output}/{'-'.join(chosen)}"
     os.makedirs(folder)
     used = {source for _, closed in days.values() for source, _ in closed}

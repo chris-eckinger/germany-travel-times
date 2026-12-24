@@ -147,7 +147,11 @@ def main():
     site = os.path.abspath(options.site)
     before = hashes_of(site)
     index = json.load(open(f"{site}/countries.json", encoding="utf-8"))
-    countries = index["countries"]
+    # A country whose tiles come with its own register (residents_source in countries.json) keeps these figures; its files stay as they are.
+    settings = json.load(open(os.path.join(HERE, "..", "countries.json"), encoding="utf-8"))["neighbours"]
+    own_register = {country for country in index["countries"] if "residents_source" in settings.get(country, {})}
+    countries = {country: entry for country, entry in index["countries"].items() if country not in own_register}
+    left_alone = {part["file"]["file"] for country in own_register for group in ("coarse", "split") for part in index["countries"][country]["tiles"][group]["parts"]}
 
     # --- the figures ---
     page, news, today = {}, {}, {}
@@ -169,6 +173,8 @@ def main():
         renamed, same_name, uneven, split_people = {}, [], 0, {}
         owner_of_file = {part["file"]["file"]: (country, group) for country, entry in countries.items() for group in ("coarse", "split") for part in entry["tiles"][group]["parts"]}
         for path in sorted(glob.glob(f"{site}/**/*.bin", recursive=True)):
+            if os.path.relpath(path, site) in left_alone:
+                continue
             with open(path, "rb") as handle:
                 data = handle.read()
             if data[:8] != b"GTTDATA1":
