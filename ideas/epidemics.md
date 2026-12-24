@@ -59,7 +59,7 @@ The rows were measured on different samples; the distance between 23 and 2 minut
 
 **What it means here.** A group that looks for a fairer place may be looking for something that does not exist. The page has all the times in memory to say so. Smallest form, on the card, from three places on, only when true: "Hamburg has the longest trip at all good places." Then the talk can move on to what does help: a later start, a lift from the station, taking turns.
 
-**Difference to what exists.** "Whom does it suit best?" (`fair-division.md`, 22) colours the map by person and must be read; section 5 there shows the longest trip per tile. This is one sentence instead of a map.
+**Difference to what exists.** "Who has the longest trip?" (`fair-division.md`, 5) asks the same per tile, as a map with one colour per person, which must be read. New here is how rarely the answer changes among the good places, what a change costs, and that one sentence can replace the map.
 
 **Where it breaks down.** It can sound like blame: "you live too far out". The words have to speak of the place, not the person. "All good places" needs a limit (15 minutes here, my choice).
 
