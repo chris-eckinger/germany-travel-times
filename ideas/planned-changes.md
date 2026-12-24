@@ -26,7 +26,7 @@ Train to train, weekday, trains that come every half hour to two hours, stations
 - **Czechia:** the two bold numbers lie between 1.4 and 2.3 when the stations are drawn again and again (trips that both end and begin at the station left out, as they may be one train). Examples, all 3 minutes: Smržovka 17 times a day, Moravské Bránice 15 times in each direction, Zadní Třebaň 14 times.
 - **Germany:** planned changes begin at 4 minutes in small stations, 5 in large ones and 6 in the largest; ours are 5, 7 and 8. That is the "slightly too long is better" that was decided.
 - **France:** changes under 6 to 7 minutes are avoided although ours take 5. Perhaps slightly too short.
-- **Control:** from bus to bus in Czechia (over a million cases) and from bus to train nothing is avoided and nothing piles up. So the method finds planning only where there is planning. It also means: it says nothing about buses.
+- **Control:** from bus to bus in Czechia (over a million cases) and from bus to train nothing is avoided and nothing piles up. So the method finds planning only where there is planning. It also means: it says nothing about buses there. In Germany it does: at 794 stops buses are made to meet within 0 to 2 minutes ([Which changes are planned: buses](genetics-search.md), 24 December).
 
 ## Railways that publish change times of their own
 
