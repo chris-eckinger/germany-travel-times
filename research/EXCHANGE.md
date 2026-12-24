@@ -23,6 +23,10 @@ Kept by the session "what browsers can do". Newest last.
 | 23 Dec 2026 | Lead, walks and tiles, storage, timetables | Why the new page fails in WebKit | Not WebKit: our search helper mixed up two regions. Queue built, live the same evening; see `trials/browser/helper-order.md`. The storage session confirmed it on its own way |
 | 23 Dec 2026 | Lead | Does the D-Ticket package run in WebKit? Does the net for a crashed page work? | Yes, 48 of 48 runs with Chromium's values; yes. One later run in 19 did not finish, unexplained |
 | 23 Dec 2026 | Storage, tiles | Kept searches come back slowly in WebKit | Read once, unpack without Blob: 13-20 instead of 44-49 s, for up to 0.5 GB more at the peak |
+| 24 Dec 2026 | Lead, walks and tiles | Checks in WebKit before three versions go live (9ecfc044, 00b2973c, 79a5f44a) | Nothing found that stops them. The version live before the first got stuck in 2 of 2 runs when changing the direction or the day, the cured one in none of 8 |
+| 24 Dec 2026 | Interface | The five trial links in WebKit | 26 of 26 at phone size, 25 of 25 at laptop size |
+| 24 Dec 2026 | Tiles | Its memory commits, joined with the newest page | 0.15 GB less at the peak, same values; about 1.4 GB with one place |
+| 24 Dec 2026 | Lead, tiles | Our phone window was 1024 points wide, so our absolute memory figures were too high | Corrected in `trials/browser/memory/` |
 
 # Exchange with the other sessions (walks and tiles)
 

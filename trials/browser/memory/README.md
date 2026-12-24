@@ -1,12 +1,31 @@
 # Memory on phones: what WebKit says, and what we can measure without an iPhone
 
-State: 23 December 2026. No iPhone was at hand. The figures come from WebKit for Linux 2.52.6 with phone settings, without a graphics card.
+State: 24 December 2026. No iPhone was at hand. The figures come from WebKit for Linux 2.52.6 with phone settings, without a graphics card.
 
 ## In short
 
 - An iPhone closes a page at 1.5 or 2 GB, depending on the model. Plan for 1.5.
 - The new page needs 0.3 GB less at its peak than the page it replaces, with one place and with three.
+- **Corrected on 24 December:** the figures marked "wide window" below come from a window 1024 points wide instead of 390 and are too high for a phone. See the next section.
 - Its peak is still slightly above 1.5 GB in this measurement. So a closed page cannot be ruled out, before or after the change.
+
+## A mistake in our window, and the figures for a real phone's width
+
+The runs by hand were meant to have the size of a phone. The test browser ignored the size it was given: the page saw a window 1024 points wide, at 3 pixels per point. Found on 24 December by asking the page itself. The area drawn was much larger than a phone's, and with software graphics every pixel costs memory in the page's process.
+
+What stays valid: comparisons between two states or two ways, since both sides had the same window. What does not: the absolute figures. They are marked "wide window" below. The runs by the test driver (the next table) are not affected as far as we know; their figures fit the narrow window.
+
+Same page (79a5f44a), same work, only the window differs. Highest memory of the page's process:
+
+| Phone mode, sharpness 3 | 390 x 844 | 1024 wide |
+|---|---|---|
+| No place chosen, at the peak (2 runs) | 1.05 and 1.09 GB | 1.31 and 1.31 GB |
+| No place chosen, at rest | 0.97 GB | 1.25 and 1.29 GB |
+| First visit, Paris, one place, at the peak (2 runs) | 1.50 and 1.62 GB | 1.96 and 2.00 GB |
+
+How much of the drawing an iPhone counts towards the page is still not known.
+
+**Packing in portions and giving back early** (commits 1757ce92 to 462f3643 of the tiles session, joined by us with 00b2973c for a test), first visit, Paris, one place, 390 x 844, four runs each in turn: 1.53, 1.54, 1.56, 1.53 GB without, **1.39, 1.35, 1.40, 1.39 GB** with. All values the same as in Chromium in three runs with three places, "to" and Friday (wide window).
 
 ## The new page against the page of before
 
@@ -40,6 +59,8 @@ In WebKit a kept search made the visit *slower*: with three places everything wa
 
 *Repair:* read once and unpack without a `Blob`: `kept-read-at-once.patch` (made for fa0cb389), `kept-read-at-once-tiles.patch` (for 29c310c8, which has the second half already; not run by us).
 
+*Wide window, see above, in the lines with phone mode.*
+
 | Return visit, WebKit, until all is done | Before | With the repair |
 |---|---|---|
 | Three places | 44-49 s | 13-20 s |
@@ -50,11 +71,11 @@ In WebKit a kept search made the visit *slower*: with three places everything wa
 
 So it costs memory: about as much as the first visit reaches anyway (1.9-2.0 GB with three places, 1.85-1.94 with one). Values are the same as before in Chromium (129 pieces of the map) and in WebKit (122). Chromium itself: 7.4-8.5 s before, 7.0-8.9 after, no difference.
 
-**The first visit is higher here than in the tables above** (1.49-1.59 GB with one place). Not comparable directly: Paris is in view instead of Germany, and the browser is run by hand instead of by the test driver. But it lies close to the 2 GB at which some iPhones close a page.
+**The first visit is higher here than in the tables above** (1.49-1.59 GB with one place). The reason was found later: the wide window, see above. At a phone's width it is 1.50-1.62 GB, about as in the tables above.
 
 ### Can the return be fast without the extra memory? Not in the ways tried
 
-Phone mode, Paris, Lyon and Berlin, WebKit, highest memory of the page's process on return:
+Phone mode, wide window, Paris, Lyon and Berlin, WebKit, highest memory of the page's process on return:
 
 | Way | Until all is done | Highest memory |
 |---|---|---|
@@ -69,7 +90,7 @@ Phone mode, Paris, Lyon and Berlin, WebKit, highest memory of the page's process
 
 ## The first visit with Paris in view (4fb4a0823a)
 
-One place, phone mode, highest memory of every 2 s, typical run: 0.9 GB at the start, 1.6 after 10 s, 1.7 when all is done at 18-20 s, **1.92-1.97 for 2 to 4 s right after that**, 1.4 at rest.
+One place, phone mode, wide window (see above), highest memory of every 2 s, typical run: 0.9 GB at the start, 1.6 after 10 s, 1.7 when all is done at 18-20 s, **1.92-1.97 for 2 to 4 s right after that**, 1.4 at rest.
 
 | Left out or changed | Highest memory |
 |---|---|
@@ -82,13 +103,13 @@ One place, phone mode, highest memory of every 2 s, typical run: 0.9 GB at the s
 
 The peak comes from packing all times at the end. The tiles session found the same on its own and packs in portions, giving back the raw times as it goes; that is the way that gets built. The two search engines are not the cause here: 101 and 66 MB (one run). Of the plateau of 1.6-1.7 GB before the end, the page without any place already takes 1.14-1.18 GB (peak 1.19-1.23), with 789,924 coarse tiles of all Europe loaded.
 
-| Without any place, phone mode, one run each | At screen sharpness 3 | At sharpness 1 |
+| Without any place, phone mode, wide window, one run each | At screen sharpness 3 | At sharpness 1 |
 |---|---|---|
 | Empty page | 0.27 GB | 0.13 GB |
 | Map library with a plain background | 0.43 GB | 0.22 GB |
 | Our page | 1.21 GB | 0.79 GB |
 
-So about 0.4 GB depends on the number of pixels. Here software draws them inside the page's process; how much of that an iPhone counts towards the page is not known. The other 0.8 GB does not depend on the pixels, and most of it is our page's own (tiles, street map, code).
+So about 0.4 GB depended on the number of pixels in that window, on a phone's width less. Here software draws them inside the page's process; how much of that an iPhone counts towards the page is not known. The other 0.8 GB does not depend on the pixels, and most of it is our page's own (tiles, street map, code).
 
 These figures leave out WebKit's network process, which holds what is kept as `Blob`s.
 
