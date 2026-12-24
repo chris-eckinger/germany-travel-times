@@ -2,6 +2,34 @@
 
 Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `fair-division/`.
 
+## Waiting for a decision
+
+Three questions for the owner. Everything else in this note is finished, dropped or needs nothing.
+
+**1. Which picture tells the story at the launch?** My suggestion: the two middles as a pair, one country each.
+
+| Picture | Says | File in `fair-division/` | Section |
+|---|---|---|---|
+| **The middle of Germany** | if everybody met: Frankfurt, 4 h 26 on average | `middle.png` | 42 |
+| **The middle of Ireland** | Dublin on the coast, not the legendary middle | `middle_of_ireland.png` | 64 |
+| The seven electors of 1356 | they would still meet in Frankfurt | `electors.png` | 63 |
+| The cup final | Berlin is the longest trip of 12 large cities | `cup_final.png` | 57 |
+| Capitals, main towns of districts, prefectures in France | are they in the right place? | `capitals.png`, `districts.png`, `prefectures.png` | 44, 47, 48 |
+
+**2. Which line goes into the help?** My suggestion: the first one only.
+
+- **Meeting:** "Let everybody suggest one place, then look at each on the map." (59)
+- Two people: "One names five places in the best colours, the other keeps three, the first picks one." (61)
+- Meeting: "Look at the next lighter colours too: with 20 minutes more, a group often has several towns to choose from." (67)
+- Where to live: "Ten more minutes can double the homes you can choose from." (65)
+
+**3. Which one should be tried on the page next?** My suggestion: the limit per place, because it serves meetings and homes, and people know their own limit.
+
+- **A limit per place:** everybody names the longest trip they accept; the map shows where all limits hold. (27)
+- A mark on every person's bar: "less than if we visited each other in turn?" (50)
+- One colour per person: whom does it suit best? (22)
+- All set out at once, until everybody meets: a film, `all_meet.gif`. (53)
+
 ## In short
 
 | | Idea | Kind | Trial | State |
