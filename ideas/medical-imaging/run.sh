@@ -176,3 +176,5 @@ node $OLDPWD/ideas/medical-imaging/countdown.js $PAGE $REPOSITORY 1 8 20
 node $OLDPWD/ideas/medical-imaging/short_forms.js $PAGE $REPOSITORY
 # Two places of one name: in the list, after loading again, in a saved list and in the words of the saved picture (with name_alert.patch; about two minutes)
 LIST=1 node $OLDPWD/ideas/medical-imaging/namesakes_in_list.js $PAGE $REPOSITORY
+# The legend without and with the trial "legendunits" (web/ and docs/trial with legend_units.patch): do the words fit? A folder at the end gets the pictures
+node $OLDPWD/ideas/medical-imaging/legend_units.js $PAGE $REPOSITORY

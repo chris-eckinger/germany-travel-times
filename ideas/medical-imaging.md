@@ -62,6 +62,7 @@
 | 5zx | A wait announced too short annoys: does "about 2 min left" come true? | check | yes, as far as seen: the rule was never more than a second or two short. Nothing to change |
 | 5zy | Short forms: "Göttingen Bf" led to Hattingen. From abbreviations in patient records | method, small repair | 60 short forms typed while the address search is silent; four that led to the wrong town or nowhere now find their station |
 | 5zz | The name alert: two places of one name in the list both say where they are. From patients with the same name | method, taken for everybody | "Bahnhofstraße 5" twice becomes "Kassel, Bahnhofstraße 5" and "Göttingen, Bahnhofstraße 5"; unique names stay as they are |
+| 5zza | The numbers in the legend: the unit of the label above, and a tick at the border, as on a syringe | method, trial ready | "30–60 min" over 40 and 50 instead of "½–1 h"; fits on phones from 320 points; not yet read by anybody |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1843,6 +1844,25 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Limits.** Places kept before this change have no town, so of two only the new one gets it. Names that are merely similar are left alone. Two streets of one name in the same town stay alike in the picture. The answers of the address search were made up in its format. How often it happens to visitors is not known.
 
+### 5zza. The numbers in the legend: the unit of the label, and a tick at the border
+
+**The principle.** Parents measure medicine wrongly more often when the label and the measuring tool speak of different units. A syringe has a line at every mark, so it is clear where "5" is.
+
+**Read.** From PubMed, abstracts only. In a trial with 491 parents, labels with two units led to more errors than one unit throughout, and to more than twice the odds of a large one ([2017](https://doi.org/10.1542/peds.2016-3237)). With 2,110 parents, a label in teaspoons with a tool in both units: somewhat more errors ([2016](https://doi.org/10.1542/peds.2016-0357)). In an earlier survey of 287, parents who thought in spoons had about twice the odds of an error ([2014](https://doi.org/10.1542/peds.2014-0395)). A case report: a point and a zero read over in a fax became ten times the dose ([PubMed 11931498](https://pubmed.ncbi.nlm.nih.gov/11931498/)).
+
+**What it means here.** The legend says "½–1 h" and under it "40 50": hours above, minutes below. Then "1.5", which is an hour and a half and elsewhere on the page "1 h 30". The genetics session found that six of six computer helpers stumbled over these numbers. It tried a unit behind the last number: no gain with two helpers, and no room on a laptop. Its guess: nobody sees that the numbers mark the borders between two shades. They also do not stand there: "8" stands beside the border of 8 hours, not under it.
+
+**The trial** (`legend_units.patch`, fits `web/` and `docs/trial/` of c5d0fa03, `#trials=1&legendunits=one`, off by default):
+- "30–60 min" above "40 50", and "1½" instead of "1.5";
+- a small tick at every border, the number under it;
+- of three borders the middle one has only its tick, because "3 4 5" would run together to 345. Left out are 4 h and 12 h.
+
+![In pairs, first as now, then with the trial: laptop, phone 360 wide, phone 320 wide](medical-imaging/legend_units.png)
+
+**Checked** (`legend_units.js`): on a laptop and on phones 412, 360 and 320 points wide the labels stay in one line and do not touch. The last version was looked at on all but 412.
+
+**Limits.** Nobody has read it yet, neither people nor helpers, so whether it is clearer is open. The room comes from the yellow and the red range, which are narrower now. The saved picture draws its own legend and stays as it is. The other legends (comparison, best areas, fairness) are unchanged and were not tried together with it.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2066,7 +2086,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Patients with the same name, wristbands | PubMed: two searches, six abstracts ([scanning the wristband](https://doi.org/10.1111/trf.15102), 2018: about a fifth of the mix-ups) | 5zz |
 | How a risk is said: numbers or words | PubMed: three searches, two abstracts; one search in Japanese (nothing fitting) | Of about 600 doctors, pharmacists and lawyers hardly any gave "common" and "rare" the official meaning ([2013](https://doi.org/10.3238/arztebl.2013.0669)). In the words of the page I found one such word: "often" on the card, trial "longwalk", stands for 50 to 90% of the trips; left as it is |
 | Getting used to a hearing aid | PubMed: one search, one abstract ([2015](https://doi.org/10.3109/14992027.2015.1072773)) | nothing to carry over yet |
-| Dose units | PubMed: three searches, no hit | open, needs other words |
+| Dose units | PubMed: five searches, five abstracts | 5zza |
+| X-ray pictures and ultrasound over weak lines | PubMed: one search, four abstracts; one search in French, no hit. [2006](https://doi.org/10.1109/tmi.2006.879956): first coarse, then fine where the doctor looks, the surroundings fading | the page already loads what is in view first; nothing new |
+| Handover between shifts, once more | PubMed: two searches; one in Chinese (seven hits, titles only: fixed order of points at the bedside) | already in the note ("Copy link" is the page's handover) |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
