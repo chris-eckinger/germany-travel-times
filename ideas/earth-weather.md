@@ -1284,7 +1284,7 @@ Program: `earth-weather/catchment/sure.py`.
 
 **Limits.** Weekday, mean of 6 to 20 h, from one platform or stop of each main station. The dark red and the pale violet next to each other look like a break in quality; that is the map's own scale.
 
-**Dropped:** finding a home from a few travel times, as an earthquake is found from arrival times. Medical imaging (4 there) has it.
+**Dropped:** finding a home from a few travel times, as an earthquake is found from arrival times. The session on epidemics (4 there) has it.
 
 **Files:** `earth-weather/stripes/data.py`, `stripes.py` (start places calculated with `border-stops/obs.c`).
 
