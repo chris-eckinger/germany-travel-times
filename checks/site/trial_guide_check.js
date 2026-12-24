@@ -29,7 +29,7 @@ const WORDS = { fairness: ["#selectionValues", /fair/i], where: ["#selectionValu
     await tab.click("#trialStripClose"); check("the cross closes it", !(await strip())); await tab.evaluate(() => document.getElementById("trialReset").click()); await tab.evaluate((own) => { localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places: own, direction: "to", kindOfDay: "friday" })); }, OWN); await tab.goto("about:blank"); await tab.goto(address + start); await ready();
   }
   // The packed page keeps its choices under names of its own (prototype/pack_trial.py), apart from those of the older page on the same address.
-  await go("#trials=1&between=on"); const names = await tab.evaluate(() => Object.keys(localStorage).filter((name) => /trials$/.test(name)).join()); check("the choices of trials are kept under the packed page's own name", names === KEY + "-trials", names); await tab.click("#trialStripClose"); await go("");
+  await go("#trials=1&" + (only === "front" ? "between" : "front") + "=on"); const names = await tab.evaluate(() => Object.keys(localStorage).filter((name) => /trials$/.test(name)).join()); check("the choices of trials are kept under the packed page's own name", names === KEY + "-trials", names); await tab.click("#trialStripClose");
   const before = await kept();
   for (const entry of TRIALS) {
     if (only && entry.key !== only) continue;
