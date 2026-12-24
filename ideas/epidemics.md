@@ -137,7 +137,7 @@ Avignon follows Paris after one day, Versailles after six, Lille after nineteen.
 
 **Sources.** *Album de statistique graphique de 1888*, plate 8 (Ministère des Travaux Publics, Paris; [scan](https://archive.org/details/dr_acceleration-des-voyages-en-france-depuis-200-ans-baisse-de-prix-des-voyag-12519016)), and the same for 1900 ([scan](https://archive.org/details/dr_acceleration-des-voyages-en-france-depuis-1814-acceleration-of-travels-in-12526035)). Read in the original, the printed tables, not measured from the map. They name as sources the royal almanacs and railway timetables. The scans carry a licence that forbids commercial use; only the figures are used here, the drawing is our own.
 
-**Today** (`shortest.c`, `from_paris.py`): the shortest trip of a Monday to Thursday, from the best of six main stations in Paris to within 2.5 km of the town's middle, so without waiting before the start, like the old figures.
+**Today** (`shortest.c`, `from_paris.py`): the page's joined timetable of France for Thursday, 7 January 2027 (SNCF, regions, cities and operators, via [transport.data.gouv.fr](https://transport.data.gouv.fr/), ODbL 1.0; walks © OpenStreetMap contributors, ODbL). The shortest trip of that day, from the best of six main stations in Paris to within 2.5 km of the town's middle, so without waiting before the start, like the old figures.
 
 | Town | 1650 | 1782 | 1834 | 1854 | 1887 | 1900 | today, shortest | today, average with waiting |
 |---|---|---|---|---|---|---|---|---|
