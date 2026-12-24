@@ -1705,7 +1705,7 @@ An alarm from 3% on for the ride times and from 15% more calls on would have sta
 |---|---|
 | Friday against Monday to Thursday, 22 countries (nothing wrong) | 0 |
 | the live page's edition against the next one, 21 countries | 2 places, both right (below) |
-| an older edition of 13 countries against the next one | 1: France, Saturday, buses +16% |
+| an older edition of 13 countries against the next one | 1: France, Saturday, buses +16%. Looks right: most of the largest rises start near zero, in towns that were missing (Nîmes, Valence, Arras); doubles were not searched for |
 | Great Britain backwards: the old edition with its extra buses as the new one | 13, among them squares around Bath, Bristol and the West Midlands |
 | Ireland, Denmark: every bus twice, 5 minutes apart; every ride a fifth quicker or slower | all |
 | Ireland, Denmark, Czechia: all bus lines around a town a fifth quicker or slower | 58 of 60 |
