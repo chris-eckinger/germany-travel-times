@@ -958,10 +958,10 @@ Far towns do not suffer: 50 large towns typed over Munich, Berlin, Paris and the
 |---|---|---|---|
 | 36 drawn by residents | 0.17% | 0.04 min | 20 min |
 | Lingen | 3.3% | 0.8 min | 67 min |
-| Lemgo | 3.7% | 0.5 min | 18 min |
+| Bergkamen | 3.7% | 0.5 min | 18 min |
 | Hoyerswerda | 0.6% | 0.1 min | 49 min |
 | seven other towns with such a stop | 0 to 1.1% | 0 to 0.1 min | 0.4 to 21 min |
 
 **Judgement.** True, but small: a matter for villages around a few dozen towns. Not worth new ready-made lists by itself; if change times are touched again anyway, this list belongs in. The engine allows no change below 30 seconds, so meetings at 0 minutes need a small change there too. The lasting use is the first table: for a **new country** without change times of its own it shows in 15 seconds whether our rule fits its timetable.
 
-**Limits.** A meeting in the timetable does not promise that the bus waits. The stops were chosen and the gain was counted on the same days. Changes on foot between two stops are not counted. At the chosen stops bus to train also became 1.25 minutes shorter; without the 119 that have a train within 400 m the gain is nearly the same (Lingen 0.8, Lemgo 0.5). Trial: `trials/planned-meetings/`.
+**Limits.** A meeting in the timetable does not promise that the bus waits. The stops were chosen and the gain was counted on the same days. Changes on foot between two stops are not counted. At the chosen stops bus to train also became 1.25 minutes shorter; without the 119 that have a train within 400 m the gain is nearly the same (Lingen 0.8, Bergkamen 0.5). Trial: `trials/planned-meetings/`.
