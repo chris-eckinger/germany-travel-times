@@ -360,9 +360,39 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   .legendRange, .legendRange * { color: CanvasText; }
   .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   #progressFill { forced-color-adjust: none; background: Highlight; }
+  button.primary, body.showsWindow #compareButton, .placeBadge, .placeMarkerBadge { border: 1px solid ButtonText; }      /* their shape was only a background */
+  #walkBox:not(.isOff) i { border-color: CanvasText; } #walkBox:not(.isOff) span { border: 1px solid CanvasText; }
 }
+/* "More contrast" in the settings of the device: the quiet texts and the thin lines become strong. The colours of the map say something and stay. */
+@media (prefers-contrast: more) {
+  :root { --ink2: #1f1f1e; --muted: #333230; --border: rgba(11, 11, 11, 0.65); --grid: #8a8984; --accent: #0b4a9e; --failure: #8c0f0a; }
+  html.night { --ink2: #f2f1ee; --muted: #dddcd8; --border: rgba(255, 255, 255, 0.7); --grid: #8a8984; --accent: #9cc8ff; }
+  #legend { background: var(--surface); } .swatch { opacity: 1; }
+  #searchInput::placeholder { color: var(--ink2); opacity: 1; }
+  .searchMore { color: var(--ink2); }
+}
+/* Beside a map with room the legend has letters as large as on phones (there: above). */
+@media (min-width: 1000px), (max-height: 500px) and (min-width: 701px) {
+  #legend { width: 340px; font-size: 12.5px; }
+  .legendRangeLabel, .legendEnds, .compareWords, #windowTimes { font-size: 12px; color: var(--ink); }
+  #legendScale .legendRange { flex: 1 1 auto; min-width: max-content; } #legendScale .legendRange .legendRangeLabel { overflow: visible; }
+  #legendScale .legendEnds { gap: 5px; }
+  .fairnessNone { flex-basis: 40px; }
+  #windowTimes { height: 16px; } #legendNote { font-size: 12.5px; } #legendCredits { font-size: 11px; }
+}
+/* Held sideways, a phone with a notch has it over one side of the page: nothing to read or press stands there. */
+@media (min-width: 701px) {
+  :root { --side-width: calc(348px + env(safe-area-inset-left, 0px)); }
+  #side { padding-left: env(safe-area-inset-left, 0px); }
+}
+@media (max-width: 700px) {
+  #finder { padding-left: max(8px, env(safe-area-inset-left, 0px)); right: calc(52px + env(safe-area-inset-right, 0px)); }
+  #panel { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right { right: env(safe-area-inset-right, 0px); }
 /* A phone held sideways: low, but wider than the phone size above. The left side scrolls as one, and the legend is short. */
 @media (max-height: 500px) and (min-width: 701px) {
+  .maplibregl-ctrl-scale { display: none; }      /* it would lie under the legend */
   #side { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #finder, #panel, #panelBody { flex: none; }
   #panelBody { overflow: visible; }
@@ -371,11 +401,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   #legendNote { display: none; }
 }
 @media (max-height: 500px) and (max-width: 700px) {   /* small phones: card and legend side by side */
-  #selectionCard, #searchResults { width: min(100%, calc(100vw - 372px)); min-width: 250px; box-sizing: border-box; }
+  #selectionCard, #searchResults { width: min(100%, calc(100vw - 372px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); min-width: 250px; box-sizing: border-box; }
   #selectionCard { max-height: calc(100vh - 116px); overflow-y: auto; }
   #selectionCard > * { flex-shrink: 0; }
   #panel { max-height: 78%; }
-  #legend { left: auto; right: 44px; width: 300px; box-sizing: border-box; }
+  #legend { left: auto; right: calc(44px + env(safe-area-inset-right, 0px)); width: 300px; box-sizing: border-box; }
 }
 /* What was chosen under "Show tiles" fits no tile in view: said on the map itself. */
 #emptyHint { position: absolute; z-index: 2; left: calc(var(--side-width) + (100vw - var(--side-width)) / 2); top: 46%; transform: translateX(-50%); padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); background: rgba(252, 252, 251, 0.96); color: var(--ink); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); font-size: 14px; white-space: nowrap; }
@@ -387,6 +417,17 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
 @media (max-width: 700px), (max-height: 500px) { #legendApart .rangeWords { display: inline; } #legendApart.onlyRange:not([hidden]) { display: block; } }
 /* A long card on a phone scrolls between the search field and the panel, and its first button stays in reach. */
 @media (max-width: 700px) and (min-height: 501px) { #selectionCard { max-height: calc(100dvh - 128px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; } #selectionCard > * { flex-shrink: 0; } #addPlaceButton { position: sticky; bottom: 0; z-index: 1; } }
+/* The map in words: seen only while the keyboard is in it. */
+#mapWords:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#mapWords:focus-within { position: absolute; z-index: 6; left: calc(var(--side-width) + 12px); top: 12px; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); font-size: 14px; line-height: 1.45; }
+#mapWordsText:focus { outline: none; } #mapWordsText p { margin: 8px 0 0; } #mapWordsText ul { margin: 4px 0 0; padding-left: 20px; }
+/* Walking the map by keyboard: the ring in the middle and the time there. */
+#walkBox { position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none; }
+#walkBox.isOff > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#walkBox:not(.isOff) i { position: absolute; width: 22px; height: 22px; margin: -14px; border: 3px solid #0b0b0b; border-radius: 50%; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; }
+#walkBox:not(.isOff) span { position: absolute; top: 20px; transform: translateX(-50%); width: max-content; max-width: 260px; padding: 4px 10px; border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); text-align: center; font-size: 13px; line-height: 1.4; }
+#walkBox span:empty { display: none; }
+@media (max-width: 700px) { #mapWords:focus-within { left: 12px; top: 64px; max-height: calc(100vh - 140px); } }
 /* On paper (printing.js) */
 #printSheet { display: none; }
 @media print {

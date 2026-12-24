@@ -190,6 +190,7 @@ export const settings = {
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
   downloadMillisecondsWithoutBytes: 9000,
   downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
+  streetMapFirstMilliseconds: 20000, fastLineBytesPerSecond: 1500000,      // on a first visit slower than this the street map comes before the tiles of all countries, for so long at most
   slowLineBytesPerSecond: 1500000,                   // region map: below this, what a new place needs goes first and the rest one file at a time
   downloadsSideBySide: 4,                            // files loaded at the same time by the page, and by each worker
   // A file that trickles: under this speed over this long while the other files of the visit came ten times as fast. A second
@@ -217,6 +218,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
 export const TRIALS = [
+  { key: "newdesign", label: "New design", options: [{ key: "off", label: "Off" }, { key: "on", label: "One sentence in four lines" }], default: "off", restarts: true, look: "The page as one sentence: Where from? When? How? Which areas? Each line opens its setting." },
   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "Dark panels and a dimmed map, for the evening." },
   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are quicker to reach than the land around them carry their minutes. Zoom in for more." },
   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Open the panel without any place: it only holds what already works." },
