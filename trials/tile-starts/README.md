@@ -2,43 +2,56 @@
 
 **The mistake.** The walk of a tile starts at its middle and is tied to the path point nearest to it. A small tile is about 300 m wide. Its middle may lie in a field, behind a railway or on a path that leads elsewhere, while all houses stand along a street at one side. An example near Luxembourg city: 784 residents, 2½ minutes to the stop on average, 11½ minutes on our map.
 
-**The remedy.** Start at the house nearest to the average position of all houses in the tile. `tile-starts.patch` (for always-on-timetables at 05dc4191, with or without `houses-out-of-heights.patch`):
+**The remedy.** Start at the average position of the houses in the tile. `tile-starts.patch` is for always-on-timetables at a0c5ec51:
 
 - `extract_walk_graph` writes `houses.bin`: one corner of every building in which people may live (not garages, barns, schools, shops and the like).
-- `build_walking_tables` chooses the starts from it. The tables keep the middles, because the page puts its markers there. Without `houses.bin` everything stays as it is.
-- `merge_walk_graphs.py`, `connect_stops.py`, `border_strip.py` and `border_strips_of_first.py` pass the houses on. No build script changes.
+- `build_walking_tables` chooses the starts from it. The tables keep the middles, because the page puts its markers there. Without `houses.bin` everything stays as it is. It needs one more Rust library, `h3o`.
+- **Two safeguards against cut-off pieces of path.** If less than half of the tile's houses can be reached within 1.5 km on foot from the start, it moves to the group of paths that holds more of them. If a tile has fewer than five houses and no stop within 1.5 km on foot, it moves to a path at most 150 m farther away that has at least five times as many paths around it.
+- **Tiles still begin only on their own country's paths** (`own_starts.py`), also after a move.
+- **Links** take the starts from the countries. Each country's build packs them into `built/tile-starts.bin` (`tile_starts.py`; Luxembourg 21 kB), so the border strips need no houses. Beside the Dutch strip alone these would have been 29 MB.
+- The start depends only on the tile's own number and houses, not on which other tiles are asked for. Numbers that are no tiles (changes on foot between stations) stay where they are.
 
-## How wrong, how much better
+## Which start is best
 
-Judged by house addresses on the open map: average walk of the houses in a tile to the nearest stop. Half of the addresses may choose the start, the other half judges. Only tiles with at least five addresses.
+Judged by the house addresses on the open map: how far is the walk from the start to the nearest stop from the average walk of the houses? Tiles with at least five addresses, counted by residents. This is a calculation of the walks alone, before the safeguards, with every rule on the same tiles.
 
-| Start of the walk | Germany: over 2 min off | over 5 min | Luxembourg: over 2 min | over 5 min |
+| Start of the walk | 24 areas of Germany: over 2 min off | over 5 min | Berlin: over 2 | over 5 | Luxembourg: over 2 | over 5 | Denmark, Norway: over 2 | over 5 |
+|---|---|---|---|---|---|---|---|---|
+| Middle of the tile (today) | 7.0% | 0.78% | 4.4% | 0.55% | 18.2% | 4.4% | 11.9% | 2.1% |
+| Building nearest to the average position | 4.0% | 0.23% | 3.8% | 0.33% | 6.8% | 0.7% | 4.1% | 0.1% |
+| Building in the middle of the others (smallest sum of distances) | 4.0% | 0.21% | 4.5% | 0.41% | 6.5% | 0.8% | 4.7% | 0.1% |
+| **Average position itself (chosen)** | 3.6% | 0.20% | 3.6% | 0.27% | 6.7% | 0.5% | 3.7% | 0.3% |
+| Average position, but the middle where that is less than 40 m away | 3.9% | 0.22% | 3.5% | 0.35% | 7.1% | 0.6% | 4.3% | 0.3% |
+
+Residents judged: Germany 4.1 million, Berlin 3.6 million, Luxembourg 425,000, Denmark and Norway 52,000 (country around Silkeborg, islands south of Funen, coast near Ålesund).
+
+- **The average position wins narrowly.** The three rules with houses are close to each other; the gain comes from leaving the middle. In Denmark and Norway the average position has slightly more errors over 5 minutes than the buildings.
+- **Whose walk changes by two minutes or more, and is it better?** Germany: 7.4% of the residents, better for 75%. Berlin 5.7%, better for 66%. Luxembourg 16.4%, 89%. Denmark and Norway 9.8%, 88%.
+- **Leaving the start in the middle when the houses lie evenly does not help.** A few percent more of the changes are then for the better, but more residents keep a wrong walk, except for errors over 2 minutes in Berlin.
+- What remains cannot be mended with one point: houses all over a tile have different walks. Averaging the walks of several houses would do it; that is not built.
+
+## The finished tables
+
+Real table builder with both safeguards, compared with tables from the middles. The stop compared is the one nearest from the middle by the calculation above.
+
+| | Over 2 min off | Over 5 min off | Changed by 2 min or more | Better for |
 |---|---|---|---|---|
-| Middle of the tile (today) | 8.1% of residents | 0.94% | 17.3% | 4.7% |
-| Average position of the addresses | 4.1% | 0.17% | 6.8% | 0.6% |
-| Address nearest to that | 4.0% | 0.27% | 6.5% | 0.6% |
-| **Building nearest to the average of all buildings (chosen)** | 4.3% | 0.36% | 7.0% | 0.8% |
-| The address whose walks to the stops are nearest to the average | 1.9% | 0.07% | 4.8% | 0.5% |
+| Luxembourg, joined with its neighbours' strips | 17.2 → 6.5% | 3.3 → 0.4% | 15.5% of residents | 88% |
+| Berlin | 4.1 → 3.5% | 0.4 → 0.2% | 5.8% | 62% |
+| Country around Silkeborg, Denmark | 12.0 → 7.2% | 2.1 → 0.1% | 14.5% | 67% |
+| Islands south of Funen, Denmark | 10.6 → 6.0% | 0.9 → 0.1% | 10.8% | 75% |
+| Coast and islands near Ålesund, Norway | 12.1 → 7.5% | 2.0 → 0.7% | 12.8% | 72% |
 
-Germany: 24 areas drawn at random by residents, 5,216 tiles, 1.3 million residents; better in all 24 with the address nearest to the average (range before 4 to 17%, after 2 to 11%). Luxembourg: 1,460 tiles; all 4,083 give 18.0% and 4.8% for the middle.
-
-Buildings were chosen, not addresses: nearly as good, and mapped in more places (in Luxembourg tiles with buildings hold 83% of the residents, with addresses 76%). The last row shows what is still to be had; it needs the walks of every house and is not built.
-
-## Berlin from start to end
-
-Real table builder, live timetable, live engine, station points as in `trials/station-points`; only the starts differ. From 37 homes drawn by residents:
-
-- **7.1% of the tiles get another colour** (3.6 to 20%); more than by the station points (3.2%).
-- 18% of the tiles change by two minutes or more, 1.4% by five or more; 15% and 0.5% of the residents. On average nearly nothing (0.2 minutes shorter): some get nearer, others farther.
-- Building the tables takes the same time but for reading the houses. `check_tables.py`: no problems.
-
-Of the tiles that change by two minutes or more, 150 were judged by their addresses: the walks were 113 s off on average, now 74 s. 64% came nearer to the houses, 36% did not: where houses lie all over a tile, one point cannot suit all of them.
+- **No tile lost its walks**, in any of these areas nor in two rural ones in France, and every tile is tied to a path.
+- **A nearest stop farther by over 10 minutes:** 11 of 13,461 tiles in Luxembourg, with 306 residents; nearer by as much: 120 tiles, 3,775 residents. Two of the 11 have enough addresses to check: one is now right (28 minutes, the map said 3 before, now 29), the other is 4 minutes too long instead of 10 too short.
+- **Berlin from start to end** (live timetable, live engine, 37 homes drawn by residents): 6.1% of the tiles get another colour (3.4 to 14.3%). 14.5% change by two minutes or more, 1.1% by five or more.
+- Tables from the packed starts are the same, byte for byte, as those from the houses (Luxembourg, joined graph).
 
 ## Limits
 
 - Every house counts the same, a tower as much as a cottage. Barns and halls that carry only `building=yes` count too.
-- For a visitor's own address the tile's walk stays an average.
-- Tiles without mapped houses keep the middle: in Luxembourg 45% of the inhabited small tiles, with 17% of the residents.
-- Not run: a whole country, France's and Germany's strips, other countries' building data. A strip around Luxembourg went there and back without loss and grew from 3.4 to 3.9 MB; the strip of Czechia is near its limit of 90 MB already.
+- Tiles without mapped houses keep the middle: in Luxembourg 44% of the small tiles.
+- The two French areas have too few addresses with a stop nearby for a verdict: in one 46 tiles, where the average error fell from 68 to 62 seconds but errors over 2 minutes rose from 14.9 to 16.7%; in the other none.
+- **Not run:** a whole country with all steps of the build, and a link. The changed build scripts were only checked for their syntax.
 
 Where the idea comes from: `ideas/genetics-search.md`. Map: OpenStreetMap, ODbL, © OpenStreetMap contributors, 23/24 December 2026.

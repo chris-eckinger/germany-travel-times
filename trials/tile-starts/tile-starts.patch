@@ -1,5 +1,394 @@
+diff --git a/build_country.sh b/build_country.sh
+index bfee3d2..8c12ae4 100755
+--- a/build_country.sh
++++ b/build_country.sh
+@@ -98,6 +98,12 @@ for step in $steps; do
+       if [ -n "$graphs" ]; then python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" "${MERGE_MARGIN:-0.35}" "$work/joint_graph"
+       else rm -rf "$work/joint_graph"; cp -r "$work/walk_graph" "$work/joint_graph"; fi
+       python3 -I walking/add_terminals.py passages "$work/joint_graph" countries/terminals.json
++      # where the walks of the tiles start, as each country's own build has chosen it (rebuild_walks.sh); a strip has no houses to choose by
++      starts=""
++      for one in $partners $([ ! -e "$work/walk_graph/strip_only" ] || echo "$country"); do
++        [ ! -e "country-data/$one/built/tile-starts.bin" ] || starts="$starts country-data/$one/built/tile-starts.bin"
++      done
++      python3 -I walking/tile_starts.py unpack "$work/joint_graph" $starts
+       if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
+       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations
+       rm -rf "$work/walk" "$work"/walk-*          # part files of an earlier, larger build must not stay behind
+diff --git a/countries/sweden/count_island_paths.py b/countries/sweden/count_island_paths.py
+index f51a22d..a898742 100644
+--- a/countries/sweden/count_island_paths.py
++++ b/countries/sweden/count_island_paths.py
+@@ -63,7 +63,7 @@ np.r_[0, np.cumsum(np.bincount(every_source, minlength=total))].astype("<u4").to
+ np.r_[targets, target][order].astype("<u4").tofile(f"{output}/edge_targets.bin")
+ np.r_[lengths, np.full(len(source), 100, dtype="<u4")][order].astype("<u4").tofile(f"{output}/edge_centimetres.bin")
+ np.concatenate([nodes, np.full((new.size, 2), MISSING, dtype="<i4")]).astype("<i4").tofile(f"{output}/node_latitude_longitude.bin")
+-for name in ("graph.json", "coastline.json", "no_tile_starts.bin"):
+-    if name != "no_tile_starts.bin" or os.path.exists(f"{graph}/{name}"):
++for name in ("graph.json", "coastline.json", "no_tile_starts.bin", "houses.bin", "tile_starts.bin"):
++    if os.path.exists(f"{graph}/{name}"):
+         shutil.copyfile(f"{graph}/{name}", f"{output}/{name}")
+ print(f"{len(islands):,} islands, {int(reached.sum()):,} reached by a large piece of the network; {len(chosen):,} small pieces on {len(largest):,} further islands count as well")
+diff --git a/rebuild_walks.sh b/rebuild_walks.sh
+index 564a89c..71c771a 100755
+--- a/rebuild_walks.sh
++++ b/rebuild_walks.sh
+@@ -72,7 +72,9 @@ PYTHON
+       if [ "$country" = sweden ]; then python3 -I countries/sweden/count_island_paths.py "$graph" "$work/land.geojson" "$work/island_graph"; graph=$work/island_graph; options=""; fi
+     fi
+     python3 -I walking/add_terminals.py passages "$graph" countries/terminals.json
++    rm -f "$graph/tile_starts.bin"          # of an earlier run
+     walking/walks_by_line.sh "$data/built" "$graph" "$tiles/tiles.bin" "$work/walk/own" --tiles-per-part 400000 $options
++    cp "$work/walk/own/tile_starts.bin" "$graph/"          # walks added below start at the same places
+     WALK_OPTIONS=$options ROUNDS=${ROUNDS:-${options:+10}} STATIONS=$work/walk/own_stations.bin walking/missing_stops.sh "$data/built" "$graph" "$tiles/tiles.bin" "$work/walk/own" "$tiles/population.bin" "$work/missing"
+     rm -rf "$work/tiles"
+     if [ -e "$work/connected_graph" ]; then python3 -I walking/pack_own_tables.py "$tiles" "$work/walk/own" "$work/tiles" "$graph" "$work/land_around.geojson"
+@@ -81,6 +83,7 @@ PYTHON
+     python3 -I walking/add_terminals.py own "$graph" countries/terminals.json "$work/tiles/footpaths.bin" "$data/built/stations.raw.bin"
+     python3 -I walking/add_timetable_walks.py "$work/tiles/footpaths.bin" "$data/built"
+     [ -z "$options" ] || python3 -I walking/harbour_walks.py "$work/tiles/footpaths.bin" "$delivery/built" "$work/walk_graph" "$work/walk/own_stations.bin"
++    python3 -I walking/tile_starts.py pack "$work/walk/own/tile_starts.bin" "$delivery/built/tile-starts.bin"          # for the links
+     rm -rf "$delivery/tiles"; cp -r "$work/tiles" "$delivery/tiles" ;;
+   *) echo "unknown step $step"; exit 1 ;;
+ esac
+diff --git a/walking/Cargo.lock b/walking/Cargo.lock
+index 2256075..72dd5c3 100644
+--- a/walking/Cargo.lock
++++ b/walking/Cargo.lock
+@@ -8,6 +8,21 @@ version = "2.0.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+ 
++[[package]]
++name = "ahash"
++version = "0.8.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
++dependencies = [
++ "cfg-if",
++ "const-random",
++ "getrandom",
++ "once_cell",
++ "serde",
++ "version_check",
++ "zerocopy",
++]
++
+ [[package]]
+ name = "aho-corasick"
+ version = "1.1.5"
+@@ -29,6 +44,12 @@ version = "2.13.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+ 
++[[package]]
++name = "bumpalo"
++version = "3.20.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
++
+ [[package]]
+ name = "byteorder"
+ version = "1.5.1"
+@@ -41,6 +62,25 @@ version = "1.0.5"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+ 
++[[package]]
++name = "const-random"
++version = "0.1.20"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d38d4bb3e79c716fd0330d8da84171b0135e59e01076e99f22b75a64c56e952c"
++dependencies = [
++ "const-random-macro",
++]
++
++[[package]]
++name = "const-random-macro"
++version = "0.1.18"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d66bb491e9fc48cb3fed9d57df886880a751d540d645ebc86b6d9d35b8fa8457"
++dependencies = [
++ "getrandom",
++ "tiny-keccak",
++]
++
+ [[package]]
+ name = "crc32fast"
+ version = "1.5.6"
+@@ -75,6 +115,12 @@ version = "0.8.23"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
+ 
++[[package]]
++name = "crunchy"
++version = "0.2.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
++
+ [[package]]
+ name = "either"
+ version = "1.19.0"
+@@ -114,6 +160,12 @@ dependencies = [
+  "zlib-rs",
+ ]
+ 
++[[package]]
++name = "float_eq"
++version = "1.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "28a80e3145d8ad11ba0995949bbcf48b9df2be62772b3d351ef017dff6ecb853"
++
+ [[package]]
+ name = "getrandom"
+ version = "0.4.4"
+@@ -121,10 +173,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
+ dependencies = [
+  "cfg-if",
++ "js-sys",
+  "libc",
+  "r-efi",
++ "wasm-bindgen",
++]
++
++[[package]]
++name = "h3o"
++version = "0.12.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "be934f91d65c49f22cb3260f4fa4eb7980f59769f2181c312e929047101e34f2"
++dependencies = [
++ "ahash",
++ "either",
++ "float_eq",
++ "h3o-bit",
++ "libm",
+ ]
+ 
++[[package]]
++name = "h3o-bit"
++version = "0.1.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3b42eb4efef1f96510ae1a33b2682562a677d504641e9903a77bf5c666b9013e"
++
+ [[package]]
+ name = "hashbrown"
+ version = "0.17.2"
+@@ -150,12 +223,28 @@ dependencies = [
+  "hashbrown",
+ ]
+ 
++[[package]]
++name = "js-sys"
++version = "0.3.107"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
++dependencies = [
++ "cfg-if",
++ "wasm-bindgen",
++]
++
+ [[package]]
+ name = "libc"
+ version = "0.2.192"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
+ 
++[[package]]
++name = "libm"
++version = "0.2.16"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
++
+ [[package]]
+ name = "linux-raw-sys"
+ version = "0.4.15"
+@@ -369,6 +458,41 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "rustversion"
++version = "1.0.23"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
++
++[[package]]
++name = "serde"
++version = "1.0.230"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
++dependencies = [
++ "serde_core",
++]
++
++[[package]]
++name = "serde_core"
++version = "1.0.230"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
++dependencies = [
++ "serde_derive",
++]
++
++[[package]]
++name = "serde_derive"
++version = "1.0.230"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
++
+ [[package]]
+ name = "simd-adler32"
+ version = "0.3.10"
+@@ -386,6 +510,17 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "syn"
++version = "3.0.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "unicode-ident",
++]
++
+ [[package]]
+ name = "tempfile"
+ version = "3.27.0"
+@@ -416,7 +551,16 @@ checksum = "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "syn",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "tiny-keccak"
++version = "2.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237"
++dependencies = [
++ "crunchy",
+ ]
+ 
+ [[package]]
+@@ -425,15 +569,66 @@ version = "1.0.27"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+ 
++[[package]]
++name = "version_check"
++version = "0.9.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
++
+ [[package]]
+ name = "walking"
+ version = "0.1.0"
+ dependencies = [
+  "flate2",
++ "h3o",
+  "osmpbf",
+  "rayon",
+ ]
+ 
++[[package]]
++name = "wasm-bindgen"
++version = "0.2.130"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"
++dependencies = [
++ "cfg-if",
++ "rustversion",
++ "wasm-bindgen-macro",
++ "wasm-bindgen-shared",
++]
++
++[[package]]
++name = "wasm-bindgen-macro"
++version = "0.2.130"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"
++dependencies = [
++ "quote",
++ "wasm-bindgen-macro-support",
++]
++
++[[package]]
++name = "wasm-bindgen-macro-support"
++version = "0.2.130"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"
++dependencies = [
++ "bumpalo",
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++ "wasm-bindgen-shared",
++]
++
++[[package]]
++name = "wasm-bindgen-shared"
++version = "0.2.130"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
++dependencies = [
++ "unicode-ident",
++]
++
+ [[package]]
+ name = "which"
+ version = "4.4.2"
+@@ -534,6 +729,26 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+ 
++[[package]]
++name = "zerocopy"
++version = "0.8.66"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a"
++dependencies = [
++ "zerocopy-derive",
++]
++
++[[package]]
++name = "zerocopy-derive"
++version = "0.8.66"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
+ [[package]]
+ name = "zlib-rs"
+ version = "0.6.10"
+diff --git a/walking/Cargo.toml b/walking/Cargo.toml
+index 4bfe746..23b7d67 100644
+--- a/walking/Cargo.toml
++++ b/walking/Cargo.toml
+@@ -7,6 +7,7 @@ edition = "2021"
+ osmpbf = "0.3"
+ rayon = "1"
+ flate2 = "1"
++h3o = "0.12.0"
+ 
+ [profile.release]
+ opt-level = 3
 diff --git a/walking/README.md b/walking/README.md
-index 181fa57..82ecbf1 100644
+index 181fa57..f75b705 100644
 --- a/walking/README.md
 +++ b/walking/README.md
 @@ -174,7 +174,9 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
@@ -7,148 +396,52 @@ index 181fa57..82ecbf1 100644
  **Graph:** every node of every walkable way is a graph node; two consecutive nodes of a way are joined by an edge in both directions. Edge length is the great-circle distance, stored in whole centimetres. Germany: 15,031,542 ways, 80,990,983 nodes, 87,119,747 edges, 2,502,734 km (`data/osm/walk_graph/graph.json`).
  
 -**Snapping:** a tile centre or a station is joined to the nearest graph node in a straight line. Only nodes in a connected piece of the network with at least 1,000 nodes are used (674,745 nodes are in smaller pieces), so that nothing is tied to a fenced-in scrap of path. The straight piece to the node is walked at walking speed and counts towards every distance.
-+**Start of a tile:** the house nearest to the average position of all houses in the tile (`houses.bin`, one corner per building, written by `extract_walk_graph`); a tile without houses starts at its middle. The tables keep the middles, for the page's markers.
++**Start of a tile:** the average position of the houses inside it (`houses.bin`, one corner per building, written by `extract_walk_graph`); a tile without houses starts at its middle. A start moves to better connected paths when less than half of the tile's houses are within 1.5 km of it on foot, or, with fewer than five houses, when no stop is and a path at most 150 m farther has five times the paths around it. The tables keep the middles, for the page's markers. Links take the starts from `built/tile-starts.bin` of the countries (`tile_starts.py`).
 +
 +**Snapping:** the start of a tile or a station is joined to the nearest graph node in a straight line. Only nodes in a connected piece of the network with at least 1,000 nodes are used (674,745 nodes are in smaller pieces), so that nothing is tied to a fenced-in scrap of path. The straight piece to the node is walked at walking speed and counts towards every distance.
  
  - Stations: at most 500 m to the node, as in the old pipeline. 244,088 of 246,940 stations are snapped. Of the 2,852 others, 42 lie inside Germany (for example on an air base); the rest are foreign stops outside the extract. A station that is not snapped has no footpaths and appears in no real-path access list.
  - Tiles: no practical limit (20 km). Every tile of Germany is snapped. Distance from centre to node: median 71 m, 99% within 633 m, largest 12.9 km.
-diff --git a/walking/border_strip.py b/walking/border_strip.py
-index ee47982..13e5b67 100644
---- a/walking/border_strip.py
-+++ b/walking/border_strip.py
-@@ -41,6 +41,26 @@ def points_of(shape):
-     return np.concatenate(found) if found else np.zeros((0, 2))
- 
- 
-+def split(values):
-+    return {f"byte{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(4)}
-+
-+
-+def zigzag(values):
-+    return ((values << 1) ^ (values >> 63)).astype(np.uint64)
-+
-+
-+def house_streams(folder, is_kept):
-+    """houses.bin of a graph folder (one corner per house) for a strip: those for which is_kept(latitudes and longitudes in 1e-7 degrees) is true."""
-+    if not os.path.exists(f"{folder}/houses.bin"):
-+        return {}
-+    houses = np.unique(np.fromfile(f"{folder}/houses.bin", "<i4").reshape(-1, 2), axis=0)
-+    houses = houses[is_kept(houses)].astype(np.int64)
-+    cells = np.floor_divide(houses, round(CELL / 10 * 1e7))
-+    houses = houses[np.lexsort((houses[:, 1], houses[:, 0], cells[:, 1], cells[:, 0]))]
-+    return {f"house_{name}_{part}": data for name, column in (("latitude", 0), ("longitude", 1))
-+            for part, data in split(zigzag(np.diff(houses[:, column], prepend=0)).astype(np.int64)).items()}
-+
-+
- def pack(folder, outline_path, output, ports, part=None):
-     import shapely
-     outline = json.load(open(outline_path)) if outline_path != "-" else {"features": []}
-@@ -66,9 +86,9 @@ def pack(folder, outline_path, output, ports, part=None):
-     key = (cells[:, 0] + 100_000) * 1_000_000 + cells[:, 1] + 100_000
-     different, back = np.unique(key, return_inverse=True)
-     centres = np.column_stack([(different % 1_000_000 - 100_000 + 0.5) * CELL, (different // 1_000_000 - 100_000 + 0.5) * CELL])
--    _, metres = shapely.STRtree(scaled(anchors)).query_nearest(scaled(centres), return_distance=True, all_matches=False)
-+    _, metres_of_cell = shapely.STRtree(scaled(anchors)).query_nearest(scaled(centres), return_distance=True, all_matches=False)
-     half_cell = CELL * 111_195
--    kept = (metres * 111_195 <= KILOMETRES * 1000 + half_cell)[back] & usable
-+    kept = (metres_of_cell * 111_195 <= KILOMETRES * 1000 + half_cell)[back] & usable
-     chosen = np.flatnonzero(kept)
-     chosen = chosen[np.lexsort((nodes[chosen, 1], nodes[chosen, 0], key[chosen]))]          # neighbours get neighbouring numbers
-     number = np.full(len(nodes), -1, dtype=np.int64)
-@@ -79,8 +99,6 @@ def pack(folder, outline_path, output, ports, part=None):
-     keep = target > source
-     source, target, metres = source[keep], target[keep], lengths[slots[keep]]
-     each = np.bincount(source, minlength=len(chosen))
--    split = lambda values: {f"byte{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(4)}
--    zigzag = lambda values: ((values << 1) ^ (values >> 63)).astype(np.uint64)
-     streams = {"edges_of_node": each.astype("<u2")}
-     assert each.max() < 65536
-     for name, values in (("latitude", zigzag(np.diff(nodes[chosen, 0].astype(np.int64), prepend=0))), ("longitude", zigzag(np.diff(nodes[chosen, 1].astype(np.int64), prepend=0))),
-@@ -88,6 +106,8 @@ def pack(folder, outline_path, output, ports, part=None):
-         assert (values >> np.uint64(32) == 0).all()
-         for part, data in split(values.astype(np.int64)).items():
-             streams[f"{name}_{part}"] = data
-+    near = different[metres_of_cell * 111_195 <= KILOMETRES * 1000 + half_cell]
-+    streams.update(house_streams(folder, lambda houses: np.isin((np.floor(houses[:, 0] / 1e7 / CELL).astype(np.int64) + 100_000) * 1_000_000 + np.floor(houses[:, 1] / 1e7 / CELL).astype(np.int64) + 100_000, near)))
-     size = write_container(output, "border-strip", streams, True)
-     print(f"{len(chosen):,} of {len(nodes):,} nodes, {len(source):,} edges, {metres.sum() / 1e5:,.0f} km, {size:,} bytes")
-     if size > LIMIT_BYTES:
-@@ -117,6 +137,8 @@ def unpack(path, folder):
-     np.r_[0, np.cumsum(np.bincount(source, minlength=len(latitude)))].astype("<u4").tofile(f"{folder}/edge_offsets.bin")
-     target[order].astype("<u4").tofile(f"{folder}/edge_targets.bin")
-     both[order].astype("<u4").tofile(f"{folder}/edge_centimetres.bin")
-+    if "house_latitude_byte0" in streams:
-+        np.column_stack([np.cumsum(plain(whole("house_latitude"))), np.cumsum(plain(whole("house_longitude")))]).astype("<i4").tofile(f"{folder}/houses.bin")
-     json.dump({"extract": os.path.basename(path), "nodes": len(latitude), "undirected_edges": len(a), "total_kilometres": round(metres.sum() / 1e5)}, open(f"{folder}/graph.json", "w"), indent=1)
-     print(f"{len(latitude):,} nodes, {len(a):,} edges")
- 
-diff --git a/walking/border_strips_of_first.py b/walking/border_strips_of_first.py
-index 1215f7f..2b4e223 100644
---- a/walking/border_strips_of_first.py
-+++ b/walking/border_strips_of_first.py
-@@ -16,7 +16,7 @@ import shapely
- 
- HERE = os.path.dirname(os.path.abspath(__file__))
- sys.path[:0] = [HERE, os.path.join(HERE, "..", "prep")]
--from border_strip import CELL, COAST_METRES, KILOMETRES, points_of, points_of_ways
-+from border_strip import CELL, COAST_METRES, KILOMETRES, house_streams, points_of, points_of_ways, split, zigzag
- from container import read_container, write_container
- from country_outlines import mark_countries
- 
-@@ -36,8 +36,6 @@ different = np.unique(key)
- different = different[different != np.iinfo("<u4").max]
- centre_latitude, centre_longitude = (different // 36_000 - 4_500.0 + 0.5) * CELL, (different.astype(np.int64) % 36_000 - 18_000 + 0.5) * CELL
- coast = points_of_ways(json.load(open(f"{folder}/coastline.json")))
--split = lambda values: {f"byte{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(4)}
--zigzag = lambda values: ((values << 1) ^ (values >> 63)).astype(np.uint64)
- 
- for entry in sys.argv[4:]:
-     name, outline, stations = entry.split("=")
-@@ -83,6 +81,8 @@ for entry in sys.argv[4:]:
-         assert (values >> np.uint64(32) == 0).all()
-         for part, data in split(values.astype(np.int64)).items():
-             streams[f"{what}_{part}"] = data
-+    cell_of = lambda places: (np.floor_divide(places[:, 0].astype(np.int64), round(CELL * 1e7)) + 4_500) * 36_000 + np.floor_divide(places[:, 1].astype(np.int64), round(CELL * 1e7)) + 18_000
-+    streams.update(house_streams(folder, lambda houses: np.isin(cell_of(houses), different[wanted])))
-     size = write_container(f"{output}/{name}.bin", "border-strip", streams, True)
-     print(f"{name}: {len(stops):,} stops inside, {len(chosen):,} nodes, {len(source):,} edges, {size:,} bytes", flush=True)
-     assert size <= LIMIT_BYTES, f"{name}: larger than 99 MB"
 diff --git a/walking/connect_stops.py b/walking/connect_stops.py
-index 821972f..92f8c73 100644
+index b14898b..52ee487 100644
 --- a/walking/connect_stops.py
 +++ b/walking/connect_stops.py
 @@ -59,7 +59,7 @@ np.concatenate([nodes, new]).astype("<i4").tofile(f"{output}/node_latitude_longi
  np.concatenate([np.insert(targets, places, own[order].astype("<u4")), ends.astype("<u4")]).astype("<u4").tofile(f"{output}/edge_targets.bin")
  np.concatenate([np.insert(lengths, places, centimetres[order]), centimetres]).astype("<u4").tofile(f"{output}/edge_centimetres.bin")
  np.concatenate([[0], np.cumsum(np.concatenate([degree, np.ones(len(found), dtype=np.int64)]))]).astype("<u4").tofile(f"{output}/edge_offsets.bin")
--for name in ("graph.json", "coastline.json"):
-+for name in ("graph.json", "coastline.json", "houses.bin"):
+-for name in ("graph.json", "coastline.json", "no_tile_starts.bin"):
++for name in ("graph.json", "coastline.json", "no_tile_starts.bin", "houses.bin", "tile_starts.bin"):
      if os.path.exists(f"{graph}/{name}"):
          shutil.copyfile(f"{graph}/{name}", f"{output}/{name}")
  print(f"{len(found)} stops joined to the network by a link of their own, {sum(stations['flag'][number] & np.uint64(1) for number, _, _ in found)} of them with trains; longest {max([metres for _, _, metres in found], default=0):.0f} m in a straight line")
 diff --git a/walking/merge_walk_graphs.py b/walking/merge_walk_graphs.py
-index 8e3fee8..39dde18 100644
+index 8e3fee8..4349212 100644
 --- a/walking/merge_walk_graphs.py
 +++ b/walking/merge_walk_graphs.py
-@@ -78,6 +78,12 @@ coordinates.astype("<i4").tofile(f"{output_folder}/node_latitude_longitude.bin")
+@@ -15,6 +15,7 @@ MISSING = np.iinfo(np.int32).max
+ second_folder, first_folders, margin, output_folder = sys.argv[1:5]
+ first_folders = first_folders.split(",")
+ import os
++import shutil
+ 
+ os.makedirs(output_folder, exist_ok=True)
+ 
+@@ -78,6 +79,9 @@ coordinates.astype("<i4").tofile(f"{output_folder}/node_latitude_longitude.bin")
  offsets.astype("<u4").tofile(f"{output_folder}/edge_offsets.bin")
  target[order].astype("<u4").tofile(f"{output_folder}/edge_targets.bin")
  both[order].astype("<u4").tofile(f"{output_folder}/edge_centimetres.bin")
-+# the houses of both, where the walks of a tile start (build_walking_tables); a house on the border may be in both files
-+houses = [np.fromfile(f"{folder}/houses.bin", "<i4").reshape(-1, 2) for folder in (second_folder, *first_folders) if os.path.exists(f"{folder}/houses.bin")]
-+if houses:
-+    houses = np.concatenate(houses)
-+    houses = houses[(houses >= box[:2]).all(axis=1) & (houses <= box[2:]).all(axis=1)]
-+    np.unique(houses, axis=0).astype("<i4").tofile(f"{output_folder}/houses.bin")
++# the houses of the country itself, where the walks of its tiles start (build_walking_tables)
++if os.path.exists(f"{second_folder}/houses.bin"):
++    shutil.copyfile(f"{second_folder}/houses.bin", f"{output_folder}/houses.bin")
  made_from = []
  for folder in (second_folder, *first_folders):
      about = json.load(open(f"{folder}/graph.json"))
 diff --git a/walking/src/bin/build_walking_tables.rs b/walking/src/bin/build_walking_tables.rs
-index 36462ac..a14e3f9 100644
+index 1434d0e..aa4ec23 100644
 --- a/walking/src/bin/build_walking_tables.rs
 +++ b/walking/src/bin/build_walking_tables.rs
-@@ -4,6 +4,8 @@
+@@ -4,12 +4,15 @@
  //!   2. for every station its footpath neighbours within 500 m;
  //!   3. with <stations.bin>.lines beside the stations (station_lines): farther stops and footpaths where a line calls that calls at no nearer one.
  //!
@@ -157,52 +450,220 @@ index 36462ac..a14e3f9 100644
  //! Usage: build_walking_tables <graph folder> <tiles.bin> <stations.bin> <output folder> [--option value ...]
  //!
  //! tiles.bin:    one record per tile:    u64 H3 id, f64 latitude, f64 longitude.
-@@ -215,6 +217,33 @@ fn without_bends(graph: &WalkGraph, keep: &[u64]) -> (WalkGraph, Vec<u32>) {
+ //! stations.bin: one record per station: f64 latitude, f64 longitude, u64 flags (bit 0 = train station; bits 1 to 4 = served on Monday–Thursday, Friday, Saturday, Sunday).
+ //! The output layout is documented in walking/README.md.
+ 
++use h3o::{CellIndex, LatLng, Resolution};
+ use rayon::prelude::*;
+ use std::cmp::Reverse;
+ use std::collections::{BinaryHeap, HashMap};
+@@ -215,6 +218,146 @@ fn without_bends(graph: &WalkGraph, keep: &[u64]) -> (WalkGraph, Vec<u32>) {
  const TILE_WAYS: usize = 10;
  const TILE_WAY_LIMIT_CENTIMETRES: u32 = 400_000;
  
-+/// Where the walks of a tile start: the house nearest to the average position of the tile's houses (houses.bin of the graph folder: i32 latitude,
-+/// i32 longitude per house). The middle of a tile may lie in a field or behind a railway. A tile without houses starts at its middle.
-+/// Small tiles come first; a house in none of them counts for a larger tile. The reach is a little less than half the width of a tile of that size
-+/// in Europe, so that the start does not depend on which other tiles are in the list.
-+fn tile_starts(h3: &[u64], latitude: &[i32], longitude: &[i32], houses: &[[i32; 2]]) -> (Vec<i32>, Vec<i32>, usize) {
-+    const REACH: [(u64, f64); 2] = [(9, 16_500.0), (8, 43_500.0)]; // H3 resolution, centimetres
-+    let grids = REACH.map(|(resolution, reach)| (PointGrid::build(latitude, longitude, |tile| (h3[tile] >> 52) & 15 == resolution), reach));
-+    let mut of_tile: Vec<(u32, i32, i32)> = houses
-+        .par_iter()
-+        .filter_map(|&[house_latitude, house_longitude]| {
-+            grids.iter().find_map(|(grid, reach)| grid.nearest(house_latitude, house_longitude, latitude, longitude, 1, *reach).first().map(|&(_, tile)| (tile, house_latitude, house_longitude)))
-+        })
-+        .collect();
-+    of_tile.par_sort_unstable();
-+    of_tile.dedup();
-+    let (mut start_latitude, mut start_longitude, mut with_houses) = (latitude.to_vec(), longitude.to_vec(), 0);
-+    for group in of_tile.chunk_by(|one, other| one.0 == other.0) {
-+        let average = |number: fn(&(u32, i32, i32)) -> i32| (group.iter().map(|house| number(house) as i64).sum::<i64>() / group.len() as i64) as i32;
-+        let (middle_latitude, middle_longitude) = (average(|house| house.1), average(|house| house.2));
-+        let away = |house: &(u32, i32, i32)| distance_centimetres(house.1, house.2, middle_latitude, middle_longitude);
-+        let start = group.iter().min_by(|one, other| away(one).total_cmp(&away(other))).unwrap();
-+        (start_latitude[start.0 as usize], start_longitude[start.0 as usize]) = (start.1, start.2);
-+        with_houses += 1;
++/// Where the walks of a tile start: the average position of its houses (houses.bin of the graph folder: i32 latitude, i32 longitude per house).
++/// The middle of a tile may lie in a field or behind a railway. A tile without houses starts at its middle.
++/// A tile is a cell of H3, and its houses are those inside the cell. So the start depends on the tile's own number, its middle and the houses only,
++/// not on which other tiles are in the list.
++struct TileHouses {
++    offsets: Vec<u32>,
++    houses: Vec<[i32; 2]>,
++}
++
++impl TileHouses {
++    fn build(h3: &[u64], houses: &[[i32; 2]]) -> TileHouses {
++        let tile_of: HashMap<u64, u32> = h3.iter().enumerate().map(|(tile, &cell)| (cell, tile as u32)).collect();
++        let mut sizes: Vec<Resolution> = h3.iter().filter_map(|&cell| CellIndex::try_from(cell).ok()).map(|cell| cell.resolution()).collect();
++        sizes.sort_unstable();
++        sizes.dedup();
++        let tiles_of = |&house: &[i32; 2]| {
++            let place = LatLng::new(house[0] as f64 / 1e7, house[1] as f64 / 1e7).unwrap();
++            sizes.iter().filter_map(|&size| tile_of.get(&u64::from(place.to_cell(size))).map(|&tile| (tile, house))).collect::<Vec<_>>()
++        };
++        let mut of_tile: Vec<(u32, [i32; 2])> = houses.par_iter().flat_map_iter(tiles_of).collect();
++        of_tile.par_sort_unstable();
++        of_tile.dedup();
++        let mut offsets = vec![0u32; h3.len() + 1];
++        for &(tile, _) in &of_tile {
++            offsets[tile as usize + 1] += 1;
++        }
++        for tile in 0..h3.len() {
++            offsets[tile + 1] += offsets[tile];
++        }
++        TileHouses { offsets, houses: of_tile.into_iter().map(|(_, house)| house).collect() }
 +    }
-+    (start_latitude, start_longitude, with_houses)
++
++    fn of(&self, tile: usize) -> &[[i32; 2]] {
++        &self.houses[self.offsets[tile] as usize..self.offsets[tile + 1] as usize]
++    }
++
++    fn start(&self, tile: usize) -> Option<[i32; 2]> {
++        let houses = self.of(tile);
++        let average = |axis: usize| (houses.iter().map(|house| house[axis] as i64).sum::<i64>() / houses.len() as i64) as i32;
++        (!houses.is_empty()).then(|| [average(0), average(1)])
++    }
++}
++
++/// Starts are kept in steps of 1e-5 degrees, about a metre, as walking/tile_starts.py delivers them: then a link starts exactly where its countries do.
++fn whole_steps(place: [i32; 2]) -> [i32; 2] {
++    place.map(|degrees| (degrees as f64 / 100.0).round() as i32 * 100)
++}
++
++/// How far a start has to be able to walk to count as connected with its surroundings.
++const NEARBY_CENTIMETRES: u32 = 150_000;
++/// So many houses of a tile, evenly picked, say on which paths it lies.
++const VOTING_HOUSES: usize = 40;
++/// With fewer houses than this the paths around count as well.
++const FEW_HOUSES: usize = 5;
++
++/// The nodes within NEARBY_CENTIMETRES of a node; `stop` may end the search early. A map, not an array: these searches are short and many.
++fn nodes_nearby(graph: &WalkGraph, start: u32, mut stop: impl FnMut(u32) -> bool) -> HashMap<u32, u32> {
++    let mut distance = HashMap::from([(start, 0)]);
++    let mut queue = BinaryHeap::from([Reverse((0u32, start))]);
++    while let Some(Reverse((centimetres, node))) = queue.pop() {
++        if centimetres > distance[&node] {
++            continue;
++        }
++        if stop(node) {
++            break;
++        }
++        for slot in graph.edge_offsets[node as usize] as usize..graph.edge_offsets[node as usize + 1] as usize {
++            let (target, reached) = (graph.edge_targets[slot], centimetres + graph.edge_centimetres[slot]);
++            if reached <= NEARBY_CENTIMETRES && distance.get(&target).map_or(true, |&known| reached < known) {
++                distance.insert(target, reached);
++                queue.push(Reverse((reached, target)));
++            }
++        }
++    }
++    distance
++}
++
++/// A path that ends blind nearby can belong to a large piece of the network all the same, by a way of many kilometres. So a start moves
++/// - to the paths where most houses of the tile are, when they are the larger part and less than half of the houses are near the start on foot;
++/// - in a tile with few houses: when no station is near on foot, to the nearest path (150 m farther at most) with five times the paths around it.
++/// `nearest_path`: up to so many usable nodes within so many centimetres of a place, the nearest first. Returns the new place if it moves.
++fn better_connected(
++    graph: &WalkGraph, mut place: [i32; 2], node: u32, snap: u32, houses: &[[i32; 2]], is_station: impl Fn(u32) -> bool,
++    nearest_path: impl Fn([i32; 2], usize, f64) -> Vec<(f64, u32)>,
++) -> Option<[i32; 2]> {
++    let (mut node, mut snap, mut has_moved) = (node, snap, false);
++    let step = houses.len().div_ceil(VOTING_HOUSES).max(1);
++    let mut voters: Vec<([i32; 2], f64, u32)> = houses.iter().step_by(step).filter_map(|&house| nearest_path(house, 1, 1e9).first().map(|&(metres, node)| (house, metres, node))).collect();
++    let voter_count = voters.len();
++    if voter_count > 0 {
++        let mut wanted: HashMap<u32, usize> = HashMap::new();
++        voters.iter().for_each(|voter| *wanted.entry(voter.2).or_default() += 1);
++        let mut near = 0;
++        nodes_nearby(graph, node, |at| {
++            near += wanted.get(&at).copied().unwrap_or(0);
++            2 * near >= voter_count
++        });
++        if 2 * near < voter_count {
++            let away = |house: [i32; 2]| distance_centimetres(house[0], house[1], place[0], place[1]);
++            voters.sort_by(|one, other| away(one.0).total_cmp(&away(other.0)));
++            let mut most = near;
++            let mut best = None;
++            while voters.len() > most {
++                let (house, centimetres, first) = voters[0];
++                let around = nodes_nearby(graph, first, |_| false);
++                let before = voters.len();
++                voters.retain(|voter| !around.contains_key(&voter.2));
++                if before - voters.len() > most {
++                    (most, best) = (before - voters.len(), Some((house, first, centimetres.round() as u32)));
++                }
++            }
++            if let Some(found) = best {
++                ((place, node, snap), has_moved) = (found, true);
++            }
++        }
++    }
++    if houses.len() < FEW_HOUSES {
++        let paths = nearest_path(place, usize::MAX, (snap as f64 + 15_000.0).min(50_000.0));
++        let mut waiting: std::collections::HashSet<u32> = paths.iter().map(|path| path.1).collect();
++        let mut has_station = false;
++        let around = nodes_nearby(graph, node, |at| {
++            has_station |= is_station(at);
++            waiting.remove(&at);
++            has_station || waiting.is_empty()
++        });
++        if !has_station && !waiting.is_empty() {
++            for (_, other) in paths {
++                if waiting.contains(&other) {
++                    let there = nodes_nearby(graph, other, |_| false);
++                    if there.len() >= 5 * around.len() {
++                        return Some([graph.node_latitude[other as usize], graph.node_longitude[other as usize]]);
++                    }
++                    waiting.retain(|path| !there.contains_key(path));
++                }
++            }
++        }
++    }
++    has_moved.then_some(place)
 +}
 +
  /// Which stations (or tiles) sit on which graph node.
  struct NodeOccupants {
      occupied: Vec<u64>,
-@@ -484,7 +513,13 @@ fn main() {
+@@ -490,7 +633,61 @@ fn main() {
          (found.iter().map(|pair| pair.0).collect(), found.iter().map(|pair| pair.1).collect())
      };
-     let (station_node, station_snap) = snap(&station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
--    let (tile_node, tile_snap) = snap(&tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
+     let (station_node, station_snap) = snap(&node_grid, &station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
+-    let (tile_node, tile_snap) = snap(tile_grid.as_ref().unwrap_or(&node_grid), &tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
 +    let houses_path = graph_folder.join("houses.bin");
 +    let houses: Vec<[i32; 2]> = if houses_path.exists() { read_array(&houses_path) } else { Vec::new() };
 +    let h3: Vec<u64> = tile_records.iter().map(|record| record[0]).collect();
-+    let (start_latitude, start_longitude, tiles_with_houses) = tile_starts(&h3, &tile_latitude, &tile_longitude, &houses);
-+    eprintln!("{:.0} s: {} of {} tiles start at a house ({} houses in {})", start.elapsed().as_secs_f64(), tiles_with_houses, tile_count, houses.len(), houses_path.display());
-+    drop(houses);
-+    let (tile_node, tile_snap) = snap(&start_latitude, &start_longitude, settings.tile_snap_limit_centimetres);
++    let tile_houses = TileHouses::build(&h3, &houses);
++    // tile_starts.bin of the graph folder, where there is one: starts that the build of a country has chosen, for the tiles in it (links, single walks).
++    // u64 tile; i32 latitude, i32 longitude of the start; the same of its path node where that is not simply the nearest (no_tile_starts.bin), else MISSING_COORDINATE
++    let given: HashMap<u64, [[i32; 2]; 2]> = match graph_folder.join("tile_starts.bin") {
++        path if path.exists() => read_array::<[u64; 3]>(&path).into_iter().map(|[cell, start, node]| (cell, [start, node].map(|place| [place as u32 as i32, (place >> 32) as u32 as i32]))).collect(),
++        _ => HashMap::new(),
++    };
++    let start_grid = tile_grid.as_ref().unwrap_or(&node_grid);
++    let mut starts: Vec<[i32; 2]> = (0..tile_count)
++        .into_par_iter()
++        .map(|tile| given.get(&h3[tile]).map(|place| place[0]).or_else(|| tile_houses.start(tile).map(whole_steps)).unwrap_or([tile_latitude[tile], tile_longitude[tile]]))
++        .collect();
++    let snap_starts = |starts: &[[i32; 2]]| {
++        let (latitude, longitude): (Vec<i32>, Vec<i32>) = starts.iter().map(|&[latitude, longitude]| (latitude, longitude)).unzip();
++        snap(start_grid, &latitude, &longitude, settings.tile_snap_limit_centimetres)
++    };
++    let (mut tile_node, mut tile_snap) = snap_starts(&starts);
++    let mut moved_count = 0;
++    if !houses.is_empty() {
++        let served_node: std::collections::HashSet<u32> = (0..station_count).filter(|&station| station_served[station] != 0).map(|station| station_node[station]).collect();
++        let nearest_path = |place: [i32; 2], wanted: usize, limit: f64| start_grid.nearest(place[0], place[1], &graph.node_latitude, &graph.node_longitude, wanted, limit.min(settings.tile_snap_limit_centimetres));
++        let moved: Vec<(usize, [i32; 2])> = (0..tile_count)
++            .into_par_iter()
++            .filter(|&tile| tile_node[tile] != UNREACHED && !given.contains_key(&h3[tile]) && CellIndex::try_from(h3[tile]).is_ok())          // time_walks.py asks for places that are no tiles, too
++            .filter_map(|tile| better_connected(&graph, starts[tile], tile_node[tile], tile_snap[tile], tile_houses.of(tile), |node| served_node.contains(&node), nearest_path).map(|place| (tile, place)))
++            .collect();
++        moved_count = moved.len();
++        for (tile, place) in moved {
++            starts[tile] = whole_steps(place);
++        }
++        (tile_node, tile_snap) = snap_starts(&starts);
++    }
++    for tile in 0..tile_count {
++        let Some(&[start, node]) = given.get(&h3[tile]).filter(|place| place[1][0] != MISSING_COORDINATE) else { continue };
++        if let Some(&(_, same)) = node_grid.nearest(node[0], node[1], &graph.node_latitude, &graph.node_longitude, 1, 100.0).first() {
++            (tile_node[tile], tile_snap[tile]) = (same, distance_centimetres(start[0], start[1], node[0], node[1]).round() as u32);
++        }
++    }
++    let chosen_node = |tile: usize| match tile_node[tile] {
++        UNREACHED => [MISSING_COORDINATE; 2],
++        node if node_grid.nearest(starts[tile][0], starts[tile][1], &graph.node_latitude, &graph.node_longitude, 1, 1e9).first().is_some_and(|nearest| nearest.1 == node) => [MISSING_COORDINATE; 2],
++        node => [graph.node_latitude[node as usize], graph.node_longitude[node as usize]],
++    };
++    // tile_starts.bin as above, for walking/tile_starts.py
++    let packed = |place: [i32; 2]| place[0] as u32 as u64 | (place[1] as u32 as u64) << 32;
++    let chosen: Vec<[u64; 3]> = (0..tile_count).into_par_iter().map(|tile| [h3[tile], packed(starts[tile]), packed(if tile_grid.is_some() { chosen_node(tile) } else { [MISSING_COORDINATE; 2] })]).collect();
++    write_array(&output_folder.join("tile_starts.bin"), &chosen);
++    eprintln!(
++        "{:.0} s: {} of {} tiles start where their houses are ({} houses in {}); {} starts moved to better connected paths; {} starts given",
++        start.elapsed().as_secs_f64(), (0..tile_count).filter(|&tile| !tile_houses.of(tile).is_empty()).count(), tile_count, houses.len(), houses_path.display(), moved_count, given.len()
++    );
++    drop((houses, tile_houses, given));
      drop(node_grid);
      let snapped_station_count = station_node.iter().filter(|&&node| node != UNREACHED).count();
      let snapped_tile_count = tile_node.iter().filter(|&&node| node != UNREACHED).count();
@@ -308,3 +769,77 @@ index d712a27..e8a3e63 100644
      let missing_node_count = node_coordinates.iter().step_by(2).filter(|&&latitude| latitude == MISSING_COORDINATE).count();
      eprintln!("pass 3 done after {:.0} s: {} nodes, {} without coordinates in the extract", start.elapsed().as_secs_f64(), node_count, missing_node_count);
  
+diff --git a/walking/tile_starts.py b/walking/tile_starts.py
+new file mode 100644
+index 0000000..2a21fe9
+--- /dev/null
++++ b/walking/tile_starts.py
+@@ -0,0 +1,68 @@
++"""Where the walks of the tiles start (near their houses, not at their middles), small enough to be delivered with a country.
++
++  python3 -I walking/tile_starts.py pack   <tile_starts.bin of a tables folder> <output file>
++  python3 -I walking/tile_starts.py unpack <graph folder> <packed file> ...
++
++build_walking_tables chooses the starts from the houses of the country's own graph and writes tile_starts.bin beside the tables. A graph put together
++from border strips has no houses: "unpack" puts the starts of all countries of a link into its folder, and build_walking_tables takes them from there.
++Tiles that start at their middle are not in the packed file. Where a tile may not begin on the nearest path (own_starts.py), the file names the node it is tied to. Nothing is lost: starts are whole steps of 1e-5 degrees. Needs `pip install h3`.
++"""
++import os
++import sys
++
++import h3
++import numpy as np
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
++from container import read_container, write_container
++
++START = np.dtype([("h3", "<u8"), ("latitude", "<i4"), ("longitude", "<i4"), ("node_latitude", "<i4"), ("node_longitude", "<i4")])
++MISSING = np.iinfo(np.int32).min          # no node of its own: the start is tied to the nearest path
++STEP = 100          # 1e-5 degrees
++
++
++def middles(cells):
++    return np.round(np.array([h3.cell_to_latlng(h3.int_to_str(cell)) for cell in cells.tolist()]).reshape(-1, 2) * 1e7).astype(np.int64)
++
++
++def pack(path, output):
++    starts = np.sort(np.fromfile(path, dtype=START), order="h3")
++    middle, place = middles(starts["h3"]), np.column_stack([starts["latitude"], starts["longitude"]]).astype(np.int64)
++    tied = starts["node_latitude"] != MISSING
++    at_middle = np.abs(place - middle).max(axis=1) <= 10
++    packed = ~at_middle | tied
++    place[at_middle] = middle[at_middle] // STEP * STEP          # zero steps
++    starts, middle, place, at_middle = starts[packed], middle[packed], place[packed], at_middle[packed]
++    assert not (place % STEP).any(), "a start is not in whole steps"
++    steps = place // STEP - middle // STEP
++    assert len(steps) == 0 or np.abs(steps).max() < 32768
++    streams = {f"tile_{index}": ((np.diff(starts["h3"], prepend=np.uint64(0)) >> np.uint64(8 * index)) & np.uint64(255)).astype("u1") for index in range(8)}
++    for axis, name in enumerate(("latitude", "longitude")):
++        values = (steps[:, axis] << 1) ^ (steps[:, axis] >> 63)
++        streams.update({f"{name}_{index}": ((values >> (8 * index)) & 255).astype("u1") for index in range(2)})
++    tied = np.flatnonzero(starts["node_latitude"] != MISSING)
++    streams.update({"at_middle": np.flatnonzero(at_middle).astype("<u4"), "tied": tied.astype("<u4"), "node_latitude": starts["node_latitude"][tied].astype("<i4"), "node_longitude": starts["node_longitude"][tied].astype("<i4")})
++    print(f"{len(starts):,} of {len(packed):,} tiles do not simply start at their middle; {write_container(output, 'tile starts', streams, True):,} bytes")
++
++
++def unpack(folder, paths):
++    parts = [np.zeros(0, dtype=START)]
++    for path in paths:
++        streams = read_container(path)[1]
++        starts = np.zeros(len(streams["tile_0"]), dtype=START)
++        starts["h3"] = np.cumsum(sum(streams[f"tile_{index}"].astype(np.uint64) << np.uint64(8 * index) for index in range(8)))
++        middle = middles(starts["h3"])
++        for axis, name in enumerate(("latitude", "longitude")):
++            values = streams[f"{name}_0"].astype(np.int64) | streams[f"{name}_1"].astype(np.int64) << 8
++            starts[name] = (middle[:, axis] // STEP + ((values >> 1) ^ -(values & 1))) * STEP
++        starts["latitude"][streams["at_middle"]], starts["longitude"][streams["at_middle"]] = middle[streams["at_middle"]].T
++        starts["node_latitude"] = starts["node_longitude"] = MISSING
++        starts["node_latitude"][streams["tied"]], starts["node_longitude"][streams["tied"]] = streams["node_latitude"], streams["node_longitude"]
++        parts.append(starts)
++    starts = np.concatenate(parts)
++    starts[np.unique(starts["h3"], return_index=True)[1]].tofile(f"{folder}/tile_starts.bin")
++    print(f"{len(starts):,} starts")
++
++
++if __name__ == "__main__":
++    pack(*sys.argv[2:4]) if sys.argv[1] == "pack" else unpack(sys.argv[2], sys.argv[3:])
