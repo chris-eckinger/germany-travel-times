@@ -70,6 +70,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **64. First light** | a new telescope is tried out in a fixed order before anybody observes with it | **Three faults found, repair ready.** An iPhone opened sideways gets a laptop's limits (200 instead of 8 MB kept, three helpers instead of two); its menu has 22 pixels left; with Windows' high contrast the legend has no colours. Translation and the back button are fine |
 | **65. The epoch** | every star catalogue says for which date its positions hold | **A pattern found, one line suggested.** In Germany 25 and 26 December and 1 January run like a Sunday; 24 and 31 December like a Saturday until about 15:00, then the buses thin out. The page does not say this near the map |
 | **66. The mirror test** | null tests: a comparison whose result must be zero; turned round, the motions of the stars should look the same | **Passed: the timetables are sound.** Trains need the same time there and back, apart from reasons one can name. A bus that crawls one way only: about 0.1% of the trips in Germany, few in most countries. Four stops are worth a look |
+| **67. Farther, but sooner** | unknown distances are explained with known ones | **Promising; picture, not built.** One line on the card: "Mannheim, 3 times as far away, is quicker to reach: 2 h 11". Silent under an hour, true for about half of the homes at 1½ to 2 hours from Frankfurt or Bamberg |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2223,6 +2224,43 @@ My reading: the bus waits at the main stop, and the file counts the wait as driv
 
 **Verdict.** No repair needed; good news about the timetables. As a check before publishing it would take under a minute per country, but idea 56 finds more that matters.
 
+## 67. Farther, but sooner: a known city beside an unknown spot (promising; picture, not built)
+
+![The card today, and with the line](astro-physics/farther_sooner.jpg)
+
+**Principle.** Planetariums and schools explain distances nobody can imagine by ones people know, with models to walk along ([Thousand-Yard Model](https://noirlab.edu/public/products/educational-programs/eduprog032), search excerpt). Outside astronomy the effect has been measured: a sentence such as "about the size of Texas" beside a number substantially improved what people remembered, estimated and noticed as wrong, in three experiments with over 3,200 people ([Barrio, Goldstein and Hofman 2016](https://microsoft.com/en-us/research/?p=215388)); a later study found an effect that still held after six weeks ([Riederer, Hofman and Goldstein 2018](https://www.microsoft.com/en-us/research/?p=594019)). Both abstracts and search excerpts only. Searches in Japanese and Russian found models, but no measurements.
+
+**Here.** "2 h 31" says little to somebody who does not know the area. "Mannheim, 3 times as far away, is quicker to reach" says at once that this is an awkward spot.
+
+**What is different from the first attempt.** "About as long as to Fulda" had been dropped here and in `ideas/living-navigation.md` (section 6), because a well-known town with the same time is rarely there under 2 hours. This line needs no equal time, only a city that is much farther and still quicker.
+
+**Trial** (`farther_sooner.js`, `farther_sooner.py`; page of c5d0fa03, Monday to Thursday, usual hours). 1,500 homes drawn by residents, 5 to 100 km from the place; 38 well-known cities in and around Germany, of which 32 or 33 had a time. How often is one of them at least twice as far away and at least 3 minutes quicker?
+
+| From | under 1 h | 1 to 1½ h | 1½ to 2 h | 2 to 3 h | over 3 h |
+|---|---|---|---|---|---|
+| Frankfurt | 5% | 28% | 49% | 61% | 100% |
+| Göttingen | 0% | 40% | 28% | 75% | 100% |
+| Bamberg | 0% | 6% | 51% | 85% | 100% |
+| Hamburg | 0% | 0% | 32% | 48% | 100% |
+| Freiburg | 0% | 0% | 24% | 79% | 100% |
+| Passau | 0% | 0% | 0% | 0% | 97% |
+
+Examples: from Frankfurt 50 km take 122 minutes, Cologne (153 km) 94. From Hamburg 38 km take 123 minutes, Hanover (132 km) 101.
+
+**So it speaks where a time surprises** and is silent where homes are usually chosen, close by and quick to reach.
+
+**In the page.** The times are there already once the city has been calculated, and so is a list of cities (`web/cities.json`). The city should be the best known, not the farthest; at least twice as far; the line only when both times are final. With several places it would have to compare averages, which I did not try.
+
+**Would a visitor notice it, and miss it?** Notice yes, I think: it is a sentence to tell others. Miss it: no.
+
+**Where it breaks down.**
+- The time to a city is the time to its middle, near the main station; the other one goes to somebody's home. That is unfair to the home, though it is what the traveller lives through.
+- Whoever does not know Mannheim learns nothing. Abroad the list needs that country's cities.
+- One more line on a card for which many lines have been proposed. It could take the place of another one, not stand beside all.
+- The six places are all in Germany. Nobody has read the sentence yet; the studies are about numbers in the news, not about maps.
+
+**Verdict.** A suggestion for the owner: it serves the feeling, not the exact time.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2287,6 +2325,8 @@ My reading: the bus waits at the main stop, and the file counts the wait as driv
 | Rahab Lacroix and others 2026, telescope nights ([2603.18730](https://arxiv.org/abs/2603.18730)) | in full | idea 55 |
 | Bucur 2022, constellation line figures ([2110.12329](https://arxiv.org/abs/2110.12329)) | introduction and first results | no trial: pictures of this kind exist here and on other branches |
 | Bayer and Spergel 2026, null tests on many measurements ([2610.40167](https://arxiv.org/abs/2610.40167)) | main text in large parts | idea 66 |
+| Barrio and others 2016, Riederer and others 2018, comparisons beside numbers | abstracts and search excerpts; the full texts were not found | idea 67 |
+| How people understand sizes in science ([Tretter, Jones and Minogue 2006](https://doi.org/10.1002/tea.20155)) | search excerpt | a related abstract: relative sizes are judged better than absolute ones |
 | Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
 | Redelmeier, Staples 2024, fatal crashes around the eclipse of 2017 ([PMC10964155](https://pmc.ncbi.nlm.nih.gov/articles/PMC10964155)) | text in full, figures not | idea 57: leave a margin |
@@ -2445,6 +2485,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `first_light.js`, `phone_rule.js`, `trials/first-light/first-light.patch` | 64: phone sideways, high contrast, translation, back button, limits by device; the repair |
 | `holiday.py`, `holiday_hours.py` | 65: which kind of day a holiday follows; trips per hour on Christmas Eve |
 | `mirror.py`, `mirror_slow.py` | 66: ride times there and back; buses that crawl one way only |
+| `farther_sooner.js`, `farther_sooner.py`, `farther_sooner.jpg` | 67: how often a known city is much farther and still quicker |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
