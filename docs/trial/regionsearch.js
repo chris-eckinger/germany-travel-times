@@ -288,6 +288,13 @@ function accessOfPlace(tile) {
   return access;
 }
 
+// The place's walks in the numbers of the group of tiles between regions; null when it has none to a station of that group.
+function accessBetween(access) {
+  const stations = [], seconds = [];
+  groups[regions.regions.length].global.forEach((station, number) => { const own = access.get(regionOfStation[station]), at = own ? own.stations.indexOf(numberInRegion[station]) : -1; if (at >= 0) { stations.push(number); seconds.push(own.seconds[at]); } });
+  return stations.length ? { stations, seconds } : null;
+}
+
 async function calculate(message) {
   const { identifier, tile } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, between = regions.regions.length;
   const direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessOfPlace(tile);
@@ -383,7 +390,7 @@ async function calculate(message) {
   }
 
   // 4. The tiles between regions.
-  if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, mostEntries: groups[between].mostEntries })).minutes);
+  if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, access: accessBetween(access), mostEntries: groups[between].mostEntries })).minutes);
   const all = seconds(), share = searchSeconds / Math.max(searchSeconds + tilesSeconds, 1e-9);     // the helpers work side by side: their times stand for shares
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
   report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes(), ...(joins.size ? { rounds } : {}) }, [minutes.buffer]);

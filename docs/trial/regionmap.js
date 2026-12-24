@@ -619,7 +619,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (one.isLookedUp) { for (const [part, times] of raw.entries()) if (times && !one.raw[part]) one.raw[part] = times; return; }      // the store was slow and a search is under way: these are final already
     Object.assign(one, { raw, keptParts: parts, isPart: true, isLookedUp: true, position: about.position, isHome: about.isHome, access: about.access }); announcePlace(one);
   }
-  const announcePlace = (one) => workers.forEach((worker, number) => worker.postMessage({ type: "place", place: one.identifier, position: one.position, direction: one.job.direction, isHome: one.isHome, worksOutWalks: number === one.identifier % workers.length }));
+  const announcePlace = (one) => workers.forEach((worker, number) => worker.postMessage({ type: "place", place: one.identifier, position: one.position, access: one.access, direction: one.job.direction, isHome: one.isHome, worksOutWalks: number === one.identifier % workers.length }));
 
   // Only once the sets are known: a worker would wait for them, and everything behind it too.
   function askAccess(one) { const region = regionOf(one.job.tile); loadingRegions().then(() => workerFor(region).postMessage({ type: "accessOf", place: one.identifier, region, candidates: [[positionOf(one.job.tile), isSmallTile(one.job.tile) ? 9 : 8]] })).catch((error) => fail(error.message || error)); }
