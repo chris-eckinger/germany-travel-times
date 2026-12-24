@@ -186,10 +186,14 @@ The same list and view, region map without drawing, Chromium, one run each; phon
 | Highest memory of the page's process, anew | 1,759 MB | 1,487 MB |
 | The same, once more | 373 MB | 329 MB |
 
-Stored: 5.5 MB for all of Germany from far away, 8.3 MB with the Berlin area. Limits: 40 MB for a list (15 on phones); 600 MB for all kept searches and lists together (200 on phones), and never more than half of what the browser would still give. When a list is too large, what was seen longest ago goes; when the store is full, the search or list used longest ago.
+Stored: 5.5 MB for all of Germany from far away, 8.3 MB with the Berlin area. Limits: 40 MB for a list (first 15 on phones, which was too little for 49 places: 17 MB); 600 MB for all kept searches and lists together (200 on phones), and never more than half of what the browser would still give. When a list is too large, what was seen longest ago goes; when the store is full, the search or list used longest ago.
 
-When it is out of date: the marks of the map's files, of the timetables and of the additional sets decide, as for kept searches; the lists have no mark of their own. If an additional set cannot be loaded in a visit, that visit has another version, and what was kept before is removed.
+When it is out of date: the marks of the map's files, of the timetables and of the additional sets decide, as for kept searches; the lists have no mark of their own. If an additional set cannot be loaded in a visit, that visit uses and stores nothing, and what was kept stays for the next one.
 
 A list that is left before it is complete keeps its finished part, also when the page is hidden: of all of Germany the first 20 of 96 pieces were there after 31 s, and after 0.5 s when coming back. If the browser is closed at once, that part can be lost.
 
-Reading: a kept list is read in one go and unpacked by writing the bytes straight into the browser's unpacking stream (`readAtOnce()` and `inflate()` in `web/keptsearches.js`, both from the measurements of the browser technology research in WebKit, where every single Blob takes about 0.2 s). For a list these are 5 to 8 MB in memory, at most 40 (15 on phones). In Chromium the times stay the same (0.6 s, phone size 0.9 s). For lists not yet measured in WebKit.
+Reading: a kept list is read in one go and unpacked by writing the bytes straight into the browser's unpacking stream, because in WebKit every single Blob takes about 0.2 s (measured by the browser technology research). In Chromium the times stay the same.
+
+### On the published page (step A, and the patch for step B)
+
+`trials/kept-lists` has the patch, the measurements and what is open. In short, 49 places, later visits: phone size in Chromium 2.6 to 3.8 s instead of 31 to 34; WebKit 4.5 to 5.9 s and always from the storage, instead of 62 to 71 s in three of four visits. The causes were a limit that was too small for phones, and a storage that answers later than the page waited.

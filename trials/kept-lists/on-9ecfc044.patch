@@ -1,0 +1,461 @@
+--- a/web/README.md
++++ b/web/README.md
+@@ -40,7 +40,7 @@
+ | `listmap.js`, `listwork.js` | Long lists on the region map: above 12 places (6 on phones) only sums per tile are kept. The first is the page's half, the second the tile worker's. Needs the kept lists of the search by regions |
+ | `regionsets.js` | Additional sets (Paris and Lyon) on the region map: opens their files and joins their stops and walks with the general ones in the browser. If a file of a set is missing or made for other files, the map goes on without the set and the page says so |
+ | `keptsearches.js` | The store for finished searches of the region map (`regionmap.js`): each place's packed times at all stations, about 10 MB, exact. At most 600 MB (200 on phones, and never more than half of what the browser still gives), used longest ago goes first, other versions are removed at the start, several tabs at once are fine. |
+-| `keptlists.js` | The sums of long lists kept between visits, one entry per list in the store of `keptsearches.js`: per region and class the exact sums and gaps, packed by the tile workers. Read when they come into view, added to 1.5 s after the view is complete, and with what is finished when the list changes or the page is hidden; at most 40 MB per list (15 on phones), what was seen longest ago goes first. |
++| `keptlists.js` | The sums of long lists kept between visits, one entry per list in the store of `keptsearches.js`: per region and class the exact sums and gaps, packed by the tile workers. Read in one go, unpacked when they come into view, added to 1.5 s after the view is complete, and with what is finished when the list changes or the page is hidden; at most 40 MB per list, what was seen longest ago goes first. |
+ | `keptpicture.js` | The colours of the map as it stood last, one entry of 20 to 50 KB in the store of `keptsearches.js`: at the next visit they stand on the map until the values are there. Shown only for exactly the same places, weights, day, direction and filter. |
+ | `lists.json` | The prestored lists of places: per list a name, per place a name, the station it stands for and that station's coordinates (weight optional, 1 when absent). The page takes the tile that contains the point, so the file holds no station numbers and survives a new timetable. |
+ | `worker.js` | The WebAssembly engine: loads the tables of one kind of day, runs a calculation, returns 24 hourly minutes per tile. The page may run several of these workers side by side. |
+--- a/web/data.js
++++ b/web/data.js
+@@ -187,13 +187,31 @@
+ 
+ function storedBytesOf(container, stream) { return new Uint8Array(container.buffer, stream.offset, stream.storedBytes); }
+ 
++// Sends bytes through a packing or unpacking stream; gives what comes out, as a stream. Not by way of a Blob: WebKit reads one like a file, which
++// is slow there, and "The I/O read operation failed", seen once while the machine was busy, may come from that. In portions, so that little waits in between.
++const PORTION_BYTES = 262144;
++export function sendThrough(stream, ...parts) {
++  const writer = stream.writable.getWriter();
++  (async () => {
++    for (const part of parts) { const bytes = new Uint8Array(part.buffer || part, part.byteOffset || 0, part.byteLength); for (let at = 0; at < bytes.length; at += PORTION_BYTES) { await writer.ready; await writer.write(bytes.subarray(at, at + PORTION_BYTES)); } }
++    await writer.close();
++  })().catch(() => {});                                                          // a failure shows where the other end is read
++  return stream.readable;
++}
++
+ // Unpacks one stream piece by piece and hands each piece to write(bytes, position). Keeps no second copy of the stream.
+ export async function unpackStreamInto(container, name, write) {
+   const stream = container.streams[name];
+   if (!stream) throw new Error("A data file lacks the stream " + name);
+   const stored = storedBytesOf(container, stream), expectedBytes = stream.count * stream.type.BYTES_PER_ELEMENT;
+   if (!container.header.compressed) { write(stored, 0); return expectedBytes; }
+-  const reader = new Blob([stored]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
++  // By way of a Blob: tile files are large, and unpacked without it (sendThrough) they kept a worker from answering for seconds. When reading the Blob
++  // fails, once more without it, from the beginning.
++  try { return await into(new Blob([stored]).stream().pipeThrough(new DecompressionStream("deflate")), name, expectedBytes, write); }
++  catch (error) { return into(sendThrough(new DecompressionStream("deflate"), stored), name, expectedBytes, write); }
++}
++async function into(unpacked, name, expectedBytes, write) {
++  const reader = unpacked.getReader();
+   let position = 0;
+   for (;;) {
+     const { done, value } = await reader.read();
+@@ -225,7 +243,7 @@
+ export async function numbersOfSteps(file) {
+   const start = new Uint8Array(file, 0, 2);
+   if (start[0] !== 0x78 || start[1] !== 0xDA) return new Int32Array(file);
+-  const bytes = new Uint8Array(await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
++  const bytes = new Uint8Array(await new Response(sendThrough(new DecompressionStream("deflate"), file)).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
+   for (let at = 0, number = 0; at < count; at++) { const step = bytes[at] | (bytes[count + at] << 8) | (bytes[2 * count + at] << 16) | (bytes[3 * count + at] << 24); numbers[at] = number += (step >>> 1) ^ -(step & 1); }
+   return numbers;
+ }
+--- a/web/keptlists.js
++++ b/web/keptlists.js
+@@ -2,20 +2,23 @@
+ // searching anything. They lie in the same store as finished searches (keptsearches.js), with the same limit, version and clear().
+ //
+ // One entry per list: places with their weights, direction, day and ticket together make its name. Its pieces are the sums of one class of
+-// one region each, packed by a tile worker (packSums), without any loss. They stay in the storage until they come into view. What is
++// one region each, packed by a tile worker (packSums), without any loss. They are read in one go (a few MB) and unpacked when they come into view. What is
+ // worked out later in the same list is added to the entry once the map has been quiet for a moment.
+-const LARGEST_ENTRY = 40e6, LARGEST_ENTRY_ON_PHONES = 15e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 800;
++import { sendThrough } from "./data.js";
++import { inflate, sizeOf } from "./keptsearches.js";
++// All of Germany with its surroundings, as a phone shows them, takes 17 MB with 49 places.
++const LARGEST_ENTRY = 40e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 3000;            // WebKit takes 1 to 2.5 s for the answer while the page starts
+ // Names that begin like this are lists; keptsearches.js counts them apart.
+-const LIST_MARK = "list|";
++export const LIST_MARK = "list|";
+ 
+ // page: what regionmap.js lends:
+ //   workers, isPhone, target(): Map key -> job, searches: Map key -> { access, position, isHome }, neededChunks(), heldChunks(): all it holds, chunkAt(region, name)
+-//   find(name): Promise of what the store has, store(): the store or null, clears(): how often it was cleared, onNamed(): a new list has its name, look(), hasSums(chunk), isDone(),
++//   find(name): Promise of what the store has, store(): the store or null, clears(): how often it was cleared, onNamed(): a new list has its name, look(), stop(): ends the pass that works sums out, hasSums(chunk), isDone(),
+ //   takeAccess(one, { access, position, isHome }), putSums(chunk, sums, [{ key, gapTiles, gapHours }]), onChange(what), checkDone()
+ export function createKeptLists(page) {
+   let list = null, quietTimer = 0, nextRequest = 1, nextWorker = 0;
+   const requests = new Map();                          // number -> resolve
+-  const idOf = (region, name) => region + name, limit = page.isPhone ? LARGEST_ENTRY_ON_PHONES : LARGEST_ENTRY;
++  const idOf = (region, name) => region + name;
+   const ask = (message, handed) => new Promise((resolve) => { requests.set(nextRequest, resolve); page.workers[nextWorker++ % page.workers.length].postMessage({ ...message, request: nextRequest++ }, handed || []); });
+   const signatureOf = (jobs) => jobs.map((job) => job.key + "*" + job.weight).sort().join("\n");
+ 
+@@ -24,16 +27,22 @@
+     const signature = jobs ? signatureOf(jobs) : "";
+     if (jobs ? list && list.signature === signature : !list) return false;
+     clearTimeout(quietTimer); const last = list; list = null; if (!jobs) return true;
+-    const own = list = { signature, name: "", keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, before: null, isChanged: false, clears: page.clears() };
++    const own = list = { signature, name: "", isAnswered: false, keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, before: null, isChanged: false, clears: page.clears() };
+     // The same list but for a place or a weight: the stations of the places that go are needed to subtract them. Not with another day, direction or ticket.
+     if (last && own.keys.some((key) => last.keys.includes(key))) own.before = last.known ? last : last.before;
+-    const open = (found) => {
+-      if (own.isOpen) return; own.isOpen = true;
++    // A storage that takes longer than PATIENCE_MILLISECONDS must not hold the map up: working out begins. What comes later is taken all the same.
++    const open = (found, isAnswer = true) => {
++      if (!isAnswer && own.isOpen) return;
++      const isLate = own.isOpen; own.isOpen = true; if (isAnswer) own.isAnswered = true;
++      if (isLate && (list !== own || own.clears !== page.clears())) return;
+       const about = found && found.about;
+       if (about && about.signature === signature && about.chunks.length === found.pieces.length && found.pieces.every(Boolean)) { own.known = about.places; about.chunks.forEach(([region, name], at) => own.pieces.set(idOf(region, name), { region, name, packed: found.pieces[at] })); }
++      // The pass under way would add its sums to those that come now.
++      if (isLate && [...page.neededChunks()].some(([region, name]) => own.pieces.has(idOf(region, name)) && !page.hasSums(page.chunkAt(region, name) || {}))) page.stop();
+       if (list === own) page.look();
++      if (isLate && page.isDone()) done();
+     };
+-    setTimeout(() => open(null), PATIENCE_MILLISECONDS);                   // a storage that does not answer must not hold the map up
++    setTimeout(() => open(null, false), PATIENCE_MILLISECONDS);
+     (async () => {
+       const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature)));
+       own.name = LIST_MARK + [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join(""); page.onNamed();
+@@ -65,7 +74,8 @@
+   function takeKnown(own) { const { known, before } = own; own.known = own.before = null; if (before) takeKnown(before); for (const { key, ...about } of known || []) { const one = page.searches.get(key); if (one && !one.access) page.takeAccess(one, about); } }
+ 
+   // Called when everything in view is there. Keeps what is new, unless the map moves again.
+-  function done() { clearTimeout(quietTimer); if (list && list.isOpen && list.name) quietTimer = setTimeout(() => keep(list), QUIET_MILLISECONDS); }
++  function done() { clearTimeout(quietTimer); if (list && list.isAnswered && list.name) quietTimer = setTimeout(() => keep(list), QUIET_MILLISECONDS); }
++  // Before the storage has answered nothing is written: a small part would take the place of a whole list.
+   async function keep(own) {
+     const isCurrent = () => list === own && own.clears === page.clears() && page.isDone();
+     if (own.isKeeping) { done(); return; }
+@@ -78,8 +88,8 @@
+         const chunk = page.chunkAt(region, name); if (!isCurrent()) return; if (!chunk || !page.hasSums(chunk) || !chunk.geometry) continue;
+         const { sums, places } = chunk.sums.content(), copy = sums.slice(), gaps = own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours }));
+         const { packed } = await ask({ type: "packSums", sums: copy, gaps }, [copy.buffer]);
+-        if (list !== own || own.clears !== page.clears()) return;
+-        own.pieces.set(id, { region, name, packed: new Blob([packed]) }); own.isChanged = true;
++        if (list !== own || own.clears !== page.clears()) return; if (!packed) continue;             // not kept, but nothing else is lost
++        own.pieces.set(id, { region, name, packed }); own.isChanged = true;
+       }
+       if (!own.isChanged || !isCurrent()) return;
+       await store(own, seen);
+@@ -88,7 +98,7 @@
+   // Another list, day or direction comes, or the page is hidden, before the map is complete or quiet: what is ready by then is kept all the same.
+   // The copies are taken at once, while the sums still belong to this list.
+   async function keepPart() {
+-    const own = list; if (!own || !own.isOpen || !own.name || !page.store() || own.clears !== page.clears()) return;
++    const own = list; if (!own || !own.isAnswered || !own.name || !page.store() || own.clears !== page.clears()) return;
+     const copies = [];
+     for (const [region, name] of page.heldChunks()) {
+       const chunk = page.chunkAt(region, name); if (own.pieces.has(idOf(region, name)) || !chunk || !chunk.geometry || !page.hasSums(chunk)) continue;
+@@ -97,8 +107,8 @@
+     if (!copies.length && !own.isChanged) return;
+     const places = placesOf(own); if (!places) return;
+     for (const { region, name, sums, gaps } of copies) {
+-      const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return;
+-      own.pieces.set(idOf(region, name), { region, name, packed: new Blob([packed]) }); own.isChanged = true;
++      const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return; if (!packed) continue;
++      own.pieces.set(idOf(region, name), { region, name, packed }); own.isChanged = true;
+     }
+     await store(own, [], places);
+   }
+@@ -106,7 +116,7 @@
+   async function store(own, seen, places = placesOf(own)) {
+     // What was in view last stays; what was seen longest ago goes when the entry gets too large.
+     for (const id of seen.reverse()) { const piece = own.pieces.get(id); if (piece) { own.pieces.delete(id); own.pieces.set(id, piece); } }
+-    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += piece.packed.size; if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
++    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += sizeOf(piece.packed); if (bytes > LARGEST_ENTRY) break; chosen.push(piece); } chosen.reverse();
+     if (!places) return;
+     own.isChanged = false;
+     if (chosen.length) await page.store().keep(own.name, chosen.map((piece) => piece.packed), { signature: own.signature, chunks: chosen.map(({ region, name }) => [region, name]), places });
+@@ -139,10 +149,10 @@
+     if (isWhole) { const hour = at % HOURS, expected = (hour ? sums[at - 1] : 0) + (at >= HOURS ? sums[at - HOURS] - (hour ? sums[at - HOURS - 1] : 0) : 0), step = sums[at] - expected; value = (step << 1) ^ (step >> 31); }
+     planes[at] = value; planes[count + at] = value >>> 8; planes[2 * count + at] = value >>> 16; planes[3 * count + at] = value >>> 24;
+   }
+-  return new Uint8Array(await new Response(new Blob([head, planes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
++  return new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), head, planes)).arrayBuffer());
+ }
+ export async function unpackSums(packed) {
+-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [tiles, places, total, isWhole] = new Uint32Array(buffer, 0, 4), head = 4 * (4 + places + 2 * total), count = tiles * HOURS;
++  const buffer = await inflate(packed), [tiles, places, total, isWhole] = new Uint32Array(buffer, 0, 4), head = 4 * (4 + places + 2 * total), count = tiles * HOURS;
+   if (buffer.byteLength !== head + 4 * count) throw new Error("not whole");
+   const numbers = new Uint32Array(buffer, 16, places + 2 * total), planes = new Uint8Array(buffer, head), sums = new Float32Array(count), bits = new Uint32Array(sums.buffer), gaps = [];
+   for (let place = 0, at = places; place < places; place++) { const length = numbers[place]; gaps.push({ gapTiles: numbers.slice(at, at + length), gapHours: numbers.slice(at + total, at + total + length) }); at += length; }
+--- a/web/keptsearches.js
++++ b/web/keptsearches.js
+@@ -4,6 +4,8 @@
+ //     await store.find(name)                  { pieces, about }, or null
+ //                                             the pieces come back as Blobs, not yet read: sending one to a worker costs nothing, and the worker reads
+ //                                             it without the page's thread, which is busy with the map just then
++//     await store.find(name, true)            the same, but everything is read in one go and the pieces are Uint8Arrays: for small entries. WebKit takes
++//                                             0.2 s and more for every single Blob it reads, also for the head
+ //     await store.keep(name, pieces, about)   true when it is kept; pieces: Uint8Arrays or Blobs; about: a small object that comes back with them
+ //     store.setInUse(names)                   searches the page shows now: they are never thrown out for another one
+ //     await store.clear()                     true when nothing is left
+@@ -13,31 +15,45 @@
+ // Several tabs may use the store at once: nothing is remembered here about its content, every call looks at the storage itself, and
+ // writing and clearing take turns across tabs.
+ 
++import { sendThrough } from "./data.js";
+ const STORAGE_NAME = "travel-times-kept-searches", FORMAT = 1, MARK = 0x5453454B, HEAD_BYTES = 16;
+ const SHARE_OF_FREE_ROOM = 0.5;                    // never more than this part of what the browser would still give this site
+ 
+ // One entry: mark, format, number of pieces, length of the text; the length of each piece (0xFFFFFFFF: none); the text (about, as JSON); the pieces.
+ const NONE = 0xFFFFFFFF;
+-const sizeOf = (piece) => (piece instanceof Blob ? piece.size : piece.byteLength);
++export const sizeOf = (piece) => (piece instanceof Blob ? piece.size : piece.byteLength);
+ export function joinPieces(pieces, about) {
+   const text = new TextEncoder().encode(JSON.stringify(about ?? null)), lengths = Uint32Array.from({ length: pieces.length }, (nothing, number) => (pieces[number] ? sizeOf(pieces[number]) : NONE));
+   return new Blob([new Uint32Array([MARK, FORMAT, pieces.length, text.length]), lengths, text, ...Array.from(pieces).filter(Boolean)]);
+ }
+-// Reads only the head; the pieces stay where they are, as parts of the entry. null when the entry is not whole.
++// entry: a Blob, of which only the head is read and the pieces stay where they are, as parts of it; or an ArrayBuffer: the pieces are Uint8Arrays then. null when the entry is not whole.
+ export async function splitPieces(entry) {
+-  if (entry.size < HEAD_BYTES) return null;
+-  const [mark, format, count, textBytes] = new Uint32Array(await entry.slice(0, HEAD_BYTES).arrayBuffer()), textAt = HEAD_BYTES + 4 * count;
++  const entryBytes = entry instanceof ArrayBuffer ? entry.byteLength : entry.size, cut = (from, to) => (entry instanceof ArrayBuffer ? new Uint8Array(entry.slice(from, to)) : entry.slice(from, to));
++  if (entryBytes < HEAD_BYTES) return null;
++  const [mark, format, count, textBytes] = new Uint32Array(await bytesOf(entry.slice(0, HEAD_BYTES))), textAt = HEAD_BYTES + 4 * count;
+   let at = textAt + textBytes;
+-  if (mark !== MARK || format !== FORMAT || at > entry.size) return null;
+-  const head = await entry.slice(HEAD_BYTES, at).arrayBuffer(), lengths = new Uint32Array(head, 0, count);
+-  if (lengths.reduce((sum, length) => sum + (length === NONE ? 0 : length), at) !== entry.size) return null;
+-  const pieces = Array.from(lengths, (length) => (length === NONE ? null : entry.slice(at, at += length)));
++  if (mark !== MARK || format !== FORMAT || at > entryBytes) return null;
++  const head = await bytesOf(entry.slice(HEAD_BYTES, at)), lengths = new Uint32Array(head, 0, count);
++  if (lengths.reduce((sum, length) => sum + (length === NONE ? 0 : length), at) !== entryBytes) return null;
++  const pieces = Array.from(lengths, (length) => (length === NONE ? null : cut(at, at += length)));
+   try { return { pieces, about: JSON.parse(new TextDecoder().decode(new Uint8Array(head, 4 * count))) }; } catch (error) { return null; }
+ }
+ 
++// Reading from the storage can fail for a moment while the machine is busy (WebKit: "The I/O read operation failed"): tried three times.
++async function patiently(read) {
++  for (let attempt = 1; ; attempt++) try { return await read(); } catch (error) { if (attempt === 3) throw error; await new Promise((resolve) => setTimeout(resolve, 100 * attempt)); }
++}
++const bytesOf = (source) => (source instanceof ArrayBuffer ? source : patiently(() => source.arrayBuffer()));
++// Unpacks a deflated piece, a Blob or bytes, to an ArrayBuffer.
++export async function inflate(packed) {
++  const bytes = packed instanceof Blob ? await bytesOf(packed) : packed;
++  return new Response(sendThrough(new DecompressionStream("deflate-raw"), bytes)).arrayBuffer();
++}
++
+ // version: a text that changes with everything a search depends on: timetables, walks, rules, the form of the pieces. What was kept
+ // under another version is removed. replaces: names of older storages of this site that are not used any more; they are removed too.
+-export function openKeptSearches({ version, megabytes, replaces = [] }) {
++// isPassing: a visit in which something it depends on could not be loaded. Nothing is found or kept then, and what is there stays for the next visit; clear() works.
++export function openKeptSearches({ version, megabytes, replaces = [], isPassing = false }) {
+   const base = new URL("kept-searches/", new URL(import.meta.url)).href, prefix = base + encodeURIComponent(version) + "/", dataOf = (name) => prefix + "search/" + encodeURIComponent(name), noteOf = (name) => prefix + "note/" + encodeURIComponent(name);
+   let inUse = new Set();
+   const softly = async (work, otherwise) => { try { return await work(); } catch (error) { return otherwise; } };
+@@ -62,7 +78,7 @@
+     return Math.min(megabytes * 1e6, bytesHeld + SHARE_OF_FREE_ROOM * free);
+   }
+ 
+-  const cleaned = softly(() => inTurn(async () => {
++  const cleaned = isPassing ? Promise.resolve() : softly(() => inTurn(async () => {
+     for (const old of replaces) await caches.delete(old);
+     if (!(await caches.has(STORAGE_NAME))) return;
+     const cache = await open();
+@@ -72,17 +88,18 @@
+   return {
+     cleaned,
+     setInUse(names) { inUse = new Set(names); },
+-    find: (name) => softly(async () => {
+-      if (!(await caches.has(STORAGE_NAME))) return null;
++    find: (name, atOnce = false) => softly(async () => {
++      if (isPassing || !(await caches.has(STORAGE_NAME))) return null;
+       const cache = await open(), kept = await cache.match(dataOf(name));
+       if (!kept) return null;
+-      const entry = await kept.blob(), found = await splitPieces(entry);
++      let first = kept;
++      const entry = atOnce ? await patiently(async () => { const from = first || await cache.match(dataOf(name)); first = null; return from.arrayBuffer(); }) : await kept.blob(), found = await splitPieces(entry), bytes = atOnce ? entry.byteLength : entry.size;
+       if (!found) { await softly(() => inTurn(() => remove(cache, name))); return null; }
+       // Noted without waiting; not when it was cleared or thrown out meanwhile.
+-      softly(() => inTurn(async () => { const now = await open(); if (await now.match(dataOf(name))) await writeNote(now, name, entry.size); }));
++      softly(() => inTurn(async () => { const now = await open(); if (await now.match(dataOf(name))) await writeNote(now, name, bytes); }));
+       return found;
+     }, null),
+-    keep: (name, pieces, about) => { const entry = joinPieces(pieces, about); return softly(() => inTurn(async () => {
++    keep: (name, pieces, about) => { if (isPassing) return Promise.resolve(false); const entry = joinPieces(pieces, about); return softly(() => inTurn(async () => {
+       const cache = await open(), held = await list(cache);
+       held.delete(name);
+       let bytes = [...held.values()].reduce((sum, one) => sum + one.bytes, 0);
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -11,7 +11,7 @@
+ import { createListMap } from "./listmap.js";
+ import { createPlaceTimes } from "./several.js";
+ import { joinSets, joinSummits } from "./regionsets.js";
+-import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, unpackStream, usualSpeed } from "./data.js";
++import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, sendThrough, unpackStream, usualSpeed } from "./data.js";
+ import { mercatorHeight } from "./tiles.js";
+ import { openKeptSearches } from "./keptsearches.js";
+ import { createKeptLists } from "./keptlists.js";
+@@ -169,7 +169,7 @@
+     return all;
+   })());
+   // For the stations of the countries and of the sets, by their numbers in the page: the search region. A set's own regions count on from the others.
+-  const partsIn = async (file) => new Uint8Array(await new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
++  const partsIn = async (file) => new Uint8Array(await new Response(sendThrough(new DecompressionStream("deflate"), await fetchDataFile(file))).arrayBuffer());
+   async function readStations(regions) {
+     const sets = regions.sets || [], all = await allStations(), [general, ...ofSets] = await Promise.all([regions, ...sets].map((one) => partsIn(one.partOfStation)));
+     const parts = new Uint8Array(sets.reduce((most, set) => Math.max(most, set.offset + set.stationCount), general.length)); parts.set(general);
+@@ -407,13 +407,14 @@
+   // ---- searches kept from earlier visits (keptsearches.js) ---------------------------------------------------------------
+   // Whatever a search depends on is in the two marks: tiles, stations and walks in the one, timetables and change times in the other.
+   let kept = null, keptOpening = null, clears = 0;
+-  let keptVersion = ""; const waitingForKept = new Map(), findInStore = (name) => new Promise((resolve) => { waitingForKept.set(name, resolve); workers[0].postMessage({ type: "findKept", name, version: keptVersion }); });
+-  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length, "r" + settings.resultsNumber].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(namesInUse()); keeper = openKeptPicture(kept); return kept; }));
++  // isPassing: an additional set (Paris and Lyon) could not be loaded. This visit does without what is kept, and leaves it for the next one.
++  let keptVersion = "", isPassing = false; const waitingForKept = new Map(), findInStore = (name) => new Promise((resolve) => { if (isPassing) { resolve(null); return; } waitingForKept.set(name, resolve); workers[0].postMessage({ type: "findKept", name, version: keptVersion }); });
++  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length, "r" + settings.resultsNumber].join("_"); isPassing = !regions || Boolean(regions.setsLeftOut && regions.setsLeftOut.length); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes, isPassing }); kept.setInUse(namesInUse()); keeper = openKeptPicture(kept); return kept; }));
+   // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
+   // view and places it was made of; given up once everything is there.
+   let keeper = null, picture = null, pictureTimer = 0, keptAs = "";
+   const pictureName = () => (shown.pictureMark && target.size ? [shown.pictureMark, shown.mark, ...[...target].map(([key, job]) => key + "*" + job.weight).sort()].join("\n") : "");
+-  const readPicture = async () => { await openKept(); workers[0].postMessage({ type: "findPicture", version: keptVersion }); };
++  const readPicture = async () => { await openKept(); if (!isPassing) workers[0].postMessage({ type: "findPicture", version: keptVersion }); };
+   function pictureArrived(found) { if (found && !(state.isDone && target.size)) { picture = pictureFrom(found); onChange("tiles"); } }
+   const pictureOf = (chunk) => (picture && !isUpToDate(chunk) && picture.name === pictureName() ? picture.coloursOf(chunk.region, chunk.name, chunk.geometry.count) : null);
+   function keepPictureSoon() {
+@@ -451,6 +452,13 @@
+     Object.assign(one, { packed: pieces, raw: [], open: 0, position: about.position, isHome: about.isHome, access: about.access, isLookedUp: true, isBegun: true, isSearched: true, isPacking: true, isKept: true });
+     announcePlace(one); stationsReady().catch((error) => fail(error.message || error));
+   }
++  // What was kept cannot be read any more: the place is searched as if nothing had been kept. Under a new number, so that nothing of the former is taken for it.
++  function searchAnew(one) {
++    if (!one || !one.isKept) { if (one) fail("The times of a place are missing"); return; }
++    dropSearch(one); state.isDone = false; if (!target.has(one.key)) return;
++    const next = { key: one.key, identifier: nextIdentifier++, job: one.job, raw: [], packed: [], open: 0, isSearched: false, isBegun: false, access: null, position: null, usedAt: one.usedAt, isLookedUp: true, isAskedFor: true, clears };
++    searches.set(one.key, next); askAccess(next); if (!isLong()) prepareSearch(); look(); searchNext();
++  }
+   function keepSearch(one) { if (kept && one.clears === clears) kept.keep(one.key, one.packed, { position: one.position, isHome: one.isHome, access: one.access }); }
+   const announcePlace = (one) => workers.forEach((worker, number) => worker.postMessage({ type: "place", place: one.identifier, position: one.position, direction: one.job.direction, isHome: one.isHome, worksOutWalks: number === one.identifier % workers.length }));
+ 
+@@ -466,7 +474,7 @@
+ 
+   // A long list: what is kept of it is taken; places and the search are only needed for the rest.
+   const keptLists = createKeptLists({
+-    workers, isPhone, searches, target: () => target, neededChunks: () => neededChunks(), heldChunks: () => [...everyChunk()].map(({ region, name }) => [region, name]), look: () => look(), onChange, checkDone: () => checkDone(), isDone: () => state.isDone, clears: () => clears, store: () => kept, onNamed: () => { if (kept) kept.setInUse(namesInUse()); },
++    workers, isPhone, searches, target: () => target, neededChunks: () => neededChunks(), heldChunks: () => [...everyChunk()].map(({ region, name }) => [region, name]), look: () => look(), stop: () => lists.stop(), onChange, checkDone: () => checkDone(), isDone: () => state.isDone, clears: () => clears, store: () => kept, onNamed: () => { if (kept) kept.setInUse(namesInUse()); },
+     chunkAt: (region, name) => { const held = chunks.get(region); return held && held[name] || null; }, hasSums: (chunk) => hasSums(chunk), find: async (name) => { await openKept(); return findInStore(name); },
+     takeAccess(one, { access, position, isHome }) { Object.assign(one, { access, position, isHome }); announcePlace(one); },
+     putSums(chunk, sums, places) { const own = new Map(places.map((one) => [one.key, one])); chunk.sums = createAccumulator(sums.length / HOURS); chunk.sums.addList([sums], [...target].map(([key, job]) => ({ ...own.get(key), job, weight: job.weight }))); chunk.placesMark = [...target].map(([key, job]) => key + "*" + job.weight).join("\n"); chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.valuesFor = ""; },
+@@ -797,6 +805,7 @@
+   const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
+   function receive(message, number) {
+     if (message.type === "failed") fail(message.text);
++    else if (message.type === "unreadable") searchAnew(byIdentifier(message.place));
+     else if (message.type.startsWith("sums")) keptLists.fromWorker(message);
+     else if (message.type.startsWith("list")) lists.fromWorker(message, number);
+     else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -14,10 +14,10 @@
+ //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
+ // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+ import { createListWork } from "./listwork.js";
+-import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
++import { download, fetchDataFile, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+-import { openKeptSearches } from "./keptsearches.js";
+-import { packSums, unpackSums } from "./keptlists.js";
++import { inflate, openKeptSearches } from "./keptsearches.js";
++import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
+ import { openKeptPicture } from "./keptpicture.js";
+ import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+ const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
+@@ -221,12 +221,12 @@
+     }
+     pair += 2 * (count & 1);
+   }
+-  const stream = new Blob([new Uint32Array([counts.length, pairs.length]), bytes.subarray(0, at)]).stream(); release(bytes, counts, pairs);      // the blob has a copy
+-  bytes = new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
++  const head = new Uint32Array([counts.length, pairs.length]), whole = bytes.slice(0, at); release(bytes, counts, pairs);      // only what is used: the list was made for the worst case
++  bytes = new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), head, whole)).arrayBuffer()); release(whole);
+   postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+ }
+ async function unpack(packed) {
+-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
++  const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+   release(packed);                                                   // a copy of the page's, made for this message
+   let at = 0, pair = 0;
+   // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
+@@ -244,7 +244,7 @@
+ // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
+ const unpacked = new Map();
+ async function joinProfiles(place, given) {
+-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
++  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed).catch((error) => { unpacked.delete(key); throw Object.assign(new Error(String(error && error.message || error)), { unreadable: place }); }); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw Object.assign(new Error("the times of a place are missing"), { unreadable: place }); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
+   return pieces;
+ }
+@@ -306,13 +306,13 @@
+   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
+   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
+   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
+-  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), (error) => postMessage({ type: "failed", text: String(error) })); return; }
++  if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
+   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
+-  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
++  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
+   if (type === "summits") { joinSummits(index, event.data.found); return; }
+   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
+   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
+-  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
++  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { if (error && error.unreadable !== undefined) { postMessage({ type: "unreadable", place: error.unreadable }); return; } console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
+ // Asked for again with the next message when it could not be loaded ("Try again" sends one).
+ async function startEngine() { engine = (await WebAssembly.instantiate((await download(settings.engineFile)).buffer, {})).instance.exports; floor = room(16); engineIsReady(); postMessage({ type: "started" }); }
+ async function handle(message) {
+--- a/checks/site/kept_lists_check.js
++++ b/checks/site/kept_lists_check.js
+@@ -43,7 +43,7 @@
+         const seconds = Math.round(performance.now() - started) / 1000, pieces = [], onlySums = []; let chunks = 0;
+         const hoursKnown = () => { const tile = map.tiles.at(...places[watch]); return [...jobs.keys()].every((key) => map.hoursAt(key, tile)); }; if (watch !== undefined) while (!map.state.failure && !isLate() && !hoursKnown()) await pause(20);
+         const shown = map.chunksInView();
+-        for (const [region, name] of shown) { const { sums, places: held } = map.chunks.get(region)[name].sums.content(); chunks++; onlySums.push(sums.slice()); pieces.push(new TextEncoder().encode(region + name), sums); for (const key of [...held.keys()].sort()) { const { weight, gapTiles, gapHours } = held.get(key); const order = [...gapTiles.keys()].sort((one, other) => gapTiles[one] - gapTiles[other]); pieces.push(new TextEncoder().encode(key + weight), gapTiles.map((nothing, at) => gapTiles[order[at]]), gapHours.map((nothing, at) => gapHours[order[at]])); } }      // their order depends on which worker was first
++        for (const [region, name] of shown) { const chunk = map.chunks.get(region)[name]; if (!chunk.sums) { chunks++; pieces.push(new TextEncoder().encode(region + name), ...[...chunk.minutes.keys()].sort().map((key) => chunk.minutes.get(key))); continue; } const { sums, places: held } = chunk.sums.content(); chunks++; onlySums.push(sums.slice()); pieces.push(new TextEncoder().encode(region + name), sums); for (const key of [...held.keys()].sort()) { const { weight, gapTiles, gapHours } = held.get(key); const order = [...gapTiles.keys()].sort((one, other) => gapTiles[one] - gapTiles[other]); pieces.push(new TextEncoder().encode(key + weight), gapTiles.map((nothing, at) => gapTiles[order[at]]), gapHours.map((nothing, at) => gapHours[order[at]])); } }      // their order depends on which worker was first
+         const digestOf = async (parts) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(parts).arrayBuffer()))].slice(0, 8).join("-"), digest = await digestOf(pieces), sumsDigest = await digestOf(onlySums);
+         let cleared = null; if (clear) { cleared = await map.clearKept(); await pause(4000); }
+         if (wait) for (const last = performance.now() + 40000; (await usageNow()).bytes === bytesBefore && performance.now() < last;) await pause(100);
+@@ -102,12 +102,35 @@
+     check("with other timetables nothing kept is used and the old lists go", isGood(other) && other.searchFiles > 0 && other.usage.lists === 0, brief(other));
+     const withoutSets = await visit(context, [{ view: GERMANY }], () => { globalThis.withoutSets = true; });
+     check("without the additional timetables nothing kept with them is used", isGood(withoutSets) && withoutSets.searchFiles > 0 && withoutSets.digest !== first.digest, brief(withoutSets));
++    const spared = await newContext(); await visit(spared, [{ view: GERMANY, wait: true }]);
++    const passing = await visit(spared, [{ view: GERMANY }], () => { globalThis.withoutSets = true; }), afterwards = await visit(spared, [{ view: GERMANY }]);
++    check("a visit without them removes nothing: the next one has the list again", isGood(passing) && passing.digest === withoutSets.digest && isGood(afterwards) && afterwards.digest === first.digest && afterwards.searchFiles === 0, { passing: passing.seconds, afterwards: afterwards.seconds, usage: afterwards.usage });
+     const left = await newContext(), half = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: BERLIN, day: ["to", "weekday", "all"], wait: true }]), back = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: GERMANY }]);
+-    check("a list left before it is complete: its finished part is kept and there at once, the rest is worked out, the same sums", half.answers[0].isDone === false && isGood(half) && half.usage.lists > 0 && isGood(back) && back.answers[0].isDone === false && back.answers[0].seconds < 5 && back.digest === first.digest && back.searchFiles > 0, { firstPart: half.answers[0].seconds, again: back.answers[0].seconds, half: brief(half), back: brief(back) });
++    check("a list left before it is complete: its finished part is kept and there at once, the rest is worked out, the same sums", half.answers[0].isDone === false && isGood(half) && half.usage.lists > 0 && isGood(back) && back.answers[0].isDone === false && back.answers[0].seconds < (isPhone ? 3 : 2) && back.digest === first.digest && back.searchFiles > 0, { firstPart: half.answers[0].seconds, again: back.answers[0].seconds, half: brief(half), back: brief(back) });
+     const cleared = await visit(context, [{ view: GERMANY, wait: true }, { view: BERLIN, clear: true }]);
+     check("after clearing nothing is left, and this list is not kept again", cleared.cleared === true && cleared.usage.count === 0, brief(cleared));
+     const without = await visit(await newContext(), [{ view: GERMANY }], () => { Object.defineProperty(globalThis, "caches", { value: undefined }); });
+     check("without storage the map is the same", isGood(without) && without.digest === first.digest && without.usage.count === 0, brief(without));
++    const late = [];
++    for (const wait of [5000, 25000]) {
++      const context = await newContext(); await visit(context, [{ view: GERMANY, wait: true }]);
++      const visited = await visit(context, [{ view: GERMANY }], `{ const real = Worker.prototype.postMessage; Worker.prototype.postMessage = function (message, ...rest) { if (message && message.type === "findKept") setTimeout(() => real.call(this, message, ...rest), ${wait}); else real.call(this, message, ...rest); }; }`);
++      late.push({ wait, isRight: isGood(visited) && visited.digest === first.digest, seconds: visited.seconds, lists: visited.usage.lists, bytes: visited.usage.bytes });
++    }
++    check("a storage that answers late: what it has is taken all the same, the same sums, and it stays kept", late.every((one) => one.isRight && one.lists === 1 && one.bytes > 0.9 * first.usage.bytes && one.seconds < one.wait / 1000 + (isPhone ? 6 : 3)), late);
++    // Reading from the storage fails, as WebKit does now and then ("The I/O read operation failed"): once for every piece, or always.
++    const two = Object.fromEntries(places.map((place, number) => [number, number < 2 ? 1 : 0])), steps = (own) => [{ view: GERMANY, ...own }], unreadable = [];
++    const source = fs.readFileSync(path.join(web, "tileworker.js"), "utf8"), failing = (always) => `const readBefore = Blob.prototype.arrayBuffer, failed = new WeakSet(); let fails = 0; Blob.prototype.arrayBuffer = function () { if (/patiently/.test(new Error().stack) && (${always} || !failed.has(this))) { failed.add(this); if (!fails++) console.log("reading fails"); return Promise.reject(new DOMException("The I/O read operation failed.", "NotReadableError")); } return readBefore.call(this); }; const wholeBefore = Response.prototype.arrayBuffer; let tries = 0; Response.prototype.arrayBuffer = function () { if (/patiently/.test(new Error().stack) && (${always} || !tries++)) { if (!fails++) console.log("reading fails"); return Promise.reject(new DOMException("The I/O read operation failed.", "NotReadableError")); } return wholeBefore.call(this); };\n`;
++    for (const own of [{ weights: two }, {}]) for (const always of [false, true]) {
++      const context = await newContext(), fresh = await visit(context, steps({ ...own, wait: true })); let said = 0;
++      await context.route("**/tileworker.js", (route) => route.fulfill({ contentType: "text/javascript", body: failing(always) + source })); context.on("console", (message) => { if (message.text() === "reading fails") said++; });
++      const visited = await visit(context, steps(own)); unreadable.push({ places: own.weights ? 2 : places.length, always, hasFailed: said > 0, isRight: isGood(visited) && visited.digest === fresh.digest, failure: visited.failure, anew: fresh.seconds, seconds: visited.seconds, searchFiles: visited.searchFiles });
++    }
++    check("kept pieces that cannot be read: tried again, else worked out anew, never a map that stops", unreadable.every((one) => one.hasFailed && one.isRight && (one.always || one.places === 2 || one.seconds < 4)), unreadable);
++    const unread = await newContext(); await unread.route("**/tileworker.js", (route) => route.fulfill({ contentType: "text/javascript", body: `let fails = 0; Blob.prototype.stream = function () { if (!fails++) console.log("reading fails"); return new ReadableStream({ start(own) { own.error(new DOMException("The I/O read operation failed.", "NotReadableError")); } }); };\n` + source }));
++    let hasFailed = false; unread.on("console", (message) => { hasFailed ||= message.text() === "reading fails"; });
++    const throughout = await visit(unread, [{ view: GERMANY }]);
++    check("tile files that cannot be read by way of a Blob: the same map", hasFailed && isGood(throughout) && throughout.digest === first.digest, { hasFailed, ...brief(throughout) });
+     const stuck = await visit(await newContext(), [{ view: GERMANY }], () => { const real = Worker.prototype.postMessage; Worker.prototype.postMessage = function (message, ...rest) { if (!message || message.type !== "findKept") real.call(this, message, ...rest); }; });
+     check("a storage that does not answer delays it by no more than a moment", isGood(stuck) && stuck.digest === first.digest, brief(stuck));
+   }
+--- a/checks/site/kept_searches_check.js
++++ b/checks/site/kept_searches_check.js
+@@ -3,7 +3,7 @@
+ //     node checks/site/kept_searches_check.js [chromium|firefox|webkit]
+ const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+ const engine = process.argv[2] || "chromium", folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-searches-"));
+-fs.copyFileSync(path.join(__dirname, "../../web/keptsearches.js"), path.join(folder, "keptsearches.js"));
++for (const name of ["keptsearches.js", "data.js", "settings.js"]) fs.copyFileSync(path.join(__dirname, "../../web", name), path.join(folder, name));
+ fs.writeFileSync(path.join(folder, "index.html"), "<!doctype html><title>check</title>");
+ let failed = 0, count = 0;
+ const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
