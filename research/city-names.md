@@ -22,6 +22,8 @@
 
 On the card, the narrow rows of the places leave the city out when all places share it. Otherwise three places in Munich would all read "München, H…" on a phone.
 
+**The search finds a stop by its added city:** "München Marienplatz", "Munich Marienplatz", "Marienplatz München", "Copenhagen Nørreport" found nothing among the page's own names before; now the right stop comes first. The page's own stops answer when the address search is silent or finds nothing; train stations also stand beside its answer.
+
 Names in saved lists and links stay as they are.
 
 ## How it knows the city
@@ -57,7 +59,7 @@ Counted with the timetables of `19bdc606`. Romania has railway stations only so 
 - **26,385 stops stay without their city:** at the edges, and in large municipalities of the north and Great Britain (Durham 1,661, Leeds 817).
 - "None wrong" is measured with the same boundaries the outlines come from. The number says that rounding and cutting do no harm, not that every boundary in OpenStreetMap is right.
 - Names get longer. Beside places in other cities they are cut off earlier on a phone.
-- The search does not find "München Marienplatz" by the added city.
+- A search that names a city takes a little longer on the page's own names: 81 instead of 49 ms for "München Marienplatz", 166 instead of 84 ms for "London Road", measured on a computer. A phone needs more.
 - If the small file of cities does not come, the name appears without the city, after about 7 seconds of trying.
 
 ## Found on the way: names that never came
@@ -66,10 +68,10 @@ On phones, a place added before its name had arrived stayed "53.5532° N, 10.008
 
 ## Built and checked
 
-[cities.patch](city-names/cities.patch), for `56b66084` of `claude/equal-countries-ui`, for everybody, no trial. [earlier.patch](earlier-spot/earlier.patch) goes on top of it.
+[cities.patch](city-names/cities.patch), for `56b66084` of `claude/equal-countries-ui`, for everybody, no trial. (The trial "earlier" is dropped, see [its note](earlier-spot.md).)
 
-- `checks/site/cities_check.js`: 53 of 53, phone and laptop: ten cities abroad, stops far out and just beyond a city, the search, a kept place with its old name, places in one city, names that come late.
-- Also passed with it: `tapped_check` 10, `second_list_check` 26 and 25, `failed_files_check` 10, `station_order` 37. The page's other checks have not been run with it.
+- `checks/site/cities_check.js`: 59 of 59, phone and laptop: ten cities abroad, stops far out and just beyond a city, the search with and without the city, a kept place with its old name, places in one city, names that come late.
+- `station_order` 37 passed with this state. `tapped_check` 10, `second_list_check` 26 and 25 and `failed_files_check` 10 passed just before the search learned the added city; that step changes `search.js` alone. The page's other checks have not been run with it.
 - A link with old names goes the same way in the code as a kept place; it was not tried by itself.
 
 New cities need `city_outlines.py` (OpenStreetMap extracts and `cities_by_hand.json`); new timetables do not.

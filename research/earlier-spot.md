@@ -1,5 +1,7 @@
 # Comparing two towns without keeping one in mind
 
+**Not to be built in (24 December 2026):** the trial "changes" of the living-navigation session, `54a9b17a`, takes its place. This note stays as a record.
+
 23 December 2026.
 
 ![Phone and laptop: Erfurt tapped after Fulda](earlier-spot/cards.jpg)
