@@ -61,6 +61,26 @@ print(f"{len(moved):,} earlier stations stand at another place now or are gone, 
 if network:
     points = np.fromfile(network[1], dtype=STATION)
     assert len(points) == len(after), "the stations input belongs to other stations"
+second = os.environ.get("SECOND_PATHS") if network else None          # the same paths with main roads, see time_walks.py
+
+
+def detours(earlier_seconds, seconds):
+    """Walks that became much slower. Where a main road is missing from the paths, the way found goes a long way round: a stop 75 seconds away had 4,128 (51.285, -1.653)."""
+    return (seconds > 1.4 * earlier_seconds) & (seconds > earlier_seconds + 300) & (seconds < 65535)
+
+
+def along_main_roads(earlier_seconds, seconds, *walks, cells=None):
+    """The shorter time of the two sets of paths for the walks that became much slower."""
+    slow = np.flatnonzero(detours(earlier_seconds, seconds)) if second else []
+    if len(slow):
+        starts, start_of, station_of = walks
+        times = time_walks(second, network[2:], starts, points, start_of[slow], station_of[slow], cells)
+        print(f"  {len(slow):,} walks much slower than before, {int((times < seconds[slow]).sum()):,} of them shorter along main roads, {int(detours(earlier_seconds[slow], np.minimum(times, seconds[slow])).sum()):,} still much slower")
+        seconds = seconds.copy()
+        seconds[slow] = np.minimum(times, seconds[slow])
+    return seconds
+
+
 summary, before = (json.load(open(f"{folder}/tiles.json")) for folder in (new, earlier))
 for name, group in summary["groups"].items():
     parts = before["groups"][name]["parts"]
@@ -76,8 +96,16 @@ for name, group in summary["groups"].items():
         old_seconds = old["access_seconds"].astype(np.int64) + longer[old["access_stations"]]
         lost = (station >= 0) & (old_seconds < 65535) & ~np.isin(old_tile * len(after) + station, tile * len(after) + now["access_stations"])
         if network:
-            times = time_walks(network[0], network[2:], (now["latitude_e7"] / 1e7, now["longitude_e7"] / 1e7), points, old_tile[lost], station[lost],
-                               now["h3_low"].astype(np.uint64) | now["h3_high"].astype(np.uint64) << np.uint64(32))
+            middles, cells = (now["latitude_e7"] / 1e7, now["longitude_e7"] / 1e7), now["h3_low"].astype(np.uint64) | now["h3_high"].astype(np.uint64) << np.uint64(32)
+            if second:          # the walks that are there already
+                key_old, key_now = old_tile * len(after) + station, tile * len(after) + now["access_stations"]
+                order = np.lexsort((old_seconds, key_old))
+                order = order[(station[order] >= 0) & (old_seconds[order] < 65535)]
+                place = np.minimum(np.searchsorted(key_old[order], key_now), len(order) - 1)
+                there = key_old[order][place] == key_now
+                was = np.where(there, old_seconds[order][place], 65535)
+                now["access_seconds"] = along_main_roads(was, now["access_seconds"].astype(np.int64), middles, tile, now["access_stations"].astype(np.int64), cells=cells)
+            times = along_main_roads(old_seconds[lost], time_walks(network[0], network[2:], middles, points, old_tile[lost], station[lost], cells), middles, old_tile[lost], station[lost], cells=cells)
             changed, no_way = np.abs(times - old_seconds[lost]) > 60, times >= 65535
             print(f"{part['file']}: timed anew, {int((changed & ~no_way).sum()):,} by more than a minute different; {int(no_way.sum()):,} left out, no way on the new paths")
             old_seconds[lost] = times
@@ -108,7 +136,24 @@ if os.path.exists(f"{earlier}/footpaths.bin"):
     one, two, seconds = one[lost], two[lost], seconds[lost]
     if network and len(one):          # each pair is timed once, so that both directions stay equal
         pairs, place = np.unique(np.minimum(one, two) * count + np.maximum(one, two), return_inverse=True)
-        seconds = time_walks(network[0], network[2:], (points["latitude"], points["longitude"]), points, pairs // count, pairs % count)[place.ravel()]
+        was = np.full(len(pairs), 65535)
+        np.minimum.at(was, place.ravel(), seconds)
+        places = points["latitude"], points["longitude"]
+        seconds = along_main_roads(was, time_walks(network[0], network[2:], places, points, pairs // count, pairs % count), places, pairs // count, pairs % count)[place.ravel()]
+    if second:          # and the changes that are there already
+        now = dict(now)
+        there_now = now["footpath_targets"].astype(np.int64)
+        pairs, place = np.unique(np.minimum(start, there_now) * count + np.maximum(start, there_now), return_inverse=True)
+        first, last = number_now[here], number_now[there]
+        known = np.minimum(first, last) * count + np.maximum(first, last)
+        was = np.full(len(pairs), 65535)
+        spot = np.minimum(np.searchsorted(pairs, known), len(pairs) - 1)
+        fits = (first >= 0) & (last >= 0) & (pairs[spot] == known)
+        np.minimum.at(was, spot[fits], (old["footpath_seconds"].astype(np.int64) + longer[here] + longer[there])[fits])
+        times = np.zeros(len(pairs), dtype=np.int64)
+        np.maximum.at(times, place.ravel(), now["footpath_seconds"].astype(np.int64))
+        better = along_main_roads(was, times, (points["latitude"], points["longitude"]), pairs // count, pairs % count)
+        now["footpath_seconds"] = np.minimum(now["footpath_seconds"].astype(np.int64), better[place.ravel()])
     stays = seconds < 65535
     every = np.concatenate([start * count + now["footpath_targets"], one[stays] * count + two[stays]])
     times = np.concatenate([now["footpath_seconds"].astype(np.int64), seconds[stays]])
