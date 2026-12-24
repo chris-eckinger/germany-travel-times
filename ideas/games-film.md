@@ -51,6 +51,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 44 | **What is this map about?** Opened by a list's link, no word on the screen says "public transport" | repair of five texts, patch ready | no switch, no more space |
 | 45 | **"Tap anywhere else":** after the first place nothing says that a second tap gives the exact time there | a sentence on the card, or in the line at the bottom when no card is open; patch ready | no switch; gone after the first tap |
 | 47 | **"Zurich can't be chosen":** a search for a town without timetables brings namesakes, a tap there "outside this map" | two sentences, patch ready | no switch; only words |
+| 48 | **Tour or story:** guess first; three friends; a true sentence about your place | three mock-ups with real times | the best three of six sessions' ideas; nothing built |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1343,7 +1344,53 @@ Slow lines and typing were looked at by others (`perception.md`, `medical-imagin
 
 **Why the address service often gave no answer.** 13 of 16 single requests, 5 seconds apart, broke off after about 5 seconds, before the encrypted connection stood, and without any refusal. Whether the way there, or the service because of our trials, is not to be seen from here. No more questions were sent since; the stand-in is used. For visitors: after one request without an answer for 5 seconds the page asks nobody for 15 seconds and shows stops only, then without the new sentence.
 
+**The project's search checks** pass with the patch (search_order, plain_search, pasted_links, main_station, search_rows, town_for_address, other_letters, taps, tidy); `site_check.js` not run.
+
 **Not tried:** people; real answers of the service for "Mailand" with the page's own request.
+
+## 48. A tour or an introductory story (collected from six sessions, 24 December 2026)
+
+Asked: music and perception, reading maps, fair division, medical imaging, genetics and web search; 17 ideas, plus those from here. Boundaries: skipped at once, never in the way of those who come back or open a list's link, hardly any data, no sound, by thumb, true in every country.
+
+**Three things nearly everybody came to, independently:** let the visitor guess before the map answers (4 of 6); near on the map is not near in time (5 of 6); offer it, never start it by itself.
+
+**Against any introduction** (known before): tutorials helped only in the most complex of three games (2012); a story in front of a graphic gave less exploring, not more (2015); trying first was no better than being told first for 103 students ([2019](https://doi.org/10.1111/medu.13756), abstract). A guess is therefore meant to make curious, not to teach better.
+
+### The best three
+
+**1. Guess first (recommended as the start).** After the first own place, while the map is being calculated: "How far do you get in one hour? Tap the farthest spot you'd guess." Then the colours come, and "Your guess: 1 h 46".
+Why it beats the others: it needs no download of its own and no example, works in every covered country with the visitor's own place, and fills just the seconds in which one waits.
+Breaks down: if it feels like a test (one question, never "wrong", "Skip"); where the map is there at once; whoever taps before seeing the question.
+
+![Guess first: question, answer](../trials/games-film/tour/1-guess.jpg)
+
+**2. Three friends (recommended as the story, behind a link).** Hanover, Dresden, Munich on a grey map: "Where would you meet? Tap the map." Most will tap the middle. Then the map: exactly in the middle 7 h 49 on average; lighter areas at Erfurt (2 h 48), Leipzig (3 h 01), Halle (3 h 02), Nuremberg (3 h 05). End: "Now your own friends". No place is announced as the best.
+Why it beats the others: it alone shows what the page can do and others cannot, several people on one map, and that the colour is an average.
+Breaks down: these three are chosen, among the ten widest gaps of 673 groups (count by the fair division session), so never "always"; each country needs three cities of its own. Calculated live it costs about 7 MB; as finished pictures of the map about 0.13 MB each, to be made anew with every timetable.
+
+![Three friends: question, answer](../trials/games-film/tour/2-three-friends.jpg)
+
+**3. A true sentence about your place.** No tour. After the first own map one line: "From Frankfurt, Cologne and Trier are about equally far. Cologne: 1 h 28, Trier: 3 h 40."
+Why it beats the others: nothing to skip, nothing to learn, and it is about the visitor.
+Breaks down: needs a rule that finds a good pair and is silent without one. `pairs.js`: around nine large cities (Frankfurt, Berlin, Paris, Stockholm, Madrid, London, Prague, Cologne, Lyon) there was at least one pair of larger cities with 1.5 times the travel time at about the same distance; the values are those of the zoomed-out map, rounded. Smaller places not tried; some pairs lie across the sea (London, Stockholm) and surprise nobody.
+
+![A true sentence: line, both marked](../trials/games-film/tour/3-true-sentence.jpg)
+
+**All pictures are mock-ups:** real map and real times, the cards only laid over it; nothing is built, nothing was tried with people. How to try it: afterwards ask "Which of these two places is quicker to reach?", not count taps.
+
+### The others
+
+| Idea | From | Why not among the three |
+|---|---|---|
+| One friend, then the second and third; the colours shift | reading maps, music | fits into 2 as its second step |
+| Three questions under the empty field | web search | good way in to 2; pushes the field on phones |
+| The first tap explains itself, once | reading maps | a sentence on the card, not a story; the card's wording is the owner's |
+| A town, then a village at the same scale | medical imaging | needs finished pictures, tells about places nobody asked for |
+| The last train: the area shrinks towards midnight | medical imaging | needs the map hour by hour; dull in big cities |
+| "This is you", then 30 minutes, then an hour | medical imaging | close to 1, without the guess |
+| "24 minutes to the main station. Does that sound right?" | genetics | costs trust where our time is wrong |
+| A finished map of a changing city | fair division | exists as the trial `example` (31) |
+| Moving for a job | several | the same surprise as 3, with a person in it |
 
 ## Reading: what is read and what is open
 
