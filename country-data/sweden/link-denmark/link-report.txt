@@ -1099,7 +1099,7 @@ stops without a partner, inside the other country or in one without a file, with
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
-== saturday: 54 joined trips with 886 hops take the place of 57 trips of denmark and 150 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes
+== saturday: 54 joined trips with 886 hops take the place of 57 trips of denmark and 150 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,840 bytes
 
 == sunday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
   bus    144    0   144   Helsingborg (færge til Helsingør) - Helsingør (færge til Helsingborg)

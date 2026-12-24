@@ -1,7 +1,7 @@
 stations of germany within 500 m of one of czechia: 1,195; of czechia: 1,849
   600 m apart, named in countries.json, taken for one if trips confirm it: Jakuszyce-Polana | Polana Jakuszycka
 
-== weekday: trips touching the common stations: germany 14,904, czechia 75,839
+== weekday: trips touching the common stations: germany 14,904, czechia 75,810
   matched trips by line (germany, czechia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 155 = 155: 5, 11, 0, 0
     one kept, bus 360 = 360: 18, 15, 0, 0
@@ -327,7 +327,7 @@ stations of germany within 500 m of one of czechia: 1,195; of czechia: 1,849
        2  germany's feed, partly inside czechia: rail IC IC (Ceske Drahy)
        2  germany's feed, partly inside czechia: bus 1926 (Flixbus)
 
-== friday: trips touching the common stations: germany 14,917, czechia 75,999
+== friday: trips touching the common stations: germany 14,917, czechia 75,967
   matched trips by line (germany, czechia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 155 = 155: 5, 11, 0, 0
     one kept, bus 360 = 360: 18, 15, 0, 0
@@ -652,7 +652,7 @@ stations of germany within 500 m of one of czechia: 1,195; of czechia: 1,849
        2  germany's feed, partly inside czechia: bus 1926 (Flixbus)
        2  germany's feed, partly inside czechia: bus N1310 (Flixbus)
 
-== saturday: trips touching the common stations: germany 10,075, czechia 39,991
+== saturday: trips touching the common stations: germany 10,075, czechia 39,981
   matched trips by line (germany, czechia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 1764 = 764: 6, 10, 0, 0  *
     one kept, bus 360 = 360: 15, 15, 0, 0
@@ -983,7 +983,7 @@ stations of germany within 500 m of one of czechia: 1,195; of czechia: 1,849
        2  germany's feed, partly inside czechia: bus N66 (Flixbus)
        2  germany's feed, partly inside czechia: rail EN (Ceske Drahy)
 
-== sunday: trips touching the common stations: germany 9,046, czechia 40,178
+== sunday: trips touching the common stations: germany 9,046, czechia 40,167
   matched trips by line (germany, czechia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 1764 = 764: 6, 10, 0, 0  *
     one kept, bus 360 = 360: 7, 32, 0, 0
@@ -2401,7 +2401,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 590 (MittelSachsen) Kadaň, aut. nádr. 6:40 > Annaberg-Buchholz, Busbahnhof 8:00 | czechia 593 (AKV bus a.s.) Klášterec n.Ohří,aut.nádr. 6:56 > Petlery 7:06
   other bus number, kept apart: germany 588 (MittelSachsen) Chomutov, žel. st. 10:08 > Marienberg, Markt 10:56 | czechia 560 (UMBRELLA CITY LINES s.r.o.) Chomutov,žel.st. 10:08 > Načetín 10:43
   other bus number, kept apart: germany 588 (MittelSachsen) Chomutov, žel. st. 17:08 > Marienberg, Markt 17:56 | czechia 560 (UMBRELLA CITY LINES s.r.o.) Chomutov,žel.st. 17:08 > Načetín 17:43
-== weekday: 229 joined trips with 4,254 hops take the place of 1,901 trips of germany and 306 of czechia; 1,485 hops not covered; places where the joined trip changes station 0; 10,192 bytes
+== weekday: 229 joined trips with 4,254 hops take the place of 1,901 trips of germany and 306 of czechia; 1,485 hops not covered; places where the joined trip changes station 0; 10,208 bytes
 
 == friday: trips per border section, both directions (germany's feed, czechia's feed, joined)
   bus      2    0     2   Berlin ZOB [Fernbus] - Prague (Central Bus Station Florenc)
@@ -2592,7 +2592,7 @@ stops without a partner, inside the other country or in one without a file, with
   rail    16    0     0   Sebnitz Bahnhof - Sebnitz(Gr)
   rail    20   18    20   Seifhennersdorf Bahnhof - Varnsdorf Pivovar Kocour
   rail     6    0     6   Vejprty - Vejprty(Gr)
-== saturday: doubtful, 511
+== saturday: doubtful, 510
   other bus number, kept apart: germany 512401 (ZVON Oberlausitz-Niederschlesien) Großschönau Trixi-Park 16:15 > Ebersbach Sachs, Bahnhof 17:18 | czechia 401 (Dopravní společnost Ústeckého kraje, příspěvková organizace) Großschönau,Trixi-Park 16:15 > Ebersbach,Bahnhof 17:18
   other bus number, kept apart: germany 512401 (ZVON Oberlausitz-Niederschlesien) Großschönau Trixi-Park 18:15 > Ebersbach Sachs, Bahnhof 19:18 | czechia 401 (Dopravní společnost Ústeckého kraje, příspěvková organizace) Großschönau,Trixi-Park 18:15 > Ebersbach,Bahnhof 19:18
   other bus number, kept apart: germany 512401 (ZVON Oberlausitz-Niederschlesien) Großschönau Trixi-Park 20:15 > Ebersbach Sachs, Bahnhof 21:18 | czechia 401 (Dopravní společnost Ústeckého kraje, příspěvková organizace) Großschönau,Trixi-Park 20:15 > Ebersbach,Bahnhof 21:18
@@ -2780,4 +2780,4 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 1810 (Regionalbus Ostbayern) Tirschenreuth, Mitterteicher Str. 14:12 > Tirschenreuth, ZOB Großparkplatz 14:58 | czechia 764 (ARRIVA STŘEDNÍ ČECHY s.r.o.) Tachov,aut.nádr. 13:35 > Tirschenreuth,ZOB Großparkplatz 14:28
   other bus number, kept apart: germany 1810 (Regionalbus Ostbayern) Tirschenreuth, Mitterteicher Str. 14:12 > Kondrau, Abzw. Netzstahl 15:27 | czechia 764 (ARRIVA STŘEDNÍ ČECHY s.r.o.) Tachov,aut.nádr. 13:35 > Tirschenreuth,ZOB Großparkplatz 14:28
   other bus number, kept apart: germany 1810 (Regionalbus Ostbayern) Tirschenreuth, Mitterteicher Str. 14:12 > Mitterteich, Stiftland Reha Haas 15:20 | czechia 764 (ARRIVA STŘEDNÍ ČECHY s.r.o.) Tachov,aut.nádr. 13:35 > Tirschenreuth,ZOB Großparkplatz 14:28
-== sunday: 219 joined trips with 4,079 hops take the place of 1,419 trips of germany and 290 of czechia; 1,539 hops not covered; places where the joined trip changes station 0; 9,680 bytes
+== sunday: 219 joined trips with 4,079 hops take the place of 1,419 trips of germany and 290 of czechia; 1,539 hops not covered; places where the joined trip changes station 0; 9,664 bytes

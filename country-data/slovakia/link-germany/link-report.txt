@@ -1,7 +1,7 @@
 stations of germany within 500 m of one of slovakia: 146; of slovakia: 92
   519 m apart with the same name, taken for one if trips confirm it: Opoczno Poludnie | Opoczno Poludnie
 
-== weekday: trips touching the common stations: germany 27,615, slovakia 8,345
+== weekday: trips touching the common stations: germany 27,621, slovakia 8,345
   matched trips by line (germany, slovakia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail RJ = rj 174: 1, 11, 1, 0  *
     one kept, rail RJ = rj 175: 2, 9, 1, 60  *
@@ -24,7 +24,7 @@ stations of germany within 500 m of one of slovakia: 146; of slovakia: 92
        2  germany's feed, partly inside slovakia: bus N1365 (Flixbus)
        1  germany's feed, partly inside slovakia: rail EN (ÖBB)
 
-== friday: trips touching the common stations: germany 27,941, slovakia 8,349
+== friday: trips touching the common stations: germany 27,947, slovakia 8,349
   matched trips by line (germany, slovakia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail RJ = rj 174: 1, 11, 1, 0  *
     one kept, rail RJ = rj 175: 2, 9, 1, 60  *
@@ -206,7 +206,7 @@ stops without a partner, inside the other country or in one without a file, with
   other kind of train, 0 s between, not joined: slovakia EC 128 (Železničná spoločnosť Slovensko, a.s.) Púchov 9:59 > Praha hl.n. 14:44 | germany CD 070 (ZVON Oberlausitz-Niederschlesien) Praha, hlavni nadrazi 14:44 > Vsetaty 15:38
   other kind of train, 0 s between, not joined: slovakia EC 122 (Železničná spoločnosť Slovensko, a.s.) Púchov 15:59 > Praha hl.n. 20:44 | germany CD 070 (ZVON Oberlausitz-Niederschlesien) Praha, hlavni nadrazi 20:44 > Mlada Boleslav,,hl.nadr. 22:15
   other kind of train, 60 s between, not joined: slovakia R 734 (Železničná spoločnosť Slovensko, a.s.) Žilina 19:37 > Bratislava hl.st. 22:05 | germany EN (ÖBB) Bratislava hl.st. 22:06 > Decin hl.n. 28:29
-== weekday: 1 joined trips with 23 hops take the place of 8 trips of germany and 1 of slovakia; 0 hops not covered; places where the joined trip changes station 0; 1,032 bytes
+== weekday: 1 joined trips with 23 hops take the place of 8 trips of germany and 1 of slovakia; 0 hops not covered; places where the joined trip changes station 0; 1,040 bytes
 
 == friday: trips per border section, both directions (germany's feed, slovakia's feed, joined)
 == friday: doubtful, 35
@@ -322,4 +322,4 @@ stops without a partner, inside the other country or in one without a file, with
   other kind of train, 0 s between, not joined: slovakia EC 128 (Železničná spoločnosť Slovensko, a.s.) Púchov 9:59 > Praha hl.n. 14:44 | germany CD 070 (ZVON Oberlausitz-Niederschlesien) Praha, hlavni nadrazi 14:44 > Vsetaty 15:38
   other kind of train, 0 s between, not joined: slovakia EC 122 (Železničná spoločnosť Slovensko, a.s.) Púchov 15:59 > Praha hl.n. 20:44 | germany CD 070 (ZVON Oberlausitz-Niederschlesien) Praha, hlavni nadrazi 20:44 > Mlada Boleslav,,hl.nadr. 22:15
   other kind of train, 60 s between, not joined: slovakia R 734 (Železničná spoločnosť Slovensko, a.s.) Žilina 19:37 > Bratislava hl.st. 22:05 | germany EN (ÖBB) Bratislava hl.st. 22:06 > Decin hl.n. 28:29
-== sunday: 2 joined trips with 47 hops take the place of 8 trips of germany and 2 of slovakia; 0 hops not covered; places where the joined trip changes station 0; 1,160 bytes
+== sunday: 2 joined trips with 47 hops take the place of 8 trips of germany and 2 of slovakia; 0 hops not covered; places where the joined trip changes station 0; 1,152 bytes
