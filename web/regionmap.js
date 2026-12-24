@@ -109,6 +109,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     outline: (tile) => h3.cellToBoundary(cellOf(tile), true),
     parentText: (tile) => cellOf(tile, 8),
     isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
+    // No stop is within reach on foot: the tile's own list of walks is empty, the stops of additional sets and links included. false while the walks are not here.
+    hasNoStop: (tile) => { const place = placeOf(tile); return Boolean(place && knowsStops(place.chunk) && place.chunk.geometry.firstStation[place.at] < 0); },
     residents: (tile) => { const place = placeOf(tile); return place && hasWalks(place.chunk) ? place.chunk.geometry.population[place.at] : null; },
     // The name of the stop a tile walks to first: a text, "" where there is none, null while it is on its way (onChange("names") tells when it is here), undefined where no
     // file of names tells it (older regions, the stops of an additional set, a file that did not come): then the page takes the names of all stations.

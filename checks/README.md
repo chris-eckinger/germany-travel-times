@@ -56,6 +56,7 @@ sh engine/build.sh
 | `node checks/site/slow_storage_check.js <site folder> [page] [chromium\|firefox\|webkit]` | The browser's storage is slow or never answers: the map is finished all the same, also when a place is taken out and put back meanwhile. |
 | `node checks/site/late_walks_check.js <site folder> [laptop\|phone] [chromium\|firefox\|webkit]` | A place is taken out while its walks are still being worked out, then put back or replaced: the map is finished all the same. |
 | `node checks/site/near_walks_check.js <packed page, vendor/ in it> [laptop\|phone]` | Close to a place, where the walk counts: the map, the hours on the card, the answers beside the map and the trips worth taking all say the same |
+| `node checks/site/no_stop_check.js <packed page, vendor/ in it> [laptop\|phone]` | A tile from which no stop can be walked to says "No stop within reach on foot." and shows no times; tiles with a stop show theirs |
 | `node checks/site/lost_worker_check.js <packed page, vendor/ in it> [phone\|laptop]` | The program of a worker never arrives, or can not be loaded, as on a train: the page finishes with the same values, or says so, and "Try again" goes on from there |
 | `node checks/site/standstill_check.js <packed page, vendor/ in it> [laptop\|phone]` | A worker is made to hang for good: the page goes on by itself with the same values; a slow device and a slow line do not set that off |
 | `python3 -I checks/site/webkit_standstill_check.py <packed page, vendor/ in it> [width]` | The same in a real WebKit |
