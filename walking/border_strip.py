@@ -2,14 +2,16 @@
 
   python3 -I walking/border_strip.py pack   <graph folder> <land.geojson> <output file> [<latitude,longitude of a ferry port> ...]
   python3 -I walking/border_strip.py unpack <file> <graph folder>
-  python3 -I walking/border_strip.py renew  <graph folder> <earlier strip> <output file>
+  python3 -I walking/border_strip.py cells  <strip> <cells file>
+  python3 -I walking/border_strip.py renew  <graph folder> <cells file or earlier strip> <output file>
 
 "pack" takes the output of extract_walk_graph and the outline from make_tiles.py and keeps the paths within 25 km of the
 land border (the outline without its coast) and of the ports given. "-" instead of the outline: the ports alone, for a country
 whose strip would be too large in one file. "north" or "south" instead of a port: only the
 border on that side of latitude 46.5. "unpack" writes a folder in the format of
 extract_walk_graph again, for merge_walk_graphs.py. "renew" takes from a new graph the paths of exactly the cells (0.02 degrees) that
-an earlier strip covers: borders, ports and far stops stay without being listed again; also for Germany's strips (border_strips_of_first.py). Coordinates and lengths are kept exactly; the numbers of the nodes change.
+an earlier strip covers: borders, ports and far stops stay without being listed again; also for Germany's strips (border_strips_of_first.py). "cells" writes
+which cells those are into a file of a few kilobytes: the strips are not in the repository, their cells are. Coordinates and lengths are kept exactly; the numbers of the nodes change.
 """
 import json
 import math
@@ -80,10 +82,17 @@ def cell_keys(nodes):
     return key, usable
 
 
+def cells_of(path):
+    streams = read_container(path)[1]
+    if "cells" in streams:
+        return np.cumsum(streams["cells"].astype(np.int64))
+    return np.unique(cell_keys(np.column_stack(places(streams)[:2]))[0])
+
+
 def renew(folder, earlier, output):
     nodes = np.fromfile(f"{folder}/node_latitude_longitude.bin", "<i4").reshape(-1, 2)
     key, usable = cell_keys(nodes)
-    covered = np.unique(cell_keys(np.column_stack(places(read_container(earlier)[1])[:2]))[0])
+    covered = cells_of(earlier)
     found = np.zeros(len(key), dtype=bool)
     for at in range(0, len(key), 5_000_000):
         part = key[at:at + 5_000_000]
@@ -152,6 +161,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "pack":
         parts = [word for word in sys.argv[5:] if word in ("north", "south")]
         pack(sys.argv[2], sys.argv[3], sys.argv[4], [word for word in sys.argv[5:] if word not in parts], *parts)
+    elif sys.argv[1] == "cells":
+        covered = cells_of(sys.argv[2])
+        size = write_container(sys.argv[3], "strip-cells", {"cells": np.diff(covered, prepend=0).astype("<i8")}, True)
+        print(f"{len(covered):,} cells, {size:,} bytes")
     elif sys.argv[1] == "renew":
         renew(*sys.argv[2:5])
     else:

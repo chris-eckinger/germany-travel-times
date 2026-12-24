@@ -31,10 +31,14 @@ streams = read_container(sys.argv[1])[1]
 write_container(sys.argv[2], "walking points", {name: streams[name] for name in ("latitude_e7", "longitude_e7")}, True, station_count=len(streams["latitude_e7"]))
 PYTHON
     # the strips for the links and the neighbours, over the same area as before: borders, ports, far stops
-    if [ "$country" = germany ]; then strips=$(ls country-data/germany/paths/*.bin); else strips=$(ls "$delivery"/border-strip*.bin 2>/dev/null || true); fi
-    for strip in $strips; do
+    # the strips are not in the repository; the .cells beside them say which area each one covers
+    if [ "$country" = germany ]; then areas=$(ls country-data/germany/paths/*.cells); else areas=$(ls "$delivery"/border-strip*.cells "$delivery"/paths/*.cells 2>/dev/null || true); fi
+    # the paths around Paris lie in Great Britain's folder, for its coaches, but they come from France's map
+    if [ "$country" = great-britain ]; then areas=$(grep -v border-strip-paris <<< "$areas"); elif [ "$country" = france ]; then areas="$areas country-data/great-britain/border-strip-paris.cells"; fi
+    for area in $areas; do
+      strip=${area%.cells}.bin
       [ -z "${STRIPS:-}" ] || [[ " $STRIPS " == *" $(basename "$strip" .bin) "* ]] || continue
-      python3 -I walking/border_strip.py renew "$work/walk_graph" "$strip" "$work/strip.bin"; mv "$work/strip.bin" "$strip"
+      python3 -I walking/border_strip.py renew "$work/walk_graph" "$area" "$work/strip.bin"; mv "$work/strip.bin" "$strip"
     done ;;
   tables)
     earlier=$work/earlier; rm -rf "$earlier" "$work/unpacked"; mkdir -p "$earlier"

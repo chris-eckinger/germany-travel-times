@@ -53,7 +53,11 @@ if len(sys.argv) > 4:
     graph_folder, land_path = sys.argv[4:6]
     land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
     if os.path.exists(f"{tiles_folder}/wide-water.geojson"):
-        land = shapely.difference(land, shapely.from_geojson(json.dumps(json.load(open(f"{tiles_folder}/wide-water.geojson"))["geometry"])))
+        # piece by piece: the outlines of several countries can overlap along their borders, and one difference over all of them breaks off there
+        water, pieces = shapely.make_valid(shapely.from_geojson(json.dumps(json.load(open(f"{tiles_folder}/wide-water.geojson"))["geometry"]))), shapely.get_parts(land)
+        wet = shapely.intersects(pieces, water)
+        pieces = np.concatenate([pieces[~wet], shapely.get_parts(shapely.difference(shapely.make_valid(pieces[wet]), water))])
+        land = shapely.multipolygons(pieces[shapely.get_type_id(pieces) == 3])
     tree = shapely.STRtree(small_pieces(land))
     waters = shapely.STRtree(small_pieces(shapely.from_geojson(json.dumps(json.load(open(sys.argv[6]))["geometry"])))) if len(sys.argv) > 6 else None
     nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)
