@@ -1,0 +1,17 @@
+// Idea 72: how much too slow are times beside a country that is missing? NODE: node edge.js <docs folder> <out.json> <countries,with,commas> <name:lat:lon> ...
+// The page with switches (classic/) works out the map of Germany alone and with the named countries; kept are Germany's tiles: position, residents, both times.
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
+const [folder, out, keys, ...places] = process.argv.slice(2), T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
+(async () => {
+  const s = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); }); }).listen(0);
+  await new Promise((r) => s.once("listening", r)); const b = await chromium.launch(), all = {};
+  const run = async (chosen, la, lo) => { const x = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await x.newPage();
+    await x.addInitScript(([point, chosen]) => { try { localStorage.setItem("germany-travel-times-v1-trials", JSON.stringify({ everywhere: "off" })); localStorage.setItem("germany-travel-times-v1", JSON.stringify({ direction: "from", kindOfDay: "weekday", places: [{ identifierText: "", name: "x", weight: 1, point }], lists: [] })); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(chosen)); } catch (e) {} }, [[Math.round(la * 1e7), Math.round(lo * 1e7)], chosen]);
+    await p.goto(`http://127.0.0.1:${s.address().port}/classic/` + (chosen.length ? "#countries=" + chosen.join(",") : ""));
+    await p.waitForFunction((n) => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && (!n || germanyTravelTimes.countries()) && germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), chosen.length, { timeout: 240000 });
+    const r = await p.evaluate(() => { const g = germanyTravelTimes, t = g.tiles, n = t.homeCount || t.count, v = g.allValues(); return { place: ((q) => [q, t.latitudeE7[q] / 1e7, t.longitudeE7[q] / 1e7])(g.state.places[0].tile), on: g.countries() ? g.countries().parts.map((q) => q.key) : [], v: Array.from(v.subarray(0, n), (z) => (z === z ? Math.round(z * 10) / 10 : -1)), la: Array.from(t.latitudeE7.slice(0, n), (z) => z / 1e7), lo: Array.from(t.longitudeE7.slice(0, n), (z) => z / 1e7), p: Array.from({ length: n }, (_, i) => (t.population ? t.population[i] : t.residents(i))) }; });
+    await x.close(); return r; };
+  for (const q of places) { const [name, la, lo] = q.split(":"); try { const one = await run([], +la, +lo), more = await run(keys.split(","), +la, +lo); if (one.v.length !== more.v.length || one.la.some((z, i) => z !== more.la[i])) throw new Error("other tiles");
+    all.tiles = all.tiles || { la: one.la, lo: one.lo, p: one.p }; all[name] = { at: [+la, +lo], on: more.on, alone: one.v, joined: more.v }; console.log(name, one.v.length, more.on.join(), JSON.stringify([one.place, more.place])); } catch (e) { console.log(name, e.message.slice(0, 300)); } }
+  fs.writeFileSync(out, JSON.stringify(all)); await b.close(); s.close();
+})();

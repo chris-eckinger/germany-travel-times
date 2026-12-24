@@ -75,6 +75,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **69. The bus that comes on Tuesdays** | the hunt for the rarest decays | **Passed, nothing to repair.** One timetable for Monday to Thursday could hide villages with a bus on single days only. In Germany there are about two dozen such spots among 180,000 |
 | **70. A paper ring around you** | a paper dome of the night sky, seen from inside | **Works as a sheet to print and cut out; a suggestion for a stand, a present or a post.** Every city in its true direction, higher when the trip is longer |
 | **71. A living map** | pupils walk the orbits of the planets on a floor plan | **A game sheet, not tried with people; a suggestion for a meeting.** Everybody stands where they come from, first by kilometres, then by travel time, and sees who moves |
+| **72. The edge of the picture** | objects cut by the edge of an image are measured wrongly, so a strip along the edge is left out | **Passed, with a rule of thumb.** Where a neighbour's timetable is missing, times inside Germany are too long only in a strip of about 10 km; from Göttingen for 0.5% of the residents |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2376,6 +2377,38 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 
 **Next step,** if wanted: play it once, with the sheet for that meeting's town.
 
+## 72. The edge of the picture (passed; a rule of thumb for borders without a timetable)
+
+![Where times are too long without the neighbours](astro-physics/edge.png)
+
+**Principle.** A galaxy at the edge of a camera image is partly cut off, and what is measured there is biased. The effect is confined to a strip about as wide as a galaxy, and the cure is to leave the strip out ([Wang and others 2020](https://arxiv.org/abs/2012.11322), full text). So the question is: how wide is the strip?
+
+**Here.** Poland, Austria and Switzerland have no timetable on the map. A German village whose quickest way leads through Switzerland then gets a time that is too long, and nothing on the page says so. How wide is our strip? It can be measured where the neighbour is known: take the neighbour away and look what changes.
+
+**Trial** (`edge.js`, `edge_read.py`, `edge_near.py`, `edge_picture.py`). The page with switches (`classic/`), Monday to Thursday, average by day, from the place. Germany alone against Germany with Denmark, the Netherlands, Belgium, Luxembourg, France and Czechia. Share of the residents whose time is 5 minutes or more too long without the neighbours:
+
+| Distance to these neighbours | from Göttingen | from Aachen | from Flensburg | from Kehl |
+|---|---|---|---|---|
+| under 5 km | 13% | 13% | 25% | 30% |
+| 5 to 10 km | 5% | 6% | 15% | 26% |
+| 10 to 20 km | 0.8% | 1.4% | 3% | 13% |
+| 20 to 50 km | 0.1% | 0.2% | 0.2% | 5% |
+| all of Germany | 0.5% | 0.7% | 1.1% | 2.6% |
+
+- **The strip is about 10 km wide,** and even in it most times are right. In a few corners it is much: the villages west of Bitburg are up to 3 hours too far from Aachen, because their buses run to Luxembourg.
+- **A start right at the border matters more.** Within 30 km of Perl (beside Luxembourg) 24% of the residents and within 30 km of Gronau 21% are 5 minutes or more too far; around Selb 5%; around Aachen, Herzogenrath, Zittau, Saarbrücken, Kehl and Flensburg under 1%.
+- **What that means for the missing neighbours:** about 0.4 million people in Germany live within 10 km of Poland and 1.3 million within 10 km of Austria and Switzerland. With the shares from Göttingen, some 170,000 of them, 0.2% of Germany, would see a time that is 5 minutes or more too long. An estimate, not a measurement.
+
+**A side result.** From Kehl, 37% of Germany's residents get a time 1 minute or more *longer* with France switched on. That is known and accepted (`countries/france.md`, "What France costs inside Germany": the change in Strasbourg counts as longer), not a new fault.
+
+**Would a visitor notice it, and miss it?** Hardly anybody inland. Somebody in Konstanz or Görlitz may. A general warning would worry the 99.8% whom it does not concern. If anything, one sentence in the help: "Close to Poland, Austria and Switzerland, times can be too long: their timetables are missing." A suggestion.
+
+**Where it breaks down.**
+- The missing borders are not like the known ones. Konstanz, Basel and Salzburg are more closely tied to the other side than most of the places tested; Germany's own file already holds some trains through Basel and Salzburg.
+- It says nothing about trips *into* the missing countries, which the map cannot show at all.
+- Ten starts, one direction, one kind of day. Distances to the border are good to about 1 km.
+- Long trips from Germany to other countries that pass through a missing one (to Slovenia, for example) are not tested here.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2448,6 +2481,7 @@ Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
 | Rollinde and Decamp 2019, pupils as planets ([1909.01630](https://arxiv.org/abs/1909.01630)) | in full | idea 71 |
 | Pössel 2017, measuring distances by parallax in the classroom ([1706.06555](https://arxiv.org/abs/1706.06555)) | in full | nothing to carry over |
 | Lewis and others 2026, planets to touch ([2611.41709](https://arxiv.org/abs/2611.41709)) | in full | areas without data are left smooth and labelled "no data", which made the five blind and low-vision testers curious; for the printed relief of the medical imaging session |
+| Wang and others 2020, the edge of an image spoils what is measured there ([2012.11322](https://arxiv.org/abs/2012.11322)) | in full | idea 72 |
 | How people understand sizes in science ([Tretter, Jones and Minogue 2006](https://doi.org/10.1002/tea.20155)) | search excerpt | a related abstract: relative sizes are judged better than absolute ones |
 | Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
@@ -2612,6 +2646,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `rare.py`, `rare_places.py` | 69: places with a departure on some weekdays only |
 | `ring.py`, `ring.jpg`, `ring_goettingen.pdf`, `ring_frankfurt.pdf` | 70: the sheet for the paper ring; reads what `farther_sooner.js` writes |
 | `living_map.js`, `living_map.py`, `living_map.png`, `living_map_goettingen.md` | 71: times from a meeting place to the stored list of cities, the picture and the table with everybody's steps |
+| `edge.js`, `edge_read.py`, `edge_near.py`, `edge_picture.py`, `edge.png` | 72: Germany with and without its neighbours' timetables, by distance to the border |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
