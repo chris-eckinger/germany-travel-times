@@ -7,7 +7,7 @@ import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCE
 import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
 import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
-import { hourShares, minutesOfTile, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+import { hourShares, minutesOfTile, restGreyFor, colourOf, rangeOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { timetableMark } from "./regions.js";
 import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
@@ -404,7 +404,7 @@ function showValues(quietly) {
   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1, ...state.places.filter((place) => isCoordinates(place.name)).map((place) => place.tile), ...(trialChoice("changes") === "on" && tappedBefore ? [tappedBefore.tile] : [])]);
   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
   if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
-  const comparedWith = hereValue(), range = rangeInForce(), best = bestTime();
+  const comparedWith = hereValue(), range = rangeInForce(), best = bestTime(); if (!restTimer && !playing) { setRestColour(); showsRest = Boolean(range); }
   const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
   shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + (isWindow ? "from " + best : "") + "|" + rangeMark(range);
@@ -498,7 +498,7 @@ function keepLineBefore() {
   if (!regionMap.state.isDone) { return; }       // an unfinished picture has no true border: an earlier line stays
   if (!range || !picture) { setLineBefore([], ""); return; }
   const { west, east } = mapView.box(0), width = mapView.map.getContainer().clientWidth * (picture.box.east - picture.box.west) / (east - west);
-  const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [settings.filterRestColour, settings.notCalculatedYetColour]);
+  const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [SHOWN_COLOURS[ALL_COLOURS.length], settings.notCalculatedYetColour]);
   setLineBefore(lines, lines.isTooSmall ? BEFORE_TOO_SMALL : !lines.length ? "" : "Line: " + changed.map(([key, options]) => options.find((option) => option.key === last[key]).label.replace(/^[←→] /, "")).join(", ") + ", " + rangeText(range));
 }
 function refreshValues() {
@@ -561,11 +561,26 @@ const passes = (value, range) => !range || !(value < range.from) && (!range.to |
 const rangeMark = (range) => (!range ? "0" : range.from ? range.from + "-" + range.to : String(range.to));
 const rangeText = ({ from, to }) => (!from ? "within " + timeText(to) : to ? timeText(from) + " to " + timeText(to) : timeText(from) + " or more");
 // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
-const NEW_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...WINDOW_COLOURS, ...FAIRNESS_COLOURS], FAIRNESS_NUMBER = NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length + WINDOW_COLOURS.length;
+const NEW_COLOURS = [...ALL_COLOURS, settings.restGreys.colours[0], settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...WINDOW_COLOURS, ...FAIRNESS_COLOURS], FAIRNESS_NUMBER = NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length + WINDOW_COLOURS.length;
 // The same colours faded, for what is still that of the direction or day before.
 const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number), greyParts = partsOfColour(settings.notCalculatedYetColour);
 const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";
 const SHOWN_COLOURS = [...NEW_COLOURS, ...NEW_COLOURS.map(fadedColour)];
+// The grey of the tiles left out goes by the colours at the edge of the range: one while one handle is at rest, else two. "Fairness %" has colours of its own and keeps the light one.
+function restColourWanted() {
+  const range = rangeInForce(), numberOf = (isPast) => { const step = FIELD_ENDS.findIndex(isPast); return step < 0 ? FIELD_ENDS.length : step; }; if (!range || fairnessShown() === "fairness") return settings.restGreys.colours[0];
+  return restGreyFor([...(range.from ? [numberOf((end) => end > range.from)] : []), ...(range.to ? [numberOf((end) => end >= range.to)] : [])]);
+}
+let restTimer = 0, showsRest = false;
+function setRestColour() {
+  const colour = restColourWanted(), at = ALL_COLOURS.length, isOther = SHOWN_COLOURS[at] !== colour; if (!isOther) return false;
+  SHOWN_COLOURS[at] = colour; SHOWN_COLOURS[NEW_COLOURS.length + at] = fadedColour(colour); return true;
+}
+// While a handle moves, the grey stays as it is: on the way pale and strong colours take turns, and the whole map would flash. It changes once the handle has rested for a moment.
+function setRestColourSoon() {
+  clearTimeout(restTimer); restTimer = 0; if (!showsRest) setRestColour(); showsRest = Boolean(rangeInForce());
+  restTimer = setTimeout(() => { restTimer = 0; if (playing) return; if (setRestColour()) showFilter(); }, settings.restGreys.restsAfter);
+}
 const timeText = (minutes) => (minutes >= 60 && minutes % 60 === 0 ? minutes / 60 + " h" : minutesText(minutes));
 // While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
 // long as the last painting took, except when the view has left the painted picture.
@@ -648,7 +663,7 @@ function renderLegend() {
   if (longestShown() && !showsWindow()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (fairnessShown() === "fairness") parts[0] = "Fairness compares the average travel times of the places, from door to door.";
   const range = rangeInForce();
-  if (range) parts.unshift("<b>" + rangeText(range).replace(/^w/, "W") + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything " + (!range.from ? "beyond." : range.to ? "else." : "quicker."));
+  if (range) parts.unshift("<b>" + rangeText(range).replace(/^w/, "W") + ".</b> <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!range.from ? "beyond." : range.to ? "else." : "quicker."));
   note.innerHTML = parts.join(" ") + (regionMap.hasOld() ? OLD_COLOURS_TEXT : "");
 }
 
@@ -1937,6 +1952,7 @@ function renderFilter() {
     track.style.setProperty("--from", String(from / last)); track.style.setProperty("--to", String(to / last)); track.classList.toggle("hasFrom", from > 0); track.classList.toggle("hasTo", to < last);
     lower.setAttribute("aria-valuetext", from ? "from " + timeText(choices[from - 1]) : "no shortest time"); slider.setAttribute("aria-valuetext", to < last ? "up to " + timeText(choices[to]) : "no longest time");
   }
+  track.style.setProperty("--rest", "rgb(" + partsOfColour(SHOWN_COLOURS[ALL_COLOURS.length]).join(" ") + " / 0.82)");
   const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
@@ -1950,7 +1966,7 @@ function renderFilter() {
     const now = filterChoices(), last = now.length - 1; if (last < 1) return;
     // The handle that moves stops at the other one.
     if (event.target === lower) { const at = Math.min(Number(lower.value), Number(slider.value)); state.filterFrom = at ? now[at - 1] : 0; } else { const at = Math.max(Number(slider.value), Number(lower.value)); state.filterMinutes = at >= last ? 0 : now[at]; }
-    setLineBefore([], ""); persist(); showFilter();
+    setLineBefore([], ""); persist(); setRestColourSoon(); showFilter();
   };
 }
 // Trial "picture": a button under "Show". Only a finished map becomes a picture, so that none goes round with half of its colours.

@@ -206,6 +206,12 @@ export function colourOf(value) {
 export const COLOUR_LIST = [...COLOUR_RANGES.flatMap((range) => range.colours), NO_CONNECTION_COLOUR];
 // The upper ends of the fields of COLOUR_LIST, in minutes (the last field of the scale and "no connection" have none).
 export const FIELD_ENDS = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
+// The grey for the tiles a filter leaves out: the one whose nearest among these colours (numbers of the scale) is farthest. The first, light one has to be beaten clearly (favour), as it is the calmest.
+export function restGreyFor(colours) {
+  const { colours: greys, apart, favour } = settings.restGreys, nearest = greys.map((grey, at) => Math.min(...colours.map((colour) => apart[colour][at]))); let best = 0;
+  for (let at = 1; at < greys.length; at++) if (nearest[at] > nearest[best] + (best ? 0 : favour)) best = at;
+  return greys[best];
+}
 const borderList = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 export function colourNumbersOf(values) {
   const numbers = new Uint8Array(values.length);
