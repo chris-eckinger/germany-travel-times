@@ -1,6 +1,6 @@
 # Three trials from fair division
 
-Four patches for `claude/equal-countries-ui` at `4ddf1dd8`. In that branch: `git am trials/three/*.patch`, in this order, then pack the page as usual. They change `web/` and `checks/site/`, not the packed page in `docs/trial/`. New files: `web/together.js` (loaded on first use), `web/suits.js` and `web/second.js` (both small, loaded with the page).
+Four patches for `claude/equal-countries-ui` at `4ddf1dd8`. In that branch: `git am trials/three/*.patch`, in this order, then pack the page as usual. They change `web/` and `checks/site/`, not the packed page in `docs/trial/`. New files: `web/together.js`, `web/suits.js` and `web/second.js`, each loaded only when its trial is switched on (`TRIAL_CODE` in `web/main.js`).
 
 All are off by default and have their sentence and their example for "Show me".
 
