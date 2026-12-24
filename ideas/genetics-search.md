@@ -1302,4 +1302,6 @@ The number of tiles explains the time only in part (correlation 0.86 and 0.62): 
 
 **Not recommended.** The slider was understood without any help, the bars brought no better estimate, and both helpers who saw them counted them among the confusing things. The other words read "like a broken sentence". Six helpers are few, but nothing points towards a gain.
 
-**Found on the way.** All six stumbled over the same thing in the legend: the small numbers under the colours (15, 40, 50, 1.5, 3, 4, 5, 8, 12, 18) have no unit and change from minutes to hours. Two of them took the numbers for counts of something. A suggestion, not tried: give the numbers their unit, at least the first of each group ("15 min", "1.5 h", "3 h").
+**Found on the way.** All six stumbled over the same thing in the legend: the small numbers under the colours (15, 40, 50, 1.5, 3, 4, 5, 8, 12, 18) have no unit and change from minutes to hours. Two of them took the numbers for counts of something.
+
+**Tried at once: a unit behind the last number of each group** ("40 50 min", "3 4 5 h"). No gain. Two further helpers saw it on the phone picture (in an unfinished setting, unit in italics and close to the number): one still called the numbers unclear, the other cramped, and unclear which border they mark. On a laptop there is no room: "40 50 min" ran together to "4050min". So the missing unit is probably not the whole trouble; that the numbers mark the borders between two shades is not seen either. No change suggested.
