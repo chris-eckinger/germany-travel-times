@@ -1,0 +1,6 @@
+// Cells of resolution 7 and 8 of every tile as numbers, for stand-in.py.   node cells.cjs H3.js TILES.bin OUTPUT
+const fs=require("fs"),h3=require(process.argv[2]),b=fs.readFileSync(process.argv[3]);const get=w=>{for(let i=0;i<b.readUInt32LE(12);i++){const a=64+40*i;if(b.toString("latin1",a,a+24).replace(/\0+$/,"")===w){const c=b.readUInt32LE(a+28),o=b.readUInt32LE(a+32);return new Int32Array(b.buffer.slice(b.byteOffset+o,b.byteOffset+o+4*c))}}};
+const la=get("latitude_e7"),lo=get("longitude_e7"),fine=fs.readFileSync(process.argv[4]);const out={7:new Int32Array(la.length),8:new Int32Array(la.length)},key=[],maps={7:new Map(),8:new Map()};
+for(let i=0;i<la.length;i++){const own=h3.latLngToCell(la[i]/1e7,lo[i]/1e7,fine[i]?9:8);key.push(own);const e=fine[i]?h3.cellToParent(own,8):own,s=h3.cellToParent(e,7);for(const [r,c] of [[7,s],[8,e]]){let k=maps[r].get(c);if(k===undefined)maps[r].set(c,k=maps[r].size);out[r][i]=k}}
+// place in the order of the page's numbering inside a region (digits of the cell)
+const rank=Float64Array.from(key,k=>parseInt(k.slice(4),16));fs.writeFileSync(process.argv[5]+"7.bin",out[7]);fs.writeFileSync(process.argv[5]+"8.bin",out[8]);fs.writeFileSync(process.argv[5]+"rank.bin",rank);console.log(la.length,maps[7].size,maps[8].size)
