@@ -20,7 +20,7 @@ All are off by default, have their sentence and their example for "Show me".
 - `trial_guide_check.js`, all trials: 62 of 62 on the laptop, 64 of 64 on the phone. An earlier phone run, with the laptop run beside it on the same computer, had one failure (`before`, not one of these eight); alone it passed each time.
 - `lasttrip`: trips against the map's 24 hourly values from London, Köln and Utrecht, Lyon, Helsinki: at most 0.52 minutes apart.
 - `nearest`: 4,704 tiles against the least of the places' own times: none differs.
-- `whom`: painted colours of about 11,000 tiles from Hamburg and Berlin, Köln with Utrecht and Antwerpen, Paris and Lyon: 4 differ, not looked into further; probably points at the edge of a tile.
+- `whom`: painted colours at 15,315 points, from Hamburg and Berlin and from Paris and Lyon, and to Köln, Utrecht and Antwerpen: 4 differ, all within 4 pixels of the edge of a tile.
 - `day`: sliding through 24 hours, a frame every 17 ms (Köln and Utrecht, phone size) and every 50 ms (London, laptop size), the longest 67 and 133 ms. These are times of a test computer without a graphics card.
 - All eight on at once: Köln with Utrecht and Antwerpen, Paris with London, Helsinki.
 
