@@ -38,11 +38,11 @@ index 0000000..3f18863
 +fs.writeFileSync(target, `// Names of towns in other languages, largest town first: "the name the timetable has, other name, other name; next town". Made by prototype/other_town_names.mjs from GeoNames (geonames.org, CC BY 4.0).\nexport const TOWN_NAMES = "${written.join(";")}";\n`);
 +console.log(written.length, "towns,", taken.size, "names");
 diff --git a/web/legal-notice.html b/web/legal-notice.html
-index 489dfd4..cae58a7 100644
+index 2124186..c5392a7 100644
 --- a/web/legal-notice.html
 +++ b/web/legal-notice.html
 @@ -30,6 +30,7 @@
- For Paris and Lyon these are all files with “walks” or “footpaths” in their names and, in the folders “tiles” and “regions-…”, the files with “set-paris-lyon” in their names except “set-paris-lyon-order…”. The timetables of Paris and Lyon lie in other files, under the Mobility Data Licence.</li>
+ For Paris and Lyon these are all files with “walks” or “footpaths” in their names and, in the folders “tiles” and “regions-…”, the files with “set-paris-lyon” in their names except “set-paris-lyon-order…” and “set-paris-lyon.json”. The timetables of Paris and Lyon lie in other files, under the Mobility Data Licence.</li>
  <li>Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap.</li>
  <li>Address search: Photon by komoot, data © OpenStreetMap contributors.</li>
 +<li>Names of towns in other languages: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, a selection.</li>
@@ -50,10 +50,10 @@ index 489dfd4..cae58a7 100644
  </ul>
  <h2>Timetables and residents, country by country</h2>
 diff --git a/web/main.js b/web/main.js
-index 37c6e1d..6f1f9b1 100644
+index 7fb7d94..8b1d01a 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1225,7 +1225,7 @@ function renderAbout() {
+@@ -1404,7 +1404,7 @@ function renderAbout() {
      manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
      "for example a tourist railway" + (isTicketFreeAbroad() ? " or a ferry" : ", a ferry or a stretch abroad that the ticket does not cover") + ".<br><br>") +
      "Everything is calculated on this device. Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
@@ -63,7 +63,7 @@ index 37c6e1d..6f1f9b1 100644
  
  function showStartNote(text, isFailure) {
 diff --git a/web/search.js b/web/search.js
-index 5f5043c..6cb5dfd 100644
+index 1c4cfef..0e3e5f0 100644
 --- a/web/search.js
 +++ b/web/search.js
 @@ -1,12 +1,13 @@
@@ -81,7 +81,7 @@ index 5f5043c..6cb5dfd 100644
  // A town's main station, in the languages of the map.
  const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hl st|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
  const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-@@ -146,7 +147,27 @@ function fullNameOf(stations, station) {
+@@ -158,7 +159,27 @@ function fullNameOf(stations, station) {
  // The timetable may write a town without its small words: "Frankfurt am Main" is "Frankfurt (Main)" there. They are left out when nothing is found with them.
  const SMALL_WORDS = /\b(an der|ob der|vor der|in der|a d|am|an|in|im|bei)\b/g;
  export function searchStations(stations, question, isOnMap, onlyTrains = false) {

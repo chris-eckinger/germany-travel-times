@@ -1014,3 +1014,27 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 **Suggestion for the owner:** for a round among friends, send each person the two links with three small tasks, and ask what was easier.
 
 **Limits.** The spread between people (about 40%) and between tasks (35%) is assumed. Switches that disturb each other are not in the simulation. A switch counts only if the task touches it; several of the 20 are about understanding, not speed, and need the question instead of the clock. The page measures nothing and should not: people tell their times themselves.
+
+## Pasting a link or coordinates into the search (web search; 24 December)
+
+**Principle.** A search engine first asks what kind of question it has before it: a name, a number, an address of a page (general knowledge; a search for studies of what people type into maps gave 24 titles, none of them on this). Our search field takes everything for a name.
+
+**Who needs it.** Whoever looks for a flat or a meeting place often has a link from another map or a pair of coordinates, not an address.
+
+**Today** (trial page of the interface session, Chromium, the address search replaced by a stand-in): coordinates and whole links go to the outside address search as they are. That also hands over whatever else the link contains. What the real address search makes of them was not tried.
+
+**Trial.** `pasted.js`, 3 kB, reads them in the browser:
+
+| Pasted | Before | With the patch |
+|---|---|---|
+| `48.1372, 11.5755`, also with commas, N/E, degrees and minutes | sent outside | the spot, nothing sent |
+| Link from Google Maps, Apple Maps, Bing or OpenStreetMap that holds a spot | the whole link sent outside | the spot, with its name if the link has one; nothing sent |
+| Link that holds only words ("Rathaus Leipzig") | the whole link sent outside | only the words are searched |
+| Short link (`maps.app.goo.gl/…`), route, any other page | the whole link sent outside | "This link does not say where it leads. Copy the address instead, or the coordinates." Nothing sent |
+| A spot outside the map (New York) | sent outside | "Nothing found in the countries on this map." |
+
+**Checked:** 35 of 35 examples right (`check_pasted.mjs`; addresses made by hand after the forms I know, no link copied from the real maps); none of the 353,106 stop names of the German timetable is taken for a spot; six of the cases in the browser (`browser.mjs`), with no script error.
+
+**Suggestion for the owner:** take it in. The patch `trials/pasted-places/pasted_places.patch` fits `web/` of the interface session (56b66084), alone or with `trials/town-names/town_names.patch` in either order; with both, `search_order` and `station_order` pass (the station files were those of the packing before). Without it, at least links should not be sent outside.
+
+**Limits.** Short links are what phones share most, probably, and they cannot be read without asking the other company. The other maps can change the form of their links at any time; then the sentence appears instead of a wrong place. Not tried: Safari, Firefox, a phone.

@@ -1,0 +1,80 @@
+diff --git a/web/main.js b/web/main.js
+index 7fb7d94..cd0ae79 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1172,7 +1172,7 @@ function setUpSearch() {
+     if (!answer || isAsking !== asking || input.value.trim() !== question) return;
+     show(answer.results, question); box.dataset.source = answer.source; box.dataset.question = question;
+     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
+-    showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
++    showFinderNote(answer.source === "unread" ? "This link does not say where it leads. Copy the address instead, or the coordinates." : answer.source === "stations" ? (answer.results.length ? "The address search isn’t answering right now. These are stops from the timetable." : "The address search isn’t answering right now. Stops can still be found, or tap the map.")
+       : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
+     if (pickFirst && answer.results.length) pick(answer.results[0]);
+     pickFirst = false;
+diff --git a/web/pasted.js b/web/pasted.js
+new file mode 100644
+index 0000000..1fba898
+--- /dev/null
++++ b/web/pasted.js
+@@ -0,0 +1,33 @@
++// What is typed or pasted into the search field when it is no name: coordinates, or a link from another map. Read here, asked of nobody.
++// pastedPlace(text) gives null (a name or an address: search as usual), { latitude, longitude, name } (name may be ""),
++// { question } (a link that holds only words: search for these) or { unread: true } (a link that does not say where).
++const NUMBER = String.raw`[+-]?\d{1,3}[.,]\d{2,}`, PAIR = new RegExp(`^\\(?\\s*(${NUMBER})\\s*°?\\s*([NS]?)\\s*[,;/ ]\\s*(${NUMBER})\\s*°?\\s*([EOW]?)\\s*\\)?$`, "i");
++const DEGREES = /^(\d{1,2})\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|''|′′)\s*)?([NS])[\s,;/]*(\d{1,3})\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|''|′′)\s*)?([EOW])$/i;
++const toNumber = (text) => Number(String(text || 0).replace(",", "."));
++const place = (latitude, longitude, name = "") => (Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 && (latitude || longitude) ? { latitude, longitude, name } : null);
++function coordinates(text, name) {
++  const plain = String(text || "").trim(), pair = PAIR.exec(plain), degrees = pair ? null : DEGREES.exec(plain);
++  if (pair) return place(toNumber(pair[1]) * (/s/i.test(pair[2]) ? -1 : 1), toNumber(pair[3]) * (/w/i.test(pair[4]) ? -1 : 1), name);
++  if (!degrees) return null;
++  const angle = (at, minus) => (toNumber(degrees[at]) + toNumber(degrees[at + 1]) / 60 + toNumber(degrees[at + 2]) / 3600) * (minus.test(degrees[at + 3]) ? -1 : 1);
++  return place(angle(1, /s/i), angle(5, /w/i), name);
++}
++const words = (text) => { try { return decodeURIComponent(String(text).replace(/\+/g, " ")).trim(); } catch (error) { return ""; } };
++export function pastedPlace(text) {
++  const plain = String(text || "").trim(), direct = coordinates(plain);
++  if (direct) return direct;
++  if (/^geo:/i.test(plain)) return coordinates(plain.slice(4).split(/[?;]/)[0]) || { unread: true };
++  const inside = /https?:\/\/\S+/i.exec(plain) || /^(?:www\.|maps\.|goo\.gl\/)\S+$/i.exec(plain);      // "Share" on a phone puts a name before the link
++  if (!inside) return null;
++  let link; try { link = new URL(/^http/i.test(inside[0]) ? inside[0] : "https://" + inside[0]); } catch (error) { return { unread: true }; }
++  const value = (key) => link.searchParams.get(key) || "", path = link.pathname, hash = link.hash.slice(1), named = words((/\/place\/([^/@]+)/.exec(path) || [])[1] || "");
++  const name = coordinates(named) ? "" : named, pin = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(path), isRoute = /\/dir\//.test(path) && !value("destination");
++  if (isRoute) return { unread: true };      // two or more places: which one is meant?
++  if (pin) return place(Number(pin[1]), Number(pin[2]), name);
++  if (value("mlat") && value("mlon")) return place(Number(value("mlat")), Number(value("mlon"))) || { unread: true };
++  let question = name;
++  for (const key of ["ll", "coordinate", "destination", "daddr", "query", "q", "address"]) { const found = coordinates(value(key), key === "ll" && !coordinates(value("q")) ? value("q") : ""); if (found) return found; if (key !== "ll" && key !== "coordinate") question = question || value(key); }
++  const middle = /\/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(path) || /(?:^|&)map=[\d.]+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/.exec(hash) || /(?:^|&)spot=(-?\d+\.\d+),(-?\d+\.\d+)/.exec(hash) || /^(-?\d+\.\d+)~(-?\d+\.\d+)$/.exec(value("cp")) || /^(-?\d+\.\d+),(-?\d+\.\d+)/.exec(value("map"));
++  if (question) return { question };      // the words are the place, the middle only the view
++  return (middle && place(Number(middle[1]), Number(middle[2]))) || { unread: true };
++}
+diff --git a/web/search.js b/web/search.js
+index 1c4cfef..0eae060 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -268,6 +268,7 @@ export function belowShown(shown, results) {
+   return [...shown, ...results.filter((result) => !isShown(result))];
+ }
+ 
++import { pastedPlace } from "./pasted.js";
+ // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
+ // area: { countryCodes, box }: where to search. loadNames(): the station names.
+ // prepare(results): loads what isOnMap needs to judge these results.
+@@ -275,6 +276,15 @@ export function belowShown(shown, results) {
+ // stay the first entries of the full answer.
+ export async function search(question, mapCentre, loadNames, isOnMap, area, prepare, showEarly = () => {}) {
+   const ticket = (runningRequest = {});
++  // Coordinates and links from other maps are read here and never sent to the address search.
++  const pasted = pastedPlace(question);
++  if (pasted && pasted.unread) return { source: "unread", results: [] };
++  if (pasted && pasted.question) question = pasted.question;
++  else if (pasted) {
++    const { latitude, longitude } = pasted, label = pasted.name || latitude.toFixed(4) + ", " + longitude.toFixed(4);
++    await prepare([pasted]);
++    return ticket === runningRequest ? { source: "pasted", results: isOnMap(latitude, longitude) ? [{ label, detail: "", latitude, longitude }] : [] } : null;
++  }
+   let results = null;
+   const names = loadTrainStations().catch(() => loadNames()).catch(() => null);
+   let shown = [], isAnswered = false;
