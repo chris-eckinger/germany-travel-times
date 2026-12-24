@@ -11,7 +11,7 @@ What did the makers of the first travel-time maps know, and which of their table
 
 ## Decisions waiting
 
-Three pictures are ready as stories beside the page: `three_countries.png` (section 2), `leipzig.png` (section 1) and `nine_lines.png` (section 3). Whether and when to use them is the owner's choice.
+Four pictures are ready as stories beside the page: `three_countries.png` (section 2), `leipzig.png` (section 1), `nine_lines.png` (section 3) and `sea.png` (section 4, how long to the sea from everywhere). Whether and when to use them is the owner's choice.
 
 ## 1. Our measure is from 1911 (a find, checked in the original)
 
@@ -102,7 +102,48 @@ Part II of the same British book gives timetables of the best expresses abroad. 
 - **Limits:** one line does not stand for a country, so no ranking of countries should be told. The French train of 1888 was a luxury train twice a week. Prices then and now are not compared. **Building works, looked up on 24 December 2026:** Denmark: [DSB](https://www.dsb.dk/trafikinformation/akutte-aendringer/laengere-rejsetid-mellem-landsdelene-og-faerre-tog-mellem-helsingor-kobenhavn-h-og-koge/?trainType=tog) announces about 15 minutes more between København, Fredericia and Aarhus until 31 January 2027; Odense lies on this line, our timetable does not seem to have it yet, so the picture says it. London to Edinburgh: only weekends found. Stockholm to Malmö: nothing in the [railway administration's selection of works](https://www.trafikverket.se/resa-och-trafik/jarnvag/aktuella-arbeten-pa-jarnvagen). Berlin to Hamburg: nothing for January found (single search). Ireland, Belgium, Netherlands, Czechia: nothing found for this day, which is no proof. France: not searched. The pages of LNER and SNCB refuse automated reading and were left alone. Sweden's data is partly of 14 January.
 - **Not drawn, no cleared data:** Austria, Hungary, Italy, Switzerland, Portugal; Spain's line to Madrid and Norway's slow one (page 179) were not tried.
 
-## 4. Other ideas of the old makers
+## 4. What they drew that nobody draws any more
+
+![How long to the sea?](old-time-maps/sea.png)
+
+**Find: the way to a coast, not to a town.** In 1885 the geographer F. G. Hahn proposed to start travel-time lines from the whole coast of a country instead of one city (told by Riedel, pages 8 and 74 to 76). Two small maps followed: Maenß 1890 for Germany from its northern ports, Friedrich for Asia Minor. Riedel in 1911: "eine äußerst dankbare Arbeit, die noch immer auf die allgemeine Anwendung harrt". A question everybody understands: *how long do I need to the sea?*
+
+**Trial** (`sea.py`, `to_the_sea.c`, `sea_picture.py`): Germany, France, Great Britain, Ireland, the Netherlands, Belgium, Denmark and Luxembourg in one calculation of 22 seconds. Every stop within half an hour's walk of the sea is a goal at once; each tile gets the average of a weekday, waiting included, as on the page.
+
+| From the middle of | to the coast, straight line | by bus and train |
+|---|---|---|
+| Paris | 149 km | 3 h 02 |
+| **Lyon** | **252 km** | **2 h 37** |
+| Berlin | 142 km | 2 h 54 |
+| Birmingham | 98 km | 1 h 54 |
+| London | 44 km | 1 h 22 |
+| Köln | 195 km (Dutch coast) | 4 h 05 |
+| München | 297 km (Adriatic) | 7 h 42, to a coast in this map |
+
+- **Lyon is nearer to the sea than Paris,** although it lies 100 km farther away: the fast line to the Mediterranean.
+- In Germany 9% of the residents reach the sea within 2 hours and 23% within 4.
+- **Would a visitor notice it, and miss it?** As a picture beside the page: yes, it works for every country with a coast and needs no explanation. As a function nobody would miss it. The same calculation answers "to the nearest airport, national park, ski lift" for any list of goals; choosing among places of one's own is already on another branch ("Quickest place", `astro-physics.md`).
+- **Limits.** Winter timetable; summer trains to the beach are missing. Coasts of Italy, Croatia, Spain and Poland are not in it, so the south and east of the map may be nearer to the sea than shown. "The sea" is any shore, also a harbour or mud flat; river mouths are cut off about 3 km inland. Large orange areas in France and Scotland often mean: hardly any bus. Building works were not looked up, so do not tell a story about one slow town without doing so.
+- **Not to be told:** Maenß found about a third of Germany within 5 hours of the sea in 1890 (told by Riedel, second-hand), and today's figure is also about a third. But his Germany was larger, with a longer coast, and he counted no waiting as we do.
+
+**The other forgotten kinds** (Riedel's last chapter, pages 63 to 78, read in the text of the scan; Galton 1881 and Banse 1911 read in the original):
+
+| Kind of map | Who | Here |
+|---|---|---|
+| time from a whole coast | Hahn 1885 | this section |
+| faster or slower than usual for its distance ("Isochronanomalen") | Schjerning 1903 | found again as "Late for its distance", `medical-imaging.md` |
+| two cities, whose land is whose, shade = lead | Riedel, for Leipzig and Halle | "Quickest place" (`astro-physics.md`) has the border; the shade for the lead is new |
+| the parting line between two routes: round Cape Horn or round Africa; it lies elsewhere on the way home | Schott 1895, Paulus 1907 | near to "Which way out?" (`medical-imaging.md`); outward and homeward side by side: not drawn |
+| a basin: land reached equally late from all sides ("Isochronenkessel"), such as inner Iran from Cairo | [Banse 1911](https://www.zobodat.at/pdf/Mitt-Oesterr-Geograph-Ges_55_0127-0145.pdf) | the last places reached, `epidemics.md` |
+| how many times better than on foot, one number for a district (Leipzig 1.7) | Schjerning, Riedel page 72 | not drawn; the reader has no use for it at once |
+| before and after a new canal | Riedel's "ideal task", Suez or Panama | what a new line changes; needs two timetables |
+| time for news: cable first, then the messenger on foot | Lorenz 1908 | nothing |
+| lines of equal price, for grain, coal, freight | Engelbrecht 1903, 1908 | needs fares, which we do not have |
+| travel times over the open sea, like a weather chart | [Galton 1881](https://zenodo.org/records/2096271) | nothing |
+
+Galton took the idea from the weather chart in the newspaper and already named the use: "for the convenience of tourists".
+
+## 5. Other ideas of the old makers
 
 Read by a helper in the texts, not checked again unless marked above.
 
@@ -118,8 +159,8 @@ Read by a helper in the texts, not checked again unless marked above.
 
 ## Map of the reading
 
-- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 56 to 62, 67 to 72), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain; pages 99 to 161 for the countries of section 3).
-- **Read by a helper:** Hassinger 1910, Galton 1881, Paullin 1932 (scan CC BY-NC-SA, not to be shown), Bartholomew 1906 (the same), Jackman 1916.
+- **Read in the original, parts:** Riedel 1911 (pages 35 to 45, 50 to 80), Galton 1881 (whole), Banse 1911 (parts), Schjerning 1903 (page 776), Foxwell and Farrer 1889 (tables of Great Britain; pages 99 to 161 for the countries of section 3).
+- **Read by a helper:** Hassinger 1910, Paullin 1932 (scan CC BY-NC-SA, not to be shown), Bartholomew 1906 (the same), Jackman 1916.
 - **Open:** Penck 1887, Krauske 1901, Lorenz 1908 (Königsberg 1819, 1868, 1907), a Czech map of Bohemia 1904 (originals not found); Riedel's and Schjerning's own coloured maps (missing in the scans).
 - **Found nothing (single searches):** maps from Sweden, Finland, Russia, Italy; a national table for Norway, Denmark, Finland, the Netherlands or Belgium (single lines: section 3).
 - **Refused automated access, left alone:** HathiTrust, Gallica, doria.fi.
@@ -129,3 +170,4 @@ Read by a helper in the texts, not checked again unless marked above.
 1. `three_countries.png`: inputs with Germany and Great Britain (`export_inputs.mjs`, see `fair-division.md`, "Running it"), `stations.c` (compiled like `whole_day.c`), then the three steps in the first lines of `then_and_today.py`.
 2. `leipzig.png`: put `inputs.h` beside `whole_day.c`, `cc -O3 -march=native whole_day.c -lm -o whole_day`, then the steps in the first lines of `leipzig.py` (6 seconds).
 3. `nine_lines.png`: inputs with the nine countries (two exports are enough), then the two steps in the first lines of `nine_lines.py` (one minute).
+4. `sea.png`: inputs with the eight countries, the coast and the land outline (osmdata.openstreetmap.de, Natural Earth), `sea.py`, `to_the_sea.c` (compiled like `whole_day.c`), `sea_picture.py`; three minutes in all.

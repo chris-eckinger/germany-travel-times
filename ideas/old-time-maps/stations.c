@@ -7,7 +7,7 @@ static int32_t *whole(const char *path, int *count) { FILE *f = fopen(path, "rb"
 static int near(int32_t tile, int32_t *stations) { int n = 0, least = 1 << 30; for (int a = access_offsets[tile]; a < access_offsets[tile + 1]; a++) if (access_seconds[a] < least) least = access_seconds[a];
     for (int a = access_offsets[tile]; a < access_offsets[tile + 1]; a++) if (access_seconds[a] <= least + 720 && n < 4096) stations[n++] = access_stations[a]; return n; }
 int main(int argc, char **argv) {
-    if (argc < 5) return 1; int starts, ends; load_inputs(argv[1], 0); int32_t *s = whole(argv[2], &starts), *e = whole(argv[3], &ends), list[4096]; static uint16_t none[4096]; FILE *out = fopen(argv[4], "wb");
+    if (argc < 5) return 1; int starts, ends; load_inputs(argv[1], 0); int32_t *s = whole(argv[2], &starts), *e = whole(argv[3], &ends), list[4096]; static int32_t none[4096]; FILE *out = fopen(argv[4], "wb");
     for (int i = 0; i < starts; i++) {
         if (scan(1, near(s[i], list), list, none, 1) < 0) return 2;
         for (int j = 0; j < ends; j++) {
