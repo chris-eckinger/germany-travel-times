@@ -836,7 +836,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const hasOnlyValues = (chunk) => Boolean(!wantsTimes && !chunk.sums && chunk.values && chunk.geometry && target.size && chunk.valuesFor === shown.mark + "\n" + markOfTarget() && (!shown.places || hasOneTimes(chunk)));
   const hasOneTimes = (chunk) => Boolean(chunk.one) && chunk.one.mark === String(JSON.stringify(shown.places.parts)) && [...target.keys()].every((key) => chunk.one.of.has(key));
   const isWatched = (chunk) => watchedTiles.some((tile) => tile >= 0 && regionOf(tile) === chunk.region && shapeAt(chunk.region) && classOf(tile) === chunk.name);
-  const hasSums = (chunk) => Boolean(chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight));
+  // Asked for every chunk many times in one picture; with 49 places the answer took longer than the picture. It holds as long as the sums and the wanted places are the same.
+  function hasSums(chunk) {
+    const { sums } = chunk; if (!sums || sums.placeCount !== target.size) return false;
+    const last = chunk.sumsAsked; if (last && last.target === target && last.sums === sums && last.version === sums.version) return last.answer;
+    const answer = [...target].every(([key, job]) => sums.weightOf(key) === job.weight); chunk.sumsAsked = { target, sums, version: sums.version, answer }; return answer;
+  }
   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
   let restTimer = 0;
@@ -905,7 +910,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (!chunk.sums || !shown.shares || !chunk.sums.placeCount) return chunk.values;
     const mark = shown.mark + "\n" + chunk.placesMark;
     if (chunk.valuesFor === mark) return chunk.values;
-    const early = chunk.early && chunk.early.get(mark); if (early) { Object.assign(chunk, early, { beside: null, valuesFor: mark, coloursFor: "" }); return chunk.values; }
+    const early = chunk.early && chunk.early.get(mark); if (keepsHours && chunk.values && chunk.valuesFor.endsWith("\n" + chunk.placesMark)) (chunk.early || (chunk.early = new Map())).set(chunk.valuesFor, { values: chunk.values, smallest: chunk.smallest, largest: chunk.largest, hasGaps: chunk.hasGaps });
+    if (early) { chunk.early.delete(mark); Object.assign(chunk, early, { beside: null, valuesFor: mark, coloursFor: "" }); return chunk.values; }      // the hour just left stays ready: a finger often comes back
     const keys = chunk.sums.keys();
     const hasOwn = keys.every((key) => chunk.minutes.has(key));
     chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts).longest(keys, shown.longest.parts) : chunk.sums.values(shown.shares);
@@ -915,11 +921,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   // The averages over other hours, worked out while nothing else is to be done, for the tiles on the map: list of shares, the nearest hours first; [] lets go of them. Only for
   // the plain average, whose mark is its shares.
-  let earlyTimer = 0;
+  let earlyTimer = 0, keepsHours = false;
   function prepareHours(list) {
     clearTimeout(earlyTimer); const isPlain = list.length && target.size && shown.shares && shown.mark === shown.shares.join(), marks = isPlain ? list.map((shares) => shares.join()) : [];
     for (const chunk of everyChunk()) if (chunk.early) { for (const mark of chunk.early.keys()) if (!marks.includes(mark.split("\n")[0])) chunk.early.delete(mark); if (!chunk.early.size) chunk.early = null; }
-    if (!list.length) turned = null; if (!isPlain) return; const jobs = list.flatMap((shares, at) => [...everyChunk()].filter((chunk) => isOnMap(chunk.region)).map((chunk) => ({ chunk, shares, mark: marks[at] })));
+    if (!list.length) turned = null; keepsHours = Boolean(isPlain); if (!isPlain) return; const jobs = list.flatMap((shares, at) => [...everyChunk()].filter((chunk) => isOnMap(chunk.region)).map((chunk) => ({ chunk, shares, mark: marks[at] })));
     const next = () => {
       const until = performance.now() + 12;                // a piece at a time: a finger that comes back waits no longer than one frame
       while (jobs.length && performance.now() < until) {
@@ -1083,7 +1089,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (ready > 6) for (const name of classesOfLevel(ready)) if (held[name] && held[name].geometry) pieces.push({ chunk: held[name], ready, isOld: isOld(held[name]) });
     }
     pieces.sort((one, other) => one.ready - other.ready);
-    if (!stops) sorted = sortedPlace = null; else if (pieces.some(({ chunk, isOld }) => isOld || pictureOf(chunk)) || mapView.hexagonPixels(into, 9) >= settings.narrowestHexagonPixels) return null;
+    if (!stops) sorted = sortedPlace = null; else if (pieces.some(({ chunk, isOld }) => isOld || pictureOf(chunk)) || stops !== "tiles" && mapView.hexagonPixels(into, 9) >= settings.narrowestHexagonPixels) return null;
     const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0), { longitudes, heights, numbers, kinds } = roomFor(count), owners = [];
     let at = 0, coloured = 0;
     for (const { chunk, ready, isOld } of pieces) {
@@ -1096,22 +1102,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     }
     const cellAt = (tile, resolution) => { let owner = owners.length - 1; while (owners[owner][0] > tile) owner--; const [first, chunk] = owners[owner], cell = idOf(chunk, tile - first); return resolution ? h3.cellToParent(cell, resolution) : cell; };
     const cornersOfTile = (tile) => cornersOfCell(cellAt(tile, [7, 8, 0][kinds[tile]]));
-    if (stops === "tiles") return Object.assign(mapView.paintStamps(into, longitudes, heights, null, null, cornersOfTile, kinds), { count, owners });
-    if (stops) return mapView.paintStamps(into, longitudes, heights, numbers, null, cornersOfTile, kinds);
-    if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
+    const isWide = mapView.hexagonPixels(into, 9) >= settings.narrowestHexagonPixels, lines = zoom >= settings.tileLines.fromZoom ? settings.tileLines : false;
+    if (stops === "tiles" && !isWide) return Object.assign(mapView.paintStamps(into, longitudes, heights, null, null, cornersOfTile, kinds), { count, owners });
+    if (stops && stops !== "tiles") return mapView.paintStamps(into, longitudes, heights, numbers, null, cornersOfTile, kinds);
+    if (!isWide) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
     else {
       const under = new Map(), coarse = new Map(), fine = new Map(), top = mercatorHeight(into.north), bottom = mercatorHeight(into.south), put = (layer, colour, corners) => { if (!layer.has(colour)) layer.set(colour, []); layer.get(colour).push(corners); };
       under.withoutLines = true;
       for (const [first, chunk, ready] of owners) for (let tile = 0; tile < chunk.geometry.count; tile++) {
         const height = heights[first + tile], longitude = longitudes[first + tile] / 1e7;
         if (longitude < into.west || longitude > into.east || height < bottom || height > top) continue;
-        const colour = colours[numbers[first + tile]]; if (!colour) continue;
+        const colour = stops ? first + tile : colours[numbers[first + tile]]; if (!stops && !colour) continue;
         const kept = chunk.geometry.corners || (chunk.geometry.corners = new Map()), key = ready + "/" + tile; let corners = kept.get(key); if (!corners) kept.set(key, corners = cornersOfTile(first + tile));
         const isFine = ready === 9 && chunk.geometry.small[tile];
         put(isFine ? fine : coarse, colour, corners);
         if (isFine && (chunk.geometry.positions[tile] & 7) === 0) { let around = kept.get("u" + tile); if (!around) kept.set("u" + tile, around = cornersOfCell(cellAt(first + tile, 8))); put(under, colour, around); }
       }
-      mapView.paintHexagons(into, [under, coarse, fine], zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
+      if (stops) return Object.assign(mapView.sortHexagons(into, [under, coarse, fine], lines), { count, owners, isRough: true });
+      mapView.paintHexagons(into, [under, coarse, fine], lines);
     }
     const before = turned && turned.of === drawn ? turned : null; drawn = { box: into, zoom, count, coloured, at: performance.now() };
     // The same tiles in the same place, painted again: the pixels sorted by tile stay right.
@@ -1171,9 +1179,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (turned && turned.of === drawn) return true;
     turned = null; const found = paint(how, true, false, "tiles"); if (found) turned = Object.assign(found, { of: drawn, colourNumbers: new Uint8Array(found.count) }); return Boolean(found);
   }
-  function repaintHours({ colours, waitingNumber }) {
+  function repaintHours({ colours, waitingNumber }, atRest) {
     if (!drawn || !target.size || track.length || drawn.zoom !== mapView.map.getZoom()) return false;
-    if (!sortByTile({ colours, waitingNumber })) return false;
+    if (!sortByTile({ colours, waitingNumber }) || atRest && turned.isRough) return false;      // wide tiles have rough edges while a finger turns, and their fine ones again when it rests
     for (const [at, chunk] of turned.owners) { const own = coloursOf(chunk); if (!own) return false; turned.colourNumbers.set(own, at); }
     mapView.recolourTiles(turned, turned.colourNumbers, colours); return true;
   }
