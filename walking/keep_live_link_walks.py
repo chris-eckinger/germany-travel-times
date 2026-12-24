@@ -95,7 +95,12 @@ slower = np.zeros(len(new), dtype=bool) if network else ~new & (metres <= BESIDE
 missing = one & two & (source != target) & seen["used"](source) & seen["used"](target) & (new | slower)
 seconds_live = old["seconds"].astype(np.int64)
 if network and missing.any():
-    seconds_live[missing] = anew(number(source[missing]), (points["latitude"], points["longitude"]), target[missing], "changes on foot")
+    earlier = seconds_live[missing]
+    timed = anew(number(source[missing]), (points["latitude"], points["longitude"]), target[missing], "changes on foot")
+    # Copenhagen, Rostock: stops of both countries' files in a third one, where this pair has no paths. The earlier time stays; within one country its own list has decided
+    stays = (timed >= seen["LONGEST"]) & ((source[missing] >= 0) != (target[missing] >= 0))
+    seconds_live[missing] = np.where(stays, earlier, timed)
+    print(f"{int(stays.sum()):,} changes on foot between the two countries' stops keep their earlier time, the paths do not reach them")
     missing &= seconds_live < seen["LONGEST"]
 if missing.any():
     pairs, seconds = seen["shortest"]((between(now["source"], now["target"]), now["seconds"]), (wanted[missing], seconds_live[missing]))

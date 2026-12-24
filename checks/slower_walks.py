@@ -88,13 +88,13 @@ for walk in np.random.default_rng(1).permutation(much):
     today, ways_today = paths.near(start, end)
     away_today, same = cKDTree(flat(today, start[0])).query(metres[way])
     gone = away_today > 15
-    # piece by piece on today's paths: at most 3 times as far between two points of the way as before, else the connection is cut there
+    # piece by piece on today's paths: at most 4.2 times as far (slopes make an edge up to 4 times as long, MOST in add_slopes.py) between two points of the way as before, else the connection is cut there
     cut = []
     if not gone.any():
         ahead = dijkstra(ways_today, directed=False, indices=same)
         pieces = ahead[np.arange(len(way) - 1), same[1:]]
         old_pieces = np.asarray(ways[way[:-1], way[1:]]).ravel()
-        cut = np.flatnonzero(pieces > 3 * old_pieces + 30)
+        cut = np.flatnonzero(pieces > 4.2 * old_pieces + 30)
         along = pieces.sum() + total[row, column] - old_pieces.sum()
     shown += 1
     where = points[way][gone]
