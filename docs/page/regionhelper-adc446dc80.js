@@ -1,11 +1,11 @@
 // One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
-import { settings } from "./settings-aea619e5f4.js?v=aea619e5f4";
-import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release } from "./data-aea619e5f4.js?v=aea619e5f4";
-import { ofFeed } from "./countries-aea619e5f4.js?v=aea619e5f4";
-import { walkFrom } from "./directwalk-aea619e5f4.js?v=aea619e5f4";
-import { withWalks } from "./regions-aea619e5f4.js?v=aea619e5f4";
+import { settings } from "./settings-adc446dc80.js?v=adc446dc80";
+import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data-adc446dc80.js?v=adc446dc80";
+import { ofFeed } from "./countries-adc446dc80.js?v=adc446dc80";
+import { walkFrom } from "./directwalk-adc446dc80.js?v=adc446dc80";
+import { withWalks } from "./regions-adc446dc80.js?v=adc446dc80";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
@@ -17,7 +17,8 @@ function putBytes(values) { const at = allocate(values.length); new Uint8Array(e
 function check(result) { if (result < 0) throw new Error(result === -1 ? "The device has too little memory for this calculation" : "The timetable of a region could not be used (" + result + ")"); return result; }
 
 async function unpackOne(file) {
-  const reader = new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
+  const packed = await fetchDataFile(file), blob = new Blob([packed]); releaseDataFile(file, packed);        // the blob has a copy
+  const reader = blob.stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
   let length = 0;
   for (;;) { const { done, value } = await reader.read(); if (done) return { pieces, length }; pieces.push(value); length += value.length; }
 }
@@ -25,7 +26,7 @@ async function unpackOne(file) {
 // A region whose walks lie in a file of their own has two names, "file walks" (regions.js).
 async function unpack(files) {
   const [timetable, walks] = await Promise.all(files.split(" ").map(unpackOne)); if (!walks) return timetable;
-  const whole = new Uint8Array(walks.length); let at = 0; for (const piece of walks.pieces) { whole.set(piece, at); at += piece.length; }
+  const whole = new Uint8Array(walks.length); let at = 0; for (const piece of walks.pieces) { whole.set(piece, at); at += piece.length; release(piece); }
   return withWalks(timetable.pieces, whole);
 }
 

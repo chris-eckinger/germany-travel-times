@@ -45,8 +45,82 @@
 <link rel="icon" href="icon-1.svg" type="image/svg+xml">
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<template id="program">
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/h3-js.umd.js"></script>
+<script type="module" src="page/main.js?v=adc446dc80"></script>
+</template>
+<script>
+// Brings the program. The browser alone tries every file once: if one fails, the page would stay at "Loading the map…" for good, and a file that never
+// answers would hold it for minutes. So the files are fetched here first, each with several tries, and started from the browser's cache when all are there.
+// From the second try on past the cache, in case a broken copy lies in it; what arrives takes its place. Which files there are is read from the files.
+(() => {
+  const SILENCE = [6000, 10000, 15000], PAUSES = [500, 2000], STARTING = 45000, MARK = "travel-times-loaded-anew", texts = new Map(), scripts = [...document.getElementById("program").content.children].map((one) => ({ type: one.type, src: new URL(one.getAttribute("src"), document.baseURI).href }));
+  const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), parsed = new Promise((resolve) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve) : resolve()));
+  let heardAt = 0, isOver = false;                             // heardAt: when anything arrived. On a slow line a file may have to wait for the others
+  async function once(address, turn, isPastCache) {
+    const control = new AbortController(); let own = performance.now();
+    const watch = setInterval(() => { if (performance.now() - Math.max(own, heardAt) > SILENCE[turn]) control.abort(); }, 500);
+    try {
+      const answer = await fetch(address, { signal: control.signal, credentials: "same-origin", cache: isPastCache ? "reload" : "default" }); if (!answer.ok) throw new Error("status " + answer.status);
+      const reader = answer.body.getReader(), decoder = new TextDecoder(); let text = "";
+      for (;;) { const { done, value } = await reader.read(); own = heardAt = performance.now(); if (done) return text + decoder.decode(); text += decoder.decode(value, { stream: true }); }
+    } finally { clearInterval(watch); }
+  }
+  async function bring(address, isPastCache) {
+    for (let turn = 0; ; turn++) {
+      try { return await once(address, turn, isPastCache || turn > 0); } catch (error) { console.warn(address + ": " + error.message); if (turn >= PAUSES.length) throw error; say("Loading the map… (trying again)"); await pause(PAUSES[turn]); }
+    }
+  }
+  // The file and all it names: other modules, and the workers.
+  function program(address) {
+    if (!texts.has(address)) texts.set(address, bring(address).then((text) => Promise.all([...text.matchAll(/^(?:import|export)\b[^"';]*?["'](\.[^"']+)["']|(\bimport\()?new URL\("([a-z]+[^"]*\.js[^"]*)", import\.meta\.url\)/gm)]
+      .filter((found) => !found[2]).map((found) => program(new URL(found[1] || found[3], address).href)))));
+    return texts.get(address);
+  }
+  // A style sheet holds up the whole page. If it does not come by itself, it is fetched here and put in anew.
+  async function style(link) {
+    const has = () => { try { return link.sheet ? link.sheet.cssRules.length > 0 : null; } catch (error) { return false; } }, from = performance.now();                       // a failed one has an empty sheet, one on its way has none
+    while (has() === null && performance.now() - Math.max(from, heardAt) < SILENCE[0]) await pause(50);
+    if (has()) return;
+    await bring(link.href, true); await new Promise((resolve, reject) => { const next = link.cloneNode(); next.onload = resolve; next.onerror = () => reject(new Error("no style")); link.replaceWith(next); });
+  }
+  function say(text, isFailure) {
+    parsed.then(() => {
+      const note = document.getElementById("startNote"); if (isOver && !isFailure) return; note.textContent = text; note.classList.toggle("failure", Boolean(isFailure)); if (!isFailure) return;
+      const button = document.createElement("button"); button.type = "button"; button.id = "tryAgain"; button.textContent = "Try again"; button.onclick = () => { button.disabled = true; anew(); }; note.append(" ", button);
+    });
+  }
+  // Loads the page again with nothing from the cache, itself included: an old copy of it names files that are gone. Also for the buttons of main.js.
+  const anew = globalThis.travelTimesAnew = () => Promise.race([Promise.all([location.pathname + location.search, ...texts.keys()].map((address) => once(address, 0, true).catch(() => {}))), pause(8000)]).then(() => location.reload());
+  function fail(error) {
+    if (isOver) return; isOver = true; console.error(error); document.getElementById("statusLine").textContent = "The page could not start";
+    say(navigator.onLine === false ? "There is no connection at the moment." : "The map could not be loaded.", true);
+  }
+  // Everything arrived, but a file is not what it should be: the page once more, once.
+  function mend(error) {
+    let isFirst = false; try { isFirst = !sessionStorage.getItem(MARK); sessionStorage.setItem(MARK, "yes"); } catch (error) { /* no storage: no second time */ }
+    if (!isFirst) { fail(error); return; }
+    isOver = true; anew();
+  }
+  function run(source) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script"), broken = (event) => { if (event.error instanceof SyntaxError) reject(event.error); }, end = () => { clearTimeout(timer); removeEventListener("error", broken); }, timer = setTimeout(() => { end(); reject(new Error("the start took too long")); }, STARTING);
+      if (source.type) script.type = source.type; script.src = source.src; script.async = false; addEventListener("error", broken);
+      script.onload = () => { end(); resolve(); }; script.onerror = () => { end(); reject(new Error(source.src + " did not start")); }; document.body.append(script);
+    });
+  }
+  // The links stand behind this program, so that it does not wait for them.
+  const styles = parsed.then(() => Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].map(style)));
+  // The libraries run while the page's own modules are still coming.
+  const libraries = scripts.filter((one) => one.type !== "module"), modules = scripts.filter((one) => one.type === "module"), arrive = (list) => Promise.all(list.map((one) => program(one.src)));
+  const running = arrive(libraries).then(() => { const all = Promise.all(libraries.map(run)); all.catch(() => {}); return { all }; }); running.catch(() => {});
+  Promise.all([running, styles, arrive(modules)]).then(([{ all }]) => all.then(() => Promise.all(modules.map(run))).then(() => { if (!globalThis.travelTimesRuns) throw new Error("the program is not whole"); isOver = true; try { sessionStorage.removeItem(MARK); } catch (error) { /* no storage */ } }).catch(mend), fail);
+})();
+</script>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=77efa41a6f">
+<link rel="stylesheet" href="page/style.css?v=adc446dc80">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -164,8 +238,5 @@
 <div id="tooltip" hidden></div>
 <div id="startNote">Loading the map…</div>
 
-<script src="vendor/maplibre-gl.js"></script>
-<script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=77efa41a6f"></script>
 </body>
 </html>

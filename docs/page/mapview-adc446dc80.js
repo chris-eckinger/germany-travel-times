@@ -1,7 +1,8 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings-aea619e5f4.js?v=aea619e5f4";
-import { mercatorHeight } from "./tiles-aea619e5f4.js?v=aea619e5f4";
+import { settings } from "./settings-adc446dc80.js?v=adc446dc80";
+import { bringStyle, openStreets } from "./streets-adc446dc80.js?v=adc446dc80";
+import { mercatorHeight } from "./tiles-adc446dc80.js?v=adc446dc80";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -18,6 +19,7 @@ export function createMapView(container, handlers) {
   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
+    transformRequest: openStreets(maplibregl, settings.mapStyleAddress, handlers.onBackground),
     maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -91,6 +93,15 @@ export function createMapView(container, handlers) {
     }
   }
   let aboveColours;                                          // the layer of the map style that follows the colours
+  let frontData = null;
+  function addFront() {
+    if (!frontData || !map.getLayer("selection-halo") || map.getSource("front")) return;
+    const named = map.getStyle().layers.find((layer) => layer.type === "symbol" && layer["source-layer"] === "place" && layer.layout && layer.layout["text-font"]);
+    map.addSource("front", { type: "geojson", data: frontData, tolerance: 0 });
+    map.addLayer({ id: "front-edge", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 6 } }, "selection-halo");
+    map.addLayer({ id: "front", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 2.6 } }, "selection-halo");
+    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { "text-color": "#0b0b0b", "text-halo-color": "#ffffff", "text-halo-width": 2.4 } });
+  }
   // Trial "before": its layers come with the first line, below the chosen tile.
   function addLineBefore() {
     if (!lineBeforeData.geometry.coordinates.length || !map.getLayer("selection-halo") || map.getSource("line-before")) return;
@@ -161,21 +172,12 @@ export function createMapView(container, handlers) {
       "text-variable-anchor-offset": ["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0], "bottom-right", [-0.3, -0.4], "top-right", [-0.3, 0.4], "bottom-left", [0.3, -0.4], "top-left", [0.3, 0.4]], "text-justify": "auto" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, countries && countries.id);
   }
   // After a lost graphics context the map library puts everything back by itself but such a layer.
-  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
-  map.on("load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); });
+  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
+  map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
-  // The background map. The page works without it, so a failure only switches the note on.
-  (async () => {
-    const control = new AbortController(), timer = setTimeout(() => control.abort(), settings.mapStyleWaitMilliseconds);
-    try {
-      const response = await fetch(settings.mapStyleAddress, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
-      if (!response.ok) throw new Error("status " + response.status);
-      const style = await response.json();
-      map.setStyle(style, { diff: false });
-      handlers.onBackground(true);
-    } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
-  })();
+  // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
+  bringStyle(settings.mapStyleAddress, handlers.onBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
 
   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
@@ -204,8 +206,10 @@ export function createMapView(container, handlers) {
   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
+  const markSigns = [];
   let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
+  map.on("moveend", () => { if (map.getZoom() <= settings.zoomAfterAdding) broughtByPage = false; });      // back out: a place tapped there does not move the map
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
   // A flight, a zoom by button and the run-out of a swipe know their end when they begin: handlers.onHeading gets that view at once.
@@ -442,8 +446,21 @@ export function createMapView(container, handlers) {
       element.append(stem, badge);
       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
+    // ON TRIAL (marks): spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
+    setMarks(marks, onPick) {
+      while (markSigns.length > marks.length) markSigns.pop().remove();
+      marks.forEach((mark, number) => {
+        if (!markSigns[number]) { const button = document.createElement("button"); button.type = "button"; button.className = "markSign"; markSigns[number] = new maplibregl.Marker({ element: button, anchor: "bottom", offset: [0, -3] }).setLngLat([mark.longitude, mark.latitude]).addTo(map); }
+        const sign = markSigns[number].setLngLat([mark.longitude, mark.latitude]), button = sign.getElement(), text = mark.time ? "★ " + mark.time : "★";
+        if (button.textContent !== text) button.textContent = text;
+        button.title = mark.name; button.setAttribute("aria-label", "Marked: " + mark.name + (mark.time ? ", " + mark.time : "")); button.style.borderColor = mark.colour || "";
+        button.onclick = (event) => { event.stopPropagation(); onPick(number); };
+      });
+    },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
+    // Trial "front": the line and, on either side of it, who travels longer.
+    setFront(lines, names) { frontData = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } }, ...names.map((name) => ({ type: "Feature", properties: { text: name.text }, geometry: { type: "Point", coordinates: name.at } }))] }; const source = map.getSource("front"); if (source) source.setData(frontData); else addFront(); },
     setLineBefore(lines) {
       lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
       const source = map.getSource("line-before"); if (source) source.setData(lineBeforeData); else addLineBefore();
@@ -495,7 +512,7 @@ export function createMapView(container, handlers) {
       });
     },
     isWhereThePageBroughtIt: () => broughtByPage,
-    showPoint(latitude, longitude) { broughtByPage = true; map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
+    showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); broughtByPage = true; },
     centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },
   };
 }

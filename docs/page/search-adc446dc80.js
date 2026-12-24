@@ -1,7 +1,7 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings-aea619e5f4.js?v=aea619e5f4";
-import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-aea619e5f4.js?v=aea619e5f4";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data-aea619e5f4.js?v=aea619e5f4";
+import { settings } from "./settings-adc446dc80.js?v=adc446dc80";
+import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-adc446dc80.js?v=adc446dc80";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data-adc446dc80.js?v=adc446dc80";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;

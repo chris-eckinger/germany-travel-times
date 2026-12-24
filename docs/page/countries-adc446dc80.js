@@ -11,8 +11,8 @@
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
-import { settings } from "./settings-aea619e5f4.js?v=aea619e5f4";
-import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data-aea619e5f4.js?v=aea619e5f4";
+import { settings } from "./settings-adc446dc80.js?v=adc446dc80";
+import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data-adc446dc80.js?v=adc446dc80";
 
 const HOME = "germany";
 const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
@@ -200,8 +200,10 @@ export async function loadCanonicalStations(countries) {
   const samePartner = (one, other) => one === other || (partners.get(one) || []).some((name) => (partners.get(other) || []).includes(name));
   countries.stationsKeptApart = 0;
   const inOrder = [...countries.links].sort((one, other) => Math.min(one.firstOffset, one.secondOffset) - Math.min(other.firstOffset, other.secondOffset) || Math.max(one.firstOffset, one.secondOffset) - Math.max(other.firstOffset, other.secondOffset));
+  // All small files at once: one after the other, each would wait for the line's answer, and a first place with them (regionsearch.js: joinSets).
+  const pairs = await Promise.all(inOrder.map(async (link) => { const container = await containerOf(link.stations); return Promise.all([unpackStream(container, "same_second"), unpackStream(container, "same_first")]); }));
   for (const [number, link] of inOrder.entries()) {
-    const container = await containerOf(link.stations), second = await unpackStream(container, "same_second"), first = await unpackStream(container, "same_first");
+    const [second, first] = pairs[number];
     for (let index = 0; index < second.length; index++) { const own = link.secondOffset + second[index]; if (!partners.has(own)) partners.set(own, []); partners.get(own).push(number + ":" + first[index]); }
     for (let index = 0; index < second.length; index++) {
       const one = canonical[link.firstOffset + first[index]], other = canonical[link.secondOffset + second[index]];
