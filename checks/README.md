@@ -61,6 +61,12 @@ sh engine/build.sh
 | `site/laptop_card_check.js` | Trial `card=map`: the controls stay in place, a spot under the card comes out in one move, elsewhere the map stays. `<site folder> <page>` |
 | `site/slider_note_check.js` | "Show tiles": the note when hardly any tile is left, on one line at 390, 320 and 1366 pixels; a reload, a new visit; the word of trial `before` when the area is too small for a line. `<site folder> <page> [folder for pictures]` |
 | `site/remembered_check.js` | Names of places added quickly on a phone; "Longest trip" and "Short and fair" on the next visit. `<site folder> <page>` |
+| `site/short_card_check.js` | Trial `shortcard=on`: what the card keeps, what stands behind "More", the wait in the first line, the height. `<site folder> <page> phone|laptop` |
+| `site/card_steady_check.js` | Trial `cardnow=on` with the short card: an answer at once, no half average, buttons that hardly slide. `<site folder> <page>` |
+| `site/link_check.js` | "Copy link" carries the measure, the part of the day and the slider; somebody else sees the same; old and broken links open as before. `<site folder> <page>` |
+| `site/search_rows_check.js` | Trials `times=results` and `resultmaps=on` together at 320, 390 and 1280 pixels: nothing over another, no row higher than with the time alone. `<site folder> <page> [folder for pictures]` |
+| `site/taps_check.js` | Every tap on the map opens the card of that spot; trial `gaps=near` speaks only where town buses are missing. `<site folder> <page> [rounds]` |
+| `site/changes_check.js` | Trial `changes=on`: the differences to the spot tapped before. `<site folder> <page> [folder for pictures]` |
 | `site/fairness_page_check.js` | Trial "fairness" on the new page: values and colours at seven spots against the hours of every place, two kinds of day, a weight; card, legend, "Reset trials". `<site folder> <page> <phone or laptop> [folder for pictures]` |
 | `site/second_list_check.js` | The five links of `trials/interface/second-list.md`, each once, then "Reset trials"; on a phone also a finger just beside the coast |
 | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |

@@ -15,7 +15,7 @@ async function copyOfMap(map) {
 function linesOf(context, text, width) {
   const lines = [""]; for (const word of text.split(" ")) { const longer = lines[lines.length - 1] ? lines[lines.length - 1] + " " + word : word; if (lines[lines.length - 1] && context.measureText(longer).width > width) lines.push(word); else lines[lines.length - 1] = longer; } return lines;
 }
-// places: [{ latitude, longitude, name }]; ranges: [{ label, colours, borders }]; title, lines (under the title) and credits: text.
+// places: [{ latitude, longitude, name }]; ranges: [{ label, colours, borders }], or one scale like that of "Best areas in detail": { label, colours, widths, times: [{ at, text }], opacity }, at: share of its length; title, lines (under the title) and credits: text.
 export async function makePicture({ map, places, title, lines, ranges, credits }) {
   const picture = await copyOfMap(map), width = map.getCanvas().clientWidth, height = map.getCanvas().clientHeight, scale = picture.width / width, edge = 14, inner = width - 2 * edge;
   const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
@@ -44,6 +44,13 @@ export async function makePicture({ map, places, title, lines, ranges, credits }
   // the scale
   const gap = 6, fields = ranges.reduce((sum, range) => sum + Math.max(2, range.colours.length), 0), field = Math.min(26, (inner - gap * (ranges.length - 1)) / fields); let x = edge; const top = head + height + 12;
   for (const range of ranges) {
+    if (range.widths) {
+      const long = Math.min(inner, 380), all = range.widths.reduce((sum, one) => sum + one, 0); let from = x;
+      context.fillStyle = "#1c1c1c"; context.font = FONT(400, 10.5); context.textAlign = "left"; context.fillText(range.label, x, top + 9, inner);
+      context.fillStyle = "#e8e7e3"; context.fillRect(x, top + 14, long, 12); context.globalAlpha = range.opacity;                        // as the colours look on the map
+      range.colours.forEach((colour, number) => { const wide = long * range.widths[number] / all; context.fillStyle = colour; context.fillRect(from, top + 14, wide, 12); from += wide; });
+      context.globalAlpha = 1; context.fillStyle = "#555"; range.times.forEach(({ at, text }) => { context.textAlign = at ? "center" : "left"; context.fillText(text, x + at * long, top + 38); }); continue;
+    }
     const wide = field * Math.max(2, range.colours.length), step = wide / range.colours.length; context.fillStyle = "#1c1c1c"; context.font = FONT(400, 10.5); context.textAlign = "left"; context.fillText(range.label, x, top + 9, wide + 1);
     range.colours.forEach((colour, number) => { context.fillStyle = colour; context.fillRect(x + number * step, top + 14, step, 12); });
     context.fillStyle = "#555"; context.textAlign = "center"; range.borders.forEach((border, number) => context.fillText(String(border < 60 ? border : border / 60), x + (number + 1) * step, top + 38)); x += wide + gap;
