@@ -292,7 +292,9 @@ const isComparing = () => { const value = hereValue(); return value === value; }
 // Trial "changes": the tile looked at before the chosen one, { tile, name, ... }, or null. It stays when the card is closed, because on a phone
 // the card covers the tiles that somebody wants to tap next. For this visit only.
 let tappedBefore = null, tappedLast = null;
-function noteTapped(selection) { if (tappedLast && tappedLast.tile !== selection.tile) tappedBefore = tappedLast; tappedLast = selection; }
+// Zoomed out, a finger never hits the same tile twice, and the neighbour can be half an hour better or worse: such a tap stands for no town ("changes" says nothing then).
+const TAP_MEANS_A_SPOT_ZOOM = 8, isRoughTap = (selection) => !selection.named && selection.tappedAtZoom < TAP_MEANS_A_SPOT_ZOOM;
+function noteTapped(selection) { selection.tappedAtZoom = mapView.map.getZoom(); if (tappedLast && tappedLast.tile !== selection.tile) tappedBefore = tappedLast; tappedLast = selection; }
 function compareWith(selection) {
   here = selection ? { tile: selection.tile, latitude: tiles.point(selection.tile)[0] / 1e7, longitude: tiles.point(selection.tile)[1] / 1e7, name: (state.places.find((place) => place.tile === selection.tile) || selection).name.replace(/^Near /, "") } : null;
   mapView.setHere(here); showValues();
@@ -1253,7 +1255,7 @@ function longWalkLineOf(tile) {
 // travels less and who more (valueLines): two places of one colour can suit different people. null while there is nothing to set against.
 function timesBefore(tile) {
   const before = tappedBefore;
-  if (trialChoice("changes") !== "on" || !before || !state.selection || state.selection.tile !== tile || before.tile === tile || isComparing() || !placeTimesReady() || state.places.some((place) => place.tile === before.tile)) return null;
+  if (trialChoice("changes") !== "on" || !before || !state.selection || state.selection.tile !== tile || before.tile === tile || isRoughTap(before) || isRoughTap(state.selection) || isComparing() || !placeTimesReady() || state.places.some((place) => place.tile === before.tile)) return null;
   const jobs = wantedJobs().length, counted = jobsAt(tile); if (counted.length < jobs || jobsAt(before.tile).length < jobs) return null;
   const parts = partsThatCount(), times = new Map(counted.map((job) => [job, regionMap.timeAt(keyOf(job), before.tile, parts)]));
   return [...times.values()].every((time) => time === time) ? times : null;

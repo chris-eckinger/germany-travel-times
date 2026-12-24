@@ -26,7 +26,7 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
       await tap(tab, spot); await tab.waitForFunction(() => !document.getElementById("selectionCard").hidden && !document.getElementById("addPlaceButton").disabled, null, { timeout: 20000 });
       await tab.evaluate(() => { document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); }); await settled(number + 1);
     }
-    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 5.4 })); await tab.waitForTimeout(3000); return tab;
+    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 8.2 })); await tab.waitForTimeout(3000); return tab;
   };
   const show = (tab, name) => tab.evaluate((name) => [...document.querySelectorAll(".segments button")].find((one) => one.textContent.includes(name)).click(), name);
   for (const [size, screen] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ["laptop", { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 }]]) {
@@ -44,6 +44,8 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
     if (pictures) await tab.screenshot({ path: pictures + "/changes-six-" + size + ".png" }); await tab.context().close();
   }
   const tab = await open("#trials=1&changes=on", { viewport: { width: 1366, height: 768 } }, THREE.slice(0, 1)); await tap(tab, FULDA); await card(tab); await tap(tab, ERFURT); check("one place: no line", !(await card(tab)).line);
+  // Zoomed out a tap means no town: nothing is said.
+  const far = await open("#trials=1&changes=on", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, THREE); await far.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 5.4 })); await tap(far, FULDA); await card(far); await tap(far, ERFURT); { const said = await card(far); check("far out: no line and no change", !said.line && !said.changes.length); }
   await browser.close(); server.kill();
   console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
 })().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
