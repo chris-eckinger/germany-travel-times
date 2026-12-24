@@ -181,7 +181,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .filterRow input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .filterRow input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
 .filterRow input:disabled { opacity: 0.5; }
-#filterValue { min-width: 92px; text-align: right; }
+#filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 .filterRow input { order: 3; flex: 1 0 100%; }
 
@@ -277,3 +277,5 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
 }
 @media (max-width: 379px) { #windowTimes { font-size: 11px; } }
 @media (max-width: 339px) { .legendRangeLabel, .legendEnds, .compareWords { font-size: 11px; } #windowTimes { font-size: 10.5px; } }
+/* Trial "card": on a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
+@media (min-width: 701px) { body.cardOnMap #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: calc(100vh - 24px); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }

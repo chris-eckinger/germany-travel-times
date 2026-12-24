@@ -5,7 +5,7 @@ const PLACES = [[8.663, 50.107], [11.082, 49.446], [12.382, 51.345]], STUTTGART 
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), tab = await (await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } })).newPage(), errors = [];
-  tab.on("pageerror", (error) => errors.push(error.message)); await tab.goto(address + start + "#trials=1&window=area");
+  tab.on("pageerror", (error) => errors.push(error.message)); await tab.goto(address + start + "#trials=1&window=area&fairness=on");
   const settled = async (number) => { await tab.waitForTimeout(500); await tab.waitForFunction((number) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === number && germanyTravelTimes.isComplete(), number, { timeout: 170000 }); await tab.waitForTimeout(900); };
   const press = async (text) => { await tab.evaluate((text) => [...document.querySelectorAll(".segments button, #areaButtons button")].find((one) => one.textContent.trim() === text).click(), text); await settled(3); };
   const go = async (center, zoom) => { await tab.evaluate(([center, zoom]) => germanyTravelTimes.map.jumpTo({ center, zoom }), [center, zoom]); await settled(3); };
@@ -29,6 +29,10 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
   await go([10.9, 48.37], isPhone ? 8.6 : 9.4); now = await look(); check("moved far: the same scale, the button is back", now.times === held && now.here && now.all, now.times);
   await press("Colours for this area"); now = await look(); const other = await shortest(); check("pressed again: the new area", now.times.startsWith(text(other.least)) && now.times !== held, now.times + " / " + text(other.least));
   await press("Sunday"); await tab.waitForTimeout(1500); now = await look(); const sunday = await shortest(); check("another day: the same area with its own shortest time", now.isShown && now.word === "shortest here" && now.times.startsWith(text(sunday.least)), now.times + " / " + text(sunday.least)); await press("Mon–Thu");
+  for (const [choice, word] of [["Longest trip", "best here"], ["Short and fair", "shortest here"]]) {
+    await press(choice); await tab.waitForTimeout(2500); now = await look(); const own = await shortest(); check(choice + ": the same area with its own start", now.isShown && now.word === word && now.times.startsWith(text(own.least)), now.word + ", " + now.times + " / " + text(own.least)); await picture(choice.split(" ")[0].toLowerCase());
+  }
+  await press("On average"); await tab.waitForTimeout(1500);
   await press("Colours for the whole map"); await tab.waitForFunction(() => document.body.classList.contains("showsWindow"), null, { timeout: 60000 });      // after another day the shortest time of the whole map is looked for anew
   now = await look(); check("back to the whole map", now.times === whole && !now.all && now.here && now.word === "shortest", now.times);
   await press("Colours for this area"); await press("Usual colours"); now = await look(); check("usual colours: nothing left", !now.isShown && !now.here && !now.all); await press("Best areas in detail"); await tab.waitForTimeout(1500); now = await look(); check("again in detail: the whole map first", now.times === whole, now.times);

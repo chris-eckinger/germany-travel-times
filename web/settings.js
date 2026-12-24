@@ -50,6 +50,7 @@ export const settings = {
   markerOutlineVisibleShare: 0.6,
   markerOutlineLargestPixels: 3,
   tappedRoom: 58,                                    // ON TRIAL: pixels between the card and the tapped spot on a phone: room for its name and time
+  tappedRoomAside: 40,                               // ON TRIAL: the same beside the card on a laptop (trial card=map)
   tappedPause: 180,                                  // ON TRIAL: milliseconds the card must keep its height before the map moves
   tappedPatience: 1500,                              // ON TRIAL: milliseconds after which the map moves although the time is not there yet
   placeDotZoom: 10,                                  // ON TRIAL: from this zoom outwards a dot marks each place, its traced tile being too small to see there
@@ -163,6 +164,7 @@ export const settings = {
   // Trial "window": in so many regions, those with the shortest coarse tiles, every tile is looked at for the best time.
   regionsLookedAtForBest: 4,
   // ... and it is looked for around the places, with this much room: so many degrees and this share of their extent.
+  hardlyAnyTiles: 0.005,           // up to this part of the ground in view within the time of "Show tiles", the page says so beside the slider
   widestAreaForColours: 150,       // kilometres: "Colours for this area" is offered up to this width of the view (trial window=area)
   roomAroundPlacesForBest: { degrees: 0.5, share: 0.15 },
   // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
@@ -219,6 +221,7 @@ export const TRIALS = [
   { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }, { key: "area", label: "On, also for one area" }], default: "off", look: "With two or more places, a second view under “Show”. For one area: zoom in to a region you know and press “Colours for this area”. Do you see more differences there?" },
   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
+  { key: "card", label: "The card on a laptop", options: [{ key: "panel", label: "In the panel, as now" }, { key: "map", label: "On the map" }], default: "panel", look: "On a laptop: tap several tiles, then change the day with a card open. Do the controls stay where you expect them? Is the card in the way?" },
   { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
