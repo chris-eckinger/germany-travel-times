@@ -64,6 +64,7 @@
 | 5zz | The name alert: two places of one name in the list both say where they are. From patients with the same name | method, taken for everybody | "Bahnhofstraße 5" twice becomes "Kassel, Bahnhofstraße 5" and "Göttingen, Bahnhofstraße 5"; unique names stay as they are |
 | 5zza | The numbers in the legend: the unit of the label above, and a tick at the border, as on a syringe | method, trial ready | "30–60 min" over 40 and 50 instead of "½–1 h"; fits on phones from 320 points; not yet read by anybody |
 | 5zzb | "Back" closes the card instead of leaving the map | inspiration, trial ready | today "Back" with a card open leaves the map, and the zoom is lost; works with Esc, a real Android phone is still to be tried |
+| 5zzc | Buttons for an unsteady hand | checked, nothing to do | on a phone the important buttons are at least 32 points; only zoom and source links are smaller, and a miss there does no harm |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1878,6 +1879,20 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **Both trials in one patch:** `legend_and_back.patch` (5zza and 5zzb, for c5d0fa03; `name_alert.patch` fits on top). Both programs were run again on it, with the same results.
 
+### 5zzc. Buttons for an unsteady hand: nothing to repair
+
+**The principle.** People with a tremor, or simply on a shaking bus, land beside the point they aim at. A button is safe when it is large enough, or when nothing harmful lies next to it.
+
+**Read.** From PubMed, abstracts only. Forty older and forty younger people did better with buttons above 15.9 × 9 mm on large touch screens ([2015](https://doi.org/10.1177/0018720815581293)). With 52 people, 37 of them with a disability of movement, smaller buttons were pressed harder ([2012](https://doi.org/10.1177/0018720811433831)). Both used large screens, not phones.
+
+**Measured** (`button_sizes.js`, c5d0fa03, phone 360 points wide, first view, two places, a card, and the whole opened panel). No control reaches 44 points in both directions, a size often recommended. But apart from the four kinds below, everything on the way through the page is at least 32 points high and wide, and hardly ever has another control within reach.
+- Zoom in and out: 30 points, directly on top of each other. With an assumed spread of 1.5 mm, about 5 in 100 taps would hit the other one. Two fingers do the same job.
+- "timetables and all sources" under the legend: 14 high, nothing beside it.
+- Two choices among the trial switches: 26 and 30 high.
+- The links in the list of sources: 16 high, up to a quarter of the taps on a neighbour. The wrong licence page opens, nothing else.
+
+**What comes of it.** No change suggested. The spread is an assumption, not measured on people, and larger buttons would take room from the map.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2107,6 +2122,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Growth charts read by parents | PubMed: one search, three abstracts. [Review 2007](https://doi.org/10.1111/j.1365-3156.2007.01890.x): a third to three quarters of carers did not understand them, training helped; [1990](https://doi.org/10.1111/j.1365-3016.1990.tb00656.x): matching curves with pictures of children worked better than chance even for mothers who could not read; [2021](https://doi.org/10.1093/pch/pxaa041) | nothing new for the page yet |
 | Tests done and read at home | PubMed: three searches, four abstracts. [2022](https://doi.org/10.1186/s12879-022-07457-5): written instructions alone were not enough, a demonstration was needed; [2024](https://doi.org/10.1371/journal.pone.0305391): 75% of 312 read all three samples rightly, 42% did not keep the waiting time; [2021](https://doi.org/10.3390/diagnostics11101816); [2019](https://doi.org/10.1371/journal.pone.0215353) | speaks for the example shown before the first place; reading a result too early is what the page's "still calculating" guards against |
 | Taking back a step on medical devices | PubMed: four searches with several words, no hit | 5zzb, without a source |
+| Buttons for unsteady hands | PubMed: three searches, two abstracts; one in Chinese, no hit | 5zzc, nothing to repair |
+| Changes on anaesthesia monitors | PubMed: one search, three abstracts. [2009](https://doi.org/10.1111/j.1365-2044.2009.06082.x): a change is seen sooner on a curve than in numbers; [2011](https://doi.org/10.1177/0310057X1103900513): 11% sooner with a sign for "is changing"; [review 2020](https://doi.org/10.2196/15052): new displays mostly helped, studies weak | our values do not change while one watches; nothing |
+| Second reading of X-rays | PubMed: one search, one abstract, [review 2018](https://doi.org/10.1007/s13244-018-0599-0): 0.4 to 22% differences; worth it for selected risky cases rather than for all | fits how countries are checked here (suspicious ones first) |
+| Medicine labels for poor sight | PubMed: one search, one abstract ([2013](https://doi.org/10.1331/JAPhA.2013.13514)) | nothing new |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

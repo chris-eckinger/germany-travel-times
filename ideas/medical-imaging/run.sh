@@ -181,3 +181,5 @@ node $OLDPWD/ideas/medical-imaging/legend_units.js $PAGE $REPOSITORY
 # What "Back" does today with a card open; and the trial "backcloses" (web/ and docs/trial with back_closes.patch)
 node $OLDPWD/ideas/medical-imaging/back_now.js $PAGE $REPOSITORY
 node $OLDPWD/ideas/medical-imaging/back_closes.js $PAGE $REPOSITORY
+# How big the buttons are on a phone and what lies beside them
+node $OLDPWD/ideas/medical-imaging/button_sizes.js $PAGE $REPOSITORY 360 '#trials=1'
