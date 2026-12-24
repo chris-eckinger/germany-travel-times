@@ -54,6 +54,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **48. Packing for a thin line** | How radio telescopes pack their data | **Worth doing, tested in the page.** Region files 9%, tile files 6% smaller in the same format, page unchanged; about 2 of 19.5 s less at 8 Mbit/s |
 | **49. Another arrangement before packing** | Column formats of detectors | **No gain for tiles and timetables**, they are arranged well already. Station files 22% smaller: found earlier by the session on walks and tiles, confirmed |
 | **50. The map must not wait for the names** | Trigger with a fixed time | **On a slow line: search results after 3 instead of 6 s, view complete after 15 instead of 20 s.** Tried in a copy; own station names may be missing in the first search |
+| **51. There before dark** | Almanacs: sunset for every place | **Works on numbers, not in the page; a suggestion for the owner.** Leaving Frankfurt at 8, 31% of the tiles still have 4 hours of daylight on 21 December, 99% in June; one line in the card would do |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1590,6 +1591,30 @@ Times count from the touch on the search field, 1.1 s of typing and 1.2 s before
 
 **Verdict.** Worth building for the first search, with the exception for a silent address search. For the session on walks and tiles.
 
+## 51. There before dark
+
+**In astronomy.** Almanacs tabulate sunrise and sunset for every place; Japan once even divided the light part of the day into six "hours" that were shorter in winter. (General knowledge; a search for papers on such hours found nothing that helps here.) **Here (an inspiration):** for a walk, a castle or a Christmas market the travel time matters less than the question **how much daylight is left on arrival.**
+
+**Calculated.** 47 German places, weekday, every 81st inhabited tile; sunset from the date and the position, no data needed. Share of the tiles where at least 4 hours of daylight are left:
+
+| Setting out at 8 | 21 December | 21 March | 21 June |
+|---|---|---|---|
+| Berlin | 17% | 67% | 99% |
+| Frankfurt | 31% | 76% | 99% |
+| Hamburg | 23% | 63% | 95% |
+| Munich | 21% | 58% | 98% |
+| Mean of 47 places | 18% | 54% | 94% |
+
+- **In December the early train counts.** From Frankfurt at 6, 7, 8, 9 and 10: 72, 51, 31, 16 and 5% of the tiles. In June it hardly matters.
+- **Getting home is no problem:** nearly all tiles that pass in December (18 of 18% after rounding) also have a way home after dark that ends before midnight.
+- **No map of its own is needed.** On 21 December the sun sets between 15:42 and 16:41, but with one sunset for the whole country only 1.9% of the tiles land on the wrong side. The slider for the longest time shows nearly the same picture.
+
+**What could be built (a suggestion, not tried in the page).** One line in the card, only from October to March: "Leave at 8:00, there at 11:40, **4 h 20 min before sunset**." The times by hour are there already (idea 21), the sunset is ten lines of calculation.
+
+**Where it breaks down.** Whoever visits friends or goes to a concert does not care; the line must not push others aside. Mountains hide the sun earlier. The timetable is a typical week, not the date itself.
+
+**Verdict.** Easy to understand and cheap; for the owner to decide.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1777,6 +1802,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `repack.py`, `slow_line.js` | Idea 48: packs finished files again and compares; time until the view is complete on a slow line |
 | `order_walks.py`, `columns.py` | Idea 49: order of the stops in the tile files; arrangements of single columns |
 | `slow_search.js` | Idea 50: first place by search or tap on a slow line, station files held back or not |
+| `daylight.py` | Idea 51: daylight left on arrival |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
