@@ -160,7 +160,7 @@ Web search (some queries shortened here, marked ...):
 ## H. Dead ends
 
 - Publisher copies refused (Taylor & Francis, IEEE, ScienceDirect, De Gruyter, Namur, lecfc and others): not bypassed; another open copy or the abstract was used, as marked.
-- Not read in full although relevant: Chen 2025 (closed), Ullah 2016 (open, download failed), Wilke 2013.
+- Not read in full although relevant: Chen 2025 (closed), Ullah 2016 (open, download failed), Wilke 2013 (open since; still only partly read).
 - No reader study with several origins, on 24-hour means, or on phones with hexagon travel-time maps.
 - Searched on 24 December 2026 in OpenAlex: the 21 works on maps that cite [Plumlee and Ware 2006](https://vislab-ccom.unh.edu/pdfs/PlumleeWareZoom.pdf) (the 15 newest looked at); user studies of travel-time maps from 2025 on; comparing two spots on a phone map. Still no reader study of a travel-time map with several origins.
 
@@ -169,3 +169,30 @@ Web search (some queries shortened here, marked ...):
 OpenAlex, by meaning, in English, the first 15 results each: (1) user studies of travel-time maps and variability, from 2025; (2) maps coloured everywhere against maps that show only the reachable area. No study compares the two kinds of travel-time map. One older find touches it, **abstract only**:
 
 - Yeh and Wickens 2001, [Attentional filtering in the design of electronic map displays](https://doi.org/10.1518/001872001775870359). Several experiments with military maps; the abstract gives no number of people. Colour and brightness helped to tell kinds of things apart. Letting people hide things by a key press cost more time than the emptier map saved. For our page (my own judgement): it speaks for a picture that can be read without touching "Show tiles", which is so today. It is no reason to remove the slider, whose question is another one: "where within an hour?"
+
+## Read on 24 December 2026, second round: small areas, and French and German work
+
+**Small places with the best value are missed.** Schiewe 2023, ["Sponge Maps"](https://doi.org/10.1007/s42489-022-00127-1), open, READ (full text). 219 people online, about 80% of them Germans, 82% call themselves experts. Task: find all areas with the highest value.
+
+| Map | Small areas found | Large areas found |
+|---|---|---|
+| Paraguay (unknown to most), two maps | 61% and 76% | 94% and 94% |
+| Germany, Hamburg and Saarland | 79% and 78% | 86% (Bavaria) |
+| Germany, Bremen | 83% | 85%, no real difference |
+
+Areas at the top were noticed more often than those at the bottom (91% against 63%, and 84% against 59%). Limits: no legend, still pictures, administrative areas and not hexagons, mostly experts. The author's cure, a distorted map, was called "very strong" in its distortion by many; not for us.
+
+**People judge by coloured area.** Sobczak and Gołębiowska 2025, [persuasiveness of map designs](https://doi.org/10.2478/pcr-2025-0003), open, READ except parts of the results on the election maps. 151 people, 79% of them geography students. The same census was drawn in units of three sizes, each unit in the colour of its larger group. "Which group is larger in the whole region?" was answered rightly by 11% with municipalities, 95% with counties and 99% with large districts. The districts had been drawn on purpose to favour one group. They found the map with 11% about as easy as the one with 95%. Limits: one fixed order of the maps, two groups instead of times.
+
+What this means for our page (my own judgement):
+
+- "How long is it to this place?" is not touched by either study. "How well connected is this region?" is: a visitor will answer by the coloured land, most of which is thinly settled, and will not notice the mistake.
+- The first study is an argument for the trial "Minutes on the map: at places that stand out" (`summits`): it names the small fast places that the eye passes over. It does not show that numbers are the best way to do so; nobody has tested that.
+- Nothing new to build follows from the second. A line such as "x million people within two hours" would answer a question our two main uses do not ask.
+
+**Two works on travel-time maps, neither with a test of readers:**
+
+- Vuillemot, Rivière, Beignon and Tabard 2021, [simplified isochrone map](https://hal.science/hal-03264814v1/document) (French), READ. Paris: a plain zone in the middle and half circles at the stations, made in workshops with paper and scissors. The authors say that few people outside the project saw it. The loss would be the times between stations, which our page is about.
+- Spiekermann 1999, [Visualisierung von Eisenbahnreisezeiten](https://doi.org/10.17877/de290r-8166) (German), READ. A program for visitors of the Swiss Museum of Transport: pick a town, see train times for all of Switzerland (steps of 30 or 60 minutes) or Europe (steps of two hours). He compared mental maps, time maps and isochrone maps, and chose a map coloured **everywhere**, because then every point can be read directly, with lines the reader must guess what lies between. That is reasoning, not a test; the report says only that visitors were observed and very interested. It is an early relative of our page and chose as we did.
+
+**Searched:** OpenAlex by words (French, German: the two works above; Chinese, Japanese: noise) and by meaning (Chinese: time-space maps and a "travel clock" for the managers of transfer stations, no reader test; Japanese: tactile maps and signs, nothing on travel times; English: area size and coloured maps). Web search in Chinese, Japanese and English. Still no reader study of travel-time maps in Chinese or Japanese. **Not opened** (login page): a 2025 paper on differences between levels of aggregation, https://link.springer.com/article/10.1007/s42489-025-00199-9 .
