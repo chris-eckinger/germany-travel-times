@@ -52,6 +52,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **46. The most doubtful region first** | How a telescope chooses its next field | **Works, too small to notice.** 98% right after about half of the work instead of 55 to 60%; the present order is already good |
 | **47. Correct instead of searching again** | Kalman filter in track fitting | **Promising part of 44 and 45, tested by calculation.** Own region 96% right instead of 94% (Germany) and 96 to 97% instead of 92% (France) without a second search; long lists save about a third of the quick calculation |
 | **48. Packing for a thin line** | How radio telescopes pack their data | **Worth doing, tested in the page.** Region files 9%, tile files 6% smaller in the same format, page unchanged; about 2 of 19.5 s less at 8 Mbit/s |
+| **49. Another arrangement before packing** | Column formats of detectors | **No gain for tiles and timetables**, they are arranged well already. Station files 22% smaller: found earlier by the session on walks and tiles, confirmed |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1545,6 +1546,23 @@ So nearly 2 seconds on such a line, and the tile files are not even in it. On a 
 
 **Verdict.** **Worth doing**: the cheapest gain in this note. No trial needed, nothing visible changes.
 
+## 49. Another arrangement before packing: little left to find
+
+**In astronomy and particle physics.** Detector data are stored column by column, as differences from a prediction, with bytes or bits sorted, and are then given to an ordinary packer (section 48). **Here (a method):** is there an arrangement of our files that packs better and costs nothing to read?
+
+| files | tried | result |
+|---|---|---|
+| Region files | 13 arrangements for each column | 0.8% (section 48) |
+| **Tile files** (150 MB; 10 of the 14 MB loaded before the first click) | the order of the stops within a tile's list, which the reader does not care about: by walking time (today), by last use, the same backwards, by number | **today's order is the best**, the others are 6 to 12% larger |
+| Station files (13.6 MB for 54 files) | differences with folded signs and sorted bytes for coordinates and name positions | **10.3 instead of 13.2 MB**, both with libdeflate |
+
+- **In the tile files the walking times are 60 to 75% of the size**, and hardly packable: they are close to chance. Only predicting or rounding them would help. Others have tried both (`STORAGE-RESEARCH.md`, `ideas/earth-weather.md`), so I stopped there.
+- **The station files were found twice.** The session on walks and tiles had the same rearrangement earlier (coordinates 6.0 to 2.8 MB with rounding to metres, name positions 1.3 to 0.55 MB) and has not built it. This is a second witness, without rounding. It needs a few lines in the page, and it only concerns names and search: the map itself does not wait for these files.
+
+**Sample:** 60 streams of the coarse tiles and 9 each of the middle and fine ones, by lot; all station files.
+
+**Verdict.** Nothing to build for the tiles. For the stations, the other session's proposal is confirmed.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1729,6 +1747,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `first_level_order.py` | Idea 46: order of the regions after the first level |
 | `first_level_own.py`, `first_level_own_judge.py`, `first_level_own_lists.py` | Idea 47: the own region after one search, corrected, and in lists |
 | `repack.py`, `slow_line.js` | Idea 48: packs finished files again and compares; time until the view is complete on a slow line |
+| `order_walks.py`, `columns.py` | Idea 49: order of the stops in the tile files; arrangements of single columns |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
