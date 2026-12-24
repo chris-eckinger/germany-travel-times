@@ -72,7 +72,9 @@ PYTHON
       if [ "$country" = sweden ]; then python3 -I countries/sweden/count_island_paths.py "$graph" "$work/land.geojson" "$work/island_graph"; graph=$work/island_graph; options=""; fi
     fi
     python3 -I walking/add_terminals.py passages "$graph" countries/terminals.json
+    rm -f "$graph/tile_starts.bin"          # of an earlier run
     walking/walks_by_line.sh "$data/built" "$graph" "$tiles/tiles.bin" "$work/walk/own" --tiles-per-part 400000 $options
+    cp "$work/walk/own/tile_starts.bin" "$graph/"          # walks added below start at the same places
     WALK_OPTIONS=$options ROUNDS=${ROUNDS:-${options:+10}} STATIONS=$work/walk/own_stations.bin walking/missing_stops.sh "$data/built" "$graph" "$tiles/tiles.bin" "$work/walk/own" "$tiles/population.bin" "$work/missing"
     rm -rf "$work/tiles"
     if [ -e "$work/connected_graph" ]; then python3 -I walking/pack_own_tables.py "$tiles" "$work/walk/own" "$work/tiles" "$graph" "$work/land_around.geojson"
@@ -81,6 +83,7 @@ PYTHON
     python3 -I walking/add_terminals.py own "$graph" countries/terminals.json "$work/tiles/footpaths.bin" "$data/built/stations.raw.bin"
     python3 -I walking/add_timetable_walks.py "$work/tiles/footpaths.bin" "$data/built"
     [ -z "$options" ] || python3 -I walking/harbour_walks.py "$work/tiles/footpaths.bin" "$delivery/built" "$work/walk_graph" "$work/walk/own_stations.bin"
+    python3 -I walking/tile_starts.py pack "$work/walk/own/tile_starts.bin" "$delivery/built/tile-starts.bin"          # for the links
     rm -rf "$delivery/tiles"; cp -r "$work/tiles" "$delivery/tiles" ;;
   *) echo "unknown step $step"; exit 1 ;;
 esac

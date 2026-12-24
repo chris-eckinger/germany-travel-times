@@ -174,7 +174,9 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 
 **Graph:** every node of every walkable way is a graph node; two consecutive nodes of a way are joined by an edge in both directions. Edge length is the great-circle distance, stored in whole centimetres. Germany: 15,031,542 ways, 80,990,983 nodes, 87,119,747 edges, 2,502,734 km (`data/osm/walk_graph/graph.json`).
 
-**Snapping:** a tile centre or a station is joined to the nearest graph node in a straight line. Only nodes in a connected piece of the network with at least 1,000 nodes are used (674,745 nodes are in smaller pieces), so that nothing is tied to a fenced-in scrap of path. The straight piece to the node is walked at walking speed and counts towards every distance.
+**Start of a tile:** the average position of the houses inside it (`houses.bin`, one corner per building, written by `extract_walk_graph`); a tile without houses starts at its middle. A start moves to better connected paths when less than half of the tile's houses are within 1.5 km of it on foot, or, with fewer than five houses, when no stop is and a path at most 150 m farther has five times the paths around it. The tables keep the middles, for the page's markers. Links take the starts from `built/tile-starts.bin` of the countries (`tile_starts.py`).
+
+**Snapping:** the start of a tile or a station is joined to the nearest graph node in a straight line. Only nodes in a connected piece of the network with at least 1,000 nodes are used (674,745 nodes are in smaller pieces), so that nothing is tied to a fenced-in scrap of path. The straight piece to the node is walked at walking speed and counts towards every distance.
 
 - Stations: at most 500 m to the node, as in the old pipeline. 244,088 of 246,940 stations are snapped. Of the 2,852 others, 42 lie inside Germany (for example on an air base); the rest are foreign stops outside the extract. A station that is not snapped has no footpaths and appears in no real-path access list.
 - Tiles: no practical limit (20 km). Every tile of Germany is snapped. Distance from centre to node: median 71 m, 99% within 633 m, largest 12.9 km.

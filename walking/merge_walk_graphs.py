@@ -15,6 +15,7 @@ MISSING = np.iinfo(np.int32).max
 second_folder, first_folders, margin, output_folder = sys.argv[1:5]
 first_folders = first_folders.split(",")
 import os
+import shutil
 
 os.makedirs(output_folder, exist_ok=True)
 
@@ -78,6 +79,9 @@ coordinates.astype("<i4").tofile(f"{output_folder}/node_latitude_longitude.bin")
 offsets.astype("<u4").tofile(f"{output_folder}/edge_offsets.bin")
 target[order].astype("<u4").tofile(f"{output_folder}/edge_targets.bin")
 both[order].astype("<u4").tofile(f"{output_folder}/edge_centimetres.bin")
+# the houses of the country itself, where the walks of its tiles start (build_walking_tables)
+if os.path.exists(f"{second_folder}/houses.bin"):
+    shutil.copyfile(f"{second_folder}/houses.bin", f"{output_folder}/houses.bin")
 made_from = []
 for folder in (second_folder, *first_folders):
     about = json.load(open(f"{folder}/graph.json"))

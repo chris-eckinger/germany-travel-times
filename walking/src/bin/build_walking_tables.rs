@@ -4,12 +4,15 @@
 //!   2. for every station its footpath neighbours within 500 m;
 //!   3. with <stations.bin>.lines beside the stations (station_lines): farther stops and footpaths where a line calls that calls at no nearer one.
 //!
+//! The walks of a tile start where its houses are (houses.bin of the graph folder), not at its middle; the tables keep the middles.
+//!
 //! Usage: build_walking_tables <graph folder> <tiles.bin> <stations.bin> <output folder> [--option value ...]
 //!
 //! tiles.bin:    one record per tile:    u64 H3 id, f64 latitude, f64 longitude.
 //! stations.bin: one record per station: f64 latitude, f64 longitude, u64 flags (bit 0 = train station; bits 1 to 4 = served on Monday–Thursday, Friday, Saturday, Sunday).
 //! The output layout is documented in walking/README.md.
 
+use h3o::{CellIndex, LatLng, Resolution};
 use rayon::prelude::*;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
@@ -214,6 +217,146 @@ fn without_bends(graph: &WalkGraph, keep: &[u64]) -> (WalkGraph, Vec<u32>) {
 /// --tile-ways: so many neighbours per tile, and no farther than this.
 const TILE_WAYS: usize = 10;
 const TILE_WAY_LIMIT_CENTIMETRES: u32 = 400_000;
+
+/// Where the walks of a tile start: the average position of its houses (houses.bin of the graph folder: i32 latitude, i32 longitude per house).
+/// The middle of a tile may lie in a field or behind a railway. A tile without houses starts at its middle.
+/// A tile is a cell of H3, and its houses are those inside the cell. So the start depends on the tile's own number, its middle and the houses only,
+/// not on which other tiles are in the list.
+struct TileHouses {
+    offsets: Vec<u32>,
+    houses: Vec<[i32; 2]>,
+}
+
+impl TileHouses {
+    fn build(h3: &[u64], houses: &[[i32; 2]]) -> TileHouses {
+        let tile_of: HashMap<u64, u32> = h3.iter().enumerate().map(|(tile, &cell)| (cell, tile as u32)).collect();
+        let mut sizes: Vec<Resolution> = h3.iter().filter_map(|&cell| CellIndex::try_from(cell).ok()).map(|cell| cell.resolution()).collect();
+        sizes.sort_unstable();
+        sizes.dedup();
+        let tiles_of = |&house: &[i32; 2]| {
+            let place = LatLng::new(house[0] as f64 / 1e7, house[1] as f64 / 1e7).unwrap();
+            sizes.iter().filter_map(|&size| tile_of.get(&u64::from(place.to_cell(size))).map(|&tile| (tile, house))).collect::<Vec<_>>()
+        };
+        let mut of_tile: Vec<(u32, [i32; 2])> = houses.par_iter().flat_map_iter(tiles_of).collect();
+        of_tile.par_sort_unstable();
+        of_tile.dedup();
+        let mut offsets = vec![0u32; h3.len() + 1];
+        for &(tile, _) in &of_tile {
+            offsets[tile as usize + 1] += 1;
+        }
+        for tile in 0..h3.len() {
+            offsets[tile + 1] += offsets[tile];
+        }
+        TileHouses { offsets, houses: of_tile.into_iter().map(|(_, house)| house).collect() }
+    }
+
+    fn of(&self, tile: usize) -> &[[i32; 2]] {
+        &self.houses[self.offsets[tile] as usize..self.offsets[tile + 1] as usize]
+    }
+
+    fn start(&self, tile: usize) -> Option<[i32; 2]> {
+        let houses = self.of(tile);
+        let average = |axis: usize| (houses.iter().map(|house| house[axis] as i64).sum::<i64>() / houses.len() as i64) as i32;
+        (!houses.is_empty()).then(|| [average(0), average(1)])
+    }
+}
+
+/// Starts are kept in steps of 1e-5 degrees, about a metre, as walking/tile_starts.py delivers them: then a link starts exactly where its countries do.
+fn whole_steps(place: [i32; 2]) -> [i32; 2] {
+    place.map(|degrees| (degrees as f64 / 100.0).round() as i32 * 100)
+}
+
+/// How far a start has to be able to walk to count as connected with its surroundings.
+const NEARBY_CENTIMETRES: u32 = 150_000;
+/// So many houses of a tile, evenly picked, say on which paths it lies.
+const VOTING_HOUSES: usize = 40;
+/// With fewer houses than this the paths around count as well.
+const FEW_HOUSES: usize = 5;
+
+/// The nodes within NEARBY_CENTIMETRES of a node; `stop` may end the search early. A map, not an array: these searches are short and many.
+fn nodes_nearby(graph: &WalkGraph, start: u32, mut stop: impl FnMut(u32) -> bool) -> HashMap<u32, u32> {
+    let mut distance = HashMap::from([(start, 0)]);
+    let mut queue = BinaryHeap::from([Reverse((0u32, start))]);
+    while let Some(Reverse((centimetres, node))) = queue.pop() {
+        if centimetres > distance[&node] {
+            continue;
+        }
+        if stop(node) {
+            break;
+        }
+        for slot in graph.edge_offsets[node as usize] as usize..graph.edge_offsets[node as usize + 1] as usize {
+            let (target, reached) = (graph.edge_targets[slot], centimetres + graph.edge_centimetres[slot]);
+            if reached <= NEARBY_CENTIMETRES && distance.get(&target).map_or(true, |&known| reached < known) {
+                distance.insert(target, reached);
+                queue.push(Reverse((reached, target)));
+            }
+        }
+    }
+    distance
+}
+
+/// A path that ends blind nearby can belong to a large piece of the network all the same, by a way of many kilometres. So a start moves
+/// - to the paths where most houses of the tile are, when they are the larger part and less than half of the houses are near the start on foot;
+/// - in a tile with few houses: when no station is near on foot, to the nearest path (150 m farther at most) with five times the paths around it.
+/// `nearest_path`: up to so many usable nodes within so many centimetres of a place, the nearest first. Returns the new place if it moves.
+fn better_connected(
+    graph: &WalkGraph, mut place: [i32; 2], node: u32, snap: u32, houses: &[[i32; 2]], is_station: impl Fn(u32) -> bool,
+    nearest_path: impl Fn([i32; 2], usize, f64) -> Vec<(f64, u32)>,
+) -> Option<[i32; 2]> {
+    let (mut node, mut snap, mut has_moved) = (node, snap, false);
+    let step = houses.len().div_ceil(VOTING_HOUSES).max(1);
+    let mut voters: Vec<([i32; 2], f64, u32)> = houses.iter().step_by(step).filter_map(|&house| nearest_path(house, 1, 1e9).first().map(|&(metres, node)| (house, metres, node))).collect();
+    let voter_count = voters.len();
+    if voter_count > 0 {
+        let mut wanted: HashMap<u32, usize> = HashMap::new();
+        voters.iter().for_each(|voter| *wanted.entry(voter.2).or_default() += 1);
+        let mut near = 0;
+        nodes_nearby(graph, node, |at| {
+            near += wanted.get(&at).copied().unwrap_or(0);
+            2 * near >= voter_count
+        });
+        if 2 * near < voter_count {
+            let away = |house: [i32; 2]| distance_centimetres(house[0], house[1], place[0], place[1]);
+            voters.sort_by(|one, other| away(one.0).total_cmp(&away(other.0)));
+            let mut most = near;
+            let mut best = None;
+            while voters.len() > most {
+                let (house, centimetres, first) = voters[0];
+                let around = nodes_nearby(graph, first, |_| false);
+                let before = voters.len();
+                voters.retain(|voter| !around.contains_key(&voter.2));
+                if before - voters.len() > most {
+                    (most, best) = (before - voters.len(), Some((house, first, centimetres.round() as u32)));
+                }
+            }
+            if let Some(found) = best {
+                ((place, node, snap), has_moved) = (found, true);
+            }
+        }
+    }
+    if houses.len() < FEW_HOUSES {
+        let paths = nearest_path(place, usize::MAX, (snap as f64 + 15_000.0).min(50_000.0));
+        let mut waiting: std::collections::HashSet<u32> = paths.iter().map(|path| path.1).collect();
+        let mut has_station = false;
+        let around = nodes_nearby(graph, node, |at| {
+            has_station |= is_station(at);
+            waiting.remove(&at);
+            has_station || waiting.is_empty()
+        });
+        if !has_station && !waiting.is_empty() {
+            for (_, other) in paths {
+                if waiting.contains(&other) {
+                    let there = nodes_nearby(graph, other, |_| false);
+                    if there.len() >= 5 * around.len() {
+                        return Some([graph.node_latitude[other as usize], graph.node_longitude[other as usize]]);
+                    }
+                    waiting.retain(|path| !there.contains_key(path));
+                }
+            }
+        }
+    }
+    has_moved.then_some(place)
+}
 
 /// Which stations (or tiles) sit on which graph node.
 struct NodeOccupants {
@@ -490,7 +633,61 @@ fn main() {
         (found.iter().map(|pair| pair.0).collect(), found.iter().map(|pair| pair.1).collect())
     };
     let (station_node, station_snap) = snap(&node_grid, &station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
-    let (tile_node, tile_snap) = snap(tile_grid.as_ref().unwrap_or(&node_grid), &tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
+    let houses_path = graph_folder.join("houses.bin");
+    let houses: Vec<[i32; 2]> = if houses_path.exists() { read_array(&houses_path) } else { Vec::new() };
+    let h3: Vec<u64> = tile_records.iter().map(|record| record[0]).collect();
+    let tile_houses = TileHouses::build(&h3, &houses);
+    // tile_starts.bin of the graph folder, where there is one: starts that the build of a country has chosen, for the tiles in it (links, single walks).
+    // u64 tile; i32 latitude, i32 longitude of the start; the same of its path node where that is not simply the nearest (no_tile_starts.bin), else MISSING_COORDINATE
+    let given: HashMap<u64, [[i32; 2]; 2]> = match graph_folder.join("tile_starts.bin") {
+        path if path.exists() => read_array::<[u64; 3]>(&path).into_iter().map(|[cell, start, node]| (cell, [start, node].map(|place| [place as u32 as i32, (place >> 32) as u32 as i32]))).collect(),
+        _ => HashMap::new(),
+    };
+    let start_grid = tile_grid.as_ref().unwrap_or(&node_grid);
+    let mut starts: Vec<[i32; 2]> = (0..tile_count)
+        .into_par_iter()
+        .map(|tile| given.get(&h3[tile]).map(|place| place[0]).or_else(|| tile_houses.start(tile).map(whole_steps)).unwrap_or([tile_latitude[tile], tile_longitude[tile]]))
+        .collect();
+    let snap_starts = |starts: &[[i32; 2]]| {
+        let (latitude, longitude): (Vec<i32>, Vec<i32>) = starts.iter().map(|&[latitude, longitude]| (latitude, longitude)).unzip();
+        snap(start_grid, &latitude, &longitude, settings.tile_snap_limit_centimetres)
+    };
+    let (mut tile_node, mut tile_snap) = snap_starts(&starts);
+    let mut moved_count = 0;
+    if !houses.is_empty() {
+        let served_node: std::collections::HashSet<u32> = (0..station_count).filter(|&station| station_served[station] != 0).map(|station| station_node[station]).collect();
+        let nearest_path = |place: [i32; 2], wanted: usize, limit: f64| start_grid.nearest(place[0], place[1], &graph.node_latitude, &graph.node_longitude, wanted, limit.min(settings.tile_snap_limit_centimetres));
+        let moved: Vec<(usize, [i32; 2])> = (0..tile_count)
+            .into_par_iter()
+            .filter(|&tile| tile_node[tile] != UNREACHED && !given.contains_key(&h3[tile]) && CellIndex::try_from(h3[tile]).is_ok())          // time_walks.py asks for places that are no tiles, too
+            .filter_map(|tile| better_connected(&graph, starts[tile], tile_node[tile], tile_snap[tile], tile_houses.of(tile), |node| served_node.contains(&node), nearest_path).map(|place| (tile, place)))
+            .collect();
+        moved_count = moved.len();
+        for (tile, place) in moved {
+            starts[tile] = whole_steps(place);
+        }
+        (tile_node, tile_snap) = snap_starts(&starts);
+    }
+    for tile in 0..tile_count {
+        let Some(&[start, node]) = given.get(&h3[tile]).filter(|place| place[1][0] != MISSING_COORDINATE) else { continue };
+        if let Some(&(_, same)) = node_grid.nearest(node[0], node[1], &graph.node_latitude, &graph.node_longitude, 1, 100.0).first() {
+            (tile_node[tile], tile_snap[tile]) = (same, distance_centimetres(start[0], start[1], node[0], node[1]).round() as u32);
+        }
+    }
+    let chosen_node = |tile: usize| match tile_node[tile] {
+        UNREACHED => [MISSING_COORDINATE; 2],
+        node if node_grid.nearest(starts[tile][0], starts[tile][1], &graph.node_latitude, &graph.node_longitude, 1, 1e9).first().is_some_and(|nearest| nearest.1 == node) => [MISSING_COORDINATE; 2],
+        node => [graph.node_latitude[node as usize], graph.node_longitude[node as usize]],
+    };
+    // tile_starts.bin as above, for walking/tile_starts.py
+    let packed = |place: [i32; 2]| place[0] as u32 as u64 | (place[1] as u32 as u64) << 32;
+    let chosen: Vec<[u64; 3]> = (0..tile_count).into_par_iter().map(|tile| [h3[tile], packed(starts[tile]), packed(if tile_grid.is_some() { chosen_node(tile) } else { [MISSING_COORDINATE; 2] })]).collect();
+    write_array(&output_folder.join("tile_starts.bin"), &chosen);
+    eprintln!(
+        "{:.0} s: {} of {} tiles start where their houses are ({} houses in {}); {} starts moved to better connected paths; {} starts given",
+        start.elapsed().as_secs_f64(), (0..tile_count).filter(|&tile| !tile_houses.of(tile).is_empty()).count(), tile_count, houses.len(), houses_path.display(), moved_count, given.len()
+    );
+    drop((houses, tile_houses, given));
     drop(node_grid);
     let snapped_station_count = station_node.iter().filter(|&&node| node != UNREACHED).count();
     let snapped_tile_count = tile_node.iter().filter(|&&node| node != UNREACHED).count();

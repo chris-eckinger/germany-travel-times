@@ -35,6 +35,15 @@ fn is_walkable<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
     walkable_highway
 }
 
+/// A building in which people may live. Most carry only building=yes.
+fn is_house<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> bool {
+    const NOBODY_LIVES_HERE: [&str; 30] = [
+        "no", "garage", "garages", "carport", "shed", "hut", "roof", "barn", "stable", "sty", "cowshed", "farm_auxiliary", "greenhouse", "industrial", "warehouse", "hangar", "service",
+        "transformer_tower", "church", "chapel", "school", "kindergarten", "university", "hospital", "public", "commercial", "retail", "supermarket", "office", "train_station",
+    ];
+    tags.into_iter().any(|(key, value)| key == "building" && !NOBODY_LIVES_HERE.contains(&value) && value != "ruins" && value != "construction")
+}
+
 /// A platform, and one that trains, S-Bahn or nothing named use: station_points.py reads those.
 fn platform<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> (bool, bool) {
     let (mut platform, mut boarding, mut train, mut other, mut closed) = (false, false, false, false, false);
@@ -137,6 +146,7 @@ fn main() {
 
     // Pass 1: node references of walkable ways; member ways of the outline relations.
     let way_references: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+    let house_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // one corner of every house, for build_walking_tables
     let raised_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // bridges and tunnels, for add_slopes.py: the ground says nothing about their height
     let platform_references: Mutex<Vec<i64>> = Mutex::new(Vec::new()); // per platform of trains: its nodes, WAY_END
     let path_end_references: Mutex<Vec<(i64, bool)>> = Mutex::new(Vec::new()); // first and last node of stairs (true) and footpaths
@@ -145,6 +155,7 @@ fn main() {
     let coastline_way_nodes: Mutex<HashMap<i64, Vec<i64>>> = Mutex::new(HashMap::new());
     for_each_block(extract_path, |block| {
         let mut references: Vec<i64> = Vec::new();
+        let mut houses: Vec<i64> = Vec::new();
         let mut ways = 0u64;
         for group in block.groups() {
             for way in group.ways() {
@@ -167,6 +178,9 @@ fn main() {
                     }
                     ways += 1;
                 }
+                if is_house(way.tags()) {
+                    houses.extend(way.refs().next());
+                }
                 if way.tags().any(|(key, value)| key == "natural" && value == "coastline") {
                     coastline_way_nodes.lock().unwrap().insert(way.id(), way.refs().collect());
                 }
@@ -185,6 +199,9 @@ fn main() {
                     relation_member_ways.lock().unwrap().insert(relation.id(), members);
                 }
             }
+        }
+        if !houses.is_empty() {
+            house_references.lock().unwrap().extend_from_slice(&houses);
         }
         if ways > 0 {
             way_references.lock().unwrap().extend_from_slice(&references);
@@ -227,15 +244,24 @@ fn main() {
     outline_node_ids.sort_unstable();
     outline_node_ids.dedup();
 
+    let mut house_node_ids = house_references.into_inner().unwrap();
+    house_node_ids.par_sort_unstable();
+    house_node_ids.dedup();
+
     // Pass 3: coordinates.
+    let house_coordinates: Mutex<Vec<i32>> = Mutex::new(Vec::with_capacity(house_node_ids.len() * 2));
     let node_coordinates: Mutex<Vec<i32>> = Mutex::new(vec![MISSING_COORDINATE; node_count * 2]);
     let outline_coordinates: Mutex<HashMap<i64, (i32, i32)>> = Mutex::new(HashMap::new());
     for_each_block(extract_path, |block| {
         let mut found: Vec<(usize, i32, i32)> = Vec::new();
         let mut found_outline: Vec<(i64, (i32, i32))> = Vec::new();
+        let mut found_houses: Vec<i32> = Vec::new();
         let mut take = |id: i64, latitude: i32, longitude: i32| {
             if let Ok(index) = node_ids.binary_search(&id) {
                 found.push((index, latitude, longitude));
+            }
+            if house_node_ids.binary_search(&id).is_ok() {
+                found_houses.extend([latitude, longitude]);
             }
             if outline_node_ids.binary_search(&id).is_ok() {
                 found_outline.push((id, (latitude, longitude)));
@@ -256,12 +282,19 @@ fn main() {
                 coordinates[index * 2 + 1] = longitude;
             }
         }
+        if !found_houses.is_empty() {
+            house_coordinates.lock().unwrap().extend(found_houses);
+        }
         if !found_outline.is_empty() {
             outline_coordinates.lock().unwrap().extend(found_outline);
         }
     });
     let node_coordinates = node_coordinates.into_inner().unwrap();
     let outline_coordinates = outline_coordinates.into_inner().unwrap();
+    // houses.bin: i32 latitude, i32 longitude per house, in 1e-7 degrees, in no particular order
+    let house_coordinates = house_coordinates.into_inner().unwrap();
+    std::fs::write(output_folder.join("houses.bin"), house_coordinates.iter().flat_map(|number| number.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
+    eprintln!("{} houses", house_coordinates.len() / 2);
     let missing_node_count = node_coordinates.iter().step_by(2).filter(|&&latitude| latitude == MISSING_COORDINATE).count();
     eprintln!("pass 3 done after {:.0} s: {} nodes, {} without coordinates in the extract", start.elapsed().as_secs_f64(), node_count, missing_node_count);
 

@@ -63,7 +63,7 @@ np.r_[0, np.cumsum(np.bincount(every_source, minlength=total))].astype("<u4").to
 np.r_[targets, target][order].astype("<u4").tofile(f"{output}/edge_targets.bin")
 np.r_[lengths, np.full(len(source), 100, dtype="<u4")][order].astype("<u4").tofile(f"{output}/edge_centimetres.bin")
 np.concatenate([nodes, np.full((new.size, 2), MISSING, dtype="<i4")]).astype("<i4").tofile(f"{output}/node_latitude_longitude.bin")
-for name in ("graph.json", "coastline.json", "no_tile_starts.bin"):
-    if name != "no_tile_starts.bin" or os.path.exists(f"{graph}/{name}"):
+for name in ("graph.json", "coastline.json", "no_tile_starts.bin", "houses.bin", "tile_starts.bin"):
+    if os.path.exists(f"{graph}/{name}"):
         shutil.copyfile(f"{graph}/{name}", f"{output}/{name}")
 print(f"{len(islands):,} islands, {int(reached.sum()):,} reached by a large piece of the network; {len(chosen):,} small pieces on {len(largest):,} further islands count as well")
