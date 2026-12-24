@@ -1,0 +1,10 @@
+// What a search engine can read once the page has run: title, visible words, links. Starts a small server of its own; asks nobody outside.
+//   NODE_PATH=$(npm root -g) node seen.mjs <site folder> </ or /trial/>
+import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("playwright");
+import http from "node:http"; import fs from "node:fs"; import path from "node:path";
+const root = process.argv[2], types = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml" };
+const server = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0);
+await new Promise((d) => server.on("listening", d)); const at = `http://localhost:${server.address().port}`;
+const b = await chromium.launch(); for (const [name, view] of [["phone", { width: 411, height: 731 }], ["laptop", { width: 1280, height: 800 }]]) { const p = await b.newPage({ viewport: view }); await p.route((u) => !u.href.startsWith(at), (r) => r.abort()); await p.goto(at + process.argv[3]); await p.waitForTimeout(12000);
+ const r = await p.evaluate(() => ({ title: document.title, shown: document.body.innerText.replace(/\s+/g, " "), all: document.body.textContent.replace(/\s+/g, " "), links: [...document.links].map((a) => a.getAttribute("href")).slice(0, 12) })); console.log(name, r.title, "|", r.shown.slice(0, 700)); for (const w of ["public transport", "train", "bus", "travel time", "Germany", "commut", "isochrone", "door to door"]) console.log("  ", w, "shown", r.shown.toLowerCase().includes(w.toLowerCase()), "in the page", r.all.toLowerCase().includes(w.toLowerCase())); console.log(r.links.join(" ")); }
+await b.close(); server.close();

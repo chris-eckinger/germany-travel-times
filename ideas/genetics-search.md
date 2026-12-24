@@ -967,3 +967,25 @@ Far towns do not suffer: 50 large towns typed over Munich, Berlin, Paris and the
 **Judgement.** True, but small: a matter for villages around a few dozen towns. Not worth new ready-made lists by itself; if change times are touched again anyway, this list belongs in. The engine allows no change below 30 seconds, so meetings at 0 minutes need a small change there too. For a new country, use `verdict.py` of the older trial, not this one.
 
 **Limits.** A meeting in the timetable does not promise that the bus waits. The stops were chosen and the gain was counted on the same days. Changes on foot between two stops are not counted. At the chosen stops bus to train also became 1.25 minutes shorter; without the 119 that have a train within 400 m the gain is nearly the same (Lingen 0.8, Bergkamen 0.5). Trial: `trials/planned-meetings/`.
+
+## Can anybody find the map? (web search; 24 December)
+
+**The other way round.** So far this field helped the search inside the map. Here: what does a search engine make of the map itself? Read in Google's documentation, by an agent that reported back: [titles](https://developers.google.com/search/docs/appearance/title-link), [pages built by JavaScript](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview), [same content at several addresses](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [guide for beginners](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
+
+| What they advise | Our page |
+|---|---|
+| A title that describes the page, not a vague one | **"Travel Times"** fits any page about journeys. The first title, "Germany Travel Times", said more |
+| Words on the page itself; pages made by JavaScript are run before they are read | Good. After 12 seconds the page shows "travel times by public transport"; on a laptop also train, bus, Germany, door to door (`trials/found-by-search/seen.mjs`) |
+| Each page names its own main address (canonical) | Missing. The side pages (legal notice, privacy, previous version, trial) are kept out of the index already |
+| Different content needs different addresses; the part after # does not count | The ready-made lists stand after #, so they cannot be found one by one. That part never reaches a server, which protects visitors: **leave it** |
+| A sitemap is not needed for small sites | Nothing to do |
+| New pages are found through links from other pages | Nothing in the page can replace that: somebody has to link to it |
+
+**Suggestion for the owner** (the name is the owner's decision and stays on the page; only the line in the browser tab and in search results changes), two lines in `web/index.html`:
+
+- `<title>Travel Times: door to door by public transport, on a map</title>`
+- `<link rel="canonical" href="https://chris-eckinger.github.io/germany-travel-times/">`
+
+With a list loaded the tab puts the list's name first, as today. The link preview can keep the short name.
+
+**Limits.** Whether the page is listed at all, and for which words, was not checked; that needs the site owner's access to the search engines' tools. No gain is promised: the title helps to be understood, links decide whether one is found.
