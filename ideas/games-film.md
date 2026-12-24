@@ -48,6 +48,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 41 | **The trail:** spots tapped before stay as small dots, a tap on one leads back to exactly that tile | method (games), trial ready | on a phone in the country view a finger never hits the same tile twice: in 6 of 10 cases the "same" spot then says a time more than 15 minutes different |
 | 42 | **Small pictures of the choices** at the switches | tried, dropped | from cities, other days and the way back look the same |
 | 43 | **Everybody on the way:** a short film on the map, who has to leave first so that all arrive together | method (film), trial ready | nice to show around; the card has the same times already |
+| 44 | **What is this map about?** Opened by a list's link, no word on the screen says "public transport" | repair of three texts, patch ready | no switch, no more space |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1259,6 +1260,22 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 **Limits.** The dots move straight and evenly: they show when, not where along. The times are averages; for a real meeting everybody's own connection counts. Station names are cut short; names given by the visitor fit better. Not tried with people, on a real phone, with six places or with places close together, where the labels would cover each other.
 
+## 44. What is this map about? Three missing words (film titles; a repair, no new switch)
+
+**The principle.** The opening title of a film says where and when we are. For charts it is measured: [33 people's eyes followed over 393 charts, and thousands of descriptions, 2015](https://doi.org/10.1109/tvcg.2015.2467732) (abstract): titles and the text beside them should say the message.
+
+**Tried** (`glance.js`: lists the words on the screen after opening a link, phone and laptop size). The empty page says "Travel times by public transport". But the heading changes with the first place. **Whoever opens the link of a ready-made list sees a coloured map at once, and no word on the screen says that it is about public transport**, neither on the phone nor on the laptop. The only hint is the small link "timetables and all sources". Times by car would look the same.
+
+**Repair** (`by-public-transport.patch`, three texts in `web/main.js`). The line at the bottom of the phone, and at the top of the panel, says "By public transport from 49 places, Mon–Thu" instead of "From 49 places, Mon–Thu". The small text under the colours on the laptop says "Average travel time by public transport from door to door". No line more, no map covered.
+
+![Left today, right with the three words, in the line at the bottom](../trials/games-film/by-public-transport.jpg)
+
+**Checked.** Chromium, phone (390 wide) and laptop, three links. The longer lines ("D-Ticket only", one place alone, "now", places with weight 0) would be cut, so they stay as they are; with "D-Ticket only" the phone therefore still does not say it. While the page calculates, the line shows the progress; the words come when it is done. The patch fits the branch the new page is built on.
+
+**Dropped:** the words in the heading above the colours. With "except nights" it becomes two lines and covers 14 more points of the map.
+
+**Would a visitor notice it, and miss it?** Whoever knows the page: no. Whoever gets the link from a friend: yes. Not tried with people.
+
 ## Reading: what is read and what is open
 
 Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
@@ -1345,6 +1362,18 @@ All abstracts only.
 On light and colour in films the search found only studies on eyes and faces; on how players share maps with each other, only tools for makers and analysts.
 
 **Result of the round:** nothing new to build.
+
+### Seventh round, 24 December 2026: speed as felt, first glance
+
+All abstracts only.
+
+| Read | What it says | For the page |
+|---|---|---|
+| [What people remember of charts, 2015](https://doi.org/10.1109/tvcg.2015.2467732) | Titles and text should say the message; saying it twice helps | 44 |
+| [Pictures seen for a moment, 2012](https://doi.org/10.3389/fpsyg.2012.00032) | The sense of a picture is caught in a fraction of a second; to remember it one needs about half a second to think | The first picture after opening counts, see 44 |
+| [Weather maps, 2010](https://doi.org/10.1037/a0017683) | Making the important thing stand out helped only after people had learned what it means | Speaks for words before more colour work |
+| [Loading screens one can play with, 2016](https://doi.org/10.1145/2851581.2892308) and [2023](https://doi.org/10.1080/0144929x.2023.2224901) | Waiting feels shorter with something to do than with a bar | Our map can be moved and tapped while it calculates; that is the same thing |
+| [Delay in games, 2012](https://doi.org/10.1145/2338676.2338683) and [2015](https://doi.org/10.1145/2702123.2702432) | Delay hurts when aiming fast (from 41 thousandths of a second); in calm games people get used to it within minutes | Nothing new: a tap needs an answer at once, the colours may follow (23) |
 
 ## Searched without use
 
