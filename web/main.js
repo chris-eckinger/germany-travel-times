@@ -16,6 +16,7 @@ import { search, loadStations, loadTrainStations, placeNameOf, townMeant } from 
 import { followRestingFinger } from "./slide.js";
 import { KNOWN_GAPS, TOWNS_WITHOUT_BUSES, TOWNS_PERHAPS_WITHOUT_BUSES, townWithoutBuses, TICKET_COUNTRIES } from "./coverage.js";
 import { setUpPrinting } from "./printing.js";
+import { GUIDES, drawStrip, lackingFor, placesOfGuide } from "./trialguide.js";
 import { loadSourceOutlines, sourcesInWords, sourcesSeen, writeSources } from "./sources.js";
 
 const element = (identifier) => document.getElementById(identifier);
@@ -86,13 +87,16 @@ function keptLists(kept) {
 }
 const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.storageKey)); } catch (error) { return false; } };
 let example = null;                                      // trial "example": the place shown as an example; it is never kept, and the first own place takes its seat
+// The visitor's own places and choices, as they are kept.
+const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
+  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart });
+let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
 function persist() {
   try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
   try {
     const lists = tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists;
     localStorage.setItem(LISTS_KEPT, JSON.stringify(lists));
-    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
-      direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: state.dayparts.filter((daypart) => !daypart.isNow), nightApart: true, activeDaypart: (beforeNow || state).activeDaypart, lists, listsApart: true }));
+    localStorage.setItem(settings.storageKey, JSON.stringify({ ...(guided ? guided.own : ownNow()), lists, listsApart: true }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
   if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
   followAddress();
@@ -150,17 +154,20 @@ function restore() {
   let kept = null; listsAreRead = true;
   try { kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); } catch (error) { /* nothing kept */ }
   if (!kept) return;
+  state.ownLists = listsOfKept(kept); takeOwn(kept, isSameTab());
+}
+// Takes places and choices as ownNow() gives them. withFilter: the slider "Show tiles" too.
+function takeOwn(kept, withFilter) {
   for (const place of Array.isArray(kept.places) ? kept.places : []) {
     const tile = tileOfKept(place);
     if (tile < 0 && hasKeptPoint(place)) state.awayPlaces.push(place);              // outside the countries of this map
     if (tile >= 0) state.places.push(placeOfKept(place, tile));
   }
-  state.ownLists = listsOfKept(kept);
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   takeChoice("kindOfDay", KINDS_OF_DAY, kept.kindOfDay); takeChoice("ticketMode", TICKET_MODES, kept.ticketMode);
   if (["longest", ...Object.keys(FAIRNESS_SENTENCES)].includes(kept.across)) acrossPlaces = kept.across;
   // The slider "Show tiles" comes back in the same tab only: on another day a map that is mostly grey looks broken.
-  if (isSameTab() && kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
+  if (withFilter && kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
   if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
@@ -952,31 +959,36 @@ const isOnMap = (latitude, longitude) => !tiles.isKnownAt(latitude, longitude) |
 const showTile = (tile) => { const [latitude, longitude] = tiles.point(tile); mapView.showPoint(latitude / 1e7, longitude / 1e7); };
 // Trials: things the owner wants to compare before deciding. Each is one entry of TRIALS in settings.js. Their switches
 // show when the address carries "trials" (#trials=1, or #list=esn-east&trials=1). What is chosen stands in the address
-// (&<key>=<option>) and stays in this browser until "Reset trials". A link changes only the trials it names, so links add up.
+// (&<key>=<option>) and stays in this browser until "Reset trials". A link switches off the trials of earlier links, not those chosen by hand in the list.
 // Every choice takes effect at once, also by a link in an open tab; an entry with restarts: true loads the page again.
 // Parts that name no trial or option of today change nothing, and "Copy link" never carries any of it.
 // trialChoice(key) is what the code that a trial changes asks.
-const trial = { on: false, choices: {} }, TRIALS_KEPT = "germany-travel-times-v1-trials";
+const trial = { on: false, choices: {}, byHand: new Set(), linked: [] }, TRIALS_KEPT = "germany-travel-times-v1-trials";
 const isTrialOption = (entry, key) => entry.options.some((option) => option.key === key);
 function readTrials() {
   const parts = new URLSearchParams(location.hash.slice(1));
-  let kept = trial.choices;
+  let kept = { ...trial.choices, byHand: [...trial.byHand] };
   try { kept = Object.assign({}, kept, JSON.parse(localStorage.getItem(TRIALS_KEPT) || "{}")); } catch (error) { /* no storage: what this page knows */ }
-  trial.choices = {};
-  for (const entry of TRIALS) trial.choices[entry.key] = parts.has("trials") && isTrialOption(entry, parts.get(entry.key)) ? parts.get(entry.key) : isTrialOption(entry, kept[entry.key]) ? kept[entry.key] : entry.default;
+  trial.byHand = new Set(Array.isArray(kept.byHand) ? kept.byHand : trial.byHand);
+  const named = parts.has("trials") ? TRIALS.filter((entry) => isTrialOption(entry, parts.get(entry.key))) : [];
+  trial.choices = {}; trial.linked = [...parts.keys()].filter((key) => named.some((entry) => entry.key === key && parts.get(key) !== entry.default));
+  // A link switches off what earlier links had switched on; what was chosen in the list of trials stays.
+  for (const entry of TRIALS) trial.choices[entry.key] = named.includes(entry) ? parts.get(entry.key) : isTrialOption(entry, kept[entry.key]) && (!named.length || trial.byHand.has(entry.key)) ? kept[entry.key] : entry.default;
   trial.on = parts.has("trials") || trialsChosen().length > 0;
   keepTrials(); showNight();
 }
 const trialsChosen = () => TRIALS.filter((entry) => trial.choices[entry.key] !== entry.default);
 function keepTrials() {
   const chosen = Object.fromEntries(trialsChosen().map((entry) => [entry.key, trial.choices[entry.key]]));
-  try { if (Object.keys(chosen).length) localStorage.setItem(TRIALS_KEPT, JSON.stringify(chosen)); else localStorage.removeItem(TRIALS_KEPT); } catch (error) { /* no storage */ }
+  try { if (Object.keys(chosen).length) localStorage.setItem(TRIALS_KEPT, JSON.stringify({ ...chosen, byHand: [...trial.byHand] })); else localStorage.removeItem(TRIALS_KEPT); } catch (error) { /* no storage */ }
 }
 const trialChoice = (key) => trial.choices[key];
 // Trial "night": dark panels and a dimmed map, always or while the device is set to dark.
 const deviceIsDark = matchMedia("(prefers-color-scheme: dark)");
 const showNight = () => document.documentElement.classList.toggle("night", trialChoice("night") === "on" || (trialChoice("night") === "auto" && deviceIsDark.matches));
 deviceIsDark.addEventListener("change", showNight);
+// The page may have written its own address over a pasted one before it hears of it (followAddress, while it still starts). What was pasted counts; this listener is the first.
+addEventListener("hashchange", (event) => { const wanted = event.newURL ? new URL(event.newURL).hash : location.hash; if (wanted !== location.hash) history.replaceState(null, "", location.pathname + location.search + wanted); });
 const trialFragmentPart = () => (trial.on ? "trials=1" + trialsChosen().map((entry) => "&" + entry.key + "=" + trial.choices[entry.key]).join("") : "");
 // After a choice, a link or a reset. before: the choices until now. byLink: the address may also name a list or countries;
 // it is left alone here, and rewritten by the one who opens those (setUpLists).
@@ -994,14 +1006,57 @@ function trialsChanged(before, byLink = false) {
   if (!changed.length) return;
   renderLevel(); renderMarkers(); refreshValues(); renderSwitches(); renderLegend(); renderSelection();
 }
-function chooseTrials(choices) { const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
-function tellTrials() {
-  const chosen = trialsChosen();
-  if (chosen.length) showFinderNote("On trial: " + chosen.map((entry) => entry.label).join(", ") + ".", false, { label: "Show the switches", run: () => {
-    element("finderNote").hidden = true;
-    if (element("panel").classList.contains("collapsed")) element("panelHeader").click();
-    element("trialSection").scrollIntoView();
-  } });
+function chooseTrials(choices) { for (const key of Object.keys(choices)) if (choices[key] === TRIALS.find((entry) => entry.key === key).default) trial.byHand.delete(key); else trial.byHand.add(key); const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
+// The strip that says what a trial is and shows it (trialguide.js). Opened by a link with trials, or by "Show me" in their list.
+let strip = null;                                        // { keys, at: which of them, isBusy }
+let guideRun = null;
+const isWide = () => !narrowScreen.matches;
+function renderStrip() {
+  if (!element("trialStrip")) return;
+  const entry = strip && TRIALS.find((one) => one.key === strip.keys[strip.at]);
+  drawStrip(element("trialStrip"), entry ? { entry, number: strip.at + 1, count: strip.keys.length, lacking: lackingFor(entry.key, state.places.length, !isWide()), isExample: Boolean(guided), isBusy: strip.isBusy } : null,
+    { show: () => showGuide(entry.key), back: () => { endGuide(); renderStrip(); }, close: () => { endGuide(); strip = null; renderStrip(); try { sessionStorage.setItem(STRIP_CLOSED, location.hash); } catch (error) { /* no storage: it comes back */ } }, next: () => { const isShown = Boolean(guided); strip.at = (strip.at + 1) % strip.keys.length; if (isShown) showGuide(strip.keys[strip.at]); else renderStrip(); } });
+}
+// Closed in this tab, it does not come back when the page is only loaded again.
+const STRIP_CLOSED = TRIALS_KEPT + "-closed", stripWasClosed = () => { try { return performance.getEntriesByType("navigation")[0].type === "reload" && sessionStorage.getItem(STRIP_CLOSED) === location.hash; } catch (error) { return false; } };
+function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { keys: trial.linked, at: 0, isBusy: false } : null; renderStrip(); }
+function pointAt(selector) {
+  for (const one of document.querySelectorAll(".pointedAt")) one.classList.remove("pointedAt");
+  const target = selector && document.querySelector(selector); if (!target) return;
+  if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: "center" }); }
+  target.classList.add("pointedAt");
+}
+function endGuide() {
+  guideRun = null; pointAt(""); if (strip) strip.isBusy = false; if (!guided) return;
+  const { own, view } = guided; guided = null;
+  endNow(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; takeOwn(own, true);
+  if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
+  renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
+}
+// Example places instead of the visitor's own, the trial switched on, and what is new outlined.
+async function showGuide(key) {
+  const guide = GUIDES[key], entry = TRIALS.find((one) => one.key === key), run = (guideRun = {}), isOver = () => guideRun !== run, pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+  if (!guide || !searchIsReady) return;
+  if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
+  strip.isBusy = true; renderStrip(); showFinderNote("");
+  if (trialChoice(key) === entry.default) chooseTrials({ [key]: entry.options.find((option) => option.key !== entry.default).key });
+  const examples = placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
+  const finished = async () => { for (let turn = 0; turn < 300 && !isOver(); turn++) { await pause(200); if (!state.places.length || (countedJobs.length === state.places.length && regionMap.state.isDone && !refreshWaits)) return; } };
+  try {
+    await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
+    if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
+    endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average";
+    Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, filterMinutes: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
+    if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
+    if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
+    else state.places = examples.map(({ name, latitude, longitude }) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1 }; });
+    choose(guide.set); renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); renderStrip();
+    if (guide.centre) mapView.map.jumpTo({ center: guide.centre, zoom: guide.zoom }); else if (!examples.length) showAllCountries(); else if (!guide.isAdded) showPlaces(40, 0);
+    await finished(); if (isOver()) return;
+    if (guide.then) { choose(guide.then); renderDayparts(); switchesChanged(); await finished(); if (isOver()) return; }
+    for (const [longitude, latitude] of guide.tap || []) { await selectPoint(latitude, longitude, null, false); await finished(); await pause(1500); if (isOver()) return; }
+    await pause(400); if (!isOver()) pointAt(guide.point);
+  } catch (error) { console.error(error); if (!isOver()) showFinderNote("The example could not be loaded. Try again."); } finally { if (!isOver() && strip) { strip.isBusy = false; renderStrip(); } }
 }
 function renderTrials() {
   const section = element("trialSection"), switches = element("trialSwitches");
@@ -1012,9 +1067,10 @@ function renderTrials() {
     label.className = "trialName"; label.textContent = entry.label; row.className = "segments"; row.dataset.trial = entry.key; row.setAttribute("role", "group"); row.setAttribute("aria-label", entry.label);
     look.className = "note"; look.textContent = entry.look || "";
     renderSwitch(row, entry.options, trial.choices[entry.key], (key) => { chooseTrials({ [entry.key]: key }); focusAgain(element("trialSwitches"), "[data-trial=" + entry.key + "] .on"); });
-    switches.append(label, row, look);
+    const show = document.createElement("button"); show.type = "button"; show.className = "quiet trialShow"; show.textContent = "Show me"; show.setAttribute("aria-label", "Show me: " + entry.label); show.onclick = () => showGuide(entry.key);
+    look.append(" ", show); switches.append(label, row, look);
   }
-  element("trialReset").onclick = () => chooseTrials(Object.fromEntries(TRIALS.map((entry) => [entry.key, entry.default])));
+  element("trialReset").onclick = () => { endGuide(); strip = null; renderStrip(); chooseTrials(Object.fromEntries(TRIALS.map((entry) => [entry.key, entry.default]))); };
 }
 // On phones the time filter stands on the map, under the colours: the open panel would hide what it changes.
 // There the switches also come first, so that they can be reached while the map stays in view.
@@ -1189,6 +1245,7 @@ function renderMarkers() {
   mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7, label: String(index + 1), title: place.name })), "ring", "outline");
   mapView.setMarkerColour(settings.markerColour);
   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
+  renderStrip();
   mapView.setGroundIsGrey(trialChoice("ground") === "grey");
   document.body.classList.toggle("loudMainTime", trialChoice("cardtime") === "large"); document.body.classList.toggle("cardOnMap", trialChoice("card") === "map"); document.body.classList.toggle("shortCard", isShortCard());
   document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
@@ -1697,7 +1754,7 @@ function whenSearchIsReady(run) {
 function searchCanStart() {
   if (searchIsReady) return;
   searchIsReady = true;
-  if (element("finderNote").hidden && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();      // a question that stands there goes first
+  if (new URLSearchParams(location.hash.slice(1)).has("trials") && !stripWasClosed()) tellTrials();
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
 }
@@ -1976,6 +2033,11 @@ async function savePicture() {
     await handOver(blob, "travel-times.png");
   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
 }
+// A trial whose button needs a certain number of places says so instead of staying away.
+function sayLacking(row, key, button, note) {
+  const lacking = lackingFor(key, state.places.filter((place) => place.weight > 0).length, !isWide()); row.hidden = trialChoice(key) !== "on"; element(button).disabled = Boolean(lacking);
+  if (lacking || row.dataset.lacking) { element(note).textContent = lacking; row.dataset.lacking = lacking; }
+}
 // Trial "between": all known towns by their time to each of two places (two_axes.js).
 function renderBetweenButton() {
   let row = element("betweenRow");
@@ -1983,7 +2045,7 @@ function renderBetweenButton() {
     row = document.createElement("div"); row.id = "betweenRow"; row.style.marginTop = "8px"; row.innerHTML = '<button type="button" id="betweenButton" class="quiet">Towns between your two places</button> <div id="betweenNote" class="note" role="status"></div>';
     element("showSection").append(row); element("betweenButton").onclick = openBetween;
   }
-  row.hidden = trialChoice("between") !== "on" || state.places.filter((place) => place.weight > 0).length !== 2;
+  sayLacking(row, "between", "betweenButton", "betweenNote");
 }
 async function openBetween() {
   const note = element("betweenNote"); note.textContent = "";
@@ -2034,7 +2096,7 @@ function renderScaleButton() {
     row = document.createElement("div"); row.id = "scaleRow"; row.style.marginTop = "8px"; row.innerHTML = '<button type="button" id="scaleButton" class="quiet">Your places at the same scale</button> <div id="scaleNote" class="note" role="status"></div>';
     element("showSection").append(row); element("scaleButton").onclick = openScale;
   }
-  const count = state.places.filter((place) => place.weight > 0).length; row.hidden = trialChoice("scale") !== "on" || count < 2 || count > 6;
+  sayLacking(row, "scale", "scaleButton", "scaleNote");
 }
 async function openScale() {
   const note = element("scaleNote"); note.textContent = "";

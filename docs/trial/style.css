@@ -382,3 +382,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   #printSheet > * { grid-column: 2; min-width: 0; }
   #printSheet canvas { grid-column: 1; grid-row: 1 / span 12; max-width: 190mm; max-height: 88vh; margin: 0; }
 }
+/* The strip of a trial: under the search on a phone, at the top of the map on a laptop. */
+#trialStrip { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--accent, #1f5fae); border-radius: 8px; padding: 8px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); font-size: 13px; line-height: 1.35; }
+#trialStrip[hidden] { display: none; }
+.trialStripHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+#trialStripClose { border: 0; background: none; color: inherit; font-size: 15px; min-width: 32px; min-height: 32px; margin: -6px -6px -6px 0; }
+.trialStripSay { margin: 3px 0 7px; } .trialStripRow { display: flex; flex-wrap: wrap; gap: 8px; } #trialStrip .trialStripRow button { width: auto; min-height: 34px; padding: 5px 12px; font-size: 13px; margin: 0; }
+.pointedAt { outline: 3px solid #e0007a !important; outline-offset: 3px; border-radius: 6px; }
+@media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
