@@ -67,3 +67,15 @@ Some checks hold a time limit (for example "the visitor's own starts within 5 s"
 `node checks/site/drawing_check.js [laptop|phone]` compares the two ways of drawing the hexagons, the canvas and the graphics processor (28 checks): the same colours at the middle of the tiles in view at five zoom levels, with and without the filter; the switch works while the map stands still; a lost graphics context comes back; a fault in the graphics processor's program leads back to the canvas. It runs without a graphics card, so it says nothing about speed.
 
 `node checks/site/site_check.js lists [laptop|phone]` runs only the parts about lists of places, ready-made results and the preparation in the background.
+## The page by regions
+
+`site_check.js` does not fit the page whose map works by regions (`web/regionmap.js`): it asks for the values of all tiles at once. In its place:
+
+```
+node checks/site/region_page_check.js <served folder> <page in it> <site folder with the whole timetables> [laptop|phone] [chromium|firefox|webkit] [trial] [quick] [answers=<file>]
+node checks/site/stopped_search_check.js <site folder> [phone]   # direction switched to and fro, a place taken out and put back, while the search runs; about 3 minutes, run it alone
+```
+
+It asks what a visitor would: is the map there, is the view coloured, are tile, 24 hours, mean, card and colour right at 17 points, other places, weights, parts of the day, kinds of day, ticket and direction, the next visit, a list by its link, files that do not come. The right values come from `full_search.mjs`: one search over the whole timetable without regions, for exactly the same data (19 countries: about 4 minutes for 53 places, 25 s for each further kind of day). It also asks for every file named in `countries.json`, `regions.json` and the index of the regions; with `trial`, missing files of the older page are only counted.
+
+Proven on 23 December 2026 with faults put in on purpose: another walking speed, hours weighted wrongly and one missing tile file are each found. Not looked at: memory, speed limits, Firefox and WebKit, "D-Ticket only" (no page by regions offered it yet), links with a view, own lists, "Longest trip" and "Where is it quicker than here?".

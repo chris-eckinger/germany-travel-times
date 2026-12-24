@@ -1,0 +1,33 @@
+diff --git a/web/main.js b/web/main.js
+index 424d315..766d848 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -526,11 +526,18 @@ function currentList() {
+   index = prestoredLists.findIndex((list) => listSignatureOf(list.places) === signature);
+   return index >= 0 ? { own: false, index } : null;
+ }
++// The list the current places come from, also after places were added or removed: { own, name, tiles }, or null. Not kept between visits.
++let listInUse = null;
++function followListInUse(current) {
++  if (current) { const list = (current.own ? state.ownLists : prestoredLists)[current.index]; listInUse = { own: current.own, name: list.name, tiles: new Set(list.places.map((place) => place.identifierText)) }; }
++  else if (listInUse && (!state.places.some((place) => listInUse.tiles.has(place.identifierText)) || (listInUse.own && !state.ownLists.some((list) => list.name === listInUse.name)))) listInUse = null;
++}
+ function renderLists() {
+   const select = element("listSelect"), current = currentList();
++  followListInUse(current);
+   select.textContent = "";
+   const option = (parent, value, label) => { const item = document.createElement("option"); item.value = value; item.textContent = label; parent.append(item); };
+-  option(select, "", "Load a list…");
++  option(select, "", !current && listInUse ? "\u201c" + listInUse.name + "\u201d, changed" : "Load a list…");
+   for (const [own, label, lists] of [[false, "Prestored", prestoredLists], [true, "Your lists (in this browser only)", state.ownLists]]) {
+     if (!lists.length) continue;
+     const group = document.createElement("optgroup"); group.label = label;
+@@ -822,7 +829,7 @@ function setUpLists() {
+     placesChanged();
+   };
+   element("listSave").onclick = () => {
+-    const current = currentList(), name = askName("Save the current " + state.places.length + " places as a list. It is kept in this browser only.\nName of the list:", current && current.own ? state.ownLists[current.index].name : "");
++    const current = currentList(), name = askName("Save the current " + state.places.length + " places as a list. It is kept in this browser only.\nName of the list:", listInUse && listInUse.own ? listInUse.name : "");
+     if (!name) return;
+     const places = state.places.map(({ identifierText, name: placeName, weight }) => ({ identifierText, name: placeName, weight })), existing = state.ownLists.findIndex((list) => list.name === name);
+     if (existing >= 0 && !confirm("Replace your list \u201c" + name + "\u201d?")) return;

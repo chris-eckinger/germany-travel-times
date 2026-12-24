@@ -1,0 +1,77 @@
+diff --git a/web/main.js b/web/main.js
+index 5c81f6f..740420d 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -796,6 +796,19 @@ function comesCloser(latitude, longitude) {
+   showFinderNote(next >= settings.zoomToChoose ? "Now tap the exact spot." : "Closer. Tap your area again.");
+   return true;
+ }
++// A fingertip is wider than a coast: a tap by finger just beside the tiles counts for the nearest one, whatever its colour.
++function landUnderFinger(latitude, longitude) {
++  const tapped = [latitude, longitude], { map } = mapView;
++  if (!tiles.isKnownAt(latitude, longitude) || tiles.at(latitude, longitude) >= 0) return tapped;
++  const { x, y } = map.project([longitude, latitude]);
++  for (let radius = 2; radius <= settings.nearMissPixels; radius += 2) {
++    for (let step = 0; step < 16; step++) {
++      const { lat, lng } = map.unproject([x + radius * Math.cos(step * Math.PI / 8), y + radius * Math.sin(step * Math.PI / 8)]);
++      if (tiles.at(lat, lng) >= 0) return [lat, lng];
++    }
++  }
++  return tapped;
++}
+ let latestPoint = null;
+ // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
+ async function selectPoint(latitude, longitude, name, moveMap) {
+@@ -1305,7 +1318,7 @@ async function start() {
+   renderStatus();
+ 
+   mapView = createMapView("map", {
+-    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
++    onSelect: (latitude, longitude, byRestingFinger) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude]), "", false); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
+diff --git a/web/mapview.js b/web/mapview.js
+index 1278d68..b9d93f2 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -11,7 +11,7 @@ export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target
+ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
+   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
+ 
+-// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
++// handlers: { onSelect(latitude, longitude, byRestingFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
+ export function createMapView(container, handlers) {
+   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+   const probe = document.createElement("canvas");
+@@ -160,7 +160,17 @@ export function createMapView(container, handlers) {
+     } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
+   })();
+ 
+-  map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
++  map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng, performance.now() - touchedAt < 1000 && !fingerMoved));
++  // An unsteady tap stays a tap as long as the browser reports no movement (Chromium: up to 15 pixels, the map then stands still). Reported movement
++  // from 3 pixels on moves the map, and two fingers pinch it: neither may choose a tile it did not hit.
++  let fingerMoved = false, fingerFrom = null;
++  const followFinger = (event) => {
++    const [finger] = event.touches;
++    if (event.touches.length > 1) fingerMoved = true;
++    else if (event.type === "touchstart") { fingerMoved = false; fingerFrom = finger; }
++    else if (finger && fingerFrom && Math.hypot(finger.clientX - fingerFrom.clientX, finger.clientY - fingerFrom.clientY) >= 3) fingerMoved = true;
++  };
++  for (const name of ["touchstart", "touchmove"]) map.getContainer().addEventListener(name, followFinger, { capture: true, passive: true });
+   // After a tap the browser also sends a mousemove, which does not say that it comes from a finger: the card of the tile is enough there.
+   let touchedAt = -Infinity;
+   for (const name of ["touchstart", "touchend"]) map.getContainer().addEventListener(name, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+diff --git a/web/settings.js b/web/settings.js
+index 1462f1a..669440c 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -70,6 +70,7 @@ export const settings = {
+   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
+   resultsNumber: 2,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
++  nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
+   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+   // Travel times.

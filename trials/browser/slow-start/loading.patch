@@ -57,7 +57,7 @@ index b78ad715..616961e9 100644
 +  const anew = globalThis.travelTimesAnew = () => Promise.race([Promise.all([location.pathname + location.search, ...texts.keys()].map((address) => once(address, 0, true).catch(() => {}))), pause(8000)]).then(() => location.reload());
 +  function fail(error) {
 +    if (isOver) return; isOver = true; console.error(error); document.getElementById("statusLine").textContent = "The page could not start";
-+    say(navigator.onLine === false ? "There is no connection at the moment." : "The map could not be loaded. The connection may be weak.", true);
++    say(navigator.onLine === false ? "There is no connection at the moment." : "The map could not be loaded..", true);
 +  }
 +  // Everything arrived, but a file is not what it should be: the page once more, once.
 +  function mend(error) {

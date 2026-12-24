@@ -42,7 +42,7 @@ export function fairnessNumbersOf(values, firstNumber, noneNumber) {
 }
 
 // What the page says about it. Tried on readers (research/fairness.md).
-export const FAIRNESS_CHOICES = [{ key: "average", label: "Average" }, { key: "fair", label: "Short and fair" }, { key: "fairness", label: "Fairness %" }];
+export const FAIRNESS_CHOICES = [{ key: "fair", label: "Short and fair" }, { key: "fairness", label: "Fairness %" }];
 export const FAIRNESS_SENTENCES = {
   fair: "Average time, plus a penalty where some travel much longer than others.",
   fairness: "100%: everyone travels equally long. It can still be far.",

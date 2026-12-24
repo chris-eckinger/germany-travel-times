@@ -1,0 +1,16 @@
+// checks/site/slow_storage_check.js in WebKit: the same four cases; the late Worker is written into a copy of the page, as no script can be put in before it here.
+const [,,folder]=process.argv,fs=require("fs"),path=require("path"),http=require("http"),{chromium}=require("./webkit_as_playwright.js");
+const T={".js":"text/javascript",".html":"text/html",".css":"text/css",".json":"application/json",".wasm":"application/wasm"},KEPT=JSON.stringify({places:[{identifierText:"",name:"Berlin",weight:1,point:[525250000,133690000]}],direction:"from",kindOfDay:"weekday",ticketMode:"all"});
+let late=0,isLater=false;
+const early=()=>`<script>{const Usual=Worker,late=${late};globalThis.isLate=${!isLater};globalThis.held=0;globalThis.Worker=class extends Usual{postMessage(m,l=[]){if(!m||m.type!=="findKept"||!globalThis.isLate)super.postMessage(m,l);else{globalThis.held++;if(late>=0)setTimeout(()=>super.postMessage(m,l),late)}}};for(const n of ["travel-times-trial-v1","travel-times-v1"])if(!localStorage.getItem(n))localStorage.setItem(n,${JSON.stringify(KEPT)})}</script>`;
+const server=http.createServer((q,r)=>{const n=decodeURIComponent(new URL(q.url,"http://x").pathname).replace(/\/$/,"/index.html"),f=path.join(folder,n);fs.readFile(f,(e,b)=>{if(b&&n==="/index.html")b=Buffer.from(b.toString().replace(/<head>/i,(m)=>m+early()));r.writeHead(e?404:200,{"content-type":T[path.extname(f)]||"application/octet-stream"});r.end(b)})});
+const sleep=(m)=>new Promise(r=>setTimeout(r,m));
+(async()=>{await new Promise(r=>server.listen(0,"127.0.0.1",r));const at=`http://localhost:${server.address().port}/`;let failed=0;
+ const open=async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1366,height:800}}),p=await c.newPage();await p.goto(at);return{c,p}};
+ const finished=async(p,count)=>{const from=Date.now();while(Date.now()-from<60000){if(await p.evaluate((n)=>{const g=globalThis.germanyTravelTimes;return Boolean(g&&g.isReady()&&g.state.places.length===n&&g.isComplete())},count).catch(()=>false))return(Date.now()-from)/1000;await sleep(300)}return null};
+ const say=async(name,p,t)=>{if(t===null)failed++;console.log(t===null?"FAILED ":"ok     ",name,t===null?"":t.toFixed(1)+" s","questions held:",await p.evaluate(()=>globalThis.held))};
+ for(const[name,l]of[["answers after 2.5 s",2500],["never answers",-1]]){late=l;isLater=false;const{c,p}=await open();await say(name,p,await finished(p,1));await c.close()}
+ for(const wait of[300,1500]){late=3000;isLater=true;const{c,p}=await open();await finished(p,1);await p.evaluate(()=>{globalThis.isLate=true});
+  const add=async()=>{await p.evaluate(()=>{const g=germanyTravelTimes,m={lng:11.58,lat:48.14};g.map.fire("click",{lngLat:m,point:g.map.project(m),originalEvent:new MouseEvent("click")})});await sleep(300);for(let i=0;i<50&&await p.evaluate(()=>document.querySelector("#addPlaceButton").disabled);i++)await sleep(100);await p.evaluate(()=>document.querySelector("#addPlaceButton").click())};
+  await add();await sleep(wait);await p.evaluate(()=>document.querySelector('[aria-label="Remove place 2"]').click());await sleep(300);await add();await say(`slow, taken out after ${wait} ms and put back`,p,await finished(p,2));await c.close()}
+ console.log(failed?"FAILED "+failed:"PASSED");process.exit(failed?1:0)})().catch(e=>{console.error(e);process.exit(1)});

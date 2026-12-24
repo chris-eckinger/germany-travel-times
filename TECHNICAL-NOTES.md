@@ -392,6 +392,38 @@ The test page of 19 December ran the starter engine on any device and showed the
 - **To try:** number trips by their starting time; keep each station's newest profile entries next to its header; run several workers on laptops; natively, use real prefetch instructions.
 - **Caution:** the cloud test machine has a very large processor cache and flatters this engine. Judge speed on the laptop and the phone.
 
+### 11.1 All countries always on: the yardstick and the map by regions (23 December 2026)
+
+The yardstick is the feeling of the page when it had Germany alone. In this order: the map is there and moves at once; the area in view is coloured quickly, also after adding a place, switching or moving; nothing stutters. When the far parts are finished matters least.
+
+*The owner's laptop* (Windows, Chrome 159, 12 cores, 32 GB, window 1920 x 945; repeat visits, from Berlin, Mon-Thu; three places are Berlin and two more; seconds; test page `docs/speed-test/all.html`):
+
+| Page | Map | View coloured | Finished | Three places: view | One more place in view | Finished |
+|---|---|---|---|---|---|---|
+| Germany alone (frozen, 40a7821) | 2.1 | 6.0 | 9.9 | 7.0 | 10.2 | 15.2 |
+| All 18 countries, before the faster loading | 5.4 | 14.4 | 21.4 | 15.0 | 21.4 | 41.4 |
+| All 18 countries, with it (one run) | 5.5 | 11.8 | 18.6 | 12.6 | 19.5 | 40.9 |
+
+In the runs of the last row the frozen page took 2.1-2.2 / 6.0-6.4 / 9.9-10.2, with three places finished after 15.2 and 18.8.
+
+*The map by regions* (`web/regionmap.js`), measured on a cloud machine with 4 cores and no graphics card, 14 countries, a window of 1366 x 800 and an emulated phone of 390 x 844. These figures must not be compared with the table above; the frozen page takes 3.6 / 7.9 / 14.0 on that machine.
+
+| Places | Map | View coloured | One more place in view | Finished | Highest memory of the page |
+|---|---|---|---|---|---|
+| Berlin, laptop size, repeat visit | 0.8 | 2.0 | | 2.2 | |
+| Three, laptop size, repeat visit | 0.8-0.9 | 2.5-2.8 | 2.5-3.0 | 3.3-3.6 | 1,660-1,720 MB after a minute of jumps across Europe |
+| 14, laptop size, repeat visit | 1.1 | 7.0 | 7.4 | 11.3 | 1,246 MB |
+| 49, laptop size, repeat visit | 1.2 | 10.8 | 11.1 | 23.5 | 1,764 MB |
+| 49, phone size, first visit | | 11 | | 27-30 | 1,315 MB |
+
+*Long lists* (`web/listmap.js`, `web/listwork.js`). Above 12 places (6 on phones) only sums per tile are kept. Values are the same as with every place kept: compared for lists of 14 places and two longer ones, across the border between the two ways, both directions, with places taken out and weights changed, no difference. What is still slow is moving the map with 49 places: 8-10 seconds for a neighbouring area, about 20 for a far one, 0.4 where the tiles are there already. That is computing time, not waiting: in such a move all four cores are busy, about 17 processor seconds with the tiles and 13 with the search. A machine with more cores should be quicker; not tested.
+
+*Tried and taken out again:*
+- A heap over the stations of a tile in the engine's hourly mean, so that stations that never matter are not looked at: 2.5 times as fast on made-up data, the same values, but only 0-10 % on real tiles, within the scatter of the runs. Not worth a change to the engine.
+- Working ahead on the surroundings and the finer tiles once the view is complete, for 49 places: the next moves still took 8-12 seconds, and the memory rose to 1,705 MB.
+
+Not tested with long lists: other kinds of day and the Deutschlandticket, Firefox, Safari, a real phone, more than 14 countries.
+
 ## 12. The old Frankfurt map
 
 - **Where:** the owner's private repository with the old Frankfurt pipeline, file `artifacts/map.html`.
@@ -599,3 +631,42 @@ So keeping a set apart costs nothing that can be told from the spread of the run
 | Phone, set left out | 11–12 s | 20–21 s | 516 / 622 MB | 2,778–2,872 MB |
 
 The set adds about 70 to 90 MB to the engine. France itself is what weighs: with it the browser takes 3 to 4 GB. No real phone was tried.
+
+### Memory at the end of a search (23 December 2026)
+
+Highest memory of the page's process in WebKit on Linux, treated as a phone, Berlin, Hamburg and Munich as places, start view. Three runs each, middle value; sampled about ten times a second. No real iPhone was tried.
+
+| | Opening | Then "to" | Then Friday |
+|---|---|---|---|
+| Before | 1,343 MB | 1,599 MB | 1,640 MB |
+| Now | 1,229 MB | 1,387 MB | 1,423 MB |
+
+"Before" is taken from the runs of two neighbouring states (4fbfb38a and 1757ce92), five in all. The page without any place takes about 730 MB there.
+
+That was with one point per pixel. An iPhone has three, and then everything is higher (window 447 by 806 points; middle of the runs that went through):
+
+| Three points per pixel | Opening | Then "to" | Then Friday |
+|---|---|---|---|
+| Before (4, 4 and 3 runs) | 1,538 MB | 1,809 MB | 1,957 MB |
+| Now (40, 40 and 14 runs, most with measuring lines) | 1,446 MB | 1,614 MB | 1,634 MB |
+
+Drawing the map with two points instead of three saved 0 to 100 MB in two runs, too little for less sharp writing. So with three places the page stays above 1.5 GB at an iPhone's sharpness; the coarse tiles outside the view are the next thing to look at.
+
+- *A fault of WebKit found on the way:* now and then a search ended with 22 of 47 regions, without any error. `isNow` in `aroundSets` (regionsearch.js) returned false although every value it reads said true: WebKit had gone on with the former value of a variable. The page then never finished. Seen in about every third run on Linux, only in WebKit; the state published until 23 December left 25 regions out in 2 of 6 runs. The variable is now a field of an object, and regions left at the end are asked for in any case: none missing in 20 runs of six searches each.
+- *Two or twelve at once:* all tables above are with two packed at once per worker. That made the first colours after a switch later (Chromium, phone size, three places, five rounds each, middle values; WebKit, three points per pixel, page process, three to six runs):
+
+| | Without this work | Two | Twelve |
+|---|---|---|---|
+| First colours after "from" | 0.88 s | 1.06 s | 0.92 s |
+| First colours after "to" | 1.13 s | 1.17 s | 1.12 s |
+| View complete after "to" | 15.2 s | 16.1 s | 15.3 s |
+| Highest memory, opening | 1,535 MB | 1,410 MB | 1,465 MB |
+| Highest memory, then "to" | 1,723 MB | 1,562 MB | 1,615 MB |
+
+So it is twelve: about two thirds of the saving, and no time lost.
+
+- *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now twelve per worker (see the last paragraph of this section), ordered by the parts of the timetable, and each part goes once everything in it is packed.
+- *An engine never shrinks.* London and around (region 30) needs 154 MB on a weekday and 201 MB on a Friday, region 37 78 and 115 MB, nearly all others 20 to 70. A helper above 100 MB is replaced after its region. Ending the worker gives the memory back at once; letting go of the engine alone did not in WebKit.
+- *Keeping a search* for later visits waits 1.5 seconds on a phone: before, it fell into the second in which the raw times were not given back yet.
+- *What it costs* (Chromium, phone size, three places, one round of four switches): first colours 1.1 instead of 1.0 s, everything done 17.4 instead of 15.8 s.
+- *Tried and left out:* one helper instead of two (1,271 and 1,366 MB, but everything done after 26 instead of 16 s); three instead of six searches in memory (about 100 MB less, but going back to the direction before takes 0.7 instead of 0.1 s to the first colours and 6 to 8 s instead of less than one to the end); packed times as Blobs (the memory only moves to the browser's network process).

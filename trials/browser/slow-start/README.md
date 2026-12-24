@@ -45,3 +45,20 @@ On a slow line (4 times slower processor, 10 Mbit/s, 100 ms, three runs each in 
 Not tried: Firefox, real phones, the street map's failures in WebKit, a page that fails while `index.html` itself is loading (nothing in the page can help there).
 
 `failing_files.js` and `street_files.js` are the two tests; the first lines say how to run them.
+
+## Joined with the storage and memory steps
+
+`4139cd7c` holds this patch on `ea892c69`, with the repair for a silent storage. Looked at on that state (computer without a graphics card, so nothing here says how fast a phone draws):
+
+| Check | Result |
+|---|---|
+| Each program file broken off once (Chromium) | 34 of 34 start, about 1.3 s each. Always failing: sentence and button after 2.8 s, 34 of 34 |
+| Street map in WebKit, each kind of its files broken off once | the map comes in all 6 cases, after 5 to 8 s. Page before, style broken off: no map within 90 s |
+| The same, silent instead of broken | the map comes after 4 to 13 s; with all 20 font files silent after 52 s over HTTP/1.1, where WebKit has only six lines (Chromium 26 s). Page before: no map within 90 s |
+| Storage late or silent, in WebKit (`slow_storage_webkit.js`) | 4 of 4 finish; without the repair 2 of 4 |
+| Chromium with 0, 1, 10 and 60 MB of storage, and with storage refused (`small_storage.js`) | finished every time, also when loaded again |
+| WebKit, phone size: Paris; 14 places; there, back and Friday | same values as Chromium in 2 of 2, 1 of 1 and 2 of 2 visits; one more visit to Paris after the last change. Highest memory 1.67 and 1.70 GB with Friday |
+| WebKit, laptop size: 49 places loaded again | from the storage 2 of 2, in 3.5 and 4.3 s |
+| `failed_files_check.js`, `updated_site_check.js` | passed |
+
+`14 places`, `49 places` and `Friday` ran before the repair for the silent storage was added. `site_check.js` stops early, with this patch and without it: it asks the page for something only the older page had. Not tested: Firefox, real phones, 49 places at phone size.
