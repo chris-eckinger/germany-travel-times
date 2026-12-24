@@ -1,6 +1,7 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
 import { settings } from "./settings.js";
+import { bringStyle, openStreets } from "./streets.js";
 import { mercatorHeight } from "./tiles.js";
 
 const maplibregl = globalThis.maplibregl;
@@ -18,6 +19,7 @@ export function createMapView(container, handlers) {
   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
+    transformRequest: openStreets(maplibregl, settings.mapStyleAddress, handlers.onBackground),
     maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -174,17 +176,8 @@ export function createMapView(container, handlers) {
   map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
-  // The background map. The page works without it, so a failure only switches the note on.
-  (async () => {
-    const control = new AbortController(), timer = setTimeout(() => control.abort(), settings.mapStyleWaitMilliseconds);
-    try {
-      const response = await fetch(settings.mapStyleAddress, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
-      if (!response.ok) throw new Error("status " + response.status);
-      const style = await response.json();
-      map.setStyle(style, { diff: false });
-      handlers.onBackground(true);
-    } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
-  })();
+  // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
+  bringStyle(settings.mapStyleAddress, handlers.onBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
 
   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.

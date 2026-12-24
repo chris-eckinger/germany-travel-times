@@ -49,6 +49,8 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
 | `combine.js` | Hourly sums over the places (`createAccumulator`), weighted mean over places and dayparts, colours. |
 | `hexagonlayer.js` | The hexagons drawn by the graphics processor (WebGL 2), as a layer of the map library. No imports. |
 | `mapview.js` | MapLibre map, hexagon picture underneath the labels, selection outline, markers, credits. |
+| `streets.js` | Brings the files of the street map. The map library asks for each file once only; here a file that fails or stays silent is asked for again, for as long as the page needs it. The shaded relief waits for the first tiles. |
+| `index.html` (its script) | Loads the program files: one that fails, arrives broken or stays silent is asked for again, past the browser's cache, before the page says that the map could not be loaded and offers "Try again". |
 | `search.js` | Photon address search with pause, spacing and reuse; fallback over the station names. |
 | `typing.js` | Finds station names in spite of typing errors, and prepares all names; both in steps of a few milliseconds. |
 

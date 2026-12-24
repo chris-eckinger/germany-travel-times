@@ -2,7 +2,6 @@
 export const settings = {
   // Background map. A MapLibre style address; the spare sources of TECHNICAL-NOTES 6.1 would go here.
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
-  mapStyleWaitMilliseconds: 8000,
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
