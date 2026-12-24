@@ -15,3 +15,19 @@ The rule for house numbers, tried alone with 46 names (`house_numbers.mjs <file 
 
 Small: names of two places close together overlap (laptop); a long licence address is cut off in the picture saved on a phone; the picture's scale says "½–1 h" and "1.5", the page "30–60 min" and "1½"; "Average times to there".
 Not tested: a real phone with its share menu, a real printer, Safari, Firefox.
+
+## The next step: 58eebc7c (not live yet)
+
+| Looked at | Result |
+|---|---|
+| House numbers: the 46 names, addresses such as "14 bis", "5/B", "123-II" by search and typed; copied text, after loading again, saved picture (phone), print | no house number left |
+| Iceland from Freiburg and the other way | grey as a whole, card "Not connected with your place yet", legend "no travel times here yet": they agree |
+| Names of two places 5 km apart, laptop, four zoom steps | none covers another; far out one name is left out, close up both are there |
+| Clock times, London and Paris | last trip 19:25 from London, 20:39 from Paris: the clock of the place one leaves |
+| Credits in the picture saved on a phone | complete, the long address is broken into two lines |
+| "Average times to get there" | there |
+
+Side effect of the rule: a name such as "Terminal 2" or "ESN 2025" loses its number in what is shared.
+Clock times, Tallinn to Tartu (both an hour ahead) and London to Canterbury: shown without error, not compared with an official timetable.
+
+Scripts: `next_step.cjs`, `next_step2.cjs` (without the addresses), `credits.cjs <docs> <pictures> phone|laptop`, `house_numbers2.mjs <sharednames.js> <house_numbers.mjs>`.
