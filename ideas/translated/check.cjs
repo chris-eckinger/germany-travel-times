@@ -1,0 +1,13 @@
+// Imitates a translating browser: every visible text node is replaced by <font><font>text</font></font>, new ones too.
+const {chromium}=require('playwright');const wrap=()=>{const skip=e=>{for(;e;e=e.parentElement){if(/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(e.tagName)||e.getAttribute('translate')==='no'||e.classList?.contains('notranslate'))return true}return false};
+const dic={Nice:'Agréable',Bath:'Bain',Reading:'Lecture',Cork:'Liège',Essen:'Manger'};
+const go=n=>{if(n.nodeType===3){if(!n.data.trim()||n.parentElement?.closest('font.tr')||skip(n.parentElement))return;const f=document.createElement('font'),g=document.createElement('font');f.className='tr';g.textContent='«'+n.data.replace(/\b(Nice|Bath|Reading|Cork|Essen)\b/g,m=>dic[m])+'»';f.append(g);n.replaceWith(f)}else if(n.nodeType===1&&!n.classList.contains('tr'))[...n.childNodes].forEach(go)};
+const start=()=>{go(document.body);new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')go(m.target);else m.addedNodes.forEach(n=>n.isConnected&&go(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true})};start()};
+(async()=>{const b=await chromium.launch();for(const tr of [false,true]){const p=await (await b.newContext({viewport:{width:1100,height:850}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+await p.goto('http://localhost:8932/');await p.waitForTimeout(8000);if(tr)await p.evaluate(wrap);
+const i=p.locator('input[placeholder^="Search"]');const dump=async n=>{console.log(tr?'TRANSLATED':'plain',n,'|',(await p.evaluate(()=>[statusLine,legendTitle,document.querySelector('#places')||document.querySelector('[id*=lace]')].map(e=>e?.innerText.replace(/\n+/g,' / ').slice(0,200)).join(' || '))));};
+for(const q of ['Nice','Reading','Essen Hbf']){await i.fill(q);await p.waitForTimeout(7000);console.log(tr?'TRANSLATED':'plain','results',q,(await p.evaluate(()=>[...document.querySelectorAll('.resultRow')].slice(0,2).map(e=>e.innerText.replace(/\n+/g,' ')).join(' ; '))).slice(0,150));const a=p.locator('.addResult').first();if(await a.count())await a.click();await p.waitForTimeout(6000)}
+await p.waitForTimeout(15000);await dump('after 3 places');
+await p.getByText(/Friday/).first().click();await p.waitForTimeout(6000);await p.getByText(/Evening/).first().click();await p.waitForTimeout(4000);await dump('Friday evening');
+await p.screenshot({path:(tr?'t':'p')+'.png'});
+console.log('stored',(await p.evaluate(()=>localStorage['travel-times-v1']||'')).slice(0,300));console.log('errors',errs.join(' | ')||'none');await p.close()}await b.close()})().catch(e=>{console.error(e);process.exit(1)});

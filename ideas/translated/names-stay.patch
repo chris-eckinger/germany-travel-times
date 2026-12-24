@@ -1,0 +1,48 @@
+diff --git a/web/index.html b/web/index.html
+index c3314af..c0d8ebe 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -36,7 +36,7 @@
+     <div id="searchResults" role="group" aria-label="Search results" hidden></div>
+     <div id="finderNote" class="note" hidden></div>
+     <div id="selectionCard" hidden>
+-      <div class="selectionHead"><div id="selectionName"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
++      <div class="selectionHead"><div id="selectionName" translate="no"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
+       <div id="selectionValues" class="note"></div>
+       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
+       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
+diff --git a/web/main.js b/web/main.js
+index 990062e..a53a214 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1217,9 +1217,9 @@ function valueLines(tile, detailed, orShown = !detailed) {
+     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0)), then = detailed ? timesBefore(tile) : null;
+     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
+       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
+-      if (own === own) return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
+-      if (then && then.has(entry.job) && isKnown) return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + lessOrMore(Math.round(entry.minutes) - Math.round(then.get(entry.job))) + "</span>";
+-      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : showsWindow() ? "var(--muted)" : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>", fair !== "fairness" && fairnessLine ? fairnessLine : []);
++      if (own === own) return "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
++      if (then && then.has(entry.job) && isKnown) return "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + lessOrMore(Math.round(entry.minutes) - Math.round(then.get(entry.job))) + "</span>";
++      return "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : showsWindow() ? "var(--muted)" : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>", fair !== "fairness" && fairnessLine ? fairnessLine : []);
+   }
+   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, orShown));
+   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
+@@ -1377,7 +1377,7 @@ function renderSelection() {
+     if (showsMore && dayparts) kept.splice(kept.indexOf(unusual), unusual ? 1 : 0);
+     if (start >= 0.5) lines[0] += "<span class=\"startWait\">, " + minutesText(start) + " of it waiting<span> to depart</span></span>";
+     // The room for the times of the places is kept from the start: nothing slides when they arrive.
+-    if (placeTimesReady() && !isComparing() && !isTheOnlyPlace(selection.tile) && !regionMap.isApartAt(selection.tile) && !lines.some((line) => line.includes("eachTime"))) lines.push("<span class=\"eachTime isComing\" aria-hidden=\"true\">" + wantedJobs().map((job) => "<span class=\"eachName\">" + escapeText(nameOfJob(job)) + "</span> <span class=\"eachBar\"></span> <span class=\"eachMinutes\">&nbsp;</span>").join(" ") + "</span>");
++    if (placeTimesReady() && !isComparing() && !isTheOnlyPlace(selection.tile) && !regionMap.isApartAt(selection.tile) && !lines.some((line) => line.includes("eachTime"))) lines.push("<span class=\"eachTime isComing\" aria-hidden=\"true\">" + wantedJobs().map((job) => "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(job)) + "</span> <span class=\"eachBar\"></span> <span class=\"eachMinutes\">&nbsp;</span>").join(" ") + "</span>");
+     lines[0] += kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes); if (showsMore) lines.push(...further);
+   } else lines.push(...(showsWindow() ? [...gap, ...residents] : [...residents, ...gap]));
+   const more = element("moreButton"); more.hidden = !hasMore; more.textContent = showsMore ? "Less" : "More"; more.setAttribute("aria-expanded", String(showsMore));
+@@ -1607,7 +1607,7 @@ function setUpSearch() {
+     if (box.hidden || shownFor !== question || box.childElementCount !== shownCount) { box.textContent = ""; shownFor = question; shownCount = 0; timed = []; }
+     for (const result of results.slice(shownCount)) {
+       const button = document.createElement("button"); button.type = "button"; button.className = "searchResult";
+-      const label = document.createElement("span"); label.textContent = result.label;
++      const label = document.createElement("span"); label.textContent = result.label; label.translate = false;      // a translating browser would turn "Nice" and "Reading" into words
+       const detail = document.createElement("small");
+       const key = tiles.isKnownAt(result.latitude, result.longitude) && tiles.at(result.latitude, result.longitude) >= 0 ? keyOfTile(tiles.at(result.latitude, result.longitude)) : "", country = result.country || (key === HOME_KEY ? "Germany" : key ? countryNames([key]) : "");
+       detail.textContent = [result.detail, country.replace(/^the /, "The ")].filter(Boolean).join(" · ");
