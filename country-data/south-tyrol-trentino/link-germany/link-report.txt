@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-tyrol-trentino: 116
 
-== weekday: trips touching the common stations: germany 162, south-tyrol-trentino 6,733
+== weekday: trips touching the common stations: germany 162, south-tyrol-trentino 6,729
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 24
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -46,7 +46,7 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
        2  germany's feed, partly inside south-tyrol-trentino: bus N491 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
 
-== friday: trips touching the common stations: germany 168, south-tyrol-trentino 6,722
+== friday: trips touching the common stations: germany 168, south-tyrol-trentino 6,718
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 24
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -92,7 +92,7 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
        2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
 
-== saturday: trips touching the common stations: germany 170, south-tyrol-trentino 5,236
+== saturday: trips touching the common stations: germany 170, south-tyrol-trentino 5,232
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 26
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -140,7 +140,7 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
        2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
 
-== sunday: trips touching the common stations: germany 162, south-tyrol-trentino 2,548
+== sunday: trips touching the common stations: germany 162, south-tyrol-trentino 2,544
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 24
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -261,7 +261,7 @@ stops without a partner, inside the other country or in one without a file, with
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 6:03 > Innsbruck Hbf 6:41 | germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
-== friday: 14 joined trips with 174 hops take the place of 38 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,312 bytes
+== friday: 14 joined trips with 174 hops take the place of 38 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,320 bytes
 
 == saturday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
   bus      8    0     8   Bolzano South (Stazione FS) - ZOB
@@ -282,7 +282,7 @@ stops without a partner, inside the other country or in one without a file, with
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
   would turn back at the border, not joined: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (DB Fernverkehr AG) Kufstein 12:36 > München Hbf 13:48
-== saturday: 16 joined trips with 202 hops take the place of 42 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,456 bytes
+== saturday: 16 joined trips with 202 hops take the place of 42 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,464 bytes
 
 == sunday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
   bus      8    0     8   Bolzano South (Stazione FS) - ZOB

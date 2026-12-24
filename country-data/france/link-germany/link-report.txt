@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of france: 499; of france: 778
 
-== weekday: trips touching the common stations: germany 65,771, france 50,433
+== weekday: trips touching the common stations: germany 65,857, france 50,433
   ^D$ (^SWEG): only the operator's own file counts, 145 trips of germany's feed dropped
   matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 30 = Ligne 30: 30, 8, 0, 60  *
@@ -88,7 +88,7 @@ stations of germany within 500 m of one of france: 499; of france: 778
        2  germany's feed, partly inside france: bus 109 (Flixbus)
        2  germany's feed, partly inside france: bus N880 (Flixbus)
 
-== friday: trips touching the common stations: germany 66,725, france 50,665
+== friday: trips touching the common stations: germany 66,836, france 50,665
   ^D$ (^SWEG): only the operator's own file counts, 145 trips of germany's feed dropped
   matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 30 = Ligne 30: 30, 8, 0, 60  *
@@ -176,7 +176,7 @@ stations of germany within 500 m of one of france: 499; of france: 778
        2  germany's feed, partly inside france: bus 181 (Flixbus)
        2  germany's feed, partly inside france: bus N199 (Flixbus)
 
-== saturday: trips touching the common stations: germany 52,954, france 36,475
+== saturday: trips touching the common stations: germany 53,031, france 36,475
   ^D$ (^SWEG): only the operator's own file counts, 169 trips of germany's feed dropped
   matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, bus 30 = Ligne 30: 26, 8, 0, 60  *
@@ -269,7 +269,7 @@ stations of germany within 500 m of one of france: 499; of france: 778
        2  germany's feed, partly inside france: bus 181 (Flixbus)
        2  germany's feed, partly inside france: bus N199 (Flixbus)
 
-== sunday: trips touching the common stations: germany 41,346, france 18,806
+== sunday: trips touching the common stations: germany 41,423, france 18,806
   ^D$ (^SWEG): only the operator's own file counts, 97 trips of germany's feed dropped
   matched trips by line (germany, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail 82 = 651A: 1, 4, 1, 0  *
@@ -721,7 +721,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 8:05 > Matzenberg Siedlung, Saarbrücken Burbach 8:50 | france Ligne 30 (Forbus) Gare de Forbach 8:00 > Gare de Forbach 8:47
   other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 9:05 > Matzenberg Siedlung, Saarbrücken Burbach 9:50 | france 57R500 (Fluo Grand Est 57) Gare routière 8:30 > Gare de Sarrebruck 9:24
   other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 9:05 > Matzenberg Siedlung, Saarbrücken Burbach 9:50 | france Ligne 30 (Forbus) Gare de Forbach 9:00 > Gare de Forbach 9:47
-== weekday: 20 joined trips with 130 hops take the place of 235 trips of germany and 201 of france; 1,111 hops not covered; places where the joined trip changes station 0; 3,168 bytes
+== weekday: 20 joined trips with 130 hops take the place of 235 trips of germany and 201 of france; 1,111 hops not covered; places where the joined trip changes station 0; 3,128 bytes
 
 == friday: trips per border section, both directions (germany's feed, france's feed, joined)
   bus      0   10    10   Alte Schule (VHS), Naßweiler Großrosseln - COCHEREN - Belle Roche / Rue Nationale
@@ -853,7 +853,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 8:05 > Matzenberg Siedlung, Saarbrücken Burbach 8:50 | france Ligne 30 (Forbus) Gare de Forbach 8:00 > Gare de Forbach 8:47
   other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 9:05 > Matzenberg Siedlung, Saarbrücken Burbach 9:50 | france 57R500 (Fluo Grand Est 57) Gare routière 8:30 > Gare de Sarrebruck 9:24
   other bus number, kept apart: germany 108 (Saarbahn GmbH) Klinikum, Saarbrücken St.Arnual 9:05 > Matzenberg Siedlung, Saarbrücken Burbach 9:50 | france Ligne 30 (Forbus) Gare de Forbach 9:00 > Gare de Forbach 9:47
-== friday: 20 joined trips with 130 hops take the place of 235 trips of germany and 200 of france; 1,113 hops not covered; places where the joined trip changes station 0; 3,144 bytes
+== friday: 20 joined trips with 130 hops take the place of 235 trips of germany and 200 of france; 1,113 hops not covered; places where the joined trip changes station 0; 3,184 bytes
 
 == saturday: trips per border section, both directions (germany's feed, france's feed, joined)
   bus      0    7     7   Alte Schule (VHS), Naßweiler Großrosseln - COCHEREN - Belle Roche / Rue Nationale
@@ -980,7 +980,7 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 1 (Saarbahn GmbH) Brebach Bf, Saarbrücken 11:40 > Siedlerheim, Saarbrücken Malstatt 12:03 | france 57R500 (Fluo Grand Est 57) SAARBRÜCKEN - Halbergstrasße / LFA - DFG 11:45 > Gare routière 12:59
   other bus number, kept apart: germany 1 (Saarbahn GmbH) Brebach Bf, Saarbrücken 15:17 > Lebach 16:20 | france Ligne 30 (Forbus) Gare de Forbach 15:10 > Gare de Forbach 15:57
   other bus number, kept apart: germany 1 (Saarbahn GmbH) Brebach Bf, Saarbrücken 16:17 > Lebach 17:20 | france Ligne 30 (Forbus) Gare de Forbach 16:10 > Gare de Forbach 16:57
-== saturday: 18 joined trips with 133 hops take the place of 274 trips of germany and 135 of france; 706 hops not covered; places where the joined trip changes station 0; 2,776 bytes
+== saturday: 18 joined trips with 133 hops take the place of 274 trips of germany and 135 of france; 706 hops not covered; places where the joined trip changes station 0; 2,784 bytes
 
 == sunday: trips per border section, both directions (germany's feed, france's feed, joined)
   bus     28    0    28   Alter Zoll, Lauterbach Völklingen - Rue de Lorraine, Carling (F)
@@ -1091,4 +1091,4 @@ stops without a partner, inside the other country or in one without a file, with
   other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 22:30 > Sarreguemines (F) 23:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 22:40 > Sarreguemines 23:10
   other bus number, kept apart: germany 1 (Saarbahn GmbH) Siedlerheim, Saarbrücken Malstatt 23:30 > Sarreguemines (F) 24:10 | france T34 (SNCF VOYAGEURS) Sarrebruck 23:40 > Sarreguemines 24:10
   other bus number, kept apart: germany 492 (Flixbus) ZOB 8:00 > Nice Airport (Bus Station - Terminal 1) 20:35 | france 12+ (Lignes d'Azur) Hôpital Pasteur 20:03 > Centre Commercial Cap 3000 20:42
-== sunday: 15 joined trips with 110 hops take the place of 175 trips of germany and 139 of france; 464 hops not covered; places where the joined trip changes station 0; 2,440 bytes
+== sunday: 15 joined trips with 110 hops take the place of 175 trips of germany and 139 of france; 464 hops not covered; places where the joined trip changes station 0; 2,448 bytes
