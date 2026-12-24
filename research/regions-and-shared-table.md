@@ -323,3 +323,55 @@ The idea is from `ideas/medical-imaging.md`, 5v: first all trains and long-dista
 | 10 Mbit/s, Rhine-Main | 8 / 15 s | about 2 s | about 3 s |
 
 **Open:** the estimate assumes that nothing else uses the line meanwhile; the stored extra times were tested for fine tiles, not for the large ones of a wide view; near the place the walks are needed too, so a city view gains less than the table says; Paris and Lyon city traffic is missing in it.
+
+### Early colours far away: four ways compared (24 December, judged, nothing built)
+
+**Recommended: stored minutes** (from `ideas/astro-physics.md`, 44 and 45). When the place's own region and the shared table are done, the page knows exact times at the table's stops. A small file names one of these stops and a number of minutes for every large tile. The minutes are added in every hour, each hour ends at 24 hours, then the average is taken. Shown only where the learning says the colour is sure **and** the estimate is under 18 hours; the rest stays blank until it is exact.
+
+**How it was judged.** Weekday, all tickets, both directions, average over the day, times of the page's own engine. Per country 120 places to learn from, 72 others to judge: Germany, France, Norway, Sweden, and Slovenia as the small one. Large tiles in a wide view of 6 degrees of longitude. The own region counts as exact, except in the scout, which has its own times there. "Wrong" is a share of all tiles in view; to / from the place.
+
+| | Stored minutes | Patterns (earth-weather 19, 22), 32 | Scout (medical-imaging 5v) |
+|---|---|---|---|
+| **Everything shown: wrong** Germany | 4.6 / 3.5% | 3.2 / 3.0% | 5.6 / 5.0% |
+| France | 5.1 / 3.1% | 3.0 / 2.6% | 11.2 / 12.5% |
+| Norway | 5.5 / 4.9% | 4.0 / 3.9% | 1.6 / 1.8% |
+| Sweden | 3.8 / 3.7% | 1.7 / 1.5% | 2.2 / 2.2% |
+| Slovenia | 0.2 / 0.2% | 0.1 / 0.2% | 0.1 / 0.4% |
+| **Only sure ones shown: wrong** Germany | 0.7 / 0.5% | 0.4 / 0.4% | 0.8 / 0.7% |
+| France | 0.7 / 0.4% | 0.6 / 0.6% | 1.0 / 1.1% |
+| Norway | 1.5 / 1.7% | 0.7 / 0.8% | 0.3 / 0.4% |
+| Sweden | 0.8 / 0.5% | 0.6 / 0.4% | 0.5 / 0.5% |
+| **Left blank** Germany | 16 / 12% | 16 / 15% | 21 / 18% |
+| France | 19 / 12% | 14 / 13% | 41 / 39% |
+| Norway | 12 / 11% | 10 / 10% | 10 / 10% |
+| Sweden | 10 / 9% | 6 / 6% | 9 / 8% |
+| **Bytes per large tile** (Germany, France) | 2.0-2.3 | 6.0-9.6, and about 28 per table stop | 2.0-2.1, and 1.2 MB of rides per kind of day |
+| **Whole site**, 821,000 large tiles, 4 days, 2 tickets, 2 directions | **up to 30 MB** | about 75 to 140 MB | about 27 MB and 5 to 10 MB of rides |
+
+The size of the whole site is scaled up from the bytes per tile of Germany and France; Norway, Sweden and Slovenia need fewer. With 6 to 10 patterns the pattern files shrink to 3.2 to 5 bytes a tile, but then leave more blank than the stored minutes (Germany 20 to 24%).
+
+**With the 18-hour rule** the stored minutes give (wrong / worst place / blank, to the place, then from it):
+
+| | To | From |
+|---|---|---|
+| Norway | 0.2 / 2.4 / 21% | 0.2 / 2.1 / 20% (without the rule the worst place has 19 and 20% wrong) |
+| Sweden | 0.4 / 4.8 / 14% | 0.3 / 2.9 / 12% |
+| France | 0.5 / 3.8 / 23% | 0.3 / 1.9 / 16% |
+
+The rule was tried on the same places as it is judged on, after the astronomy session had found it on others. In Germany it was not run.
+
+**Tiles that are not reached at every hour** (here: no connection within 24 hours at 8 or at 21 o'clock; over 60 km away and outside the own region: Norway 27%, Sweden 14%, France 4%, Germany next to none):
+
+| Right colour there, everything shown | Norway | Sweden | France |
+|---|---|---|---|
+| Stored minutes | 61 / 69% | 67 / 67% | 74 / 78% |
+| Patterns | 82 / 81% | 85 / 87% | 79 / 88% |
+| Scout | 95 / 95% | 93 / 92% | 91 / 93% |
+| Station table, its best case | 66 / 68% | 79 / 80% | 78 / 84% |
+
+This is where the stored minutes are weakest, and what the 18-hour rule is for.
+
+**Station table (earth-weather 26).** Judged with *exact* times to its stations, so this is the most any table between them could reach. 800 stations, over 60 km away and outside the own region, to / from: Germany 92.0 / 92.3%, France 92.3 / 94.8%, Norway 85.8 / 86.0%, Sweden 91.1 / 92.3%. Stored minutes on the same tiles, counting only those reached at 8 and 21 o'clock: Germany 94.9 / 96.1, France 94.0 / 96.5, Norway 94.5 / 94.5, Sweden 92.9 / 93.4; the station table there: 92.0 / 92.3, 92.9 / 95.2, 92.9 / 93.1, 93.1 / 94.0. It needs the station and minutes per tile as well, so its tables come on top of a file as large as the recommended one. At the density of 800 stations for Germany, all countries together would be about 4,800 stations by residents; a table grows with the square, so about 8 MB for each of the 16 combinations. It would gain an earlier start, before the shared table is there. The table itself was not calculated.
+
+**Not tested:** other days than weekday and the D-Ticket; single hours; large tiles learnt from places in all countries together, as a real file would be; fewer than 120 places to learn from (the astronomy session found 48 enough); anything in the browser. The time to the first whole view is an estimate: it could come as soon as the shared table has answered, on a phone at 4 Mbit/s after roughly 17 instead of 47 s.
+
