@@ -2228,13 +2228,13 @@ Nine of ten lists were better at half time, one worse (26 instead of 34%). The b
 
 ## 71. Forget the edges first
 
-**What brains do.** A theory of replay says: memories are called up in the order of their use, that is how likely they are needed and how much they then help ([Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z)). And forgetting is not a fault: letting go of outdated and of single details makes decisions better ([Richards and Frankland 2017](https://doi.org/10.1016/j.neuron.2017.04.037)). (PubMed, abstracts only.)
+**What brains do.** A theory of replay says: memories are called up in the order of their use, that is how likely they are needed and how much they then help ([Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z)). A review argues that forgetting is no fault: letting go of what is outdated, and of single details, helps to decide well ([Richards and Frankland 2017](https://doi.org/10.1016/j.neuron.2017.04.037)). (PubMed, abstracts only.)
 
 **Question.** What does the page forget, and does somebody need it right afterwards?
 
 **Found.** Finished searches are put into the browser's store so that going back is quick. On a phone it may hold 200 MB. That was plenty for one country. With 22 countries one place in one direction on one day takes 22 to 27 MB, so the store is full after **8 or 9 searches**. In memory a phone keeps six. With three places that is two to three views; there are eight (two directions, four kinds of day).
 
-**Trial** (`measure/next-press/back.js`; page a9e27331, phone size, three places, whole Germany, no limit on the line, one run each, the first row two):
+**Trial** (`measure/next-press/back.js`; page a9e27331, phone size, three places, whole Germany, no limit on the line; two runs as now, one with 400 MB):
 
 | Going back to a view calculated before | store 200 MB, as now | store 400 MB |
 |---|---|---|
