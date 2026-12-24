@@ -53,11 +53,10 @@ function hourDial({ turned, rested, picked }) {
   let isRow = false, size = 0, half = 0, last = 0, set = -1, timer = 0, isHeld = false, drag = null, wheeled = 0;
   const place = () => (isRow ? roll.scrollLeft : roll.scrollTop), goTo = (at) => { if (isRow) roll.scrollLeft = at; else roll.scrollTop = at; set = place(); }, middleCell = () => Math.round(place() / size) + half;
   const measure = () => { isRow = getComputedStyle(roll).flexDirection === "row"; const one = cells[0].getBoundingClientRect(), all = roll.getBoundingClientRect(); size = isRow ? one.width : one.height; half = size ? Math.round(((isRow ? all.width : all.height) / size - 1) / 2) : 0; return size > 0; };
-  const stopSoon = () => { clearTimeout(timer); timer = setTimeout(() => { if (isHeld || drag) return; if (measure()) goTo((HOURS + last - half) * size); rested(); }, 160); };
-  roll.addEventListener("scroll", () => {
-    if (!size || Math.abs(place() - set) < 1) return; set = -1;
-    const hour = middleCell() % HOURS; if (hour !== last) { last = hour; turned(hour); } stopSoon();
-  }, { passive: true });
+  // A busy page hears of the last movement late: what the dial shows counts, so it is only at rest when it stands where it stood and that hour is known.
+  const follow = () => { const hour = middleCell() % HOURS; if (hour !== last) { last = hour; turned(hour); return true; } return false; };
+  const stopSoon = () => { clearTimeout(timer); const stood = place(); timer = setTimeout(() => { if (isHeld || drag) { timer = 0; return; } if (Math.abs(place() - stood) >= 1 || follow()) { stopSoon(); return; } timer = 0; if (measure()) goTo((HOURS + last - half) * size); rested(); }, 160); };
+  roll.addEventListener("scroll", () => { if (!size || Math.abs(place() - set) < 1) return; set = -1; follow(); stopSoon(); }, { passive: true });
   roll.addEventListener("touchstart", () => { isHeld = true; }, { passive: true }); for (const end of ["touchend", "touchcancel"]) roll.addEventListener(end, () => { isHeld = false; if (set < 0) stopSoon(); }, { passive: true });
   roll.onclick = (event) => { const cell = event.target.closest("[data-hour]"); if (cell && !(drag && drag.isMoved)) picked(Number(cell.dataset.hour)); };
   // A mouse cannot push what scrolls, so it is done here; its wheel goes hour by hour.
@@ -68,7 +67,9 @@ function hourDial({ turned, rested, picked }) {
   input.oninput = () => picked((Number(input.value) + HOURS) % HOURS);
   // hours: those of the cells that count; spread: null if they do not lie evenly around the middle one.
   return { box, input, draw: (middle, hours, spread) => {
-    if (!measure()) return; if (middleCell() % HOURS !== middle || set < 0 && !isHeld && !drag && !timer) goTo((HOURS + middle - half) * size); last = middle; input.value = String(middle);
+    if (!measure()) return; const isTurning = Boolean(timer || isHeld || drag);
+    // Chosen elsewhere: it goes there. While it turns by itself, never.
+    if (middle !== last || !isTurning && (set < 0 || middleCell() % HOURS !== middle)) { clearTimeout(timer); timer = 0; goTo((HOURS + middle - half) * size); } last = middle; input.value = String(middle);
     band.hidden = spread === null; band.style.setProperty("--cells", String(2 * (spread || 0) + 1)); roll.classList.toggle("isUneven", spread === null);
     cells.forEach((cell, at) => { const hour = at % HOURS; cell.className = (hours.includes(hour) ? "in" : "") + (hour === middle && spread !== null ? " middle" : ""); });
   } };

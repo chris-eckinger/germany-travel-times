@@ -124,14 +124,16 @@ function settleWhen() {
   state.dayparts = structuredClone(WHEN_DAYPARTS); state.activeDaypart = sameHours(hours, START_HOURS) ? -1 : part;
   if (state.activeDaypart < 0 && !sameHours(hours, START_HOURS)) { state.dayparts.push({ name: nameOfHours(hours), hours: [...hours], weight: 0 }); state.activeDaypart = state.dayparts.length - 1; }
 }
-function setWhen(when, isPassing) {
-  endNow(true); state.when = when; settleWhen(); if (!isPassing) { whenWanted = null; persist(); renderDayparts(); }
-  refreshValues(); if (!isPassing) renderLists();
+let choicesOfTurn = null;                                 // what the slider "Show tiles" offers waits while the wheel turns: finding its ends costs half of each map with 49 places
+function setWhen(when) { endNow(true); state.when = when; settleWhen(); whenWanted = choicesOfTurn = null; persist(); renderDayparts(); refreshValues(); renderLists(); }
+// While the wheel turns only the map, the legend and the picker follow; the searches are the same for every hour. The rest comes with setWhen when it stands.
+function passHours(hours) {
+  choicesHeld = choicesOfTurn = choicesOfTurn || filterChoices(); endNow(true); state.when = { hours }; settleWhen(); try { showValues(); renderWhen(); } finally { choicesHeld = null; }
 }
 // Like the slider of "day": while a finger drags, the element follows at once, and the map takes the latest hours as soon as it has finished the ones before.
 function whenSoon() {
   clearTimeout(whenTimer); if (!whenWanted) return;
-  const { hours, at } = whenWanted; if (regionMap.isComplete() || performance.now() - at > 1000) { whenWanted = null; setWhen({ hours }, true); return; }
+  const { hours, at } = whenWanted; if (regionMap.isComplete() || performance.now() - at > 1000) { whenWanted = null; passHours(hours); return; }
   whenTimer = setTimeout(whenSoon, 30);
 }
 // Where the page has times by hour of arrival, this says "", else why not. Times of leaving are never shown under "Arrive by".
@@ -146,7 +148,7 @@ function renderWhen() {
 }
 function prepareWhen() {
   picker = tripPicker(element("whenBox"), {
-    move: (hours) => { whenWanted = { hours, at: whenWanted ? whenWanted.at : performance.now() }; renderWhen(); whenSoon(); }, rest: () => { if (whenWanted) setWhen({ hours: whenWanted.hours }); else { persist(); renderDayparts(); renderLists(); } },
+    move: (hours) => { whenWanted = { hours, at: whenWanted ? whenWanted.at : performance.now() }; renderWhen(); whenSoon(); }, rest: () => { if (whenWanted || state.when) setWhen(whenWanted ? { hours: whenWanted.hours } : state.when); },
     choose: (hours) => { if (sameHours(hours, START_HOURS)) state.timeIs = "leaving"; setWhen({ hours: cleanHours(hours) }); }, own: () => { state.timeIs = "leaving"; setWhen({ own: true }); }, arrive: (isOn, hours) => { state.timeIs = isOn && !arriveWhyNot() ? "arriving" : "leaving"; setWhen({ hours: cleanHours(hours) }); },
     now: () => { state.timeIs = "leaving"; if (!whenAside) { state.when = { hours: START_HOURS }; settleWhen(); } whenWanted = null; startNow(); switchesChanged(); }, hourNow: () => momentNow().hour, toggled: () => renderSwitches(),
     day: (key) => { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; switchesChanged(); } });
