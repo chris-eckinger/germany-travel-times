@@ -45,7 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 39 | **An uneven beat:** does the map stutter while the page calculates? (section 36) | inspiration, a check | no; the map also fills while it is dragged, 95% after 3.5 instead of 2.4 s | nothing to build |
 | 40 | **How much faster is noticeably faster?** (section 37) | method, from hearing tempo | under about a fifth hardly anybody notices; most trials here are far above | rule of thumb for choosing |
-| 41 | **Hear the map, as an instrument** (section 38) | built as a trial, three sounds to choose from | silent until pressed, no faults on laptop and phone size; not yet heard by a person | choose one by ear |
+| 41 | **Hear the map, as an instrument** (section 38) | built as a trial, three sounds to choose from | silent until pressed, no faults on laptop and phone size; not yet heard by a person | the owner chose the harp, for everyone; patches/hear-the-map.patch for 30e45236 |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -1016,6 +1016,19 @@ The owner said yes to the idea of the medical-imaging session (its section 5k), 
 **Checked** (`hear/hear_check.mjs`, Chromium, laptop and phone size, all three sounds, no fault): no sound device is opened before the press; pressed but not moved is silent; sound while moving; silent and the device let go 6.5 s after the last move; volume works; stops with a hidden tab; Stop closes it. The recordings do not clip, have no clicks, and are about equally loud (-23.6 to -25.2 LUFS).
 
 **Not checked:** nobody has listened yet; I judged by notes, levels and spectrum only. No real phone. The iPhone's silent switch should silence it (the page asks for the "ambient" kind of sound, which newer iPhones know; older ones may behave differently). Whether people name the five ranges rightly by ear was not tested for these sounds. The keyboard does not play notes yet; that belongs with the map in words for blind visitors. The page's own checks were not run.
+
+### The harp, for everyone (24 December)
+
+The owner heard the three and chose the harp, for everyone, "but make it beautiful/pleasing and not too disrupting". The other two are out. `perception/hear/harp.mp3` has the present sound; at second 21 comes the new low note. What is said above about the three sounds and the trial is the record of before.
+
+`patches/hear-the-map.patch`, made for 30e45236, not a trial. "Hear the map" stands under "Show", with its own volume. It is off at every visit. The code (`web/hear.js`) loads only when the button is pressed.
+
+- **Over 24 hours** is now one very low, soft note (A 1), once for each time one comes there. Sea and land without times stay silent. The hint beside the button says so. The hint does not say that tiles still being calculated are silent too.
+- **With the keyboard:** `patches/hear-keys.patch` is one line in `tellMiddle`, for after the browser session's "map in words, and with the arrow keys" (`2-words-and-keys.patch`). Each step then plays the note of the tile whose time is read out.
+
+**Checked** with the new `checks/site/hear_check.js`, Chromium, laptop and phone size: 26 checks pass with this patch and other-direction.patch together. With the browser session's three patches and the keys as well, 28 pass, and that session's `words_walk.js` passes too. The recording does not clip.
+
+**Not checked:** I cannot hear it; the owner has heard the harp, but not the new low note. On a phone's small loudspeaker only the overtones of that note will come through. No real phone, no screen reader, no Safari or Firefox. The page's other checks were not run with this patch.
 
 ## Reading map
 

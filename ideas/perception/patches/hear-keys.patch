@@ -1,0 +1,12 @@
+diff --git a/web/main.js b/web/main.js
+index 136d950a..2aceeaa9 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -815,6 +815,7 @@ async function tellMiddle(withWay) {
+     await pause(150);
+   }
+   if (round !== walkRound) return;
++  hearTile(tile, element("map").clientWidth / 2, true);                         // "Hear the map", when it is on: the note of the same tile
+   const name = tile >= 0 ? nameOfTile(tile) : "", time = tile < 0 ? "No travel times here: water, or outside this map" : !wantedJobs().length ? (showsStartMap() && spokenText(startMapLine(tile).replace(/<[^>]*>/g, "")).replace(/^./, (letter) => letter.toUpperCase())) || "No place chosen yet" : value === null ? "Not calculated here yet" : value !== value ? "More than 24 hours" : spokenText(minutesText(value));
+   // After zooming the spot is the same; what is new is how far a step goes (100 pixels).
+   let way = ""; const zoom = map.getZoom(), step = 100 * 78271.5 * Math.cos(lat * Math.PI / 180) / 2 ** zoom / 1000;
