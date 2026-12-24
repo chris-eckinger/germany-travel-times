@@ -9,7 +9,7 @@ Agreed with the lead session on 24 December 2026. Hold every new feature against
 1. **Never one person's times**, not even rounded.
 2. **A number only as the average** of at least two people, in steps of 30 minutes, and only in a message about one spot.
 3. **Several spots: names and links, no times.** Everybody sees their own time on their own device.
-4. **A visitor's own places never go along exactly:** none in a link, no coordinates, no house numbers.
+4. **A visitor's own places never go along exactly:** none in a link, no coordinates, no house numbers; in a saved picture the town instead of the street, unless the visitor typed the name ([patch ready](#the-town-instead-of-the-street)).
 5. **Named exception, the saved picture:** with one place it shows where that is, almost to the street, and the page says so before saving. Whatever is shared, the visitor sees it first and sends it; the page sends nothing by itself.
 
 **In short, two proposals:**
@@ -154,6 +154,31 @@ What the page says before saving: "with the names of your places, without house 
 - An ordinary screenshot shows at least as much, and the page cannot say anything there.
 
 **How it was worked out.** 100 homes per group, drawn by residents; the same engine, day and hours as above. "By eye" is the middle by area over all tiles, without the plate and at full sharpness. Script for the colours: [`colours_of_a_picture.py`](after-the-spot/colours_of_a_picture.py). One example was saved on the published page, laptop size, at four zoom levels.
+
+### The town instead of the street
+
+**Two patches are ready, for `de938a98` on the branch `claude/equal-countries-ui`; use one of them, not both:**
+
+- [`town_for_address.patch`](after-the-spot/town_for_address.patch): this change alone.
+- [`town_and_name_alert.patch`](after-the-spot/town_and_name_alert.patch): the same together with the trial "Same names" (`ideas/medical-imaging/name_alert.patch`), which touches the same lines.
+
+| Place | In the saved picture (title and marker) |
+|---|---|
+| found as a street or an address | its town: "Wiesbaden" |
+| two of them in one town, in different districts | "Westend (Wiesbaden)", "Biebrich (Wiesbaden)" |
+| station, town or named place | its name, as before |
+| name typed by the visitor | that name, without house numbers, as before |
+
+On the page itself the street stays. The town is kept beside the place in the browser, also in the visitor's own lists, and is in no link. With "Same names" on, the list says "Wiesbaden, Lindenweg" and the picture still only "Wiesbaden".
+
+**Checked** with `checks/site/town_for_address_check.js` (in both patches), phone view, search answers made up: all passed for the change alone and together with "Same names"; without the change six of eight fail.
+
+**Not covered:**
+
+- **A tapped spot is called after its nearest stop**, and stops are often called after streets. The page does not know its town.
+- **Places kept from before the change** have no town with them; their street still appears until they are searched again.
+- **"Copy as text"** still uses the street wherever it names a place.
+- Real answers of the search service were not tried: it cannot be reached from here.
 
 ## Dropped
 

@@ -1,0 +1,206 @@
+diff --git a/checks/site/town_for_address_check.js b/checks/site/town_for_address_check.js
+new file mode 100644
+index 00000000..b9193c78
+--- /dev/null
++++ b/checks/site/town_for_address_check.js
+@@ -0,0 +1,40 @@
++// A saved picture names the town instead of an address or a street, and keeps a name the visitor has typed:   node checks/site/town_for_address_check.js <site folder> <page> [folder for a picture]
++const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, pictures] = process.argv;
++let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
++// Made-up answers in the search service's format; nothing is sent to it.
++const found = (longitude, latitude, properties) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] }, properties: { country: "Deutschland", countrycode: "DE", state: "Hessen", ...properties } });
++const ANSWERS = { lindenweg: found(8.2290, 50.0790, { osm_key: "highway", osm_value: "residential", type: "street", name: "Lindenweg", city: "Wiesbaden", district: "Westend", postcode: "65195" }),
++  gartenstr: found(8.4090, 49.9250, { osm_key: "building", osm_value: "house", type: "house", street: "Gartenstraße", housenumber: "7", city: "Trebur", postcode: "65468" }),
++  uferweg: found(8.2330, 50.0390, { osm_key: "building", osm_value: "house", type: "house", street: "Uferweg", housenumber: "12a", city: "Wiesbaden", district: "Biebrich", postcode: "65203" }),
++  "lindenweg trebur": found(8.4120, 49.9210, { osm_key: "highway", osm_value: "residential", type: "street", name: "Lindenweg", city: "Trebur", postcode: "65468" }),
++  bahnhofx: found(8.6510, 49.8726, { osm_key: "railway", osm_value: "station", type: "house", name: "Darmstadt Hauptbahnhof", street: "Am Hauptbahnhof", city: "Darmstadt" }) };
++(async () => {
++  const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true });
++  await context.route("https://photon.komoot.io/**", (route) => { const question = new URL(route.request().url()).searchParams.get("q").toLowerCase(); route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: ANSWERS[question] ? [ANSWERS[question]] : [] }) }); });
++  let real = false;      // the picture's words are read where they are handed to the drawing; one picture is really made
++  await context.route("**/picture.js*", (route) => (real ? route.continue() : route.fulfill({ contentType: "text/javascript", body: "export const makePicture = async (given) => { globalThis.given = { title: given.title, names: given.places.map((place) => place.name) }; return new Blob(['x']); }; export const handOver = async () => {};" })));
++  const tab = await context.newPage(); tab.on("pageerror", (error) => check("no error on the page", false, error.message.slice(0, 160))); tab.on("dialog", (dialog) => (dialog.type() === "prompt" ? dialog.accept("Test list") : dialog.accept()));
++  const ready = () => tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 200000 });
++  const done = async () => { await tab.waitForTimeout(700); await tab.waitForFunction(() => germanyTravelTimes.state.places.length && germanyTravelTimes.countedPlaces() && germanyTravelTimes.isComplete() && !document.getElementById("pictureButton").disabled, null, { timeout: 200000 }); };
++  const add = async (question) => { const before = await tab.evaluate(() => germanyTravelTimes.state.places.length); await tab.evaluate((question) => { const input = document.getElementById("searchInput"); input.focus(); input.value = question; input.dispatchEvent(new Event("input", { bubbles: true })); }, question); await tab.waitForSelector(".searchResult", { state: "attached", timeout: 20000 }); await tab.evaluate(() => document.querySelector(".searchResult").click()); await tab.waitForFunction((before) => { if (germanyTravelTimes.state.places.length > before) return true; const button = document.getElementById("addPlaceButton"); if (germanyTravelTimes.state.selection && button.offsetParent) button.click(); return false; }, before, { timeout: 60000, polling: 400 }); };
++  const words = async () => { await done(); return tab.evaluate(async () => { globalThis.given = null; const { map } = germanyTravelTimes; if (map.getZoom() > 9) map.jumpTo({ zoom: 9 }); for (let attempt = 0; attempt < 60 && !globalThis.given; attempt++) { document.getElementById("pictureButton").click(); await new Promise((resolve) => setTimeout(resolve, 1000)); } return globalThis.given || { title: "no picture: " + document.getElementById("pictureNote").textContent, names: [] }; }); };
++  const seen = () => tab.evaluate(() => germanyTravelTimes.state.places.map((place) => place.name).join(" | "));
++  await tab.goto(address + start + "#trials=1&picture=on"); await ready();
++  await add("lindenweg"); let now = await words();
++  check("on the page the street stays", (await seen()) === "Lindenweg", await seen()); check("a street: the picture names the town", now.title === "How long from Wiesbaden" && now.names.join() === "Wiesbaden", now.title);
++  if (pictures) { real = true; await tab.evaluate(() => { location.reload(); }); await tab.waitForTimeout(1000); await ready(); await done(); const saved = tab.waitForEvent("download", { timeout: 60000 }).catch(() => null); await tab.evaluate(() => document.getElementById("pictureButton").click()); const file = await saved; check("a picture was saved", Boolean(file)); if (file) await file.saveAs(path.join(pictures, "town-for-address.png")); real = false; await tab.reload(); await ready(); await done(); }
++  await add("gartenstr"); await add("bahnhofx"); now = await words(); check("an address gives its town, a station keeps its name", now.names.join(" | ") === "Wiesbaden | Trebur | Darmstadt Hauptbahnhof", now.title);
++  await tab.reload(); await ready(); now = await words(); check("the same after the next visit", now.names.join(" | ") === "Wiesbaden | Trebur | Darmstadt Hauptbahnhof", now.title);
++  await add("uferweg"); now = await words(); check("two in one town: with the district", now.names.join(" | ") === "Westend (Wiesbaden) | Trebur | Darmstadt Hauptbahnhof | Biebrich (Wiesbaden)", now.names.join(" | "));
++  await tab.evaluate(() => document.getElementById("listSave").click()); await tab.reload(); await ready(); await done();
++  const isKept = await tab.evaluate(() => Object.keys(localStorage).some((key) => { try { return JSON.parse(localStorage[key]).lists.some((list) => list.name === "Test list" && list.places.filter((place) => place.near).length === 3); } catch (error) { return false; } })); check("an own list keeps it", isKept);
++  await tab.evaluate(() => { const name = document.querySelector("#placesList input[type=text]"); name.value = "Lindenweg party"; name.dispatchEvent(new Event("input", { bubbles: true })); });
++  now = await words(); check("a typed name stays", now.names[0] === "Lindenweg party" && now.names[3] === "Wiesbaden", now.names.join(" | "));
++  // Together with the trial "namealert", where the page has it: the list says the town before the street, the picture still only the town.
++  if (await tab.evaluate(() => germanyTravelTimes.trialChoice("namealert") !== undefined)) {
++    await tab.evaluate(() => localStorage.clear()); await tab.goto("about:blank"); await tab.goto(address + start + "#trials=1&picture=on&namealert=on"); await ready(); await add("lindenweg"); await add("lindenweg trebur"); now = await words();
++    check("two streets of one name: the list tells them apart", (await seen()) === "Wiesbaden, Lindenweg | Trebur, Lindenweg", await seen()); check("and the picture names only the towns", now.names.join(" | ") === "Wiesbaden | Trebur", now.title);
++  }
++  check("nothing of it in the address", !/wiesbaden|trebur|lindenweg/i.test(decodeURIComponent(await tab.evaluate(() => location.hash))));
++  console.log(failed ? "FAILED: " + failed + " of " + count : "ALL " + count + " PASSED"); await browser.close(); server.kill(); process.exitCode = failed ? 1 : 0;
++})().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 400)); process.exit(1); });
+diff --git a/web/main.js b/web/main.js
+index 990062e2..f33cc9a4 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -100,9 +100,11 @@ function persist() {
+ const isOwnAddress = () => { try { return localStorage.getItem(settings.storageKey + "-address") === location.hash; } catch (error) { return false; } };
+ // A place as it is kept in the browser: the id of the cell of resolution 8 around it, its name, its weight and its point (the
+ // middle of its tile). What visitors kept before the fine tiles came has no point; the middle of that cell then stands for it.
++// near: the town and the district of a place that was found as an address or a street, for what is passed on (namesToShare). It stays on this device.
++const nearOf = ({ near }) => (near && typeof near.town === "string" && near.town ? { near: { town: near.town.slice(0, 80), district: String(near.district || "").slice(0, 80) } } : {});
+ function keptPlace(place) {
+   const { identifierText, name, weight } = place, tile = place.tile >= 0 ? place.tile : tiles.ofIdText(identifierText);
+-  return tile < 0 ? { identifierText, name, weight } : { identifierText: tiles.parentText(tile), name, weight, point: tiles.point(tile) };
++  return tile < 0 ? { identifierText, name, weight, ...nearOf(place) } : { identifierText: tiles.parentText(tile), name, weight, point: tiles.point(tile), ...nearOf(place) };
+ }
+ const hasKeptPoint = (kept) => Boolean(kept) && Array.isArray(kept.point) && kept.point.length === 2 && kept.point.every(Number.isFinite);
+ // The point of a kept place as [latitude, longitude], or null.
+@@ -112,7 +114,7 @@ function pointOfKept(kept) {
+   try { return globalThis.h3.cellToLatLng(kept.identifierText); } catch (error) { return null; }
+ }
+ const tileOfKept = (kept) => { const point = pointOfKept(kept); return point ? tiles.at(...point) : -1; };
+-const placeOfKept = (kept, tile) => ({ identifierText: tiles.idText(tile), tile, name: String(kept.name || "Place").slice(0, 80), weight: Number(kept.weight) >= 0 ? Number(kept.weight) : 1 });
++const placeOfKept = (kept, tile) => ({ identifierText: tiles.idText(tile), tile, name: String(kept.name || "Place").slice(0, 80), weight: Number(kept.weight) >= 0 ? Number(kept.weight) : 1, ...nearOf(kept) });
+ // The points of the places kept in this browser, those of the map and of the visitor's own lists. onlyOnMap: without the lists.
+ function keptPlacePoints(onlyOnMap) {
+   try {
+@@ -125,7 +127,7 @@ function listsOfKept(kept) {
+   for (const list of keptLists(kept)) {
+     // A list with places in a country that is not switched on stays as it was kept; loadList takes what it can.
+     if (list.name && Array.isArray(list.places) && list.places.some((place) => tileOfKept(place) < 0 && hasKeptPoint(place))) { lists.push({ name: String(list.name).slice(0, 60), places: list.places, isAway: true }); continue; }
+-    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight } = placeOfKept(place, tile); return { identifierText, name, weight }; });
++    const places = (Array.isArray(list.places) ? list.places : []).map((place) => [place, tileOfKept(place)]).filter(([, tile]) => tile >= 0).map(([place, tile]) => { const { identifierText, name, weight } = placeOfKept(place, tile); return { identifierText, name, weight, ...nearOf(place) }; });
+     if (places.length && list.name) lists.push({ name: String(list.name).slice(0, 60), places });
+   }
+   return lists;
+@@ -683,7 +685,8 @@ function renderPlaces() {
+     const row = document.createElement("div"); row.className = "placeRow";
+     const badge = document.createElement("span"); badge.className = "placeBadge"; badge.textContent = String(index + 1);
+     const name = document.createElement("input"); name.type = "text"; name.value = place.name; name.title = "Name"; name.setAttribute("aria-label", "Name of place " + (index + 1));
+-    name.oninput = () => { place.name = name.value.slice(0, 80) || "Place"; persist(); renderMarkers(); renderLists(); };
++    name.oninput = () => { place.name = name.value.slice(0, 80) || "Place"; delete place.near; persist();      // a name of the visitor's own is passed on as it is
++      renderMarkers(); renderLists(); };
+     name.onchange = () => { renderSelection(); };
+     const weight = document.createElement("input"); weight.type = "number"; weight.min = "0"; weight.step = "0.5"; weight.value = String(place.weight); weight.title = "Weight"; weight.setAttribute("aria-label", "Weight of place " + (index + 1));
+     weight.oninput = () => { place.weight = Math.max(0, Number(weight.value) || 0); persist(); refreshValuesSoon(); renderLists(); };
+@@ -1029,9 +1032,9 @@ function removePlace(index) {
+ }
+ function loadList(list) {
+   const away = list.isAway ? list.places.filter((place) => tileOfKept(place) < 0) : [];
+-  if (list.isAway) list = { places: list.places.filter((place) => tileOfKept(place) >= 0).map((place) => ({ identifierText: tiles.idText(tileOfKept(place)), name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 })) };
++  if (list.isAway) list = { places: list.places.filter((place) => tileOfKept(place) >= 0).map((place) => ({ identifierText: tiles.idText(tileOfKept(place)), name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1, ...nearOf(place) })) };
+   state.awayPlaces = away;
+-  state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight }));
++  state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight, ...nearOf(place) }));
+   state.selection = null;
+   placesChanged();
+   if (state.places.length) showPlaces(40, 0);
+@@ -1057,7 +1060,7 @@ function setUpLists() {
+   element("listSave").onclick = () => {
+     const current = currentList(), name = askName("Save the current " + state.places.length + " places as a list. It is kept in this browser only.\nName of the list:", current && current.own ? state.ownLists[current.index].name : "");
+     if (!name) return;
+-    const places = state.places.map(({ identifierText, name: placeName, weight }) => ({ identifierText, name: placeName, weight })), existing = state.ownLists.findIndex((list) => list.name === name);
++    const places = state.places.map((place) => ({ identifierText: place.identifierText, name: place.name, weight: place.weight, ...nearOf(place) })), existing = state.ownLists.findIndex((list) => list.name === name);
+     if (existing >= 0 && !confirm("Replace your list \u201c" + name + "\u201d?")) return;
+     if (existing >= 0) state.ownLists[existing].places = places; else state.ownLists.push({ name, places });
+     persist(); renderLists();
+@@ -1473,6 +1476,7 @@ function renderAround() {
+ // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
+ async function addResultAsPlace(result) {
+   if (!(await selectPoint(result.latitude, result.longitude, result.label, false))) return;
++  state.selection.near = result.near; state.selection.apart = apartOf(result);
+   addSelectionAsPlace();
+   if (state.places.length) showSurroundings();
+   if (!spot && state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
+@@ -1504,13 +1508,25 @@ async function showExample() {
+   mapView.map.jumpTo({ center: [longitude, latitude], zoom });
+   showFinderNote("An example: how long it takes from " + name + ". Now search or tap your own place.", true);
+ }
++// Trial "namealert": two places of the same name in the list both say where they are, as hospitals mark two patients of one name on a ward: "Kassel, Bahnhofstraße 5",
++// "Neustadt (Schleswig-Holstein)". Only what the search has said about them; a name without a namesake stays as it is.
++const apartOfPlace = new WeakMap(), apartOf = (result) => result.apart || { near: (/ near (.+)$/.exec(result.detail || "") || [])[1] };
++function tellNamesakesApart(place) {
++  if (trialChoice("namealert") !== "on") return;
++  const alike = state.places.filter((other) => other.name === place.name);      // a third one of the name also counts when the first two have said already where they are
++  if (!state.places.some((other) => other !== place && (other.name === place.name || (apartOfPlace.get(other) || {}).name === place.name))) return;
++  const told = alike.map((other) => { const { town, region, near } = apartOfPlace.get(other) || {}; return town ? town + ", " + other.name : region ? other.name + " (" + region + ")" : near ? other.name + " near " + near : other.name; });
++  if (alike.length < 2 || new Set(told).size > 1) alike.forEach((other, index) => { other.name = told[index].slice(0, 80); });
++}
+ function addSelectionAsPlace() {
+   const { selection } = state;
+   if (!selection || state.places.some((place) => place !== example && place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
+-  const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 };
++  const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1, ...nearOf(selection) };
+   addedLast = placesAreApart() ? null : place;
+   if (example) { state.places = state.places.filter((other) => other !== example); showFinderNote(""); }
+   state.places.push(place);
++  if (selection.apart) apartOfPlace.set(place, { ...selection.apart, name: place.name });
++  tellNamesakesApart(place);
+   placesChanged();
+   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
+   // Only when the page moved the map there and the visitor has not moved it since. Not asked: how close the map is now, it may still be on its way there.
+@@ -1600,7 +1616,7 @@ function setUpSearch() {
+   let isAsking = null, shownFor = "", shownCount = 0;
+   let timed = [];
+   const hide = () => { isAsking = null; box.hidden = true; box.textContent = ""; timed = []; timeResults(timed); };
+-  const pick = (result) => { hide(); showFinderNote(""); input.blur(); selectPoint(result.latitude, result.longitude, result.label, true).then((isThere) => { if (isThere) element("addPlaceButton").focus({ preventScroll: true }); }); };
++  const pick = (result) => { hide(); showFinderNote(""); input.blur(); selectPoint(result.latitude, result.longitude, result.label, true).then((isThere) => { if (isThere) { state.selection.near = result.near; state.selection.apart = apartOf(result); } if (isThere) element("addPlaceButton").focus({ preventScroll: true }); }); };
+   // Entries on the screen are never made anew or moved for the same question: a finger may be on its way to one.
+   function show(results, question, isWaiting) {
+     const more = box.querySelector(".searchMore"); if (more) more.remove();
+@@ -1774,6 +1790,12 @@ function renderPictureButton() {
+ // A picture that was passed on cannot be taken back: no house numbers and no coordinates in it, and no exact spot (plates stand in the middle of a
+ // field of about 2 km, the traced tile is left out, and close in no picture is made while a place is in view).
+ const nameToShare = (name) => { const short = name.replace(/^\d+\s?[a-z]?,?\s+(?=\D)/i, "").replace(/(\p{L}[^,]*?)\s+\d+\s?[a-z]?(\s?[-\u2013\/+]\s?\d+\s?[a-z]?)*(?=\s*(,|$))/giu, "$1").trim(); return !short || /\u00b0/.test(short) ? "a chosen point" : short; };
++// For an address or a street its town stands there; for two in the same town the district goes with it. A name the visitor has typed stays.
++const namesToShare = (places) => places.map((place) => {
++  if (!place.near) return place.name ? nameToShare(place.name) : "Place " + (state.places.indexOf(place) + 1);
++  const { town, district } = place.near, isShared = places.some((other) => other !== place && other.near && other.near.town === town && other.near.district !== district);
++  return isShared && district ? district + " (" + town + ")" : town;
++});
+ const spotToShare = (tile) => { const [latitude, longitude] = tiles.point(tile).map((degrees) => degrees / 1e7); return { latitude: (Math.floor(latitude / 0.02) + 0.5) * 0.02, longitude: (Math.floor(longitude / 0.03) + 0.5) * 0.03 }; };
+ const PICTURE_ZOOM = 10.5;
+ async function savePicture() {
+@@ -1785,7 +1807,7 @@ async function savePicture() {
+   if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
+   button.disabled = true;
+   try {
+-    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : state.places, names = shown.map((place) => (place.name ? nameToShare(place.name) : "Place " + (state.places.indexOf(place) + 1))), last = names[names.length - 1];
++    const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : state.places, names = namesToShare(shown), last = names[names.length - 1];
+     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
+     const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
+diff --git a/web/search.js b/web/search.js
+index aa09956f..655acd4d 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -33,7 +33,10 @@ export function resultsOfPhotonAnswer(answer, countryCodes = ["DE"], question =
+     const kind = kindOf(properties), detail = [kind, place].filter(Boolean).join(" · "), mark = [label, detail, properties.countrycode].join("|");
+     if (seen.has(mark)) continue;
+     seen.add(mark);
+-    results.push({ label, detail, country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
++    // An address or a street also says its town: a picture that is passed on names that instead.
++    const townName = properties.city || properties.town || properties.village || properties.county || "", isAddress = properties.type === "street" || (!properties.name && Boolean(street));
++    const city = properties.city || properties.town || properties.village || "";
++    results.push({ label, detail, apart: city && city !== label ? { town: city } : { region: properties.state || properties.country || "" }, ...(isAddress && townName ? { near: { town: townName, district: properties.district || "" } } : {}), country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
+   }
+   if (ASKS_FOR_MAIN.test(wanted)) return mainStationFirst(results, wanted);
+   return results.sort((first, second) => Number(second.isTheCity) - Number(first.isTheCity));
+diff --git a/web/settings.js b/web/settings.js
+index b3e5a7ac..02b7c1ae 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -251,6 +251,7 @@ export const TRIALS = [
+   { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "around", label: "The area around a spot", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "button in the card" }] },
+   { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Search for a small town and add it. Does the map say more about it at once, or do you miss the next city?" },
++  { key: "namealert", label: "Same names", options: [{ key: "off", label: "Name only" }, { key: "on", label: "Two alike say where" }], default: "off", look: "Add the same street, or two towns of one name, in different regions: can you tell the places apart in the list?" },
+   { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
+   { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }] },
+   { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },
