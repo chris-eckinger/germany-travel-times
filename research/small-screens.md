@@ -54,3 +54,25 @@ Checked on `077c00a`: its own check, 10 of 10, twice (`checks/site/tapped_check.
 ## Searched
 
 Web, English: phone maps, legend and panel over the map, overview and detail, thematic maps on phone and desktop, card or sheet over the chosen place, smallest legible signs. Chinese: 手机地图 小屏幕 专题地图 图例 布局 眼动实验 (studies of signs and icons, none on the covering). German: Karten auf kleinen Displays, Nutzerstudie, Legende, Kartenfläche (Ledermann, and theses on type size and zoom).
+
+## Short card and "More" (24 December 2026)
+
+The interface session proposes a shorter card on phones (`trials/interface/short-card.md` on its branch): 156 instead of 283 pixels with one place. **Research supports it, with one condition: whatever is needed to believe the number must not go behind "More".** That is the wait, see [averages.md](averages.md).
+
+| Finding | Source | How good |
+|---|---|---|
+| People spent 67% of the time moving and zooming the map and 8% with the information of a place; half of the visits lasted under 44 seconds | [MapRecorder 2020](https://doi.org/10.1080/0144929x.2020.1714733), English, results read | 28 people, 4 weeks, 443 visits, recorded; mostly students, Google Maps |
+| Sheets at the bottom are for short content. The small handle for pulling them up is easily ignored; a visible X is needed | [Nielsen Norman Group 2023](https://www.nngroup.com/articles/bottom-sheet/), English | "In our studies", no number of people |
+| Overlays with a clear X were closed by accident less often | [the same, 2022](https://www.nngroup.com/articles/accidental-overlay-dismissal/), English | 8 people |
+| Nothing critical behind a tap, it may be overlooked | [Ohio State University 2026](https://bux.osu.edu/blog/accordions-vs-tabs), English | 27 and 8 people |
+| Most people hold the phone with both hands when using a map; one hand comes second. The upper corners are out of reach for most | [Rymarkiewicz & Medyńska-Gulij 2026](https://doi.org/10.1080/15230406.2026.2771881), English | **Abstract only** |
+
+**For the page**
+
+- The card has an X and a word ("More") instead of a handle: right as it is.
+- "More" does not say what is behind it. As only extras are there, that is acceptable.
+- A card at the bottom is fine, but not because the thumb reaches it better: according to Nielsen Norman the middle of the screen is easiest.
+
+**Not found:** a measured limit for how much text on a card is still read. Any number of lines would be a guess.
+
+**Searched:** OpenAlex by meaning (sheet or card over a phone map; thumb reach; length of text on phones); web in English (sheets, hidden content) and Chinese (手机地图 底部面板 单手操作 眼动: only patents).

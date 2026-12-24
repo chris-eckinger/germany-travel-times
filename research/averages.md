@@ -1,6 +1,60 @@
 # Do people read an average rightly?
 
-**In short (second round, 23 December 2026):** no spread on the map, but the trial "wait" should be on for everybody. It adds one line to the card: the time for whoever checks the timetable. Two of two fresh readers named that line the most helpful one.
+**In short (third round, 24 December 2026):** say on the card how much of the time is waiting, in the same line: **"2 h 13 on average, 14 min of it waiting to depart"**. A visitor who tests the page with a trip they know finds it 20 minutes or more too long nearly every time (31 of 35 trips between big cities), and nothing on the card says why. This wording replaces the separate line of the trial "wait". No spread on the map, as before. The wording is with the owner.
+
+## Third round: the first test is a trip people know
+
+**Would a visitor notice it, and miss it?** Yes. It is the first thing many will try.
+
+**Measured with our own data.** 35 trips from the main stations of Berlin, Munich, Cologne, Hamburg and Leipzig to those and to Frankfurt, Hanover and Stuttgart, Monday to Thursday, nights left out, on a trial page of 23 December. "Quickest hour": the average of the best hour of the day without the wait for the first departure, but with changes and the walk. It stands for what people remember from a timetable.
+
+| Trip | Page | Of it waiting | Page without the wait | Quickest hour |
+|---|---|---|---|---|
+| Berlin to Hamburg | 2 h 13 | 14 min | 1 h 59 | 1 h 55 |
+| Cologne to Frankfurt | 1 h 29 | 9 min | 1 h 20 | 1 h 18 |
+| Berlin to Leipzig | 1 h 45 | 16 min | 1 h 29 | 1 h 19 |
+| Berlin to Munich | 4 h 34 | 26 min | 4 h 09 | 4 h 03 |
+| Hamburg to Munich | 6 h 45 | 17 min | 6 h 28 | 5 h 41 |
+
+| All 35 trips, against the quickest hour | Page as it is | Without the wait |
+|---|---|---|
+| Middle value | 32 min too long (17%) | 9 min (5%) |
+| Too long by 20 min or more | 31 | 7 |
+| Within 10% | 0 | 28 |
+
+So the wait explains most of the gap. The rest is slower trains and worse hours. It stays large on a few trips such as Hamburg to Munich.
+
+**Do people expect the wait in the number?** Nobody seems to have asked that directly. What there is points to no:
+
+| Source | What it says for us | How good |
+|---|---|---|
+| [Van Exel & Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), English, read in full | Asked for the door-to-door time by public transport, drivers who use it regularly said 75 minutes where the timetable gave 68, so about 10% more. Drivers who say they could not have gone by public transport: 109 against 68 | 6,318 drivers near Amsterdam, year 2000, 392 of them regular users. The calculated time has walks but no wait for the first departure. That people think in timetable times is my conclusion |
+| [Brands and others 2022](https://doi.org/10.1007/s12469-022-00298-0), English, read in full | People's own times were 11% above the measured ones and nearer to the timetable. The survey had to ask for the wait separately | 1,055 trips in Amsterdam; only time in the vehicle was compared, and short city trips |
+| [KiM 2023](https://www.kimnet.nl/publicaties/publicaties/2023/03/21/digitale-reisinformatie-gebruik-en-gepercipieerde-effecten-bij-auto--en-ov-reizen), Dutch, passages of the brochure read | 90% of public transport travellers at least sometimes use travel information on their phone, so most know a planner's number | Online survey, 1,657 people, 2022 |
+| [MapRecorder 2020](https://doi.org/10.1080/0144929x.2020.1714733), English, results read | In interviews, people with local knowledge compared what the app said with their own trips | 8 people interviewed |
+
+**Against it:** regular users in the first study may also have a wait in mind. Then 10% more would be the wait, and our gap would still be larger.
+
+**Read by fresh language-model helpers (not people), one per wording.** They knew Berlin to Hamburg as "about 1 h 50":
+
+| Card says | First explanation for the gap | Trust, 0 to 10 | Is the wait in it? |
+|---|---|---|---|
+| 2 h 13 on average | slower trains; waiting came last | 6 | "No", 70% sure |
+| the same, and below: on average about 1 h 59 if you check the timetable | slower trains; "why would the trip get shorter because I look at a timetable?" | 6 | "Probably yes", 60% |
+| 2 h 13 on average, with waiting | waiting | 7 | "Probably yes", 65% |
+| **2 h 13 on average, 14 min of it waiting to depart** | waiting | 7 | "Yes", 85% |
+
+- The timetable line did worse here than in the second round, where two readers liked it best. There the difference was 44 minutes, here 14. The new wording says the same without a riddle and saves a line.
+- "With waiting" and "waiting to depart" can still be taken for changing trains.
+- With three places (Fulda) a fifth reader used the line to explain why a friend's one hour is 1 h 27 on the card. The reader wondered whether the wait is also in the three times below. It is.
+- One helper per wording shows what can go wrong, not how often. The last question also hinted at the wait.
+
+**What speaks against it:** the line grows to about 45 characters and may break on narrow phones; not drawn yet. The short card (`trials/interface/short-card.md` of the interface session) keeps only what is unusual about a spot, and the wait is similar in most places. It belongs there all the same: it says what the number *is*, and without it a known trip looks wrong.
+
+**Searched:** OpenAlex by meaning (what people include in a stated travel time; trust when a time differs from a known trip; everyday understanding of "average"). Web, one search each: German, Dutch, French, Japanese, Chinese, English. On "average" there are studies with school children, none found with travel times.
+
+## Second round, in short
+No spread on the map. The trial "wait" adds a line to the card: the time for whoever checks the timetable. Two of two fresh readers named that line the most helpful one.
 
 ![Card for Rostock from Hamburg, without and with the line](averages-wait.jpg)
 
