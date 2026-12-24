@@ -12,6 +12,6 @@ for old in folder.glob("start-map.*.bin"): old.unlink()
 name = f"start-map.{hashlib.sha256(data).hexdigest()[:10]}.bin"; (folder / name).write_bytes(data)
 (folder / "start-map-sources.txt").write_text("""start-map.*.bin holds one number for each large tile: the average travel time from there to all residents of the countries on the map.
 The averages were calculated from the timetables of all countries on the map, the additional sets of Paris and Lyon included, from walking paths and from numbers of residents.
-All sources, their notices and their licences: "Credits" on the page, the files licences-*.txt and countries.json, and for Paris and Lyon regions-set-paris-lyon.json.
+All sources, their notices and their licences: "Credits" on the page, the files licences-*.txt and countries.json, which also names those of Paris and Lyon.
 """)
 index["startMap"] = name; (folder / "index.json").write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False)); print(name, len(data), "bytes")
