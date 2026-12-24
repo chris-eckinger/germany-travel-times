@@ -963,7 +963,7 @@ const showTile = (tile) => { const [latitude, longitude] = tiles.point(tile); ma
 // Every choice takes effect at once, also by a link in an open tab; an entry with restarts: true loads the page again.
 // Parts that name no trial or option of today change nothing, and "Copy link" never carries any of it.
 // trialChoice(key) is what the code that a trial changes asks.
-const trial = { on: false, choices: {}, byHand: new Set(), linked: [] }, TRIALS_KEPT = "germany-travel-times-v1-trials";
+const trial = { on: false, choices: {}, byHand: new Set(), linked: [] }, TRIALS_KEPT = "travel-times-trial-v1-trials";
 const isTrialOption = (entry, key) => entry.options.some((option) => option.key === key);
 function readTrials() {
   const parts = new URLSearchParams(location.hash.slice(1));
