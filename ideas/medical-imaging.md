@@ -65,6 +65,7 @@
 | 5zza | The numbers in the legend: the unit of the label above, and a tick at the border, as on a syringe | method, trial ready | "30–60 min" over 40 and 50 instead of "½–1 h"; fits on phones from 320 points; not yet read by anybody |
 | 5zzb | "Back" closes the card instead of leaving the map | inspiration, trial ready | today "Back" with a card open leaves the map, and the zoom is lost; works with Esc, a real Android phone is still to be tried |
 | 5zzc | Buttons for an unsteady hand | checked, nothing to do | on a phone the important buttons are at least 32 points; only zoom and source links are smaller, and a miss there does no harm |
+| 5zzd | The same grey looks different beside other colours | calculation, confirms the trial `legendcolours=map` of the reading-maps session | today half of the colours on open land are nearest to a shorter time in the legend; with that trial none |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1893,6 +1894,25 @@ Why: the timetable says only "Göttingen", without a word for station. Nothing f
 
 **What comes of it.** No change suggested. The spread is an assumption, not measured on people, and larger buttons would take room from the map.
 
+### 5zzd. The same grey looks different: what lies around a tile, and what shines through it
+
+**The principle.** The eye judges a colour against its surroundings: a grey spot looks lighter on black than on white. In X-ray pictures this has led to wrong findings, so doctors are told to measure instead of trusting the eye.
+
+**Read.** From PubMed, abstracts only: [1976](https://doi.org/10.1148/121.1.9), [1980](https://doi.org/10.2214/ajr.134.2.261) (measure with the computer), [2013](https://doi.org/10.1148/rg.337125204), [review 2025](https://doi.org/10.1111/1754-9485.13810). From OpenAlex, abstracts only, on maps: [Ware 1988](https://doi.org/10.1109/38.7760), surroundings can be a major source of error; [Brewer 1997](https://doi.org/10.1111/0033-0124.00077), a simple model foretold which colours are misread, and after changing them people were quicker and made fewer errors.
+
+**Calculated** (`surroundings.mjs`, no people). For each of the 16 legend colours: which legend colour is nearest to what is on the screen? Surroundings push a colour away by a share of the difference; how large that share is for our map is not known, so three were tried. The four grounds (land, forest, water, town) are typical colours chosen by hand. Tiles lie at 68% over them.
+
+| Cases misread, of 184 | no push | 10% | 20% |
+|---|---|---|---|
+| Legend at full strength, as now | 78 | 91 | 107 |
+| Legend as on the map (trial `legendcolours=map`) | 0 | 0 | 15 |
+
+**What it means.** The surroundings alone are a small matter: with equal strength in map and legend nothing is misread up to a push of 10%. The large error is that the tiles let the street map shine through and the legend does not. On open land 8 of the 16 colours are nearest to another legend colour than their own, and always to a shorter time: 40–50 min looks like 30–40, 5–6 h like 4–5. **The reading-maps session found this first and built the repair**, `legendcolours=map`. This calculation reaches the same result with other means and adds that the repair also leaves room for the illusion.
+
+**Together with 5zza:** both trials switched on at once fit and work ([picture](medical-imaging/legend_both.png): repair alone, 5zza alone, both).
+
+**Where it breaks down.** Nearest colour in a formula is not what a person picks; people also use the order of the colours and the neighbouring tiles. The cases count all neighbours in the legend alike, not how often they occur on the map.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -2130,6 +2150,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Uncertain results of gene tests | PubMed: one search, three abstracts. [2022](https://doi.org/10.1007/s12687-022-00594-z): most of 22 patients did not remember having been told an uncertain result; [2023](https://doi.org/10.1080/10410236.2022.2145770): "negative" is heard as bad news; [2018](https://doi.org/10.1016/j.hrthm.2017.11.024) | nothing to build |
 | Pictures of moving organs while they move | PubMed: one search, three abstracts. [2023](https://doi.org/10.1002/mp.16224), [2023](https://doi.org/10.1002/mrm.29424): a tiny signal measures the movement and the picture is corrected beforehand; [2022](https://doi.org/10.1038/s41598-022-06927-9) | nothing new beside "keyhole" and "prediction" above |
 | Reports in plain language, German and French | OpenAlex: one search each, one hit ([2026](https://doi.org/10.1016/j.jeph.2026.203324), title only) | nothing |
+| Illusions of brightness in X-ray pictures and on maps | PubMed: two searches, four abstracts; OpenAlex: one search, two abstracts | 5zzd |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
