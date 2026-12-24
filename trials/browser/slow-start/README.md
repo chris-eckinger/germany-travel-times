@@ -63,7 +63,7 @@ Not tried: Firefox, real phones, the street map's failures in WebKit, a page tha
 
 `14 places`, `49 places` and `Friday` ran before the repair for the silent storage was added. `site_check.js` stops early, with this patch and without it: it asks the page for something only the older page had. Not tested: Firefox, real phones, 49 places at phone size.
 
-## The street map first (`street_map_first.patch`, made for c5d0fa03)
+## The street map first (`street_map_first.patch`, made on 714e386e)
 
 On a first visit over a slow line, without a place in the address or from before, the page waits with all countries until the first tiles of the street map are there, for 20 seconds at most. A tap or a new place does not wait. Four changes:
 
@@ -87,4 +87,23 @@ What it costs: without a tap the grey tiles of the countries come later, at 10 M
 
 Values: with the slow way forced, WebKit at phone size gives the same as Chromium on c5d0fa03 without the patch: Paris 2 of 2 visits, Paris with Lyon and Berlin 2 of 2, 14 places 1 of 1. `failed_files_check.js` and `slow_storage_check.js` pass both ways. `stopped_search_check.js` at phone size fails 5 of its steps with and without the patch, because it finds no tiles to compare. Not tested: Firefox, real phones, real mobile networks.
 
-**Repaired on 24 December, not yet checked in full.** The first version of this patch (16cc5808) could leave the map unfinished for good on a return visit with several places: once the regions of the places had their times, nothing asked for the others. With the repair 12 of 12 return visits with three places finish (Chromium, phone size, half of them with the slow way forced). The figures above are from the first version. Do not use the patch before this paragraph says that the full check has passed.
+**Repaired and checked on 24 December.** The first version (16cc5808) could leave the map unfinished for good on a return visit with several places: once the regions of the places had their times, nothing asked for the others. The table above is from that version. Do not use it; use the patch as it is here now.
+
+Measured again with the repair on 714e386e, two rounds in turn, nothing else running, both values given:
+
+| Line | Street map, before | with | Colours, early, before | with | Colours, late, before | with |
+|---|---|---|---|---|---|---|
+| 10 Mbit/s | 21.7, 22.1 | 10.7, 10.9 | 25.8, 28.0 | 15.0, 15.7 | 31.4, 34.3 | 22.4, 23.0 |
+| 25 Mbit/s | 16.4, 23.4 | 7.9, 8.2 | 20.4, 21.4 | 13.7, 14.2 | 24.8, 38.2 | 19.5, 20.0 |
+| 4 Mbit/s | 22.2, 22.4 | 16.4, 17.4 | 29.0, 29.4 | 26.3, 27.0 | 33.0, 33.8 | 32.9, 33.0 |
+
+The grey tiles without a tap: at 10 Mbit/s after 11.6 and 11.7 instead of 6.1 and 6.2 seconds, at 25 after 9.0 and 9.1 instead of 5.0 and 5.9, at 4 after 17.2 and 18.2 instead of 9.6 and 10.2. The seconds are higher than in the first table, before the patch too, because the machine was slower by then; compare within one table only.
+
+| Check of the repaired patch | Result |
+|---|---|
+| Return visits with three places, Chromium, phone size | 12 of 12 finish, half of them with the slow way forced |
+| `region_page_check.js`, phone and laptop with the slow way forced, phone without | 40 of 41 each; among them the list of 49 places, the next visit, and the values as the weighted mean of the single places |
+| The one step that failed: "before any place the tiles are grey" | With the slow way forced it has to fail, as the grey comes later by design. Without, it failed once while other tests kept the machine busy, and passed 2 of 2 times when nothing else ran |
+| WebKit, phone size, slow way forced, against Chromium | first and return visit with three places 2 of 2, 14 places 1 of 1, no value different |
+
+Not measured: memory with the patch; the versions of the page that open with an example (since b76d6155), where a file of 6 MB wants the same line.

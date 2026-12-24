@@ -64,7 +64,7 @@ index 237f8bec..77c12553 100644
      showOverview(outlines, states) {
        const keysIn = (wanted) => Object.keys(outlines).filter((key) => wanted.includes(states[key]));
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 9f148b88..6a6efd52 100644
+index df019d63..f474313e 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -33,11 +33,12 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
@@ -175,7 +175,7 @@ index 9f148b88..6a6efd52 100644
        for (const key of target.keys()) {
          const one = searches.get(key); if (chunk.asked.has(key) || !needsMinutes(chunk, key) || !isAtHand(one, chunk)) continue;
          chunk.asked.add(key);
-@@ -996,6 +1009,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -997,6 +1010,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      else if (message.isPart || message.type === "unpackedPart") partArrived(message);
      else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; partPacked(one, message.region); if (!--one.open) { releaseRaw(one); one.keptParts = null; setTimeout(keepSearch, limits.keepsAfter, one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
      else if (message.type === "tiles" || message.type === "outline") {
@@ -183,7 +183,7 @@ index 9f148b88..6a6efd52 100644
        const chunk = chunkOf(message.region, message.name), isOutline = message.type === "outline"; if (isOutline && chunk.geometry) return;     // a worker can send tiles before they are asked for: it reads those of a place by itself
        if (chunk.geometry) { const { population, firstStation, reached } = message; Object.assign(chunk.geometry, { population, firstStation, reached, isOutline: false }); chunk.parts = null; chunk.coloursFor = ""; }
        else {
-@@ -1011,7 +1025,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1012,7 +1026,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      } else if (message.type === "minutes") {
        const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
        for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); if (bringUpToDate(chunk) && isOnMap(message.region)) onChange(lead ? "tiles" : "values"); }
