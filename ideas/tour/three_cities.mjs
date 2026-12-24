@@ -1,6 +1,5 @@
-// How much too long are the map's times in a town whose own buses are missing in the data?
-// The buses of towns that have them are taken out, and the times are compared: with them and without.
-//   node --max-old-space-size=6000 hidden.mjs <inputs> <engine.wasm> <engine_host.mjs> <residents.f32> [<radius in km that all stops of a town bus lie in, 7> <town|all: also every other bus that calls in the town>]
+// Three friends in three cities: the average time to the spots around the middle of the map, against the main stations of other cities.
+//   node --max-old-space-size=9000 three_cities.mjs <unpacked timetable> <engine.wasm> <engine_host.mjs> -      (- : residents from the tiles)
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const [folder, engineFile, hostFile, residentFile, radius = 7, which = "town"] = process.argv.slice(2), { startEngine, NEVER, TO_PLACE, FROM_PLACE } = await import(pathToFileURL(path.resolve(hostFile)).href);
 const TYPES = { 1: Uint8Array, 2: Uint16Array, 4: Int32Array };
