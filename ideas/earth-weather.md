@@ -792,6 +792,64 @@ Programs: `ideas/earth-weather/day-rule/` (`day.c`, `look2.py`, `rule.py`).
 
 **Dropped:** the tiles are not what takes the time. In the native program the search needs 8.3 of 10.5 seconds, the tiles about a fifth. Even if every block of one colour were known beforehand, about 15% would be saved. In a weather model every cell costs the same work; here the work is in the timetable.
 
+## 19. The whole country from its border stops (works: a file of about 0.25 MB; for the regions session)
+
+**Principle.** A weather service never measures the whole sky. It has a few stations and knows from years of past weather how everything in between goes along with them. New readings come in, and at once there is a map of the whole country. The same is done for flows of water and air.
+
+**Sources**
+- [FlowReconBench](https://arxiv.org/abs/2611.06912) (2026), main pages: ten learnt networks against five old methods. Where a few patterns explain the field and the measuring points see them, plain regression with damping wins (error 0.043 against 0.073 for the best network). That is our case, so no network was tried.
+- [Sensor-aware patterns](https://arxiv.org/abs/2612.16124) (2026), main pages: take the patterns from what the measuring points can see, not from the whole field. Done so here.
+- [Sparse stations correct a forecast](https://arxiv.org/abs/2610.28327) (2026), more than half of the text, the rest as a summary: 20 to 36% less error in most cases; for temperature in Switzerland no certain gain; weak far from any station.
+
+**Here (a literal method).** When the page has searched the home region and the shared table, it knows the exact arrival of every useful ride that crosses into any region. So far it then waits for the region files before it colours a region. But these border stops are the measuring stations. For every region, a small file made beforehand says how each tile goes along with the border stops: 16 to 80 patterns per region. The estimate is one small multiplication per tile. The exact values then replace it, region by region.
+
+![Left: only the home region. Middle: estimate. Right: exact](earth-weather/border-stops/border.png)
+
+*A place near Mainz, chosen as a middle case: 94% right colours.*
+
+**Trial.** Germany, weekday, places drawn by departures, 24,000 tiles drawn at random (a net of about 4 km), average of 21 departures from 6 to 20 h, walk to the tile included. Learnt on 825 places, judged on 59 others that have a timetable all day. The place's own region is left out, because it is exact from the start. One colour for everything would get 45%.
+
+| Weights | Right colour | Worst place | One place in ten below |
+|---|---|---|---|
+| nearest suitable border stop plus stored minutes (240 places, 180 to learn from) | 87% | 78% | |
+| 80 patterns, not rounded | **95%** | 84% | 93% |
+| 80 patterns, steps of 2 min: 0.40 MB | 94% | 84% | 92% |
+| **32 patterns, steps of 2 min: 0.25 MB** | **94%** | 85% | 91% |
+| 16 patterns, steps of 3 min: 0.14 MB | 93% | 84% | 90% |
+| learnt on 180 places only (80 patterns, not rounded) | 94% | 84% | 91% |
+| no place to learn from within 25 km / 50 km | 94% / 93% | 84% | 92% / 91% |
+
+- Two steps off: about 1 in 10,000. Error in the middle 5 to 7 minutes.
+- **Trips under 6 hours: 86% right** (32 patterns), the rest one step off. The high total comes partly from the wide steps beyond 6 hours, 79% of the tiles from an average place in Germany.
+- **Sunday needs its own file.** Weekday weights fed with Sunday values: 69%. Learnt on 180 Sunday places: 92%, worst place 63%.
+- Correcting the rest of the map by the error seen in the two nearest regions makes it slightly worse (96.0 to 95.5%).
+
+**Beside the other quick pictures.** The numbers come from different samples, so only roughly:
+
+| | Right colour | What must be loaded | Search |
+|---|---|---|---|
+| scout view (medical imaging 5v) | 92 to 93% | 1.24 MB of rides per kind of day (Europe), and two numbers per tile | a small one |
+| 32 patterns (1d) | 88 to 91% | 1.7 to 2.2 MB for Germany, both directions, every tile | none |
+| **border stops** | 93 to 95% | 0.14 to 0.40 MB for Germany, one direction, a net of 4 km | none beyond today's first two steps |
+
+**What a visitor would notice.** On a phone at 4 Mbit/s the first colours over Germany came after 17 s and the whole view after 47 s (measured by the regions session). 0.25 MB take half a second on that line. The rough map could therefore stand as soon as the home region and the shared table are done, **if** the small file is loaded before the region files. This is a calculation, not a measurement in the page.
+
+**Where it breaks down**
+- Only right for tiles that have weights. With weights for every second or fourth tile of the net, the neighbours borrowing them, right colours fall to 86% and 81%. So a wide view only; zoomed in, the exact regions are needed anyway.
+- One file per kind of day, ticket and direction. Only "from the place", weekday and Sunday, all tickets was tried.
+- Germany only; places abroad and other countries were not tried.
+- Average over the day only, not single hours.
+- The border values come from my own simpler search between stops (3 minutes per change), not from the page's shared table. That table leaves out rides no best trip needs, so the weights must be learnt from its own values.
+- New timetable, new weights: 900 searches took about 20 minutes on 4 cores.
+- 16 of 900 places have no timetable all day and were left out; in a smaller run that kept them the worst place fell to 65%.
+- An estimate must look like one, and must not name a best tile.
+
+**A trap on the way.** The first trial gave 91 to 95% with the simplest method. It had left out every place from which a late trip arrives only the next morning. With those places it is 87%.
+
+**Use:** for the regions session, as an alternative to the scout view: no second timetable file, no second search. The next step would be one trial with the page's own shared table.
+
+Programs: `earth-weather/border-stops/` (`prep.py`, `obs.c`, `estimate.py`).
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -799,6 +857,13 @@ Programs: `ideas/earth-weather/day-rule/` (`day.c`, `look2.py`, `rule.py`).
 - **Novices look at their home town first, experts at the legend** ([eye tracking on five weather maps, 34 people, 2019](https://doi.org/10.3390/ijgi8060256), first third read, rest in summary). Hidden legends and menus were missed. Speaks for a legend that is always open.
 - **The seven-day forecast** was understood better with fewer days and with times instead of chances ([2020](https://doi.org/10.1175/wcas-d-20-0086.1), abstract, 885 people). For us: fewer figures on the card.
 - **Are fronts needed at all?** A British article doubts it, now that everybody gets the values for the own place ([2016](https://doi.org/10.1002/wea.2741), abstract). Fits section 7: no use proven for lines where the time jumps.
+
+**Rough map first, warnings, packing**
+- **Which border stop matters most?** As in choosing weather stations: keep only the few stops the estimate leans on. Could make the file smaller still.
+- **Say how sure the estimate is, region by region:** from how badly the border stops of this place fit the patterns learnt.
+- **Exact where it counts, rough elsewhere:** a guaranteed largest error by storing the few tiles that miss it separately (from [EBCC](https://arxiv.org/abs/2510.22265), about half of the text read). Fits the weights above.
+- **A small average error hides a flat map:** judge every packed file also by its worst place and by the differences between neighbours (warning from the same field).
+- **Shortest message first:** a survey with 2,000 people in Switzerland ([2021](https://doi.org/10.5194/ems2021-102), abstract, results not in it) tests which part of a warning acts within seconds: number, consequence, advice or level. The page's short lines could be tested like that with a handful of people.
 
 ## Searched
 
@@ -837,6 +902,9 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Cheap model corrected by few expensive runs | review [2016](https://arxiv.org/abs/1609.07196) and new ones (list) | Already in 1 |
 | Rivers | fast routing 2026, two papers (list) | Nothing yet |
 | Wording of warnings, reading weather maps, finer grids, felt reports, moving points | 8 papers, see 16 to 18 and the list after them | **16** (film), a rule for the day out (17), finer grids dropped (18) |
+| Filling a field from a few measuring points | 17 titles (list), three papers of 2026 read, see 19 | **19**, the border stops |
+| Packing with a guaranteed error | [EBCC](https://arxiv.org/abs/2510.22265) (about half of the text), 5 titles (list) | Rounding and packing the weights of 19; one transfer not tried |
+| Wording of warnings, second look | two abstracts; two papers could not be opened | Nothing to test without people |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
