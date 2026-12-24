@@ -10,7 +10,7 @@ const TOWNS = {
 // places: names from TOWNS, none for a trial about the empty page; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
-// limits: the longest trip of each place in minutes (trial "limits"); press: a button that is pressed at the end; slide: the step of the slider "Leaving"; leaving: first hour and number of hours in the element "when";
+// limits: the longest trip of each place in minutes (trial "limits"); press: a button that is pressed at the end; slide: the step of the slider "Leaving"; leaving: first hour and number of hours of the trip picker, which opens;
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
@@ -45,7 +45,8 @@ export const GUIDES = {
   rhythm: { places: ["Lyon"], tap: [[5.72, 45.19]], point: "#tripLines", needs: { least: 1, most: 1 } },
   nearest: { places: THREE, set: { across: "quickest" }, point: "#acrossSwitch", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], press: "#compareButton", point: "#compareLoses", needs: { least: 2, most: 12, mostOnPhone: 6 } },
-  when: { places: ["Kassel"], leaving: [17, 5], point: "#whenBox", needs: { least: 1 } },
+  when: { places: ["Kassel"], leaving: [16, 3], point: "#whenLine", needs: { least: 1 } },
+  whenplace: { places: ["Kassel"], leaving: [16, 3], point: "#whenLine", needs: { least: 1, on: "laptop" } },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
   overview: { places: TWO, centre: [9.4896, 51.3183], zoom: 10.5, point: "#overviewButton", needs: { least: 1 } },
   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
