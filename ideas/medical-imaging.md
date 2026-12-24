@@ -49,6 +49,7 @@
 | 5zk | **The machine's settings measured again:** six limits of the page that were set once. From CT, where the dose differs up to fourfold because of settings | check, measured in the page | the other limits are well set. Left over: a third search helper on phones, 5 places 9.8 instead of 11.8 s for 130 to 170 MB more; only with 5zj and after a try on a real phone |
 | 5zl | **No reading, no needle:** the filter slider shows no knob before the first result. From the displays of measuring devices | small repair, checked in the page | today the knob stands in the middle while the first map is calculated, as if a filter were set, then jumps. With three lines it appears where it belongs |
 | 5zm | **Still moving:** after a place is added with Enter, the map stays at street level instead of showing the travel times. From an irradiation machine that did not notice changes while its magnets were moving | repair, checked in the page | one Enter: today 500 m on the scale bar, repaired 10 km (laptop) or 20 km (phone). Two lines. The published page has the fault too |
+| 5zn | **Same setting, same map?** Random presses in the middle of calculations, then the same setting in a fresh browser. From the check of infusion pumps | check, in the page | 36 of 36 random sequences end in exactly the same map. On the way: one rare script error with two quick presses at the start, one-word repair |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1520,6 +1521,30 @@ With one place the third helper gains nothing certain on the first map (4.3 to 6
 
 **Checked** (`after_adding.js`, `enter_key.js`): five ways of adding, two sizes, no script errors. **Limits:** Chromium only, one place name, no background map. The published page (the start page of the same state) shows the first fault too.
 
+## 5zn. Same setting, same map? (a literal method)
+
+**Principle.** A nurse is interrupted while setting an infusion pump and comes back. What the display shows must be enough: the same display and the same key must always give the same result, whatever was pressed before. [Masci and others 2013](https://doi.org/10.1007/s11334-013-0200-4) (first half read in full) checked the number keys of two common pumps this way; both failed, because one kept a hidden number in its memory and the other changed its step with how long a key was held.
+
+**Here.** The switches of the page are the display, the map is the result. A program presses 6 to 11 random things while the page is still calculating: day, direction, hours, average or longest trip, weights, taking a place out, the slider, moving the map. Then the same setting is opened in a fresh browser, and the two painted maps are compared point by point (by a checksum).
+
+**Result** (`same_setting_same_map.js`; 20 sequences at laptop size, 16 at phone size, state f2de36dd): **the map was the same in all 36**, so were the switches in view and the legend. In two phone runs the slider had one step more or fewer at its far end. Probably it depends on which far regions are calculated already; not followed up.
+
+**Found on the way: a script error with two quick presses.** When a place is there and the search is only just starting, there is a gap (some tens of milliseconds here, probably longer on slow devices) in which the page already believes a search is running, but its worker does not exist yet. A switch pressed in this gap ends in an error. With the gap made 600 ms long to hit it every time (`two_quick_presses.js`, "Saturday", then a second press):
+
+| Second press | Today: ready after, last words | Repaired |
+|---|---|---|
+| Friday | 18.9 s, right words | 19.7 s, right words |
+| to the places | 21.4 s, stays at **"Stopped"** | 15.3 s, right words |
+| a place taken out | 11.7 s, right words | 5.6 s, right words |
+| D-Ticket only | 12.0 s, stays at **"Stopped"** | 12.2 s, right words |
+| Night | no error, 10.0 s | 12.2 s |
+
+One run each, two at a time, so the seconds are rough. The map was finished in all of them; the harm is the wrong word and perhaps some lost time. **Repair:** `not_yet_there.patch`, one condition in `web/regionmap.js`. No error in five of five.
+
+**Noticed, no judgement:** "Longest trip" is not remembered when the page is opened again, direction, day, ticket, hours and filter are.
+
+**Limits.** Chromium only; at most four places; compared at one view of Germany; loading a list, own hours and the comparison were not pressed. It could join the page's own checks: about half a minute per sequence.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1707,6 +1732,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Dental X-rays on the screen | one search, one abstract ([2009](https://doi.org/10.56373/2009-1-4), Norwegian with English summary) | finer pictures than needed did not improve the finding; fits "tiles no finer than the screen" |
 | Japanese: size and shrinking of pictures on the monitor | one search, two abstracts ([2007](https://doi.org/10.32287/td00000444), [thesis 2013](https://nagoya.repo.nii.ac.jp/record/16656/files/k10319_abstract.pdf)) | blobs are found as well in a small picture, and sooner; but shrinking a grid makes small signals vanish in a regular pattern. The second is like the railway arms that vanish with coarser tiles (dropped before); whether it is the same cause was not checked |
 | The page as a visitor sees it: laptop, first and second place by search, coming back | done | 5zm |
+| Infusion pumps: keys and displays | four searches, half a paper in full ([2013](https://doi.org/10.1007/s11334-013-0200-4)), two abstracts ([2013](https://doi.org/10.1109/ichi.2013.14); from PubMed [2004](https://doi.org/10.1016/s1549-3741(04)30068-7)) | 5zn. The 2004 paper: a defibrillator that does not say why it does nothing; for us: grey tiles always need their reason in words, which the legend has |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |

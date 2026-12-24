@@ -1,0 +1,13 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+index f179fb36..76b3fcb1 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -241,7 +241,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     lists.giveUp();
+     if (state.searching && target.has(state.searching.key)) { if ([...target.keys()].some((key) => searches.get(key) && !searches.get(key).isBegun)) askForTheRest(true); return; }
+-    if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
++    if (state.searching) { if (search) search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
+     const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun); state.waitingSearches = open.length;
+     // On a phone the next search begins once the last place is packed (13 MB instead of 70). That lowers the peak in WebKit by about 100 MB; a change of direction or day takes 2 to 3 s longer, first colours do not.
+     if (limits.packsAtOnce && [...searches.values()].filter((one) => one.isSearched && one.raw.length).length) return;       // goes on when it is packed
