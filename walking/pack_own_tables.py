@@ -110,10 +110,14 @@ if len(sys.argv) > 4:
     seconds = np.concatenate([own["access_seconds"][real], np.ceil(metres * 1.25 / (4.8 / 3.6)).astype("<u2")])
     order = np.lexsort((seconds, every))
     own["access_station"] = np.concatenate([own["access_station"][real], station.astype(own["access_station"].dtype)])[order]
+    own["access_kind"] = np.concatenate([own["access_kind"][real], np.full(len(tile), STRAIGHT_LINE, dtype=own["access_kind"].dtype)])[order]
     own["access_seconds"], real = seconds[order], np.ones(len(every), dtype=bool)
     offsets = np.concatenate([[0], np.cumsum(np.bincount(every, minlength=len(latitude)))])
 offsets = np.concatenate([[0], np.cumsum(real)])[offsets]
-own["access_station"], own["access_seconds"] = own["access_station"][real], own["access_seconds"][real]
+own["access_station"], own["access_seconds"], own["access_kind"] = own["access_station"][real], own["access_seconds"][real], own["access_kind"][real]
+of_germany = "least_residents" not in counts          # its large tiles have fields of their own instead of the residents, as in pack_germany.py; package_germany.py asks for them
+station_count = len(read_footpaths(f"{plain}/station_footpaths.bin")["footpath_offsets"]) - 1
+extra = {name: np.concatenate([part[name] for part in parts]) for name in ("snap_metres", "flags")} if of_germany else {}
 assert len(own["h3"]) == counts["coarse"] + counts["fine"] == len(population)
 summary = {"counts": counts, **({"least_residents": counts["least_residents"]} if "least_residents" in counts else {}), "groups": {}}
 cut = json.load(open(f"{tiles_folder}/parts.json")) if os.path.exists(f"{tiles_folder}/parts.json") else {}          # as in the version before (unpack_country.py)
@@ -131,12 +135,13 @@ for name, start, count in (("coarse", 0, counts["coarse"]), ("split", counts["co
             "latitude_e7": own["latitude_e7"][low:high], "longitude_e7": own["longitude_e7"][low:high],
             "access_offsets": (offsets[low:high + 1] - offsets[low]).astype("<u4"),
             "access_stations": own["access_station"][entries].astype("<i4"), "access_seconds": own["access_seconds"][entries],
-            "population": population[low:high]}, True)
+            **({"access_kinds": own["access_kind"][entries], "snap_metres": extra["snap_metres"][low:high], "flags": extra["flags"][low:high]} if of_germany and name == "coarse" else {"population": population[low:high]})},
+            True, station_count=station_count if of_germany and name == "coarse" else 0)
         group["parts"].append({"file": file, "tiles": high - low, "access_entries": int(entries.stop - entries.start), "bytes": size})
         group["access_entries"] += int(entries.stop - entries.start)
     summary["groups"][name] = group
 paths = read_footpaths(f"{plain}/station_footpaths.bin")
 write_container(f"{output}/footpaths.bin", "footpaths", {"footpath_offsets": paths["footpath_offsets"], "footpath_targets": paths["footpath_station"].astype("<i4"),
-                "footpath_seconds": paths["footpath_seconds"]}, True, station_count=len(paths["footpath_offsets"]) - 1)
+                "footpath_seconds": paths["footpath_seconds"], **({"station_snap_metres": paths["snap_metres"]} if of_germany else {})}, True, station_count=len(paths["footpath_offsets"]) - 1)
 json.dump(summary, open(f"{output}/tiles.json", "w"), indent=1)
 print(json.dumps(summary, indent=1))

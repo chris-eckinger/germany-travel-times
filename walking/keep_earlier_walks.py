@@ -95,3 +95,29 @@ for name, group in summary["groups"].items():
         group["access_entries"] += len(order)
         print(f"{part['file']}: {int(lost.sum()):,} earlier walks put back at {len(set(old_tile[lost].tolist())):,} tiles")
 json.dump(summary, open(f"{new}/tiles.json", "w"), indent=1)
+
+# changes on foot between two stops: they end after 1,000 metres (500 where no line needs more), and slopes or a moved station take many just over that limit.
+# The change is as possible as before, only longer; without it whole connections would go (Germany: 20,980 of 895,280)
+if os.path.exists(f"{earlier}/footpaths.bin"):
+    old, (header, now) = read_container(f"{earlier}/footpaths.bin")[1], read_container(f"{new}/footpaths.bin")
+    count = len(after)
+    source = lambda streams: np.repeat(np.arange(len(streams["footpath_offsets"]) - 1, dtype=np.int64), np.diff(streams["footpath_offsets"].astype(np.int64)))
+    here, there, start = source(old), old["footpath_targets"], source(now)
+    one, two, seconds = number_now[here], number_now[there], old["footpath_seconds"].astype(np.int64) + longer[here] + longer[there]
+    lost = (one >= 0) & (two >= 0) & (one != two) & ~np.isin(one * count + two, start * count + now["footpath_targets"])
+    one, two, seconds = one[lost], two[lost], seconds[lost]
+    if network and len(one):          # each pair is timed once, so that both directions stay equal
+        pairs, place = np.unique(np.minimum(one, two) * count + np.maximum(one, two), return_inverse=True)
+        seconds = time_walks(network[0], network[2:], (points["latitude"], points["longitude"]), points, pairs // count, pairs % count)[place.ravel()]
+    stays = seconds < 65535
+    every = np.concatenate([start * count + now["footpath_targets"], one[stays] * count + two[stays]])
+    times = np.concatenate([now["footpath_seconds"].astype(np.int64), seconds[stays]])
+    order = np.lexsort((times, every))
+    order = order[np.r_[True, every[order][1:] != every[order][:-1]]] if len(order) else order
+    order = order[np.lexsort((every[order], times[order], every[order] // count))]          # the nearest first, as build_walking_tables writes them
+    now = dict(now)
+    now["footpath_offsets"] = np.r_[0, np.cumsum(np.bincount(every[order] // count, minlength=count))].astype("<u4")
+    now["footpath_targets"], now["footpath_seconds"] = (every[order] % count).astype("<i4"), times[order].astype("<u2")
+    write_container(f"{new}/footpaths.bin", "footpaths", now, True, station_count=header["station_count"])
+    middle = f", half of them up to {np.median(seconds[stays]):.0f} seconds now, the longest {seconds[stays].max():,}" if stays.any() else ""
+    print(f"{int(stays.sum()):,} earlier changes on foot put back{middle}; {int((~stays).sum()):,} left out, no way on the new paths")

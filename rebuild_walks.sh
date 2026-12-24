@@ -81,7 +81,7 @@ PYTHON
     else python3 -I walking/pack_country.py finish "$tiles" "$work/walk/own" "$work/tiles"; fi
     python3 -I walking/keep_earlier_walks.py "$earlier/tiles" "$earlier/built/stations.bin" "$work/tiles" "$data/built/stations.raw.bin" --network "$graph" "$work/walk/own_stations.bin" $options
     python3 -I walking/add_terminals.py own "$graph" countries/terminals.json "$work/tiles/footpaths.bin" "$data/built/stations.raw.bin"
-    python3 -I walking/add_timetable_walks.py "$work/tiles/footpaths.bin" "$data/built"
+    [ ! -e "$data/built/change-times.bin" ] || python3 -I walking/add_timetable_walks.py "$work/tiles/footpaths.bin" "$data/built"          # Germany has none
     [ -z "$options" ] || python3 -I walking/harbour_walks.py "$work/tiles/footpaths.bin" "$delivery/built" "$work/walk_graph" "$work/walk/own_stations.bin"
     python3 -I walking/tile_starts.py pack "$work/walk/own/tile_starts.bin" "$delivery/built/tile-starts.bin"          # for the links
     rm -rf "$delivery/tiles"; cp -r "$work/tiles" "$delivery/tiles" ;;

@@ -34,7 +34,7 @@ The border strips are not in git any more in their new state (1.1 GB, made again
 - Nothing of this step is committed: `git status` shows the strips as changed, leave them out of every commit.
 - Large countries need the whole memory (Germany 10 GB or more): never two at once.
 
-## Step 2: tables (Luxembourg 20 seconds, Norway 31 minutes), one country at a time per machine
+## Step 2: tables (Luxembourg 20 seconds, Norway 31 minutes, Germany 75), one country at a time per machine
 
     ./rebuild_walks.sh <c> tables
 
@@ -42,7 +42,8 @@ Run it in the background with a limit of two hours. Look for: "... tiles start w
 
     python3 -I checks/house_walks.py data/<c>/full/earlier/tiles data/<c>/full/tiles <graph> data/<c>/full/walk/own_stations.bin
 
-`<graph>` is the last one made: `island_graph`, `connected_graph`, `joint_graph` or `walk_graph` in `data/<c>/full`. Good is: also among the much slower walks the new one is closer to the houses in most cases (Luxembourg: 89 %).
+`<graph>` is the last one made: `island_graph`, `connected_graph`, `joint_graph` or `walk_graph` in `data/<c>/full`. It draws 12 random areas. Good is: also among the much slower walks the new one is closer to the houses in most cases (Luxembourg 90 %, Germany 87 %), and over all walks half are off by about 20 to 30 seconds now (before 75).
+The line "... earlier changes on foot put back" must appear.
 Plus: the number of lost walks (only those from about 16 hours on may go), the size of the tiles (about 3 % more), and ten much slower walks looked at.
 When ALL countries of the machine are checked: one commit with `country-data/<c>/tiles`, `built/tile-starts.bin` and `built/stations.walk.bin`, pushed once to your own branch; tell machine 1. No attempts, no single countries, no strips.
 
