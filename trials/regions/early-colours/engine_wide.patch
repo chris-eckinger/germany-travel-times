@@ -1,0 +1,118 @@
+--- engine.c
++++ engine_wide.c
+@@ -21,7 +21,7 @@
+ #include <stddef.h>
+ #include <sys/mman.h>
+ #define EXPORT(name)
+-#define NATIVE_ARENA_BYTES ((size_t)8 << 30)   /* address space only; memory is used as it is touched */
++#define NATIVE_ARENA_BYTES ((size_t)60 << 30)   /* address space only; memory is used as it is touched */
+ #endif
+ 
+ #define NEVER 0x3fffffff
+@@ -41,12 +41,12 @@
+ #define EIGHTEEN_BITS 0x3FFFFu
+ #define TWENTY_BITS 0xFFFFFu
+ #define CLOCK_LIMIT 262144               /* departure seconds are stored in 18 bits */
+-#define STATION_LIMIT 1048576            /* station numbers are stored in 20 bits */
+-#define TRIP_LIMIT 8388608               /* trip numbers are stored in 23 bits */
++#define STATION_LIMIT (1 << 28)            /* station numbers are stored in 20 bits */
++#define TRIP_LIMIT (1 << 30)               /* trip numbers are stored in 23 bits */
+ #define TABLE_LIMIT 8
+ #define LISTED_APART 0xFFFF               /* in the ride and dwell streams of the data files: the true seconds are in a list of their own */
+ #define LONG_RIDE_MARK 0x1FFF             /* in the ride field of a hop: the true ride is in the table's list of long rides */
+-#define LONG_RIDE_LIMIT 32768
++#define LONG_RIDE_LIMIT 1048576
+ #define DIRECTION_TO_PLACE 0
+ #define DIRECTION_FROM_PLACE 1
+ #define YESTERDAY 0
+@@ -316,7 +316,7 @@
+ } Table;
+ static Table tables[TABLE_LIMIT];
+ 
+-static inline int32_t hop_departure_second(const uint32_t *hops, int32_t index) { return (int32_t)(hops[3 * (size_t)index + 2] & EIGHTEEN_BITS); }
++static inline int32_t hop_departure_second(const uint32_t *hops, int32_t index) { return (int32_t)(hops[4 * (size_t)index + 2] & EIGHTEEN_BITS); }
+ 
+ // Step 1 of loading a service day: reserves room for its hops. Returns the table number, or a negative number.
+ // After this call, put the day's streams into blocks from allocate() and call finish_table.
+@@ -326,7 +326,7 @@
+     discard_profiles();
+     Table *table = &tables[table_count];
+     table->trip_modes = (uint8_t *)allocate_for_engine((size_t)trips);
+-    table->hops = (uint32_t *)allocate_for_engine(12 * (size_t)hops);
++    table->hops = (uint32_t *)allocate_for_engine(16 * (size_t)hops);
+     if (!table->hops || !table->trip_modes) return -1;
+     table->hop_capacity = hops; table->hop_count = 0; table->trip_count = trips; table->long_ride_count = 0;
+     return table_count++;
+@@ -358,7 +358,7 @@
+                                            int32_t earliest_departure, int32_t departure_limit) {
+     if (table_number < 0 || table_number >= table_count || station_count == 0) return -2;
+     Table *table = &tables[table_number];
+-    size_t table_end = ((size_t)table->hops + 12 * (size_t)table->hop_capacity + 15) & ~(size_t)15;
++    size_t table_end = ((size_t)table->hops + 16 * (size_t)table->hop_capacity + 15) & ~(size_t)15;
+     int32_t *position_of_second = (int32_t *)allocate(sizeof(int32_t) * CLOCK_LIMIT);
+     if (!position_of_second) return -1;
+     if (departure_limit > CLOCK_LIMIT) departure_limit = CLOCK_LIMIT;
+@@ -409,7 +409,7 @@
+     uint32_t *words = table->hops; int32_t mismatch = 0; hop = 0; long_ride = 0; long_dwell = 0;   // pass 2: write each kept hop to its place
+     for (int32_t trip = 0; trip < table->trip_count; trip++) {
+         int32_t clock = trip_start_time[trip], departure_station = trip_first_station[trip];
+-        uint32_t trip_low = ((uint32_t)trip_number[trip] & 0x3FF) << 22, trip_high = ((uint32_t)trip_number[trip] >> 10) << 18;
++        uint32_t trip_low = ((uint32_t)trip_number[trip] & 0x3FF) << 22, trip_high = ((uint32_t)trip_number[trip] >> 10 & 0x1FFF) << 18;
+         for (int32_t step = 0, steps = trip_hops[trip]; step < steps; step++, hop++) {
+             int32_t dwell = hop_dwell[hop], true_ride = hop_ride[hop];
+             if (dwell == LISTED_APART) { while (long_dwell_hop[long_dwell] < hop) long_dwell++; dwell = long_dwell_seconds[long_dwell]; }   // pass 1 has checked the lists
+@@ -419,14 +419,15 @@
+             uint32_t ride = true_ride >= LONG_RIDE_MARK ? LONG_RIDE_MARK : (uint32_t)true_ride; int32_t arrival_station = hop_arrival_station[hop];
+             if (departure_station < 0 || departure_station >= station_count || arrival_station < 0 || arrival_station >= station_count) return -4;
+             if (clock >= earliest_departure && clock < departure_limit) {
+-                int32_t position = position_of_second[clock]--; size_t base = 3 * (size_t)position;
++                int32_t position = position_of_second[clock]--; size_t base = 4 * (size_t)position;
+                 if (ride == LONG_RIDE_MARK) {
+                     if (table->long_ride_count >= LONG_RIDE_LIMIT) return -3;
+                     table->long_ride_position[table->long_ride_count] = position; table->long_ride_seconds[table->long_ride_count++] = true_ride;
+                 }
+-                words[base] = (uint32_t)departure_station | ((ride & 0xFFF) << 20);
+-                words[base + 1] = (uint32_t)arrival_station | (((uint32_t)hop_flags[hop] & 3) << 20) | trip_low;
++                words[base] = ((uint32_t)departure_station & TWENTY_BITS) | ((ride & 0xFFF) << 20);
++                words[base + 1] = ((uint32_t)arrival_station & TWENTY_BITS) | (((uint32_t)hop_flags[hop] & 3) << 20) | trip_low;
+                 words[base + 2] = (uint32_t)clock | trip_high | ((ride >> 12) << 31);
++                words[base + 3] = (uint32_t)departure_station >> 20 | ((uint32_t)arrival_station >> 20) << 8 | ((uint32_t)trip_number[trip] >> 23) << 16;
+             }
+             clock += true_ride;
+             departure_station = arrival_station;
+@@ -435,7 +436,7 @@
+     sort_long_rides(table);
+     table->hop_count = kept;
+     if (release_floor == table_end) {
+-        heap_top = release_floor = ((size_t)table->hops + 12 * (size_t)kept + 15) & ~(size_t)15;
++        heap_top = release_floor = ((size_t)table->hops + 16 * (size_t)kept + 15) & ~(size_t)15;
+         if (profile_memory_start) profile_memory_start = heap_top;
+     }
+     return kept;
+@@ -676,21 +677,21 @@
+         const uint32_t *hops = copy->hops; int32_t *seats = copy->seats; const uint8_t *trip_modes = copy->table->trip_modes; const int32_t shift = copy->shift, stop_at = stop[day];
+         int32_t position = cursor[day];
+         for (;;) {
+-            const uint32_t *hop = hops + 3 * (size_t)position;
+-            const uint32_t word0 = hop[0], word1 = hop[1], word2 = hop[2];
++            const uint32_t *hop = hops + 4 * (size_t)position;
++            const uint32_t word0 = hop[0], word1 = hop[1], word2 = hop[2], word3 = hop[3];
+             const int32_t departure_seconds = (int32_t)(word2 & EIGHTEEN_BITS) + shift;
+             if (sign * departure_seconds < threshold) break;                                             // another copy comes first
+             int32_t ride = (int32_t)((word0 >> 20) | ((word2 >> 31) << 12));
+             if (ride == LONG_RIDE_MARK) ride = long_ride_of(copy->table, position);
+-            const int32_t trip = (int32_t)((word1 >> 22) | (((word2 >> 18) & 0x1FFF) << 10));
++            const int32_t trip = (int32_t)((word1 >> 22) | (((word2 >> 18) & 0x1FFF) << 10) | ((word3 >> 16) << 23));
+             const int32_t arrival_seconds = departure_seconds + ride;
+             int32_t board_station, alight_station, board_time, alight_time, may_board, may_alight;       // in the time of the scan
+             if (!reversed) {
+-                board_station = (int32_t)(word0 & TWENTY_BITS); alight_station = (int32_t)(word1 & TWENTY_BITS);
++                board_station = (int32_t)((word0 & TWENTY_BITS) | (word3 & 0xFF) << 20); alight_station = (int32_t)((word1 & TWENTY_BITS) | (word3 >> 8 & 0xFF) << 20);
+                 board_time = departure_seconds; alight_time = arrival_seconds;
+                 may_board = (int32_t)((word1 >> 20) & 1); may_alight = (int32_t)((word1 >> 21) & 1);
+             } else {
+-                board_station = (int32_t)(word1 & TWENTY_BITS); alight_station = (int32_t)(word0 & TWENTY_BITS);
++                board_station = (int32_t)((word1 & TWENTY_BITS) | (word3 >> 8 & 0xFF) << 20); alight_station = (int32_t)((word0 & TWENTY_BITS) | (word3 & 0xFF) << 20);
+                 board_time = -arrival_seconds; alight_time = -departure_seconds;
+                 may_board = (int32_t)((word1 >> 21) & 1); may_alight = (int32_t)((word1 >> 20) & 1);
+             }
