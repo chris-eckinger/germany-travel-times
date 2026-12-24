@@ -981,6 +981,70 @@ Program: `earth-weather/border-stops/few.py`.
 
 Programs: `earth-weather/patience/wait.c`, `look.py`.
 
+## 24. "It is snowing, trains are cancelled: is the map still right?" (a rule of thumb; one sentence is enough)
+
+**Would a visitor notice?** Yes, on such days they doubt the map. **Would they miss it?** An extra map no, an answer perhaps.
+
+**From weather services.** They do not forecast one storm for the public to calculate with; they say what it does to people. Such warnings are understood better, though people do not always act more ([New Zealand 2018](https://doi.org/10.1016/j.ijdrr.2018.03.031); [Switzerland 2018](https://doi.org/10.1175/WCAS-D-18-0038.1): best together with advice; both abstracts only).
+
+**Here.** 40 random places, weekday, from the place, 6 to 20 h. A share of all trips in the timetable is taken out by chance, twice, and everything is searched again. Tiles drawn by residents. The traveller knows what is cancelled and takes the best way left. Trips that normally take up to 8 hours:
+
+| Trips cancelled | Typical trip takes longer by | One trip in ten longer by (1 to 2 h trips) | Same shade | Best tenth of the tiles stays (up to 4 h) |
+|---|---|---|---|---|
+| every 20th | 1 to 2% | 4 min | 89 to 92% | not counted |
+| **every 10th** | **3%** | 7 min | 79 to 85% | 97% |
+| every 4th | 10% | 19 min | 46 to 61% | 95% |
+| every 2nd | 30% | 56 min | 11 to 22% | 90% |
+
+- **The rule is the same near and far:** a tenth missing costs a typical trip 3%, a quarter 10%, half 30%. For a trip of 2 hours: 4, 12 and 36 minutes.
+- **What the map is for still holds:** which places are well connected changes little, even with half of all trips gone.
+
+**Snow does not cancel single trips but lines.** The same with whole lines failing for the day (all trips between the same two end stops): the typical trip is much the same (3% and 10%), but **the unlucky ones are hit hard.** With every tenth line gone, one trip in ten of 2 to 4 hours takes at least 88 minutes longer, and 3 to 4% are not possible at every hour. With half of the lines gone the map no longer helps (best tenth: 66%). The figures for the unlucky ones rest on few draws and jump (they are not higher with a quarter gone).
+
+**Friday?** The planned timetable of a Friday is almost that of Monday to Thursday: same shade for 97 to 100% of trips up to 4 hours. Late afternoon (16 to 20 h) against the usual average: 92% up to an hour, 82% from 2 to 4 hours, but only 54% from 4 to 8 hours, middle 34 minutes more, because the last trains no longer make it. It is the same on Monday to Thursday, so it is the hour, not the Friday.
+
+**A strike** has been worked out already: "without Deutsche Bahn" by the genetics session (`ideas/genetics-search.md` on its branch).
+
+**Proposal (for the owner):** no switch. One sentence where the page explains its times: *"The times follow the timetable. If every tenth trip is cancelled, a typical trip takes about 3% longer; if a whole line stops, it can be over an hour."*
+
+**Where it breaks down**
+- Real travellers do not know everything in advance. Late trains and slow running in snow are not in it (living navigation, 12, has delays).
+- 0.02% of the values came out slightly quicker with lines missing than without, which cannot be. Probably legs of zero minutes in the wrong order; too few to matter.
+- Fridays are fuller and later in reality. Only the plan was compared.
+
+Programs: `earth-weather/snow/snow.c`, `look.py`, `friday.py`.
+
+## 25. Three more visitor questions, answered from what is there
+
+**"How sure is this time?"** The average hides the hour. How far apart are a good and a bad departure (3rd and 19th of 21) for tiles with the same average?
+
+| Average | One in ten under | Middle | One in ten over |
+|---|---|---|---|
+| 25 to 30 min | 0 | 5 min | 10 min |
+| 55 to 60 min | 1 | 10 | 20 |
+| 85 to 90 min | 7 | 20 | 38 |
+| 170 to 180 min | 20 | 40 | 58 |
+
+- So two places in the same colour can differ a lot. **The bars by hour in the card already show it** for the tapped place (astrophysics 21). Nothing to build.
+- If it is ever put in words: name **both ends** ("between 1:10 and 1:50"), never only the bad one. Told only the worst case, people expect too bad a result; with both ends they judge best ([Joslyn 2011](https://doi.org/10.1037/a0025901)). And people add a range of their own to a single number anyway ([Morss 2008](https://doi.org/10.1175/2008WAF2007088.1)). Percentages are often misread: part of the listeners take "30% rain" for a share of the time or the area ([Joslyn 2008](https://doi.org/10.1175/2008BAMS2509.1)). Abstracts only.
+
+**"What will change when I add a third place?"** 300 random lists per row, average time, 20,484 tiles:
+
+| Places | Another shade | Best tenth of the tiles kept | Best area moves by (middle; one in ten) |
+|---|---|---|---|
+| 1 to 2 | 50% | 53% | 140 km; 283 |
+| **2 to 3** | 34% | 66% | **110 km; 234** |
+| 4 to 5 | 20% | 78% | 61 km; 163 |
+| 8 to 9 | 10% | 88% | 41 km; 87 |
+| 12 to 13 | 7% | 91% | 28 km; 56 |
+
+- **The simple guess is right for 8 of 10 tiles:** what lies nearer to the new place than to the others (by the average distance) gets quicker, the rest slower. People know that without help, and the page shows the result anyway. Nothing to build.
+- Good to know: the first three places decide, later ones only correct. (Places here are random, all over Germany; friends in one region will move it less.)
+
+**"Where does a small move make a big difference?"** Answered three times by others and here: only 1% of homes gain over 10 minutes within 500 m, 28% within 1 km (living navigation 22). A jump can never be larger than the walk across, unless the page's lists of stops end there or water lies between (`testing-rules`, rule 1). There are no hidden "walls" (idea 7). For looking for a flat: *look within a kilometre, not at the next street.*
+
+Program: `earth-weather/snow/third.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -1042,6 +1106,10 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Networks that change with time (buses, flights) | 22 titles, 10 abstracts; the Helsinki paper refused the full text | Nothing new for the page: best, mean and worst time per pair are known measures |
 | Where to put few measuring stations | 1 paper (main parts), 53 titles counted, 23 seen as abstracts | **22**: patterns chosen by the tiles; well placed stops were no better than random ones |
 | Reach with limited waiting | 1 abstract | **23**: the edge lies below 5 minutes; nothing to build |
+| How forecasts and their doubt are understood | 64 titles counted, 5 read as abstracts; one full text refused by a robot check | **25**: both ends or nothing |
+| Warnings that name the effect | 114 titles counted, 5 abstracts | **24**: one sentence instead of a switch |
+| Networks with cancelled trips, snow, strikes | 119 titles counted, 10 seen | **24**: 3, 10 and 30% |
+| Sharp borders (fronts, house prices at a border) | 309 titles counted, 10 seen | No new trial; answered in 25 |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
