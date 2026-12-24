@@ -99,8 +99,9 @@ async function wholeBlockOf(region, name, isQuiet) {
   await setsKnown;
   const block = await blockOf(region, name, isQuiet); if (!index.regions[region].setWalks) return block;
   if (!block.joining) block.joining = withSetWalks(index, region, name, block, index.regions[region].needs, containerOf).then((joined) => {
-    if (!joined) return;
-    release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) });
+    if (joined) { release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) }); }
+    else if (block.offsets.length !== block.count + 1) return;         // let go of meanwhile
+    block.knowsSets = true;                                           // goes along when the tiles are sent only after this
     if (sent.has(region + name)) { const { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs); postMessage({ type: "nearest", region, name, firstStation, reached }, [firstStation.buffer, reached.buffer]); }
   });
   try { await block.joining; } catch (error) { block.joining = null; throw error; }                 // "Try again" asks for it afresh
@@ -162,7 +163,7 @@ function outlineOf(name, shape, { count, positions, small, latitudeE7, longitude
 }
 function sendTiles(region, name, block) {
   const population = smallest(block.population), { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs), outline = outlineOf(name, block.frame, block);
-  postMessage({ type: "tiles", region, name, count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
+  postMessage({ type: "tiles", region, name, knowsSets: Boolean(block.knowsSets), count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
 }
 
 // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
@@ -242,7 +243,8 @@ function together(one, other) {
   }
   return { counts, pairs };
 }
-async function work({ place: name, region, classes, profiles }) {
+// timeIs: "arriving" for the hours of arrival (prototype/arrivals.c) instead of those of leaving.
+async function work({ place: name, region, classes, profiles, timeIs }) {
   const place = places.get(name), blocks = await Promise.all(classes.map((one) => wholeBlockOf(region, one))), walks = await walksOf(name).ready, parts = {};
   const pieces = await joinProfiles(name, profiles), stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
   engine.release_from(floor);
@@ -250,19 +252,20 @@ async function work({ place: name, region, classes, profiles }) {
   let countAt = 0, pairAt = 0;
   for (const { counts, pairs } of pieces) { new Uint32Array(engine.memory.buffer, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(engine.memory.buffer, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
+  if (timeIs === "arriving") engine.use_profiles_before(stationCount, countsAt, pairsAt, states);
   const blocksFloor = room(16);
   blocks.forEach((block, position) => {
     engine.release_from(blocksFloor);
     const { count } = block, offsets = room(4 * count + 4), stations = room(4 * block.stations.length), seconds = room(4 * block.seconds.length), directWalk = room(4 * count), minutes = room(48 * count), memory = engine.memory.buffer;
     new Int32Array(memory, offsets, count + 1).set(block.offsets); new Int32Array(memory, stations, block.stations.length).set(block.stations); new Int32Array(memory, seconds, block.seconds.length).set(block.seconds);
     fillDirectWalk(place, walks, block, null, new Int32Array(memory, directWalk, count));
-    engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
+    if (timeIs === "arriving") engine.evaluate_arrivals(count, offsets, stations, seconds, directWalk, minutes); else engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
     parts[classes[position]] = new Uint16Array(memory, minutes, 24 * count).slice();
   });
   postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
 }
 // The 24 hourly minutes of one tile (aside.js). at: its number in the block.
-async function hours({ place: name, region, classes: [own], at, tile, profiles }) {
+async function hours({ place: name, region, classes: [own], at, tile, profiles, timeIs }) {
   const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
   const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0), begin = block.offsets[at], entries = block.offsets[at + 1] - begin;
   engine.release_from(floor);
@@ -273,8 +276,8 @@ async function hours({ place: name, region, classes: [own], at, tile, profiles }
   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
   const one = (values) => values.subarray(at, at + 1);
   fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, new Int32Array(memory, directWalk, 1));
-  engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
-  postMessage({ type: "hours", place: name, tile, found: new Uint16Array(memory, out, 24).slice() });
+  if (timeIs === "arriving") { engine.use_profiles_before(stationCount, countsAt, pairsAt, states); engine.evaluate_arrivals(1, offsets, stations, seconds, directWalk, out); } else engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
+  postMessage({ type: "hours", place: name, tile, timeIs, found: new Uint16Array(memory, out, 24).slice() });
 }
 // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
 async function waits({ place: name, region, classes: [own], at, tile, profiles }) {

@@ -126,5 +126,7 @@ Learned: checks that read files by a fixed name or write under a fixed storage n
 | Paris and Lyon | Agreed for "Arrive by": the first and last hour in a link both count, "by 9:00" is the hour from 8:00 to 9:00, their file says when it does not work. |
 | browser session | The hours snapped back in WebKit in the middle of a swing, which no run in Chromium showed: 19 of its checks failed. With their repair 3 and 6 in two runs; the rest is open. |
 | two fresh readers | "± 1 h" with "from 16:00 to 18:59" was read rightly by both; "1 h earlier" for arriving by neither. It now says "1 h early" and "between 16:00 and 17:00". |
+| redesign | Both of us had begun the reworked picker. Theirs is the base; from here come its row of hours and the one rule for leaving and arriving. "Arrive by" was joined by them. |
+| lead | For arriving, a range means the same as for leaving, both ways. That ends "1 h early" and the wording two readers stumbled over. |
 
 Learned: a check that relies on the page's first view breaks when that view changes. The checks of the slider and of the grey now set their own view.

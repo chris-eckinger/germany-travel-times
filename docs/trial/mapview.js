@@ -360,7 +360,7 @@ export function createMapView(container, handlers) {
       if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
       const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
       for (let at = 0; at < pixels.length; at++) pixels[at] = inkOfTile[tiles[at]];
-      context.putImageData(image, 0, 0); this.showPicture(box);
+      context.putImageData(image, 0, 0); if (sorted.lines) context.drawImage(sorted.lines, 0, 0); this.showPicture(box);
     },
     // The same with two of them: the pixels of `own` say which of the tiles pass (passing[number]), those of `base` what colour they have then. A tile of `base` with the
     // number `waiting` keeps its colour, one that does not pass gets that of the number `rest`.
@@ -373,6 +373,29 @@ export function createMapView(container, handlers) {
       context.putImageData(image, 0, 0); this.showPicture(box);
     },
     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
+    // Wide tiles, sorted like in paintStamps for recolourTiles: every pixel gets the number of its tile plus one. layers: as in paintHexagons, with that number in the place of
+    // the colour. Each tile is filled row by row, a little widened as with the stamps. The lines between tiles do not depend on the hour: they are drawn once, on a canvas of their own.
+    sortHexagons(box, layers, lineStyle) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom), numbers = new Uint32Array(width * height), widened = 0.4;
+      const across = new Float64Array(16), down = new Float64Array(16);
+      for (const layer of layers) for (const [tile, [corners]] of layer) {
+        const count = corners.length / 2; let highest = Infinity, lowest = -Infinity;
+        for (let corner = 0; corner < count; corner++) { across[corner] = (corners[2 * corner] - box.west) * acrossFactor - 0.5; const at = down[corner] = (top - corners[2 * corner + 1]) * downFactor - 0.5; if (at < highest) highest = at; if (at > lowest) lowest = at; }
+        for (let row = Math.max(0, Math.ceil(highest - widened)), end = Math.min(height - 1, Math.floor(lowest + widened)); row <= end; row++) {
+          const line = Math.min(lowest, Math.max(highest, row)); let from = Infinity, to = -Infinity;
+          for (let corner = 0; corner < count; corner++) {
+            const next = corner + 1 === count ? 0 : corner + 1, one = down[corner], other = down[next]; if (one < line && other < line || one > line && other > line) continue;
+            if (one === other) { from = Math.min(from, across[corner], across[next]); to = Math.max(to, across[corner], across[next]); continue; }
+            const place = across[corner] + (across[next] - across[corner]) * (line - one) / (other - one); if (place < from) from = place; if (place > to) to = place;
+          }
+          const first = Math.max(0, Math.ceil(from - widened)), last = Math.min(width - 1, Math.floor(to + widened)); if (first <= last) numbers.fill(tile + 1, row * width + first, row * width + last + 1);
+        }
+      }
+      let lines = null;
+      if (lineStyle) { lines = document.createElement("canvas"); lines.width = width; lines.height = height; this.drawLines(lines.getContext("2d"), box, layers, lineStyle); }
+      return { box, width, height, numbers, lines };
+    },
     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
     // of which one marked withoutLines gets no outlines.
     paintHexagons(box, groups, drawOutlines) {
@@ -380,7 +403,7 @@ export function createMapView(container, handlers) {
       const lineStyle = drawOutlines && drawOutlines.colour ? drawOutlines : null;
       if (lineStyle) drawOutlines = false;
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
-      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box);
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box);
       hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
       const context = hexagonCanvas.getContext("2d"), downFactor = height / (top - bottom);
       context.lineJoin = "round";
@@ -402,7 +425,13 @@ export function createMapView(container, handlers) {
       }
       // The lines of a line style go over the finished fills in a pass of their own, so that no neighbour's fill covers half a
       // line; the edge first (wider, under the line), then the line. Widths are in screen points.
-      if (lineStyle) for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
+      if (lineStyle) this.drawLines(context, box, layers, lineStyle);
+      this.showPicture(box);
+    },
+    drawLines(context, box, layers, lineStyle) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), { height, acrossFactor, perScreenPoint } = this.pictureOf(box), downFactor = height / (top - mercator(box.south)), batch = 300; context.lineJoin = "round";
+      for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
         if (!colour) continue;
         context.strokeStyle = colour; context.lineWidth = lineWidth * perScreenPoint;
         for (const layer of layers) for (const list of layer.withoutLines ? [] : layer.values()) for (let first = 0; first < list.length; first += batch) {
@@ -416,7 +445,6 @@ export function createMapView(container, handlers) {
           context.stroke();
         }
       }
-      this.showPicture(box);
     },
     // Draws a line around the marked tiles as one area, over the picture just painted. isSmall: per tile 1 for the smaller size, or null.
     paintFrame(box, marks, longitudesE7, heights, cornersOfTile, isSmall, resolution) {

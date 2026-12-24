@@ -4,6 +4,7 @@
 
 // Example places in several countries, none of them special: [longitude, latitude] of a main station.
 const TOWNS = {
+  Frankfurt: [8.6632, 50.1071], Amsterdam: [4.9003, 52.3791], Malmö: [13.0007, 55.6092],
   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
   Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
 };
@@ -14,7 +15,7 @@ const TOWNS = {
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
-  newdesign: { places: ["Göttingen", "Praha"], point: ".nd-lines" },
+  newdesign: { places: ["Kassel", "Leipzig", "Hannover"], point: ".nd-lines" },
   night: { places: ["Praha"], tap: [[15.77, 50.03]], point: CARD },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
   level: { places: [], now: "Your places are kept.", point: "#placesSection", needs: { most: 0 } },
@@ -23,6 +24,7 @@ export const GUIDES = {
   resultmaps: { places: ["Köln"], point: "#searchInput" },
   when: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1 } },
   whenplace: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1, on: "laptop" } },
+  leaveby: { places: ["Frankfurt", "Amsterdam", "Malmö"], set: { kindOfDay: "friday" }, tap: [[10.00792, 53.55275]], point: "#tripLines", needs: { least: 1, most: 12, mostOnPhone: 6 } },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));

@@ -17,9 +17,9 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
   }, KEY);
   const hours = (first, last) => Array.from({ length: (last - first + 24) % 24 + 1 }, (_, at) => (first + at) % 24).sort((a, b) => a - b), same = (one, list) => one.counts.join() === list.join();
   const around = (now, middle, spread) => same(now, spread >= 12 ? hours(0, 23) : hours((middle - spread + 24) % 24, (middle + spread) % 24)) && now.middle === middle && now.isMarked && now.off < 0.03 && now.band === Math.min(9, 2 * spread + 1);
-  const open = async (size, kept, isArrivingReady) => {
+  const open = async (size, kept) => {
     const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, ...(engine === "firefox" ? {} : { isMobile: true }) } : { viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message));
-    await context.route((url) => !address.includes(url.hostname), (route) => route.abort()); if (isArrivingReady) await context.route((url) => address.includes(url.hostname) && /main\.js$/.test(url.pathname), async (route) => { const answer = await route.fetch(); return route.fulfill({ response: answer, body: (await answer.text()).replace(/const arriveWhyNot = \(\) => "[^"]*"/, 'const arriveWhyNot = () => ""') }); });
+    await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
     await tab.goto(address); await ready(tab); await tab.evaluate(([key, kept]) => localStorage.setItem(key, JSON.stringify(kept)), [KEY, kept]); await tab.goto("about:blank"); await tab.goto(address + ON); await ready(tab); await settled(tab);
     await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); }); await tab.locator('[aria-controls="nd-when"]').first().click(); await tab.waitForTimeout(500); return tab;
   };
@@ -53,8 +53,9 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
       check(say("Now sets day and hour, and is not a state"), around(now, Number(moment.hour), 0) && now.day === ({ Fri: "friday", Sat: "saturday", Sun: "sunday" }[moment.weekday] || "weekday") && now.tab === "Leave at", now);
       now = await icon(tab, "Morning"); await icon(tab, "Single hours"); for (const hour of ["17", "18"]) await tab.locator(".whenMore .hourButtons button", { hasText: hour }).click(); await settled(tab); now = await look(tab); check(say("single hours with a gap"), same(now, [6, 7, 8, 9, 10, 17, 18]) && now.range === "7 single hours" && /from 6:00 to 10:59, or from 17:00 to 18:59/.test(now.words), now);
       await tab.reload(); await ready(tab); await settled(tab); now = await look(tab); check(say("the hours are there after a reload"), same(now, [6, 7, 8, 9, 10, 17, 18]), now); await tab.context().close();
-      const arriving = await open(size, { places: [BERLIN], when: { hours: [16, 17, 18] } }, true); now = await press(arriving, "whenTabs", "Arrive by"); check(say("arriving: the same hours, both ways"), around(now, 17, 1) && now.isArriving && /^Arriving from 16:00 to 18:59/.test(now.words), now);
+      const arriving = await open(size, { places: [BERLIN], when: { hours: [16, 17, 18] } }); now = await press(arriving, "whenTabs", "Arrive by"); check(say("arriving: the same hours, both ways"), around(now, 17, 1) && now.isArriving && /^Arriving from 16:00 to 18:59/.test(now.words), now);
       await swing(arriving, 7); now = await finish(arriving); check(say("arriving: over midnight"), around(now, 0, 1) && now.isArriving && /from 23:00 to 1:59/.test(now.words), now); now = await icon(arriving, "Except night"); check(say("an icon sets only hour and range, not back to leaving"), now.isArriving && same(now, hours(6, 20)), now);
+      await push(arriving, 1, true); now = await press(arriving, "whenDays", "Friday"); check(say("a day without times of arrival: back to leaving, with the same hours"), !now.isArriving && now.tab === "Leave at" && around(now, 13, 1) && /^Setting off/.test(now.words), now); await press(arriving, "whenDays", "Mon"); await press(arriving, "whenTabs", "Arrive by"); await icon(arriving, "Except night");
       now = await press(arriving, "whenTabs", "Leave at"); check(say("and back to leaving, with the same hours"), !now.isArriving && same(now, hours(6, 20)), now); await arriving.context().close();
     }
     // A real finger, thrown, caught and held: only Chromium lets a script do that.
