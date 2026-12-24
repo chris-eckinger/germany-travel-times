@@ -34,7 +34,7 @@ export function lastTripOf(flat, direction, isLikeTomorrow, start = 0, end = 0) 
   let last = null, next = null, most = 0;
   for (let at = 0; at + 1 < steady.length; at++) {
     const gap = steady[at + 1][0] - steady[at][0], ofNight = Math.min(steady[at + 1][0] + start * HOUR, MORNING) - Math.max(steady[at][0] + start * HOUR, MIDNIGHT);
-    if (ofNight >= HOUR && gap >= GAP_WORTH_SECONDS && gap > most) { most = gap; last = steady[at]; next = steady[at + 1]; }
+    if (steady[at][0] + start * HOUR < NIGHT_END && ofNight >= HOUR && gap >= GAP_WORTH_SECONDS && gap > most) { most = gap; last = steady[at]; next = steady[at + 1]; }
   }
   if (!last) {
     // All night only where trips are known to leave through the whole night.
