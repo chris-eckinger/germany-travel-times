@@ -20,7 +20,7 @@ import { inflate, openKeptSearches } from "./keptsearches.js";
 import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
 import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
-import { readTimes } from "./shorttimes.js";
+import { placesOfTimes, readTimes } from "./shorttimes.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
@@ -51,7 +51,7 @@ async function shapeOf(region) {
   const loading = (async () => {
     await h3Ready; await myTurn();
     try {
-      const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+      const bytes = await unpackStream(await containerOf(index.regions[region].shape || index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
       let position = 0, last7 = -1, last8 = -1;
       for (let tile = 0; tile < count; tile++) {
         position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
@@ -144,7 +144,7 @@ function nearestOf({ count, offsets, stations }, needs) {
   for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]], needs);
   return firstStation;
 }
-// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
+// Where the tiles of a class lie and which size they have needs only the file with its shapes: the page can draw them long before their walks are here.
 async function sendOutline(region, name) {
   const shape = await shapeOf(region); if (sent.has(region + name)) return;
   const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
@@ -209,9 +209,14 @@ function fillDirectWalk(place, walks, block, kinds, directWalk) {
 let floor = 0;
 const room = (bytes) => { const pointer = engine.allocate(Math.max(16, bytes)); if (!pointer) throw new Error("too little memory"); return pointer; };
 // The times at the stations of a region for keeping: the short form (shorttimes.js) with two numbers before it, compressed.
-async function pack({ place, region, stations, numbers, bytes: short }) {
+async function pack({ place, region, stations, numbers, bytes: short, isPart }) {
   const bytes = new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), new Uint32Array([stations, numbers]), short)).arrayBuffer()); release(short);
-  postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+  postMessage({ type: "packed", place, region, bytes, isPart }, [bytes.buffer]);
+}
+// A part of a search kept on mobile data (regionmap.js, takePart), back in the form in which the search hands it over.
+async function unpackPart({ place, region, packed }) {
+  const buffer = await inflate(packed), [stations] = new Uint32Array(buffer, 0, 1), bytes = new Uint8Array(buffer.slice(8)), { counts, starts } = placesOfTimes({ stations, bytes });
+  postMessage({ type: "unpackedPart", place, region, counts, bytes, starts }, [counts.buffer, bytes.buffer, starts.buffer]);
 }
 async function unpack(packed) {
   const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2);
@@ -317,6 +322,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
+  if (type === "unpackPart") { const { place } = event.data; unpackPart(event.data).catch(() => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
   if (type === "summits") { joinSummits(index, event.data.found); return; }

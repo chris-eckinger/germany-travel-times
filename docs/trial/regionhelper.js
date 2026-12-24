@@ -2,7 +2,7 @@
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
 import { settings } from "./settings.js";
-import { fetchDataFile, noteUsualSpeed, onTrickling, release, releaseDataFile } from "./data.js";
+import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
 import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
 import { withWalks } from "./regions.js";
@@ -275,6 +275,7 @@ const jobs = {
 // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
 // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
 let earlier = Promise.resolve();
+onLoading((loaded) => self.postMessage({ loaded }));
 self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
 async function work(data) {
   try {

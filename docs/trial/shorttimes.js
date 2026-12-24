@@ -38,3 +38,10 @@ export function readTimes({ stations, numbers, bytes }) {
   }
   return { counts, pairs };
 }
+// Where the bytes of each station begin, and how many pairs it has, without the times themselves.
+export function placesOfTimes({ stations, bytes }) {
+  const counts = new Uint32Array(stations), starts = new Uint32Array(stations + 1); let at = 0;
+  const skip = () => { const isOdd = bytes[at] & 1; while (bytes[at++] > 127); return isOdd; }, count = () => { let number = 0, shift = 0, byte; do { byte = bytes[at++]; number |= (byte & 127) << shift; shift += 7; } while (byte > 127); return number; };
+  for (let station = 0; station < stations; station++) { for (let left = counts[station] = count(); left > 0; left--) { skip(); if (skip()) at++; } starts[station + 1] = at; }
+  return { counts, starts };
+}

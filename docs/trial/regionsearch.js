@@ -20,13 +20,13 @@
 //   With list (a number) the preparation of the list is kept: a later search with the same list needs no places and goes straight to the
 //        regions asked for. selected: only these places, by their positions.
 //   in:  { type: "forgetList", list }
-//   With restWaits all regions but firstRegions wait:
+//   With restWaits all regions but firstRegions wait; after restAfter milliseconds without work the helpers go until something is asked:
 //   in:  { type: "theRest", identifier, regions }    these are wanted now; without regions all
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data.js";
 import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
 import { gapsAround } from "./directwalk.js";
 
@@ -40,6 +40,7 @@ const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryByt
 
 async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
 
+onLoading((bytes) => report({ type: "arrived", bytes }));
 // The memory of an engine never shrinks. One region (London and around) needs three to four times that of the others and would leave every helper it
 // passes that large, so a helper that has grown beyond FRESH_ABOVE gets a new worker once the times of such a region are handed over. Ended workers give
 // their memory back at once; an engine merely let go of stays in WebKit for many seconds.
@@ -51,6 +52,7 @@ function startHelper() {
   const begin = () => {
     worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }); worker.onerror = failAll;
     worker.onmessage = ({ data }) => {
+      if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
       if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
       const { resolve, reject, isDoneWith } = waiting.get(data.id); waiting.delete(data.id);
       if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
@@ -459,7 +461,18 @@ async function searchProfiles(message) {
   // message.restWaits: the regions beyond message.firstRegions wait until the page asks for them (theRest), for some or for all.
   const later = new Set(order); for (const region of message.restWaits ? regionsInOrder({ ...message, onlyRegions: true }, []) : order) later.delete(region);
   const takeAsked = () => { const asked = askedLater.get(identifier), taken = !asked ? [] : asked.isAll ? [...later] : regionsInOrder({ firstRegions: [...asked.regions], onlyRegions: true }, []).filter((region) => later.has(region)); for (const region of taken) later.delete(region); return taken; };
-  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await new Promise((resolve) => goOn.push(resolve)); } };
+  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await idle(); } };
+  // Nothing asked for a while (message.restAfter): the helpers go and give their memory back. What is known of the crossings stays, so later regions need no new start.
+  let isAtRest = () => true;
+  const idle = async () => {
+    const begun = performance.now(); let isTold = false;
+    const timer = message.restAfter ? setInterval(() => {
+      if (!isAtRest()) return;
+      if (!isTold) { isTold = true; postMessage({ type: "atRest", identifier }); }                        // all that was handed over is final: the page may keep it
+      if (performance.now() - begun >= message.restAfter) { for (const helper of helpers) helper.end(); helpers = []; }
+    }, Math.min(1000, message.restAfter)) : 0;
+    await new Promise((resolve) => goOn.push(resolve)); clearInterval(timer); await wakeHelpers();
+  };
   // An object and not variables: WebKit (Safari, every browser on an iPhone) at times went on with the former value of a variable in aroundSets once it
   // had compiled isNow, so that half of the regions were never asked for and the page never finished. See also the end of aroundSets.
   const table = { values: joins.size ? null : await afterTable(direction, access, given), isAnswered: false };          // values: the newest answer of the shared table
@@ -491,6 +504,7 @@ async function searchProfiles(message) {
       for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
       waiting.sort((one, other) => order.indexOf(one) - order.indexOf(other)); fill();
     };
+    isAtRest = () => table.isAnswered && !owners.size && !working.size;
     // A region asked for while the table is still being asked begins like the others; a joined one after the last answer.
     const doOwn = (regions) => Promise.all(regions.map((region) => doRegion(helperOfUnit(region), region))), own = order.filter((region) => joins.has(region)), firstOwn = own.filter((region) => !later.has(region)), laterOwn = [];
     const rest = untilAsked((regions) => { laterOwn.push(...regions.filter((region) => joins.has(region))); fill(); if (table.isAnswered) return doOwn(laterOwn.splice(0)); }).catch(failed);

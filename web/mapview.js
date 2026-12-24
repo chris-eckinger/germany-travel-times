@@ -1,6 +1,7 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
 import { settings } from "./settings.js";
+import { bringStyle, openStreets } from "./streets.js";
 import { mercatorHeight } from "./tiles.js";
 
 const maplibregl = globalThis.maplibregl;
@@ -12,12 +13,20 @@ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.or
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
 // handlers: { onSelect(latitude, longitude, byRestingFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
+// A colour as the four bytes of a pixel; 0: tiles of this colour are left out.
+function inkOf(colour) {
+  if (!colour) return 0;
+  const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number);
+  return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0;
+}
+
 export function createMapView(container, handlers) {
   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
   const probe = document.createElement("canvas");
   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
+    transformRequest: openStreets(maplibregl, settings.mapStyleAddress, handlers.onBackground),
     maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -174,17 +183,8 @@ export function createMapView(container, handlers) {
   map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
-  // The background map. The page works without it, so a failure only switches the note on.
-  (async () => {
-    const control = new AbortController(), timer = setTimeout(() => control.abort(), settings.mapStyleWaitMilliseconds);
-    try {
-      const response = await fetch(settings.mapStyleAddress, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
-      if (!response.ok) throw new Error("status " + response.status);
-      const style = await response.json();
-      map.setStyle(style, { diff: false });
-      handlers.onBackground(true);
-    } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
-  })();
+  // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
+  bringStyle(settings.mapStyleAddress, handlers.onBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
 
   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
@@ -278,13 +278,13 @@ export function createMapView(container, handlers) {
     // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
     // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
+    // colourList null: nothing is shown; the numbers themselves are painted, one byte per pixel, and returned as { box, numbers } for recolour.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
-      hexagonCanvas.width = width; hexagonCanvas.height = height;
-      const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
-      const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
-        const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
+      if (colourList) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : new Uint8Array(width * height).fill(255);
+      const inks = colourList ? colourList.map(inkOf) : null;
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
       if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
       let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
@@ -321,8 +321,8 @@ export function createMapView(container, handlers) {
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
         for (let number = 0; number < tilesNow.length; number++) {
           const tile = tilesNow[number];
-          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
-          if (!ink) continue;
+          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers[tile];
+          if (inks && !ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];
             if (row < 0 || row >= height) continue;
@@ -331,9 +331,20 @@ export function createMapView(container, handlers) {
           }
         }
       }
+      if (!colourList) return { box, width, height, numbers: pixels, image: null };
       context.putImageData(image, 0, 0);
       this.showPicture(box);
       return found.length;
+    },
+    // The picture of paintStamps in other colours, without looking at a single tile: every pixel goes through a small table (as in the display of
+    // CT images, where moving the window leaves the values alone). colourList: per number its colour; the number 255 is a pixel without a tile.
+    recolour(sorted, colourList) {
+      const { box, width, height, numbers } = sorted, context = hexagonCanvas.getContext("2d"), table = new Uint32Array(256);
+      colourList.forEach((colour, number) => { table[number] = inkOf(colour); });
+      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
+      for (let at = 0; at < pixels.length; at++) pixels[at] = table[numbers[at]];
+      context.putImageData(image, 0, 0); this.showPicture(box);
     },
     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,

@@ -36,11 +36,13 @@ const check = (name, passed, detail) => { outcomes.push(Boolean(passed)); consol
   let now;
   await visit(); await calculating(); now = await look(); check("a first visit starts as always, and the mark lies there while it calculates", !now.mode.isCareful && now.mark === "1" && !now.note, now);
   await finished(); now = await look(); check("the mark is gone once all is calculated", !now.mark && !now.kept, now);
+  // The page's own reload (a changed setting, the loader of index.html) in the middle of a calculation is no closure.
+  await visit(); await calculating(); await page.evaluate(() => { location.reload(); }); await page.waitForTimeout(3000); now = await look(); check("the page loading itself anew while it calculates is no closure", !now.mode.isCareful && !now.kept && !now.note, now);
   await visit({ mark: "1", longRun: true }); await calculating(); now = await look();
   check("after the browser ended the page it calculates the careful way, with the same places and one sentence", now.mode.isCareful && now.mode.isAfterClosure && now.mark === "careful" && now.places === "Berlin,Hamburg" && /closed the page/.test(now.note) && !now.at.includes("classic"), now);
   await finished(); await page.waitForTimeout(6000); now = await look(); check("the careful visit finishes, is noted as good, and the sentence leaves", !now.mark && now.kept.isWell && !now.note, now);
   await visit(); await finished(); now = await look(); check("the next visit is as always again", !now.mode.isCareful && !now.note, now);
-  await visit({ mark: "1" }); await finished(); await visit(); now = await look(); check("ended a second time within a week: careful also after a good visit, without a word", now.mode.isCareful && !now.mode.isAfterClosure && !now.note, now);
+  await visit({ mark: "1" }); await finished(); await visit(); await calculating(); now = await look(); check("ended a second time within a week: careful also after a good visit, without a word", now.mode.isCareful && !now.mode.isAfterClosure && !now.note, now);
   await visit({ daysAgo: 31 }); now = await look(); check("30 days later as always", !now.mode.isCareful, now);
   await visit({ mark: "careful" }); await page.waitForURL(/classic/, { timeout: 10000 }).catch(() => {}); now = await look();
   check("the careful way ended too: the previous version, with the places", now.at.startsWith("/classic/") && await page.evaluate((key) => (JSON.parse(localStorage.getItem("germany-travel-times-v1")) || { places: [] }).places.length === 2 && sessionStorage.getItem(key + "-stopped") === "1", key), now);
