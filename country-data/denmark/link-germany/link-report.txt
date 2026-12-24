@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of denmark: 139; of denmark: 220
 
-== weekday: trips touching the common stations: germany 21,587, denmark 18,427
+== weekday: trips touching the common stations: germany 21,658, denmark 18,427
   matched trips by line (germany, denmark): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail ECE 75 = ECE: 16, 3, 1, 480  *
     one kept, rail RB66 = 030: 22, 4, 0, 120  *
@@ -34,7 +34,7 @@ stations of germany within 500 m of one of denmark: 139; of denmark: 220
        1  germany's feed, partly inside denmark: rail BTE (BahnTouristikExpress)
        1  denmark's feed, partly inside germany: rail 083 (Snälltåget AB)
 
-== friday: trips touching the common stations: germany 21,881, denmark 18,765
+== friday: trips touching the common stations: germany 21,948, denmark 18,765
   matched trips by line (germany, denmark): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail ECE 75 = ECE: 16, 3, 1, 480  *
     one kept, rail RB66 = 030: 22, 4, 0, 120  *
@@ -220,8 +220,8 @@ stops without a partner, inside the other country or in one without a file, with
   run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 12:53 > Görlitz Bahnhof 14:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 14:47 > Pirna Bahnhof 15:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
   run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 18:47 > Pirna Bahnhof 19:33 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Buxtehude, Buxtehude 15:46 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 12:02 > Hamburg, Elbgaustraße 12:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
-  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 16:02 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 11:58 > Pinneberg 13:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
   one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 15:58 > Pinneberg 17:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:03 > Hamburg, Hasselbrook 15:37 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
@@ -270,8 +270,8 @@ stops without a partner, inside the other country or in one without a file, with
   run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 12:53 > Görlitz Bahnhof 14:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 14:47 > Pirna Bahnhof 15:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
   run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 18:47 > Pirna Bahnhof 19:33 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Buxtehude, Buxtehude 15:46 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 12:02 > Hamburg, Elbgaustraße 12:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
-  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 16:02 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 11:58 > Pinneberg 13:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
   one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 15:58 > Pinneberg 17:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
   one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:03 > Hamburg, Hasselbrook 15:37 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
@@ -285,7 +285,7 @@ stops without a partner, inside the other country or in one without a file, with
   600 s between, longer than a seam: germany RE1 (800155 DB Regio AG Nordost) Büchen, Büchen 9:06 > Hamburg, Hamburg Hbf 9:38 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
   420 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 8:53 > Hamburg, Hamburg Hbf 9:41 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
   other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
-== friday: 14 joined trips with 142 hops take the place of 26 trips of germany and 34 of denmark; 106 hops not covered; places where the joined trip changes station 0; 1,632 bytes
+== friday: 14 joined trips with 142 hops take the place of 26 trips of germany and 34 of denmark; 106 hops not covered; places where the joined trip changes station 0; 1,640 bytes
 
 == saturday: trips per border section, both directions (germany's feed, denmark's feed, joined)
   bus      0   18    18   Flensburg - Padborg St. (togbus)
@@ -327,7 +327,7 @@ stops without a partner, inside the other country or in one without a file, with
   run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) Warnemünde 10:53 > München Hbf 21:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
   540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 5:53 > Hamburg, Hamburg Hbf 6:41 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
   120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 6:16 > Hamburg, Hamburg Hbf 6:48 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
-== saturday: 13 joined trips with 141 hops take the place of 27 trips of germany and 29 of denmark; 99 hops not covered; places where the joined trip changes station 0; 1,608 bytes
+== saturday: 13 joined trips with 141 hops take the place of 27 trips of germany and 29 of denmark; 99 hops not covered; places where the joined trip changes station 0; 1,592 bytes
 
 == sunday: trips per border section, both directions (germany's feed, denmark's feed, joined)
   bus      0   16    16   Flensburg - Padborg St. (togbus)
