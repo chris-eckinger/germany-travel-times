@@ -1,0 +1,380 @@
+diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
+index 0a3c0e1b..f28956ac 100644
+--- a/checks/site/trial_guide_check.js
++++ b/checks/site/trial_guide_check.js
+@@ -43,7 +43,7 @@ const SEEN = {};
+       return { isMarked: !selector || Boolean(one && one.classList.contains("pointedAt")), isThere: !selector || Boolean(one && one.checkVisibility() && box.top >= 0 && box.top < innerHeight - 10 && (one.contains(top) || top === one)), places: germanyTravelTimes.state.places.map((place) => place.name).join(), strip: Math.round(strip.height), words: one ? one.innerText.replace(/\s+/g, " ").slice(0, 170) : "", isBusy: Boolean(document.getElementById("trialStripShow")) }; }, guide.point || "");
+     if (pictures) await tab.screenshot({ path: path.join(pictures, size + "-" + entry.key + ".png") });
+     const [where, words] = WORDS[entry.key] || [], said = where ? await tab.evaluate((where) => { const one = document.querySelector(where); return one ? one.innerText.replace(/\s+/g, " ") : ""; }, where) : "", isSaid = (!where || words.test(said)) && (!SEEN[entry.key] || await tab.evaluate(SEEN[entry.key]));
+-    const during = await kept(); check(entry.key, isSaid && seen.isMarked && seen.isThere && !seen.isBusy && seen.places === guide.places.join() && during === before && errors.length === errorsBefore, [isSaid ? "" : "NOT SAID: " + said.slice(0, 200), seen.isMarked ? "" : "NOT OUTLINED", seen.isThere ? "" : "NOT IN VIEW", seen.isBusy ? "STILL BUSY" : "", during === before ? "" : "KEPT: " + during, ...errors.slice(errorsBefore), "strip " + seen.strip + " px", seen.words].filter(Boolean).join("; "));
++    const during = await kept(); check(entry.key, isSaid && seen.isMarked && seen.isThere && !seen.isBusy && (guide.list ? seen.places.split(",").length >= 7 : seen.places === guide.places.join()) && during === before && errors.length === errorsBefore, [isSaid ? "" : "NOT SAID: " + said.slice(0, 200), seen.isMarked ? "" : "NOT OUTLINED", seen.isThere ? "" : "NOT IN VIEW", seen.isBusy ? "STILL BUSY" : "", during === before ? "" : "KEPT: " + during, ...errors.slice(errorsBefore), "strip " + seen.strip + " px", seen.words].filter(Boolean).join("; "));
+     await tab.click("#trialStripClose"); await tab.waitForTimeout(300);
+   }
+   const after = await tab.evaluate(() => germanyTravelTimes.state.places.map((one) => one.name).join() + " " + germanyTravelTimes.state.kindOfDay + " " + germanyTravelTimes.state.direction); check("afterwards the own places and choices are back", after === before, after + " / " + before);
+diff --git a/checks/site/week_list_check.js b/checks/site/week_list_check.js
+new file mode 100644
+index 00000000..07865eca
+--- /dev/null
++++ b/checks/site/week_list_check.js
+@@ -0,0 +1,46 @@
++// Browser check of the trial "weeklist" (web/listweek.js): node checks/site/week_list_check.js <served folder> <page in it> [laptop|phone] [list=esn-germany] [spots=10] [days=friday,saturday,sunday] [trip=longest]
++// list=abroad: eight places in six countries with different weights, "to the places".
++// The box of a long list says for another day what the map itself says once that day is chosen: hour by hour and as the average.
++const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path");
++const [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.some((option) => ["laptop", "phone"].includes(option)) || options.includes(one)), said = (name, usual) => (options.find((one) => one.startsWith(name + "=")) || "=" + usual).split("=")[1], shots = process.env.SHOTS;
++const list = said("list", "esn-germany"), across = said("trip", ""), days = said("days", "friday,saturday,sunday").split(",");
++const SPOTS = [["Fulda", 50.5547, 9.684], ["Potsdam", 52.391, 13.067], ["Winterberg", 51.195, 8.534], ["Husum", 54.476, 9.055], ["Uckermark", 53.2, 13.7], ["Hamburg", 53.553, 10.006], ["Konstanz", 47.659, 9.177], ["Rhoen", 50.45, 10.0], ["Prague", 50.083, 14.435], ["Emden", 53.369, 7.195]].slice(0, Number(said("spots", 10)));
++const ABROAD = [["Utrecht", 52.0893, 5.1097, 1], ["Antwerpen", 51.2172, 4.4214, 2], ["Praha", 50.0833, 14.4357, 0.5], ["Aarhus", 56.1503, 10.2045, 1], ["Lyon", 45.7606, 4.8594, 3], ["Odense", 55.4018, 10.3862, 1], ["Dijon", 47.3233, 5.0272, 1], ["Köln", 50.943, 6.9587, 1]];
++let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
++(async () => {
++  const server = await serve(path.resolve(folder)), browser = await chromium.launch();
++  for (const size of sizes) {
++    const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36" } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(), errors = [];
++    tab.on("pageerror", (error) => errors.push(error.message)); let bytes = 0; tab.on("requestfinished", async (request) => { try { bytes += (await request.sizes()).responseBodySize; } catch (error) { /* a worker that has gone */ } });
++    if (list === "abroad") { await tab.goto(address + page + "../nothing-here").catch(() => {}); await tab.evaluate((places) => localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places, direction: "to", kindOfDay: "weekday" })), ABROAD.map(([name, latitude, longitude, weight]) => ({ name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }))); }
++    await tab.goto(address + page + "#trials=1&weeklist=on" + (list === "abroad" ? "" : "&list=" + list) + (across ? "&trip=" + across : ""));
++    await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() > 5, null, { timeout: 200000 });
++    await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); });
++    const done = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && !germanyTravelTimes.regionMap.searchesLeft() && !germanyTravelTimes.regionMap.describeList(), null, { timeout: 400000 }); };
++    await done(); console.log(size + ": " + await tab.evaluate(() => germanyTravelTimes.countedPlaces()) + " places, " + (bytes / 1e6).toFixed(1) + " MB");
++    const choose = (latitude, longitude) => tab.evaluate(async ([latitude, longitude]) => { const close = document.querySelector("#selectionClose"); if (!document.querySelector("#selectionCard").hidden) close.click(); germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 9 }); }, [latitude, longitude]);
++    const tap = async ([, latitude, longitude]) => { await choose(latitude, longitude); await tab.waitForTimeout(500); await done(); const at = await tab.evaluate(([latitude, longitude]) => { const { x, y } = germanyTravelTimes.map.project([longitude, latitude]), box = germanyTravelTimes.map.getCanvas().getBoundingClientRect(); return [box.x + x, box.y + y]; }, [latitude, longitude]); const from = Date.now(); if (size === "phone") await tab.touchscreen.tap(...at); else await tab.mouse.click(...at); return from; };
++    const rows = () => tab.evaluate(() => (document.querySelector("#weekBox") && !document.querySelector("#weekBox").hidden ? [...document.querySelectorAll("#weekBox .weekRow")].map((row) => ({ isHere: !row.classList.contains("isComing"), isNow: row.classList.contains("isNow"), time: row.querySelector(".weekTime").lastChild.textContent, titles: [...row.querySelectorAll("[data-hour]")].map((field) => field.title) })) : []));
++    const cardTime = () => tab.evaluate(() => document.querySelector("#selectionValues").innerText.replace(/\s+/g, " ").slice(0, 60));
++    const stories = [], waits = [], before = bytes;
++    for (const spot of SPOTS) {
++      const from = await tap(spot), seen = {}; let all = [];
++      for (;;) { all = await rows(); all.forEach((row, at) => { if (row.isHere && !seen[at]) seen[at] = (Date.now() - from) / 1000; }); if ((all.length === 4 && all.every((row) => row.isHere)) || Date.now() - from > 150000) break; await tab.waitForTimeout(100); }
++      const isWhole = all.length === 4 && all.every((row) => row.isHere); check(`${size}: ${spot[0]}: four rows`, isWhole, "seconds after the tap " + Object.values(seen).map((one) => one.toFixed(1)).join(", ") + "; " + all.map((row) => row.time.split(": ").pop()).join(", ") + "; card: " + await cardTime());
++      if (isWhole) { stories.push({ spot, all }); waits.push(Math.max(...Object.values(seen))); } if (shots) await tab.screenshot({ path: `${shots}/weeklist-${size}-${spot[0]}.png` });
++    }
++    waits.sort((one, other) => one - other); console.log(`${size}: all four days, seconds after the tap: median ${(waits[waits.length >> 1] || 0).toFixed(1)}, longest ${(waits[waits.length - 1] || 0).toFixed(1)}; loaded meanwhile ${((bytes - before) / 1e6).toFixed(1)} MB; ` + await tab.evaluate(() => JSON.stringify(germanyTravelTimes.regionMap.listWeek.times.slice(0, 6))));
++    for (const [at, kind] of ["weekday", "friday", "saturday", "sunday"].entries()) {
++      if (at && !days.includes(kind)) continue;
++      if (at) { await tab.evaluate((kind) => { const label = { friday: "Friday", saturday: "Saturday", sunday: "Sunday" }[kind]; [...document.querySelectorAll(".segments button")].find((button) => button.textContent === label).click(); }, kind); await done(); }
++      let hours = 0, other = 0, count = 0; const wrong = [];
++      for (const { spot, all } of at ? stories : stories.slice(0, 3)) {
++        await tap(spot); await tab.waitForFunction((at) => { const row = document.querySelectorAll("#weekBox .weekRow")[at]; return row && row.classList.contains("isNow") && !row.classList.contains("isComing"); }, at, { timeout: 200000 }); const now = (await rows())[at]; count++;
++        now.titles.forEach((title, hour) => { hours++; if (title !== all[at].titles[hour] || !title) { other++; if (wrong.length < 4) wrong.push(spot[0] + ": " + title + " / " + all[at].titles[hour]); } }); if (now.time !== all[at].time) wrong.push(spot[0] + ": average " + now.time + " / " + all[at].time);
++      }
++      check(`${size}: ${kind}: the row is what the map says on that day`, !wrong.length, `${count} spots, ${hours} hours, ${other} different ${wrong.join("; ")}`);
++    }
++    check(`${size}: no script errors`, !errors.length, errors.slice(0, 2).join(" / ")); await context.close();
++  }
++  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/web/listweek.js b/web/listweek.js
+new file mode 100644
+index 00000000..4b2de69a
+--- /dev/null
++++ b/web/listweek.js
+@@ -0,0 +1,73 @@
++// The other kinds of day of one spot for a long list of places (trial "weeklist"). A search from every place would be 49 for each day. The trips between the
++// spot and all places are also those of one search that has the spot as its place and goes the other way round: the trips are the same, and an hour is
++// still the one in which one sets out, whoever does. So a day is one search, whatever the length of the list.
++//     want({ tile, jobs: one per kind of day, with the direction of the map, places: [{ key }] } or null)
++//     hoursOf(kind)         Map place key -> 24 minutes, or null while they are not there
++//     stateOf(kind)         "here", "coming" or "failed"
++// Of what the search hands over only the stations beside the places are kept: a few hundred, not all of the country.
++export function createListWeek({ searches, newSpot, dropSpot, askAccess, viewOf, mayStart, startMessage, accessFor, partOf, numberInPart, lateParts, evaluate, onChange }) {
++  const MOST_SPOTS = 20, REST_MILLISECONDS = 20000;
++  let wanted = null, spot = null, worker = null, workerView = "", running = null, isStarting = false, restTimer = 0, turn = 0;
++  const known = new Map(), failed = new Set(), times = [];                       // known: spot, view and places -> Map place key -> minutes
++  const nameOf = (job) => [wanted.tile, job.direction, viewOf(job), wanted.placesMark].join("/");
++  function end() { clearTimeout(restTimer); turn++; if (worker) worker.terminate(); worker = running = null; workerView = ""; isStarting = false; }
++  function want(next) {
++    const mark = next ? [next.tile, next.places.map(({ key }) => key).join("\n"), next.jobs.map((job) => job.direction + viewOf(job)).join()].join("/") : "";
++    if (mark === (wanted ? wanted.mark : "")) return;
++    if (running || isStarting) end();
++    wanted = next && { ...next, mark, placesMark: next.places.map(({ key }) => key).sort().join("\n") }; failed.clear();
++    if (spot && (!wanted || spot.job.tile !== wanted.tile || spot.job.direction !== turned(wanted.jobs[0]))) { dropSpot(spot); spot = null; }
++    step();
++  }
++  const turned = (job) => (job.direction === "from" ? "to" : "from");
++  function step() {
++    if (!wanted || !mayStart()) { if (running || isStarting) end(); rest(); return; }
++    if (running || isStarting) return;
++    const left = wanted.jobs.filter((job) => !known.has(nameOf(job)) && !failed.has(nameOf(job))), next = left.find((job) => viewOf(job) === workerView) || left[0]; if (!next) { rest(); return; }
++    if (!spot) { spot = newSpot({ ...next, tile: wanted.tile, direction: turned(next) }); askAccess(spot); }
++    const places = wanted.places.map(({ key }) => searches.get(key)); if (places.some((one) => !one)) return;
++    for (const one of places) if (!one.access && !one.isAccessAsked) { one.isAccessAsked = true; askAccess(one); }
++    if (!spot.access || places.some((one) => !one.access)) return;                 // step() comes again with each
++    clearTimeout(restTimer); search(next, places);
++  }
++  function rest() { clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); }
++  async function search(job, places) {
++    const name = nameOf(job), view = viewOf(job), began = performance.now(); let own = turn;
++    const fail = () => { if (own !== turn) return; end(); failed.add(name); onChange(); step(); };
++    if (workerView !== view) {
++      end(); own = turn; isStarting = true; onChange();
++      try {
++        const message = await startMessage(job); if (own !== turn) return;
++        worker = new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }); workerView = view; worker.postMessage(message);
++      } catch (error) { fail(); return; }
++      isStarting = false;
++    }
++    // The stations beside the places, each once, and where each place finds its own among them.
++    const numbers = new Map(), rows = places.map((one) => { const { stations, seconds } = accessFor(one); return { position: one.position, isHome: one.isHome, seconds, stations: stations.map((station) => { if (!numbers.has(station)) numbers.set(station, numbers.size); return numbers.get(station); }) }; });
++    const byPart = new Map(), pieces = new Array(numbers.size); for (const [station, at] of numbers) { const part = partOf(station); if (!byPart.has(part)) byPart.set(part, []); byPart.get(part).push([numberInPart(station), at]); }
++    running = { job }; onChange();
++    worker.onerror = fail;
++    worker.onmessage = async ({ data }) => {
++      if (own !== turn) return; if (data.type === "failed") { fail(); return; }
++      if (data.identifier !== spot.identifier) return;
++      // A region can come a second time with better times: the last one counts.
++      if (data.type === "profiles" && data.isFinal) for (const [number, at] of byPart.get(data.region) || []) pieces[at] = { count: data.counts[number], bytes: data.bytes.slice(data.starts[number], data.starts[number + 1]) };
++      if (data.type !== "searched" || data.isStopped) return;
++      if (pieces.includes(undefined)) { fail(); return; }
++      const bytes = new Uint8Array(pieces.reduce((sum, piece) => sum + piece.bytes.length, 0)); let at = 0; for (const piece of pieces) { bytes.set(piece.bytes, at); at += piece.bytes.length; }
++      const minutes = await evaluate(spot, rows, { stations: pieces.length, numbers: pieces.reduce((sum, { count }) => sum + 2 * (count + (count & 1)), 0), bytes }).catch(() => null);
++      if (own !== turn) return; if (!minutes) { fail(); return; }
++      if (known.size > MOST_SPOTS * 3) known.delete(known.keys().next().value);
++      known.set(name, new Map(places.map((one, row) => [one.key, minutes.subarray(24 * row, 24 * row + 24)]))); times.push({ view, seconds: (performance.now() - began) / 1000, regions: byPart.size, stations: pieces.length });
++      running = null; onChange(); step();
++    };
++    const { stations, seconds } = accessFor(spot);
++    worker.postMessage({ type: "search", identifier: spot.identifier, direction: spot.job.direction, stations, seconds, firstRegions: [...byPart.keys()], onlyRegions: true, lateRegions: lateParts() });
++  }
++  const jobOf = (kind) => wanted && wanted.jobs.find((job) => job.kindOfDay === kind);
++  return {
++    want, step, times, now: () => (running ? running.job : null), isWanted: (key) => Boolean(spot && spot.key === key),
++    hoursOf: (kind) => { const job = jobOf(kind); return job ? known.get(nameOf(job)) || null : null; },
++    stateOf: (kind) => { const job = jobOf(kind); return !job ? "coming" : known.has(nameOf(job)) ? "here" : failed.has(nameOf(job)) ? "failed" : "coming"; },
++  };
++}
+diff --git a/web/main.js b/web/main.js
+index 9259e962..b52df648 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1125,7 +1125,7 @@ async function showGuide(key) {
+   if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
+   strip.isBusy = true; renderStrip(); showFinderNote("");
+   if (trialChoice(key) === entry.default) chooseTrials({ [key]: entry.options.find((option) => option.key !== entry.default).key });
+-  const examples = placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
++  const examples = guide.list ? (listOfLinkName(guide.list) || { places: [] }).places.map(({ identifierText, name }) => { const [latitude, longitude] = tiles.point(tiles.ofIdText(identifierText)); return { name, latitude: latitude / 1e7, longitude: longitude / 1e7 }; }) : placesOfGuide(guide), choose = ({ daypart, across, ...set } = {}) => { Object.assign(state, set); if (daypart) state.activeDaypart = state.dayparts.findIndex(({ name }) => name === daypart); if (across) acrossPlaces = across; };
+   const finished = async () => { for (let turn = 0; turn < 300 && !isOver(); turn++) { await pause(200); if (!state.places.length || (countedJobs.length === state.places.length && regionMap.state.isDone && !refreshWaits)) return; } };
+   try {
+     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
+@@ -1735,6 +1735,32 @@ function renderSelection() {
+ // Trial "week": the four kinds of day of the chosen spot. The day on the map is there at once; the others are searched for this spot alone (aside.js).
+ let weekAsked = false;                               // on mobile data the other days are only loaded when asked for
+ const isWeekOn = () => isOnCard("week") && state.selection && hasValues() && shares && !isComparing() && !oneTripShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
++// Trial "weeklist": the same box for more places than that, and for the longest trip. One search from the spot gives the trips of all places (listweek.js).
++const isWeekListOn = () => trialChoice("weeklist") === "on" && state.selection && hasValues() && shares && !isComparing() && !quickestShown() && !placeAlone() && (wantedJobs().length > settings.placesNamedPerTile || (longestShown() && wantedJobs().length > 1)) && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
++// One row from the hours of each place, by the rules of the map: the hour of a place without a trip counts as a whole day, and only a place that has none in any hour that counts leaves the average empty.
++function rowOfList(kind, places, hoursOf) {
++  const each = places.map(({ key }) => hoursOf(key)); if (each.some((hours) => !hours)) return { kind, minutes: null };
++  const all = places.reduce((sum, { weight }) => sum + weight, 0), none = settings.noConnectionMinutes, isLongest = longestShown(), counted = [...shares.keys()].filter((hour) => shares[hour] > 0);
++  const across = (values) => (isLongest ? Math.max(...values) : values.reduce((sum, value, at) => sum + places[at].weight * value, 0) / all);
++  const minutes = Float32Array.from({ length: 24 }, (nothing, hour) => (each.some((hours) => hours[hour] >= none) ? none : across(each.map((hours) => hours[hour]))));
++  const average = each.some((hours) => counted.every((hour) => hours[hour] >= none)) ? NaN : across(each.map((hours) => counted.reduce((sum, hour) => sum + shares[hour] * hours[hour], 0)));
++  return { kind, minutes, average };
++}
++// The day on the map comes from the map itself: the same number in the box and on the card.
++function rowOfMap(kind, places, tile) {
++  const value = valueAt(tile); if (value === null || regionMap.wholeValueAt(tile) === null) return { kind, minutes: null };
++  // Shorter lists bring the hours of every place; the map lets go of its sums by the hour there.
++  if (longestShown() || regionMap.countedAt(tile).length < places.length) return { ...rowOfList(kind, places, (key) => regionMap.hoursAt(key, tile)), average: value };
++  const minutes = Float32Array.from({ length: 24 }, (nothing, hour) => { const own = regionMap.valueForShares(tile, Array.from({ length: 24 }, (none, other) => (other === hour ? 1 : 0))); return own === own ? own : settings.noConnectionMinutes; });
++  return { kind, minutes, average: value };
++}
++function weekOfList() {
++  const { tile } = state.selection, { listWeek } = regionMap, asks = regionMap.isMetered() && !weekAsked, places = [...targetOfPlaces()].map(([key, { weight }]) => ({ key, weight })), [first] = wantedJobs();
++  const jobs = KINDS_OF_DAY.filter(({ key }) => key !== state.kindOfDay).map(({ key }) => ({ ...first, kindOfDay: key }));
++  listWeek.want(asks ? null : { tile, jobs, places });
++  const now = listWeek.now(), rows = KINDS_OF_DAY.map(({ key }) => { if (key === state.kindOfDay) return rowOfMap(key, places, tile); const hours = listWeek.hoursOf(key); return hours ? rowOfList(key, places, (place) => hours.get(place)) : { kind: key, minutes: null, state: listWeek.stateOf(key) === "failed" ? "failed" : "" }; });
++  return { rows, shares, now: state.kindOfDay, spot: tile, asks, coming: now ? "Working out " + kindLabel(now.kindOfDay) + " …" : "The other days follow when the map is finished.", onAsk: () => { weekAsked = true; renderBesideMap(); } };
++}
+ const jobsOfView = (view) => wantedJobs({ direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, changeTime: state.changeTime, ...view }).map((job) => ({ ...job, key: keyOf(job) }));
+ // The mean over the places, hour by hour; null until all are there.
+ function meanHours(jobs, hoursOf) {
+@@ -1747,7 +1773,8 @@ function renderBesideMap() {
+   if (!regionMap) return;
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [], ticket = isTicketOn() ? jobsOfView({ ticketMode: otherTicket() }) : [], isTicketHeld = ticket.length > 0 && regionMap.isMetered() && ticketFor !== state.selection.tile;
+   regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld);
++  const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderTicket(ticket, isTicketHeld);
+ }
+ // Which day is being worked out, and how far it is with several places: never a silent wait.
+ function comingText(others) {
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 3ffadb04..b6ef0fda 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -17,6 +17,7 @@ import { mercatorHeight } from "./tiles.js";
+ import { openKeptSearches, splitPieces } from "./keptsearches.js";
+ import { createKeptLists } from "./keptlists.js";
+ import { createAside } from "./aside.js";
++import { createListWeek } from "./listweek.js";
+ import { openKeptPicture, pictureFrom } from "./keptpicture.js";
+ 
+ const h3 = globalThis.h3, CLASSES = ["a", "b", "c", "s"], HOURS = 24, SPAN = 2 ** 19;       // 18 bits for the place in the region, one for the size
+@@ -305,7 +306,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     if (data.type === "profiles" && !data.isFinal) release(data.counts, data.bytes, data.starts);
+     if (data.type === "improved") for (const part of data.regions) lateParts.add(part);
+-    if (data.type === "searched" && !data.isStopped) { one.isSearched = true; state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; state.searching = null; look(); searchNext(); packWhenQuiet(); onChange("search"); aside.step(); }
++    if (data.type === "searched" && !data.isStopped) { one.isSearched = true; state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; state.searching = null; look(); searchNext(); packWhenQuiet(); onChange("search"); aside.step(); listWeek.step(); }
+   }
+   // A part of the timetables came again (regionsearch.js, aroundSets): what was worked out with times that are better now is worked out again, and
+   // stays on the map until then. Only few stations change, so they are compared one by one.
+@@ -404,6 +405,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting()) && !isLong(),
+     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
+   });
++  // Trial "weeklist": the other days of one spot for a long list. Its search stands beside the others under a name of its own and is not kept.
++  const evaluations = new Map();
++  const listWeek = createListWeek({
++    searches, newSpot: (job) => newSearch({ ...job, key: "spot|" + job.tile + "|" + job.direction }), dropSpot: (one) => { if (searches.get(one.key) === one) dropSearch(one); }, askAccess: (one) => askAccess(one), viewOf, accessFor: (one) => accessFor(one), partOf: (station) => partOfStation[station], numberInPart: (station) => numberInPart[station], lateParts: () => [...lateParts],
++    mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting()) && (!lists.describe() || !isPhone && lists.describe().tile !== undefined),      // on a computer beside the hours of the tapped spot, on a phone after them
++    startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
++    evaluate: (one, rows, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, profile, request: one.identifier }, [profile.bytes.buffer]); }),
++  });
++  const accessFor = ({ access }) => ({ stations: access.stations.map((station) => order[station]), seconds: access.seconds });
+   const firstAtLeast = (list, value) => { let low = 0, high = list.length; while (low < high) { const middle = (low + high) >> 1; if (list[middle] < value) low = middle + 1; else high = middle; } return low; };
+   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }
+   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
+@@ -444,7 +454,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
+   function forgetOldSearches() {
+     // A place just taken out of a long list is still in the sums: with its stations known it is subtracted, without them all would be worked out anew.
+-    const inSums = isLong() ? countedInView() : new Set(), spare = [...searches.values()].filter((one) => !target.has(one.key) && !inSums.has(one.key) && !aside.isWanted(one.key)).sort((first, second) => first.usedAt - second.usedAt);
++    const inSums = isLong() ? countedInView() : new Set(), spare = [...searches.values()].filter((one) => !target.has(one.key) && !inSums.has(one.key) && !aside.isWanted(one.key) && !listWeek.isWanted(one.key)).sort((first, second) => first.usedAt - second.usedAt);
+     while (spare.length && searches.size > Math.max(limits.searches, target.size)) dropSearch(spare.shift());
+   }
+   // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
+@@ -471,7 +481,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     if (isLong()) breakOff();
+     if (keptLists.want(isLong() ? jobs : null)) lists.stop(); if (kept) kept.setInUse(namesInUse());
+-    prepareSearch(); forgetOldSearches(); look(); searchNext(); aside.step();
++    prepareSearch(); forgetOldSearches(); look(); searchNext(); aside.step(); listWeek.step();
+   }
+   // The search with its timetables is only started for a place that is not kept.
+   function prepareSearch() { const next = [...target.values()].find((job) => { const one = searches.get(job.key); return one && one.isLookedUp && !one.isBegun && !isLong(); }); if (next && searchFor !== viewOf(next)) searchWorkerFor(next).catch((error) => fail(error.message || error)); }
+@@ -583,7 +593,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     if (!found) { fail("There is no tile at " + one.job.name); return; }
+     await stationsReady(); if (one.isKept) return;
+     Object.assign(one, { access: found, position: found.position, isHome: found.isHome }); announcePlace(one);
+-    searchNext(); aside.step();
++    searchNext(); aside.step(); listWeek.step();
+   }
+ 
+   // A long list: what is kept of it is taken; places and the search are only needed for the rest.
+@@ -604,9 +614,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+ 
+   const lists = createListMap({
+     isComing: (region, name) => keptLists.isComing(region, name),
+-    workers, searches, searchWorkerFor, stationsReady, placeOf, neededChunks: () => neededChunks(), rowsOf: (region) => rowsOf(region), onChange, fail, checkDone: () => checkDone(), target: () => target, watchedTiles: () => watchedTiles, restMilliseconds: isPhone ? 500 : 8000,
++    workers, searches, searchWorkerFor, stationsReady, placeOf, neededChunks: () => neededChunks(), rowsOf: (region) => rowsOf(region), onChange: (what) => { onChange(what); if (what === "search") setTimeout(listWeek.step); }, fail, checkDone: () => checkDone(), target: () => target, watchedTiles: () => watchedTiles, restMilliseconds: isPhone ? 500 : 8000,
+     chunkAt: (region, name) => { const held = chunks.get(region); return held && held[name] || null; }, isNeeded: (region, name) => { for (const [one, other] of neededChunks()) if (one === region && other === name) return true; return false; },
+-    workerNumberFor: (region) => { workerFor(region); return chunks.get(region).worker; }, accessFor: ({ access }) => ({ stations: access.stations.map((station) => order[station]), seconds: access.seconds }),
++    workerNumberFor: (region) => { workerFor(region); return chunks.get(region).worker; }, accessFor,
+   });
+   // ---- what is in view ----------------------------------------------------------------------------------------------
+   let box = null, level = 7, wantedRegions = [], heading = null;               // heading: the view a flight under way will end in
+@@ -834,7 +844,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
+   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
+   let restTimer = 0;
+-  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); aside.step(); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
++  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; if (!isMetered()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); aside.step(); listWeek.step(); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
+   // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
+   // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
+   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
+@@ -1052,6 +1062,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length) worker.postMessage(message); if (!byIdentifier(message.place)) worker.postMessage({ type: "forget", place: message.place }); });
+     else if (message.type === "picture") pictureArrived(message.found);
+     else if (message.type === "kept") { const waiting = waitingForKept.get(message.name); if (waiting) waiting.shift()(message.found); if (waiting && !waiting.length) waitingForKept.delete(message.name); }
++    else if (message.type === "atPlaces") { const take = evaluations.get(message.request); evaluations.delete(message.request); if (take) take(message.minutes); }
+     else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
+     else if (message.isPart || message.type === "unpackedPart") partArrived(message);
+     else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; partPacked(one, message.region); if (!--one.open) { releaseRaw(one); one.keptParts = null; setTimeout(keepSearch, limits.keepsAfter, one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
+@@ -1115,7 +1126,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : oneTimeAt(place.chunk, key, place.at, parts); },
+     keepOneTime(parts) { oneTimeFor = parts; },
+     waitsAt, endWalksAt, bringExample, longestNearBest,
+-    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered,
++    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), wantAside: aside.want, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, listWeek,
+     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
+     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
+diff --git a/web/settings.js b/web/settings.js
+index feb495e6..4707014c 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -240,6 +240,7 @@ export const TRIALS = [
+   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
+   { key: "overview", label: "All places and back", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under + and −" }], default: "off", look: "Zoom in until a place is out of view: a button under + and − shows all your places, and then leads back." },
+   { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
++  { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With a list of seven places or more, or by the longest trip, tap a town: all four kinds of day for the whole list." },
+   { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
+   { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
+ ];
+diff --git a/web/tileworker.js b/web/tileworker.js
+index d890c904..f0d5ce93 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -276,6 +276,18 @@ async function hours({ place: name, region, classes: [own], at, tile, profiles }
+   engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
+   postMessage({ type: "hours", place: name, tile, found: new Uint16Array(memory, out, 24).slice() });
+ }
++// The 24 hourly minutes between a spot and each place of a list (listweek.js). rows: the places, each with its stations by their numbers in profile.
++async function atPlaces({ place: name, rows, profile, request }) {
++  const place = places.get(name), walks = await walksOf(name).ready, { counts, pairs } = read(profile), entries = rows.reduce((sum, row) => sum + row.stations.length, 0), count = rows.length;
++  engine.release_from(floor);
++  const countsAt = room(4 * counts.length), pairsAt = room(4 * pairs.length), states = room(32 * counts.length), offsets = room(4 * count + 4), stations = room(4 * entries), seconds = room(4 * entries), directWalk = room(4 * count), out = room(48 * count), memory = engine.memory.buffer;
++  new Uint32Array(memory, countsAt, counts.length).set(counts); new Int32Array(memory, pairsAt, pairs.length).set(pairs);
++  let at = 0; new Int32Array(memory, offsets, count + 1).set([0, ...rows.map((row) => (at += row.stations.length))]); new Int32Array(memory, stations, entries).set(rows.flatMap((row) => row.stations)); new Int32Array(memory, seconds, entries).set(rows.flatMap((row) => row.seconds));
++  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, counts.length, countsAt, pairsAt, states);
++  fillDirectWalk(place, walks, { count, latitudeE7: rows.map((row) => row.position[0]), longitudeE7: rows.map((row) => row.position[1]), kinds: rows.map((row) => (row.isHome ? 2 : 0)) }, null, new Int32Array(memory, directWalk, count));
++  engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, out);
++  postMessage({ type: "atPlaces", request, minutes: new Uint16Array(memory, out, 24 * count).slice() });
++}
+ // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
+ async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
+   const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
+@@ -381,6 +393,7 @@ async function handle(message) {
+   else if (message.type === "work") await work(message);
+   else if (message.type === "waits") await waits(message);
+   else if (message.type === "hours") await hours(message);
++  else if (message.type === "atPlaces") await atPlaces(message);
+   else if (message.type === "endWalks") await endWalks(message);
+   else if (message.type === "trips") await trips(message);
+   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
+diff --git a/web/trialguide.js b/web/trialguide.js
+index 413b002a..e246c987 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -7,7 +7,7 @@ const TOWNS = {
+   Göttingen: [9.92588, 51.53672], Hamburg: [10.00792, 53.55275], Leipzig: [12.3822, 51.3453], Köln: [6.95873, 50.94303], Kassel: [9.4896, 51.3183], Hannover: [9.74107, 52.37649],
+   Utrecht: [5.1097, 52.0893], Antwerpen: [4.4214, 51.2172], Praha: [14.4357, 50.0833], Aarhus: [10.2045, 56.1503], Odense: [10.3862, 55.4018], Lyon: [4.8594, 45.7606], Dijon: [5.0272, 47.3233], Tübingen: [9.0553, 48.5158],
+ };
+-// places: names from TOWNS, none for a trial about the empty page; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
++// places: names from TOWNS, none for a trial about the empty page; or list: a ready-made list by its name in links; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
+ // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
+ // now: what the strip says once the example stands, where there are no example places;
+ // limits: the longest trip of each place in minutes (trial "limits"); press: a button that is pressed at the end; slide: the step of the slider "Leaving";
+@@ -31,6 +31,7 @@ export const GUIDES = {
+   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
+   overview: { places: TWO, centre: [9.4896, 51.3183], zoom: 10.5, point: "#overviewButton", needs: { least: 1 } },
+   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
++  weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], point: "#weekBox", needs: { least: 7 } },
+   back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
+   ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
+ };
+diff --git a/web/week.js b/web/week.js
+index cd52636a..68ab6374 100644
+--- a/web/week.js
++++ b/web/week.js
+@@ -6,7 +6,8 @@ import { settings } from "./settings.js";
+ const HOURS = 24, SHORT = { weekday: "Mon–Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" }, LONG = { weekday: "Monday to Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
+ let box = null, shown = null, picked = null;           // picked: { kind, hour } of the field that was pressed
+ const connected = (minutes) => (minutes >= settings.noConnectionMinutes ? NaN : minutes);
+-const average = (row, shares) => connected(minutesOfTile(row.minutes, 0, shares));
++// A long list brings its average with it, as the map has it: a place without a trip in one of the hours does not take the average away there.
++const average = (row, shares) => (row.average !== undefined ? row.average : connected(minutesOfTile(row.minutes, 0, shares)));
+ // The hour in which one sets out. The mean over several places comes in ready.
+ const hourText = ({ kind, minutes }, hour) => (kind === "weekday" ? SHORT : LONG)[kind] + ", leaving " + hour + ":00 to " + (hour + 1) + ":00: " + minutesText(connected(minutes[hour]));
+ 

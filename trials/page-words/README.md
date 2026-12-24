@@ -1,26 +1,24 @@
 # Sentences and small rules on the page
 
-A patch for `web/` against commit 30e45236 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`.
+A patch for `web/` against commit 1b816bc2 of `claude/equal-countries-ui`: `git apply trials/page-words/page-words.patch`.
 
 ## What is in it
 
 | Point | Where |
 |---|---|
-| **Sentences:** "by timetable" (legend, laptop); main station first (first step under Places); "Give them 0.5" (beside the weights, from two places on); trip you know (short card, behind "More", where the wait is named); cancelled trips and missing neighbours (explanations) | `main.js`, `coverage.js` |
+| **Sentences:** "by timetable" (legend, laptop); main station first (first step under Places); "Give them 0.5" (beside the weights, from two places on); trip you know (card, behind "More", where the wait is named); cancelled trips and missing neighbours (explanations) | `main.js`, `coverage.js` |
 | **Holidays:** one sentence under the kinds of day, the same everywhere, once there is an own place | `index.html`: `holidayNote` |
 | **"Hamburg has the longest trip at all good places."** under "On average / Longest trip", from three places on | `main.js`: `renderLongestAtGood`; `regionmap.js`: `longestNearBest` |
 | **"15 more minutes for each change"**, a box under "Show", off at first | see below |
-| **Only the most unusual line** on the short card, the others behind "More" | `main.js`: `sortedOut`; `settings.js`: `unusualFrom` |
+| **Only the most unusual line** on the card, the others behind "More" | `main.js`: `sortedOut`; `settings.js`: `unusualFrom` |
 
-Whether the short card is the standard is left as it is.
-
-**A new line for the short card** is an object `{ key, html, unusual }` in the list given to `sortedOut`. `unusual` is 1 minus the share of tiles where the line stands. From 0.8 on it may stay on the card, 1 is for "the time itself may be wrong".
+**A new line for the card** is an object `{ key, html, unusual }` in the list given to `sortedOut`. `unusual` is 1 minus the share of tiles where the line stands. From 0.8 on it may stay on the card, 1 is for "the time itself may be wrong".
 
 ## Checks
 
 `checks/site/words_check.js` (laptop and phone), `laptop_card_check.js` and `week_check.js` pass. `example=off` is no longer needed in the older checks, because `serve.js` takes the example out. `laptop_card_check.js` first closes the strip of the trials, which lay where it taps.
 
-These fail in the same way with and without this patch, so they are not touched here: `card_steady` (the town now stands above the time), `trial_guide` for `week`, `back` and `ticket`; and, tried one state earlier, `short_card`, `changes` (six places on the phone), `link` and `way_back`.
+On the states of the page before this one these failed in the same way with and without the patch, so they were not touched here: `trial_guide` for `week`, `back` and `ticket` (`weeklist` failed in the same run and passes alone), `short_card`, `changes` (six places on the phone), `link` and `way_back`. They were not run again on the commit above.
 
 ## Limits
 

@@ -1,5 +1,5 @@
 diff --git a/checks/site/laptop_card_check.js b/checks/site/laptop_card_check.js
-index 75bcf36b..2b4abfba 100644
+index 5951cb61..b4393afd 100644
 --- a/checks/site/laptop_card_check.js
 +++ b/checks/site/laptop_card_check.js
 @@ -8,6 +8,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
@@ -78,7 +78,7 @@ index 00000000..0d58277d
 +  await browser.close(); server.kill(); console.log(failed ? failed + " FAILED" : "all right"); process.exit(failed ? 1 : 0);
 +})().catch((error) => { console.log("FAILED", error.message); process.exit(1); });
 diff --git a/web/coverage.js b/web/coverage.js
-index e92f4905..20342c6b 100644
+index f20696b0..0ffaede4 100644
 --- a/web/coverage.js
 +++ b/web/coverage.js
 @@ -50,3 +50,13 @@ export function townWithoutBuses(country, latitude, longitude, list = TOWNS_WITH
@@ -96,7 +96,7 @@ index e92f4905..20342c6b 100644
 +  return NEIGHBOURS.filter(([key, , beside]) => !isOnMap(key) && beside.some(isOnMap)).map(([, name]) => name);
 +}
 diff --git a/web/index.html b/web/index.html
-index f93469ed..b97bc481 100644
+index e2121378..4180224b 100644
 --- a/web/index.html
 +++ b/web/index.html
 @@ -152,9 +152,12 @@
@@ -109,11 +109,11 @@ index f93469ed..b97bc481 100644
          <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
 +        <label id="longerChangesRow" class="note" hidden><input type="checkbox" id="longerChanges"> 15 more minutes for each change</label>
 +        <div id="longerChangesNote" class="note" hidden>Far trips can come out a little too long.</div>
-         <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
-         <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
        </section>
+       <section id="countriesSection" hidden>
+         <h2>Countries</h2>
 diff --git a/web/main.js b/web/main.js
-index 4cdf2000..6baa2c36 100644
+index aecf7a9b..9259e962 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -4,7 +4,7 @@ import { renderWeek } from "./week.js";
@@ -173,7 +173,7 @@ index 4cdf2000..6baa2c36 100644
  // The map of one of the visitor's places alone, until "All" is pressed again. Only for looking: nothing of it is kept, and results prepared for other views stay those of all places.
  let alone = null;
  const MOST_FOR_ALONE = 6;
-@@ -299,7 +300,7 @@ const shortNameOf = (name) => name.replace(/^(S\+U|S|U) (?=\p{Lu})/u, "").replac
+@@ -300,7 +301,7 @@ const shortNameOf = (name) => name.replace(/^(S\+U|S|U) (?=\p{Lu})/u, "").replac
  const wantedJobs = (view) => (heldBack ? [] : (!view && placeAlone() ? [placeAlone()] : state.places).filter((place) => place.weight > 0 || place === placeAlone()).map((place) => { const job = jobOfPlace(place, view); return !view && place === placeAlone() ? { ...job, weight: 1 } : job; }));
  
  // The name of one calculation: a tile in one view.
@@ -182,7 +182,7 @@ index 4cdf2000..6baa2c36 100644
  const NOT_YET_NUMBER = ALL_COLOURS.length + 1;       // the colour number of a tile without a value yet (see SHOWN_COLOURS)
  // The time of each place, and the map by the longest trip instead of the average: up to a number of places.
  let acrossPlaces = "average";
-@@ -485,11 +486,11 @@ let viewShown = null, lineBeforeText = "";
+@@ -501,11 +502,11 @@ let viewShown = null, lineBeforeText = "";
  function setLineBefore(lines, text) { if (!text && !lineBeforeText) return; lineBeforeText = text; mapView.setLineBefore(lines); renderLineBefore(); }
  function renderLineBefore() { const line = element("legendBefore"); line.hidden = !lineBeforeText; line.innerHTML = '<span aria-hidden="true"></span> '; line.append(lineBeforeText); }
  function keepLineBefore() {
@@ -196,7 +196,7 @@ index 4cdf2000..6baa2c36 100644
    if (!changed.length) return;
    const range = rangeInForce(), picture = regionMap.drawn();
    // An unfinished picture has no true border: an earlier line stays. Work that goes on behind a picture with every tile in its colour (finer tiles, a tapped spot) does not count.
-@@ -638,7 +639,7 @@ function renderLegend() {
+@@ -656,7 +657,7 @@ function renderLegend() {
    // One place by its name when that is short, several as what they are, an average.
    const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
    // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
@@ -205,7 +205,7 @@ index 4cdf2000..6baa2c36 100644
    const start = longestShown() ? "Longest trip " + way + " " : quickestShown() ? (way === "to" ? "To" : "From") + " the quickest of " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && nameThatFits(title, listText, start, ending);
    const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
      : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
-@@ -677,7 +678,7 @@ function renderLegend() {
+@@ -692,7 +693,7 @@ function renderLegend() {
      if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[waitingNumber()] + "\"></span> not calculated yet." + (regionMap && regionMap.hasOld() ? OLD_COLOURS_TEXT : "");
      return;
    }
@@ -214,7 +214,7 @@ index 4cdf2000..6baa2c36 100644
    if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
    if (quickestShown()) parts.unshift("Each tile shows the time of the place that is quickest from there.");
    const range = rangeInForce();
-@@ -694,7 +695,7 @@ function measureWords() {
+@@ -709,7 +710,7 @@ function measureWords() {
  }
  // The page's usual picture, nothing chosen besides places, direction and day: the line then says what the map is about, for whoever opens a shared link sees a
  // coloured map at once. An open list stands there by its name; what has no room goes, first the number of places, then the name (the legend has both).
@@ -223,7 +223,7 @@ index 4cdf2000..6baa2c36 100644
  // Whether a text has room on one line of an element. Asked often with the same text, so the answer is kept.
  let lineMeasure = null; const oneLineAnswers = new Map();
  function fitsOnOneLine(box, text) {
-@@ -739,7 +740,7 @@ function renderStatus() {
+@@ -754,7 +755,7 @@ function renderStatus() {
      else if (saysTapForTime()) text = ["By public transport · tap a spot for its time", "Public transport · tap for a time"].find((one, last) => last || fitsOnOneLine(line, one));
      else if (example && isPlainPicture()) text = "Example: by public transport " + state.direction + " " + example.name;
      else if (isPlainPicture()) text = plainPictureText(line);
@@ -232,7 +232,7 @@ index 4cdf2000..6baa2c36 100644
    }
    // On a phone the open panel covers the legend: this line then is all that says what the map shows, the time filter too.
    line.textContent = text + (!busy && regionMap && rangeInForce() ? ", " + rangeText(rangeInForce()) : "");
-@@ -758,12 +759,12 @@ function renderCalculations() {
+@@ -773,12 +774,12 @@ function renderCalculations() {
    const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
    note.hidden = !failure; note.textContent = failure ? plainFailure(failure) + " " : "";
    if (failure) note.append(tryAgainButton());
@@ -247,7 +247,7 @@ index 4cdf2000..6baa2c36 100644
      const time = document.createElement("span"); time.className = "seconds"; time.textContent = seconds.toFixed(1) + " s";
      row.append(name, time); list.append(row);
    }
-@@ -774,8 +775,8 @@ function renderCalculations() {
+@@ -789,8 +790,8 @@ function renderCalculations() {
  // Places
  
  // Trial "level": until the first place of this visit the panel keeps back what does nothing yet: direction, day, hours, saving and clearing. Once shown, it stays.
@@ -257,7 +257,7 @@ index 4cdf2000..6baa2c36 100644
  function renderLevel() {
    hadPlaces = hadPlaces || hasOwnPlaces(); document.body.classList.toggle("firstLevel", (trialChoice("level") === "first" || isTidy()) && !hadPlaces);
    document.body.classList.toggle("noPlaces", !state.places.length);          // direction, day, hours and "Show tiles" do nothing yet, so they stay away
-@@ -828,7 +829,8 @@ function renderPlaces() {
+@@ -843,7 +844,8 @@ function renderPlaces() {
    const placeCount = wantedJobs().length;
    const manyNote = regionMap && placeCount > 1 && !isSeveralOn(placeCount) ? " With this many places a tile does not name the single ones." + (placeCount >= settings.placesThatTakeAWhile ? " The first calculation takes a while; keep the page open." : "") : "";
    element("placesHint").textContent = placesAreApart() ? APART_TEXT : hasOwnPlaces() ? "Places stay in this browser only." + manyNote
@@ -267,7 +267,7 @@ index 4cdf2000..6baa2c36 100644
    element("weightsHint").hidden = !hasOwnPlaces() || state.places.length < (isTidy() ? 2 : 1);
    const held = element("heldBackNote"); held.hidden = !heldBack;
    renderAwayNote();
-@@ -920,6 +922,7 @@ function linkFragment() {
+@@ -935,6 +937,7 @@ function linkFragment() {
    const kindOfDay = setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode = setAside.ticketMode || state.ticketMode;
    if (kindOfDay !== KINDS_OF_DAY[0].key) parts.push("day=" + kindOfDay);
    if (ticketMode !== TICKET_MODES[0].key) parts.push("ticket=" + ticketMode);
@@ -275,7 +275,7 @@ index 4cdf2000..6baa2c36 100644
    const daypart = standardDaypartName(state.dayparts[(beforeNow || state).activeDaypart]);
    if (daypart) parts.push("daypart=" + daypart);
    // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
-@@ -1113,7 +1116,7 @@ async function showGuide(key) {
+@@ -1128,7 +1131,7 @@ async function showGuide(key) {
      await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
      if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
      endNow(); pointAt(""); alone = null; state.selection = null; acrossPlaces = "average";
@@ -284,7 +284,7 @@ index 4cdf2000..6baa2c36 100644
      if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
      if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
      else state.places = examples.map(({ name, latitude, longitude }, number) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1, ...(guide.limits ? { limit: guide.limits[number] } : {}) }; });
-@@ -1178,7 +1181,7 @@ function openLinkedList(linked) {
+@@ -1191,7 +1194,7 @@ function openLinkedList(linked) {
      showFinderNote("The link was not opened; your places are as they were."); return false;
    }
    const chosen = (options, value) => (options.some((option) => option.key === value) ? value : options[0].key);
@@ -293,10 +293,10 @@ index 4cdf2000..6baa2c36 100644
    const daypartName = String(linked.get("daypart") || "").toLowerCase();
    state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
    if (!isOwnAddress() && (daypartName && state.activeDaypart < 0 || !hoursAreUsual())) showFinderNote("You have changed the parts of the day, so your times can differ from those of the person who sent the link.", true);
-@@ -1556,10 +1559,39 @@ const CARD_TRIALS = ["limits", "hours", "week", "back", "ticket", "meet", "rhyth
+@@ -1566,10 +1569,39 @@ let showsMore = false, moreFor = -1;
+ const CARD_TRIALS = ["limits", "hours", "week", "back", "ticket", "meet", "rhythm", "lasttrip"], MOST_ON_CARD = 2;
  function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
  const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
- const isShortCard = () => trialChoice("shortcard") === "on";
 +// "Hamburg has the longest trip at all good places": under the choice between the average and the longest trip, from three places on. Only when the times that are in memory anyway show
 +// it (regionMap.longestNearBest). It stays until the places or the view change, although the map may have left the area meanwhile.
 +let longestAtGood = { mark: "", movedAt: -1, name: "" };
@@ -335,7 +335,7 @@ index 4cdf2000..6baa2c36 100644
  // The tile's time in each part of the day, once every place is in. onlyUnusual: those that stand out; the night never does, it is nearly always longer.
  function daypartLineOf(tile, onlyUnusual = false, orShown = false) {
    if (oneTripShown() || state.activeDaypart >= 0 || valueAt(tile, orShown) === null || jobsAt(tile, orShown).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-@@ -1660,9 +1692,9 @@ function renderSelection() {
+@@ -1669,9 +1701,9 @@ function renderSelection() {
      if (wantedJobs().length === 1 && lines.length > 1 && !isComparing()) lines.pop();      // the only place and the same time once more
      // Whoever knows a trip takes the average for a mistake, unless the card says how much of it is waiting at the start. With several places nobody has a trip to compare.
      const start = wantedJobs().length === 1 && !lines[0].startsWith("This is") ? waitOf(selection.tile) : NaN;
@@ -347,7 +347,7 @@ index 4cdf2000..6baa2c36 100644
      if (showsMore && dayparts) kept.splice(kept.indexOf(unusual), unusual ? 1 : 0);
      if (start >= 0.5) lines[0] += "<span class=\"startWait\">, " + minutesText(start) + " of it waiting<span> to depart</span></span>";
      // The room for the times of the places is kept from the start: nothing slides when they arrive.
-@@ -1696,7 +1728,7 @@ function renderSelection() {
+@@ -1703,7 +1735,7 @@ function renderSelection() {
  // Trial "week": the four kinds of day of the chosen spot. The day on the map is there at once; the others are searched for this spot alone (aside.js).
  let weekAsked = false;                               // on mobile data the other days are only loaded when asked for
  const isWeekOn = () => isOnCard("week") && state.selection && hasValues() && shares && !isComparing() && !oneTripShown() && wantedJobs().length > 0 && wantedJobs().length <= settings.placesNamedPerTile && !isTheOnlyPlace(state.selection.tile) && !regionMap.isApartAt(state.selection.tile);
@@ -356,7 +356,7 @@ index 4cdf2000..6baa2c36 100644
  // The mean over the places, hour by hour; null until all are there.
  function meanHours(jobs, hoursOf) {
    const each = jobs.map((job) => hoursOf(job.key)); if (each.some((hours) => !hours)) return null; if (jobs.length === 1) return each[0];
-@@ -1841,7 +1873,7 @@ function tellWhenApart() {
+@@ -1857,7 +1889,7 @@ function tellWhenApart() {
    if (state.places.includes(place) && placesAreApart()) showFinderNote("Nothing connects " + place.name + " with the other places on this map yet, so the map stays grey.", true, { label: "Take it out again", run: () => { showFinderNote(""); state.places = state.places.filter((other) => other !== place); placesChanged(); } });
  }
  // The example's times are ready for the view the page starts with, so somebody who left the page with another one starts without it, as before.
@@ -365,7 +365,7 @@ index 4cdf2000..6baa2c36 100644
  // Whoever comes without a place or a list sees the map at work, like an arcade machine that plays by itself until somebody does. The times come ready-made
  // with the site (regionmap.js, bringExample); without that file, or with data saving on, the map starts empty. The example is never kept. "#example=off" leaves it out, for the checks.
  const wantsExample = () => settings.startsWithExample && new URLSearchParams(location.hash.slice(1)).get("example") !== "off" && !startedAgain && !keptPlacePoints(true).length && keepsUsualView() && !linkInAddress() && !(navigator.connection && navigator.connection.saveData);
-@@ -2117,11 +2149,15 @@ function renderSwitches() {
+@@ -2133,11 +2165,15 @@ function renderSwitches() {
    if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("kindOfDaySwitch").after(note); }
    note.hidden = !nowPart() || Boolean(slidPart());
    note.textContent = nowPart() ? "Trips that set out between " + nowPart().hours[0] + ":00 and " + (nowPart().hours[0] + 1) + ":00 on an ordinary day (" + kindLabel(state.kindOfDay) + "). Delays, closures and holidays are not in it." : "";
@@ -381,7 +381,7 @@ index 4cdf2000..6baa2c36 100644
    renderFilter();
  }
  // The map and the legend with another filter time, nothing else changed.
-@@ -2346,7 +2382,8 @@ function aboutCountries() {
+@@ -2379,7 +2415,8 @@ function aboutCountries() {
    const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : notesThatCount(countryIndex.countries[key].notes)).map(escapeText).join(" ");
    const keys = [HOME_KEY, ...(countries ? countries.keys : [])].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en"));
    return "<b>Timetable days</b><br>" + keys.map((key) => "<b>" + escapeText(nameWithCapital(key)) + "</b>: " + KINDS_OF_DAY.map((kind) => dayText(key, kind)).join("; ") + ". " + notesOf(key)).join("<br>") + "<br><br>" + keys.map(aboutSets).join("") +
@@ -391,7 +391,7 @@ index 4cdf2000..6baa2c36 100644
      (countries ? " Residents are a census count in Germany and an estimate elsewhere.<br><br>Across a border, stops that both timetables know are treated as one and trips they both hold as one trip. Where two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason." : "") + "<br><br>";
  }
  function renderAbout() {
-@@ -2532,7 +2569,7 @@ async function start() {
+@@ -2563,7 +2600,7 @@ async function start() {
    addEventListener("pagehide", () => markLongRun(false));
  
    const made = await createRegionMap({
@@ -513,7 +513,7 @@ index 7d5fcd66..7412ca84 100644
    const withSets = Boolean(regions.sets && regions.sets.length), early = withSets ? null : startHelpers();
    regionOfStation = new Uint8Array(await unpacked(regions.partOfStation));
 diff --git a/web/settings.js b/web/settings.js
-index 30440d36..ffc4cb98 100644
+index 09ebc1ab..feb495e6 100644
 --- a/web/settings.js
 +++ b/web/settings.js
 @@ -1,5 +1,10 @@
@@ -527,7 +527,7 @@ index 30440d36..ffc4cb98 100644
    // Background map. A MapLibre style address; the spare sources of TECHNICAL-NOTES 6.1 would go here.
    mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
    // Address search (Photon by komoot).
-@@ -247,6 +252,7 @@ export const TRIALS = [
+@@ -238,6 +243,7 @@ export const TRIALS = [
    { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
    { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
  ];
