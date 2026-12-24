@@ -1,8 +1,8 @@
-From e6e09d733c31dc4572f9a7766916ca8af5c458f1 Mon Sep 17 00:00:00 2001
+From 9afcb766efbfc174cffa7c5beb81c689996db645 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 20:58:30 +0000
-Subject: [PATCH] Trial "townsize": a filter for the size of the town or city,
- below "People within 1 km"
+Subject: [PATCH 3/4] Trial "townsize": a filter for the size of the town or
+ city, below "People within 1 km"
 
 A two-handled slider from open country to the largest cities; suburbs grown
 together with a city count as part of it, and the card says why. Off by
@@ -18,7 +18,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  prototype/pack_trial.py        |  2 +-
  web/README.md                  |  1 +
  web/index.html                 |  5 ++
- web/main.js                    | 70 +++++++++++++++++++++-------
+ web/main.js                    | 72 +++++++++++++++++++++-------
  web/newdesign.css              |  4 +-
  web/newdesign.js               |  2 +-
  web/regionmap.js               | 39 ++++++++++++----
@@ -27,14 +27,14 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  web/townareas.js               | 35 ++++++++++++++
  web/townareas.json             |  1 +
  web/trialguide.js              |  1 +
- 16 files changed, 330 insertions(+), 39 deletions(-)
+ 16 files changed, 332 insertions(+), 39 deletions(-)
  create mode 100644 checks/site/town_size_check.js
  create mode 100644 prototype/city_goals.mjs
  create mode 100644 web/townareas.js
  create mode 100644 web/townareas.json
 
 diff --git a/checks/README.md b/checks/README.md
-index c228eb61..833b14bb 100644
+index 702275be..a09038b8 100644
 --- a/checks/README.md
 +++ b/checks/README.md
 @@ -61,6 +61,7 @@ sh engine/build.sh
@@ -43,11 +43,11 @@ index c228eb61..833b14bb 100644
  | `node checks/site/residents_filter_check.js <site folder> [chromium\|firefox\|webkit]` | "Residents nearby": the tiles that pass against a count of its own, both filters together, links, the same tab, the keyboard, a file that cannot be loaded. |
 +| `node checks/site/town_size_check.js <served folder> <page> [folder for pictures] [new]` | Trial `townsize`, "Size of town or city": the colours against the towns worked out once more, words, card, list, together with the other filters; `new`: in the new design |
  | `node checks/site/kept_picture_check.js [chromium\|firefox\|webkit] [module]` | The colours of the last visit: shown before any value is there, the same pixels afterwards, never for another view, gone after "Delete them". |
+ | `node checks/site/arrivals_check.js <site folder> trial/ [laptop or phone] [saturday]`, `node checks/site/arrivals_modes_check.js <site folder> trial/` | "Arrive by": hours of leaving and of arrival never stand under each other's name; average, longest trip, one place alone and fairness against a plain sum. With `ask=<file>` the first writes the questions for the recount: `arrivals_timetable.mjs`, then `arrivals_recount.c`, then `arrivals_compare.py`. |
  | `node checks/site/failed_files_check.js <site folder>` | Files that do not arrive on the page by regions: told in plain words, and "Try again" finishes the work. |
- | `node checks/site/region_expiry_check.js <site folder>` | The page by regions: a country whose last day (`shown_until`) has passed is covered, cannot be chosen, and its places wait. |
 diff --git a/checks/site/town_size_check.js b/checks/site/town_size_check.js
 new file mode 100644
-index 00000000..8426ce6b
+index 00000000..ff32303d
 --- /dev/null
 +++ b/checks/site/town_size_check.js
 @@ -0,0 +1,85 @@
@@ -114,7 +114,7 @@ index 00000000..8426ce6b
 +    check(size + ": the words never move the slider", places.length === 1 && places[0] > 0, places.join() + " px"); await tab.waitForTimeout(1200);
 +    // Only open country; and the card says as which town a spot counts, also where it is grey.
 +    await move("town", "To", 0); await tab.waitForTimeout(1200); const open = await painted(0, 0); check(size + ": only open country", open.grey > 0 && open.grey < open.seen && open.wrong <= open.seen / 200, JSON.stringify(open)); await move("town", "To", 4);
-+    for (const [name, at, wanted] of [["Bad Vilbel", [8.7385, 50.1787], /Bad Vilbel has grown together with Frankfurt.*: counts as a city of 6\d\d,000 people/], ["Hanau", [8.9169, 50.1342], /In Hanau.*, \d\d,\d00 people/], ["the woods of the Taunus", [8.51, 50.25], /Open country/]]) {
++    for (const [name, at, wanted] of [["Bad Vilbel", [8.7385, 50.1787], /Bad Vilbel has grown together with Frankfurt.*: counts as a city of 500,000–1 million people/], ["Hanau", [8.9169, 50.1342], /In Hanau, 50,000–100,000 people/], ["the woods of the Taunus", [8.51, 50.25], /Open country/]]) {
 +      await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, at); await tab.waitForTimeout(2500);
 +      const card = await tab.evaluate(() => document.getElementById("selectionCard").innerText); check(size + ": the card at " + name, wanted.test(card), (card.match(/.*(grown together|Open country|In Hanau|In ).*/) || [card.slice(0, 300).replace(/\n/g, " / ")])[0]);
 +      if (pictures && name === "Bad Vilbel") await tab.screenshot({ path: pictures + "/city-card-" + size + ".png" }); await tab.evaluate(() => document.getElementById("selectionClose").click());
@@ -331,7 +331,7 @@ index 97acf0c6..346f74df 100644
          <h2>Calculations</h2>
          <div id="failureNote" class="failure" hidden></div>
 diff --git a/web/main.js b/web/main.js
-index 96de9140..b356ee8c 100644
+index 09335afd..2b438e79 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -5,7 +5,7 @@ import { WHEN_DAYPARTS, START_HOURS, sameHours, cleanHours, hoursInAddress, hour
@@ -352,7 +352,7 @@ index 96de9140..b356ee8c 100644
  // regionMap: what works out the tiles in view (regionmap.js). tiles: its tiles by number, null until they can be named.
  let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
  let countedJobs = [], shares = null, drawn = null;
-@@ -192,7 +192,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
+@@ -191,7 +191,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
  let example = null;                                      // the place shown as an example; it is never kept, and the first own place takes its seat
  // The visitor's own places and choices, as they are kept.
  const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
@@ -361,7 +361,7 @@ index 96de9140..b356ee8c 100644
  const placesOnly = () => JSON.stringify(state.places.map(keptPlace));
  let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
  function persist() {
-@@ -276,6 +276,7 @@ function takeOwn(kept, withFilter) {
+@@ -275,6 +275,7 @@ function takeOwn(kept, withFilter) {
    if (withFilter && kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
    if (withFilter && kept.filterFrom > 0 && kept.filterFrom < 1440) state.filterFrom = Math.round(kept.filterFrom);
    if (withFilter) for (const key of ["residentsFrom", "residentsTo"]) if (residentsAround.steps.includes(kept[key])) state[key] = kept[key];
@@ -369,7 +369,7 @@ index 96de9140..b356ee8c 100644
    if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
    if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
      const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
-@@ -478,14 +479,14 @@ function showValues(quietly) {
+@@ -477,14 +478,14 @@ function showValues(quietly) {
    // A place without its name yet stays loaded: a phone lets go of what is out of view, and the name would never come.
    regionMap.watch(watchedTiles());
    if (isComparing()) setLineBefore([], "");                // this view knows no filter, so the line would have no meaning
@@ -388,7 +388,7 @@ index 96de9140..b356ee8c 100644
    shown.coloursOf = (values) => {
      const numbers = comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
      if (range) for (let tile = 0; tile < numbers.length; tile++) if (!passes(values[tile], range)) numbers[tile] = ALL_COLOURS.length;
-@@ -702,10 +703,10 @@ const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) =>
+@@ -701,10 +702,10 @@ const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) =>
  const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";
  // Last the grey of tiles not calculated yet while a filter is on that leaves out others in the pale grey: the two cannot be told apart otherwise.
  const SHOWN_COLOURS = [...NEW_COLOURS, ...NEW_COLOURS.map(fadedColour), settings.notYetWithFilterColour];
@@ -401,7 +401,7 @@ index 96de9140..b356ee8c 100644
    // The time of a single place and the residents nearby leave out tiles anywhere, not only at the edge: then every colour of the range can lie beside the grey.
    if (isAnywhere) { const first = range && range.from ? numberOf((end) => end > range.from) : 0, last = range && range.to ? numberOf((end) => end >= range.to) : FIELD_ENDS.length; return restGreyFor(Array.from({ length: last - first + 1 }, (none, at) => first + at)); }
    return restGreyFor([...(range.from ? [numberOf((end) => end > range.from)] : []), ...(range.to ? [numberOf((end) => end >= range.to)] : [])]);
-@@ -787,7 +788,7 @@ function renderLegend() {
+@@ -786,7 +787,7 @@ function renderLegend() {
    }
    const parts = [nightCounts() ? "Average travel time by timetable, door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by timetable, door to door, with walking and waiting."];
    if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
@@ -410,7 +410,7 @@ index 96de9140..b356ee8c 100644
    if (filterWords()) parts.unshift("<b>" + escapeText(filterWords().replace(/^./, (letter) => letter.toUpperCase())) + ".</b> <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!isAnywhere && !range.from ? "beyond." : isAnywhere || range.to ? "else." : "quicker."));
    writeHtml(note, markNames(parts.join(" ")) + (regionMap.hasOld() ? OLD_COLOURS_TEXT : ""));
  }
-@@ -1089,7 +1090,7 @@ function linkFragment() {
+@@ -1088,7 +1089,7 @@ function linkFragment() {
    if (daypart) parts.push("daypart=" + daypart); if (whenAside && part && part.hours.length) parts.push((state.timeIs === "arriving" ? "arriving=" : "leaving=") + hoursInAddress(part.hours));
    // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
    if ((!regionMap || isSeveralOn(wantedJobs().length)) && acrossPlaces === "longest") parts.push("trip=" + acrossPlaces);
@@ -419,7 +419,7 @@ index 96de9140..b356ee8c 100644
    return "#" + parts.join("&");
  }
  const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + (names.some((name) => name.includes(" and ")) ? ", and " : " and ") + names[names.length - 1] : names.join(""); };
-@@ -1263,7 +1264,7 @@ function pointAt(selector) {
+@@ -1262,7 +1263,7 @@ function pointAt(selector) {
  function endGuide() {
    guideRun = null; pointAt(""); if (strip) strip.isBusy = false; if (!guided) return;
    const { own, view } = guided; guided = null;
@@ -428,7 +428,7 @@ index 96de9140..b356ee8c 100644
    if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
    renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
  }
-@@ -1284,7 +1285,7 @@ async function showGuide(key, asked = null) {
+@@ -1283,7 +1284,7 @@ async function showGuide(key, asked = null) {
      await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
      if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
      endNow(); endWhen(); state.when = null; pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
@@ -437,7 +437,7 @@ index 96de9140..b356ee8c 100644
      if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
      if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
      else state.places = examples.map(({ name, latitude, longitude }, number) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1 }; });
-@@ -1360,6 +1361,7 @@ function openLinkedList(linked) {
+@@ -1359,6 +1360,7 @@ function openLinkedList(linked) {
    const within = Math.round(Number(linked.get("within"))); state.filterMinutes = within > 0 && within <= 1440 ? within : 0;
    const over = Math.round(Number(linked.get("over"))); state.filterFrom = over > 0 && over < (state.filterMinutes || 1440) ? over : 0;
    const [fewest, most] = (/^(\d*)-(\d*)$/.exec(linked.get("residents") || "") || ["", "", ""]).slice(1).map(Number), isStep = (one) => residentsAround.steps.includes(one), isRange = !fewest || !most || fewest < most; state.residentsFrom = isRange && isStep(fewest) ? fewest : 0; state.residentsTo = isRange && isStep(most) ? most : 0;
@@ -445,7 +445,7 @@ index 96de9140..b356ee8c 100644
    if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight, ...nearOf(place) })); state.selection = null; }
    return true;
  }
-@@ -1986,6 +1988,7 @@ function renderSelection() {
+@@ -1985,6 +1987,7 @@ function renderSelection() {
      if (placeTimesReady() && !isComparing() && !isTheOnlyPlace(selection.tile) && !regionMap.isApartAt(selection.tile) && !lines.some((line) => line.includes("eachTime"))) lines.push("<span class=\"eachTime isComing\" aria-hidden=\"true\">" + wantedJobs().map((job) => "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(job)) + "</span> <span class=\"eachBar\"></span> <span class=\"eachMinutes\">&nbsp;</span>").join(" ") + "</span>");
      lines[0] += kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes); lines.push(...onCard); if (showsMore) lines.push(...further);
    } else lines.push(...residents, ...gap);
@@ -453,7 +453,7 @@ index 96de9140..b356ee8c 100644
    element("selectionCard").classList.toggle("showsLess", isShort && !showsMore); if (hasValues() && (isShort || cardTrialsOn().length > MOST_ON_CARD)) hasMore = true;
    const more = element("moreButton"); more.hidden = !hasMore; writeText(more, showsMore ? "Less" : "More"); more.setAttribute("aria-expanded", String(showsMore));
    const markButton = element("markButton"), isMarked = markAt(selection.tile) >= 0;
-@@ -2533,6 +2536,39 @@ function renderResidents() {
+@@ -2532,6 +2535,41 @@ function renderResidents() {
      regionMap.retryResidents(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter();
    };
  }
@@ -476,7 +476,9 @@ index 96de9140..b356ee8c 100644
 +  if (!townNames) { townNames = []; import("./townlist.js").then((module) => module.everyTown()).then((towns) => { townNames = towns.filter((town) => town.people); if (state.selection) renderSelection(); }, () => { townNames = null; }); }
 +  const town = townNames && townNames[found.town], city = townNames && townNames[found.city]; if (!town) return "";
 +  const name = (one) => "<span translate=\"no\">" + escapeText(one.name) + "</span>";
-+  return town === city ? "In " + name(town) + ", " + town.people.toLocaleString("en") + " people" : name(town) + " has grown together with " + name(city) + ": counts as a city of " + city.people.toLocaleString("en") + " people";
++  // The step of the slider, not a number: the source is several years old for some cities, and the step is all the filter goes by.
++  const step = TOWN_STEPS.filter((one) => one <= city.people).length, size = (step ? townShort(step - 1) + (step < TOWN_STEPS.length ? "–" + townShort(step) : "") : "under " + townShort(0)) + " people" + (step === TOWN_STEPS.length ? " or more" : "");
++  return town === city ? "In " + name(town) + ", " + size : name(town) + " has grown together with " + name(city) + ": counts as a city of " + size;
 +}
 +function renderTownSizes() {
 +  const section = element("townSection"); section.hidden = !regionMap || trialChoice("townsize") !== "on"; if (section.hidden) return;
@@ -493,7 +495,7 @@ index 96de9140..b356ee8c 100644
  // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
  // the colours of the steps that pass at each position.
  // Beside "Show tiles": the times chosen. Always one line, so that the legend never jumps.
-@@ -2548,7 +2584,7 @@ function renderEmptyHint(range) {
+@@ -2547,7 +2585,7 @@ function renderEmptyHint(range) {
    const { smallest, largest } = regionMap.range(), isNowhere = (range.to && smallest >= range.to) || largest < range.from, both = range.from && range.to ? (range.to < 60 ? range.from + " to " + timeText(range.to) : timeText(range.from) + " to " + timeText(range.to)) : "";
    writeText(element("emptyHintText"), "Nothing " + (isNowhere ? "" : "here ") + (both ? "within " + both : range.to ? "within " + timeText(range.to) : "takes " + timeText(range.from) + " or more") + ".");
  }
@@ -502,7 +504,7 @@ index 96de9140..b356ee8c 100644
  // The colours of the steps that pass at each position of a slider, and the grey over what does not pass.
  const restOfTrack = () => "rgb(" + partsOfColour(SHOWN_COLOURS[ALL_COLOURS.length]).join(" ") + " / 0.82)";
  function trackOfChoices(choices) {
-@@ -2588,7 +2624,7 @@ function renderPlaceRanges() {
+@@ -2587,7 +2625,7 @@ function renderPlaceRanges() {
  }
  // All filters in words, or "": "within 2 h, Köln within 1 h 30".
  const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
@@ -511,7 +513,7 @@ index 96de9140..b356ee8c 100644
  function renderFilter() {
    renderTownListRow(); renderOpenUpRow();
    renderPictureButton();
-@@ -2605,7 +2641,7 @@ function renderFilter() {
+@@ -2604,7 +2642,7 @@ function renderFilter() {
    track.style.setProperty("--rest", restOfTrack());
    track.style.setProperty("--track", trackOfChoices(choices));
    renderFilterValue();
@@ -520,7 +522,7 @@ index 96de9140..b356ee8c 100644
    if (regionMap) renderStatus();
    slider.oninput = lower.oninput = (event) => {
      const now = filterChoices(), last = now.length - 1; if (last < 1) return;
-@@ -2662,7 +2698,7 @@ async function savePicture() {
+@@ -2661,7 +2699,7 @@ async function savePicture() {
      if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
      if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
      const range = rangeInForce(); if (range) lines.push("Only tiles " + (range.from ? "from " : "") + rangeText(range).replace(/ or more$/, "") + ".");
@@ -530,7 +532,7 @@ index 96de9140..b356ee8c 100644
      if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
      const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 diff --git a/web/newdesign.css b/web/newdesign.css
-index 7b035e1c..13edc0ba 100644
+index d576394b..1ea3b792 100644
 --- a/web/newdesign.css
 +++ b/web/newdesign.css
 @@ -55,8 +55,8 @@
@@ -558,10 +560,10 @@ index 060a6bd1..d5d2bda9 100644
    // Behind "⋯": what is rarely needed, one part at a time. The parts look as they did.
    const parts = { countries: ["Countries", element("countriesSection")], stored: ["Stored results", element("calculationsSection")], trials: ["Trials", element("trialSection")], about: ["Sources and about", element("aboutSection")] }, partButtons = {}, partBoxes = {}, chips = make("div", "nd-chips");
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 49400746..fd372f36 100644
+index 66d340e1..2540e16f 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -733,11 +733,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -753,11 +753,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      for (const region of regionsIn(bounds)) for (const name of classesOfLevel(level)) {
        const held = chunks.get(region), chunk = held && held[name], values = chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
        if (isWaitingForSteps(chunk)) return null;
@@ -575,7 +577,7 @@ index 49400746..fd372f36 100644
        }
      }
      return all ? between / all : null;
-@@ -1082,14 +1082,35 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1102,14 +1102,35 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      }
      return null;
    }
@@ -616,7 +618,7 @@ index 49400746..fd372f36 100644
      return numbers;
    }
    // Another try, when the visitor moves the filter again after a failure.
-@@ -1132,7 +1153,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1152,7 +1173,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      for (const region of wantedRegions) {
        const list = index.regions[region].summits, held = chunks.get(region), chunk = held && held.s, values = list && chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
        const { latitudeE7, longitudeE7 } = chunk.geometry.drawn[9], out = shown.places ? sievePlaces(chunk, new Uint8Array(values.length), 1) : null;
@@ -625,7 +627,7 @@ index 49400746..fd372f36 100644
      }
      return rows.sort((one, other) => one.rank - other.rank);
    }
-@@ -1325,7 +1346,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -1345,7 +1366,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
      nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
@@ -635,10 +637,10 @@ index 49400746..fd372f36 100644
      // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
      time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
 diff --git a/web/settings.js b/web/settings.js
-index 739bc1e4..5dc914a8 100644
+index 326c8045..8b75c289 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -244,6 +244,7 @@ export const TRIALS = [
+@@ -247,6 +247,7 @@ export const TRIALS = [
    { key: "without", label: "What if a line didn’t run", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a spot and press the button on the card: how much longer it takes without the line used most there, and the way out." },
    { key: "openup", label: "How quickly a place opens up", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "With one place, press the button under “Show tiles”: how many people you reach after 1, 2 or 6 hours, and what is usual there." },
    { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With seven places or more, or by the longest trip, tap a town and press “More”: all four kinds of day for the whole list." },
@@ -646,7 +648,7 @@ index 739bc1e4..5dc914a8 100644
    // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
    { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
    { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
-@@ -256,3 +257,7 @@ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key:
+@@ -259,3 +260,7 @@ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key:
  // The filter "Residents nearby": how many people live within so many kilometres of the middle of a tile, in steps. prototype/residents_around.mjs works it out for every
  // tile when the page is packed; other numbers here need a new packing.
  export const residentsAround = { radius: 1, steps: [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000] };
