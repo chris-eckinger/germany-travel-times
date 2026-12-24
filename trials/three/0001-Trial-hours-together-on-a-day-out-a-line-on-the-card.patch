@@ -1,4 +1,4 @@
-From 1f0bf7efbf6fff79fc5855cde5bc768cac997049 Mon Sep 17 00:00:00 2001
+From 73de26f58344728c4e8b2853fd94ff57dc3177c6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 12:20:39 +0000
 Subject: [PATCH 1/4] Trial: hours together on a day out, a line on the card
@@ -8,10 +8,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  checks/site/together_check.js | 52 +++++++++++++++++++++++++++++++++++
  web/main.js                   | 26 ++++++++++++++++--
  web/settings.js               |  1 +
- web/style.css                 |  4 ++-
+ web/style.css                 |  2 ++
  web/together.js               | 22 +++++++++++++++
  web/trialguide.js             |  1 +
- 6 files changed, 102 insertions(+), 4 deletions(-)
+ 6 files changed, 101 insertions(+), 3 deletions(-)
  create mode 100644 checks/site/together_check.js
  create mode 100644 web/together.js
 
@@ -74,33 +74,33 @@ index 00000000..bd371091
 +  server.kill(); console.log(failures ? failures + " FAILED" : "all passed"); process.exit(failures ? 1 : 0);
 +})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
 diff --git a/web/main.js b/web/main.js
-index aecf7a9b..333374bd 100644
+index d925368d..f47e609f 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1563,7 +1563,7 @@ function changesLineOf(tile) {
+@@ -1608,7 +1608,7 @@ function changesLineOf(tile) {
  // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
  let showsMore = false, moreFor = -1;
  // Trials that put something on the card: with more than two of them on, the first two stand there and the rest behind "More". The one the strip is about comes first.
--const CARD_TRIALS = ["limits", "hours", "week", "back", "ticket", "meet", "rhythm", "lasttrip"], MOST_ON_CARD = 2;
-+const CARD_TRIALS = ["limits", "together", "hours", "week", "back", "ticket", "meet", "rhythm", "lasttrip"], MOST_ON_CARD = 2;
+-const CARD_TRIALS = [], MOST_ON_CARD = 2;
++const CARD_TRIALS = ["together"], MOST_ON_CARD = 2;
  function cardTrialsOn() { const on = CARD_TRIALS.filter((key) => trialChoice(key) === "on"), first = strip && strip.keys[strip.at]; return on.includes(first) ? [first, ...on.filter((key) => key !== first)] : on; }
  const isOnCard = (key) => { const at = cardTrialsOn().indexOf(key); return at >= 0 && (at < MOST_ON_CARD || showsMore); };
  // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
-@@ -1714,8 +1714,9 @@ function meanHours(jobs, hoursOf) {
+@@ -1760,8 +1760,9 @@ function meanHours(jobs, hoursOf) {
  function renderBesideMap() {
    if (!regionMap) return;
-   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [], ticket = isTicketOn() ? jobsOfView({ ticketMode: otherTicket() }) : [], isTicketHeld = ticket.length > 0 && regionMap.isMetered() && ticketFor !== state.selection.tile;
--  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
--  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld);
+   const week = isWeekOn() ? weekOfSpot() : null, back = isBackOn() && backFor === state.selection.tile ? jobsOfView({ direction: otherWay() }) : [];
+-  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
+-  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back);
 +  const together = isTogetherOn() ? togetherJobs() : null, isTogetherHeld = Boolean(together) && regionMap.isMetered() && togetherFor !== state.selection.tile;
-+  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...(together && !isTogetherHeld ? [...together.there, ...together.back] : []), ...back, ...(isTicketHeld ? [] : ticket), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
-+  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTicket(ticket, isTicketHeld); renderTogether(together, isTogetherHeld);
++  regionMap.wantAside(state.selection ? state.selection.tile : -1, [...(together && !isTogetherHeld ? [...together.there, ...together.back] : []), ...back, ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
++  renderWeek(element("selectionCard"), element("addPlaceButton"), week && week.shown()); renderBack(back); renderTogether(together, isTogetherHeld);
  }
  // Which day is being worked out, and how far it is with several places: never a silent wait.
  function comingText(others) {
-@@ -1759,6 +1760,25 @@ function renderTicket(jobs, isHeld) {
-   const waits = regionMap.asideNow() ? "calculating…" : "follows when the map is finished", text = hours && shown !== null ? (isTicketShown ? ticketSentence(other, shown, true, isAllInGermany) : ticketSentence(shown, other, false, isAllInGermany)) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "The D-Ticket could not be compared" : (isTicketShown ? "With all trains: " : "With the D-Ticket: ") + waits;
-   if (line.textContent !== (text || "\u00a0")) line.textContent = text || "\u00a0";
+@@ -1793,6 +1794,25 @@ function renderBack(jobs) {
+   const isThere = made && hasSpotTime() && hours && each.every((one) => one.hours && one.trips), text = isThere ? made.wayBackText(there, made.meanOf(hours, shares), each) : jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Back: could not be loaded" : "Back: " + (regionMap.asideNow() ? "calculating…" : "follows when the map is finished");
+   writeText(element("backLine"), text);
  }
 +// Trial "together": how long everybody can be at this spot on one day (together.js). It needs the single trips both ways, so it is worked out for the tapped spot alone.
 +let togetherFor = -1;                                // on mobile data the spot for which it was asked
@@ -125,37 +125,27 @@ index aecf7a9b..333374bd 100644
  // The card grows while its times come in, so the map waits until the times are there and the height has stayed the same for a moment: one move, not three.
  // No move any more after the visitor has moved the map.
 diff --git a/web/settings.js b/web/settings.js
-index 09ebc1ab..3e10b09a 100644
+index e2a89370..e6e9221a 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -237,6 +237,7 @@ export const TRIALS = [
-   { key: "week", label: "Week at a glance", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "Tap a town: the card shows all four kinds of day, hour by hour. Tap a field for its time." },
-   { key: "back", label: "And the way back?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a town and press “And the way back?”: its time, and the last trip home." },
-   { key: "ticket", label: "Is the D-Ticket enough?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap towns in Germany: the card says how much longer the trip takes with the D-Ticket only." },
+@@ -226,6 +226,7 @@ export const TRIALS = [
+   { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
+   // Third list, by theme (trials/interface/third-list.md).
+   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
 +  { key: "together", label: "Hours together", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap a town: the card says how long all of you can be there together on one day. Tap the line for the reason." },
  ];
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
  export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 diff --git a/web/style.css b/web/style.css
-index be1e12bf..423643b3 100644
+index 26f0f23d..4b8fd3d7 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -411,7 +411,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
- @media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
- /* ON TRIAL (meet): while the film runs the card is only name, clock and "Back"; on a phone it would lie over the map. */
- #meetLine:not([hidden]) { margin: 6px 0; font-weight: 700; }
--#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #markButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines, #weekBox, #backBox, #ticketLine) { display: none; }
-+#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #markButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines, #weekBox, #backBox, #ticketLine, #togetherBox) { display: none; }
- .meetDot { display: flex; align-items: center; pointer-events: none; }
- .meetDot::before { content: ""; flex: none; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; }
- .meetDot.waits::before { background: #fff; }
-@@ -463,4 +463,6 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+@@ -501,3 +501,5 @@ html.night .weekRow i { filter: brightness(var(--dimmed)); }
+ #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
  #backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
  #backLine { color: var(--ink); }
- /* ON TRIAL (ticket) */
 +#togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
 +#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
- #ticketLine { margin: 0 0 8px; min-height: 18px; color: var(--ink); } #ticketLine[hidden] { display: none; }
 diff --git a/web/together.js b/web/together.js
 new file mode 100644
 index 00000000..67252897
@@ -185,13 +175,13 @@ index 00000000..67252897
 +  return { line, why: rule + (seconds >= FEWEST_SECONDS ? last.name + " arrives last, at " + there + (first === last ? ", and has to leave first, at " : "; " + first.name + " has to leave first, at ") + back + "." : last.name + " would only arrive at " + there + (first === last ? " and" : ", and " + first.name) + " would have to leave at " + back + ".") };
 +}
 diff --git a/web/trialguide.js b/web/trialguide.js
-index 413b002a..6b9ed556 100644
+index ea85956d..6463998b 100644
 --- a/web/trialguide.js
 +++ b/web/trialguide.js
-@@ -33,6 +33,7 @@ export const GUIDES = {
-   week: { places: ["Leipzig"], tap: [[12.397, 52.944]], point: "#weekBox", needs: { least: 1 } },
-   back: { places: ["Hannover"], tap: [[9.783, 52.16]], press: "#backButton", point: "#backBox", needs: { least: 1 } },
-   ticket: { places: ["Leipzig"], tap: [[11.033, 50.977]], point: "#ticketLine", needs: { least: 1 } },
+@@ -21,6 +21,7 @@ export const GUIDES = {
+   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
+   resultmaps: { places: ["Köln"], point: "#searchInput" },
+   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
 +  together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
  };
  export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));

@@ -1,6 +1,6 @@
 # Three trials from fair division
 
-Four patches for `claude/equal-countries-ui` at `1b816bc2`. In that branch: `git am trials/three/*.patch`, in this order, then pack the page as usual. They change `web/` and `checks/site/`, not the packed page in `docs/trial/`. New files: `web/together.js` (loaded on first use), `web/suits.js` and `web/second.js` (both small, loaded with the page).
+Four patches for `claude/equal-countries-ui` at `c44c3b41`. In that branch: `git am trials/three/*.patch`, in this order, then pack the page as usual. They change `web/` and `checks/site/`, not the packed page in `docs/trial/`. New files: `web/together.js` (loaded on first use), `web/suits.js` and `web/second.js` (both small, loaded with the page).
 
 All are off by default and have their sentence and their example for "Show me".
 
@@ -12,18 +12,19 @@ All are off by default and have their sentence and their example for "Show me".
 
 Nothing is added to the row "On average | Longest trip". Nothing extra is calculated until a trial is used.
 
-The fourth patch repairs two things. In the page as it was: after "Show me" for `whom`, its comparison stayed on, so the examples `week`, `back` and `ticket` after it showed nothing. In these trials: the printed sheet carried a private place name out of sight.
+The fourth patch makes "Show me" start afresh: before, a comparison left on by one example reached into the next. It also keeps private place names out of the printed sheet of the two map trials.
 
 The pictures contain data from many countries, France among them (Mobility Data Licence for Paris and Lyon). The page names all sources.
 
 ## Checked (Chromium, laptop and phone size)
 
-The last run on this state is still going; this list is completed when it ends. Passed in it so far, on the laptop size:
+The first two passed on this state at laptop size; the rest is running again on it, and this list is completed when it ends.
 
 - `together`: the line for six spots is that of a plain recount.
 - `suits`: 16,679 tiles in three examples, all in the colour of the recount.
+- "Show me" for the three trials, each alone.
 
-Passed just before the last small changes, at both sizes: `second` against a recount (six places: every tile compared, at most 0.002 minutes apart; 49 places: five tapped tiles, no difference), and "Show me" for all trials (34 of 34).
+On the state before (`1b816bc2`), everything passed at both sizes, also `second`: with six places every tile compared, at most 0.002 minutes apart; with 49 places five tapped tiles, no difference.
 
 ## Not checked
 
