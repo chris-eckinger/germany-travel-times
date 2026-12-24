@@ -1,6 +1,6 @@
 # Idea 5zzg on delivered countries: python3 known_walks_new.py FOLDER PREP COUNTRY...     FOLDER/old/COUNTRY and FOLDER/new/COUNTRY hold split-000.bin, footpaths.bin, stations.bin
 # (new ones also stations.walk.bin) of country-data; PREP: the folder with container.py. Unpacks them there for known_walks.py (footpaths.bin is replaced).
-import sys,json,os,struct; sys.path.insert(0,sys.argv[2]); os.chdir(sys.argv[1])
+import sys,json,os,struct; sys.path.insert(0,os.path.abspath(sys.argv[2])); os.chdir(sys.argv[1])
 from container import read_container
 import numpy as np,h3
 def write(p,st):
