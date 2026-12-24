@@ -582,10 +582,13 @@ function renderLegend() {
   renderCompareLegend(); renderWindowLegend(); renderFairnessLegend();
   // ON TRIAL (legendwords): one place by its name when that is short, several as what they are, an average.
   const isClearer = trialChoice("legendwords") === "clearer", count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
-  const listText = placeAlone() ? "" : openListText(), placesText = placesSoFar() ? (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + " " + placesSoFar() : isClearer && count > 1 ? (longestShown() ? "Longest trip " : "Average ") + way + " " + (listText || count + " places") : isClearer && onlyName && onlyName.length <= 20 ? (way === "to" ? "To " : "From ") + onlyName
-    : (longestShown() ? "Longest trip " + way : way === "to" ? "To" : "From") + (placeAlone() ? " " + shortNameOf(alone.name) + " alone" : listText ? " " + listText : " your places");
+  // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
+  const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = start + listText;
+  const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : listText && fitsOnOneLine(title, withName + ending) ? withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
+    : isClearer && onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
   // Before the first place the heading says what the map is about.
-  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : placesText) + ending;
   if (showsWindow()) title.textContent = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
   if (state.places.length && fairnessShown()) title.textContent = (fairnessShown() === "fair" ? "Short and fair, " : "Fairness, ") + (title.textContent[0].toLowerCase() + title.textContent.slice(1)).replace(/^average /, "");
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
@@ -631,13 +634,19 @@ function measureWords() {
 // The page's usual picture, nothing chosen besides places, direction and day: the line then says what the map is about, for whoever opens a shared link sees a
 // coloured map at once. An open list stands there by its name; what has no room goes, first the number of places, then the name (the legend has both).
 const isPlainPicture = () => !longestShown() && !fairnessShown() && !placeAlone() && !nowPart() && state.activeDaypart < 0 && wantedJobs().length === state.places.length && state.ticketMode === TICKET_MODES[0].key && !filterInForce();
-let lineMeasure = null;
+// Whether a text has room on one line of an element. Asked often with the same text, so the answer is kept.
+let lineMeasure = null; const oneLineAnswers = new Map();
+function fitsOnOneLine(box, text) {
+  const key = box.id + innerWidth + text; if (oneLineAnswers.has(key)) return oneLineAnswers.get(key);
+  if (!lineMeasure) lineMeasure = document.createElement("canvas").getContext("2d");
+  const room = box.clientWidth - 2; lineMeasure.font = getComputedStyle(box).font; const answer = lineMeasure.measureText(text).width <= room;
+  if (room > 0 && document.fonts.status === "loaded") { if (oneLineAnswers.size > 60) oneLineAnswers.clear(); oneLineAnswers.set(key, answer); }
+  return answer;
+}
 function plainPictureText(line) {
   const start = "By public transport " + (state.direction === "to" ? "to " : "from "), end = ", " + kindLabel(state.kindOfDay), name = openListText(), number = state.places.length + (state.places.length === 1 ? " place" : " places");
   if (!name) return start + number + end;
-  if (!lineMeasure) { lineMeasure = document.createElement("canvas").getContext("2d"); }
-  lineMeasure.font = getComputedStyle(line).font; const room = line.clientWidth - 2;
-  return [name, name.replace(/ \(\d+ places\)$/, "")].map((text) => start + text + end).find((text) => lineMeasure.measureText(text).width <= room) || start + number + end;
+  return [name, name.replace(/ \(\d+ places\)$/, "")].map((text) => start + text + end).find((text) => fitsOnOneLine(line, text)) || start + number + end;
 }
 function renderStatus() {
   const line = element("statusLine"), fill = element("progressFill"), bar = element("progressBar");
@@ -657,8 +666,8 @@ function renderStatus() {
       const number = batchTotal - open + 1, secondsLeft = searchSeconds.length ? open * searchSeconds.reduce((sum, seconds) => sum + seconds, 0) / searchSeconds.length : 0;
       text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) : "");
       fraction = batchTotal > 1 ? (number - 0.5) / batchTotal : null; busy = true;
-    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done || null; busy = true;
-    } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
+    } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating travel times by public transport"; fraction = done || null; busy = true;
+    } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating travel times by public transport" : "Working out the tiles in view…"; busy = true; fraction = null; }
     else if (isPlainPicture()) text = plainPictureText(line);
     else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && !nowPart() ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
   }
@@ -988,10 +997,13 @@ function openLinkedList(linked) {
 // Trial "look": a link to one spot of the map ("look here"). It holds the middle of the chosen tile and nothing of the sender's places;
 // whoever opens it sees the time from the own places, which stay in the own browser.
 let spot = null;
-const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return trialChoice("look") === "on" && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
+const spotInAddress = () => { const [latitude, longitude] = String(new URLSearchParams(location.hash.slice(1)).get("spot") || "").split(",").map(Number); return (trialChoice("look") === "on" || trialChoice("copy") === "on") && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? [latitude, longitude] : null; };
+function linkToSpot(tile) {
+  const [latitude, longitude] = tiles.point(tile);
+  return location.origin + location.pathname + [linkFragment() || "#", "spot=" + (latitude / 1e7).toFixed(4) + "," + (longitude / 1e7).toFixed(4), trialFragmentPart()].filter(Boolean).join("&").replace("#&", "#");
+}
 async function shareSpot() {
-  const [latitude, longitude] = tiles.point(state.selection.tile), button = element("spotButton");
-  const url = location.origin + location.pathname + [linkFragment() || "#", "spot=" + (latitude / 1e7).toFixed(4) + "," + (longitude / 1e7).toFixed(4), trialFragmentPart()].filter(Boolean).join("&").replace("#&", "#");
+  const button = element("spotButton"), url = linkToSpot(state.selection.tile);
   if (navigator.share && isPhoneDevice()) { navigator.share({ url }).catch(() => { /* closed again */ }); return; }
   try { await navigator.clipboard.writeText(url); } catch (error) { prompt("Copy this link:", url); return; }
   button.textContent = "Link copied"; clearTimeout(shareSpot.timer); shareSpot.timer = setTimeout(() => { button.textContent = "Show this spot to others"; }, 2500);
@@ -1005,19 +1017,21 @@ async function showSpot() {
   const isNarrow = narrowScreen.matches, height = mapView.map.getContainer().clientHeight;
   mapView.map.fitBounds(boundsAround([...points, spot]), { padding: isNarrow ? { top: Math.min(400, height * 0.5), bottom: Math.min(210, height * 0.27), left: 40, right: 40 } : { top: 80, bottom: 80, left: 420, right: 80 }, maxZoom: settings.zoomAfterAdding, duration: 0 });
 }
-// Trial "copy": what the card says as a message for the others. Every time is in steps of 15 minutes: whoever gets the exact minutes of one person to three
-// spots can narrow the home down to a few hundred people, and nobody can know how many such messages somebody sends. House numbers are left out.
+// Trial "copy": this spot as a message for the others: its name, a link to it and, from two places on, the average in steps of half an hour. Never one person's
+// time, and with one place none at all: a few such messages would narrow a home in the country down to some hundred residents (research/after-the-spot.md).
+// Each person counts the same here: with 10 to 1 the average would be the time of one of them. House numbers are left out.
 // The text is seen, and can be changed, before it is copied; nothing leaves the page by itself.
-const roughText = (minutes) => (minutes !== minutes ? "no connection" : minutes < 7.5 ? "under 15 min" : "about " + timeText(Math.round(minutes / 15) * 15));
+const halfHours = (minutes) => { const steps = Math.max(1, Math.round(minutes / 30)), hours = Math.floor(steps / 2); return steps === 1 ? "half an hour" : steps === 2 ? "1 hour" : hours + (steps % 2 ? "½" : "") + " hours"; };
+function averageToShare(tile, jobs) {
+  if (new Set(jobs.map((job) => job.tile)).size < 2) return NaN;
+  if (placeTimesReady() && jobs.length <= settings.placesNamedPerTile) { const parts = partsThatCount(); return jobs.reduce((sum, job) => sum + regionMap.timeAt(keyOf(job), tile, parts), 0) / jobs.length; }
+  return longestShown() || fairnessShown() || new Set(jobs.map((job) => job.weight)).size > 1 ? NaN : valueAt(tile);
+}
 function textOfCard(tile) {
-  const jobs = jobsAt(tile), parts = partsThatCount(), value = valueAt(tile); if (!shares || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
+  const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
   const day = kindLabel(state.kindOfDay) + ", " + (nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? "average over " + (hoursInWords() || "some hours of the day") : nightIsApart() ? "average by day" : "average of all hours");
-  const times = jobs.length === 1 ? [value] : placeTimesReady() && jobs.length <= settings.placesNamedPerTile ? jobs.map((job) => regionMap.timeAt(keyOf(job), tile, parts)) : null;
-  const lines = [element("selectionName").textContent + " (" + day + ")"];
-  if (times) jobs.forEach((job, at) => lines.push((job.direction === "to" ? "to " : "from ") + nameToShare(nameOfJob(job)) + ": " + roughText(times[at])));
-  if (jobs.length > 1 && !(times && longestShown())) { const all = jobs.reduce((sum, job) => sum + job.weight, 0), average = times ? jobs.reduce((sum, job, at) => sum + job.weight * times[at], 0) / all : fairnessShown() || longestShown() ? null : value; if (average !== null) lines.push("Average of " + jobs.length + ": " + roughText(average)); }
-  if (lines.length < 2) return "";
-  return lines.concat("Public transport, door to door: " + location.host + location.pathname).join("\n");
+  const average = averageToShare(tile, jobs), name = nameToShare(element("selectionName").textContent), way = state.direction === "to" ? "to" : "from";
+  return [name + (average === average ? " (" + day + ")" : ""), average === average ? "about " + halfHours(average) + " on average " + way + " our " + jobs.length + " places, by public transport" : "", linkToSpot(tile)].filter(Boolean).join("\n");
 }
 let textFor = "";                                     // what the text in the open box was made for; what the visitor has changed in it stays until then
 function renderText() {
@@ -1797,9 +1811,11 @@ function renderFilter() {
 function renderPictureButton() {
   let row = element("pictureRow");
   if (!row) {
-    row = document.createElement("div"); row.id = "pictureRow"; row.style.marginTop = "8px"; row.innerHTML = '<button type="button" id="pictureButton" class="quiet">Save as picture</button> <span class="note">with the names of your places, without house numbers</span> <div id="pictureNote" class="note" role="status"></div>';
+    row = document.createElement("div"); row.id = "pictureRow"; row.style.marginTop = "8px"; row.innerHTML = '<button type="button" id="pictureButton" class="quiet">Save as picture</button> <span class="note" id="pictureWords"></span> <div id="pictureNote" class="note" role="status"></div>';
     element("showSection").append(row); element("pictureButton").onclick = savePicture;
   }
+  // With one place the middle of the green gives it away; with more only the plates do, about 2 km wide.
+  element("pictureWords").textContent = state.places.length === 1 || placeAlone() ? "The picture shows where your place is, almost to the street. To hide your home, start from a station nearby." : "with the names of your places, without house numbers, and roughly where they are";
   row.hidden = trial.choices.picture !== "on" || !state.places.length;
 }
 // A picture that was passed on cannot be taken back: no house numbers and no coordinates in it, and no exact spot (plates stand in the middle of a

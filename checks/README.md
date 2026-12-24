@@ -70,6 +70,7 @@ sh engine/build.sh
 | `site/card_steady_check.js` | Trial `cardnow=on` with the short card: an answer at once, no half average, buttons that hardly slide. `<site folder> <page>` |
 | `site/link_check.js` | "Copy link" carries the measure, the part of the day and the slider; somebody else sees the same; old and broken links open as before; the legend names the open list. `<site folder> <page>` |
 | `site/own_hours_check.js` | Whoever changes the parts of the day sees it said in the legend, on the card, in "Copy as text", at the link and in a saved picture. `<site folder> <page> [folder for pictures]` |
+| `site/share_check.js` | The copied text holds no single person's time and none of the visitor's places, its link opens the spot, and the picture's words are honest. `<site folder> <page>` |
 | `site/search_rows_check.js` | Trials `times=results` and `resultmaps=on` together at 320, 390 and 1280 pixels: nothing over another, no row higher than with the time alone. `<site folder> <page> [folder for pictures]` |
 | `site/taps_check.js` | Every tap on the map opens the card of that spot; trial `gaps=near` speaks only where town buses are missing. `<site folder> <page> [rounds]` |
 | `site/changes_check.js` | Trial `changes=on`: the differences to the spot tapped before. `<site folder> <page> [folder for pictures]` |
