@@ -1,4 +1,4 @@
-From 08c6930be0438b8e1531197fd6dc3a773b061864 Mon Sep 17 00:00:00 2001
+From 9e817b201ab137c61d17308f6e7caa2aeee97ef7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 13:28:28 +0000
 Subject: [PATCH] A slider for each place, and the list of towns in the
@@ -1202,7 +1202,7 @@ index 30440d36..e954b58f 100644
    { key: "meet", label: "Everybody on the way", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "A button on the card plays it" }], default: "off", look: "Tap a town and press “Watch everybody set off”: you see who has to leave first." },
    { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "24 bars on the card" }], default: "off", look: "Tap a town far away: 24 small bars show how long the trip takes for each hour of leaving." },
 diff --git a/web/style.css b/web/style.css
-index 0aa4dc89..9e702654 100644
+index 0aa4dc89..e9bddc2a 100644
 --- a/web/style.css
 +++ b/web/style.css
 @@ -62,6 +62,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
@@ -1233,7 +1233,7 @@ index 0aa4dc89..9e702654 100644
 +#townListTable { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; }
 +#townListTable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 +#townListTable :is(td, th) { padding: 4px 4px; text-align: right; vertical-align: top; font-weight: 400; } #townListTable :is(td, th):first-child { text-align: left; padding-left: 6px; overflow-wrap: anywhere; }
-+#townListTable th:nth-child(1) { width: 31%; } #townListTable th:nth-child(2) { width: 26%; } #townListTable th:nth-child(3) { width: 19%; }
++#townListTable th:nth-child(1) { width: 29%; } #townListTable th:nth-child(2) { width: 30%; } #townListTable th:nth-child(3) { width: 17%; }
 +#townListTable thead th { position: sticky; top: 0; background: var(--page); color: var(--muted); font-size: 11.5px; line-height: 1.25; vertical-align: bottom; box-shadow: 0 1px 0 var(--border); } #townListTable tbody tr + tr > * { border-top: 1px solid var(--grid); } #townListTable small { color: var(--muted); font-size: 11px; }
 +
  .calculationRow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; padding: 3px 0; }
