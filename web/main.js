@@ -394,7 +394,8 @@ function renderCompareLegend() {
 }
 // Tells the region map how the hours and places become one value and how values become colours, and paints.
 function showValues(quietly) {
-  if (!regionMap) return;
+  // Between a switch and what follows one frame later nothing is drawn: the new view has no times yet, and the line of the view before would be lost.
+  if (!regionMap || refreshWaits) return;
   if (here && !state.places.length) { here = null; mapView.setHere(null); }
   shares = hourShares(state.dayparts, state.activeDaypart);
   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];

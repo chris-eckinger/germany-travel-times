@@ -1,3 +1,4 @@
+// The example is switched off (startsWithExample in web/settings.js): the start map stands in its place, start_map_check.js. This check passes only with the example on.
 // The example at the start:   node checks/site/example_check.js <site folder> <page, such as trial/> <phone|laptop>
 const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, size] = process.argv;
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };

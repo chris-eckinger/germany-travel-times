@@ -21,7 +21,7 @@ const SCENES = {
     const add = () => tab.evaluate(() => { document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); });
     const start = async (hash) => { await tab.goto("about:blank"); await tab.goto(address + page + hash); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 100000 }); };
     await start("#trials=1&townlist=on"); for (const [number, place] of scene.places.entries()) { await tap(place); await add(); await settled(number + 1); }
-    check(name + ": two places, all trials with towns on: no file of towns asked for", !asked.length, asked.join(", "));
+    check(name + ": two places tapped, whose cards say where they are: the file of towns came once", asked.join() === "listtowns.json", asked.join(", "));
     await start("#trials=1"); asked.length = 0; await tab.waitForTimeout(1500); check(name + ": no tap yet: nothing asked for", !asked.length); await tap(scene.spot); await tab.waitForFunction(() => document.getElementById("selectionWhere") && document.getElementById("selectionWhere").textContent, null, { timeout: 20000 }).catch(() => null);
     const where = await tab.evaluate(() => (document.getElementById("selectionWhere") || {}).textContent || ""); check(name + ": the card names a known town", scene.expected.test(where), where); if (pictures) await tab.screenshot({ path: pictures + "/known-card-" + name + ".png" });
     // Somebody's own position: the picture must not say "My location", only a town of some size.

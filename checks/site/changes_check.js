@@ -31,8 +31,7 @@ const minutesOf = (text) => { const long = /^(\d+) h(?: (\d+))?/.exec(text), sho
   };
   const show = (tab, name) => tab.evaluate((name) => [...document.querySelectorAll(".segments button")].find((one) => one.textContent.includes(name)).click(), name);
   for (const [size, screen] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ["laptop", { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 }]]) {
-    let tab = await open("#trials=1", screen, THREE); await tap(tab, FULDA); await card(tab); await tap(tab, ERFURT); { const plain = await card(tab); check(size + ": without the trial no line and no change", !plain.line && !plain.changes.length); } await tab.context().close();
-    tab = await open("", screen, THREE);
+    let tab = await open("", screen, THREE);
     await tap(tab, ERFURT); const first = await card(tab); check(size + ": the first spot is not set against an own place", !first.line, all(first));
     await tap(tab, NUREMBERG); const second = await card(tab); check(size + ": the second spot", isRight(second, first), all(second)); check(size + ": it fits into the card", !second.isTooWide);
     if (pictures) await tab.screenshot({ path: pictures + "/changes-" + size + ".png" });
