@@ -15,7 +15,7 @@ const spreadWords = (spread) => (spread >= WHOLE ? "24 hours" : spread ? "± " +
 
 // One row of hours to turn, nine in view. The hour in the middle is the chosen one; the band behind it covers the hours that count. turned(hour) while it turns, rested(), picked(hour) for a tap.
 // The browser does the scrolling, with its own swing and its own stop at an hour. Nothing here writes the place of the row while it can still be moving: such writes ended the swing in Safari and left
-// the row at a wrong hour. So the day stands there many times over instead of being put back to the middle at every rest, and a rest noticed too early does no harm.
+// the row at a wrong hour. So the day stands there many times over instead of being put back to the middle at every rest.
 function hourDial({ turned, rested, picked, turning }) {
   const DAYS = 21, SEEN = 9, HALF = 4, box = make("div"), band = make("i"), roll = make("div"), input = make("input"), cells = []; box.className = "whenDial"; band.className = "whenBand"; roll.className = "whenRoll"; input.className = "whenHour";
   Object.assign(input, { type: "range", min: "-1", max: "24", step: "1" }); input.dataset.set = "yes"; roll.setAttribute("aria-hidden", "true"); roll.tabIndex = -1;
@@ -50,7 +50,7 @@ function hourDial({ turned, rested, picked, turning }) {
   input.oninput = () => picked((Number(input.value) + HOURS) % HOURS);
   // hours: those of the cells that count; spread: null if they do not lie evenly around the middle one. isChosen: by a tap, a key or a button, so the row goes there even out of a swing.
   return { box, input, draw: (middle, hours, spread, isChosen) => {
-    if (!measure()) return;
+    if ((isChosen || !isMoving || !size) && !measure()) return;      // asking for the width at every hour of a swing would make the browser lay out the page each time
     if (isChosen || !isMoving && !drag) { if (isMoving || cellNow() % HOURS !== middle || Math.abs(roll.scrollLeft / size - Math.round(roll.scrollLeft / size)) > 0.02) goTo(middle); last = middle; }
     input.value = String(middle); band.hidden = spread === null; band.style.setProperty("--around", String(Math.min(HALF, spread || 0))); roll.classList.toggle("isUneven", spread === null);
     const look = middle + "|" + spread + "|" + hours.join(); if (look === looks) return; looks = look; const has = new Set(hours);
