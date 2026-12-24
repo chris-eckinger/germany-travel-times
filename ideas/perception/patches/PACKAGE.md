@@ -36,7 +36,7 @@ Afterwards, separately: `single-bar.patch`, one line, made to go on top of the p
 
 **hear-the-map.patch** (decided for everyone, the harp, not a trial): new files `hear.js` and `checks/site/hear_check.js`, a few lines in `main.js`, `index.html` and `style.css`, in `web/` and `docs/trial/`. Made for 30e45236; goes in before or after `other-direction.patch`. Section 38.
 
-**hear-keys.patch**: one line in `web/main.js`, only after `hear-the-map.patch` and the browser session's `2-words-and-keys.patch`: the notes follow the arrow keys.
+**hear-keys.patch**: two small changes in `web/main.js`, only after `hear-the-map.patch` and the browser session's `2-words-and-keys.patch`: the notes follow the arrow keys, and the hint says so.
 
 With all of them there is one clash, in `main.js`, the line `if (what === "done") {`: both `renderWordsSoon();` and `ahead.viewIsComplete();` belong in it.
 

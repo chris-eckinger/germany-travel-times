@@ -1024,7 +1024,7 @@ The owner heard the three and chose the harp, for everyone, "but make it beautif
 `patches/hear-the-map.patch`, made for 30e45236, not a trial. "Hear the map" stands under "Show", with its own volume. It is off at every visit. The code (`web/hear.js`) loads only when the button is pressed.
 
 - **Over 24 hours** is now one very low, soft note (A 1), once for each time one comes there. Sea and land without times stay silent. The hint beside the button says so. The hint does not say that tiles still being calculated are silent too.
-- **With the keyboard:** `patches/hear-keys.patch` is one line in `tellMiddle`, for after the browser session's "map in words, and with the arrow keys" (`2-words-and-keys.patch`). Each step then plays the note of the tile whose time is read out.
+- **With the keyboard:** `patches/hear-keys.patch` is one line in `tellMiddle` and a few words in the hint, agreed with the browser session, for after the browser session's "map in words, and with the arrow keys" (`2-words-and-keys.patch`). Each step then plays the note of the tile whose time is read out.
 
 **Checked** with the new `checks/site/hear_check.js`, Chromium, laptop and phone size: 26 checks pass with this patch and other-direction.patch together. With the browser session's three patches and the keys as well, 28 pass, and that session's `words_walk.js` passes too. The recording does not clip.
 
