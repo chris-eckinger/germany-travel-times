@@ -92,6 +92,40 @@ What would be enough? My yardstick, not a standard: at least 1,000 residents lef
 
 **Limits.** This is the worst case: the reader knows the exact tile of the spots, the settings and the timetable, and takes the trouble to calculate. The page is public, so it can be done. The other person's home was drawn at random. Whoever puts in a station instead of the home gives away the station. The choice of spots itself hints at a region, with or without times. Germany only. Scripts: [`times_to_spots.mjs`](after-the-spot/times_to_spots.mjs), [`pick_spots.py`](after-the-spot/pick_spots.py), [`residents_left.py`](after-the-spot/residents_left.py).
 
+## What does a saved picture give away?
+
+The trial "Save as picture" protects a lot already: the plate stands in the middle of a field of about 2 km, house numbers are left out, close in no picture is made while a place is in view. **With one place the colours undo most of that, and the title may print the street.**
+
+What the page says before saving: "with the names of your places, without house numbers". Somebody can take that to mean that the home is protected. It says nothing about the colours.
+
+**One place**
+
+| Way to find it | City | In between | Country |
+|---|---|---|---|
+| **By eye:** middle of the palest green (15 minutes and less), distance from the real place, median | 90 m | 50 m | 100 m |
+| **By calculation:** residents left when the colours of up to 400 towns within 60 km are right, median | 2,300 | 850 | 290 |
+| The same if one colour in ten may be wrong | 54,000 | 8,700 | 1,400 |
+| The same, one in ten wrong, **home outside the picture**, towns 60 to 150 km away | 200,000 | 18,000 | 3,400 |
+
+- By eye it is less exact in practice: far out a pixel is several hundred metres, and the plate covers most of the palest green. In the picture tried, light green still showed above and below the plate.
+- The title of that picture read "How long from Kesselbachstraße", an address put in as an example. A street often has only a few hundred residents, so there the name says more than the colours.
+- Whoever leaves the home outside the picture is not fully hidden either, but that takes a calculation.
+
+![Detail of a saved picture: light green shows around the plate](after-the-spot/picture-detail.png)
+
+**Two or more places:** no such middle. What is left is mainly the field of about 2 km that the plate shows: 25,000 residents in a city, 1,100 in the country (median). The test with one wrong colour in ten did not narrow that down noticeably. A stricter one was not tried.
+
+**Does the visitor expect it?** Roughly, yes: a map "from my home" shows where it is. Down to the street, after the words "without house numbers", probably not. That is my judgement; nobody was asked.
+
+**Advice: words, no lock.** Many places are a town or a station, and then nothing is given away.
+
+- One place, instead of today's words: **"Shows where your place is, almost to the street. To hide your home, start from a station nearby."**
+- Several places: today's words, with "and roughly where they are".
+- **Not advised:** one green instead of two (the middle still gives the place away, about 90 m in the country and 460 m in a city), or grey around the place (takes away what the picture is for).
+- An ordinary screenshot shows at least as much, and the page cannot say anything there.
+
+**How it was worked out.** 100 homes per group, drawn by residents; the same engine, day and hours as above. "By eye" is the middle by area over all tiles, without the plate and at full sharpness. Script for the colours: [`colours_of_a_picture.py`](after-the-spot/colours_of_a_picture.py). One example was saved on the published page, laptop size, at four zoom levels.
+
 ## Dropped
 
 - **Restaurants, hotels or flats on the map:** a second outside service, and advertising for single companies.
