@@ -1,0 +1,96 @@
+diff --git a/web/main.js b/web/main.js
+index 06334924..c0be3856 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1716,8 +1716,29 @@ function renderPlay() {
+ }
+ // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
+ // the colours of the steps that pass at each position.
++// The stops lie further apart from 1 hour on: without this the bars would jump there.
++const perMinute = (ground, stops) => ground && ground.map((share, number) => share / (number ? stops[number] - stops[number - 1] : stops.length > 1 ? stops[1] - stops[0] : 1));
++// Trial "skyline": above the slider, one bar per position, as high as there is land of that travel time in view. What the slider leaves out stands in grey.
++// The highest bar fills the height; the heights go by the square root, so that the few near tiles can be seen beside the many far ones.
++function renderSkyline() {
++  if (trialChoice("skyline") !== "on") return;
++  let bars = element("skyline"); const slider = element("filterSlider");
++  if (!bars) { bars = document.createElement("canvas"); bars.id = "skyline"; bars.setAttribute("aria-hidden", "true"); slider.before(bars); }
++  const choices = filterChoices(), ground = choices.length > 1 && fairnessShown() !== "fairness" ? perMinute(regionMap.groundPerStop(mapView.box(0), choices), choices) : null, wide = bars.clientWidth, high = bars.clientHeight, sharp = devicePixelRatio || 1;
++  if (!wide) return;
++  if (!ground && choices.length > 1 && fairnessShown() !== "fairness") return;                       // still calculating: the bars of before stay
++  bars.width = Math.round(wide * sharp); bars.height = Math.round(high * sharp); if (!ground) return;
++  const ink = bars.getContext("2d"), highest = Math.max(...ground), within = filterInForce(), knob = 18, step = (wide - knob) / (choices.length - 1); ink.scale(sharp, sharp);
++  ground.forEach((share, number) => {
++    if (!share) return;
++    const height = Math.max(1, high * Math.sqrt(share / highest)), field = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= choices[number]);
++    ink.fillStyle = within && choices[number] > within ? "#c9c8c2" : ALL_COLOURS[field < 0 ? FIELD_ENDS.length : field];
++    ink.fillRect(knob / 2 + (number - 0.5) * step, high - height, Math.max(1, step - (step > 4 ? 1 : 0)), height);
++  });
++}
+ // Beside "Show tiles": the time chosen, and when hardly any tile of the view is within it, that and the way out. Always one line, so that the legend never jumps.
+ function renderFilterValue() {
++  renderSkyline();
+   const choices = filterChoices(), within = filterInForce(), share = within && !playing && fairnessShown() !== "fairness" ? regionMap.shareWithin(mapView.box(0), within) : null;
+   if (share !== null && share < settings.hardlyAnyTiles) { element("filterValue").textContent = timeText(within) + ": " + (share ? "hardly any" : "none here") + ", move right"; return; }
+   element("filterValue").textContent = choices.length < 2 ? "" : fairnessShown() === "fairness" ? (within ? "on average within " + timeText(within) : "all") : within ? "within " + timeText(within) : regionMap && regionMap.range().hasGaps ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
+diff --git a/web/regionmap.js b/web/regionmap.js
+index e4b903af..b3cc1f14 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -563,6 +563,23 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     return all ? quicker / all : null;
+   }
++  // How much of the ground within a box lies between one stop and the next (trial "skyline"): one number per stop, ground without a time left out; null until all of the view are there.
++  function groundPerStop(bounds, stops) {
++    if (!target.size || !isComplete() || !stops.length) return null;
++    const top = mercatorHeight(bounds.north), bottom = mercatorHeight(bounds.south), longest = Math.ceil(stops[stops.length - 1]), stopOf = new Uint8Array(longest + 1), ground = new Float64Array(stops.length);
++    for (let minute = 0, stop = 0; minute <= longest; minute++) { while (stop < stops.length - 1 && stops[stop] <= minute) stop++; stopOf[minute] = stop; }
++    for (const region of regionsIn(bounds)) for (const name of classesOfLevel(level)) {
++      const held = chunks.get(region), chunk = held && held[name], values = chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
++      const { drawn: middles, small } = chunk.geometry, own = middles[level];
++      for (let tile = 0; tile < values.length; tile++) {
++        const value = values[tile]; if (value !== value) continue;
++        const longitude = own.longitudeE7[tile] / 1e7; if (longitude < bounds.west || longitude > bounds.east) continue;
++        const height = own.heights ? own.heights[tile] : mercatorHeight(own.latitudeE7[tile] / 1e7); if (height < bottom || height > top) continue;
++        ground[stopOf[Math.min(longest, Math.floor(value))]] += level === 9 && small[tile] ? 1 / 7 : 1;
++      }
++    }
++    return ground;
++  }
+   // The shortest value of the tiles drawn within a box, once all of the view are there (else null); Infinity: none has a value.
+   function shortestIn(bounds) {
+     if (!target.size || !isComplete()) return null;
+@@ -935,7 +952,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareWithin, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, groundPerStop, shareWithin, paint, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
+     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
+diff --git a/web/settings.js b/web/settings.js
+index 7cec445d..fd1170d5 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -223,6 +223,7 @@ export const TRIALS = [
+   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are clearly quicker to reach than the land around them carry their time. Zoom in for more of them." },
+   { key: "waiting", label: "While another direction or day is calculated", options: [{ key: "grey", label: "Grey" }, { key: "faded", label: "Old colours, faded" }], default: "grey", look: "Switch the direction or the day and watch the map until it is finished." },
+   { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
++  { key: "skyline", label: "Above \u201cShow tiles\u201d", options: [{ key: "off", label: "As now" }, { key: "on", label: "How much land takes how long" }], default: "off", look: "Add a place, then look at the slider under \u201cShow tiles\u201d. Can you say what it will do before you move it?" },
+   { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Does the legend say whose time the colours show, and what land without colour means?" },
+   { key: "legendcolours", label: "Colours of the legend", options: [{ key: "full", label: "Full strength" }, { key: "map", label: "As on the map" }], default: "full", look: "Pick a spot on the map and find its colour in the legend: which step is it? Tap the spot to check." },
+   { key: "undo", label: "After a place is removed", options: [{ key: "off", label: "As today" }, { key: "on", label: "Offer Undo" }], default: "off", look: "Remove a place with its cross. Does Undo bring it back?" },
+diff --git a/web/style.css b/web/style.css
+index 08165179..a005eb5d 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -224,6 +224,8 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
+ .addResult { flex: none; width: 52px; border: 0; border-left: 1px solid var(--grid); background: none; font-size: 20px; color: #256fc9; }
+ .addResult:hover { background: var(--page); }
+ /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
++#skyline { order: 2; flex: 1 0 100%; width: 100%; height: 26px; display: block; }
++#legend #skyline { height: 20px; }
+ #legend .filterRow { margin: 6px 0 4px; font-size: 11.5px; }
+ #legend .filterRow.isEmpty { display: none; }
+ /* One row per place, with a bar in the colour of its time; grey while the map has the colours of trial "window", which mean something else. */

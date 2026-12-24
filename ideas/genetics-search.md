@@ -1280,3 +1280,26 @@ The number of tiles explains the time only in part (correlation 0.86 and 0.62): 
 **What it would bring.** On the laptop roughly 0.2 of 2.3 to 4.3 seconds, reckoned from the table, not tried in the page; on the phone view less than 0.1 of 2.4 to 4.8 seconds, because there the search takes most of the time. **Not recommended by itself.**
 
 **Open.** On a real phone with unequal cores the slow one could hold up the picture: in a pure calculation with one core at 40% speed, sharing by tiles takes 1.6 to 1.8 times as long as the best sharing, "whoever is free takes the next region" 1.0 to 1.4 times. Whether a browser puts a worker on a slow core for long can only be measured on a phone.
+
+## Showing what a choice will bring (web search: query previews; tried, no gain)
+
+**There.** Shops and libraries write beside every filter how many results are left. Nobody clicks into emptiness. Sliders got small bar charts for the same reason. Read, abstracts only:
+- "Faceted metadata for image search and browsing", https://doi.org/10.1145/642611.642681 (32 students; 90% preferred the version with filters and previews)
+- "Facilitating data exploration with query previews", https://doi.org/10.1080/014492900750052651 (12 people; 1.6 to 2.1 times faster)
+- "Query previews in networked information systems", https://doi.org/10.1109/adl.1996.502522
+- "Data visualization sliders", https://doi.org/10.1145/192426.192472
+- "Scented Widgets: Improving Navigation Cues with Embedded Visualizations", https://doi.org/10.1109/tvcg.2007.70589 (up to twice as many discoveries in unfamiliar data, with traces of other visitors; the lead goes with familiarity)
+
+**Here.** Earlier test readers had not understood "Show tiles". So the slider got bars: how much land in view takes how long (`trials/skyline/`). A third version changed only the words, to "Show only what I reach … in any time (up to 10 h)".
+
+**Seen.** Six fresh helpers (computer helpers, no people), two per version, looked at one phone picture with Kassel as the place:
+
+| | As now | With bars | Other words |
+|---|---|---|---|
+| Expect that a shorter time hides the far tiles | 2 of 2 | 2 of 2, one unsure | 2 of 2, both somewhat unsure |
+| Land within 1 hour (true: 1.3%) | 3 and 10% | 3 and 5–10% | 2–3 and 10–15% |
+| Land within 2 hours (true: 14.6%) | 20 and 30% | 20 and 25–35% | 20 and 35–45% |
+
+**Not recommended.** The slider was understood without any help, the bars brought no better estimate, and both helpers who saw them counted them among the confusing things. The other words read "like a broken sentence". Six helpers are few, but nothing points towards a gain.
+
+**Found on the way.** All six stumbled over the same thing in the legend: the small numbers under the colours (15, 40, 50, 1.5, 3, 4, 5, 8, 12, 18) have no unit and change from minutes to hours. Two of them took the numbers for counts of something. A suggestion, not tried: give the numbers their unit, at least the first of each group ("15 min", "1.5 h", "3 h").
