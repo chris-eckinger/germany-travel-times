@@ -24,7 +24,7 @@ State on 23 December 2026: **complete, buses and trains, all sources cleared for
 - Ships to the Isle of Man, the Isles of Scilly and the Channel Islands, to Spain and Belgium, and Larne, Birkenhead, Liverpool and Heysham to Ireland. Network Rail lists **only one ship a day each way** between Cairnryan and Belfast; there are more.
 - The Isle of Man and the Channel Islands themselves.
 - 94 timing points have no position in NaPTAN. 8,643 calls there are left out, mostly bus stops of rail replacement and airport buses (Edinburgh Airport, Heathrow).
-- The source has no change times per station, so the general ones hold.
+- The source has no change times per station, so the general ones hold (see "Longer changes at large stations").
 
 ## Days
 
@@ -120,6 +120,34 @@ Some bus operators give all stops between two timed points the time of one of th
 - Not checked: against a journey planner; on a real phone; whether the change times by station size fit British stations.
 
 **Stops in the wrong place:** `countries/great-britain-repairs.json` leaves out three stops on their wrong lines (two in Corby, one in Willaston), each with its reason; 67 trips on the weekday. The buses still run through.
+
+## Longer changes at large stations: tried, not built
+
+23 December 2026. The railway's own change times may not be used: Network Rail's website allows its timetable only for "personal and non-commercial use". The open schedule file has no change times. Until Network Rail gives permission, the general times by station size hold (`TECHNICAL-NOTES.md` 14.7).
+
+**Tried instead: one rule for all countries.** At a large station where the trains turn round, a change from train to train takes 2 minutes more, because one walks to the end of the platform and back. The weekday timetable shows such a station: at least 95% of the train calls begin or end there, and at least 95% leave within one half of the compass. The rule was not fitted to the railway's times, but some of them were known, and the two limits were set after looking at lists of stations.
+
+**Effect** with the real engine: 24 places drawn by residents, both directions, a weekday from 6 to 21 h, each country alone. Counted are residents with times 5 minutes or more longer, for an average place. Nothing got faster.
+
+| | Stations | 2 minutes more | 4 minutes more |
+|---|---|---|---|
+| Great Britain | 10 | 0.38 million (0.6%) | 1.2 million (1.9%) |
+| France | 5 | 0.67 million (1.0%) | 3.6 million (5.6%) |
+| Germany, as the rule finds them | 1 | 0 | 0 |
+| Germany, five chosen by hand | 5 | 2.4 million (2.9%) | 4.4 million (5.4%) |
+| All large stations: Great Britain | 28 | 4.2 million (6.3%) | not measured |
+| All large stations: France | 31 | 4.5 million (6.9%) | not measured |
+| All large stations: Germany | 82 | 27.1 million (32.9%) | not measured |
+
+**Why not**
+
+- The rule misses Frankfurt, München, Leipzig and Kiel, because their lines leave in many directions. In Germany it finds only Hamburg-Altona.
+- Longer times there would lose planned connections (`DECISIONS.md`, 22 December, "How long a change takes").
+- Platforms and trains do not tell a British station from a German one. Large through stations get nothing.
+
+**If Network Rail refuses:** a larger extra for Great Britain's 28 large stations only, as our own judgement. That breaks "one rule for all countries", so the owner decides.
+
+Not measured: Friday to Sunday, journeys between countries, other countries.
 
 ## Joining with Ireland
 

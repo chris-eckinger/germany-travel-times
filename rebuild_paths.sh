@@ -7,12 +7,28 @@
 # Prints one checksum per border strip: the same country gives the same strips on every machine.
 set -euo pipefail
 cd "$(dirname "$0")"
+fetch_map() {          # <country> <file>: the map of trials/walk-maps.tsv, compared by checksum
+  local address; address=$(awk -F'\t' -v c="$1" '$1 == c {print $5}' trials/walk-maps.tsv); [ -n "$address" ] || { echo "$1: no address in trials/walk-maps.tsv, put the map there yourself"; exit 1; }
+  # a file that is complete already is not asked for again
+  [ -e "$2" ] && [ "$(md5sum < "$2" | cut -d' ' -f1)" = "$(awk -F'\t' -v c="$1" '$1 == c {print $2}' trials/walk-maps.tsv)" ] && return
+  curl -sS --fail --retry 5 -C - -o "$2" "$address"
+  [ "$(md5sum < "$2" | cut -d' ' -f1)" = "$(awk -F'\t' -v c="$1" '$1 == c {print $2}' trials/walk-maps.tsv)" ] || { echo "$1: ANOTHER MAP than in trials/walk-maps.tsv, stopped"; exit 1; }
+}
+# Ireland's map ends at the border of the Republic; Northern Ireland is cut out of Great Britain's map and joined to it (needs osmium-tool).
+# The cut keeps clear of Scotland. The two maps are minutes apart: of an object in two versions only the newer one stays.
+with_northern_ireland() {
+  fetch_map great-britain "$1/great-britain.part"; mv "$1/map.part" "$1/republic.osm.pbf"
+  osmium extract --no-progress --overwrite --strategy smart --polygon walking/northern-ireland.geojson -f pbf -o "$1/north.osm.pbf" -F pbf "$1/great-britain.part"
+  osmium merge --no-progress --overwrite -f pbf,history=true -o "$1/both.osm.pbf" "$1/republic.osm.pbf" "$1/north.osm.pbf"
+  osmium time-filter --no-progress --overwrite -f pbf -o "$1/map.part" "$1/both.osm.pbf"
+  echo "Ireland's map with the north: $(osmium fileinfo -e -g data.count.nodes "$1/both.osm.pbf") nodes in all versions, $(osmium fileinfo -e -F pbf -g data.count.nodes "$1/map.part") kept"
+  rm "$1/great-britain.part" "$1/republic.osm.pbf" "$1/north.osm.pbf" "$1/both.osm.pbf"
+}
 for country in "$@"; do
   raw=data/$country/raw; mkdir -p "$raw/heights"; [ "${STEP:-paths}" = main-roads ] || rm -rf "data/$country/full"
   if [ ! -e "$raw/openstreetmap.osm.pbf" ]; then
-    address=$(awk -F'\t' -v c="$country" '$1 == c {print $5}' trials/walk-maps.tsv); [ -n "$address" ] || { echo "$country: no address in trials/walk-maps.tsv, put the map there yourself"; exit 1; }
-    curl -sS --fail --retry 5 -C - -o "$raw/map.part" "$address"
-    [ "$(md5sum < "$raw/map.part" | cut -d' ' -f1)" = "$(awk -F'\t' -v c="$country" '$1 == c {print $2}' trials/walk-maps.tsv)" ] || { echo "$country: ANOTHER MAP than in trials/walk-maps.tsv, stopped"; exit 1; }
+    fetch_map "$country" "$raw/map.part"
+    [ "$country" != ireland ] || with_northern_ireland "$raw"
     mv "$raw/map.part" "$raw/openstreetmap.osm.pbf"
   fi
   python3 -I -c "import json, sys; print(*json.load(open('trials/heights-by-country.json'))[sys.argv[1]], sep='\n')" "$country" > "$raw/heights.txt"
