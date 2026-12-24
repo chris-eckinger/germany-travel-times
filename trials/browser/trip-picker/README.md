@@ -59,3 +59,17 @@ The first two columns are from c39ada76 with and without the line, the panel's 8
 A finger that takes hold again 0 to 0.8 seconds after letting go keeps the row: in 60 rounds (free page, busy page, page standing still for 1.3 s at a time) the page wrote nothing and the row did not move under the finger.
 
 Not tested: a real iPhone, the trackpad of a Mac, how often a real phone stands still for a second.
+
+## The state that was taken over
+
+9f5465e1 holds the patch unchanged, and hours that are a whole number of pixels wide. All runs in WebKit:
+
+- `newpicker_check.js`, 60 swings: phone size 22 of 22 (the check as of 53246d4d), laptop size 25 of 25 (as of 9f5465e1). The newer check at phone size with 30 swings: 23 of 23.
+- Chromium, 30 swings: 24 of 24 and 25 of 25.
+- Laptop size, 30 swings on a free page, 30 with stalls of 90 ms, 40 with 700 ms, 20 with 2.5 s: none at a wrong hour.
+- A finger, 15 movements each: thrown, held, one into the other, each on a free and on a busy page. Row, marked hour and map always agree.
+- A finger throw, then a real tap on a part of the day: the tap won in all 136 rounds. The row was seen moving in only 13 of them, so this says little about a tap in the middle of a throw. The check covers that case with swings and clicks by script.
+- Distance off centre at rest: 0.000 of an hour's width in 240 movements by script, 120 throws and the 90 finger movements above. Before the whole pixels it was up to 0.046.
+- `scrollend` is no safe sign of rest: in 5 of 120 throws a `scroll` event followed it in the same millisecond, at the same place. The page does not rely on it alone.
+
+The panel after a held finger has let go: about 1 s on a free page, 1.1 s on a busy one, 2.2 s on one that stands still for 1.3 s at a time (20 rounds each).
