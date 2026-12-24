@@ -192,7 +192,7 @@ Chromium with the processor slowed four times, as a stand-in for a phone; the pa
 | Then exact only where a colour border is near | 99.4 to 99.6% right with 11 to 15% of the tiles, but natively 0.42 instead of 0.45 s per place: scattered tiles share no work. |
 | Monday-Thursday as the reference for the other days, in the picture | Only 2% of Friday's trips differ, yet 6% (list of 6) and up to 17% (one village) of the tiles have another colour. Sunday 9 to 14%, single places up to 26%. With the quick difference on top: Friday 1.2 and 2.9%, Sunday no better than the quick picture alone or little (3.7 and 3.9%). |
 | The same in the files | Friday's new trips are 0.3 of 4.6 MB. The storage format already keeps a trip once with a mark for its days, so nothing is left to gain. |
-| A new timetable as a difference to the last one | Not measurable yet: the only two versions in the history were made from the same dates (0.3% new trips). At most 11 MB per release to save. |
+| A new timetable as a difference to the last one | Not measurable yet: the only two versions in the history were made from the same dates (0.3% new trips). At most 11 MB per release to save. Repairs measured on 24 December: "After an update" below. |
 | Similar trips found by short common pieces (stop, next stop, minute) without comparing all pairs | Works: 1.3 to 1.5 s for 1.65 million trips. But little is left to find: 323 exact copies in all 17 countries (0.02% of the rides). 105 pairs of alike trains between the Norwegian file and those of Denmark (94) and Germany (11), for example Berlin-Malmö; Norway was not joined with them in this state. List for all four kinds of day, with 1 to 5 more shared with Sweden: `trials/quick-list/norway_shared_trains.csv`. Copies do not change a travel time. |
 | Groups of places that use the same stops, one sum per group | 4 groups instead of 1 for 49 places: 4.6 instead of 5.7% wrong. Not worth it. |
 | Give the stations new numbers, so that those used together lie together in memory (search engines renumber their documents) | Same values, no firm gain: along a curve through the map the search took 1.47 against 1.78 s in one run, 1.62 against 1.62 s in the best of later runs. The timetable's own numbers already keep neighbours together (half of all neighbouring stops are at most 3 numbers apart). A random order cost about 5 to 20%, so an order must not be lost when files are joined. |
@@ -1060,3 +1060,25 @@ In every way about one harmless switch in twenty is wrongly named, as 95% certai
 **What follows.** Nothing to build. Walking speed and change times can be checked one at a time; no trial needs all combinations. And the map's order holds for slower people, only its minutes do not. A sentence for the help, if wanted: "If you walk slowly, count about an eighth on top; the good places stay the same."
 
 **Limits.** One place at a time, up to 40 km. Stops that are too far to be in the walking lists are missing for all alike. Lifts, stairs and wheelchairs are another question. The third for changing is my assumption.
+
+## After an update: how much of a timetable is new? (genetics, web search; 24 December)
+
+**Principle.** Two people share nearly all of their genome, so archives store one reference and only the differences. Search engines and browsers do the same with a "shared dictionary": the old file helps to unpack the new one (general knowledge, nothing read for this).
+
+**Here.** Files are named after their content. One changed trip gives a file a new name, and a returning visitor loads all of it again. For the tiles the networks session has solved that ("After an update, load only what changed"); it left the timetables open.
+
+**Trial.** The live state against the newest state of the interface session, Monday to Thursday, ten countries (`trials/after-an-update/same_trips.py`). A trip is the same if all its stops lie at the same positions and all times are equal. Sizes: trips packed with xz, not with the page's own format.
+
+| Country | Same trips | All trips | Only the new trips, with a mark for each one kept |
+|---|---|---|---|
+| Cyprus, Estonia, Latvia, Lithuania, Ireland, Finland, Norway, Sweden | 99.8 to 100% | 40 to 577 kB | 0 to 3 kB |
+| France | 96.7% | 1,582 kB | 72 kB |
+| Great Britain | 93.7% | 2,967 kB | 196 kB |
+
+**This is not a new timetable.** Both states use the same dates; the differences are our own repairs. What a truly new timetable changes is still not measured.
+
+**What follows.** Nothing to build now. To load only differences, the page would need the old file at hand, a second way of reading, and a difference file for every earlier version, for a few MB at each update. Two simple habits get part of it for free: publish small repairs of the timetable together instead of one by one, and keep the borders of the regions as they are when the timetable changes (the networks session saw that a new cut changes every timetable file).
+
+**When to look again:** at the first update with new dates, one run of the script (two minutes) gives the figure.
+
+**Limits.** Trips that were removed are not in the sizes. The page's region files hold more than trips and were not compared.
