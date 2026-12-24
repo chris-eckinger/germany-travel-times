@@ -44,7 +44,7 @@
 | 5zf | **The week at a glance:** all hours of all days as a small coloured grid, and one figure, "within an hour in 118 of 168 hours". From the one-page report for diabetes | picture in a tile's card, suggestion | two homes with the same average (45 to 55 min) differ by 16 hours a week in the middle, by over 42 in every tenth pair |
 | 5zg | **Say only what is unusual:** instead of many extra lines in a tile's card, one line, and only where something is out of the ordinary. From laboratory reports | rule for the card, suggestion | six possible lines, 260,000 pairs of home and place: 81% need none, 12% one, 7% more |
 | 5zh | **The grain of the country:** which way is it quick from here? Little dashes over the map point along the quicker direction. From pictures of nerve paths in the brain | method, works as a picture, suggestion | from 2,801 starts in Germany: along is 13% quicker than across in the middle case, 27% in every tenth; two halves of the data agree to 6 degrees. The Upper Rhine, the Lower Elbe and the star around Berlin appear by themselves |
-| 5zi | **The right section of the map:** after a place is added, open one zoom step closer. From setting the length of a CT scan by the patient | method, clearer picture, one number in `web/settings.js` | phone: over 80% of the view in one colour range for 25% of the places now, 5% at zoom 10. Laptop: 38% -> 22% |
+| 5zi | **The right section of the map:** show a single place closer than now. From setting the length of a CT scan by the patient | method, clearer picture; **trial built, off:** `opening=closer` | places whose view is over 80% one colour range: phone 42% -> 6%, laptop 43% -> 22%. No slower |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1379,31 +1379,47 @@ Examples (tile beside the stop named, average of both directions):
 
 **Sources.** From PubMed, abstracts only: [the section set by a program, 2024](https://doi.org/10.1007/s00330-023-09971-9): as good as the doctors', 10 to 13% less dose than by hand; [overview of what CT scanners set by themselves, 2025](https://doi.org/10.1093/bjr/tqaf129).
 
-**Here.** After a searched place is added the page shows it at zoom 9, always (`zoomAfterAdding`). On a phone (390 points wide) that is 38 km. But the region that matters differs tenfold: nine tenths of the tiles within 90 minutes lie inside 5 km around some places, 54 km around others.
+**Here.** After a searched place is added, the page keeps 0.6 degrees of longitude and 0.4 of latitude free around it, always. That gives zoom 7.5 on a phone (106 km from side to side) and about 8.6 on a laptop (124 km). But the region that matters differs tenfold: nine tenths of the tiles within 90 minutes lie inside 5 km around some places, 54 km around others.
 
-![Zoom 9 and zoom 10](medical-imaging/right_section.png)
+![Three places, each now and closer](medical-imaging/right_section.png)
 
-*Lüdenscheid, a phone's view. The mean over eight hours, so not the page's exact values; the large tiles where few people live are drawn too small.*
+*The page itself on a phone, each place now and with the trial: Lüdenscheid, Nässjö in Sweden, Paris. The background map was switched off for the check.*
 
-**Tried** (`right_section.py`): 96 places, 47 of them cities and 49 tiles drawn by chance, both directions, usual average. Measure: how evenly the five colour ranges share the view (in bits, 1 = like two equal ones), and how often one range takes over 80% of it.
+**How often is the view nearly one colour?** (`right_section.py`; 96 places in Germany, both directions, usual average; "small places" have fewer than 50,000 residents within 5 km.)
 
-| One place | Phone: mixture | Phone: over 80% one range | Laptop: mixture | Laptop: over 80% one range |
+| One place | From side to side | Over 80% of the view in one of the five colour ranges | Small places alone | Within an hour, share of the view (middle) |
 |---|---|---|---|---|
-| Zoom 9 (now) | 1.14 | 25% | 1.01 | 38% |
-| **Zoom 10** | 1.31 | 5% | about 1.2 | 22% |
-| By residents (phone: up to about 100,000 to 200,000 within 5 km zoom 10, more 8 to 8.5) | 1.34 | 4% | 1.2 | 5% |
-| The best for each place | 1.44 | 0% | 1.34 | 0% |
+| Phone, zoom 7.5 (now) | 106 km | 42% | 70% | 2% |
+| Phone, zoom 9 | 38 km | 25% | 55% | 9% |
+| **Phone, zoom 9.5 (trial)** | 27 km | 6% | 10% | 18% |
+| Phone, zoom 10 | 19 km | 5% | 0% | 34% |
+| Laptop, zoom 8.6 (now) | 124 km | 43% | 85% | 2% |
+| **Laptop, zoom 10 (trial)** | 48 km | 22% | 48% | 11% |
 
-- With zoom 9 it is the small places that open in one colour, nearly always "2 to 6 h": 23 of the 24 on the phone.
-- **Proposal: zoom 10 instead of 9 when one place is entered.** The rule by residents gives little more on the phone. Several places keep their section around all of them.
-- Closer in, fewer tiles are in view, and those are calculated first. Whether that also makes the first picture quicker was not measured.
+On the phone 9.5 and not 10: nearly the same gain, and more of the land around stays in view.
+
+**The trial** (`opening.patch`, on e61d6e95; off by default; `#trials=1&opening=closer`). Looked at in the page itself, Chromium, phone and laptop size:
+
+| Looked at | Result |
+|---|---|
+| Time until first colours and until done (Lüdenscheid, Berlin, Paris; 6 rounds each, middle) | the same within 0.4 s, except Lüdenscheid on the laptop: done after 3.2 instead of 3.9 s. Phone: first colours 2.2 / 1.8 / 5.4 s, now 2.5 / 1.6 / 5.5 s |
+| Places abroad: Paris, Nässjö, Prague | as in Germany |
+| Added by tap | the visitor's own view does not move |
+| Added from the card of a found place | from street level back to the closer view |
+| A second place | exactly the view of today, both places in it. From one place to two the map therefore goes out farther than now |
+| Page opened again with one place | the closer view again |
+| Trial switched on or off while a place is there | the view stays, the next place shows it |
+| Together with `firsttap=closer` | no conflict. That one is about finding a town by tapping before there is a place, and ends at about zoom 8; the view is then the visitor's own and stays. This one is about the view after a search |
+
+`opening_check.js` repeats the look at the view (`node opening_check.js SITE REPOSITORY`; the site has the page in `trial/`).
 
 **Kind.** Method; setting the section by itself was the inspiration, a better fixed number does most of it.
 
 **Where it breaks down**
-- A mixture of colours is my measure for "says something". Somebody may want to see the next city, which is out of view more often at zoom 10. One pinch shows it.
-- A CT may not show more than needed, a map may. Too wide costs only clarity.
-- Sampled at every 81st tile (about 4 km apart), so zoom 10 on the phone rests on some 30 tiles per place. Germany only.
+- My first version of this note compared with zoom 9, because the settings name it. In the page the free room around the place wins, and the view is much wider. Only the look at the page showed it.
+- "Nearly one colour" is my measure for "says little". Somebody may want to see the next city, which is out of view more often. One pinch shows it.
+- For big cities the phone gains less: 21% -> 4%, and the middle of the city fills more of the view.
+- Computer with a phone's screen size, not a real phone. The table rests on every 81st tile, at zoom 9.5 on some 66 tiles per place, and on Germany only.
 
 ## 6. Tried and dropped
 

@@ -1,0 +1,88 @@
+diff --git a/web/main.js b/web/main.js
+index 424d315d..a5d07b6a 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -801,7 +801,7 @@ function loadList(list) {
+   state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight }));
+   state.selection = null;
+   placesChanged();
+-  if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 });
++  if (state.places.length) showPlaces(40, 0);
+ }
+ function setUpLists() {
+   const select = element("listSelect");
+@@ -813,7 +813,7 @@ function setUpLists() {
+   };
+   element("listLink").onclick = copyLink;
+   // An address typed or pasted into the open page.
+-  addEventListener("hashchange", () => { const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } if (spotInAddress()) { spot = spotInAddress(); showSpot(); } followAddress(); });
++  addEventListener("hashchange", () => { const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); showPlaces(40, 0); } if (spotInAddress()) { spot = spotInAddress(); showSpot(); } followAddress(); });
+   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
+   // Clearing asks first only when the places would be lost: several of them that are in no list.
+   element("placesClear").onclick = () => {
+@@ -1066,10 +1066,13 @@ function addSelectionAsPlace() {
+   placesChanged();
+   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
+   // Only when the page moved the map there and the visitor has not moved it since.
+-  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
++  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > (opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding)) showSurroundings();
+   if (spot) showSpot();                              // the question was how long it takes to there
+ }
+-function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
++// Trial "opening": a single place is shown closer, in the middle. In the wide view the land around a small town is nearly all one colour.
++const opensCloser = (places) => trialChoice("opening") === "closer" && places.length === 1, zoomOfOnePlace = () => (narrowScreen.matches ? settings.zoomOfOnePlaceOnPhones : settings.zoomOfOnePlace);
++const showPlaces = (padding, duration) => mapView.map.fitBounds(placesBounds(), { padding, maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration });
++function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
+ 
+ let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
+ function showTooltip(latitude, longitude, x, y) {
+@@ -1476,7 +1479,7 @@ async function start() {
+   mapView.map.setMinZoom(settings.leastZoom);
+   const places = keptPlacePoints(true);
+   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
+-  else if (places.length) mapView.map.fitBounds(boundsAround(places), { padding: 80, maxZoom: 9, duration: 0 }); else showAllCountries();
++  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: 80, maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else showAllCountries();
+   // Until the tiles are there, the countries show as rough grey shapes.
+   let shapes = null;
+   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
+@@ -1524,7 +1527,7 @@ async function start() {
+   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
+   if (linked) {
+     await listsLoaded;
+-    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
++    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain) showPlaces(80, 0); }
+   }
+   spot = spotInAddress(); if (spot) showSpot();
+   addressFollows = true; renderLists();
+@@ -1558,8 +1561,9 @@ function showAllCountries() {
+   // On a phone the height is more than enough: the southern edge goes down to the legend, so that no other continent fills the rest.
+   if (isNarrow) mapView.map.panBy([0, mapView.map.project([settings.boundsOfAllCountries[0][0], settings.boundsOfAllCountries[0][1]]).y - (element("map").clientHeight - 125)], { duration: 0 });
+ }
+-const boundsAround = (points) => { const latitudes = points.map((point) => point[0]), longitudes = points.map((point) => point[1]); return [[Math.min(...longitudes) - 0.6, Math.min(...latitudes) - 0.4], [Math.max(...longitudes) + 0.6, Math.max(...latitudes) + 0.4]]; };
+-const placesBounds = () => boundsAround(state.places.map((place) => tiles.point(place.tile).map((degrees) => degrees / 1e7)));
++const boundsOf = (points, east = 0, north = 0) => { const latitudes = points.map((point) => point[0]), longitudes = points.map((point) => point[1]); return [[Math.min(...longitudes) - east, Math.min(...latitudes) - north], [Math.max(...longitudes) + east, Math.max(...latitudes) + north]]; };
++const boundsAround = (points) => boundsOf(points, 0.6, 0.4);
++const placesBounds = () => (opensCloser(state.places) ? boundsOf : boundsAround)(state.places.map((place) => tiles.point(place.tile).map((degrees) => degrees / 1e7)));
+ 
+ start().catch((error) => {
+   loadingText = ""; renderStatus(); element("statusLine").textContent = "The page could not start";
+diff --git a/web/settings.js b/web/settings.js
+index c70cb09c..34323848 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -75,6 +75,7 @@ export const settings = {
+   resultsNumber: 2,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
+   zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
++  zoomOfOnePlace: 10, zoomOfOnePlaceOnPhones: 9.5,   // ON TRIAL (opening): how close a single place is shown: about 48 km from side to side on a laptop, 27 on a phone
+   // Travel times.
+   walkingKilometresPerHour: 4.8,
+   directWalkDetourFactor: 1.33,
+@@ -202,6 +203,7 @@ export const TRIALS = [
+   { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },
+   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
++  { key: "opening", label: "Map after the first place", options: [{ key: "now", label: "As now" }, { key: "closer", label: "Closer" }], default: "now", look: "Search for a small town and add it. Does the map say more about it at once, or do you miss the next city?" },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
+   { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },

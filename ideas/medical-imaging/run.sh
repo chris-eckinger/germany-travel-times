@@ -119,6 +119,5 @@ python3 $OLDPWD/ideas/medical-imaging/small_spots.py $W
 # idea 5zh, the grain of the country (about 7 minutes on 4 cores)
 mkdir -p $W/grain; for i in 0 1 2 3; do seq $((270 + 540 * i)) 2160 1619097 > $W/grain/p.$i; $W/appointment $W $W/grain/p.$i $W/grain/o.$i 243 0 9 13 17 & done; wait
 python3 $OLDPWD/ideas/medical-imaging/grain.py $W grain.png
-# idea 5zi, the right section of the map (needs out/wf, out/wt); the picture for tile 347826
+# idea 5zi, the right section of the map (needs out/wf, out/wt); the pictures come from the page itself with the trial of opening.patch
 python3 $OLDPWD/ideas/medical-imaging/right_section.py $W
-echo 347826 > $W/one; $W/appointment $W $W/one $W/one.out 1 0 8 9 11 13 15 17 18 19; python3 $OLDPWD/ideas/medical-imaging/right_section_picture.py $W $W/one.out 347826 right_section.png
