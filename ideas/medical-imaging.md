@@ -1619,13 +1619,13 @@ Line for `checks/README.md`: | `node checks/site/same_setting_check.js docs [lap
 
 **Sources.** From PubMed, abstracts: [Salmasian and others 2020](https://doi.org/10.1001/jamanetworkopen.2020.19652), 2.6 million orders in an emergency department: with a photo 28% lower odds of an order for the wrong patient, 43% after allowing for other differences (observed, not drawn by lot). [Hyman and others 2012](https://doi.org/10.1542/peds.2011-2984), a children's hospital: after a check screen with photo came in, none of the reported mix-ups by a wrong order concerned a child with a photo. [Adelman and others 2013](https://doi.org/10.1136/amiajnl-2012-001055), drawn by lot, 4,028 users: a mere question "is this the right patient?" lowers the odds by 16%, typing the name again by 40%. The photo costs nobody a step.
 
-**Here.** Places have namesakes too. For "Mühlhausen" the search offers four in Germany that are called just that or nearly so. The page says "stop near Bad Schussenried Bahnhof", which helps those who know Bad Schussenried. A place's photo is where it lies in its country.
+**Here.** Places have namesakes too. For "Mühlhausen" the search offers seven stops in Germany, three of them called exactly that. The page says "stop near Bad Schussenried Bahnhof", which helps those who know Bad Schussenried. A place's photo is where it lies in its country.
 
 **Trial** (`result_maps.patch` for `web/`, off by default, `#trials=1&resultmaps=on`): beside each result a small outline of the country with a dot. Picture: `result_maps.png` (left as now, then with the outline; right on a phone).
 
 | Checked (state 422363ed, laptop and phone size) | Result |
 |---|---|
-| searches for eleven names in many countries | every result had its picture, no script errors |
+| searches for ten names in many countries | every result had its picture, no script errors |
 | data | none extra: the rough outlines (63 kB) are loaded at the start anyway; for the countries missing there (France, Great Britain, Spain and others) the finer outlines the search needs anyway are used |
 | time for seven results on a computer slowed down four times | 11 to 25 ms (at first up to 136 ms; now each country is drawn once and used again) |
 | height of a row | 51 instead of 52 points; long names wrap a little earlier |
