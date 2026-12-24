@@ -32,3 +32,8 @@ Once stuck, it stayed so for the 150 seconds watched, and after another day, ano
 | c5d0fa03 with the condition removed | 0 of 10 |
 
 Fewest steps seen so far: `"+A 6000 +B 600 saturday"`: the first place is finished, a second one is added, and 0.6 s later the day is changed. Set `PAGE=trial/` for the pages in docs/trial.
+
+## The repair, confirmed (24 December 2026)
+
+- Version 714e386e: 0 of 66 attempts stuck (40 at laptop size, 26 at phone size). The versions before: 4 to 6 of 10.
+- `stuck_probe.cjs` also knows `SIZE=phone`, a third place (`+C`) and taking the second place away (`-2`).
