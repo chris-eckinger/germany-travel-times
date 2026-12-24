@@ -41,6 +41,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 34 | **Save slots:** the page knows which list one is working on | method (saved games), small fault found, repair ready | after one place is added to a kept list its name is gone and has to be typed again, letter by letter, to update the list; now "“Friends”, changed" stands there and "Save as…" suggests the name |
 | 35 | **Taught by the level, not by text:** which sentences could go? | method, no new trial needed | phone: 51 words on the first screen, nothing to cut; laptop: 201, a third of them in two notes on hours that say nothing yet. The trial of 26 already removes both |
 | 36 | **Own marks on the map:** find a spot again and see its time change | method (map pins in open-world games), suggestion, trial built | in a small test with simulated readers all ten looked for a way to remember a spot, and several would have made it a place by mistake, which changes every average |
+| 37 | **One place alone:** see the map through one of the group, and back | method (switching between the characters of a group), suggestion, trial built | today only by setting the weights of all others to 0; with the trial one tap, the new map stands after 0.5 to 1.0 s |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1067,13 +1068,36 @@ These seconds come from a slow test computer without a graphics chip; how long i
 - **A tap on a sign** opens its card; there "★ Marked · remove" takes it away.
 - **Fits the owner's decisions:** the page picks nothing, sorts nothing and compares nothing; only what the visitor marks is there. Marks are kept in this browser and never travel in a link.
 
-**Checked** (`marks.js`, phone and laptop size): marking, day and night, tapping, removing, reload, switched off; no script errors.
+**Corrected on 24 December:** in the first version (commit ebab6c5d) the marks lost their times when a switch was pressed while the map was zoomed out, because the page then works out no fine tiles. The patch now asks for the tiles of the marks in view, as the page does for the visitor's own places.
+
+**Checked** (`marks.js`, phone and laptop size; zoomed in and out): marking, day and night, tapping, removing, reload, switched off; no script errors.
 
 **Would a visitor notice it, and miss it?** Notice: a button on every card. Miss: whoever looks at flats or compares several towns, yes; whoever wants one time, no.
 
 **Limits.** Not tried with people. A sign covers the name of the town below it; two marks close together cover each other when zoomed out. With all buttons the card gets one row higher. Not tried with many marks, a second trial at the same time, or on the dark page. If it is taken over, the privacy page needs a sentence on what is kept.
 
 **Relief light, the first plan for this number, was dropped unbuilt:** the astronomy session had tried travel time as a shaded landscape (`ideas/astro-physics.md`, idea 37): the colours look smudged, and one sees hills where there are none. Walking the map with the arrow keys is there too (idea 38).
+
+## 37. One place alone (games; a literal method)
+
+**The principle.** In games with a group of characters one press switches from one to the next: the same world, seen by somebody else, in the same spot of the screen. (General knowledge, no source read.)
+
+**Here.** With several places the map shows their average. "And how does it look for me alone?" is the next question in a group. Today one has to set the weight of everybody else to 0, or remove them, and undo it afterwards.
+
+**Trial** (key `alone`, off by default, `alone.patch` for the interface state 4ab0d4b7). With two to six places a row of buttons stands above the colours: "All", then the names without "Hauptbahnhof". One tap shows that place alone, "All" goes back. The heading then says "From Berlin alone".
+
+![Berlin and Frankfurt together, and Berlin alone; Sunday](../trials/games-film/alone.jpg)
+
+- **Quick:** 0.5 to 1.0 s until the map is complete, as the results are in memory already (`alone.js`, laptop processor).
+- **The map stays where it is,** so one keeps looking at the same spot.
+- **Nothing is changed or kept:** places, weights and lists stay as they are; after a reload "All" is on.
+- **Checked:** at five tiles the average of the three single maps is the map of all; another day while one is alone; the shown place removed; phone and laptop size; no script errors.
+
+**Would a visitor notice it, and miss it?** Notice: groups, at once. Miss: groups, probably; with one place nothing is to be seen of it.
+
+**Next to it:** "Your places at the same scale" (`ideas/astro-physics.md`, 42) shows the places side by side in pictures of their own, to compare how far each reaches. This one stays on the map.
+
+**Limits.** Not tried with people. The legend gets 33 pixels higher on the phone. With five or six places the names are cut short. Not tried together with other trials, "Longest trip" or "Compare".
 
 ## Reading: what is read and what is open
 

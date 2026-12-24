@@ -11,10 +11,19 @@ index 58b9749..580a6ad 100644
      </div>
    </div>
 diff --git a/web/main.js b/web/main.js
-index 6f10163..796148b 100644
+index 6f10163..57f4982 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -1009,7 +1009,31 @@ function residentsText(tile) {
+@@ -232,7 +232,7 @@ function showValues(quietly) {
+   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: trialChoice("waiting") === "faded" };
+   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
+   regionMap.setShown(shown); if (wantsSummits()) loadSummits();
+-  regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
++  regionMap.time([...(timesOwnPlaces() ? state.places.map((place) => place.tile) : []), ...marksInView()]);
+   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
+   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
+   if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
+@@ -1009,7 +1009,33 @@ function residentsText(tile) {
    const step = 10 ** Math.max(0, Math.floor(Math.log10(residents)) - 1);
    return "about " + (Math.round(residents / step) * step).toLocaleString("en");
  }
@@ -28,6 +37,8 @@ index 6f10163..796148b 100644
 +  return marks;
 +}
 +const showsMarks = () => trialChoice("marks") === "on";
++// Zoomed out the page works out no fine tiles: those of the marks in view are asked for.
++const marksInView = () => { if (!showsMarks() || !mapView) return []; const bounds = mapView.map.getBounds(); return keptMarks().filter((mark) => bounds.contains([mark.longitude, mark.latitude])).map((mark) => tiles.at(mark.latitude, mark.longitude)).filter((tile) => tile >= 0); };
 +const markAt = (tile) => keptMarks().findIndex((mark) => tiles.at(mark.latitude, mark.longitude) === tile);
 +function toggleMark() {
 +  const { tile } = state.selection, at = markAt(tile), [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
@@ -38,7 +49,7 @@ index 6f10163..796148b 100644
 +function renderMarks() {
 +  if (!tiles || !mapView) return;
 +  const shown = showsMarks() ? keptMarks() : [];
-+  mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 ? NaN : valueAt(tile) ?? NaN; return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
++  mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 || !regionMap || !countedJobs.length ? NaN : regionMap.finalValueAt(tile) ?? NaN; return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
 +    (number) => { const mark = marks[number]; selectTapped(mark.latitude, mark.longitude); });
 +}
  function renderSelection() {
@@ -46,7 +57,7 @@ index 6f10163..796148b 100644
    const card = element("selectionCard"), selection = state.selection;
    card.hidden = !selection;
    if (!mapView) return;
-@@ -1026,6 +1050,8 @@ function renderSelection() {
+@@ -1026,6 +1052,8 @@ function renderSelection() {
    const isSpot = Boolean(spot) && tiles.at(spot[0], spot[1]) === selection.tile;
    if (isSpot && !state.places.length) lines.unshift("<b>Somebody shows you this spot.</b> Search where you start, and you see how long it takes you.");
    element("spotButton").hidden = trialChoice("look") !== "on" || placeNumber >= 0;      // an own place is not passed on
@@ -55,7 +66,7 @@ index 6f10163..796148b 100644
    const whereabouts = whereLineOf(selection.tile);
    if (whereabouts) lines.unshift("<span id=\"selectionWhere\" class=\"quietText\">" + escapeText(whereabouts) + "</span>");
    element("selectionValues").innerHTML = lines.join("<br>");
-@@ -1467,6 +1493,7 @@ async function start() {
+@@ -1467,6 +1495,7 @@ async function start() {
    element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
    element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
    element("spotButton").onclick = shareSpot;
