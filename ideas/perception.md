@@ -41,7 +41,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 34 | **The note nobody plays:** does the map show times no trip takes (section 32) | inspiration, a check | up to 8 h at most 4% of points have hardly any departure near the time shown; over 8 h 12 to 17% | nothing to build |
 | 35 | **The walk nobody sees:** the card says when a trip ends with hours on foot (section 33) | asked for by the lead | the walks found give the map's times in 1,440 of 1,440 hours; no new data; with the limit chosen, 1½ h, the line shows at 31% of spots by area | built as a trial |
 | 36 | **The card answers at once:** "about 2 h 05" from the large tile, then the exact time (section 34) | method, from what draws the eye | first number after 0.03 s instead of 0.6 to 1.2 s; "Add as place" slides 18 instead of 73 pixels | built as a trial |
-| 37 | **The view first for every place,** then the rest (section 35) | method, found through the pace of the bar | with several places the view is finished a quarter to two fifths sooner (2 places on phone size 12.9 instead of 21.7 s); more memory on phones | built as a trial |
+| 37 | **The view first for every place,** then the rest (section 35) | method, found through the pace of the bar | with several places the view is finished a quarter to two fifths sooner (2 places on phone size 12.0 instead of 20.4 s); more memory on phones | built as a trial |
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
@@ -907,25 +907,27 @@ The last row is calculated, assuming 0.4 s from looking to touching; nobody was 
 
 **Trial `viewsfirst=on`** (`patches/views-first.patch`, both trials, off by default): first the view for every place, then the rest for all of them. As soon as a search has given the view all it can, it is parked and the next place begins. Nothing is calculated twice.
 
-**Measured** (`measure/viewsfirst.mjs`, 2f23ef95, middle of 3 runs each, taking turns, in seconds until the whole view is finished)
+**Measured** (`measure/viewsfirst.mjs`, bf030026 with the final patch, middle of 3 runs each, taking turns, in seconds until the whole view is finished)
 
 | | Phone size, today | with the trial | Laptop size, today | with the trial |
 |---|---|---|---|---|
-| 1 place, zoom 9 | 10.7 | 10.5 | 10.4 | 10.4 |
-| 2 places, zoom 9 | 21.7 | **12.9** | 18.6 | **12.3** |
-| 2 places, zoom 6 | 18.6 | **12.5** | 17.0 | **12.1** |
-| 3 places, zoom 9 | 26.3 | **15.7** | 22.1 | **14.5** |
-| 6 places, zoom 6 | 37.5 | **22.2** | 32.1 | **24.0** |
+| 1 place, zoom 9 | 10.2 | 10.1 | 10.4 | 10.3 |
+| 2 places, zoom 9 | 20.4 | **12.0** | 18.6 | **12.5** |
+| 2 places, zoom 6 | 18.2 | **12.0** | 17.3 | **12.7** |
+| 3 places, zoom 9 | 25.3 | **14.5** | 22.6 | **14.9** |
+| 6 places, zoom 6 | 38.0 | **21.5** | 32.5 | **24.7** |
 
-First colours come as early as before (0.4 s later at most). Everything, also out of view, is finished 0.1 to 2.3 s later. A first visit, on this computer; no real phone.
+First colours come as early as before, except with six places on laptop size (0.9 s later). Everything, also out of view, is finished between 0.3 s sooner and 2.8 s later. A first visit, on this computer; no real phone.
 
-**The price: memory.** A parked search is not packed yet. Highest memory of the page at phone size: 25 to 84 MB more with two or three places, 212 MB more with six (1,323 to 1,535 MB). At laptop size between 131 MB less and 51 MB more, so no clear direction. On phones the page so far packs one place before it begins the next, in order to save memory on iPhones; the trial gives that up. For phones the sensible limit may be two or three places; to be decided after a test on a real iPhone.
+**The price: memory.** A parked search is not packed yet. Highest memory of the page at phone size: 32 to 74 MB more with two or three places, 241 MB more with six (1,319 to 1,560 MB). At laptop size between 126 MB less and 68 MB more, so no clear direction. On phones the page so far packs one place before it begins the next, in order to save memory on iPhones; the trial gives that up. For phones the sensible limit may be two or three places; to be decided after a test on a real iPhone.
 
 **Same values?** `measure/viewsfirst_same.mjs` compares about 580 tiles in eight views, each place by itself (about 3,300 values), with and without the trial after 14 kinds of disturbance (map moved, day, direction or ticket changed in the middle, places added and taken away). Laptop and phone size, 28 of 28 cases without a wrong value and all finished. After the last correction 8 of them were run again, also without a fault. Then 140 random changes in 14 visits (`measure/overlap.mjs`): no script error, every map finished.
 
 **Three faults of my own on the way.** Wrong times: the search program numbers the searches of the joined regions (Paris, Lyon) in one list for all searches. A parked search that went on found another one's number there and was handed that place's times: Rostock got Munich's, 7 of 589 values, without any error message. Now each search has a list of its own. Whoever lets two searches overlap in `regionsearch.js` meets the same trap. And in the first form the map hung when the day was changed there and back in the middle of the calculation. The place's times in view were there from before, so nothing new arrived that would have started the next place. Repaired; the check covers it. The random changes found the third: a script error when places are replaced while one of them is parked. Repaired.
 
-**Can the published page mix up two places in the same way?** By reading, no: its search program begins a search only when the one before is completely finished, also after a stop. By test on 34573cc0 (`measure/overlap.mjs`, which counts inside the search program): 140 random changes, 46 searches begun, none while another was unfinished, 74 hand-overs for joined regions, none with another place's number. With the remedy taken away from the trial the same test finds 21 overlaps and 4 foreign numbers. One of the 14 visits to the published page had not finished after 2 minutes; 15 repeats of it all did. Not explained; it may have been the test computer.
+**Can the published page mix up two places in the same way?** By reading, no: its search program begins a search only when the one before is completely finished, also after a stop. By test on 34573cc0 (`measure/overlap.mjs`, which counts inside the search program): 140 random changes, 46 searches begun, none while another was unfinished, 74 hand-overs for joined regions, none with another place's number. With the remedy taken away from the trial the same test finds 21 overlaps and 4 foreign numbers. 
+
+**A real fault of the published page, met on the way.** One of those 14 visits never finished. The cause: one tile worker works out the walks around a place, and the page hands them to the others. If the place was dropped meanwhile (day or direction changed), the page threw them away, but the others were already waiting, and with them everything behind. `measure/walks_hang.mjs` holds that one message back for 3 seconds: then 34573cc0 hangs in 4 of 4 visits and e13d9c45 in 5 of 5; with the one line repaired, in none of 4 and none of 5. Another session had found and repaired the same before me, with the same line (714e386e). The published state e13d9c45 does not have it yet.
 
 **Where it breaks down.** With one place there is no gain. Long lists have their own way and are untouched. Other speeds of line, a second visit, mobile data, Safari and Firefox were not tested, nor the site's own checks.
 
