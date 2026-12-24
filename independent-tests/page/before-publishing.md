@@ -63,3 +63,8 @@ Fine: conversion of the clocks both ways (Calais, Dover, London), Cologne and Bo
 | New: "Later only a slow one" | often there are several, and a late one is named: Todtnauberg to Freiburg names 22:09, arrives 4:07, but 20:12 arrives 22:58 |
 
 Cause of the wrong "all night": with fewer than two trips of usual length from noon on (or none after 18:00) the rule finds no wait at all and takes that for no long wait.
+
+### 78276720 (the rule "no last trip where one of usual length leaves again before 4:00")
+
+The same 31 pairs. Calais to Dover: no sentence, as wanted. "Trips all night." for Lairg to Durness, Lairg to Tongue and Inari to Utsjoki, and "Later only a slow one" for Todtnauberg to Freiburg, are unchanged: still wrong.
+Price of the rule: silent now although nothing of usual length leaves for five to six hours: Kiel and Husum (22:28, then 3:48), Freiburg to Colmar (21:32, then 3:42).
