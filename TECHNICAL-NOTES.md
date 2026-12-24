@@ -643,6 +643,17 @@ Highest memory of the page's process in WebKit on Linux, treated as a phone, Ber
 
 "Before" is taken from the runs of two neighbouring states (4fbfb38a and 1757ce92), five in all. The page without any place takes about 730 MB there.
 
+That was with one point per pixel. An iPhone has three, and then everything is higher (window 447 by 806 points; middle of the runs that went through):
+
+| Three points per pixel | Opening | Then "to" | Then Friday |
+|---|---|---|---|
+| Before (4, 4 and 3 runs) | 1,538 MB | 1,809 MB | 1,957 MB |
+| Now (40, 40 and 14 runs, most with measuring lines) | 1,446 MB | 1,614 MB | 1,634 MB |
+
+Drawing the map with two points instead of three saved 0 to 100 MB in two runs, too little for less sharp writing. So with three places the page stays above 1.5 GB at an iPhone's sharpness; the coarse tiles outside the view are the next thing to look at.
+
+- *A fault of WebKit found on the way:* now and then a search ended with 22 of 47 regions, without any error. `isNow` in `aroundSets` (regionsearch.js) returned false although every value it reads said true: WebKit had gone on with the former value of a variable. The page then never finished. Seen in about every third run on Linux, only in WebKit; the published state has the same lines and stood still the same way once in four runs. The variable is now a field of an object, and regions left at the end are asked for in any case: 42 searches in a row were whole.
+
 - *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now two per worker, ordered by the parts of the timetable, and each part goes once everything in it is packed.
 - *An engine never shrinks.* London and around (region 30) needs 154 MB on a weekday and 201 MB on a Friday, region 37 78 and 115 MB, nearly all others 20 to 70. A helper above 100 MB is replaced after its region. Ending the worker gives the memory back at once; letting go of the engine alone did not in WebKit.
 - *Keeping a search* for later visits waits 1.5 seconds on a phone: before, it fell into the second in which the raw times were not given back yet.
