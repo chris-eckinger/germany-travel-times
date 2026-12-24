@@ -1,0 +1,7 @@
+--- a/web/main.js
++++ b/web/main.js
+@@ -1235,3 +1235,3 @@
+   if (!hasValues()) return lines;
+-  if (isTheOnlyPlace(tile)) return ["This is your place."];
++  if (isTheOnlyPlace(tile)) return ["This is your place. Tap anywhere else to see how long it takes " + (state.direction === "to" ? "from there." : "to get there.")];
+   // Trial "cardnow": what the visitor has tapped is already coloured, so the card can say that much at once, until the exact value is there.

@@ -49,6 +49,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 42 | **Small pictures of the choices** at the switches | tried, dropped | from cities, other days and the way back look the same |
 | 43 | **Everybody on the way:** a short film on the map, who has to leave first so that all arrive together | method (film), trial ready | nice to show around; the card has the same times already |
 | 44 | **What is this map about?** Opened by a list's link, no word on the screen says "public transport" | repair of five texts, patch ready | no switch, no more space |
+| 45 | **"Tap anywhere else":** after the first place nothing says that a second tap gives the exact time there | half a sentence on the card, patch ready | no switch; one line more on the phone's card |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1278,6 +1279,20 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 **Would a visitor notice it, and miss it?** Whoever knows the page: no. Whoever gets the link from a friend: yes. Not tried with people.
 
+## 45. "Tap anywhere else" (explainers; half a sentence, no new switch)
+
+**The principle.** What a visitor is not told at the right moment stays unused: in three trials on news readers hardly anyone touched the filters (round eight), and [users of weather maps did not look for hidden functions, 34 people, 2019](https://doi.org/10.3390/ijgi8060256) (abstract). In puzzles a hint helps when it comes just when it is needed (round five).
+
+**Looked at** (`first.js`: a first visit on the newest page, open, choose a place, tap another spot; phone and laptop size). Until the first place everything is said ("Search or tap the map", "Show travel times from here"). Then the map is coloured, the card says "This is your place." and the guidance stops. **Nowhere, not on the map, the card or in "About", does it say that a tap on another spot gives the exact time there.** Whoever does not try it has only the colours.
+
+**Repair** (`tap-elsewhere.patch`, one line in `web/main.js`): the card says "This is your place. Tap anywhere else to see how long it takes to get there." (with "to the places": "from there"). Only with a single place and only on its own card, so exactly at that moment; whoever adds a second place no longer sees it.
+
+![Left the card after the first place, right after the next tap](../trials/games-film/tap-elsewhere.jpg)
+
+**Checked.** Chromium, phone and laptop size, one place, direction "from"; the card grows by one line on the phone. **Not tried:** with people; the other direction; whoever opens the link of a list gets no card and so no hint either.
+
+**Would a visitor miss it?** Many try a second tap by themselves. Those who do not would never learn what the page can do.
+
 ## Reading: what is read and what is open
 
 Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
@@ -1391,6 +1406,18 @@ The neighbouring field: maps understood in ten seconds by people who did not ask
 | [Pointing at the weather map, 2015](https://doi.org/10.1175/bams-d-13-00217.1.2016.1.test) | 36 students: a hand that points draws the eye to itself, people remember no more | No pointing arrows |
 
 **Compared with the page: on the phone no word says "average".** A list of 49 places gives a coloured map; whether the colour is the time to the nearest place, to the farthest or the average stands only in the small text, and that is not shown on the phone. The laptop shows it. The trial "Words of the legend: Clearer" (`legendwords`) already repairs it: "Average from 49 places, Mon–Thu, except nights" stays one line on a phone 390 wide (two with "D-Ticket only"). Nothing new to build; a reason to choose "Clearer", at least for lists.
+
+### Ninth round, 24 December 2026: travel-time maps for lay people, news graphics
+
+All abstracts only. No study found of how lay people read a map of travel times in colours; the search brings methods for planners.
+
+| Read | What it says | For the page |
+|---|---|---|
+| [Stretched travel-time maps, 2014](https://doi.org/10.1145/2556288.2557224) | Several rounds with users, because trials on such maps are rare and opinions differ | Not taken up: places leave their spot |
+| [Graphics in the news, 2017](https://doi.org/10.1080/1461670x.2016.1267592) | Eye tracking and a survey: readers do look at graphics, and like them if their purpose is understood at once | 44 |
+| [Science news with graphics that move or can be used, 2020](https://doi.org/10.1177/1075547020962100) | 45 people: graphics one can use held them longer, and they remembered more | The map can be used from the start |
+| [Use of interactive parts of newspapers, 2008](https://doi.org/10.1111/j.1083-6101.2008.00414.x) | 542 people asked: such parts are rarely used | 45: say it at the right moment |
+| [Drawings with text against films with a voice, 2005](https://doi.org/10.1037/1076-898x.11.4.256) | In 4 of 8 comparisons the still picture was understood better, never worse | No explaining film |
 
 ## Searched without use
 
