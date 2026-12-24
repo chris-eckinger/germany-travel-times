@@ -1,5 +1,5 @@
 diff --git a/engine/list_results.c b/engine/list_results.c
-index d1b68b58..763122e5 100644
+index d1b68b5..763122e 100644
 --- a/engine/list_results.c
 +++ b/engine/list_results.c
 @@ -167,7 +167,7 @@ int main(int argument_count, char **arguments) {
@@ -33,7 +33,7 @@ index d1b68b58..763122e5 100644
              if (result < 0) { fprintf(stderr, "scan failed for tile %d: %d\n", place, result); return 1; }
              evaluate_tiles(tile_count, access_offsets, access_stations, access_seconds, direct_walk, 0, minutes);
 diff --git a/web/directwalk.js b/web/directwalk.js
-index 91733bf6..8424c585 100644
+index 91733bf..8424c58 100644
 --- a/web/directwalk.js
 +++ b/web/directwalk.js
 @@ -62,3 +62,24 @@ export function walkFrom(placeLatitudeE7, placeLongitudeE7, placeIsAbroad, gaps)
@@ -62,7 +62,7 @@ index 91733bf6..8424c585 100644
 +  return secondsFrom;
 +}
 diff --git a/web/listwork.js b/web/listwork.js
-index 956ff841..de0fb9a1 100644
+index 956ff84..de0fb9a 100644
 --- a/web/listwork.js
 +++ b/web/listwork.js
 @@ -32,7 +32,7 @@ export function createListWork(base) {
@@ -84,12 +84,12 @@ index 956ff841..de0fb9a1 100644
      const minutes = new Uint16Array(engine.memory.buffer, minutesAt, HOURS * count);
      if (work.only) { const hours = minutes.slice(); postMessage({ type: "listHours", pass, place, hours }, [hours.buffer]); work.left--; return; }
 diff --git a/web/regionhelper.js b/web/regionhelper.js
-index 992fa273..8040cddc 100644
+index c955c38..47e52af 100644
 --- a/web/regionhelper.js
 +++ b/web/regionhelper.js
 @@ -4,7 +4,7 @@
  import { settings } from "./settings.js";
- import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
+ import { fetchDataFile, noteUsualSpeed, isLoading, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
  import { ofFeed } from "./countries.js";
 -import { walkFrom } from "./directwalk.js";
 +import { keepWithinKnownWalks, walkFrom, walksByStation } from "./directwalk.js";
@@ -160,10 +160,10 @@ index 992fa273..8040cddc 100644
  };
  // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
 diff --git a/web/regionmap.js b/web/regionmap.js
-index df019d63..1212a3e9 100644
+index 9e80da5..4abfcb1 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -541,7 +541,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -610,7 +610,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      if (one.isLookedUp) { for (const [part, times] of raw.entries()) if (times && !one.raw[part]) one.raw[part] = times; return; }      // the store was slow and a search is under way: these are final already
      Object.assign(one, { raw, keptParts: parts, isPart: true, isLookedUp: true, position: about.position, isHome: about.isHome, access: about.access }); announcePlace(one);
    }
@@ -173,10 +173,10 @@ index df019d63..1212a3e9 100644
    // Only once the sets are known: a worker would wait for them, and everything behind it too.
    function askAccess(one) { const region = regionOf(one.job.tile); loadingRegions().then(() => workerFor(region).postMessage({ type: "accessOf", place: one.identifier, region, candidates: [[positionOf(one.job.tile), isSmallTile(one.job.tile) ? 9 : 8]] })).catch((error) => fail(error.message || error)); }
 diff --git a/web/regionsearch.js b/web/regionsearch.js
-index 7d5fcd66..188fc2ec 100644
+index db67cb9..abe6b95 100644
 --- a/web/regionsearch.js
 +++ b/web/regionsearch.js
-@@ -286,6 +286,13 @@ function accessOfPlace(tile) {
+@@ -288,6 +288,13 @@ function accessOfPlace(tile) {
    return access;
  }
  
@@ -190,7 +190,7 @@ index 7d5fcd66..188fc2ec 100644
  async function calculate(message) {
    const { identifier, tile } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, between = regions.regions.length;
    const direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessOfPlace(tile);
-@@ -381,7 +388,7 @@ async function calculate(message) {
+@@ -383,7 +390,7 @@ async function calculate(message) {
    }
  
    // 4. The tiles between regions.
@@ -200,10 +200,10 @@ index 7d5fcd66..188fc2ec 100644
    helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
    report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes(), ...(joins.size ? { rounds } : {}) }, [minutes.buffer]);
 diff --git a/web/settings.js b/web/settings.js
-index 19ceedd9..2a5e06c6 100644
+index 30440d3..a284cfe 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -72,7 +72,7 @@ export const settings = {
+@@ -87,7 +87,7 @@ export const settings = {
    germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
    // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
    boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
@@ -213,7 +213,7 @@ index 19ceedd9..2a5e06c6 100644
    zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
    selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
 diff --git a/web/tileworker.js b/web/tileworker.js
-index a58af97d..310fdc07 100644
+index 9c163d4..32bea01 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
 @@ -1,6 +1,6 @@
@@ -230,7 +230,7 @@ index a58af97d..310fdc07 100644
  // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 +import { keepWithinKnownWalks } from "./directwalk.js";
  import { createListWork } from "./listwork.js";
- import { download, fetchDataFile, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
+ import { download, fetchDataFile, isLoading, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
  import { facesOf, middles, planeOf } from "./middles.js";
 @@ -190,8 +191,22 @@ async function walksFrom([placeLatitude, placeLongitude], isHome) {
    }
@@ -276,7 +276,7 @@ index a58af97d..310fdc07 100644
      engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
      parts[classes[position]] = new Uint16Array(memory, minutes, 24 * count).slice();
    });
-@@ -272,7 +290,7 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
+@@ -287,7 +305,7 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
    new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
    engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
    const directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
@@ -285,7 +285,7 @@ index a58af97d..310fdc07 100644
    engine.waits_of_tile(entries, stations, seconds, directWalk[0], out);
    postMessage({ type: "waits", place: name, tile, seconds: new Int32Array(memory, out, 24).slice() });
  }
-@@ -283,7 +301,7 @@ const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 1
+@@ -298,7 +316,7 @@ const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 1
  async function endWalks({ place: name, region, classes: [own], at, tile, profiles }) {
    const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from";
    const begin = block.offsets[at], walks = Array.from(block.seconds.subarray(begin, block.offsets[at + 1])), directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
@@ -295,7 +295,7 @@ index a58af97d..310fdc07 100644
    const takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
    const rides = walks.map((walk, entry) => {
 diff --git a/web/worker.js b/web/worker.js
-index cc9a3024..d0647e4d 100644
+index cc9a302..d0647e4 100644
 --- a/web/worker.js
 +++ b/web/worker.js
 @@ -230,7 +230,19 @@ function lookForGaps(placeTile) {
