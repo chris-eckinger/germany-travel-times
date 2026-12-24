@@ -850,6 +850,53 @@ Programs: `ideas/earth-weather/day-rule/` (`day.c`, `look2.py`, `rule.py`).
 
 Programs: `earth-weather/border-stops/` (`prep.py`, `obs.c`, `estimate.py`).
 
+## 20. Fly only where the forecast is unsure: most region files need not be loaded (works, calculated; for the regions session)
+
+**Principle.** A weather service that may send only a few planes over the ocean sends them where the forecast is least certain. It does not measure everywhere.
+
+**Sources** (abstracts only)
+- [Issues in targeted observing](https://doi.org/10.1256/qj.05.130) (2005): about 10% smaller errors on average over a region, up to 50% in single cases.
+- [Adaptive sampling](https://doi.org/10.1175/1520-0493(2001)129%3C0420:ASWTET%3E2.0.CO;2) (2001): calculate beforehand which flight would shrink the uncertainty most.
+- [Observation impact](https://doi.org/10.1175/2010MWR3393.1) (2010): only a small majority of all measurements improves the forecast at all.
+
+**Here.** Once the rough map of idea 19 stands (32 patterns, steps of 2 minutes), which regions are worth loading, and in which order? Same places and tiles as in 19: 59 places, Germany, weekday, from the place. The far German regions weigh 5.75 MB together (as published, all four kinds of day, walks included).
+
+**Order: hardly matters.** After one more region: nearest first 95.2%, most expected faults first 95.7%, perfect knowledge 95.8%. Today's order can stay.
+
+**Stopping early: matters a lot.** The nearest far regions exact, the rest estimated:
+
+| Regions loaded | MB | Right colour | One place in ten below | Worst | Trips under 6 h |
+|---|---|---|---|---|---|
+| none | 0 | 94% | 93% | 85% | 90% |
+| 1 | 0.5 | 95% | 94% | 86% | 94% |
+| 2 | 1.1 | 96% | 96% | 86% | 97% |
+| **3** | **1.6** | **97%** | 96% | 88% | **98%** |
+| 5 | 2.8 | 98% | 98% | 90% | 99% |
+| all | 5.75 | 100% | | | |
+
+So with three of the regions, 95 of 100 places reach the 95% that the owner set as the measure, for 28% of the data. ("Under 6 h" is the mean over places here; in 19 it was over all tiles, 86%.) The worst place lies in a small strip in the east with its own small region; it would need a rule of its own, for example its larger neighbour first.
+
+**Lists: even better, and here the searching shrinks too.** Every place is searched in its own region only; everywhere else it is estimated. Today every region is searched for every place.
+
+| Places in the list, drawn from the 59 | Right colour | Worst list | 99% of tiles within | Best tile of the estimate is behind the true best by |
+|---|---|---|---|---|
+| 4 | 97% | 95% | 18 min | 0 min in the middle, 4 in one list of ten |
+| 8 | 98% | 96% | 14 min | 0; 0.8 |
+| 20 | 99% | 98% | 9 min | 0; 0 |
+| 49 | 99% | 99% | 6 min | 0; 0 |
+
+For comparison: idea 1 needs 12 of 49 places in full for 97%.
+
+**What a visitor would notice.** Less waiting and less data on the phone, the more the longer the list. Not measured in the page.
+
+**Where it breaks down**
+- **It would leave estimates standing.** Zooming in and tapping a tile must still fetch the exact region. Whether a map may stay partly estimated is for the owner to decide.
+- Everything under "Where it breaks down" in 19 holds here too: Germany only, one direction, own simple search, a net of 24,000 tiles. "Best tile" means the best of this net.
+- The lists of 49 are ten draws from only 59 places, so they resemble each other. Long lists with all places in one corner were not tried.
+- How much of the time of a list goes into the regions, and so how much would be saved, was not measured.
+
+Program: `earth-weather/border-stops/target.py`.
+
 ## More transfers from this round, not tried
 
 - **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
@@ -905,6 +952,9 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Filling a field from a few measuring points | 17 titles (list), three papers of 2026 read, see 19 | **19**, the border stops |
 | Packing with a guaranteed error | [EBCC](https://arxiv.org/abs/2510.22265) (about half of the text), 5 titles (list) | Rounding and packing the weights of 19; one transfer not tried |
 | Wording of warnings, second look | two abstracts; two papers could not be opened | Nothing to test without people |
+| Where to measure next | 169 titles counted, 8 read as abstracts | **20**: most region files need not be loaded |
+| Climate twins, climate velocity | 28 titles, abstracts | Both exist already in living navigation (10 and 22); nothing new |
+| Constant delay of a measuring station | 8 abstracts | "Which street is quicker, whatever the goal": the same question was dropped in living navigation 22; not tried |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
