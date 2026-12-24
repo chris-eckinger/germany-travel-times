@@ -84,6 +84,11 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
   - **Corrected on 24 December 2026.** Until then the repair mirrored the week, which is the same for trains from Monday to Friday, but exchanged Saturday and Sunday for the others; found by the independent tests. The cause: the rule had been made with another conversion of the official data (data.gov.ro-gtfs-exporter), which reads the days of the week from the wrong end and so has Saturday and Sunday exchanged itself.
   - Test against the printed timetable book 2026/27, only trains with a plain list of weekdays in the notes: 148 of 152 train-days right (before 105). The other four belong to the trains 6442, 9119 and 18756, whose days in the file are unlike the book with any rule.
   - The book also confirms patterns stored correctly (trains 4076, 4537, 5731, 9171, 18262). Most trains with these patterns have no usable note in it.
+  - The independent tests compared it with the book once more (24 December 2026): of 71 trains with a usable list of weekdays, 60 have the days of the book on all four kinds of day. Known to be unlike the book, and left as the file has them:
+    - 4538 (Războieni 21:11 to Târgu Mureș): Saturday and Sunday here, Friday and Saturday in the book, like its outward train 4537. No rule gives the days of the book.
+    - 1781, 6442, 9119 and 18756: the file has other days than the book.
+    - 2010, 2092, 11196 and 11198: daily in the file, not in the book (2092 unsure).
+    - 2447 and 9479, late in the evening: perhaps one day off, because the book names nights ("5/6"). Unsure; for 10073 the days are right.
   - Changed by the correction: the days of 141 trips. Stations, walks and tiles stayed the same.
   - If the publisher repairs the file, the rule must go. Compare a Thursday with a Saturday first.
 - **Train times** compared with the timetable Transferoviar Călători publishes itself: nearly all trains the same at every station.
