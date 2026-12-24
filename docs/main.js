@@ -1,23 +1,23 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { LEAST_SAVING, framedSentence, savingForAll, savingSentence, tilesQuickerForAll } from "./quicker.js?v=f9171bedef";
-import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js?v=f9171bedef";
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=f9171bedef";
-import { createPlaceTimes } from "./several.js?v=f9171bedef";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=f9171bedef";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=f9171bedef";
-import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, tileRangesApart, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=f9171bedef";
-import { readCountryChoice, keepCountryChoice, forgetCountryChoice, agreedMegabytes, keepAgreedMegabytes, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=f9171bedef";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=f9171bedef";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=f9171bedef";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=f9171bedef";
-import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=f9171bedef";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=f9171bedef";
-import { decodeSums } from "./compact.js?v=f9171bedef";
-import { decodeListFile, isListFile } from "./listfile.js?v=f9171bedef";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=f9171bedef";
-import { createHexagonLayer } from "./hexagonlayer.js?v=f9171bedef";
-import { search, loadStations } from "./search.js?v=f9171bedef";
-import { KNOWN_GAPS, TICKET_COUNTRIES, ISLANDS_WITHOUT_WAY } from "./coverage.js?v=f9171bedef";
+import { LEAST_SAVING, framedSentence, savingForAll, savingSentence, tilesQuickerForAll } from "./quicker.js?v=e08dcb65c4";
+import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js?v=e08dcb65c4";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=e08dcb65c4";
+import { createPlaceTimes } from "./several.js?v=e08dcb65c4";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=e08dcb65c4";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=e08dcb65c4";
+import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, tileRangesApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=e08dcb65c4";
+import { readCountryChoice, keepCountryChoice, forgetCountryChoice, agreedMegabytes, keepAgreedMegabytes, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=e08dcb65c4";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=e08dcb65c4";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=e08dcb65c4";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=e08dcb65c4";
+import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=e08dcb65c4";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=e08dcb65c4";
+import { decodeSums } from "./compact.js?v=e08dcb65c4";
+import { decodeListFile, isListFile } from "./listfile.js?v=e08dcb65c4";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=e08dcb65c4";
+import { createHexagonLayer } from "./hexagonlayer.js?v=e08dcb65c4";
+import { search, loadStations } from "./search.js?v=e08dcb65c4";
+import { KNOWN_GAPS, TICKET_COUNTRIES, ISLANDS_WITHOUT_WAY } from "./coverage.js?v=e08dcb65c4";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -287,7 +287,7 @@ function renderCompareLegend() {
   element("compareScale").hidden = !isComparing(); element("compareFramed").hidden = !framed;
   element("compareFramed").innerHTML = framed ? "<span class=\"frameSwatch\"></span>" + framedSentence(state.direction === "to") : "";
   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(job.name)), state.direction === "to", longestShown())
-    : !tileValues || (tilesNotYet && tilesNotYet[here.tile]) ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
+    : !tileValues || (tilesNotYet && tilesNotYet[here.tile]) ? "Calculating…" : apartLineOf(here.tile) || escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
 // Trial "quicker": what another spot saves every place at least, compared with a tile. NaN: nothing to say (one place, one of
 // the places itself, a place without a connection, or the places' own times are not there).
@@ -340,7 +340,7 @@ function rememberPicture() {
   while (recentPictures.size > settings.recentPictures) recentPictures.delete(recentPictures.keys().next().value);
 }
 function showRecentPicture() {
-  if (here || isFairnessChosen()) return;                                 // compared with a tile, or by fairness, the map shows other colours than these
+  if (here || acrossPlaces !== "average") return;                                 // compared with a tile, or by fairness, the map shows other colours than these
   const name = calculations && recentPictures.size ? pictureName() : "", numbers = recentPictures.get(name);
   if (!numbers || numbers.length !== tiles.count || [...targetOfPlaces().keys()].every((key) => calculations.isInMemory(key))) return;
   lastPicture = { name, numbers, isRecent: true };
@@ -358,7 +358,7 @@ function keepPictureSoon() {
   }, settings.millisecondsBeforePictureIsKept);
 }
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
-// The countries in use that no chain of links joins to any place that counts, with their tiles: [{ key, from, to }].
+// The countries in use that no chain of links joins to every place that counts, with their tiles: [{ key, from, to, others }].
 const keysOfCountedPlaces = () => [...new Set(state.places.filter((place) => place.weight > 0).map((place) => keyOfTile(place.tile)))];
 const rangesApart = () => (countries && tiles && state.places.length ? tileRangesApart(countries, tiles.homeCount, keysOfCountedPlaces()) : []);
 // "0 min to itself" says nothing: the tile of the only place is just named as that.
@@ -366,9 +366,12 @@ const isTheOnlyPlace = (tile) => state.places.length === 1 && state.places[0].ti
 function apartLineOf(tile) {
   const range = rangesApart().find(({ from, to }) => tile >= from && tile < to);
   if (!range) return "";
-  const others = keysOfCountedPlaces().map((key) => (key === HOME_KEY ? "Germany" : countryNames([key]))), isIsland = ISLANDS_WITHOUT_WAY.includes(range.key);
+  const others = range.others.map((key) => (key === HOME_KEY ? "Germany" : countryNames([key]))), isIsland = ISLANDS_WITHOUT_WAY.includes(range.key) || range.others.every((key) => ISLANDS_WITHOUT_WAY.includes(key));
   return escapeText(nameWithCapital(range.key) + (range.key === "netherlands" ? " are" : " is") + " not connected with " + others.join(" or ") + " on this map" + (isIsland ? "." : " yet."));
 }
+// Whether the places that count lie in countries that nothing joins: then no tile has a travel time to all of them.
+const placesAreApart = () => { const keys = keysOfCountedPlaces(); return rangesApart().some(({ key }) => keys.includes(key)); };
+const APART_TEXT = "Nothing connects these places yet, so no tile reaches all of them.";
 function showValues(quietly) {
   if (here && !state.places.length) { here = null; mapView.setHere(null); }
   if (!acrossChoices().some((choice) => choice.key === acrossPlaces)) acrossPlaces = "average";
@@ -402,7 +405,7 @@ function showValues(quietly) {
   if (tileValues) lastPicture = null;
   colouredTiles = !tileValues ? null : isComparing() ? compareNumbersOf(tileValues, hereValue(), NOT_YET_NUMBER + 1 + FAIRNESS_COLOURS.length) : fairnessValues ? fairnessNumbersOf(fairnessValues, NOT_YET_NUMBER + 1, ALL_COLOURS.length - 1) : colourNumbersOf(tileValues);
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
-  // Nothing in the data leads from the places to these countries: no travel time, and not "more than 24 h" either.
+  // Nothing in the data leads between all of the places and these countries: no travel time, and not "more than 24 h" either.
   if (colouredTiles) for (const { from, to } of rangesApart()) colouredTiles.fill(NOT_YET_NUMBER, from, to);
   framedFor = framedNameOf(showAs);
   framed = framedFor && isComparing() && savingAt(here.tile) >= LEAST_SAVING ? tilesQuickerForAll(placeReaders(), here.tile, tiles.count) : null;
@@ -559,6 +562,8 @@ const homePreviewShown = () => Boolean(homePreview && homePreview.values) && hom
 // Until the file is there nothing is shown: the first few places of a list would give a picture that the file's values replace at once.
 const homePreviewIsComing = () => Boolean(homePreview && !homePreview.values && !homePreview.hasFailed) && homePreviewFits();
 
+const letGoOfResults = () => calculations.letGo((minutes) => accumulator.holds(minutes) || Boolean(waitingTimes && waitingTimes.minutes.buffer === minutes.buffer));
+
 // Brings the hourly sums in line with the places, their weights and the results at hand, asks for the calculations
 // that are still needed, then shows the values. Only the places that changed are read or calculated.
 async function refreshValues() {
@@ -628,9 +633,10 @@ async function refreshValues() {
       }
     }
   } finally { combining = false; combiningText = ""; }
+  letGoOfResults();
   showValues(); renderStatus();
   renderSwitches();
-  if (waitingTimes) setTimeout(() => { if (combining || !takeWaitingTimes()) return; showValues(); renderSwitches(); }, 30);      // the map first
+  if (waitingTimes) setTimeout(() => { if (combining || !takeWaitingTimes()) return; letGoOfResults(); showValues(); renderSwitches(); }, 30);      // the map first
   foregroundComplete = complete;
   if (complete) { keepSumsSoon(); rememberPicture(); keepPictureSoon(); }
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
@@ -677,7 +683,7 @@ function changeTiles(newTiles, newCountries, newStart) {
   const target = targetOfPlaces(), signature = signatureOf([...target].map(([key, entry]) => [key, entry.weight])), moved = (job) => Object.assign({}, job, { tile: newStart[job.tile] });
   stopPreparation(); clearTimeout(sumTimer); sumWaiting = sumKept = "";
   const renamed = calculations.changeTiles(newTiles, newCountries, newStart, (key) => target.has(key) || accumulator.weightOf(key) > 0);
-  accumulator = accumulator.withTiles(newStart, renamed, moved);
+  const before = accumulator; accumulator = before.withTiles(newStart, renamed, moved); before.release();
   placeTimes.changeTiles(newStart, renamed);
   keysLast = newCountries.parts.filter((part, index) => part.isFine && !countries.parts[index].isFine).map((part) => part.key);
   tiles = newTiles; countries = newCountries;
@@ -905,7 +911,11 @@ function renderLegend() {
       part.append(label, bar, ends); scale.append(part);
     }
   }
-  const wanted = wantedJobs().length;
+  const wanted = wantedJobs().length, grey = element("legendGrey"), isApart = placesAreApart(), swatch = "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> ";
+  // What the grey of countries that nothing joins to the places means: a line of its own, in view on a phone too.
+  grey.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : swatch + "not connected yet.";
+  grey.hidden = !isApart && !(tileValues && !homePreviewShown() && rangesApart().length);
+  if (isApart) { note.textContent = ""; return; }
   if (!tileValues) {
     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
@@ -1006,9 +1016,9 @@ function renderPlaces() {
   const shownList = calculations && tiles && prestoredLists.length ? currentList() : null;
   const notYetNote = shownList && !shownList.own && !readyMadeForGermany(targetOfPlaces()) && !(store && store.has(sumNameOf(signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])))))
     ? " The ready-made result of this list for this view is not on the site yet, so it is calculated here for now, which takes longer." : "";
-  const keysOfPlaces = countries ? state.places.filter((place) => place.weight > 0).map((place) => (partOfTile(countries, tiles.homeCount, place.tile) || { key: "" }).key) : [];
-  element("placesHint").textContent = countries && areApart(countries, keysOfPlaces) ? "Nothing connects these places yet, so no tile reaches all of them." : state.places.length ? "Weights say how much each place counts, for example trips per week. Places stay in this browser only." + notYetNote + manyNote
+  element("placesHint").textContent = placesAreApart() ? APART_TEXT : state.places.length ? "Places stay in this browser only." + notYetNote + manyNote
     : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile of " + areaText() + " the travel time to your places, or from them.";
+  element("weightsHint").hidden = !state.places.length;
   const held = element("heldBackNote"); held.hidden = !heldBack;
   renderAwayNote();
 }
@@ -1233,6 +1243,12 @@ const gapLineOf = (tile) => { const key = isEverywhere() ? keyOfTile(tile) : "";
 const keysWithPlacesAnd = (more) => [...new Set([...state.places.map((place) => keyOfTile(place.tile)).filter((key) => key !== HOME_KEY), ...more])];
 // Those loaded already stay, unless the memory is too small for all: then those without a place make room.
 function keysToLoad(more) { const all = [...new Set([...(countries ? countries.keys : []), ...more])]; return expectedMegabytes(countryIndex, withCountriesBetween(countryIndex, all)) > megabyteLimit() ? keysWithPlacesAnd(more) : all; }
+// What the page says before it loads countries for which others have to go, or "" when all stay.
+function leavingText(more) {
+  if (!countries || !isEverywhere()) return "";
+  const stay = withCountriesBetween(countryIndex, keysToLoad(more)), leaving = countries.keys.filter((key) => !stay.includes(key));
+  return leaving.length ? "This device's memory does not hold all of them: " + countryNames(leaving) + (leaving.length > 1 || leaving[0] === "netherlands" ? " go" : " goes") + " off the map when " + countryNames(more) + (more.length > 1 || more[0] === "netherlands" ? " are" : " is") + " loaded." : "";
+}
 // The countries near these points, [latitude, longitude], as far as memory allows: their trips can change the values there.
 async function keysNearby(points, keys) {
   if (!points.length || points.length > settings.nearbyUpToPlaces) return [];
@@ -1246,7 +1262,7 @@ async function keysNearby(points, keys) {
 async function offerNearby(place) {
   if (!isEverywhere() || holdsAllCountries() || !countryIndex || state.places.length > settings.nearbyUpToPlaces) return;
   const near = await keysNearby([[tiles.latitudeE7[place.tile] / 1e7, tiles.longitudeE7[place.tile] / 1e7]], countries ? countries.keys : []);
-  if (near.length && state.places.includes(place)) showFinderNote("Trips through " + countryNames(near) + " are not counted yet.", true, { label: "Load " + countryNames(near), run: () => switchCountries(keysToLoad(near)) });
+  if (near.length && state.places.includes(place)) showFinderNote(["Trips through " + countryNames(near) + " are not counted yet.", leavingText(near)].filter(Boolean).join(" "), true, { label: "Load " + countryNames(near), run: () => switchCountries(keysToLoad(near)) });
 }
 
 // Places that wait because their country is not switched on.
@@ -1259,7 +1275,7 @@ async function renderAwayNote() {
   note.hidden = !count;
   if (!count) return;
   const keys = [...new Set(state.awayPlaces.map((place) => countryAt(countryIndex, place.point[0] / 1e7, place.point[1] / 1e7)).filter(Boolean))].filter((key) => !(countries && countries.keys.includes(key)));
-  element("awayText").textContent = (count === 1 ? "1 place of this list lies" : count + " places of this list lie") + (keys.length ? " in " + countryNames(keys) + (isEverywhere() ? ", not loaded yet. " : ", which is not switched on. ") + (count === 1 ? "It does" : "They do") + " not count now." : " outside the countries loaded and " + (count === 1 ? "does" : "do") + " not count.");
+  element("awayText").textContent = (count === 1 ? "1 place of this list lies" : count + " places of this list lie") + (keys.length ? " in " + countryNames(keys) + (isEverywhere() ? ", not loaded yet. " : ", which is not switched on. ") + (count === 1 ? "It does" : "They do") + " not count now." : " outside the countries loaded and " + (count === 1 ? "does" : "do") + " not count.") + (keys.length && leavingText(keys) ? " " + leavingText(keys) : "");
   button.hidden = !keys.length; button.textContent = keys.length ? (isEverywhere() ? "Load " : "Switch on ") + countryNames(keys) : "";
   button.onclick = () => switchCountries(isEverywhere() ? keysToLoad(keys) : [...(countries ? countries.keys : []), ...keys]);
 }
@@ -1584,8 +1600,9 @@ function selectPoint(latitude, longitude, name, moveMap, outlinesLoaded = false)
   const lacking = tile < 0 ? countryToSwitchOn(latitude, longitude) : "";
   if (lacking && isEverywhere()) {
     const load = () => { showFinderNote("Loading " + countryNames([lacking]) + "…"); switchCountries(keysToLoad([lacking]), { latitude, longitude, name }); };
-    // Searched for on purpose: loaded at once. A tap on the map may be an accident, and the page starts again for it.
-    if (name) load(); else showFinderNote(nameWithCapital(lacking) + (lacking === "netherlands" ? " are" : " is") + " not loaded yet.", true, { label: "Load " + countryNames([lacking]) + " (" + downloadText(lacking) + ")", run: load });
+    // Searched for on purpose: loaded at once, unless other countries have to go for it. A tap on the map may be an accident, and the page starts again for it.
+    const leaving = leavingText([lacking]);
+    if (name && !leaving) load(); else showFinderNote([nameWithCapital(lacking) + (lacking === "netherlands" ? " are" : " is") + " not loaded yet.", leaving].filter(Boolean).join(" "), true, { label: "Load " + countryNames([lacking]) + " (" + downloadText(lacking) + ")", run: load });
     return false;
   }
   if (lacking) { showFinderNote("That point is in " + countryNames([lacking]) + ", which is not switched on.", true, { label: "Switch on " + countryNames([lacking]) + " (" + downloadText(lacking) + ")", run: () => switchCountries([...(countries ? countries.keys : []), lacking], { latitude, longitude, name }) }); return false; }
@@ -1699,8 +1716,11 @@ async function addSelectionAsPlace() {
   }
   if (!selection || state.places.some((place) => place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
   const place = { identifierText: tileIdentifierText(tiles, selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 };
+  const wereApart = placesAreApart();
   state.places.push(place);
-  placesChanged(); offerNearby(place);
+  placesChanged();
+  if (!wereApart && placesAreApart()) showFinderNote("Nothing connects " + place.name + " with the other places on this map yet, so the map stays grey.", true, { label: "Take it out again", run: () => { showFinderNote(""); state.places = state.places.filter((other) => other !== place); placesChanged(); } });
+  else offerNearby(place);
   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
   // Only when the page moved the map there and the visitor has not moved it since.
   if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();

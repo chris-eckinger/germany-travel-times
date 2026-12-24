@@ -57,6 +57,10 @@ const zigzag = (value) => ((value << 1) ^ (value >> 31)) >>> 0;
 const positionWithin = (tile) => { const digits = Math.floor(((tiles.high[tile] & 0xF) * 4294967296 + tiles.low[tile]) / 262144); return digits; };   // 18 bits: digits 4 to 9
 const isSmall = (tile) => ((tiles.high[tile] >>> 20) & 0xF) === 9;
 
+// In a stream a station goes by its place in its own region, plus 2^17 for each region before that one in needs (numbersByRegion in index.json; web/tileworker.js
+// reads it). So a stop added in one region leaves the files of all regions as they are that do not walk there.
+function numberFor(station, needs) { const region = regionOfStation[station], within = station - firstStation[region]; if (within >= 1 << 17) throw new Error("a region has too many stations"); return (needs.indexOf(region) << 17) + within; }
+function needsOf(list) { const found = new Set(); for (const tile of list) for (let entry = tiles.accessOffsets[tile]; entry < tiles.accessOffsets[tile + 1]; entry++) found.add(regionOfStation[newNumber[tiles.accessStations[entry]]]); return [...found].sort((one, other) => one - other); }
 function blockOf(list, needs) {
   const residents = [], counts = [], codes = [], added = [], seconds = [], recent = [];
   let lastAdded = 0;
@@ -64,8 +68,7 @@ function blockOf(list, needs) {
     residents.push(tiles.population[tile]); counts.push(tiles.accessOffsets[tile + 1] - tiles.accessOffsets[tile]);
     let before = 0;
     for (let entry = tiles.accessOffsets[tile]; entry < tiles.accessOffsets[tile + 1]; entry++) {
-      const station = newNumber[tiles.accessStations[entry]], at = recent.indexOf(station);
-      needs.add(regionOfStation[station]);
+      const station = numberFor(newNumber[tiles.accessStations[entry]], needs), at = recent.indexOf(station);
       if (at >= 0) { codes.push(at); recent.splice(at, 1); } else { codes.push(255); added.push(zigzag(station - lastAdded)); lastAdded = station; }
       recent.unshift(station); if (recent.length > 250) recent.pop();
       seconds.push(zigzag(tiles.accessSeconds[entry] - before)); before = tiles.accessSeconds[entry];
@@ -73,10 +76,10 @@ function blockOf(list, needs) {
   }
   return Buffer.concat([planes([list.length, codes.length, added.length], 4), planes(residents, 3), planes(counts, 1), planes(codes, 1), planes(added, 3), planes(seconds, 3)]);
 }
-const shapes = {}, coarseFiles = {}, index = { regions: [], stations: stationsInOrder.length, tiles: tiles.count, mostTakenOff: 0 }, order = new Int32Array(tiles.count), bytes = { shapes: 0, a: 0, b: 0, c: 0 };
+const shapes = {}, coarseFiles = {}, index = { regions: [], stations: stationsInOrder.length, tiles: tiles.count, mostTakenOff: 0, numbersByRegion: true, shapes: "shapes.bin", stationsMap: "" }, order = new Int32Array(tiles.count), bytes = { shapes: 0, a: 0, b: 0, c: 0 };
 let firstTile = 0;
 for (const [number, region] of regions.entries()) {
-  const list = (tilesOfRegion.get(region) || []).sort((one, other) => positionWithin(one) - positionWithin(other)), cell = cellOfRegion(region), needs = new Set(), classes = { a: [], b: [], c: [] };
+  const list = (tilesOfRegion.get(region) || []).sort((one, other) => positionWithin(one) - positionWithin(other)), cell = cellOfRegion(region), needs = needsOf(list), classes = { a: [], b: [], c: [] };
   let last7 = -1, last8 = -1, before = 0;
   const kinds = [], steps = [];
   for (const tile of list) {
@@ -92,7 +95,7 @@ for (const [number, region] of regions.entries()) {
     coarse[number] = blockOf(classes.a, needs); entry.a = `a-${of1}.bin`;
     for (const name of ["b", "c"]) if (classes[name].length) { entry[name] = `${name}-${cell.slice(0, 7)}.bin`; bytes[name] += writeContainer(entry[name], { block: blockOf(classes[name], needs) }); }
   }
-  entry.needs = [...needs].sort((one, other) => one - other); firstTile += list.length; index.regions.push(entry);
+  entry.needs = needs; firstTile += list.length; index.regions.push(entry);
 }
 for (const [name, streams] of Object.entries(coarseFiles)) bytes.a += writeContainer(`a-${name}.bin`, streams);
 bytes.shapes = writeContainer("shapes.bin", shapes);
@@ -105,6 +108,10 @@ index.mark = hash.digest("hex").slice(0, 16);
 const steps = new Uint8Array(4 * stationsInOrder.length);                                                  // read by numbersOfSteps in web/data.js
 for (let at = 0; at < stationsInOrder.length; at++) { const step = stationsInOrder[at] - (at ? stationsInOrder[at - 1] : 0), folded = step << 1 ^ step >> 31; for (let byte = 0; byte < 4; byte++) steps[byte * stationsInOrder.length + at] = folded >>> 8 * byte; }
 fs.writeFileSync(path.join(target, "stations-map.bin"), zlib.deflateSync(steps, { level: 9 }));
+// Every file is named after its content: a browser that has it from an earlier version does not load it again. index.json names the current ones.
+const named = (file) => { const name = file.replace(/\.bin$/, "." + createHash("sha256").update(fs.readFileSync(path.join(target, file))).digest("hex").slice(0, 10) + ".bin"); fs.renameSync(path.join(target, file), path.join(target, name)); return name; }, newNames = new Map();
+for (const file of [...names, "stations-map.bin"]) newNames.set(file, named(file));
+index.shapes = newNames.get("shapes.bin"); index.stationsMap = newNames.get("stations-map.bin"); for (const region of index.regions) for (const name of ["a", "b", "c"]) if (region[name]) region[name] = newNames.get(region[name]);
 fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
 if (process.argv[4]) fs.writeFileSync(process.argv[4], new Uint8Array(order.buffer));                       // for the comparison: the page's number of every tile
 console.log(`${regions.length} regions, ${Object.keys(coarseFiles).length} files of class a; megabytes: ` + Object.entries(bytes).map(([name, size]) => `${name} ${(size / 1e6).toFixed(1)}`).join(", "));

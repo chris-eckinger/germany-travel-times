@@ -23,3 +23,8 @@ const chosenByHand = (browser) => {
   return browser;
 };
 module.exports = { port, address, serve, chosenByHand };
+// web/regionmap.js in the check's folder, with the names of the first two tile files as pack_trial.py put them into the packed page (they carry their content).
+module.exports.linkRegionMap = (web, trial, folder) => {
+  const fs = require("fs"), path = require("path"), line = /const FIRST_FILES = \{[^}]*\};/, to = path.join(folder, "regionmap.js"), packed = line.exec(fs.readFileSync(path.join(trial, "regionmap.js"), "utf8")), own = fs.readFileSync(path.join(web, "regionmap.js"), "utf8");
+  fs.rmSync(to, { force: true }); fs.writeFileSync(to, packed ? own.replace(line, packed[0]) : own);
+};
