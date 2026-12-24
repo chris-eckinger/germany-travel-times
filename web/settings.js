@@ -252,6 +252,8 @@ export const TRIALS = [
   { key: "backcloses", label: "Back key of the phone", options: [{ key: "off", label: "Leaves the map" }, { key: "on", label: "Closes the card first" }], default: "off", look: "On an Android phone: tap a tile, then go back. Is the map still there, with the card gone?" },
   { key: "longwalk", label: "Long walks", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a remote spot: does the line about the walk explain the time?" },
   { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }] },
+  // example: what "Show me" loads: list = name, latitude, longitude, weight; within = "Show tiles", in minutes.
+  { key: "townlist", label: "Town names to copy", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "Set “Show tiles” to a time and press the button in the panel: are these the names you would send to your friends?", example: { list: [["Hamburg Hbf", 53.5528, 10.0067, 1], ["Berlin Hbf", 52.525, 13.3695, 1]], zoom: 7, tile: [53.1, 11.6], within: 180 } },
   { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];

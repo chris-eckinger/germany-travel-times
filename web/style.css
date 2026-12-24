@@ -382,3 +382,6 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   #printSheet > * { grid-column: 2; min-width: 0; }
   #printSheet canvas { grid-column: 1; grid-row: 1 / span 12; max-width: 190mm; max-height: 88vh; margin: 0; }
 }
+/* Trial "townlist": the names of the towns within the limit. */
+#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #townListText { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); resize: vertical; }
+@media (pointer: fine) { #townListText { font-size: 13px; } }
