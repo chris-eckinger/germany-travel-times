@@ -1,0 +1,152 @@
+diff --git a/web/index.html b/web/index.html
+index 5184a4c..b7efa17 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -42,6 +42,8 @@
+       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
+       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
+       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
++      <button id="meetButton" type="button" class="quiet" hidden>Watch everybody set off</button>
++      <div id="meetLine" hidden></div>
+       <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
+       <div id="textBox" hidden><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
+     </div>
+diff --git a/web/main.js b/web/main.js
+index e579156..2f104cb 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -965,6 +965,47 @@ async function copyText() {
+   try { await navigator.clipboard.writeText(field.value); } catch (error) { field.focus(); field.select(); button.textContent = "Now copy the marked text"; return; }
+   button.textContent = "Copied"; clearTimeout(copyText.timer); copyText.timer = setTimeout(() => { button.textContent = "Copy"; }, 2500);
+ }
++// Trial "meet" (cross-cutting in films: several people under way at once, all towards one place). Everybody arrives together, so whoever has the longest way sets
++// off first; on the way home all start together and arrive one after the other. The dots move straight and evenly: they show when, not where along.
++const HOUR_IN_FILM = 900, LONGEST_FILM = 9000; let film = null;
++function peopleFor(tile) {
++  if (trialChoice("meet") !== "on" || isComparing() || !placeTimesReady() || state.places.some((place) => place.tile === tile)) return null;
++  const jobs = jobsAt(tile), parts = partsThatCount(); if (jobs.length < 2 || jobs.length < wantedJobs().length || jobs.length > settings.placesNamedPerTile || jobs.some((job) => job.direction !== jobs[0].direction)) return null;
++  const people = jobs.map((job) => ({ name: nameOfJob(job).split(",")[0], home: tiles.point(job.tile).map((value) => value / 1e7), minutes: Math.round(regionMap.timeAt(keyOf(job), tile, parts)) }));
++  return people.every(({ minutes }) => minutes === minutes) ? people.sort((one, other) => other.minutes - one.minutes) : null;
++}
++function stopFilm() { if (!film) return; cancelAnimationFrame(film.frame); film = null; mapView.setTravellers([]); element("selectionCard").classList.remove("filming"); }
++function renderMeet() {
++  const people = state.selection ? peopleFor(state.selection.tile) : null, line = element("meetLine"); 
++  if (film && (film.tile !== (state.selection && state.selection.tile) || trialChoice("meet") !== "on" || isComparing() || (people && film.what !== JSON.stringify(people)))) stopFilm();     // while the new view loads there are no times for a moment
++  if (!film) line.hidden = true;
++  element("meetButton").hidden = !people && !film; element("selectionCard").classList.toggle("filming", Boolean(film));
++  element("meetButton").textContent = film ? "Back" : state.direction === "to" ? "Watch everybody go home" : "Watch everybody set off";
++}
++function playMeet() {
++  if (film) { stopFilm(); renderMeet(); return; }
++  const people = peopleFor(state.selection.tile); if (!people) return;
++  const line = element("meetLine"), isHome = state.direction === "to", spot = tiles.point(state.selection.tile).map((value) => value / 1e7), longest = people[0].minutes, length = Math.max(1500, Math.min(LONGEST_FILM, longest / 60 * HOUR_IN_FILM));
++  const isNarrow = narrowScreen.matches, height = mapView.map.getContainer().clientHeight, isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
++  film = { tile: state.selection.tile, what: JSON.stringify(people), frame: 0 }; line.hidden = false; line.textContent = "\u00a0"; renderMeet();
++  const cardBottom = element("selectionCard").getBoundingClientRect().bottom - mapView.map.getContainer().getBoundingClientRect().top + 40;
++  mapView.map.fitBounds(boundsAround([...people.map(({ home }) => home), spot]), { padding: isNarrow ? { top: Math.min(cardBottom, height * 0.5), bottom: Math.min(190, height * 0.25), left: 20, right: 110 } : { top: 80, bottom: 80, left: 420, right: 140 }, maxZoom: settings.zoomAfterAdding, duration: 0 });
++  const mine = film, start = performance.now() + 700;
++  const step = (now) => {
++    if (film !== mine) return;
++    const passed = isStill ? longest : Math.max(0, Math.min(1, (now - start) / length)) * longest, left = longest - passed, isOver = isStill || now > start + length + 900;
++    mapView.setTravellers(people.map(({ name, home, minutes }) => {
++      const share = !minutes ? 1 : isHome ? Math.min(1, passed / minutes) : Math.max(0, 1 - left / minutes), [from, to] = isHome ? [spot, home] : [home, spot], waits = isHome ? share >= 1 : share <= 0;
++      const at = isOver ? home : [0, 1].map((n) => from[n] + (to[n] - from[n]) * share); return { latitude: at[0], longitude: at[1], waits: waits && !isOver, text: (isOver || isHome && waits ? minutesText(minutes) + " " : "") + name };
++    }));
++    const first = people[0], last = people[people.length - 1], gone = people.filter(({ minutes }) => (isHome ? minutes <= passed : minutes >= left)).pop() || first, arrived = people.filter(({ minutes }) => minutes <= passed).pop();
++    const text = isOver ? (isHome ? last.name + " is home after about " + minutesText(last.minutes) + ", " + first.name + " after " + minutesText(longest) + "." : "To arrive together, " + first.name + " sets off about " + minutesText(longest - last.minutes) + " before " + last.name + ".")
++      : isHome ? minutesText(Math.floor(passed)) + " under way" + (arrived ? ". Home: " + people.filter(({ minutes }) => minutes <= passed).map(({ name }) => name).join(", ") : "") : passed >= longest ? "Everybody is there" : minutesText(Math.ceil(left)) + " before: " + gone.name + (gone === first ? "" : " too") + " is under way";
++    if (line.textContent !== text) line.textContent = text;
++    if (!isOver) film.frame = requestAnimationFrame(step);
++  };
++  step(performance.now());
++}
+ async function copyLink() {
+   const link = linkToShownList(), button = element("listLink");
+   let isCopied = false;
+@@ -1295,7 +1336,7 @@ function renderSelection() {
+   card.hidden = !selection; renderExample();
+   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
+   if (!mapView) return;
+-  if (!selection) { mapView.setSelection(null); aroundFor = -1; drawAround(null); return; }
++  if (!selection) { stopFilm(); mapView.setSelection(null); aroundFor = -1; drawAround(null); return; }
+   mapView.setSelection(tiles.outline(selection.tile));
+   const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+@@ -1320,7 +1361,7 @@ function renderSelection() {
+   button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN;
+   compare.hidden = Boolean(fairnessShown()) || value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+-  renderText(); renderAround();
++  renderMeet(); renderText(); renderAround();
+   // The box beside the mouse stands on the same tile: it says the same as the card.
+   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
+   keepTappedInView();
+@@ -1922,6 +1963,7 @@ async function start() {
+   element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
+   element("spotButton").onclick = shareSpot;
+   element("markButton").onclick = toggleMark;
++  element("meetButton").onclick = playMeet;
+   element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
+   // With the keyboard (detail 0) the next step after adding a place is the next search.
+   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
+diff --git a/web/mapview.js b/web/mapview.js
+index 5fb508c..3a4f393 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -213,7 +213,7 @@ export function createMapView(container, handlers) {
+   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
+   map.on("mouseout", () => handlers.onPointLeft());
+   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
+-  const markSigns = [], trailDots = [];
++  const markSigns = [], trailDots = [], meetDots = [];
+   let broughtByPage = false, hereMarker = null;
+   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
+   map.on("moveend", () => { if (map.getZoom() <= settings.zoomAfterAdding) broughtByPage = false; });      // back out: a place tapped there does not move the map
+@@ -453,6 +453,14 @@ export function createMapView(container, handlers) {
+       element.append(stem, badge);
+       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
+     },
++    // ON TRIAL (meet): people on the way: [{ latitude, longitude, text, waits }]; an empty list takes them away.
++    setTravellers(people) {
++      while (meetDots.length > people.length) meetDots.pop().remove();
++      people.forEach((one, number) => {
++        if (!meetDots[number]) { const box = document.createElement("div"); box.className = "meetDot"; box.setAttribute("aria-hidden", "true"); box.append(document.createElement("span")); meetDots[number] = new maplibregl.Marker({ element: box, anchor: "left", subpixelPositioning: true }).setLngLat([one.longitude, one.latitude]).addTo(map); }
++        const box = meetDots[number].setLngLat([one.longitude, one.latitude]).getElement(); box.classList.toggle("waits", one.waits); if (box.firstChild.textContent !== one.text) box.firstChild.textContent = one.text;
++      });
++    },
+     // ON TRIAL (trail): the spots looked at before: [{ latitude, longitude, name }]. No signs of the map itself, so that they are in no saved picture.
+     setTrail(spots, onPick) {
+       while (trailDots.length > spots.length) trailDots.pop().remove();
+diff --git a/web/settings.js b/web/settings.js
+index 5e71341..3478332 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -212,6 +212,7 @@ export const TRIALS = [
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
+   { key: "changes", label: "What changes from the spot before", options: [{ key: "off", label: "Not said" }, { key: "on", label: "Who travels less, who more" }], default: "off", look: "Add two or more places. Tap one town, then another. Do you see whom each of them suits better?" },
+   { key: "copy", label: "Copy as text", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Add two or more places, tap a town, and copy the text into a message. Would your friends understand it?" },
++  { key: "meet", label: "Everybody on the way", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "A button on the card plays it" }], default: "off", look: "Add three places, tap a town and press \"Watch everybody set off\". Do you see who has to leave first?" },
+   { key: "trail", label: "Spots you looked at", options: [{ key: "off", label: "Forgotten, as now" }, { key: "on", label: "Stay as small dots" }], default: "off", look: "Tap several towns, then go back to one of them. Do you find it again? Are the dots in the way?" },
+   { key: "slide", label: "Minutes under the finger", options: [{ key: "off", label: "Tap only" }, { key: "on", label: "Hold, then slide" }, { key: "buzz", label: "The same, with a tick at a new colour" }], default: "off", look: "On a phone: rest a finger on the map, then slide it along a railway line or around a town." },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+diff --git a/web/style.css b/web/style.css
+index fe9b503..9d2c960 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -298,6 +298,16 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ /* ON TRIAL (changes): what is different from the tile tapped before; in one quiet colour, as less for one is more for another. */
+ .changesLine { display: block; margin: 3px 0 4px; color: var(--ink2); }
+ .changesLine + br { display: none; }
++/* ON TRIAL (meet) */
++#meetLine:not([hidden]) { margin: 6px 0; font-weight: 700; }
++/* While it plays the card is only name, clock and "Close": on a phone it would lie over the map. */
++#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #markButton, #spotButton, #textButton, #textBox) { display: none; }
++.meetDot { display: flex; align-items: center; pointer-events: none; }
++.meetDot::before { content: ""; flex: none; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; }
++.meetDot.waits::before { background: #fff; }
++.meetDot span { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #0b0b0b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
++
++.meetDot.waits span { background: #fff; color: #0b0b0b; }
+ /* ON TRIAL (trail): the dot is small, the field that takes the finger is larger; below the marks and the names of the places. */
+ .trailDot { width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+ .trailDot::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #fff; border: 2px solid #0b0b0b; box-sizing: content-box; }

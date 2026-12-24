@@ -47,6 +47,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 40 | **Who travels longer? A line on the map** where two of the places travel equally long, with the name on each side | inspiration (frontlines in team games), trial ready | 97 to 98% of the points lie on the right side of the line, the others are usually off by 3 to 9 minutes; worked out in under 0.2 s |
 | 41 | **The trail:** spots tapped before stay as small dots, a tap on one leads back to exactly that tile | method (games), trial ready | on a phone in the country view a finger never hits the same tile twice: in 6 of 10 cases the "same" spot then says a time more than 15 minutes different |
 | 42 | **Small pictures of the choices** at the switches | tried, dropped | from cities, other days and the way back look the same |
+| 43 | **Everybody on the way:** a short film on the map, who has to leave first so that all arrive together | method (film), trial ready | nice to show around; the card has the same times already |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1238,6 +1239,26 @@ Leipzig. Frankfurt gives the same for region and city; in its country view only 
 
 **What remains, a hint only:** from the one country spot tried, Saturday and Sunday are another world, and nothing on the page says so to somebody who only sees Mon–Thu. "Say only what is unusual" (5zg, `claude/ideas-medical-imaging`) would say it for the tapped spot. One spot is no proof.
 
+## 43. Everybody on the way: who has to leave first? (film; a literal method)
+
+**The principle.** Parallel cutting: a film shows several people under way at the same time, all towards one place. The viewer sees at once who is close and who will be late.
+
+**Here.** Tap a town with two to six places and press "Watch everybody set off". A clock runs backwards; whoever has the longest way sets off first, the others wait as white dots, and all arrive together. At the end: "To arrive together, Berlin sets off about 2 h 22 before Frankfurt." With "to the places" it is the way home: all start together and get home one after the other. An hour lasts 0.9 seconds, the whole film at most 9.
+
+![Under way, everybody there, and who had to leave when](../trials/games-film/meet.jpg)
+
+**What is known** (abstracts). Animations [rarely explain better](https://openalex.org/W109927178) than still pictures (2000), except where [the movement itself is to be learned](https://doi.org/10.1007/s11251-021-09541-w) (2021, 88 students). Of parallel cutting on maps nothing was found.
+
+**So, honestly:** the bars on the card already hold the three times, and reading them is quicker. New is the question answered: not "how long?" but "who leaves when?", and that it can be shown to the group.
+
+**Trial** (key `meet`, off by default; `meet.patch`, for 53ce9620 with the four patches of `fourth-list/` and `trail.patch`). While it plays, the card shrinks to name and clock; before that it hid the film on a phone. Whoever asked the device for less movement gets the last picture and the sentence at once.
+
+**Checked** (`meet.js`, Chromium, phone and laptop size, three places): no button with one place; one is under way while others wait; the three times are those of the card; both directions; another tile, "Back" or closing the card ends it.
+
+**Would a visitor notice it, and miss it?** Notice: yes. Miss: hardly; it is something to show around.
+
+**Limits.** The dots move straight and evenly: they show when, not where along. The times are averages; for a real meeting everybody's own connection counts. Station names are cut short; names given by the visitor fit better. Not tried with people, on a real phone, with six places or with places close together, where the labels would cover each other.
+
 ## Reading: what is read and what is open
 
 Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
@@ -1273,7 +1294,7 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 | [Explanations during a broadcast, 2021](https://doi.org/10.1145/3397481.3450699) (abstract) | 111 players: short texts saying what is happening helped them remember; texts saying why were a strain while the match went on | Say what first, why only on request. That is how "why so long?" (38) is built |
 | [Small multiples, large singles, 2013](https://doi.org/10.1111/cgf.12106) (abstract) | Seeing several alternatives side by side: fewer steps, more of the possibilities looked at | Tried, see 42: dropped |
 | [Maps in films, 2009](https://doi.org/10.1179/000870409x415589) (abstract) | Zooming, sound and moving maps were in films before mapmakers had them | A story, no feature |
-| [Space in films, 2014](https://doi.org/10.1111/cogs.12151) (abstract) | On return to a known place the introducing shots are shorter | The move back to a known view could be quicker; not measured |
+| [Space in films, 2014](https://doi.org/10.1111/cogs.12151) (abstract) | On return to a known place the introducing shots are shorter | Not followed up: the page's jumps take 0.6 s already |
 | [Choosing a server for a group of players, 2008](https://doi.org/10.1117/12.775138) (abstract) | The larger the group, the fewer servers are fair to all | The same question as our meeting place; "How many towns can a group choose from?" (67, `claude/ideas-fair-division`) has it |
 
 Sound in games, movement in board games, location scouting: searched, nothing that would help here.
