@@ -47,7 +47,8 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **41. Worth seeing** | Messier's list of objects worth a look | **Works, trial ready, a question for the owner.** World Heritage sites carry a star and their time; with the slider at 2 h 50 the day trips remain |
 | **42. Your places at the same scale** | The planets side by side | **Works, trial ready, a suggestion for the owner.** One picture per place, all at one scale: within one hour Berlin reaches the most of three cities, within two the least |
 | **43. The area around a spot** | Aperture photometry: a star is measured by all the light in a circle | **Works, trial ready, a suggestion for the owner.** The time of the typical home within 500 m to 5 km: the centre of Bad Homburg has 50 min, its homes within 2 km typically 57 |
-| **44. First colours from what is there anyway** | The first level of a particle trigger | **Promising, tested by calculation, not built.** After the shared table (0.06 s) 92 to 99% of the stops could have the right colour, without a new timetable file. In Germany 7 of 10 far stops are safe to show at once (99.3% right); in other countries single places fail |
+| **44. First colours from what is there anyway** | The first level of a particle trigger | **Promising, tested by calculation, not built.** After the shared table (0.06 s) 92 to 99% of the stops could have the right colour, without a new timetable file. In Germany 7 of 10 far stops are safe to show at once (99.3% right); in other countries fewer, and single places fail where trips take nearly a day |
+| **45. The same for long lists** | Many rough measurements make a good one | **Promising, tested by calculation, not built.** 47 places: 98 to 99% of the stops right after about a third of the searching |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1369,7 +1370,22 @@ It is a relative of the scout view (`medical-imaging.md`, 5v, 5w). The scout cal
 | Norway (not looked at before) | 60 / 75% | 60 / 75% |
 | Denmark (not looked at before) | 78 / 87% | 83 / 89% |
 
-**So the veto helps where it was found, and hardly elsewhere.** In Norway single places stay bad for a reason I have not looked for. Outside Germany the quick colours must not pass for finished.
+**So this veto helps where it was found, and hardly elsewhere.**
+
+**Why Norway fails, and a better rule.** The trips to the bad stops take nearly a whole day (true times about 1,300 to 1,435 minutes), so single hours stand at the limit of 24 hours at the *destination*. A rule about the place cannot see that. Rule per stop instead: safe only if sure *and* the estimate is under 18 hours. Worst place among the safe colours, to / from (Great Britain, France and Czechia had not been looked at before):
+
+| | sure | sure and under 18 h | shown early, before | after |
+|---|---|---|---|---|
+| Norway | 60 / 75% | 79 / 77% | 52 / 55% | 17 / 19% |
+| Sweden | 58 / 64% | 76 / 83% | 49 / 53% | 31 / 34% |
+| Spain | 1 / 18% | 79 / 89% | 63 / 69% | 53 / 58% |
+| France | 79 / 74% | 94 / 90% | 69 / 71% | 41 / 42% |
+| Great Britain | 78 / 96% | 92 / 97% | 57 / 59% | 56 / 56% |
+| Denmark | 78 / 87% | 82 / 89% | 62 / 63% | 57 / 60% |
+| Czechia | 87 / 93% | 87 / 93% | 60 / 66% | 59 / 66% |
+| Germany | 97 / 97% | 94 / 92% | 70 / 72% | 64 / 65% |
+
+Better in most countries, a little worse in Germany, and in Norway little is left to show early. Adding the extra time hour by hour, before averaging, should remove the cause itself. Not tried. Until then the quick colours must not pass for finished.
 
 **What it could bring.** Before the first far colours only three things are needed: the shared table (1.3 MB, loaded today as well), the region of the place (0.3 to 0.75 MB) and the extra times (about 0.2 MB for the large tiles of a wide view, the estimate of the regions session). On a line of 4 Mbit/s that is about 4 to 5 seconds of loading, or 1 to 2 if the shared table is there before the click. Today the whole view takes about 45 seconds there. This is reckoned from file sizes, **not measured**, and nothing is built in the page.
 
@@ -1383,6 +1399,37 @@ It is a relative of the scout view (`medical-imaging.md`, 5v, 5w). The scout cal
 - "Sure" is a promise about the average. `SPEC.md` and the rule that an estimate must not pass for a finished value still hold: quick colours have to look unfinished.
 
 **Verdict.** The best candidate so far for early colours on slow lines, because nearly everything it needs is loaded already. Passed on to the session on regions.
+
+## 45. The same for long lists: errors average out
+
+**In astronomy and particle physics.** One quick measurement is rough, many together are good: chance errors go both ways and cancel in the sum. A shift that is the same in all of them does not cancel.
+
+**Here (a method).** For a list the map shows the average over all places. So take the first level of idea 44 for every place, average at the stops of the shared table, and add the extra time **once for the whole list**, not once per place. The regions in which a place lies are worked out exactly for that place.
+
+**Test** (`first_level_lists.py`): 40 random lists per size, places and stops in the same country, all with equal weight. Share of stops with the right colour, to / from:
+
+| places | 1 | 4 | 8 | 20 | 47 | worst list of 47 |
+|---|---|---|---|---|---|---|
+| Germany | 94 / 94% | 97 / 97% | 98 / 98% | 99 / 99% | **99 / 99%** | 99 / 99% |
+| France | 92 / 92% | 97 / 97% | 98 / 98% | 99 / 99% | 99 / 99% | 99 / 99% |
+| Great Britain | 91 / 92% | 95 / 95% | 97 / 97% | 97 / 98% | 98 / 98% | 97 / 98% |
+| Norway | 93 / 94% | 97 / 97% | 98 / 98% | 98 / 98% | 99 / 99% | 98 / 98% |
+
+**Time** (`first_level_time.py`), Germany, one core, seconds of searching with files already read, one run, to / from:
+
+| places | first level, all steps | all 20 regions with judged stops |
+|---|---|---|
+| 1 | 0.5 / 0.4 | 2.2 / 1.8 |
+| 8 | 2.3 / 1.8 | 5.9 / 4.7 |
+| 47 | **10.6 / 7.9** | 34.4 / 25.2 |
+
+So about a third of the searching. The step to the tiles is not in these times. There the gain should be larger, because the far tiles need it once and not 47 times. That is reckoned, not measured.
+
+**Compared with what there is.** With the best order of places, a list after 4 of its places has about 82 to 89% of the colours right (`medical-imaging.md`, 5b, and "best order" above). Stored maps reach 98 to 99% (idea 1), but need tens of thousands of searches for every timetable; this needs 48 or more.
+
+**Limits.** The 40 lists were drawn from the same 96 places, so they are not independent, and all their members are random stops: real lists of cities were not tried. Lists across several countries neither. Two thirds of the first level's time goes into the places' own regions, searched twice; whether the second search can continue the first was not looked at.
+
+**Verdict.** Lists profit more than single places: more accurate and more time to save. Worth building only if the comparison on tiles, which the session on regions is making, confirms it.
 
 ## What did not help
 
@@ -1561,6 +1608,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `to_scale.py`, `to_scale.js` | Idea 42: the trial, `#trials=1&scale=on`, after `two_axes.py` and before `blink.py`; needs `towns.json` beside `main.js` |
 | `around_here.py` | Idea 43: the trial, `#trials=1&around=on`, before `blink.py`; needs no extra file |
 | `first_level.py`, `first_level_judge.py` | Idea 44: makes a Node program from the page's search, then judges its output; needs numpy |
+| `first_level_lists.py`, `first_level_time.py` | Ideas 44 and 45: the rule per stop and the lists; the time for a list |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
