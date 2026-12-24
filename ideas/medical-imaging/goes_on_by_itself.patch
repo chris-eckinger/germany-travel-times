@@ -1,0 +1,41 @@
+diff --git a/web/main.js b/web/main.js
+index c2e6ac1b..715911f0 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1804,7 +1804,7 @@ function showStartNote(text, isFailure) {
+ }
+ const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).includes(DOWNLOAD_FAILED);
+ // What a visitor reads; the technical text is in the browser's console.
+-const plainFailure = (error) => (siteHasChanged ? "This map has been updated. Reload the page." : !isDownloadFailure(error) ? "Something went wrong." : navigator.onLine === false ? "There is no connection at the moment." : "Some data could not be loaded.");
++const plainFailure = (error) => (siteHasChanged ? "This map has been updated. Reload the page." : navigator.onLine === false ? "There is no connection at the moment." : !isDownloadFailure(error) ? "Something went wrong." : "Some data could not be loaded.");
+ // A page that was open while the site was updated asks for files that are gone. After a failure that is not the connection's, the lists
+ // of the site are read again: when they name other files than this page knows, only loading the page afresh helps.
+ let siteHasChanged = false, failureLookedInto = "", regionsInUse = null;
+@@ -1854,9 +1854,14 @@ function addTryAgain() {
+ }
+ // After a calculation that failed the page itself is whole: only what is missing is asked for again. When that fails too, the page is loaded afresh.
+ let triedAgain = false;
++function goOnAfterFailure() { refreshValues(); renderStartNote(); renderCalculations(); }
++// The connection is back, or the visitor has come back to the page: it goes on by itself, as with the button.
++function goOnWhenConnected() { if (navigator.onLine !== false && !siteHasChanged && regionMap && regionMap.state.failure) goOnAfterFailure(); }
++window.addEventListener("online", goOnWhenConnected);
++document.addEventListener("visibilitychange", () => { if (!document.hidden) goOnWhenConnected(); });
+ function tryAgainButton() {
+   const button = document.createElement("button");
+-  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { location.reload(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
++  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { location.reload(); return; } triedAgain = true; goOnAfterFailure(); };
+   return button;
+ }
+ 
+diff --git a/web/style.css b/web/style.css
+index ed2e3cf5..516260e9 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -166,6 +166,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
+   #legendTitle { font-size: 11.5px; margin-bottom: 3px; }
+   #startNote { left: 8px; right: 8px; top: 62px; transform: none; max-width: none; }
+   .searchWaits #startNote { top: 122px; }
++  body:has(#searchResults:not([hidden])) #startNote { z-index: 3; }        /* the results lie over a note, never under it */
+   .maplibregl-ctrl-bottom-right { bottom: 0; max-width: 100%; }
+   .maplibregl-ctrl-scale { display: none; }
+ }

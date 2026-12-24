@@ -162,3 +162,8 @@ node $OLDPWD/ideas/medical-imaging/slider_play_memory.js $PAGE $REPOSITORY
 REST=3000 node $OLDPWD/ideas/medical-imaging/zooming_out.js $PAGE $REPOSITORY 4 Halle,Jena 3 3
 node $OLDPWD/ideas/medical-imaging/painting_cost.js $PAGE $REPOSITORY
 node $OLDPWD/ideas/medical-imaging/moving_picture.js $PAGE $REPOSITORY 4 3
+# The connection goes in the middle of a visit and comes back
+node $OLDPWD/ideas/medical-imaging/connection_drill.js $PAGE $REPOSITORY
+# Typing: busy time per letter without an answer of the address search; and whether every answer stays the same (some minutes)
+node $OLDPWD/ideas/medical-imaging/typing.js $PAGE $REPOSITORY 4 no
+node $OLDPWD/ideas/medical-imaging/same_letters.js $PAGE $REPOSITORY

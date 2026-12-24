@@ -57,6 +57,8 @@
 | 5zs | **Which mode am I in?** Every setting that changes the map is named in the heading of the panel. From a defibrillator that did nothing and did not say why | check and repair, in the page | every control answers when pressed; but on a phone with the panel open nothing named the part of the day, "Longest trip" or the time filter; now the heading does |
 | 5zt | **The window of a CT image:** a step of the filter slider only changes a small colour table, no tile is looked at again | method, quicker, in the page | a step holds a slow phone for 37 to 49 instead of 121 to 173 ms; 696 steps in seven settings, every picture the same |
 | 5zu | Zooming out: a wide picture underneath, and rough painting while the map moves | both | **tried, not taken over.** After three seconds of rest nothing is empty when zooming out by three steps (0 of 3 runs), so there is little to repair; rough painting halves the time of a painting (68 to 30 ms), but the page as a whole became no smoother on a computer without a graphics chip. Worth one try on a real phone |
+| 5zv | A drill for the day the system fails: the connection goes in the middle of a visit | method | **a gap found, repair ready.** Today the page stays on "Stopped" when the connection is back, until somebody presses "Try again", and the red note hides the first search result. With `goes_on_by_itself.patch` it goes on by itself |
+| 5zw | Letter by letter only among what fitted before | literal | **works, small:** when the address search does not answer, each further letter costs 0 instead of about 500 ms (computer slowed four times), 1,388 answers the same. When it answers, typing was already free |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1708,7 +1710,7 @@ The trial "Play" shows 19 instead of 13 pictures in its six seconds (three place
 
 **Dropped on the way:** the page works out today's date in Germany at the start, 45 ms on the slowed computer. Without it the first tiles came no earlier (five openings each).
 
-**Open:** the letters of the search. Zooming out has been looked at since (5zu).
+Zooming out and the letters of the search have been looked at since (5zu, 5zw).
 
 ### 5zu. Zooming out: what is empty, and for how long
 
@@ -1734,6 +1736,38 @@ The trial "Play" shows 19 instead of 13 pictures in its six seconds (three place
 **A mistake on the way.** My first test at the sharpness of a phone showed a silence of a whole second. That was the test itself: it had the whole map object handed back at the end of the zoom.
 
 **Limits.** The computer was slowed only after the rest, and only the page itself, not its helpers: on a slow phone, or with a slow line, three seconds may not be enough. No graphics chip. Real phone, Safari, Firefox: not tried. **Open:** the rough painting on a real phone, where the background map costs little.
+
+### 5zv. The drill: the connection goes in the middle of a visit
+
+**The principle.** Hospitals practise the day on which their computers fail: what still works, what does everybody see, and how does it go on afterwards? What was never practised usually fails at the return to normal.
+
+**Read.** From PubMed, abstracts only: 96% of 50 large health systems had an unplanned failure within three years, and few followed all the recommended practices ([2014](https://doi.org/10.1016/j.ijmedinf.2014.07.007)); a copy of the most needed lists outside the main system, with the familiar look, tried with 16 clinicians ([2025](https://doi.org/10.1055/a-2620-6221)); an intensive care checklist that names regular drills ([2026](https://doi.org/10.5005/jp-journals-10071-25203)); an app for malaria workers in Cambodian villages that works without a connection and sends later by itself ([2026](https://doi.org/10.1371/journal.pdig.0001626)).
+
+**What it means here.** Many visitors sit in a train. The drill (`connection_drill.js`, phone size, state 0ec65d18): add Halle, cut the connection, move the map, zoom out, look at Paris, come back, add Jena, bring the connection back, touch nothing.
+
+| Step | Today | With the repair |
+|---|---|---|
+| Connection gone, map moved, zoomed out, Paris, back | colours were there everywhere; the page says "There is no connection at the moment" | the same |
+| Second place added | the red note lies over the search result and its button; then "Something went wrong" | the result lies over the note; "There is no connection at the moment" |
+| Connection back, nothing touched | **stays on "Stopped"** (20 s), also after moving to Paris and back | **goes on by itself** and finishes both places |
+
+![Left today: the note hides the search result. Right: with the repair](medical-imaging/goes_on_by_itself.png)
+
+**The repair** (`goes_on_by_itself.patch`, 9 lines, for `web/` and `docs/trial/` of 0ec65d18; on 11fcd0d2 and later only checked that it fits): when the browser reports the connection, or the visitor comes back to the page, it does what "Try again" does.
+
+**Where the comparison breaks down.** Nobody is harmed here, and a map without a connection can simply wait.
+
+**Limits.** One route, one run before the repair and two with it, a clean cut by the test program. A very weak connection that the browser still calls a connection sends no such signal; then coming back to the page or the button helps. Safari and Firefox not tried.
+
+### 5zw. Typing: letter by letter only among what fitted before
+
+**The principle.** A receptionist who has the files of everybody called "Mei" on the desk looks for "Meie" among those, not in the whole cellar.
+
+**Measured** (phone size, computer slowed four times, state 0ec65d18, "Göttingen", two runs). When the address search answers, only the first search costs something (about 0.14 s, once), every later letter nothing: the 0.3 s per letter noted under 5zt was the case without an answer. Without one, the page goes through 944,750 names itself: about 500 ms per letter from the seventh letter on. With `letter_by_letter.patch` the first of these stays (about 370 ms), the next ones cost no measurable time.
+
+**Is it exact?** Whatever fits a longer word has fitted the shorter one. The patch uses that only if every spelling of the new word contains a spelling of the old one and no city is named; otherwise it looks through everything. 19 names typed letter by letter and partly deleted again, in both lists, with and without "only trains": 0 of 1,388 answers differ.
+
+**Worth it?** Only for the rare hour in which the address search is silent. No reading for this one; the idea is an old one of looking things up.
 
 ## 6. Tried and dropped
 
@@ -1943,6 +1977,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Colour tables of image displays; delays in operating from afar | two searches, 8 abstracts | 5zt |
 | Newest reconstruction papers (autumn 2026) | 13 titles; [errors told from the steps on the way to the picture](https://arxiv.org/abs/2610.26558), title and first lines only | open |
 | Viewers for scanned tissue and CT volumes | PubMed: five searches, eleven abstracts; OpenAlex: two searches, one fitting abstract | 5zu: the page already loads the surroundings; painting roughly while moving halves one painting, without a gain that could be shown here |
+| When a hospital's computers fail | PubMed: three searches (one German, nothing), seven abstracts | 5zv: a drill, and with it a gap in our own page |
 | **Open in the core of the field:** nothing on the old list | new branches wanted: neighbours, and the same questions in other languages | next |
 | Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
 | Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
