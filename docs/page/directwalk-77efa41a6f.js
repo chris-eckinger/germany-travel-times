@@ -1,6 +1,6 @@
 // Walking straight from the place to a tile: straight line times the detour factor at walking speed. Used by both ways of
 // calculating (worker.js, regionsearch.js), so that they cannot differ.
-import { settings } from "./settings-bafe4054d2.js?v=bafe4054d2";
+import { settings } from "./settings-77efa41a6f.js?v=77efa41a6f";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 

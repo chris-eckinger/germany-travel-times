@@ -4,7 +4,7 @@
 // The timetables are cut into parts, and the search hands over the times at the stations part by part, place by place. A tile
 // whose stations all lie in one part is worked out as soon as that part is there. The few with stations in several parts form a
 // group of their own, for which only the times at their own stations wait until all their parts have come.
-import { release } from "./data-bafe4054d2.js?v=bafe4054d2";
+import { release } from "./data-77efa41a6f.js?v=77efa41a6f";
 const HOURS = 24, NONE = -1, SEVERAL = -2;
 
 // base: what tileworker.js lends: { blockOf, shapeOf, letGo, walksOf, places, fillDirectWalk, room, engine(), clearRoom(), index(), noConnection() }

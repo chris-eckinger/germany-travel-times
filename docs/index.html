@@ -46,7 +46,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=fd48bfa632">
+<link rel="stylesheet" href="page/style.css?v=77efa41a6f">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -68,6 +68,7 @@
       <div id="selectionValues" class="note"></div>
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
+      <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
     </div>
   </div>
@@ -150,8 +151,10 @@
 
 <div id="legend">
   <div id="legendTitle"></div>
+  <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div>
   <div id="legendScale"></div>
   <div id="legendBefore" hidden></div>
+  <div id="legendFront" hidden></div>
   <div id="compareLegend" hidden></div>
   <div id="windowLegend" hidden></div>
   <div id="legendNote"></div>
@@ -163,6 +166,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=fd48bfa632"></script>
+<script type="module" src="page/main.js?v=77efa41a6f"></script>
 </body>
 </html>

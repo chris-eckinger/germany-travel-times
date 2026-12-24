@@ -5,9 +5,9 @@
 //     of the cell; order: the file with the stop's number in the set for each place in that row
 //   the files with the walks: a stream per class of a region (prototype/build_set_regions.mjs)
 // In the index its stops stand behind all others, as regions that have stations and no tiles. So whatever works by region works for them, too.
-import { describeCountries } from "./countries-bafe4054d2.js?v=bafe4054d2";
-import { downloadJson, readContainerDirectory, unpackStream } from "./data-bafe4054d2.js?v=bafe4054d2";
-import { loadRegions } from "./regions-bafe4054d2.js?v=bafe4054d2";
+import { describeCountries } from "./countries-77efa41a6f.js?v=77efa41a6f";
+import { downloadJson, readContainerDirectory, unpackStream } from "./data-77efa41a6f.js?v=77efa41a6f";
+import { loadRegions } from "./regions-77efa41a6f.js?v=77efa41a6f";
 
 // The search files for this visit, with the countries they are for and what the map needs of each set in use (tileSets). A set of which something is
 // missing or made for other files is left out (setsLeftOut): the countries go on without it. mark: that of the map's index. Null: no search files.
@@ -40,7 +40,7 @@ export async function startWithoutSets(countryIndex, keys, view) {
 }
 
 // Adds the summits (summits.json) to the index, in the page and in every worker alike: a class "s" of the regions that have any.
-export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: "s.bin", summits: list }); index.summitsOfSets = found.sets; }
+export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: found.file, summits: list }); index.summitsOfSets = found.sets; }
 
 // Adds the sets to the index, in the page and in every worker alike.
 export function joinSets(index, tileSets) {

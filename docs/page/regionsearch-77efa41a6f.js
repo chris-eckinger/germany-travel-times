@@ -25,10 +25,10 @@
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
-import { settings } from "./settings-bafe4054d2.js?v=bafe4054d2";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data-bafe4054d2.js?v=bafe4054d2";
-import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries-bafe4054d2.js?v=bafe4054d2";
-import { gapsAround } from "./directwalk-bafe4054d2.js?v=bafe4054d2";
+import { settings } from "./settings-77efa41a6f.js?v=77efa41a6f";
+import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data-77efa41a6f.js?v=77efa41a6f";
+import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries-77efa41a6f.js?v=77efa41a6f";
+import { gapsAround } from "./directwalk-77efa41a6f.js?v=77efa41a6f";
 
 const DAY_SECONDS = 86400, HOURS = 24, FROM_PLACE = 1, TO_PLACE = 0, KINDS = ["weekday", "friday", "saturday", "sunday"];
 let regions = null, countries = null, tiles = null, ticketMode = "all", days = null, regionOfStation = null, numberInRegion = null, groups = null, regionOfTile = null, helpers = [], endPause = null, canonicalStations = null;
@@ -40,10 +40,12 @@ const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryByt
 
 async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
 
+onLoading((bytes) => report({ type: "arrived", bytes }));
 function startHelper() {
-  const worker = new Worker(new URL("regionhelper-bafe4054d2.js?v=bafe4054d2", import.meta.url), { type: "module" }), waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
+  const worker = new Worker(new URL("regionhelper-77efa41a6f.js?v=77efa41a6f", import.meta.url), { type: "module" }), waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
   let next = 1;
   worker.onmessage = ({ data }) => {
+    if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
     if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
     const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
     if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }

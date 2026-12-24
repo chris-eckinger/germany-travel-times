@@ -1,11 +1,11 @@
 // One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
-import { settings } from "./settings-bafe4054d2.js?v=bafe4054d2";
-import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data-bafe4054d2.js?v=bafe4054d2";
-import { ofFeed } from "./countries-bafe4054d2.js?v=bafe4054d2";
-import { walkFrom } from "./directwalk-bafe4054d2.js?v=bafe4054d2";
-import { withWalks } from "./regions-bafe4054d2.js?v=bafe4054d2";
+import { settings } from "./settings-77efa41a6f.js?v=77efa41a6f";
+import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release } from "./data-77efa41a6f.js?v=77efa41a6f";
+import { ofFeed } from "./countries-77efa41a6f.js?v=77efa41a6f";
+import { walkFrom } from "./directwalk-77efa41a6f.js?v=77efa41a6f";
+import { withWalks } from "./regions-77efa41a6f.js?v=77efa41a6f";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
@@ -273,6 +273,7 @@ const jobs = {
 // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
 // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
 let earlier = Promise.resolve();
+onLoading((loaded) => self.postMessage({ loaded }));
 self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
 async function work(data) {
   try {

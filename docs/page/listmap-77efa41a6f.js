@@ -5,7 +5,7 @@
 // worked out in one pass: the search hands over the times at the stations, part by part of the timetables, only for the parts in
 // view; each goes straight to one of the workers, which adds it to its sums (listwork.js) and lets go of it.
 // A place that comes, goes or changes its weight is a pass of its own over the tiles in view, for that place alone.
-import { createAccumulator } from "./combine-bafe4054d2.js?v=bafe4054d2";
+import { createAccumulator } from "./combine-77efa41a6f.js?v=77efa41a6f";
 const HOURS = 24;
 
 // page: what regionmap.js lends:

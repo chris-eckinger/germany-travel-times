@@ -13,13 +13,13 @@
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
-import { createListWork } from "./listwork-bafe4054d2.js?v=bafe4054d2";
-import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data-bafe4054d2.js?v=bafe4054d2";
-import { facesOf, middles, planeOf } from "./middles-bafe4054d2.js?v=bafe4054d2";
-import { openKeptSearches } from "./keptsearches-bafe4054d2.js?v=bafe4054d2";
-import { packSums, unpackSums } from "./keptlists-bafe4054d2.js?v=bafe4054d2";
-import { openKeptPicture } from "./keptpicture-bafe4054d2.js?v=bafe4054d2";
-import { joinSets, joinSummits, withSetWalks } from "./regionsets-bafe4054d2.js?v=bafe4054d2";
+import { createListWork } from "./listwork-77efa41a6f.js?v=77efa41a6f";
+import { download, fetchDataFile, onLoading, readContainerDirectory, release, unpackStream } from "./data-77efa41a6f.js?v=77efa41a6f";
+import { facesOf, middles, planeOf } from "./middles-77efa41a6f.js?v=77efa41a6f";
+import { openKeptSearches } from "./keptsearches-77efa41a6f.js?v=77efa41a6f";
+import { packSums, unpackSums } from "./keptlists-77efa41a6f.js?v=77efa41a6f";
+import { openKeptPicture } from "./keptpicture-77efa41a6f.js?v=77efa41a6f";
+import { joinSets, joinSummits, withSetWalks } from "./regionsets-77efa41a6f.js?v=77efa41a6f";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
@@ -292,6 +292,36 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
   engine.waits_of_tile(entries, stations, seconds, directWalk[0], out);
   postMessage({ type: "waits", place: name, tile, seconds: new Int32Array(memory, out, 24).slice() });
 }
+// Which walk between the tile and its station the quickest trips use (trial "longwalk"), for one tile: walks, the seconds of each entry in its list, and
+// counts, for each hour of the day the number of starting seconds that go by each entry. The rule of waits_of_tile (prototype/tiles.c); seconds that are
+// quicker on foot all the way, or have no connection within 24 hours, count for no entry. sums: the travel seconds, for the check against the map.
+const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 15;               // CHANGE_UNIT_... in engine.c
+async function endWalks({ place: name, region, classes: [own], at, tile, profiles }) {
+  const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from";
+  const begin = block.offsets[at], walks = Array.from(block.seconds.subarray(begin, block.offsets[at + 1])), directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
+  fillDirectWalk(place, known, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+  // Each station as its rides in the order of the last moment to set out: until, the moment; arrival, at the other end.
+  const takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
+  const rides = walks.map((walk, entry) => {
+    let station = block.stations[begin + entry], piece = 0, from = 0; while (station >= pieces[piece].counts.length) station -= pieces[piece++].counts.length;
+    const { counts, pairs } = pieces[piece]; for (let before = 0; before < station; before++) from += 2 * (counts[before] + (counts[before] & 1));
+    const until = [], arrival = [];
+    for (let at = 0; at < counts[station]; at++) { const leave = pairs[from + 2 * at], packed = pairs[from + 2 * at + 1]; until.push(isFrom ? -(packed >> CHANGE_BITS) : leave - walk + takenOff(packed)); arrival.push(isFrom ? -leave - takenOff(packed) + walk : packed >> CHANGE_BITS); }
+    if (!isFrom) { until.reverse(); arrival.reverse(); }
+    // A later ride may arrive earlier all the same: then that arrival counts.
+    if (isFrom) for (let at = arrival.length - 2; at >= 0; at--) arrival[at] = Math.min(arrival[at], arrival[at + 1]);
+    return { until, arrival, next: 0 };
+  });
+  const limit = Math.min(directWalk[0], DAY_SECONDS), counts = new Uint16Array(24 * walks.length), sums = new Float64Array(24);
+  for (let second = 0; second < DAY_SECONDS;) {
+    const hour = Math.floor(second / 3600); let best = -1, arrival = NEVER, through = -1;
+    rides.forEach((ride, entry) => { while (ride.next < ride.until.length && ride.until[ride.next] < second) ride.next++; if (ride.next === ride.until.length) return; const own = ride.arrival[ride.next], until = ride.until[ride.next]; if (own < arrival || (own === arrival && until > through)) { best = entry; arrival = own; through = until; } });
+    const last = Math.min(best >= 0 ? through : NEVER, 3600 * hour + 3599), from = best >= 0 ? Math.max(second, arrival - limit) : last + 1, ridden = Math.max(0, last - from + 1), others = last - second + 1 - ridden;
+    if (ridden) { counts[24 * best + hour] += ridden; sums[hour] += ridden * arrival - ridden * (from + last) / 2; }
+    sums[hour] += others * limit; second = last + 1;
+  }
+  postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums } });
+}
 const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
 let earlier = h3Ready;
 // Downloads begin at once; the calculations go one after the other.
@@ -299,6 +329,7 @@ let kept = null;
 // The walks around a place are worked out by one of the workers and handed to the others. That does not wait for its turn.
 const walksKnown = new Map();
 function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
+onLoading((bytes) => postMessage({ type: "arrived", bytes }));
 self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
@@ -334,6 +365,7 @@ async function handle(message) {
   else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
   else if (message.type === "work") await work(message);
   else if (message.type === "waits") await waits(message);
+  else if (message.type === "endWalks") await endWalks(message);
   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }

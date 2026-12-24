@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings-bafe4054d2.js?v=bafe4054d2";
+import { settings } from "./settings-77efa41a6f.js?v=77efa41a6f";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
@@ -17,6 +17,10 @@ export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a, 
 export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
 // listener(true) when everything under way has only trickled for long, listener(false) when that is over.
 export function onTrickling(listener) { tellTrickling = listener; }
+// listener(bytes) with what has arrived since the last call, a few times a second while something is loading: so the page can say so.
+let tellLoading = null, untold = 0, tellTimer = null;
+export function onLoading(listener) { tellLoading = listener; }
+function countBytes(bytes) { untold += bytes; if (tellLoading && !tellTimer) tellTimer = setTimeout(() => { tellTimer = null; tellLoading(untold); untold = 0; }, 300); }
 // The speed over the last seconds, or null while the request is younger than that.
 function recentSpeed(run) {
   const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
@@ -51,7 +55,7 @@ function request(address, options) {
         restartClock();
         const { done, value } = await reader.read();
         if (done) break;
-        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
+        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
       }
       if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
       const bytes = new Uint8Array(length);
