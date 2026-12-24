@@ -1281,9 +1281,10 @@ Program: `earth-weather/catchment/sure.py`.
 
 ![The capitals of the live countries as stripes](earth-weather/stripes/lands.png)
 
-- Half of the residents are reached from Tallinn after 0:36 h, from Brussels and Amsterdam after about 1:50 h, from London 2:55 h, Prague 3:05 h, Paris 5:05 h, Berlin 5:55 h, Oslo 7:52 h. Small countries come first largely because they are small. It is not a ranking of transport.
+- Half of the residents are reached from Tallinn after 0:36 h, from Brussels and Amsterdam after about 1:50 h, from London 2:55 h, Prague 3:05 h, Paris 5:05 h, Berlin 5:55 h, Oslo 7:52 h. The picture is sorted by the name of the country, so that nobody reads it as a ranking: small countries are quick largely because they are small.
 - **Five countries carry a star** (Iceland, Slovakia, Spain, Slovenia, Latvia): whole kinds of buses are missing in their timetables, so the truth is quicker. Brown means that at least one of 21 departures finds no way within 24 hours: 23% of the residents in Iceland, 12% in Norway.
-- **Before a post goes out:** the source line of the second picture has to stay on it, and the Slovenian timetable is under a share-alike licence (CC BY-SA 4.0). Whether that reaches a picture like this was not settled; without Slovenia the question is gone.
+- **Before a post goes out:** the source lines of the second picture have to stay on it (they hold what the licences ask for; the full list is in `earth-weather/stripes/lands-sources.txt`), and the Slovenian timetable is under a share-alike licence (CC BY-SA 4.0). Whether that reaches a picture like this was not settled; without Slovenia the question is gone, or the picture itself is given out under that licence.
+- **Romania is not in it:** on 24 December, 04:40 UTC, the published page held Germany and 20 others without it. Once it is published, the same two commands add it (with a star: trains only).
 - **With words, not without.** A test with 315 people found that bare stripes added no knowledge; with years and temperatures beside them, 53 of 100 judged the past temperature rightly, against 26 without ([Dawson and others 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12857600/), first third read, rest as a summary). So "a quarter, half, three quarters" stand below.
 
 **Related:** the growth chart of medical imaging (5o there) shows the same numbers as a line between bands and is better for exact reading; its table agrees with mine within about 20 minutes for Frankfurt, Göttingen and Berlin. New here is only the form.
