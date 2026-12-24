@@ -26,9 +26,9 @@ if (kept !== "Berlin Hauptbahnhof|München Hbf|Berlin|Goethestraße 5") failed++
 console.log((failed ? "FAILED  " : "ok      ") + "entries on the screen stay in place: " + kept);
 // One entry for a station with several names, every name finds it, and trains come before stops.
 const NAMED = [["Paris-Gare-de-Lyon", 48.8447, 2.3736, 1, 0], ["Paris Gare de Lyon Hall 1 - 2", 48.8449, 2.3735, 1, 1], ["Barcelona (Sants)", 41.3798, 2.1393, 0, 2], ["Estación de tren Barcelona-Sants", 41.3799, 2.1410, 1, 3],
-  ["Estación de tren Madrid Pta.Atocha - Almudena Grandes", 40.4064, -3.6909, 1, 4], ["Madrid-Puerta de Atocha-Almudena Grandes", 40.4064, -3.6909, 1, 4], ["Lyon Part Dieu", 45.7606, 4.86, 1, 6], ["Lyon Part Dieu", 45.9, 4.86, 0, 7]];
+  ["Estación de tren Madrid Pta.Atocha - Almudena Grandes", 40.4064, -3.6909, 1, 4], ["Madrid-Puerta de Atocha-Almudena Grandes", 40.4064, -3.6909, 1, 4], ["Lyon Part Dieu", 45.7606, 4.86, 1, 6], ["Lyon Part Dieu", 45.9, 4.86, 0, 7], ["Frankfurt (Main) Hauptbahnhof", 50.107, 8.663, 1, 8], ["Frankfurt (Oder)", 52.336, 14.546, 1, 9]];
 const named = { count: NAMED.length, latitudeE7: NAMED.map((one) => one[1] * 1e7), longitudeE7: NAMED.map((one) => one[2] * 1e7), trainStation: NAMED.map((one) => one[3]), canonical: NAMED.map((one) => one[4]), nameOf: (station) => NAMED[station][0], simplifiedNames: null };
-for (const [question, expected] of [["Paris Gare de Lyon", "Paris-Gare-de-Lyon"], ["Barcelona-Sants", "Barcelona-Sants"], ["Madrid-Puerta de Atocha", "Madrid-Puerta de Atocha-Almudena Grandes"], ["Madrid Atocha", "Madrid-Puerta de Atocha-Almudena Grandes"]]) {
+for (const [question, expected] of [["Paris Gare de Lyon", "Paris-Gare-de-Lyon"], ["Barcelona-Sants", "Barcelona-Sants"], ["Madrid-Puerta de Atocha", "Madrid-Puerta de Atocha-Almudena Grandes"], ["Madrid Atocha", "Madrid-Puerta de Atocha-Almudena Grandes"], ["Frankfurt am Main Hbf", "Frankfurt (Main) Hauptbahnhof"], ["Frankfurt (Main) Hbf", "Frankfurt (Main) Hauptbahnhof"], ["Frankfurt an der Oder", "Frankfurt (Oder)"]]) {
   const labels = searchStations(named, question, () => true).map((result) => result.label).join("|"), isRight = labels === expected;
   if (!isRight) failed++;
   console.log((isRight ? "ok      " : "FAILED  ") + "stations with several names: " + question + " -> " + labels);

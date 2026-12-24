@@ -10,8 +10,8 @@
 // out its tiles itself:
 //   in:  { type: "search", identifier, direction, stations, seconds, firstRegions, onlyRegions }    the place's stations by their numbers in the page; firstRegions: the regions to do first, in
 //        this order; onlyRegions: true to leave out the others
-//   out: { type: "profiles", identifier, region, isFinal, counts, pairs, seconds }    all stations of the region, in the order of their numbers in the page (regions.partOfStation says which); isFinal: false for
-//        the surroundings alone, which come again. counts, pairs: see regionhelper.js
+//   out: { type: "profiles", identifier, region, isFinal, counts, bytes, starts, seconds }    all stations of the region, in the order of their numbers in the page (regions.partOfStation says which); isFinal: false for
+//        the surroundings alone, which come again. counts, bytes, starts: see shorttimes.js; for a list counts and pairs, see regionhelper.js
 //        { type: "searched", identifier, seconds, memoryBytes, isStopped }
 //   A list: { type: "search", identifier, direction, places: [{ stations, seconds }], firstRegions, onlyRegions }. "profiles" then also has place, the
 //        position in places; every region comes with all places before it is done with, and only final values are sent.
@@ -20,13 +20,14 @@
 //   With list (a number) the preparation of the list is kept: a later search with the same list needs no places and goes straight to the
 //        regions asked for. selected: only these places, by their positions.
 //   in:  { type: "forgetList", list }
-//   With restWaits all regions but firstRegions wait:
+//   With restWaits all regions but firstRegions wait; after restAfter milliseconds without work the helpers go until something is asked:
 //   in:  { type: "theRest", identifier, regions }    these are wanted now; without regions all
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
+import { startSurely } from "./sureworker.js";
 import { settings } from "./settings.js";
-import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data.js";
+import { fetchDataFile, isLoading, onLoading, readContainerDirectory, unpackStream } from "./data.js";
 import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
 import { gapsAround } from "./directwalk.js";
 
@@ -46,11 +47,12 @@ onLoading((bytes) => report({ type: "arrived", bytes }));
 // their memory back at once; an engine merely let go of stays in WebKit for many seconds.
 const FRESH_ABOVE = 100e6;                                               // bytes
 function startHelper() {
-  const waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
+  const waiting = new Map(), helper = { end: () => worker.terminate(), isAsked: () => waiting.size > 0, memoryBytes: 0, isTrickling: false };
   let next = 1, worker = null;
-  const failAll = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
+  let broken = null;                                                      // a helper that never came, or stopped: later questions fail at once, too, and do not wait for good
+  const failAll = (event) => { broken = new Error(event.message || "a helper stopped"); for (const { reject } of waiting.values()) reject(broken); waiting.clear(); };
   const begin = () => {
-    worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }); worker.onerror = failAll;
+    worker = startSurely(new URL("regionhelper.js", import.meta.url)); worker.onerror = failAll;
     worker.onmessage = ({ data }) => {
       if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
       if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
@@ -60,7 +62,7 @@ function startHelper() {
     };
   };
   // After "profiles" the helper holds nothing that is used again.
-  helper.ask = (message) => new Promise((resolve, reject) => { const id = next++; waiting.set(id, { resolve, reject, isDoneWith: message.job === "profiles" }); worker.postMessage(Object.assign({ id }, message)); });
+  helper.ask = (message) => new Promise((resolve, reject) => { if (broken) { reject(broken); return; } const id = next++; waiting.set(id, { resolve, reject, isDoneWith: message.job === "profiles" }); worker.postMessage(Object.assign({ id }, message)); });
   begin(); return helper;
 }
 
@@ -173,10 +175,15 @@ async function afterTable(direction, access, given, { place = null, tilesOf = ()
     }, ([{ ofRegion }]) => onTable(ofRegion)))[0];
 }
 // The profiles of a region as the page knows it: a joined region comes as its members, one after another.
-function byMember(region, { counts, pairs }) {
-  if (!joins.has(region)) return [{ region, counts, pairs }];
+function byMember(region, answer) {
+  if (!joins.has(region)) return [{ ...answer, region }];
+  const { counts, pairs, bytes, starts } = answer;
   let station = 0, pair = 0;
   return joins.get(region).members.map((member) => {
+    if (bytes) {                                                          // the short form (shorttimes.js)
+      const first = station, own = counts.slice(first, station += stationCounts[member]), from = starts[first];
+      return { region: member, counts: own, bytes: bytes.slice(from, starts[station]), starts: starts.slice(first, station + 1).map((start) => start - from) };
+    }
     const own = counts.slice(station, station += stationCounts[member]), length = own.reduce((sum, count) => sum + count + (count & 1), 0);
     return { region: member, counts: own, pairs: pairs.slice(pair, pair += 2 * length) };
   });
@@ -281,6 +288,13 @@ function accessOfPlace(tile) {
   return access;
 }
 
+// The place's walks in the numbers of the group of tiles between regions; null when it has none to a station of that group.
+function accessBetween(access) {
+  const stations = [], seconds = [];
+  groups[regions.regions.length].global.forEach((station, number) => { const own = access.get(regionOfStation[station]), at = own ? own.stations.indexOf(numberInRegion[station]) : -1; if (at >= 0) { stations.push(number); seconds.push(own.seconds[at]); } });
+  return stations.length ? { stations, seconds } : null;
+}
+
 async function calculate(message) {
   const { identifier, tile } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, between = regions.regions.length;
   const direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessOfPlace(tile);
@@ -376,7 +390,7 @@ async function calculate(message) {
   }
 
   // 4. The tiles between regions.
-  if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, mostEntries: groups[between].mostEntries })).minutes);
+  if (groups[between].count) keep(between, (await helpers[0].ask({ job: "between", direction, profiles: profiles.filter(Boolean), tiles: tilesToSend(groups[between]), place, access: accessBetween(access), mostEntries: groups[between].mostEntries })).minutes);
   const all = seconds(), share = searchSeconds / Math.max(searchSeconds + tilesSeconds, 1e-9);     // the helpers work side by side: their times stand for shares
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
   report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes(), ...(joins.size ? { rounds } : {}) }, [minutes.buffer]);
@@ -446,7 +460,7 @@ function askLater({ identifier, regions: some }) { const asked = askedLater.get(
 const stopped = new Set();                                              // the searches the page wants no more of
 async function searchProfiles(message) {
   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessByRegion(message);
-  const send = (searched, isFinal, answer) => byMember(searched, answer).forEach(({ region, counts, pairs }) => report({ type: "profiles", identifier, region, isFinal, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]));
+  const send = (searched, isFinal, answer) => byMember(searched, answer).forEach(({ region, counts, bytes, starts }) => report({ type: "profiles", identifier, region, isFinal, counts, bytes, starts, seconds: seconds() }, [counts.buffer, bytes.buffer, starts.buffer]));
   const homes = [...access.keys()], given = await Promise.all(homes.map(async (region, number) => {
     const answer = await helpers[number % helpers.length].ask({ job: "profiles", part: partOf(region), direction, access: access.get(region), given: null, isSurroundings: true });
     send(region, false, answer);
@@ -456,7 +470,18 @@ async function searchProfiles(message) {
   // message.restWaits: the regions beyond message.firstRegions wait until the page asks for them (theRest), for some or for all.
   const later = new Set(order); for (const region of message.restWaits ? regionsInOrder({ ...message, onlyRegions: true }, []) : order) later.delete(region);
   const takeAsked = () => { const asked = askedLater.get(identifier), taken = !asked ? [] : asked.isAll ? [...later] : regionsInOrder({ firstRegions: [...asked.regions], onlyRegions: true }, []).filter((region) => later.has(region)); for (const region of taken) later.delete(region); return taken; };
-  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await new Promise((resolve) => goOn.push(resolve)); } };
+  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await idle(); } };
+  // Nothing asked for a while (message.restAfter): the helpers go and give their memory back. What is known of the crossings stays, so later regions need no new start.
+  let isAtRest = () => true;
+  const idle = async () => {
+    const begun = performance.now(); let isTold = false;
+    const timer = message.restAfter ? setInterval(() => {
+      if (!isAtRest() || helpers.some((helper) => helper.isAsked())) return;                                // one that is ended now would never answer
+      if (!isTold) { isTold = true; postMessage({ type: "atRest", identifier }); }                        // all that was handed over is final: the page may keep it
+      if (performance.now() - begun >= message.restAfter) { for (const helper of helpers) helper.end(); helpers = []; }
+    }, Math.min(1000, message.restAfter)) : 0;
+    await new Promise((resolve) => goOn.push(resolve)); clearInterval(timer); await wakeHelpers();
+  };
   // An object and not variables: WebKit (Safari, every browser on an iPhone) at times went on with the former value of a variable in aroundSets once it
   // had compiled isNow, so that half of the regions were never asked for and the page never finished. See also the end of aroundSets.
   const table = { values: joins.size ? null : await afterTable(direction, access, given), isAnswered: false };          // values: the newest answer of the shared table
@@ -488,6 +513,7 @@ async function searchProfiles(message) {
       for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
       waiting.sort((one, other) => order.indexOf(one) - order.indexOf(other)); fill();
     };
+    isAtRest = () => table.isAnswered && !owners.size && !working.size;
     // A region asked for while the table is still being asked begins like the others; a joined one after the last answer.
     const doOwn = (regions) => Promise.all(regions.map((region) => doRegion(helperOfUnit(region), region))), own = order.filter((region) => joins.has(region)), firstOwn = own.filter((region) => !later.has(region)), laterOwn = [];
     const rest = untilAsked((regions) => { laterOwn.push(...regions.filter((region) => joins.has(region))); fill(); if (table.isAnswered) return doOwn(laterOwn.splice(0)); }).catch(failed);
@@ -511,8 +537,9 @@ async function searchProfiles(message) {
 }
 
 let earlier = Promise.resolve();
-self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
+self.onmessage = (event) => { if (event.data.type === "isBusy") Promise.all(helpers.map((helper) => helper.ask({ job: "isBusy" }))).then((answers) => report({ type: "busy", question: event.data.question, isBusy: isLoading() || answers.some((one) => one.isBusy) }), () => report({ type: "busy", question: event.data.question, isBusy: false })); else if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "rest") { for (const helper of helpers) helper.end(); helpers = []; } else if (message.type === "forgetList") lists.delete(message.list); else if (message.type === "calculate") { await wakeHelpers(); await calculate(message); } else if (message.type === "search") { await wakeHelpers(); await (message.places || message.list ? searchList(message) : searchProfiles(message)); } }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
 }
+postMessage({ isHere: true });                                          // sureworker.js: the program runs

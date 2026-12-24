@@ -1,7 +1,5 @@
 // The timetables cut into regions (prototype/always-on/README.md): which files there are, and whether they belong to the
 // timetables of this visit. regions.json: { format, mark, kinds, tickets, engine, partOfStation, shared: { all, deutschlandticket }, regions: [{ file, box }], pairs, rows }.
-// Format 2 has the walks between stops in files of their own, because of their licence: regions: [{ file, walks, box }] and sharedWalks. Here both names of a
-// region become one text, "file walks", which regionhelper.js takes apart again: it fetches both at the same time.
 import { downloadJson } from "./data.js";
 
 // Names files. Every file name carries a content hash, so the same mark means the same data.
@@ -54,6 +52,6 @@ export async function loadRegions(countries, manifest) {
     }));
     const inAll = (name) => regions[name].filter((one) => sets.every((set) => set[name].includes(one)));
     return { ...regions, version: [regions, ...sets].map((one) => one.version).join("-"), kinds: inAll("kinds"), tickets: inAll("tickets"), sets };
-  } catch (error) { return null; }
+  } catch (error) { if (error && error.name === "DownloadError") throw error; return null; }      // no connection is not "no such files"
 }
 export const regionsServe = (regions, kindOfDay, ticketMode) => Boolean(regions && regions.kinds.includes(kindOfDay) && regions.tickets.includes(ticketMode));

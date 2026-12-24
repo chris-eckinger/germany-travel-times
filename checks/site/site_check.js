@@ -233,7 +233,7 @@ async function runSize(sizeName, browser, memory) {
   const stepColours = scale.steps.map((step) => step.inside);
   check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; \"> 24 h\" has a colour of its own",
     scale.steps.length >= 4 && new Set(stepColours).size === stepColours.length && scale.steps.every((step) => step.atStart === step.inside && step.beforeEnd === step.inside) &&
-    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#8a6d5b" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
+    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#886078" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
     scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
   check("legend: one labelled bar per range with one field per step, in the colours of the map, and \"> 24 h\" as the last; no switch for a percentile view", scale.last === "> 24 h 1" && scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
     (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
@@ -796,7 +796,7 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background; }, null, { timeout: 60000, polling: 50 });
   const preparing = await pageState();
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
+  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(?:(?:From|To|By public transport from|By public transport to) 2 places, |(?:By p|P)ublic transport · tap)/.test(preparing.status) && preparing.finished === unsaved.finished,
     preparing.note + " [" + preparing.button + "] | " + preparing.status);
   // --- pause and resume ---
   await press(page, "#preparationButton", isPhone);
@@ -837,10 +837,10 @@ async function runReadyMade(sizeName, browser, memory) {
     gaveWay.map((entry) => entry.label + ": own calculation started after " + entry.secondsUntilTheVisitorsCalculationStarted.toFixed(2) + " s, shown after " + entry.secondsUntilShown.toFixed(1) + " s").join("; "));
   // the background takes its timetable up again: the status line must not speak of it
   const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
-    if (!/^(From|To) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+    if (!/^(?:(?:From|To|By public transport from|By public transport to) 2 places, |(?:By p|P)ublic transport · tap)/.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
     if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
   const resumedAfter = await pageState();
-  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
+  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(?:(?:From|To|By public transport from|By public transport to) 2 places, |(?:By p|P)ublic transport · tap)/.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
   // --- an edit of the list ends it; the edit itself is served at once ---
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background && running.step === "search"; }, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(400);
@@ -934,7 +934,7 @@ async function runQuick(sizeName, browser) {
   await complete();
   const one = await look(), oberurselTile = await page.evaluate((point) => germanyTravelTimes.tileAt(point.latitude, point.longitude), OBERURSEL);
   const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
-  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^From 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^(?:(?:From|By public transport from) 1 place, Mon–Thu|(?:By p|P)ublic transport · tap)/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
     one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");
   // --- every switch once ---
   const fromDigest = await valuesDigest(page);

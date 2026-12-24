@@ -167,7 +167,7 @@ int main(int argument_count, char **arguments) {
     fprintf(stderr, "loaded in %.1f s: %d stations, %d tiles with %d access entries, %d places, %s\n", now_seconds() - started, stations, tile_count, entry_count, place_count,
             deutschlandticket_only ? "Deutschlandticket only" : "all connections");
 
-    int32_t *direct_walk = malloc(sizeof(int32_t) * (size_t)tile_count);
+    int32_t *direct_walk = malloc(sizeof(int32_t) * (size_t)tile_count), *walk_from_place = malloc(sizeof(int32_t) * (size_t)stations);
     uint16_t *minutes = malloc(sizeof(uint16_t) * 24 * (size_t)tile_count);
     const double to_radians = M_PI / 180e7, earth_radius_metres = 6371008.8, metres_per_second = 4.8 / 3.6, detour_factor = 1.33;
     int32_t calculations = 0;
@@ -187,6 +187,20 @@ int main(int argument_count, char **arguments) {
                 const double metres = 2 * earth_radius_metres * asin(sqrt(sine_latitude * sine_latitude + place_cosine * cos(tile_latitude) * sine_longitude * sine_longitude));
                 const double seconds = ceil(metres * detour_factor / metres_per_second);
                 direct_walk[tile] = seconds < DAY_SECONDS && !no_direct_walk ? (int32_t)seconds : NEVER;
+            }
+            // The walks to the stops that both ends share say more than the straight line (web/directwalk.js, keepWithinKnownWalks).
+            for (int32_t station = 0; station < stations; station++) walk_from_place[station] = -1;
+            for (int32_t entry = access_offsets[place]; entry < access_offsets[place + 1]; entry++) walk_from_place[access_stations[entry]] = access_seconds[entry];
+            if (!no_direct_walk) for (int32_t tile = 0; tile < tile_count; tile++) {
+                int32_t least = 0, most = NEVER;
+                for (int32_t entry = access_offsets[tile]; entry < access_offsets[tile + 1]; entry++) {
+                    const int32_t own = walk_from_place[access_stations[entry]], other = access_seconds[entry]; if (own < 0) continue;
+                    if (own + other < most) most = own + other;
+                    const int32_t apart = own > other ? own - other : other - own; if (apart > least) least = apart;
+                }
+                if (most == NEVER) continue;
+                const int32_t at_least = direct_walk[tile] < least ? least : direct_walk[tile], within = at_least > most ? most : at_least;
+                direct_walk[tile] = within < DAY_SECONDS ? within : NEVER;
             }
             int32_t result = scan(direction, access_offsets[place + 1] - access_offsets[place], access_stations + access_offsets[place], access_seconds + access_offsets[place], 1);
             if (result < 0) { fprintf(stderr, "scan failed for tile %d: %d\n", place, result); return 1; }

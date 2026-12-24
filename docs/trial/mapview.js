@@ -8,11 +8,19 @@ const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
 const PLAIN_STYLE = { version: 8, sources: {}, layers: [{ id: "plain-background", type: "background", paint: { "background-color": "#f3f2ee" } }] };
 // What holds for the whole map, and Germany's own sources; those of the other countries come from countries.json (main.js: allCredits).
-export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>; 24 bus lines in the Ostallgäu from <a href=\"https://www.mvv-muenchen.de/service-hilfe/mvv-content-fuer-entwickler\" target=\"_blank\" rel=\"noopener\">Münchner Verkehrs- und Tarifverbund GmbH (MVV)</a>, retrieved 23 December 2026, feed version 20261222, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, residents Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a>";
+export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>; 24 bus lines in the Ostallgäu from <a href=\"https://www.mvv-muenchen.de/service-hilfe/mvv-content-fuer-entwickler\" target=\"_blank\" rel=\"noopener\">Münchner Verkehrs- und Tarifverbund GmbH (MVV)</a>, retrieved 23 December 2026, feed version 20261222, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>; 19 bus lines and 2 Rhine ferries in North Rhine-Westphalia and nearby from <a href=\"https://www.opendata-oepnv.de/ht/de/organisation/bundeslaender/nrw/startseite\" target=\"_blank\" rel=\"noopener\">AVV, NWL, VRR, VRS (Soll-Fahrplandaten NRW)</a>, retrieved 23 December 2026, feed version 20261222, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>; bus trips missing there, in Schleswig-Holstein from <a href=\"https://opendata.schleswig-holstein.de/dataset/fahrplandaten\" target=\"_blank\" rel=\"noopener\">nah.sh</a>, retrieved 24 December 2026, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, changed; in Baden-Württemberg, Rhineland-Palatinate and Saarland from <a href=\"https://www.mobidata-bw.de/dataset/gebundelte-soll-fahrplandaten-fur-baden-wurttemberg-rheinland-pfalz-und-saarland-ohne-linienverlauf\" target=\"_blank\" rel=\"noopener\">MobiData BW / NVBW</a>, retrieved 24 December 2026, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">Datenlizenz Deutschland – Namensnennung – Version 2.0</a>, changed, residents Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a>";
 export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
+  "Slopes on the walks: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
-// handlers: { onSelect(latitude, longitude, byRestingFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
+// handlers: { onSelect(latitude, longitude, byRestingFinger, byFinger), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
+// A colour as the four bytes of a pixel; 0: tiles of this colour are left out.
+function inkOf(colour) {
+  if (!colour) return 0;
+  const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number);
+  return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0;
+}
+
 export function createMapView(container, handlers) {
   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
   const probe = document.createElement("canvas");
@@ -64,7 +72,7 @@ export function createMapView(container, handlers) {
     map.addSource("cover", { type: "geojson", data: coveredShapes });
     map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, aboveColours);
   }
-  // ON TRIAL (dots): a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
+  // The mark of a place while the map is zoomed out: a ring, 14 points wide with its white edge, drawn three times as fine. Open in the middle, so that a good area under it still shows.
   // middle: the colour of the place's own tile, painted as the land shows it, so that ring and number agree; without one the ring is open.
   function dotPicture(colour, middle) {
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"); canvas.width = canvas.height = 42;
@@ -78,14 +86,13 @@ export function createMapView(container, handlers) {
     for (const { properties: { dot } } of [{ properties: { dot: "place-dot" } }, ...placeDotData.features]) if (!map.hasImage(dot)) map.addImage(dot, dotPicture(markerColour, dot.slice("place-dot-".length)), { pixelRatio: 3 });
   }
   function addSummitPictures() { for (const { colour } of summitRows) if (!map.hasImage("summit-" + colour)) map.addImage("summit-" + colour, dotImage(colour), { pixelRatio: 2 }); }
-  // ON TRIAL (ground): woods, parks and hills of the background map lose their green while whole countries are in view, where
+  // Woods, parks and hills of the background map lose their green while whole countries are in view, where
   // pale green beside the tiles reads as "very near". Each colour changes back over one step of zoom.
-  let groundIsGrey = false; const groundBefore = new Map();
+  const groundBefore = new Map();
   function paintGround() {
-    if (!groundIsGrey && !groundBefore.size) return;
     const far = settings.countriesInViewZoom, set = (layer, name, grey, usual) => {
       const key = layer.id + " " + name; if (!groundBefore.has(key)) groundBefore.set(key, map.getPaintProperty(layer.id, name)); const before = groundBefore.get(key);
-      map.setPaintProperty(layer.id, name, groundIsGrey ? ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before] : before); };
+      map.setPaintProperty(layer.id, name, ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before]); };
     for (const layer of map.getStyle().layers) {
       if (layer.type === "background") set(layer, "background-color", settings.farGroundColour, "#f8f4f0");
       else if (layer.type === "raster" && layer.source !== "hexagons") set(layer, "raster-saturation", -1, 0);
@@ -141,8 +148,9 @@ export function createMapView(container, handlers) {
         "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": 0.8, "text-optional": true },
       paint: { "icon-opacity": fadingOut, "text-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
-    addOverview(below);
-    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
+    const underOurs = below || "place-outlines";      // without the background map there is no name to stay under: rings, names and outlines still lie on the colours
+    addOverview(underOurs);
+    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, underOurs);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
@@ -189,7 +197,7 @@ export function createMapView(container, handlers) {
     const [found] = map.queryRenderedFeatures(point, { layers: ["summit-minutes"] });
     return found ? found.properties : null;
   }
-  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng, performance.now() - touchedAt < 1000 && !fingerMoved); });
+  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng, performance.now() - touchedAt < 1000 && !fingerMoved, performance.now() - touchedAt < 1000); });
   // An unsteady tap stays a tap as long as the browser reports no movement (Chromium: up to 15 pixels, the map then stands still). Reported movement
   // from 3 pixels on moves the map, and two fingers pinch it: neither may choose a tile it did not hit.
   let fingerMoved = false, fingerFrom = null;
@@ -271,13 +279,13 @@ export function createMapView(container, handlers) {
     // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
     // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
+    // colourList null: nothing is shown; the numbers themselves are painted, one byte per pixel, and returned as { box, numbers } for recolour.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
-      hexagonCanvas.width = width; hexagonCanvas.height = height;
-      const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
-      const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
-        const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
+      if (colourList) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : new Uint8Array(width * height).fill(255);
+      const inks = colourList ? colourList.map(inkOf) : null;
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
       if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
       let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
@@ -314,8 +322,8 @@ export function createMapView(container, handlers) {
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
         for (let number = 0; number < tilesNow.length; number++) {
           const tile = tilesNow[number];
-          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
-          if (!ink) continue;
+          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers[tile];
+          if (inks && !ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];
             if (row < 0 || row >= height) continue;
@@ -324,9 +332,20 @@ export function createMapView(container, handlers) {
           }
         }
       }
+      if (!colourList) return { box, width, height, numbers: pixels, image: null };
       context.putImageData(image, 0, 0);
       this.showPicture(box);
       return found.length;
+    },
+    // The picture of paintStamps in other colours, without looking at a single tile: every pixel goes through a small table (as in the display of
+    // CT images, where moving the window leaves the values alone). colourList: per number its colour; the number 255 is a pixel without a tile.
+    recolour(sorted, colourList) {
+      const { box, width, height, numbers } = sorted, context = hexagonCanvas.getContext("2d"), table = new Uint32Array(256);
+      colourList.forEach((colour, number) => { table[number] = inkOf(colour); });
+      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
+      for (let at = 0; at < pixels.length; at++) pixels[at] = table[numbers[at]];
+      context.putImageData(image, 0, 0); this.showPicture(box);
     },
     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
@@ -446,7 +465,7 @@ export function createMapView(container, handlers) {
       element.append(stem, badge);
       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
-    // ON TRIAL (marks): spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
+    // Spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
     setMarks(marks, onPick) {
       while (markSigns.length > marks.length) markSigns.pop().remove();
       marks.forEach((mark, number) => {
@@ -459,7 +478,7 @@ export function createMapView(container, handlers) {
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
-    // Trial "front": the line and, on either side of it, who travels longer.
+    // "Who travels longer?": the line and, on either side of it, who travels longer.
     setFront(lines, names) { frontData = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } }, ...names.map((name) => ({ type: "Feature", properties: { text: name.text }, geometry: { type: "Point", coordinates: name.at } }))] }; const source = map.getSource("front"); if (source) source.setData(frontData); else addFront(); },
     setLineBefore(lines) {
       lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
@@ -469,13 +488,14 @@ export function createMapView(container, handlers) {
       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
     },
-    // ON TRIAL: a dot with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
-    setGroundIsGrey(isGrey) { if (groundIsGrey === isGrey) return; groundIsGrey = isGrey; if (map.getSource("hexagons")) paintGround(); },
-    setPlaceDots(places) {
+    // A ring with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
+    // isAwaited: a promise that says whether they stand on the drawn map, for a picture of it.
+    setPlaceDots(places, isAwaited) {
       const isMany = places.length > 12;
       placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
         properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
       const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
+      if (isAwaited) return !source ? Promise.resolve(false) : new Promise((resolve) => { const done = () => { clearTimeout(timer); resolve(true); }, timer = setTimeout(() => { map.off("idle", done); resolve(false); }, 8000); map.once("idle", done); map.triggerRepaint(); });
     },
     // The colour of ring, stem, badge and traced outline.
     setMarkerColour(colour) {

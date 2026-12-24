@@ -1,11 +1,11 @@
 // Works out the tiles of some regions for the page, from the profiles of the places. Holds no timetable.
 // In:  { type: "start", index, folder, engineFile, unpackedMost, widestGap, walkingKilometresPerHour, detourFactor }
-//      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
+//      { type: "place", place, position: [latitudeE7, longitudeE7], access: { stations, seconds }, direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
 //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
 //      { type: "sets", tileSets }         the additional sets (regionsets.js), once, before any work for a place
-//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
-//          a region of profiles without its times: the worker still has them; counts and pairs may hold only some stations and are added to what it has
-//      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
+//      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, stations, numbers, bytes } (shorttimes.js) or { region, packed }, ...] }   of the regions in needs, in their order
+//          a region of profiles without its times: the worker still has them; bytes may hold only some stations and are added to what it has
+//      { type: "pack", place, region, stations, numbers, bytes }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
 //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findPicture", version }      answered by { type: "picture", found }: the colours of the last visit (keptpicture.js), or null
@@ -13,13 +13,16 @@
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+import { asStep, isGettingOn } from "./progress.js";
+import { keepWithinKnownWalks } from "./directwalk.js";
 import { createListWork } from "./listwork.js";
-import { download, fetchDataFile, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
+import { download, fetchDataFile, isLoading, onLoading, readContainerDirectory, release, sendThrough, unpackStream } from "./data.js";
 import { facesOf, middles, planeOf } from "./middles.js";
 import { inflate, openKeptSearches } from "./keptsearches.js";
 import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
 import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+import { placesOfTimes, readTimes } from "./shorttimes.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
@@ -50,7 +53,7 @@ async function shapeOf(region) {
   const loading = (async () => {
     await h3Ready; await myTurn();
     try {
-      const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+      const bytes = await unpackStream(await containerOf(index.regions[region].shape || index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
       let position = 0, last7 = -1, last8 = -1;
       for (let tile = 0; tile < count; tile++) {
         position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
@@ -143,7 +146,7 @@ function nearestOf({ count, offsets, stations }, needs) {
   for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]], needs);
   return firstStation;
 }
-// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
+// Where the tiles of a class lie and which size they have needs only the file with its shapes: the page can draw them long before their walks are here.
 async function sendOutline(region, name) {
   const shape = await shapeOf(region); if (sent.has(region + name)) return;
   const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
@@ -189,8 +192,22 @@ async function walksFrom([placeLatitude, placeLongitude], isHome) {
   }
   return { reached, rays, metresPerUnit, eastPerUnit };
 }
-// kinds: those of all tiles of the region, for a list's groups; a block brings its own.
-function fillDirectWalk(place, walks, block, kinds, directWalk) {
+// The place's walking seconds to the stations a region can reach, by their number there; null when it reaches none of them. One table for all, cleared by the next call.
+let secondsFrom = new Int32Array(0), filled = [];
+function walksInRegion(place, region) {
+  for (const station of filled) secondsFrom[station] = -1; filled = [];
+  const { needs } = index.regions[region]; let before = 0;
+  for (const need of needs) {
+    const { firstStation, stations } = index.regions[need];
+    place.access.stations.forEach((station, at) => { if (station >= firstStation && station < firstStation + stations) filled.push([before + station - firstStation, place.access.seconds[at]]); });
+    before += stations;
+  }
+  if (secondsFrom.length < before) secondsFrom = new Int32Array(before).fill(-1);
+  filled = filled.map(([station, seconds]) => { secondsFrom[station] = seconds; return station; });
+  return filled.length ? secondsFrom : null;
+}
+// kinds: those of all tiles of the region, for a list's groups; a block brings its own. A group also has rows: the number in the region of each of its stations.
+function fillDirectWalk(place, walks, region, block, kinds, directWalk) {
   const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6, [placeLatitudeE7, placeLongitudeE7] = place.position, placeLatitude = placeLatitudeE7 * toRadians, placeLongitude = placeLongitudeE7 * toRadians, placeCosine = Math.cos(placeLatitude);
   for (let tile = 0; tile < block.count; tile++) {
     const latitude = block.latitudeE7[tile] * toRadians, longitude = block.longitudeE7[tile] * toRadians;
@@ -203,48 +220,34 @@ function fillDirectWalk(place, walks, block, kinds, directWalk) {
       if (Math.hypot(north, east) > walks.reached[ray] + 530) directWalk[tile] = NEVER;
     }
   }
+  const known = place.access && walksInRegion(place, region); if (!known) return;
+  const own = block.rows ? block.rows.map((row) => known[row]) : known;
+  if (!block.rows || own.some((seconds) => seconds >= 0)) keepWithinKnownWalks(directWalk, block.count, block.offsets, block.stations, block.seconds, own);
 }
 
 let floor = 0;
 const room = (bytes) => { const pointer = engine.allocate(Math.max(16, bytes)); if (!pointer) throw new Error("too little memory"); return pointer; };
-// Short numbers: seven bits a byte. Both numbers of a pair fall along a list; the last seven bits of the arrival often stay the same.
-async function pack({ place, region, counts, pairs }) {
-  let bytes = new Uint8Array(1024 + 5 * counts.length + 12 * (pairs.length >> 1)), at = 0, pair = 0;
-  const put = (number) => { while (number > 127) { bytes[at++] = (number & 127) | 128; number >>>= 7; } bytes[at++] = number; }, signed = (number) => ((number << 1) ^ (number >> 31)) >>> 0;
-  for (const count of counts) {
-    put(count);
-    let leave = 0, arrive = 0, rest = -1;
-    for (let one = 0; one < count; one++, pair += 2) {
-      const nextLeave = pairs[pair], nextArrive = pairs[pair + 1] >> 7, nextRest = pairs[pair + 1] & 127, isOther = nextRest === rest ? 0 : 1;
-      put(signed(leave - nextLeave)); put(2 * signed(arrive - nextArrive) + isOther); if (isOther) bytes[at++] = nextRest;
-      leave = nextLeave; arrive = nextArrive; rest = nextRest;
-    }
-    pair += 2 * (count & 1);
-  }
-  const head = new Uint32Array([counts.length, pairs.length]), whole = bytes.slice(0, at); release(bytes, counts, pairs);      // only what is used: the list was made for the worst case
-  bytes = new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), head, whole)).arrayBuffer()); release(whole);
-  postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+// The times at the stations of a region for keeping: the short form (shorttimes.js) with two numbers before it, compressed.
+async function pack({ place, region, stations, numbers, bytes: short, isPart }) {
+  const bytes = new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), new Uint32Array([stations, numbers]), short)).arrayBuffer()); release(short);
+  postMessage({ type: "packed", place, region, bytes, isPart }, [bytes.buffer]);
+}
+// A part of a search kept on mobile data (regionmap.js, takePart), back in the form in which the search hands it over.
+async function unpackPart({ place, region, packed }) {
+  const buffer = await inflate(packed), [stations] = new Uint32Array(buffer, 0, 1), bytes = new Uint8Array(buffer.slice(8)), { counts, starts } = placesOfTimes({ stations, bytes });
+  postMessage({ type: "unpackedPart", place, region, counts, bytes, starts }, [counts.buffer, bytes.buffer, starts.buffer]);
 }
 async function unpack(packed) {
-  const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+  const buffer = await inflate(packed), [stations, numbers] = new Uint32Array(buffer, 0, 2);
   release(packed);                                                   // a copy of the page's, made for this message
-  let at = 0, pair = 0;
-  // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
-  const get = () => { let byte = bytes[at++]; if (byte < 128) return byte; let number = byte & 127, shift = 7; do { byte = bytes[at++]; number |= (byte & 127) << shift; shift += 7; } while (byte > 127); return number >>> 0; }, unsigned = (number) => (number >>> 1) ^ -(number & 1);
-  for (let station = 0; station < stations; station++) {
-    const count = counts[station] = get();
-    let leave = 0, arrive = 0, rest = 0;
-    for (let one = 0; one < count; one++, pair += 2) { leave -= unsigned(get()); const step = get(); arrive -= unsigned(step >>> 1); if (step & 1) rest = bytes[at++]; pairs[pair] = leave; pairs[pair + 1] = arrive * 128 + rest; }
-    pair += 2 * (count & 1);
-  }
-  release(bytes);
-  return { counts, pairs };
+  return read({ stations, numbers, bytes: new Uint8Array(buffer, 8) });
 }
+const read = (short) => { const times = readTimes(short); release(short.bytes); return times; };
 // The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
 // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed).catch((error) => { unpacked.delete(key); throw Object.assign(new Error(String(error && error.message || error)), { unreadable: place }); }); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, one); if (both !== had) release(had.counts, had.pairs); if (both !== one) release(one.counts, one.pairs); return both; }) : one; else if (!piece) throw Object.assign(new Error("the times of a place are missing"), { unreadable: place }); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed).catch((error) => { unpacked.delete(key); throw Object.assign(new Error(String(error && error.message || error)), { unreadable: place }); }); else if (one.bytes) { const own = read(one); piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => { const both = together(had, own); if (both !== had) release(had.counts, had.pairs); if (both !== own) release(own.counts, own.pairs); return both; }) : own; } else if (!piece) throw Object.assign(new Error("the times of a place are missing"), { unreadable: place }); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
 }
@@ -271,11 +274,26 @@ async function work({ place: name, region, classes, profiles }) {
     engine.release_from(blocksFloor);
     const { count } = block, offsets = room(4 * count + 4), stations = room(4 * block.stations.length), seconds = room(4 * block.seconds.length), directWalk = room(4 * count), minutes = room(48 * count), memory = engine.memory.buffer;
     new Int32Array(memory, offsets, count + 1).set(block.offsets); new Int32Array(memory, stations, block.stations.length).set(block.stations); new Int32Array(memory, seconds, block.seconds.length).set(block.seconds);
-    fillDirectWalk(place, walks, block, null, new Int32Array(memory, directWalk, count));
+    fillDirectWalk(place, walks, region, block, null, new Int32Array(memory, directWalk, count));
     engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, minutes);
     parts[classes[position]] = new Uint16Array(memory, minutes, 24 * count).slice();
   });
   postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
+}
+// The 24 hourly minutes of one tile (aside.js). at: its number in the block.
+async function hours({ place: name, region, classes: [own], at, tile, profiles }) {
+  const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
+  const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0), begin = block.offsets[at], entries = block.offsets[at + 1] - begin;
+  engine.release_from(floor);
+  const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount), offsets = room(8), stations = room(4 * entries), seconds = room(4 * entries), directWalk = room(4), out = room(48), memory = engine.memory.buffer;
+  let countAt = 0, pairAt = 0;
+  for (const { counts, pairs } of pieces) { new Uint32Array(memory, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(memory, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
+  new Int32Array(memory, offsets, 2).set([0, entries]); new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
+  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
+  const one = (values) => values.subarray(at, at + 1);
+  fillDirectWalk(place, walks, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, new Int32Array(memory, directWalk, 1));
+  engine.evaluate_tiles(1, offsets, stations, seconds, directWalk, 0, out);
+  postMessage({ type: "hours", place: name, tile, found: new Uint16Array(memory, out, 24).slice() });
 }
 // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
 async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
@@ -288,7 +306,7 @@ async function waits({ place: name, region, classes: [own], at, tile, profiles }
   new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
   const directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
-  fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+  fillDirectWalk(place, walks, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
   engine.waits_of_tile(entries, stations, seconds, directWalk[0], out);
   postMessage({ type: "waits", place: name, tile, seconds: new Int32Array(memory, out, 24).slice() });
 }
@@ -299,7 +317,7 @@ const CHANGE_BITS = 7, CHANGE_MASK = 127, CHANGE_LIMIT = 123, CHANGE_SECONDS = 1
 async function endWalks({ place: name, region, classes: [own], at, tile, profiles }) {
   const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from";
   const begin = block.offsets[at], walks = Array.from(block.seconds.subarray(begin, block.offsets[at + 1])), directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
-  fillDirectWalk(place, known, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+  fillDirectWalk(place, known, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
   // Each station as its rides in the order of the last moment to set out: until, the moment; arrival, at the other end.
   const takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
   const rides = walks.map((walk, entry) => {
@@ -322,6 +340,21 @@ async function endWalks({ place: name, region, classes: [own], at, tile, profile
   }
   postMessage({ type: "endWalks", place: name, tile, found: { walks, counts, sums } });
 }
+// The trips worth taking of one tile, door to door (trials "lasttrip" and "rhythm"): whoever stands ready at any second takes the one that arrives first, and of those
+// that arrive together the one that leaves last. trips: [leaving, arriving, ...] in seconds; directWalk: the seconds on foot all the way.
+async function trips({ place: name, region, classes: [own], at, tile, profiles }) {
+  const place = places.get(name), block = await wholeBlockOf(region, own), known = await walksOf(name).ready, pieces = await joinProfiles(name, profiles), isFrom = place.direction === "from", found = [];
+  const directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1), takenOff = (packed) => (CHANGE_LIMIT - (packed & CHANGE_MASK)) * CHANGE_SECONDS;
+  fillDirectWalk(place, known, region, { count: 1, offsets: block.offsets.subarray(at, at + 2), stations: block.stations, seconds: block.seconds, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
+  for (let entry = block.offsets[at]; entry < block.offsets[at + 1]; entry++) {
+    let station = block.stations[entry], piece = 0, from = 0; const walk = block.seconds[entry]; while (station >= pieces[piece].counts.length) station -= pieces[piece++].counts.length;
+    const { counts, pairs } = pieces[piece]; for (let before = 0; before < station; before++) from += 2 * (counts[before] + (counts[before] & 1));
+    for (let pair = from; pair < from + 2 * counts[station]; pair += 2) { const leave = pairs[pair], packed = pairs[pair + 1]; found.push(isFrom ? [-(packed >> CHANGE_BITS), -leave - takenOff(packed) + walk] : [leave - walk + takenOff(packed), packed >> CHANGE_BITS]); }
+  }
+  found.sort((first, second) => second[0] - first[0] || first[1] - second[1]);
+  const kept = []; let earliest = Infinity; for (const trip of found) if (trip[1] < earliest) { earliest = trip[1]; kept.push(trip); }
+  postMessage({ type: "trips", place: name, tile, found: { trips: Int32Array.from(kept.reverse().flat()), directWalk: directWalk[0] } });
+}
 const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
 let earlier = h3Ready;
 // Downloads begin at once; the calculations go one after the other.
@@ -331,13 +364,15 @@ const walksKnown = new Map();
 function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
 onLoading((bytes) => postMessage({ type: "arrived", bytes }));
 self.onmessage = (event) => { const { type, region, classes } = event.data;
+  if (type === "isBusy") { postMessage({ type: "busy", question: event.data.question, isBusy: isLoading() || isGettingOn() }); return; }                       // standstill.js
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
   if (type === "outline") { for (const name of classes) sendOutline(region, name).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
-  if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
+  if (type === "pack") { asStep(() => pack(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "packSums") { const { request } = event.data; packSums(event.data).then((packed) => postMessage({ type: "sumsPacked", request, packed }, [packed.buffer]), () => postMessage({ type: "sumsPacked", request, packed: null })); return; }
+  if (type === "unpackPart") { const { place } = event.data; unpackPart(event.data).catch(() => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
   if (type === "summits") { joinSummits(index, event.data.found); return; }
@@ -346,7 +381,8 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { if (error && error.unreadable !== undefined) { postMessage({ type: "unreadable", place: error.unreadable }); return; } console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
 // Asked for again with the next message when it could not be loaded ("Try again" sends one).
 async function startEngine() { engine = (await WebAssembly.instantiate((await download(settings.engineFile)).buffer, {})).instance.exports; floor = room(16); engineIsReady(); postMessage({ type: "started" }); }
-async function handle(message) {
+const handle = (message) => asStep(() => carryOut(message));
+async function carryOut(message) {
   if (message.type === "start") settings = message;
   if (!engine) await startEngine();
   if (message.type === "start") return;
@@ -365,7 +401,9 @@ async function handle(message) {
   else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
   else if (message.type === "work") await work(message);
   else if (message.type === "waits") await waits(message);
+  else if (message.type === "hours") await hours(message);
   else if (message.type === "endWalks") await endWalks(message);
+  else if (message.type === "trips") await trips(message);
   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
@@ -376,3 +414,4 @@ globalThis.held = async () => {
   const files = await Promise.all([...containers.values()]), pieces = await Promise.all([...unpacked.values()]);
   return { engine: of(engine.memory.buffer.byteLength), files: of(files.reduce((sum, { buffer }) => sum + buffer.byteLength, 0)), unpacked: of(sizeOf(pieces)), regions: regions.size, shapes: of((await Promise.all([...regions.values()])).reduce((sum, { positions, kinds, numbers }) => sum + sizeOf(positions) + sizeOf(kinds) + 8 * numbers.a.length + 8 * numbers.b.length + 8 * numbers.c.length, 0)), blocks: of([...blocksOf.values()].reduce((sum, blocks) => sum + sizeOf(blocks), 0)) };
 };
+postMessage({ isHere: true });                                          // sureworker.js: the program runs
