@@ -181,17 +181,28 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 .countryRow .quietText { margin-left: auto; white-space: nowrap; }
 @media (min-width: 700px) { .countryRow { min-height: 28px; } }
 .filterRow { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; font-size: 13px; }
-.filterRow input { flex: 1; min-width: 80px; height: 12px; margin: 6px 0; appearance: none; -webkit-appearance: none; background: var(--track); border: 1px solid var(--border); border-radius: 6px; }
-.filterRow input::-webkit-slider-runnable-track { height: 10px; background: transparent; }
-.filterRow input::-moz-range-track { height: 10px; background: transparent; }
-.filterRow input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
-.filterRow input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
-.filterRow input:disabled { opacity: 0.5; }
-.filterRow input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
-.filterRow input:not([data-set])::-moz-range-thumb { visibility: hidden; }
+/* One track with two handles (prepareFilterTrack in main.js). --from and --to: where they stand, 0 to 1; what lies outside them is greyed like its tiles. */
+#filterTrack { --knob: 18px; --from: 0; --to: 1; --rest: rgba(214, 213, 208, 0.82); --start: 0px; --end: 100%; position: relative; box-sizing: border-box; height: 12px; margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; touch-action: pan-y; cursor: pointer;
+  --outside: linear-gradient(to right, var(--rest) 0 var(--start), transparent var(--start) var(--end), var(--rest) var(--end) 100%); background: var(--outside), var(--track); }
+#filterTrack.hasFrom { --start: calc(var(--knob) / 2 + var(--from) * (100% - 2 * var(--knob))); }
+#filterTrack.hasTo { --end: calc(var(--knob) * 1.5 + var(--to) * (100% - 2 * var(--knob))); }
+#filterTrack::before { content: ""; position: absolute; inset: -9px -4px; }
+#filterTrack input { position: absolute; top: -1px; height: 12px; width: calc(100% - var(--knob)); min-width: 0; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: none; pointer-events: none; }
+#filterFrom { left: 0; }
+#filterSlider { right: 0; }
+#filterTrack input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+#filterTrack input::-moz-range-track { height: 12px; background: transparent; }
+#filterTrack input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); margin-top: calc((12px - var(--knob)) / 2); border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+#filterTrack input::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+#filterTrack:not(.byPointer) input:focus-visible::-webkit-slider-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
+#filterTrack:not(.byPointer) input:focus-visible::-moz-range-thumb { outline: 3px solid #256fc9; outline-offset: 1px; }
+#filterTrack.isOff { opacity: 0.5; cursor: default; }
+#filterTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
+#filterTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
-.filterRow input { order: 3; flex: 1 0 100%; }
+#filterTrack { order: 3; flex: 1 0 100%; }
+@media (max-width: 700px), (pointer: coarse) { #filterTrack { --knob: 26px; margin: 11px 0 10px; } #filterTrack::before { inset: -16px -6px; } }
 
 /* Fingers need more room than a mouse. */
 @media (max-width: 700px) {
@@ -244,7 +255,7 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
 /* ON TRIAL (legendcolours): the legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
 body.legendAsOnMap .legendBar { background: #e8e7e3; }
 body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
-body.legendAsOnMap .filterRow input { background: linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
+body.legendAsOnMap #filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 #playSpread { width: 30px; height: 26px; padding: 0; font-size: 12px; line-height: 1; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
 /* ON TRIAL (level): what does nothing before the first place. */
@@ -269,7 +280,7 @@ html.night .frameSwatch { border-color: var(--ink); }
 html.night #map { background: #000; }
 html.night .maplibregl-canvas { opacity: var(--dimmed); }
 html.night :is(.legendBar, .eachBar, .swatch) { filter: brightness(var(--dimmed)); }
-html.night .filterRow input { background: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), var(--track); }
+html.night #filterTrack { background: var(--outside), linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), var(--track); }
 html.night .maplibregl-ctrl-scale { background: rgba(29, 31, 34, 0.8); color: var(--ink2); border-color: var(--ink2); }
 html.night .maplibregl-ctrl-group { background: #1d1f22; }
 html.night .maplibregl-ctrl-group button + button { border-top-color: #383b40; }
@@ -339,7 +350,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
 @media (max-width: 700px) { #legendScale { flex-wrap: wrap; row-gap: 5px; } #legendScale .legendRange { min-width: max-content; } }
 /* High contrast (Windows): the system takes all backgrounds away. The colours of the map's scale are the information, so they stay, and what is chosen shows in the system's own colours. */
 @media (forced-colors: active) {
-  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #fairnessScale *, #compareLegend *, #windowLegend *, .filterRow input { forced-color-adjust: none; }
+  .legendBar, .legendBar *, .eachBar, .eachBar *, .swatch, #fairnessScale *, #compareLegend *, #windowLegend *, #filterTrack, #filterTrack input { forced-color-adjust: none; }
   .legendRange, .legendRange * { color: CanvasText; }
   .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   #progressFill { forced-color-adjust: none; background: Highlight; }
