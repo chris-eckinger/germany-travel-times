@@ -1,0 +1,21 @@
+diff --git a/web/main.js b/web/main.js
+index 740420d..dbb19cf 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1108,9 +1108,13 @@ function renderFilter() {
+   renderPictureButton();
+   const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
+   slider.disabled = choices.length < 2;
+-  slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled);
+-  slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
+-  slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
++  // On a phone the row is hidden without places. While a new result is awaited it stays, grey, so that the legend does not shrink and grow again.
++  slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled && (heldBack || !wantedJobs().length));
++  // Its knob waits where it was.
++  if (!slider.disabled || !wantedJobs().length) {
++    slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
++    slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
++  }
+   const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
+   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
+   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });

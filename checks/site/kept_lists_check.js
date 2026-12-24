@@ -3,11 +3,13 @@
 //     node checks/site/kept_lists_check.js [chromium|firefox|webkit] [phone] [days]
 // With "days": all kinds of day, both directions, all connections and the D-Ticket, each against a new calculation, while the others are kept too.
 // Uses the published trial's data (docs/trial) with the modules of web/ and the first ready-made list of docs/lists.json. Prints the times as well.
-const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address, linkRegionMap } = require("./serve.js");
 const engine = process.argv[2] || "chromium", isPhone = process.argv.includes("phone"), withDays = process.argv.includes("days"), root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-lists-"));
 for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js")) fs.symlinkSync(path.join(trial, name), path.join(folder, name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
+fs.symlinkSync(path.join(root, "prototype/tiles.wasm"), path.join(folder, "tiles.wasm"));      // packed under a name by its content
+linkRegionMap(web, trial, folder);
 // The trial names the folder of the regions after its mark.
 const regionFolder = fs.readdirSync(trial).find((name) => /^regions(-[0-9a-f]+)*$/.test(name)) + "/";
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
@@ -41,7 +43,7 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
         const seconds = Math.round(performance.now() - started) / 1000, pieces = [], onlySums = []; let chunks = 0;
         const hoursKnown = () => { const tile = map.tiles.at(...places[watch]); return [...jobs.keys()].every((key) => map.hoursAt(key, tile)); }; if (watch !== undefined) while (!map.state.failure && !isLate() && !hoursKnown()) await pause(20);
         const shown = map.chunksInView();
-        for (const [region, name] of shown) { const { sums, places: held } = map.chunks.get(region)[name].sums.content(); chunks++; onlySums.push(sums.slice()); pieces.push(new TextEncoder().encode(region + name), sums); for (const key of [...held.keys()].sort()) { const { weight, gapTiles, gapHours } = held.get(key); const order = [...gapTiles.keys()].sort((one, other) => gapTiles[one] - gapTiles[other]); pieces.push(new TextEncoder().encode(key + weight), gapTiles.map((nothing, at) => gapTiles[order[at]]), gapHours.map((nothing, at) => gapHours[order[at]])); } }      // their order depends on which worker was first
+        for (const [region, name] of shown) { const chunk = map.chunks.get(region)[name]; if (!chunk.sums) { chunks++; pieces.push(new TextEncoder().encode(region + name), ...[...chunk.minutes.keys()].sort().map((key) => chunk.minutes.get(key))); continue; } const { sums, places: held } = chunk.sums.content(); chunks++; onlySums.push(sums.slice()); pieces.push(new TextEncoder().encode(region + name), sums); for (const key of [...held.keys()].sort()) { const { weight, gapTiles, gapHours } = held.get(key); const order = [...gapTiles.keys()].sort((one, other) => gapTiles[one] - gapTiles[other]); pieces.push(new TextEncoder().encode(key + weight), gapTiles.map((nothing, at) => gapTiles[order[at]]), gapHours.map((nothing, at) => gapHours[order[at]])); } }      // their order depends on which worker was first
         const digestOf = async (parts) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(parts).arrayBuffer()))].slice(0, 8).join("-"), digest = await digestOf(pieces), sumsDigest = await digestOf(onlySums);
         let cleared = null; if (clear) { cleared = await map.clearKept(); await pause(4000); }
         if (wait) for (const last = performance.now() + 40000; (await usageNow()).bytes === bytesBefore && performance.now() < last;) await pause(100);
@@ -100,8 +102,11 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
     check("with other timetables nothing kept is used and the old lists go", isGood(other) && other.searchFiles > 0 && other.usage.lists === 0, brief(other));
     const withoutSets = await visit(context, [{ view: GERMANY }], () => { globalThis.withoutSets = true; });
     check("without the additional timetables nothing kept with them is used", isGood(withoutSets) && withoutSets.searchFiles > 0 && withoutSets.digest !== first.digest, brief(withoutSets));
+    const spared = await newContext(); await visit(spared, [{ view: GERMANY, wait: true }]);
+    const passing = await visit(spared, [{ view: GERMANY }], () => { globalThis.withoutSets = true; }), afterwards = await visit(spared, [{ view: GERMANY }]);
+    check("a visit without them removes nothing: the next one has the list again", isGood(passing) && passing.digest === withoutSets.digest && isGood(afterwards) && afterwards.digest === first.digest && afterwards.searchFiles === 0, { passing: passing.seconds, afterwards: afterwards.seconds, usage: afterwards.usage });
     const left = await newContext(), half = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: BERLIN, day: ["to", "weekday", "all"], wait: true }]), back = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: GERMANY }]);
-    check("a list left before it is complete: its finished part is kept and there at once, the rest is worked out, the same sums", half.answers[0].isDone === false && isGood(half) && half.usage.lists > 0 && isGood(back) && back.answers[0].isDone === false && back.answers[0].seconds < 5 && back.digest === first.digest && back.searchFiles > 0, { firstPart: half.answers[0].seconds, again: back.answers[0].seconds, half: brief(half), back: brief(back) });
+    check("a list left before it is complete: its finished part is kept and there at once, the rest is worked out, the same sums", half.answers[0].isDone === false && isGood(half) && half.usage.lists > 0 && isGood(back) && back.answers[0].isDone === false && back.answers[0].seconds < (isPhone ? 3 : 2) && back.digest === first.digest && back.searchFiles > 0, { firstPart: half.answers[0].seconds, again: back.answers[0].seconds, half: brief(half), back: brief(back) });
     const cleared = await visit(context, [{ view: GERMANY, wait: true }, { view: BERLIN, clear: true }]);
     check("after clearing nothing is left, and this list is not kept again", cleared.cleared === true && cleared.usage.count === 0, brief(cleared));
     const without = await visit(await newContext(), [{ view: GERMANY }], () => { Object.defineProperty(globalThis, "caches", { value: undefined }); });
@@ -113,6 +118,19 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
       late.push({ wait, isRight: isGood(visited) && visited.digest === first.digest, seconds: visited.seconds, lists: visited.usage.lists, bytes: visited.usage.bytes });
     }
     check("a storage that answers late: what it has is taken all the same, the same sums, and it stays kept", late.every((one) => one.isRight && one.lists === 1 && one.bytes > 0.9 * first.usage.bytes && one.seconds < one.wait / 1000 + (isPhone ? 6 : 3)), late);
+    // Reading from the storage fails, as WebKit does now and then ("The I/O read operation failed"): once for every piece, or always.
+    const two = Object.fromEntries(places.map((place, number) => [number, number < 2 ? 1 : 0])), steps = (own) => [{ view: GERMANY, ...own }], unreadable = [];
+    const source = fs.readFileSync(path.join(web, "tileworker.js"), "utf8"), failing = (always) => `const readBefore = Blob.prototype.arrayBuffer, failed = new WeakSet(); let fails = 0; Blob.prototype.arrayBuffer = function () { if (/patiently/.test(new Error().stack) && (${always} || !failed.has(this))) { failed.add(this); if (!fails++) console.log("reading fails"); return Promise.reject(new DOMException("The I/O read operation failed.", "NotReadableError")); } return readBefore.call(this); }; const wholeBefore = Response.prototype.arrayBuffer; let tries = 0; Response.prototype.arrayBuffer = function () { if (/patiently/.test(new Error().stack) && (${always} || !tries++)) { if (!fails++) console.log("reading fails"); return Promise.reject(new DOMException("The I/O read operation failed.", "NotReadableError")); } return wholeBefore.call(this); };\n`;
+    for (const own of [{ weights: two }, {}]) for (const always of [false, true]) {
+      const context = await newContext(), fresh = await visit(context, steps({ ...own, wait: true })); let said = 0;
+      await context.route("**/tileworker.js", (route) => route.fulfill({ contentType: "text/javascript", body: failing(always) + source })); context.on("console", (message) => { if (message.text() === "reading fails") said++; });
+      const visited = await visit(context, steps(own)); unreadable.push({ places: own.weights ? 2 : places.length, always, hasFailed: said > 0, isRight: isGood(visited) && visited.digest === fresh.digest, failure: visited.failure, anew: fresh.seconds, seconds: visited.seconds, searchFiles: visited.searchFiles });
+    }
+    check("kept pieces that cannot be read: tried again, else worked out anew, never a map that stops", unreadable.every((one) => one.hasFailed && one.isRight && (one.always || one.places === 2 || one.seconds < 4)), unreadable);
+    const unread = await newContext(); await unread.route("**/tileworker.js", (route) => route.fulfill({ contentType: "text/javascript", body: `let fails = 0; Blob.prototype.stream = function () { if (!fails++) console.log("reading fails"); return new ReadableStream({ start(own) { own.error(new DOMException("The I/O read operation failed.", "NotReadableError")); } }); };\n` + source }));
+    let hasFailed = false; unread.on("console", (message) => { hasFailed ||= message.text() === "reading fails"; });
+    const throughout = await visit(unread, [{ view: GERMANY }]);
+    check("tile files that cannot be read by way of a Blob: the same map", hasFailed && isGood(throughout) && throughout.digest === first.digest, { hasFailed, ...brief(throughout) });
     const stuck = await visit(await newContext(), [{ view: GERMANY }], () => { const real = Worker.prototype.postMessage; Worker.prototype.postMessage = function (message, ...rest) { if (!message || message.type !== "findKept") real.call(this, message, ...rest); }; });
     check("a storage that does not answer delays it by no more than a moment", isGood(stuck) && stuck.digest === first.digest, brief(stuck));
   }

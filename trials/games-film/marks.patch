@@ -1,0 +1,132 @@
+diff --git a/web/index.html b/web/index.html
+index 58b9749..580a6ad 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -40,6 +40,7 @@
+       <div id="selectionValues" class="note"></div>
+       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
+       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
++      <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
+       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
+     </div>
+   </div>
+diff --git a/web/main.js b/web/main.js
+index 6f10163..f0e6957 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -232,7 +232,7 @@ function showValues(quietly) {
+   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: trialChoice("waiting") === "faded" };
+   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
+   regionMap.setShown(shown); if (wantsSummits()) loadSummits();
+-  regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
++  regionMap.time([...(timesOwnPlaces() ? state.places.map((place) => place.tile) : []), ...marksInView()]);
+   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
+   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
+   if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
+@@ -1009,7 +1009,37 @@ function residentsText(tile) {
+   const step = 10 ** Math.max(0, Math.floor(Math.log10(residents)) - 1);
+   return "about " + (Math.round(residents / step) * step).toLocaleString("en");
+ }
++// ON TRIAL (marks): spots the visitor marks to find them again, each with its time on the map. They are no places: they change no average.
++// They stay in this browser, are never sorted or compared, and never travel in a link.
++const MARKS_KEY = settings.storageKey + "-marks";
++let marks = null;                                    // [{ latitude, longitude, name }]
++function keptMarks() {
++  if (marks) return marks;
++  try { marks = JSON.parse(localStorage.getItem(MARKS_KEY) || "[]").filter((mark) => mark && Number.isFinite(mark.latitude) && Number.isFinite(mark.longitude)).map(({ latitude, longitude, name }) => ({ latitude, longitude, name: String(name || "").slice(0, 80) })); } catch (error) { marks = []; }
++  return marks;
++}
++// Another tab may have changed the marks: read them again, or this tab would write its old ones over them. Without storage they stay as they are.
++function readMarksAgain() { let kept = null; try { kept = localStorage.getItem(MARKS_KEY); } catch (error) { /* storage is switched off */ } if (kept === null) return; marks = null; if (state.selection) renderSelection(); else renderMarks(); }
++addEventListener("storage", (event) => { if (event.key === MARKS_KEY) readMarksAgain(); });
++document.addEventListener("visibilitychange", () => { if (!document.hidden) readMarksAgain(); });
++const showsMarks = () => trialChoice("marks") === "on";
++// Zoomed out the page works out no fine tiles: those of the marks in view are asked for.
++const marksInView = () => { if (!showsMarks() || !mapView) return []; const bounds = mapView.map.getBounds(); return keptMarks().filter((mark) => bounds.contains([mark.longitude, mark.latitude])).map((mark) => tiles.at(mark.latitude, mark.longitude)).filter((tile) => tile >= 0); };
++const markAt = (tile) => keptMarks().findIndex((mark) => tiles.at(mark.latitude, mark.longitude) === tile);
++function toggleMark() {
++  const { tile } = state.selection, at = markAt(tile), [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
++  if (at >= 0) marks.splice(at, 1); else marks.push({ latitude, longitude, name: element("selectionName").textContent.slice(0, 80) });
++  try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (error) { /* storage is switched off: they last until the page is closed */ }
++  renderSelection();
++}
++function renderMarks() {
++  if (!tiles || !mapView) return;
++  const shown = showsMarks() ? keptMarks() : [];
++  mapView.setMarks(shown.map((mark) => { const tile = tiles.at(mark.latitude, mark.longitude), value = tile < 0 || !regionMap || !countedJobs.length ? NaN : regionMap.finalValueAt(tile) ?? NaN; return { ...mark, time: value === value ? minutesText(value) : "", colour: value === value ? colourOfValue(value) : "" }; }),
++    (number) => { const mark = marks[number]; selectTapped(mark.latitude, mark.longitude); });
++}
+ function renderSelection() {
++  renderMarks();
+   const card = element("selectionCard"), selection = state.selection;
+   card.hidden = !selection;
+   if (!mapView) return;
+@@ -1026,6 +1056,8 @@ function renderSelection() {
+   const isSpot = Boolean(spot) && tiles.at(spot[0], spot[1]) === selection.tile;
+   if (isSpot && !state.places.length) lines.unshift("<b>Somebody shows you this spot.</b> Search where you start, and you see how long it takes you.");
+   element("spotButton").hidden = trialChoice("look") !== "on" || placeNumber >= 0;      // an own place is not passed on
++  const markButton = element("markButton"), isMarked = showsMarks() && markAt(selection.tile) >= 0;
++  markButton.hidden = !showsMarks() || (placeNumber >= 0 && !isMarked); markButton.textContent = isMarked ? "★ Marked · remove" : "☆ Mark this spot";
+   const whereabouts = whereLineOf(selection.tile);
+   if (whereabouts) lines.unshift("<span id=\"selectionWhere\" class=\"quietText\">" + escapeText(whereabouts) + "</span>");
+   element("selectionValues").innerHTML = lines.join("<br>");
+@@ -1467,6 +1499,7 @@ async function start() {
+   element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
+   element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
+   element("spotButton").onclick = shareSpot;
++  element("markButton").onclick = toggleMark;
+   // With the keyboard (detail 0) the next step after adding a place is the next search.
+   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
+   element("creditsButton").onclick = () => mapView.openCredits();
+diff --git a/web/mapview.js b/web/mapview.js
+index d04b1c0..f986e45 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -204,6 +204,7 @@ export function createMapView(container, handlers) {
+   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
+   map.on("mouseout", () => handlers.onPointLeft());
+   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
++  const markSigns = [];
+   let broughtByPage = false, hereMarker = null;
+   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
+   map.on("moveend", () => handlers.onMoved());
+@@ -442,6 +443,17 @@ export function createMapView(container, handlers) {
+       element.append(stem, badge);
+       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
+     },
++    // ON TRIAL (marks): spots the visitor marked: [{ latitude, longitude, name, time, colour }]. The time is part of the sign, onPick(number) is told of a tap on it.
++    setMarks(marks, onPick) {
++      while (markSigns.length > marks.length) markSigns.pop().remove();
++      marks.forEach((mark, number) => {
++        if (!markSigns[number]) { const button = document.createElement("button"); button.type = "button"; button.className = "markSign"; markSigns[number] = new maplibregl.Marker({ element: button, anchor: "bottom", offset: [0, -3] }).setLngLat([mark.longitude, mark.latitude]).addTo(map); }
++        const sign = markSigns[number].setLngLat([mark.longitude, mark.latitude]), button = sign.getElement(), text = mark.time ? "★ " + mark.time : "★";
++        if (button.textContent !== text) button.textContent = text;
++        button.title = mark.name; button.setAttribute("aria-label", "Marked: " + mark.name + (mark.time ? ", " + mark.time : "")); button.style.borderColor = mark.colour || "";
++        button.onclick = (event) => { event.stopPropagation(); onPick(number); };
++      });
++    },
+     // places: [{ latitude, longitude, label }]
+     // rings: the closed outlines of the places' tiles, or none.
+     setLineBefore(lines) {
+diff --git a/web/settings.js b/web/settings.js
+index 956085a..c5784d1 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -217,6 +217,7 @@ export const TRIALS = [
+   { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "With two or more places, a second view under “Show”." },
+   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
++  { key: "marks", label: "Marking spots", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "Tap a spot and mark it, then another. Change the day or the direction: do you see how their times change?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index 20bfa01..cdde8cf 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -254,3 +254,5 @@ html.night .maplibregl-ctrl-attrib { background: rgba(29, 31, 34, 0.9); color: v
+ 
+ /* ON TRIAL (now): five buttons in the row. */
+ #kindOfDaySwitch:has(button:nth-child(5)) button { padding-left: 2px; padding-right: 2px; }
++/* ON TRIAL (marks): the visitor's own marks, with the time to them; the edge has the colour of the tile. */
++.markSign { height: auto; min-height: 0; padding: 1px 7px; border: 2px solid var(--muted); border-radius: 9px; background: #fff; color: #000; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: pointer; }

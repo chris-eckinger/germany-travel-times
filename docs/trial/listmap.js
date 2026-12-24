@@ -11,10 +11,11 @@ const HOURS = 24;
 // page: what regionmap.js lends:
 //   workers, target(): Map key -> job, searches: Map key -> { identifier, access }, neededChunks(), chunkAt(region, name), workerNumberFor(region)
 //   rowsOf(region): { partOfRow, numberOfRow }, searchWorkerFor(job): Promise of the search worker, stationsReady(), placeOf(tile) -> { chunk, at }
-//   isNeeded(region, name), watchedTiles(), checkDone()
+//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone()
 //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
 export function createListMap(page) {
   let running = null, nextPass = 1, nextList = 1, restTimer = 0, worker = null;
+  const preparing = new Set();                                             // the numbers of the lists the search is still preparing
   const prepared = new Map(), hoursOfTiles = new Map();                    // key -> { list, position } in the search worker; tile -> { mark, of: Map key -> 24 minutes }
   const markOf = (jobs) => jobs.map((job) => job.key + "*" + job.weight).join("\n"), wantedMark = () => markOf([...page.target().values()]);
   const isUpToDate = (chunk, jobs) => Boolean(chunk.sums && chunk.sums.placeCount === jobs.length && jobs.every((job) => chunk.sums.weightOf(job.key) === job.weight));
@@ -40,7 +41,7 @@ export function createListMap(page) {
     }
     let changes = null, signature = ""; const chunks = [];
     for (const [region, name] of page.neededChunks()) {
-      const chunk = page.chunkAt(region, name); if (!chunk || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
+      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
       let own = changesOf(chunk, jobs); if (!own) { chunk.sums = null; own = changesOf(chunk, jobs); }
       const ownSignature = own.map(({ key, change }) => key + "*" + change).join("\n");
       if (!changes) { changes = own; signature = ownSignature; } else if (signature !== ownSignature) continue;
@@ -61,7 +62,7 @@ export function createListMap(page) {
     const first = pass.changes[0].job;
     Promise.all([page.searchWorkerFor(first), page.stationsReady()]).then(([found]) => {
       if (running !== pass || !found) return;
-      if (found !== worker) { worker = found; prepared.clear(); }
+      if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
       prepare(pass);
       for (let number = 0; number < used; number++) {
         workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
@@ -72,7 +73,7 @@ export function createListMap(page) {
   // The search prepares the places it does not know yet; this can go on while the tiles are being sorted.
   function prepare(pass) {
     const unknown = pass.changes.filter(({ key }) => !prepared.has(key)); if (!unknown.length) return;
-    const list = nextList++; unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
+    const list = nextList++; preparing.add(list); unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
     worker.postMessage({ type: "search", identifier: "list " + list, list, direction: unknown[0].job.direction, places: unknown.map(({ key }) => page.accessFor(page.searches.get(key))), selected: [], firstRegions: [], onlyRegions: true });
   }
   function searchParts(pass) {
@@ -89,12 +90,19 @@ export function createListMap(page) {
     for (let number = 0; number < running.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: running.number });
     running = null;
   }
+  // No long list is wanted any more: what the search still prepares for one would keep the next place waiting. What is prepared already stays.
+  function giveUp() {
+    stop();
+    for (const list of preparing) { if (worker) worker.postMessage({ type: "stop", identifier: "list " + list }); for (const [key, own] of prepared) if (own.list === list) prepared.delete(key); }
+    preparing.clear();
+  }
   function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
   function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
 
   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
   function fromSearch(data) {
+    if (data.type === "searched" && data.identifier.startsWith("list ")) preparing.delete(Number(data.identifier.slice(5)));
     if (data.type !== "profiles") return;
     const places = running && running.searches.get(data.identifier); if (!places) return;                          // of a pass that was given up
     const index = places.get(data.place), number = index % running.used;
@@ -126,9 +134,9 @@ export function createListMap(page) {
   }
   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
   return {
-    look, stop, fromSearch, fromWorker,
+    look, stop, giveUp, fromSearch, fromWorker,
     // The search worker has ended: with it goes what it had prepared.
-    forget() { stop(); worker = null; prepared.clear(); clearTimeout(restTimer); },
+    forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
     // For the status line: { places, fraction } while tiles in view are being worked out.
     // For measuring and for finding faults.

@@ -141,8 +141,6 @@ export function createAccumulator(tileCount) {
       }
       if (!places.size) this.reset();
     },
-    // When the tiles are given up: the memory of the sums goes back at once. Nothing can be asked afterwards.
-    release() { release(sums); sums = null; places.clear(); },
     // The value of one tile for the given hour shares, as values() below has it without places ahead.
     valueAt(tile, shares) {
       let sum = 0, counted = 0;

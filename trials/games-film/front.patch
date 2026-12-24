@@ -1,0 +1,170 @@
+diff --git a/web/index.html b/web/index.html
+index 580a6ad..7883a85 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -125,6 +125,7 @@
+   <div id="legendTitle"></div>
+   <div id="legendScale"></div>
+   <div id="legendBefore" hidden></div>
++  <div id="legendFront" hidden></div>
+   <div id="compareLegend" hidden></div>
+   <div id="windowLegend" hidden></div>
+   <div id="legendNote"></div>
+diff --git a/web/main.js b/web/main.js
+index c1aaf99..b08b3f7 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -141,6 +141,51 @@ let alone = null;
+ const MOST_FOR_ALONE = 6;
+ const mayBeAlone = () => trialChoice("alone") === "on" && state.places.length > 1 && state.places.length <= MOST_FOR_ALONE;
+ const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone) ? alone : null);
++// Trial "front": a line where two of the places travel equally long; on either side stands who travels longer. The times are taken every few
++// pixels and smoothed, so that single tiles do not fray the line. Weights play no part: it is about each one's own trip.
++const FRONT_STEP = 9, FRONT_SMOOTH = 3; let frontTimer = 0, frontText = "", frontKeeps = false;
++const frontName = (job) => { const [first, ...rest] = shortNameOf(nameOfJob(job)).split(", "); return !rest.length || rest.join(", ") === first ? first : [first, ...rest].join(", "); };
++const showsFront = () => trialChoice("front") === "on" && !isComparing() && hasValues() && countedJobs.length >= 2 && countedJobs.length <= 6;
++function smoothed(field, wide, high) {
++  let from = field;
++  for (const [alongX, alongY] of [[1, 0], [0, 1], [1, 0], [0, 1]]) { const into = new Float32Array(from.length);
++    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { let sum = 0, count = 0;
++      for (let step = -FRONT_SMOOTH; step <= FRONT_SMOOTH; step++) { const x2 = x + step * alongX, y2 = y + step * alongY; if (x2 < 0 || y2 < 0 || x2 >= wide || y2 >= high) continue; const one = from[y2 * wide + x2]; if (one === one) { sum += one; count++; } }
++      into[y * wide + x] = count > FRONT_SMOOTH ? sum / count : NaN; }
++    from = into; }
++  return from;
++}
++function frontNow() {
++  const map = mapView.map, frame = map.getContainer(), wide = Math.ceil(frame.clientWidth / FRONT_STEP) + 1, high = Math.ceil(frame.clientHeight / FRONT_STEP) + 1, jobs = countedJobs.slice(), parts = partsThatCount();
++  const times = jobs.map(() => new Float32Array(wide * high).fill(NaN));
++  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const { lat, lng } = map.unproject([x * FRONT_STEP, y * FRONT_STEP]), tile = tiles.at(lat, lng); if (!(tile >= 0)) continue; jobs.forEach((job, index) => { times[index][y * wide + x] = regionMap.timeAt(keyOf(job), tile, parts, true); }); }
++  const even = times.map((field) => smoothed(field, wide, high)), lines = [], names = [], toMap = (x, y) => { const { lng, lat } = map.unproject([x * FRONT_STEP, y * FRONT_STEP]); return [lng, lat]; };
++  jobs.forEach((job, own) => {
++    // Above 0: this place travels longest. Two places share one line, so the second needs none of its own.
++    const lead = even[own].map((time, at) => { let other = -Infinity; for (let index = 0; index < jobs.length; index++) if (index !== own) { if (even[index][at] !== even[index][at]) return NaN; other = Math.max(other, even[index][at]); } return time - other; });
++    let isCut = false;
++    for (let y = 0; y + 1 < high; y++) for (let x = 0; x + 1 < wide; x++) {
++      const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], values = corners.map(([cx, cy]) => lead[cy * wide + cx]); if (values.some((value) => value !== value)) continue;
++      const cuts = []; for (let side = 0; side < 4; side++) { const a = values[side], b = values[(side + 1) % 4]; if ((a > 0) === (b > 0)) continue; const share = a / (a - b), [ax, ay] = corners[side], [bx, by] = corners[(side + 1) % 4]; cuts.push(toMap(ax + share * (bx - ax), ay + share * (by - ay))); }
++      if (cuts.length) isCut = true; if (jobs.length === 2 && own) continue; for (let cut = 0; cut + 1 < cuts.length; cut += 2) lines.push([cuts[cut], cuts[cut + 1]]);
++    }
++    // Its name stands on its side, some steps from the line, as near to the middle of the map as it can.
++    if (!isCut) return; let best = Infinity, spot = null; const clear = 6;
++    for (let y = clear + 6; y < high - clear - 6; y++) for (let x = clear + 4; x < wide - clear - 4; x++) { if (!(lead[y * wide + x] > 0)) continue; let isClear = true, isNear = false;
++      for (let turn = 0; turn < 8; turn++) { const dx = [1, 1, 0, -1, -1, -1, 0, 1][turn], dy = [0, 1, 1, 1, 0, -1, -1, -1][turn]; if (!(lead[(y + dy * 3) * wide + x + dx * clear] > 0)) isClear = false; const far = lead[(y + dy * clear) * wide + x + dx * (clear + 4)]; if (far <= 0) isNear = true; }
++      if (!isClear || !isNear) continue; const away = Math.hypot(x - wide / 2, y - high / 2); if (away < best) { best = away; spot = [x, y]; } }
++    if (spot) names.push({ at: toMap(...spot), text: "longer " + (state.direction === "to" ? "to " : "from ") + frontName(job) });
++  });
++  return { lines, names };
++}
++function renderFront() {
++  clearTimeout(frontTimer); if (!mapView || !regionMap) return;
++  if (showsFront() !== frontKeeps) { frontKeeps = showsFront(); regionMap.keepTimes(frontKeeps); }     // the times of the single places stay in memory
++  if (!showsFront()) { if (frontText) { frontText = ""; mapView.setFront([], []); element("legendFront").hidden = true; } return; }
++  frontTimer = setTimeout(() => { if (!showsFront()) { renderFront(); return; } const { lines, names } = frontNow(); mapView.setFront(lines, names);
++    frontText = lines.length ? countedJobs.length === 2 ? "Line: about equally long for both" : "Line: the longest trip changes here" : "Everywhere in view the same place has the longest trip";
++    const line = element("legendFront"); line.hidden = false; line.classList.toggle("noLine", !lines.length); line.innerHTML = '<span aria-hidden="true"></span> '; line.append(frontText); }, 180);
++}
+ function renderAlone() {
+   let row = element("aloneSwitch"); if (!row) { if (!mayBeAlone()) return; row = document.createElement("div"); row.id = "aloneSwitch"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Times of which place"); element("legendTitle").after(row); }
+   row.hidden = !mayBeAlone(); if (row.hidden) return;
+@@ -406,7 +451,7 @@ const OLD_COLOURS_TEXT = " Faded: as before the change.";
+ // While a list is being calculated, the heading says of how many places the map already shows the average.
+ const placesSoFar = () => { const wanted = wantedJobs().length, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < wanted ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
+ function renderLegend() {
+-  renderFilter(); renderAlone();
++  renderFilter(); renderAlone(); renderFront();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+   const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
+   renderCompareLegend(); renderWindowLegend();
+@@ -1459,12 +1504,12 @@ async function openBetween() {
+   regionMap.keepTimes(true);
+   try {
+     const { showTwoAxes } = await import("./two_axes.js");
+-    await showTwoAxes({ map: mapView.map, places: jobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7); return { latitude, longitude }; }), names: jobs.map((job) => job.name), words: state.direction === "to" ? "to" : "from", timeText, onClose: () => regionMap.keepTimes(false), isReady: () => hasValues() && regionMap.state.isDone && placeTimesReady(),
++    await showTwoAxes({ map: mapView.map, places: jobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7); return { latitude, longitude }; }), names: jobs.map((job) => job.name), words: state.direction === "to" ? "to" : "from", timeText, onClose: () => regionMap.keepTimes(showsFront()), isReady: () => hasValues() && regionMap.state.isDone && placeTimesReady(),
+       timesAt: (north, east) => { const tile = tileOf(north, east); if (tile < 0) return null; const average = valueAt(tile, true); if (average === null || average !== average) return average === null ? undefined : null; const times = jobs.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount(), true)); return times.every((time) => time === time) ? times : undefined; },
+       colourAt: (north, east) => SHOWN_COLOURS[colourNumbersOf([valueAt(tileOf(north, east), true)])[0]],
+       choose: (town) => selectPoint(town.latitude, town.longitude, town.name, true),
+       loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
+-  } catch (error) { console.error(error); regionMap.keepTimes(false); note.textContent = "That did not work here."; }
++  } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
+ }
+ // Trial "sights": World Heritage sites (Wikidata, CC0) as stars with the time the map has there, about as exact as the map at this zoom.
+ let sights = null, sightsLoading = null, sightsTimer = 0;
+@@ -1510,11 +1555,11 @@ async function openScale() {
+   regionMap.keepTimes(true);
+   try {
+     const { showToScale } = await import("./to_scale.js"), parts = partsThatCount();
+-    await showToScale({ map: mapView.map, words: state.direction, colourOf, isReady: () => hasValues() && regionMap.state.isDone, onClose: () => regionMap.keepTimes(false),
++    await showToScale({ map: mapView.map, words: state.direction, colourOf, isReady: () => hasValues() && regionMap.state.isDone, onClose: () => regionMap.keepTimes(showsFront()),
+       places: countedJobs.map((job) => { const [latitude, longitude] = tiles.point(job.tile).map((degrees) => degrees / 1e7), key = keyOf(job); return { name: job.name, latitude, longitude,
+         timeAt: (north, east) => { const tile = tiles.at(north, east); if (tile === null || tile === undefined || tile < 0) return NaN; const time = regionMap.timeAt(key, tile, parts, true); if (time === time) return time; return valueAt(tile, true) === null ? undefined : NaN; } }; }),
+       loadTowns: async () => { const found = await downloadJson("towns.json"), list = []; for (const kind of ["cities", "towns"]) { let north = 0, east = 0; found[kind].names.forEach((name, number) => { north += found[kind].steps[2 * number]; east += found[kind].steps[2 * number + 1]; list.push({ name, latitude: north / 1000, longitude: east / 1000, isCity: kind === "cities" }); }); } return list; } });
+-  } catch (error) { console.error(error); regionMap.keepTimes(false); note.textContent = "That did not work here."; }
++  } catch (error) { console.error(error); regionMap.keepTimes(showsFront()); note.textContent = "That did not work here."; }
+ }
+ function switchesChanged() { stopPlaying(); persist(); renderSwitches(); renderLists(); refreshValues(); }
+ 
+diff --git a/web/mapview.js b/web/mapview.js
+index 2978464..cf8dc8c 100644
+--- a/web/mapview.js
++++ b/web/mapview.js
+@@ -91,6 +91,15 @@ export function createMapView(container, handlers) {
+     }
+   }
+   let aboveColours;                                          // the layer of the map style that follows the colours
++  let frontData = null;
++  function addFront() {
++    if (!frontData || !map.getLayer("selection-halo") || map.getSource("front")) return;
++    const named = map.getStyle().layers.find((layer) => layer.type === "symbol" && layer["source-layer"] === "place" && layer.layout && /city/.test(layer.id) && layer.layout["text-font"]);
++    map.addSource("front", { type: "geojson", data: frontData, tolerance: 0 });
++    map.addLayer({ id: "front-edge", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 6 } }, "selection-halo");
++    map.addLayer({ id: "front", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 2.6 } }, "selection-halo");
++    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { "text-color": "#0b0b0b", "text-halo-color": "#ffffff", "text-halo-width": 2.4 } });
++  }
+   // Trial "before": its layers come with the first line, below the chosen tile.
+   function addLineBefore() {
+     if (!lineBeforeData.geometry.coordinates.length || !map.getLayer("selection-halo") || map.getSource("line-before")) return;
+@@ -161,8 +170,8 @@ export function createMapView(container, handlers) {
+       "text-variable-anchor-offset": ["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0], "bottom-right", [-0.3, -0.4], "top-right", [-0.3, 0.4], "bottom-left", [0.3, -0.4], "top-left", [0.3, 0.4]], "text-justify": "auto" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, countries && countries.id);
+   }
+   // After a lost graphics context the map library puts everything back by itself but such a layer.
+-  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
+-  map.on("load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); });
++  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
++  map.on("load", () => { addOwnLayers(); addLineBefore(); addFront(); addSummits(); addGraphicsLayer(); addCover(); });
+   map.once("load", foldCredits);
+ 
+   // The background map. The page works without it, so a failure only switches the note on.
+@@ -456,6 +465,8 @@ export function createMapView(container, handlers) {
+     },
+     // places: [{ latitude, longitude, label }]
+     // rings: the closed outlines of the places' tiles, or none.
++    // Trial "front": the line and, on either side of it, who travels longer.
++    setFront(lines, names) { frontData = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } }, ...names.map((name) => ({ type: "Feature", properties: { text: name.text }, geometry: { type: "Point", coordinates: name.at } }))] }; const source = map.getSource("front"); if (source) source.setData(frontData); else addFront(); },
+     setLineBefore(lines) {
+       lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
+       const source = map.getSource("line-before"); if (source) source.setData(lineBeforeData); else addLineBefore();
+diff --git a/web/settings.js b/web/settings.js
+index 3a5e27a..ea98cf0 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -223,6 +223,7 @@ export const TRIALS = [
+   // Third list, by theme (trials/interface/third-list.md).
+   { key: "marks", label: "Marking spots", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "Tap a spot and mark it, then another. Change the day or the direction: do you see how their times change?" },
+   { key: "alone", label: "One place alone", options: [{ key: "off", label: "Off" }, { key: "on", label: "Buttons above the colours" }], default: "off", look: "With two to six places: press one of the names above the colours, then All. Is it clear whose times the map shows?" },
++  { key: "front", label: "Who travels longer?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A line where both travel equally long" }], default: "off", look: "Add two places far apart. Can you say who has the longer trip on each side of the line? Then add a third place." },
+   { key: "between", label: "Towns between two places", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "scale", label: "Places at the same scale", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "around", label: "The area around a spot", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "button in the card" }] },
+diff --git a/web/style.css b/web/style.css
+index dca3722..027780d 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -269,3 +269,7 @@ body.loudMainTime .daypartTime b { font-weight: 400; color: var(--ink); }
+ #aloneSwitch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+ html.night :is(.markSign, #aloneSwitch button) { background: #1d1f22; color: var(--ink); }
+ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; }
++/* ON TRIAL (front) */
++#legendFront { font-size: 12px; margin-top: 4px; }
++#legendFront span { display: inline-block; width: 22px; height: 0; border-top: 3px solid #0b0b0b; box-shadow: 0 0 0 1.5px #fff; vertical-align: middle; margin-right: 4px; }
++#legendFront.noLine span { display: none; }

@@ -7,8 +7,8 @@ let failed = 0, count = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
 // atStart: missing from the beginning; twice: still missing at the first "Try again", after which the page loads itself afresh.
 const CASES = [
-  { name: "timetables", files: /\/data\/regions-/ }, { name: "tiles", files: /\/regions-[^/]*\/[abc]-/ }, { name: "tiles, twice", files: /\/regions-[^/]*\/[abc]-/, twice: true },
-  { name: "calculation program", files: /\/tiles\.wasm/, atStart: true }, { name: "first file of the page", files: /\/manifest\.json/, atStart: true }];
+  { name: "timetables", files: /\/data\/regions-/ }, { name: "tiles", files: /\/(regions-[^/]*|tiles)\/[abc]-/ }, { name: "tiles, twice", files: /\/(regions-[^/]*|tiles)\/[abc]-/, twice: true },
+  { name: "calculation program", files: /\/tiles[^/]*\.wasm/, atStart: true }, { name: "first file of the page", files: /\/manifest\.json/, atStart: true }];
 (async () => {
   const server = await serve(folder), browser = await playwright.chromium.launch();
   for (const { name, files, atStart, twice } of CASES) {

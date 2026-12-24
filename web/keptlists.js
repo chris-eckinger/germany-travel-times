@@ -4,8 +4,10 @@
 // One entry per list: places with their weights, direction, day and ticket together make its name. Its pieces are the sums of one class of
 // one region each, packed by a tile worker (packSums), without any loss. They are read in one go (a few MB) and unpacked when they come into view. What is
 // worked out later in the same list is added to the entry once the map has been quiet for a moment.
+import { sendThrough } from "./data.js";
 import { inflate, sizeOf } from "./keptsearches.js";
-const LARGEST_ENTRY = 40e6, LARGEST_ENTRY_ON_PHONES = 15e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 800;
+// All of Germany with its surroundings, as a phone shows them, takes 17 MB with 49 places.
+const LARGEST_ENTRY = 40e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 3000;            // WebKit takes 1 to 2.5 s for the answer while the page starts
 // Names that begin like this are lists; keptsearches.js counts them apart.
 export const LIST_MARK = "list|";
 
@@ -16,7 +18,7 @@ export const LIST_MARK = "list|";
 export function createKeptLists(page) {
   let list = null, quietTimer = 0, nextRequest = 1, nextWorker = 0;
   const requests = new Map();                          // number -> resolve
-  const idOf = (region, name) => region + name, limit = page.isPhone ? LARGEST_ENTRY_ON_PHONES : LARGEST_ENTRY;
+  const idOf = (region, name) => region + name;
   const ask = (message, handed) => new Promise((resolve) => { requests.set(nextRequest, resolve); page.workers[nextWorker++ % page.workers.length].postMessage({ ...message, request: nextRequest++ }, handed || []); });
   const signatureOf = (jobs) => jobs.map((job) => job.key + "*" + job.weight).sort().join("\n");
 
@@ -86,7 +88,7 @@ export function createKeptLists(page) {
         const chunk = page.chunkAt(region, name); if (!isCurrent()) return; if (!chunk || !page.hasSums(chunk) || !chunk.geometry) continue;
         const { sums, places } = chunk.sums.content(), copy = sums.slice(), gaps = own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours }));
         const { packed } = await ask({ type: "packSums", sums: copy, gaps }, [copy.buffer]);
-        if (list !== own || own.clears !== page.clears()) return;
+        if (list !== own || own.clears !== page.clears()) return; if (!packed) continue;             // not kept, but nothing else is lost
         own.pieces.set(id, { region, name, packed }); own.isChanged = true;
       }
       if (!own.isChanged || !isCurrent()) return;
@@ -105,7 +107,7 @@ export function createKeptLists(page) {
     if (!copies.length && !own.isChanged) return;
     const places = placesOf(own); if (!places) return;
     for (const { region, name, sums, gaps } of copies) {
-      const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return;
+      const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return; if (!packed) continue;
       own.pieces.set(idOf(region, name), { region, name, packed }); own.isChanged = true;
     }
     await store(own, [], places);
@@ -114,7 +116,7 @@ export function createKeptLists(page) {
   async function store(own, seen, places = placesOf(own)) {
     // What was in view last stays; what was seen longest ago goes when the entry gets too large.
     for (const id of seen.reverse()) { const piece = own.pieces.get(id); if (piece) { own.pieces.delete(id); own.pieces.set(id, piece); } }
-    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += sizeOf(piece.packed); if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
+    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += sizeOf(piece.packed); if (bytes > LARGEST_ENTRY) break; chosen.push(piece); } chosen.reverse();
     if (!places) return;
     own.isChanged = false;
     if (chosen.length) await page.store().keep(own.name, chosen.map((piece) => piece.packed), { signature: own.signature, chunks: chosen.map(({ region, name }) => [region, name]), places });
@@ -147,7 +149,7 @@ export async function packSums({ sums, gaps }) {
     if (isWhole) { const hour = at % HOURS, expected = (hour ? sums[at - 1] : 0) + (at >= HOURS ? sums[at - HOURS] - (hour ? sums[at - HOURS - 1] : 0) : 0), step = sums[at] - expected; value = (step << 1) ^ (step >> 31); }
     planes[at] = value; planes[count + at] = value >>> 8; planes[2 * count + at] = value >>> 16; planes[3 * count + at] = value >>> 24;
   }
-  return new Uint8Array(await new Response(new Blob([head, planes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  return new Uint8Array(await new Response(sendThrough(new CompressionStream("deflate-raw"), head, planes)).arrayBuffer());
 }
 export async function unpackSums(packed) {
   const buffer = await inflate(packed), [tiles, places, total, isWhole] = new Uint32Array(buffer, 0, 4), head = 4 * (4 + places + 2 * total), count = tiles * HOURS;

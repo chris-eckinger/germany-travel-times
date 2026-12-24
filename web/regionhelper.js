@@ -2,7 +2,7 @@
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
 import { settings } from "./settings.js";
-import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data.js";
+import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release, releaseDataFile } from "./data.js";
 import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
 import { withWalks } from "./regions.js";
@@ -17,7 +17,8 @@ function putBytes(values) { const at = allocate(values.length); new Uint8Array(e
 function check(result) { if (result < 0) throw new Error(result === -1 ? "The device has too little memory for this calculation" : "The timetable of a region could not be used (" + result + ")"); return result; }
 
 async function unpackOne(file) {
-  const reader = new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
+  const packed = await fetchDataFile(file), blob = new Blob([packed]); releaseDataFile(file, packed);        // the blob has a copy
+  const reader = blob.stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
   let length = 0;
   for (;;) { const { done, value } = await reader.read(); if (done) return { pieces, length }; pieces.push(value); length += value.length; }
 }
@@ -25,7 +26,7 @@ async function unpackOne(file) {
 // A region whose walks lie in a file of their own has two names, "file walks" (regions.js).
 async function unpack(files) {
   const [timetable, walks] = await Promise.all(files.split(" ").map(unpackOne)); if (!walks) return timetable;
-  const whole = new Uint8Array(walks.length); let at = 0; for (const piece of walks.pieces) { whole.set(piece, at); at += piece.length; }
+  const whole = new Uint8Array(walks.length); let at = 0; for (const piece of walks.pieces) { whole.set(piece, at); at += piece.length; release(piece); }
   return withWalks(timetable.pieces, whole);
 }
 
@@ -273,6 +274,7 @@ const jobs = {
 // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
 // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
 let earlier = Promise.resolve();
+onLoading((loaded) => self.postMessage({ loaded }));
 self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
 async function work(data) {
   try {

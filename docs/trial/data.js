@@ -17,6 +17,10 @@ export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a, 
 export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
 // listener(true) when everything under way has only trickled for long, listener(false) when that is over.
 export function onTrickling(listener) { tellTrickling = listener; }
+// listener(bytes) with what has arrived since the last call, a few times a second while something is loading: so the page can say so.
+let tellLoading = null, untold = 0, tellTimer = null;
+export function onLoading(listener) { tellLoading = listener; }
+function countBytes(bytes) { untold += bytes; if (tellLoading && !tellTimer) tellTimer = setTimeout(() => { tellTimer = null; tellLoading(untold); untold = 0; }, 300); }
 // The speed over the last seconds, or null while the request is younger than that.
 function recentSpeed(run) {
   const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
@@ -51,7 +55,7 @@ function request(address, options) {
         restartClock();
         const { done, value } = await reader.read();
         if (done) break;
-        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
+        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
       }
       if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
       const bytes = new Uint8Array(length);
@@ -159,6 +163,14 @@ export async function removeOutdatedDataFiles(manifest, countryFiles) {
   if (!cache) return;
   const reader = manifest.prestored && manifest.prestored.reader, current = new Set([...dataFilesOf(manifest), ...(reader ? [reader.file] : []), ...(countryFiles || [])].map((file) => new URL(file, import.meta.url).href));
   try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
+}
+
+// The same for the map by regions: keeps only the files named here (paths relative to the page). What lies in estimate/ is left alone.
+export async function keepOnlyDataFiles(files) {
+  const cache = await openDataCache(); if (!cache) return 0;
+  const current = new Set(files.map((file) => new URL(file, import.meta.url).href)); let removed = 0;
+  try { for (const request of await cache.keys()) if (!current.has(request.url) && !request.url.includes("/estimate/")) { await cache.delete(request); removed++; } } catch (error) { /* not important */ }
+  return removed;
 }
 
 // Reads the header and the directory of a container. Returns { header, streams: name -> { type, count, offset, storedBytes } }.
