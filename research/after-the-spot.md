@@ -178,7 +178,7 @@ On the page itself the street stays. The town is kept beside the place in the br
 - **"Copy as text"** still uses the street wherever it names a place.
 - Real answers of the search service were not tried: it cannot be reached from here.
 
-**Why a tapped spot does not keep the name of its nearest stop.** That name gives away much, in cities even more than in the country.** Residents who remain (median, and lowest tenth of the homes):
+**Why a tapped spot does not keep the name of its nearest stop.** That name gives away much, in cities even more than in the country. Residents who remain (median, and lowest tenth of the homes):
 
 | Home | The marker's field of 2 km alone | Field and stop name together | Called after a street (rough count by word endings) |
 |---|---|---|---|
