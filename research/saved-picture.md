@@ -31,7 +31,7 @@ Eight fresh language-model helpers, **not people**, each with one picture and no
 
 ## What the changes do not solve
 
-- **Brown:** in both versions readers wondered for a moment whether the reddish-brown middle of Germany means "more than 24 h". All worked it out. The colour scale is decided, so this is only noted.
+- **Brown:** in both versions readers wondered for a moment whether the reddish-brown middle of Germany means "more than 24 h". They settled on the right answer, but mostly only 55 to 65% sure. The colour scale is decided, so this is only noted.
 - **Pale lilac (6–8 h) looks "lighter, so better"** or like lakes, to six of eight at first. Same remark.
 - **All four in the group ask Lena "how long would each of us need?"** The picture cannot say so, on purpose: no single person's times are shared.
 - **They do not know whether the address opens their map.** It does not, also on purpose: no places in links.
