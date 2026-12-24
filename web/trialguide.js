@@ -15,7 +15,7 @@ const TOWNS = {
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
-  newdesign: { places: ["Göttingen", "Praha"], point: ".nd-lines" },
+  newdesign: { places: ["Kassel", "Leipzig", "Hannover"], point: ".nd-lines" },
   night: { places: ["Praha"], tap: [[15.77, 50.03]], point: CARD },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
   level: { places: [], now: "Your places are kept.", point: "#placesSection", needs: { most: 0 } },

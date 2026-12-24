@@ -111,7 +111,8 @@ function renderDaySlider() {
 // were. state.when: what was chosen in it, { hours } or { own: true } for the visitor's own parts; null: what follows from the parts, else its start setting.
 let whenAside = null, whenWanted = null, whenTimer = 0, picker = null;
 // Trial "newdesign": what lies around the map is put together by newdesign.js; it moves the elements of this page and uses what is handed over in designParts().
-let design = null;
+let design = null, placesAsked = null;                    // placesAsked: "three" or "none" from a link, for trying the design without touching the visitor's own places
+const designStands = () => document.documentElement.classList.remove("designComing");
 const whenIsOn = () => Boolean(design) || trialChoice("when") === "on" || trialChoice("whenplace") === "inside";
 const usualDayparts = () => (whenAside ? WHEN_DAYPARTS : DEFAULT_DAYPARTS), visitorsDayparts = () => (whenAside || state).dayparts.filter((daypart) => !daypart.isNow);
 function endWhen() {
@@ -994,7 +995,7 @@ function renderPlaces() {
     : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile the travel time to your places, or from them.");
   element("weightsHint").hidden = !hasOwnPlaces() || state.places.length < (isTidy() ? 2 : 1);
   const held = element("heldBackNote"); held.hidden = !heldBack;
-  renderAwayNote(); if (design) design.placesDrawn();
+  renderAwayNote(); if (design) { design.placesDrawn(); if (state.places.length) designStands(); }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1183,6 +1184,7 @@ const isTrialOption = (entry, key) => entry.options.some((option) => option.key 
 function readTrials() {
   const parts = new URLSearchParams(location.hash.slice(1));
   let kept = { ...trial.choices, byHand: [...trial.byHand] };
+  placesAsked = ["three", "none"].find((one) => one === parts.get("places")) || null;
   try { kept = Object.assign({}, kept, JSON.parse(localStorage.getItem(TRIALS_KEPT) || "{}")); } catch (error) { /* no storage: what this page knows */ }
   trial.byHand = new Set(Array.isArray(kept.byHand) ? kept.byHand : trial.byHand);
   const named = parts.has("trials") ? TRIALS.filter((entry) => isTrialOption(entry, parts.get(entry.key))) : [];
@@ -1235,7 +1237,7 @@ function renderStrip() {
 }
 // Closed in this tab, it does not come back when the page is only loaded again.
 const STRIP_CLOSED = TRIALS_KEPT + "-closed", stripWasClosed = () => { try { return performance.getEntriesByType("navigation")[0].type === "reload" && sessionStorage.getItem(STRIP_CLOSED) === location.hash; } catch (error) { return false; } };
-function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { keys: trial.linked, at: 0, isBusy: false } : null; renderStrip(); }
+function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { keys: trial.linked, at: 0, isBusy: false } : null; renderStrip(); if (design && placesAsked) showGuide("newdesign", placesAsked); }
 function pointAt(selector) {
   for (const one of document.querySelectorAll(".pointedAt")) one.classList.remove("pointedAt");
   const target = selector && document.querySelector(selector); if (!target) return;
@@ -1250,8 +1252,8 @@ function endGuide() {
   renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
 }
 // Example places instead of the visitor's own, the trial switched on, and what is new outlined.
-async function showGuide(key) {
-  const guide = GUIDES[key], entry = TRIALS.find((one) => one.key === key), run = (guideRun = {}), isOver = () => guideRun !== run, pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+async function showGuide(key, asked = null) {
+  const guide = asked === "none" ? { places: [] } : asked ? { places: GUIDES[key].places } : GUIDES[key], entry = TRIALS.find((one) => one.key === key), run = (guideRun = {}), isOver = () => guideRun !== run, pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
   if (!guide || !searchIsReady) return;
   if (!strip || !strip.keys.includes(key)) strip = { keys: [key], at: 0, isBusy: false };
   strip.isBusy = true; renderStrip(); showFinderNote("");
@@ -2093,7 +2095,7 @@ function whenSearchIsReady(run) {
 }
 function searchCanStart() {
   if (searchIsReady) return;
-  searchIsReady = true;
+  searchIsReady = true; designStands();
   if (new URLSearchParams(location.hash.slice(1)).has("trials") && !stripWasClosed()) tellTrials();
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
@@ -2697,7 +2699,7 @@ function designParts() {
 }
 async function start() {
   globalThis.travelTimesRuns = true;                 // the loader in index.html looks for it: this file is there to its end
-  readTrials(); if (trialChoice("newdesign") === "on") design = await (await import("./newdesign.js")).createDesign(designParts()); prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
+  readTrials(); if (trialChoice("newdesign") === "on") design = await (await import("./newdesign.js")).createDesign(designParts()); else designStands(); prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
@@ -2741,7 +2743,7 @@ async function start() {
 
   // The map opens where the places are, or on all countries, so that the first tiles loaded are those in view.
   mapView.map.setMinZoom(settings.leastZoom);
-  const places = keptPlacePoints(true);
+  const places = keptPlacePoints(true); if (!places.length && !linkInAddress()) designStands();
   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
   else if (cameBack) mapView.map.jumpTo({ center: cameBack.center, zoom: cameBack.zoom });
   else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: design ? design.padding(80) : 80, maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else if (wantsExample()) showExampleView(); else showAllCountries();

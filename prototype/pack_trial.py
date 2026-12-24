@@ -57,6 +57,7 @@ def change(old, new):
 change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', ""); change("<title>[^<]*</title>", '<title>Travel Times: trial</title>\n<meta name="robots" content="noindex">')
 change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
+change("germany-travel-times-v1-trials", "travel-times-trial-v1-trials")
 (target / "index.html").write_text(page)
 for name in ("style.css", "newdesign.css", "overview.json", "lists.json", "listtowns.json", "alltowns.json", "cities.json"): shutil.copyfile(web / name, target / name)
 # The program for the tiles is named by its content: a page of before and a page of now never get each other's.

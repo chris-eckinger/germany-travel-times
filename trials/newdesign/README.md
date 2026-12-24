@@ -3,6 +3,7 @@
 Where from? When? How? Which areas? Each line opens its setting; the map answers at once and "Done" only closes. Off by default.
 
 - On: `docs/trial/index.html#trials=1&newdesign=on`, or in the list of trials (the page loads again). Off: the same with `newdesign=off`.
+- To try it without touching one's own places: `#trials=1&newdesign=on&places=three` opens Kassel, Leipzig and Hannover, `&places=none` the empty page. "Back to my places" ends that.
 - `web/newdesign.js` and `web/newdesign.css`: the frame, the words of the lines, the small state on a phone, the "i" with the sources, the list of gaps. Both are loaded only while the trial is on. The module moves the elements of the present page under the line they belong to, so everything they do stays as it is.
 - `web/newpicker.js`: the reworked trip picker with one row of hours, the slider "Time range" and the signs for the parts of the day.
 - `web/main.js` calls the design where `design` is not null, and hands over what it needs in `designParts()`. Nothing else knows about it.
