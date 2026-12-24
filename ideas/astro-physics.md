@@ -69,6 +69,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **63. The map on paper** | printed finding charts, which must carry scale and marks to be of use at the telescope | **A fault of today's page, repair ready.** Whoever prints the page gets the menu, a legend without colours and a white hole for the map. With one small file the sheet shows map, place, scale, legend and date; nothing changes on the screen |
 | **64. First light** | a new telescope is tried out in a fixed order before anybody observes with it | **Three faults found, repair ready.** An iPhone opened sideways gets a laptop's limits (200 instead of 8 MB kept, three helpers instead of two); its menu has 22 pixels left; with Windows' high contrast the legend has no colours. Translation and the back button are fine |
 | **65. The epoch** | every star catalogue says for which date its positions hold | **A pattern found, one line suggested.** In Germany 25 and 26 December and 1 January run like a Sunday; 24 and 31 December like a Saturday until about 15:00, then the buses thin out. The page does not say this near the map |
+| **66. The mirror test** | null tests: a comparison whose result must be zero; turned round, the motions of the stars should look the same | **Passed: the timetables are sound.** Trains need the same time there and back, apart from reasons one can name. A bus that crawls one way only: about 0.1% of the trips in Germany, few in most countries. Four stops are worth a look |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2184,6 +2185,44 @@ So nothing stops altogether: in the evening of the 24th about every third bus is
 
 **Verdict.** Small and cheap; useful on about ten days a year. Not built.
 
+## 66. The mirror test: is the way back as long as the way there? (passed; four stops worth a look)
+
+**Principle.** A null test compares two things whose difference has to be zero; whatever is left over is an error or a discovery, and nobody has to know beforehand which error to look for. Two points from [Bayer and Spergel 2026](https://arxiv.org/abs/2610.40167) (main text read in large parts): averages hide errors that come and go, so keep every single measurement; and a symmetry can be the reference. They turn the motions of stars towards and away from the centre of the Milky Way round and see where the picture no longer fits.
+
+**Here.** The project already compares both directions of its own calculation (`checks/symmetry.mjs`). The timetables themselves were not mirrored yet: idea 56 looks for rides that are too quick, idea 31 counts the trips there and back.
+
+**Trial** (`mirror.py`, `mirror_slow.py`; Monday to Thursday, 22 countries, only the files already in the project). For all neighbouring stops with at least 4 rides each way: the middle time there against the middle time back.
+
+| Country, trains | Pairs | Same to half a minute | 5 minutes or more apart |
+|---|---|---|---|
+| Germany | 6,999 | 52% | 46 |
+| Great Britain | 3,365 | 48% | 35 |
+| France | 3,188 | 55% | 23 |
+| Czechia | 2,856 | 50% | 1 |
+| Spain | 1,434 | 49% | 56 |
+| Netherlands | 575 | 56% | 1 |
+
+The largest differences among the trains look like real ones: rack railways up and down (Brocken, Wendelstein, Zugspitze), and reserve before a large station (Alicante, Zaragoza, Gothenburg). They were judged by their names and distances, not looked up one by one.
+
+**Buses that crawl one way only.** Up to 2.5 km, back in at most 5 minutes, there at least 8 minutes longer: 1,240 of Germany's 848,342 trips, 1,286 of France's 324,233, 740 of Great Britain's 435,058, 643 of Norway's 73,815, 509 of Sweden's 130,445. In a third to a half of them in several countries it is the trip's last ride, where a reserve is usual.
+
+**Where it comes together:**
+
+| From, to | Rides a day | There | Back |
+|---|---|---|---|
+| Skellefteå, hospital to centre (0.4 km) | 94 of 147 | 12 to 13 min | under 1 |
+| Tours, Joué H. de Ville to Debrou (0.8 km) | 71 of 71 | 20 | 1 |
+| Amsterdam, Leidseplein to Elandsgracht (0.7 km) | 52 much slower than the rest | 11 | 2 |
+| Remscheid, Hütz to Hölterfeld (0.4 km) | 40 of 40 | 10 | under 1 |
+
+My reading: the bus waits at the main stop, and the file counts the wait as driving. Then whoever gets off there arrives 10 minutes too late on our map. In Joué it may be building work. **Neither was checked with the operators.** Salzwedel's call buses have 30 minutes for 200 metres; there the minutes are only a frame.
+
+**Would a visitor notice it, and miss it?** Hardly: these stops lie a few minutes' walk apart, and only those who ride on to exactly that stop are concerned.
+
+**Where it breaks down.** Hills, one-way streets and loops make real differences. A fault that is the same in both directions stays unseen. Pairs with fewer than 4 rides each way are left out.
+
+**Verdict.** No repair needed; good news about the timetables. As a check before publishing it would take under a minute per country, but idea 56 finds more that matters.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2247,6 +2286,8 @@ So nothing stops altogether: in the evening of the 24th about every third bus is
 | Coccaro, Schiavi, Zaio 2026, filtering hits ([2604.11648](https://arxiv.org/abs/2604.11648)) | in full | idea 54 |
 | Rahab Lacroix and others 2026, telescope nights ([2603.18730](https://arxiv.org/abs/2603.18730)) | in full | idea 55 |
 | Bucur 2022, constellation line figures ([2110.12329](https://arxiv.org/abs/2110.12329)) | introduction and first results | no trial: pictures of this kind exist here and on other branches |
+| Bayer and Spergel 2026, null tests on many measurements ([2610.40167](https://arxiv.org/abs/2610.40167)) | main text in large parts | idea 66 |
+| Gilly and Cranmer 2025, making the faint corona visible ([2511.02798](https://arxiv.org/abs/2511.02798)) | abstract | no trial: it changes the colours of the picture, and the colour scale stays |
 | Graciá-Carpio, Wetzstein, Roussel 2015, maps without stripes ([1512.03252](https://arxiv.org/abs/1512.03252)) | in full | idea 56 |
 | Redelmeier, Staples 2024, fatal crashes around the eclipse of 2017 ([PMC10964155](https://pmc.ncbi.nlm.nih.gov/articles/PMC10964155)) | text in full, figures not | idea 57: leave a margin |
 | Instituto Geográfico Nacional, eclipse of 2 August 2027 ([page](https://astronomia.ign.es/en/web/guest/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | text in full, table of municipalities not | idea 57: check of the shadow |
@@ -2403,6 +2444,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `print.js`, `trials/printing/printing.patch` | 63: prints the page to PDF as it is; the repair with its check |
 | `first_light.js`, `phone_rule.js`, `trials/first-light/first-light.patch` | 64: phone sideways, high contrast, translation, back button, limits by device; the repair |
 | `holiday.py`, `holiday_hours.py` | 65: which kind of day a holiday follows; trips per hour on Christmas Eve |
+| `mirror.py`, `mirror_slow.py` | 66: ride times there and back; buses that crawl one way only |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
