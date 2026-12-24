@@ -1348,8 +1348,32 @@ function placesChanged() { heldBack = false; if (example && !state.places.includ
 // ---------------------------------------------------------------------------------------------------------------------
 // Selecting a tile
 
-function nameOfTile(tile) {
-  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile), name = tiles.stationName(tile);
+// A main station is what a visitor means who taps on it, whatever stop leads the list of its tile: within STATION_REACH metres of the tap (without one, of the middle of the tile) the train
+// station with the most trains gives the name, less so the farther it lies; one with few trains does not. The small lists of the search hold all that is needed.
+const STATION_REACH = 300, STATION_TRAINS = 30, STATION_CELL = 1e5;      // metres, trains a weekday, 1e-7 degrees
+let trainStations = null, trainStationsLoading = false; const stationsByCell = new Map(), stationNearTile = new Map();
+function bringTrainStations() {
+  if (trainStationsLoading) return; trainStationsLoading = true;
+  loadTrainStations().then((list) => {
+    for (let station = 0; station < list.count; station++) if (list.trains[station] >= 8 * Math.log2(STATION_TRAINS + 1)) {
+      const cell = Math.floor(list.latitudeE7[station] / STATION_CELL) + "," + Math.floor(list.longitudeE7[station] / STATION_CELL); if (stationsByCell.has(cell)) stationsByCell.get(cell).push(station); else stationsByCell.set(cell, [station]);
+    }
+    trainStations = list; nameSelection(); renderSelection(); namePlaces();
+  }).catch(() => { trainStationsLoading = false; /* the names of the stops stay; the next tap asks again */ });
+}
+function mainStationAt(tile, spot) {
+  if (!trainStations) return "";
+  const known = spot ? undefined : stationNearTile.get(tile); if (known !== undefined) return known;
+  const [latitude, longitude] = spot ? [spot.latitude * 1e7, spot.longitude * 1e7] : tiles.point(tile), narrower = Math.cos(latitude / 1e7 * Math.PI / 180), row = Math.floor(latitude / STATION_CELL), column = Math.floor(longitude / STATION_CELL); let best = -1, most = 0;
+  for (let north = -1; north <= 1; north++) for (let east = -1; east <= 1; east++) for (const station of stationsByCell.get((row + north) + "," + (column + east)) || []) {
+    const metres = Math.hypot(trainStations.latitudeE7[station] - latitude, (trainStations.longitudeE7[station] - longitude) * narrower) * 0.01112, weight = 2 ** (trainStations.trains[station] / 8) / (1 + (metres / 120) ** 2);
+    if (metres <= STATION_REACH && weight > most) { best = station; most = weight; }
+  }
+  const name = best < 0 ? "" : placeNameOf(trainStations, best); if (spot) return name;
+  if (stationNearTile.size > 5000) stationNearTile.clear(); stationNearTile.set(tile, name); return name;
+}
+function nameOfTile(tile, spot) {
+  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile), name = mainStationAt(tile, spot) || tiles.stationName(tile);
   if (name) return "Near " + name;
   return stations && station >= 0 ? "Near " + placeNameOf(stations, station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
 }
@@ -1357,7 +1381,7 @@ function nameOfTile(tile) {
 const isCoordinates = (name) => /^\d+\.\d{4}° N, -?\d+\.\d{4}° [EW]$/.test(name);
 function namePlaces() {
   let isChanged = false;
-  const rename = (place, tile) => { if (!isCoordinates(place.name) || tile < 0) return; bringNameOf(tile); const station = stations ? tiles.firstStation(tile) : -1, name = tiles.stationName(tile) || (station >= 0 ? placeNameOf(stations, station) : ""); if (name) { place.name = name.slice(0, 80); isChanged = true; } };
+  const rename = (place, tile) => { if (!isCoordinates(place.name) || tile < 0) return; bringNameOf(tile); const station = stations ? tiles.firstStation(tile) : -1, name = mainStationAt(tile) || tiles.stationName(tile) || (station >= 0 ? placeNameOf(stations, station) : ""); if (name) { place.name = name.slice(0, 80); isChanged = true; } };
   for (const place of state.places) rename(place, place.tile);
   for (const list of state.ownLists) if (!list.isAway) for (const place of list.places) if (isCoordinates(place.name)) rename(place, tiles.ofIdText(place.identifierText));
   if (isChanged) { persist(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStatus(); renderLegend(); renderSelection(); }
@@ -1384,7 +1408,7 @@ function whereLineOf(tile) {
   return Math.round(chosen.distance) + " km " + COMPASS[Math.round(Math.atan2(chosen.east, chosen.north) / (Math.PI / 4) + 8) % 8] + " of " + chosen.name;
 }
 // The name of a chosen point comes with its tile and with the names of the stations.
-function nameSelection() { const { selection } = state; if (selection && !selection.named) selection.name = nameOfTile(selection.tile); }
+function nameSelection() { const { selection } = state; if (selection && !selection.named) selection.name = nameOfTile(selection.tile, selection); }
 // The small file of names of the tile's region is asked for by stationName; the names of all stations only where there is none.
 function bringNameOf(tile) { if (tiles.stationName(tile) === undefined) loadStationNames(); }
 // Without a place yet and far out, where a fingertip covers whole regions, a tap by finger comes closer instead of choosing a tile. A mouse has seen the tile before it clicks.
@@ -1425,9 +1449,9 @@ async function selectPoint(latitude, longitude, name, moveMap) {
   if (point !== latestPoint) return false;
   const tile = tiles.at(latitude, longitude);
   if (tile < 0) { showFinderNote("No travel times here: this spot is on water, or in an area this page has no timetables for."); return false; }
-  state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude }; noteTapped(state.selection);
+  state.selection = { tile, name: name || nameOfTile(tile, { latitude, longitude }), named: Boolean(name), latitude, longitude }; noteTapped(state.selection);
   if (moveMap) showTile(tile);
-  showValues(true); bringNameOf(tile);
+  showValues(true); bringNameOf(tile); bringTrainStations();
   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
   return true;
 }
@@ -1558,7 +1582,7 @@ function changesLineOf(tile) {
   const parts = partsThatCount(), jobs = [...then.keys()], all = jobs.reduce((sum, job) => sum + job.weight, 0), valueOf = (timeOf) => (longestShown() ? Math.max(...jobs.map(timeOf)) : quickestShown() ? Math.min(...jobs.map(timeOf)) : jobs.reduce((sum, job) => sum + timeOf(job) * job.weight, 0) / all);
   const value = valueOf((job) => regionMap.timeAt(keyOf(job), tile, parts)), difference = Math.round(value) - Math.round(valueOf((job) => then.get(job))), isEqual = Math.abs(difference) <= (value < settings.shortAverage ? settings.equalMinutesWhenShort : settings.equalMinutes);
   if (difference !== difference) return "";
-  const name = (tappedBefore.named ? tappedBefore.name : nameOfTile(tappedBefore.tile)).replace(/^Near /, ""), isSameName = name === state.selection.name.replace(/^Near /, "");
+  const name = (tappedBefore.named ? tappedBefore.name : nameOfTile(tappedBefore.tile, tappedBefore)).replace(/^Near /, ""), isSameName = name === state.selection.name.replace(/^Near /, "");
   return "<span class=\"changesLine\">" + (longestShown() ? "Longest trip " : quickestShown() ? "Quickest place " : "On average ") + (isEqual ? "about equal to " : lessOrMore(difference) + " than ") + (isSameName ? "the spot before" : escapeText(name) + ", tapped before") + ":</span>";
 }
 // The card says only what is unusual here; the rest stands behind "More": on a phone for this spot only, on a laptop until "Less" is pressed.
