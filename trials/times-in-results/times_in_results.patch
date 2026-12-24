@@ -11,7 +11,7 @@ index 8120997d..c62c4765 100644
  - **Trial "engines" (`#trials=1&engines=place` or `engines=together`):** from three places to calculate on, one engine per place within `engineLimitOf`, instead of one for every two. `place`: two load at the start and the others when the first place has its colours in view; `together`: all load at once. `docs/speed-test/all.html` measures both beside the page's own rule.
  - **How trials behave:** every choice takes effect at once, by switch or by a link in an open tab (only `everywhere` loads the page again). A link changes only the trials it names, so links add up. The choice stays in this browser until "Reset trials"; "Copy link" never carries it.
 diff --git a/web/main.js b/web/main.js
-index 7d185350..8c976dd9 100644
+index d74a5253..bb54554a 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -276,7 +276,7 @@ function showValues(quietly) {
@@ -32,7 +32,7 @@ index 7d185350..8c976dd9 100644
    if (!quietly && !isPainted && regionMap.state.isDone) { isPainted = true; renderStatus(); }
  }
  // Trial "summits": the minutes of the view, average or longest trip as chosen, at places that stand out. None while the map shows a comparison or
-@@ -1201,17 +1201,41 @@ function searchCanStart() {
+@@ -1217,17 +1217,41 @@ function searchCanStart() {
    const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
    if (run) { showFinderNote(""); run(); }
  }
@@ -76,7 +76,7 @@ index 7d185350..8c976dd9 100644
      for (const result of results.slice(shownCount)) {
        const button = document.createElement("button"); button.type = "button"; button.className = "searchResult";
        const label = document.createElement("span"); label.textContent = result.label;
-@@ -1221,10 +1245,14 @@ function setUpSearch() {
+@@ -1237,10 +1261,14 @@ function setUpSearch() {
        button.append(label, detail); button.onclick = () => pick(result);
        const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
        add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
@@ -92,7 +92,7 @@ index 7d185350..8c976dd9 100644
    }
    async function run() {
      const question = input.value.trim();
-@@ -1244,7 +1272,7 @@ function setUpSearch() {
+@@ -1260,7 +1288,7 @@ function setUpSearch() {
    }
    if (input.value.trim()) run();                                  // typed before this program was there
    input.addEventListener("focus", () => input.select()); input.addEventListener("pointerdown", () => { loadTrainStations().catch(() => { /* asked again by the search */ }); });          // the next search replaces the last one; the train stations are there when the address search is slow
@@ -102,7 +102,7 @@ index 7d185350..8c976dd9 100644
      if (event.key === "Enter") { clearTimeout(typingTimer); const first = !box.hidden && shownFor === input.value.trim() && box.querySelector(".searchResult"); if (first) { first.click(); return; } pickFirst = true; run(); }
      if (event.key === "Escape") { hide(); input.blur(); }
 diff --git a/web/settings.js b/web/settings.js
-index 85b9f501..ffd78267 100644
+index f12c1e0d..66183c73 100644
 --- a/web/settings.js
 +++ b/web/settings.js
 @@ -15,6 +15,7 @@ export const settings = {
@@ -113,16 +113,16 @@ index 85b9f501..ffd78267 100644
    searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
    searchOwnStationsAfterMilliseconds: 500, searchOwnStationsFirst: 4,   // address search slower than this: so many of the site's own train stations are shown meanwhile
    searchSpacingMilliseconds: 1000,                   // at most one request per second
-@@ -222,6 +223,7 @@ export const TRIALS = [
-   { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+@@ -225,6 +226,7 @@ export const TRIALS = [
    { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Start without places and open the panel. Do you find the way to the first place? Do you find the rest afterwards?" },
+   { key: "shortcard", label: "What the card says", options: [{ key: "off", label: "Everything, as now" }, { key: "on", label: "Only what is unusual" }], default: "off", look: "Tap several tiles, also far away ones. Do you miss anything? The rest is behind “More”." },
    { key: "card", label: "The card on a laptop", options: [{ key: "panel", label: "In the panel, as now" }, { key: "map", label: "On the map" }], default: "panel", look: "On a laptop: tap several tiles, then change the day with a card open. Do the controls stay where you expect them? Is the card in the way?" },
 +  { key: "times", label: "Search results", options: [{ key: "off", label: "As now" }, { key: "results", label: "With their travel time" }], default: "off", look: "With a place on the map, search for a town you know. Is the time beside it what you wanted to know?" },
    { key: "cardtime", label: "The time on the card", options: [{ key: "same", label: "As now" }, { key: "large", label: "Large, with its colour" }], default: "same", look: "Tap several tiles quickly one after the other. Do you find the time quicker? Do you miss the bold times of morning, day, evening and night?" },
  ];
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 diff --git a/web/style.css b/web/style.css
-index 32fad5f4..ec267295 100644
+index 9cab7364..6db22b42 100644
 --- a/web/style.css
 +++ b/web/style.css
 @@ -213,6 +213,9 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend

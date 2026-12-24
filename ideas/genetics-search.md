@@ -1200,6 +1200,6 @@ The averages of the single towns lie between 3 and 9 minutes (own station) and b
 
 **Here.** Comparing places means coming back: look at one town, look at another, back to the first. A place looked at but not added is gone from our page, and has to be typed and asked for again. So: the empty search field offers the last places chosen from it.
 
-**Trial** (`trials/searched-before/`, switch `again=on`, off by default): works in Chromium at laptop and phone size, asks the address search nothing, "Forget" deletes the list.
+**Trial** (`trials/searched-before/`, switch `again=on`, off by default): works in Chromium at laptop and phone size, asks the address search nothing, "Forget" deletes the list. Together with the times beside results (`times=results`) it becomes a small comparison: the places looked at, each with its travel time.
 
 **Limits.** The figures are from 2005, from general web search and few people; how often visitors of a travel-time map search again is not known.
