@@ -58,6 +58,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 47 | **Is your district's main town in the right place?** | picture and table, local version of 44 | in 142 of 262 rural districts the main town is clearly the one its residents reach best, in 72 it is too close to call, in 48 another town is better, in 22 of them by over 10 minutes | a picture, nothing to build; a story for local readers |
 | 48 | **The same for France: is the prefecture in the right place?** | picture and table, twin of 47 | 85 départements: prefecture clearly best in 58, too close to call in 18, another town clearly better in 9, in 8 of them by over 10 minutes | a picture; shows that the story works outside Germany |
 | 49 | **On horseback to the district's main town** | picture, an old promise as a measure | a horse at 8 km/h, starting at once, beats public transport with its waiting for 23% of residents (Germany) and 30% (France), mostly close to town | catchy, but touchy: read "Where it breaks down" first |
+| 50 | **"Less than if we visited each other in turn?"** A mark on every person's bar | method, with a picture | groups of 3 to 8 across Germany: a place where everybody stays under the own mark exists in 78 to 98%; the best average is one in only 33 to 76%, "Short and fair" in 60 to 90% | suggestion for the tile card, from three places on; not tried on readers |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1640,6 +1641,56 @@ Sources of the data: timetables transport.data.gouv.fr, joined version under ODb
 
 **Kind:** picture for a story.
 
+## 50. A mark on every bar: "less than if we visited each other in turn?"
+
+**Principle.** Fair division asks two things of a result: is nobody jealous, and does everybody get at least a *fair share*, what they could expect if each had their way in turn? (For common decisions: [Bogomolnaia, Moulin and Stong 2005](https://doi.org/10.1016/j.jet.2004.05.005), known here through the abstract of [Duddy 2014](https://doi.org/10.1016/j.mathsocsci.2014.10.005).) For a meeting that share is something everybody knows: **we visit each other in turn.** My own average then is my mark. Who lives far out has a higher mark than who lives in the middle, so a longer trip is not unfair by itself.
+
+![Rostock, Freiburg, Köln and Berlin: Frankfurt and Erfurt, with the mark on every bar](fair-division/turn_mark.png)
+
+**Example.** Four friends from Rostock, Freiburg, Köln and Berlin. Frankfurt has the best average (4 h 10), Erfurt is 2 minutes behind. In Frankfurt, Rostock travels 7 h 55, against 5 h 33 in turn. In Erfurt all four stay under their mark. "Short and fair" chooses Erfurt too.
+
+**Test** (`turn_mark_draw.py`, `workplaces.c`, `turn_mark.py`): 1,000 residents drawn from all of Germany, 42,515 possible places, 400 random groups per row; way home, Monday to Thursday, 6 to 20 h, waiting included. Own home = 0 minutes.
+
+| Group | Average in turn | Place exists where all beat their mark | The best average is one | "Short and fair" is one | Shortest longest trip is one | Keeping all marks costs, on average |
+|---|---|---|---|---|---|---|
+| 2, anywhere | 216 min | 30% | 10% | 25% | 26% | 6 min |
+| 3, anywhere | 274 | 78% | 33% | 60% | 51% | 11 |
+| 4, anywhere | 313 | 94% | 49% | 76% | 63% | 6 |
+| 5, anywhere | 336 | 98% | 64% | 83% | 70% | 5 |
+| 6, anywhere | 344 | 97% | 68% | 85% | 70% | 3 |
+| 8, anywhere | 366 | 98% | 76% | 90% | 78% | 2 |
+| 3, within 60 km of the first | 91 | 47% | 26% | 37% | 35% | 4 |
+| 5, within 60 km of the first | 113 | 87% | 65% | 76% | 56% | 2 |
+
+(Costs: only groups where such a place exists.)
+
+- **From three people on the mark is reachable and still says something.** For two it cannot be: together they travel at least as far as in turn, so one of them nearly always is above.
+- **It misses the plain average where it hurts:** the person who falls short most nearly always has the longest trip (86 to 100%).
+- **It speaks for "Short and fair"** once more: of the page's three views it keeps the marks most often.
+
+**What the literature says about showing it**
+- **Trying out helps, explaining alone does not.** 71 people in 23 groups divided food by a fair method. Explaining the rule did not help; seeing everybody's result made some more and some less content; being allowed to try other divisions helped throughout, although only 22% of the groups changed anything ([Lee and others 2019](https://doi.org/10.1145/3359284), text up to the conclusion). Many found out by trying that nothing better exists. The map has this built in: tap another tile.
+- **A second study agrees:** neither text nor picture made a group's result easier to understand (271 people, [Waterschoot and others 2025](https://arxiv.org/abs/2505.04273), most pages).
+- **Show what everybody gets.** People found their share fairer when they saw everybody's shares, but less fair when they also saw how much the others valued them ([Hosseini and others 2025](https://arxiv.org/abs/2505.10433), parts). A fair share and "nobody is jealous" did equally well when people were asked whether their share is acceptable.
+- **A good compromise is where nobody's gain is tiny.** Asked for the best compromise, people chose the largest *product* of gains far more often than the largest sum (with bars as a help 165 against 26 of 216 answers; [Moore and others 2024](https://arxiv.org/abs/2410.05496), parts). With the mark as the starting point that product can be worked out here: 4 people come to about 235 min on average and 327 on the longest trip, "Short and fair" to about 236 and 313 (middle values). So close that no new view is needed.
+
+**The lead's three questions, in short**
+1. *Each sees only their own time:* show all bars, with everybody's time. No explanation of the method.
+2. *So that nobody feels cheated:* the mark, and trying other tiles.
+3. *Two or three equally good areas:* the note on living and navigation has it (its section 14: the card says what changes against the tile tapped before). The mark adds which of them leaves somebody worse off than in turn.
+
+**What it would take.** All times are there already: the page knows every person's time to every tile, so also to the others' homes. One thin line per bar and one sentence below: "Line: your average if you visited each other in turn." From three places on, only where a meeting place is sought, not for a home.
+
+**Would a visitor notice it, and miss it?** Notice yes, miss hardly: most groups will look at the bars alone. It is for the moment when somebody says "why always me?".
+
+**Where it breaks down.**
+- The mark assumes everybody can host. Who cannot has no home to put in.
+- It can also start a quarrel that nobody had: a bar over the line is visible (the food study saw such cases). Then the next tap must help.
+- One more thing on a small card. A trial with readers should compare bars with and without the line.
+- With several people from one place the mark must count each of them; not tested.
+
+**Kind:** suggestion for the card, only as a trial. **Idea 1** compares with a place the group already has; this needs none.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1754,3 +1805,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 42. District seats (section 47): `districts_draw.py` (needs pyshp, pyproj, VG2500 of the BKG and DE.txt of GeoNames), `workplaces` with its two lists (a quarter of an hour on 4 processors), `districts.py <folder> districts.csv`, `districts_picture.py`; the usage is in the first lines.
 43. France (section 48): write the engine inputs with `export_inputs.mjs` for `france` from the site of the France branch, with two streams added to `tiles.bin`: `population` (residents per tile) and `first_foreign` (the number of Germany's tiles); give `canonical` as third argument to `loadJoinedChangeTimes`. Then `prefectures_draw.py`, `workplaces` (7 minutes on 4 processors), `districts.py <folder> prefectures.csv`, `prefectures_picture.py`.
 44. The horse (section 49): `horse.py <folder>` for both countries, then `horse_picture.py`.
+45. The mark (section 50): `turn_mark_draw.py <numbers> <engine inputs> <folder>`, `workplaces` (9 minutes on 4 processors), `turn_mark.py <folder>`, `turn_mark_picture.py <numbers> turn_mark.png`.
