@@ -84,7 +84,7 @@ export function tripPicker(box, acts) {
   function draw(next) {
     view = next; const { hours, kindOfDay, isNow, isOwn, isArriving } = view, around = aroundNow(), all = stretchesOf(hours), isTurned = isTurning(); if (around) kept = around.middle; if (isTurned && hours.length) lastHours = [...hours];
     if (!isOpen) return;
-    if (days.childElementCount !== view.days.length) { days.textContent = ""; for (const { key, label } of view.days) { const one = button(label); one.dataset.value = key; one.title = DAY_WORDS[key] || ""; one.onclick = () => acts.day(key); days.append(one); } }
+    if (days.childElementCount !== view.days.length) { days.textContent = ""; for (const { key, label } of view.days) { const one = button(label); one.dataset.value = key; one.title = DAY_WORDS[key] || ""; one.onclick = () => { if (view.isArriving && key !== "weekday") acts.arrive(false, asOther(false)); acts.day(key); }; days.append(one); } }
     for (const one of days.children) press(one, one.dataset.value === kindOfDay);
     const tab = isOwn ? "" : isArriving ? "arrive" : "leave"; for (const one of tabOnes) press(one, one.dataset.value === tab); tabOnes[1].classList.toggle("isWaiting", Boolean(view.whyNoArriving)); if (view.whyNoArriving) tabOnes[1].setAttribute("aria-disabled", "true"); else tabOnes[1].removeAttribute("aria-disabled");
     turn.hidden = !isTurned; for (const { one, hours: ofIt } of presetOnes) { const isIt = isTurned && sameHours(hours, ofIt); press(one, isIt); one.classList.toggle("isNamed", isIt && more.hidden); } moreButton.classList.toggle("isNamed", !more.hidden || !around); moreButton.setAttribute("aria-expanded", String(!more.hidden));

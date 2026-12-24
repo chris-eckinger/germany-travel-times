@@ -8,4 +8,6 @@ Where from? When? How? Which areas? Each line opens its setting; the map answers
 - `web/main.js` calls the design where `design` is not null, and hands over what it needs in `designParts()`. Nothing else knows about it.
 - Check: `node checks/site/newdesign_check.js docs trial/ 375|390|1280 first|settings|places|list|all [folder for pictures]`; every part takes about a minute, the list of 49 up to three.
 
-Not built yet, and left out of the page: arriving by a time (the tab is grey), "near a city of", a surcharge for each change, night colours of its own.
+Not built yet, and left out of the page: "near a city of", a surcharge for each change, night colours of its own.
+
+"Arrive by" counts from Monday to Thursday, with up to 12 places on a laptop and 6 on a phone (`web/arriveby.js`, `prototype/arrivals.c`; how it was checked stands in `trials/arrive-by/` of the branch it comes from). Otherwise the tab is grey and says why.
