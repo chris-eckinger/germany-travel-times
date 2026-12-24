@@ -10,6 +10,7 @@
 # main-roads:  after "tables", needs map and heights once more (STEP=main-roads ./rebuild_paths.sh <country> does it all). The paths leave out roads of the class "trunk", often the only
 #          road of a valley (Norway, Iceland, Romania). Earlier walks that have no way on the paths, or a much longer one, are timed on a second set with these roads, and the lists
 #          are packed again. The second set stays in full/main_roads: once more needs neither map nor heights (./rebuild_walks.sh <country> main-roads)
+# empty-tiles: ./rebuild_walks.sh <country> empty-tiles <earlier commit> <result.npz>: looks for any stop for the tiles without a walk; changes nothing in country-data
 # One recipe for all countries; those with a coast get the steps against walks over the sea by themselves. Paths beyond a border come from the neighbours' strips.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -114,5 +115,24 @@ PYTHON
     export SECOND_PATHS=$(cat "$second/ready")
     for graph in "$work"/{island,connected,joint,walk}_graph; do [ ! -e "$graph" ] || break; done
     pack_walks ;;
+  empty-tiles)          # stops for tiles without any walk (walking/fill_empty_tiles.py). Needs map and heights and only the second set of paths, none of the steps before; writes <result>
+    earlier=${3:?commit with the earlier walks}; result=${4:?file for the result}; second=$work/main_roads
+    (cd walking && cargo build --release)
+    rm -rf "$second" "$work/unpacked" "$work/walk"; mkdir -p "$second" "$work/unpacked" "$work/walk"
+    MAIN_ROADS=1 walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$second/walk_graph" $(outline_relation)
+    python3 -I walking/add_slopes.py "$second/walk_graph" "$data/raw/heights"
+    ln -s "$PWD/$delivery/tiles" "$work/unpacked/tiles"; ln -s "$PWD/$delivery"/land.geojson* "$work/unpacked/"
+    python3 -I walking/unpack_country.py --outline "$delivery" "$work"
+    python3 -I walking/unpack_country.py "$work/unpacked" "$work/unpacked/work" | tail -1
+    python3 -I prep/unpack_built.py "$delivery/built" "$data/built"; cp "$delivery/built/stations.walk.bin" "$data/built/stations.walk.bin"; touch "$data/built/stations.walk.bin"
+    python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
+    tiles=$work/unpacked/work/tiles_on_land
+    ln -sfn "$PWD/$second/walk_graph" "$work/walk_graph"; ln -sfn "$PWD/$work/land.geojson" "$second/land.geojson"; ln -sfn "$PWD/$work/walk" "$second/walk"
+    if [ "$(python3 -I -c "import json, sys; print(json.load(open('countries.json'))['neighbours'].get(sys.argv[1], {}).get('wide_water', ''))" "$country")" = True ]; then
+      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$second/walk_graph" "$work/land.geojson" "$tiles" "$work/wide" "$data/built/stations.raw.bin" --wide-water; cp "$work/wide/wide-water.geojson" "$tiles/"
+    fi
+    work=$second; join_neighbours; over_land; echo "$graph" > "$second/ready"; rm -rf "$second"/strip-*; work=$data/full
+    [ -e "$second/land_around.geojson" ] || cp "$work/land.geojson" "$second/land_around.geojson"
+    python3 -I walking/fill_empty_tiles.py find "$country" "$earlier" "$result" $options ;;
   *) echo "unknown step $step"; exit 1 ;;
 esac

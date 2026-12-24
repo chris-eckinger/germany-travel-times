@@ -3,6 +3,7 @@
 #
 #   ./rebuild_paths.sh <country> ...            KEEP_GRAPH="france spain": countries whose whole graph is needed afterwards for "tables"; of the others only the border strips stay
 #   STEP=main-roads ./rebuild_paths.sh <country> ...            the same for the step "main-roads" of rebuild_walks.sh, after its step "tables"
+#   STEP=empty-tiles ./rebuild_paths.sh <country> ...           stops for tiles without a walk, result in trials/lost-walks/<country>.npz (needs the neighbours' border strips)
 #
 # Prints one checksum per border strip: the same country gives the same strips on every machine.
 set -euo pipefail
@@ -34,6 +35,7 @@ for country in "$@"; do
   python3 -I -c "import json, sys; print(*json.load(open('trials/heights-by-country.json'))[sys.argv[1]], sep='\n')" "$country" > "$raw/heights.txt"
   while read -r name; do [ -e "$raw/heights/$name.tif" ] || echo "$name"; done < "$raw/heights.txt" | (cd "$raw/heights"; xargs -r -P 8 -I{} sh -c 'curl -sS --fail --retry 5 -o {}.part https://copernicus-dem-30m.s3.amazonaws.com/{}/{}.tif && mv {}.part {}.tif')
   [ "$(ls "$raw"/heights/*.tif | wc -l)" = "$(wc -l < "$raw/heights.txt")" ] || { echo "$country: heights missing"; exit 1; }
+  if [ "${STEP:-paths}" = empty-tiles ]; then ./rebuild_walks.sh "$country" empty-tiles "$(awk -v c="$country" '$1 == c {print $2}' trials/lost-walks/earlier.txt)" "trials/lost-walks/$country.npz"; rm -rf "$raw" "data/$country/full"; echo "EMPTY TILES DONE: $country"; continue; fi
   if [ "${STEP:-paths}" = main-roads ]; then ./rebuild_walks.sh "$country" main-roads; rm -rf "$raw"; echo "MAIN ROADS DONE: $country"; continue; fi
   ./rebuild_walks.sh "$country" paths
   sha256sum $(find "country-data/$country" country-data/great-britain/border-strip-paris.bin -name "*.bin" \( -path "*/paths/*" -o -name "border-strip*" \) | sort -u) "country-data/$country/built/stations.walk.bin" | cut -c1-16,65-
