@@ -63,7 +63,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 52 | **Agree on the place before the date?** | finding, nothing to build | groups from German cities: the place chosen with Mon-Thu is also right for Saturday or Sunday; over 10 min lost in 0 to 4% of the groups | one doubt less about the preset "Mon-Thu" |
 | 53 | **Everybody sets out at once, until all meet** | method, with a film | the reach of every place grows at the same pace; darker where two or three have arrived; it stops where all are together. Hamburg, Berlin, Köln, München: 3 h 49, Fulda | suggestion: what the play button of two other sessions could do with several places |
 | 54 | **Times without names** | tried, dropped | two good areas side by side, times sorted, nobody knows whose is whose: still no clear winner in 94 to 100% of the groups | nothing to build; it does show that the choice is about "less in total or more equal", not only about persons |
-| 55 | **One place more than people, everybody crosses one out** | method without the map, continues 35 | places taken from the map: nobody ever gets their own worst place, for 5 to 9 min more on average; voting for the favourite hits somebody's worst place in 54 to 68% (4 to 6 people) | a tip for a text at most, no function |
+| 55 | **One place more than people, everybody crosses one out** | method without the map, continues 35 | places taken from the map: nobody ever gets their own worst place, for 5 to 9 min more on average; voting for the favourite hits somebody's worst place in 54 to 68% (4 to 6 people) | a tip for a text at most, no function; in a poll, one minus vote per person does nearly the same (worst place 9 to 16% instead of 49 to 63%) |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1843,6 +1843,23 @@ Sources of the data: timetables transport.data.gouv.fr, joined version under ODb
 - In the test people cross out by travel time only and do not plan ahead.
 - The map gives no list of places, and that stays so: the group picks its few places from the colours. A worse list gives worse results (section 35: 13 to 17 minutes).
 - Studies found weaknesses in a related way of choosing arbitrators, where all strike and rank at once; making a short list and letting the other side choose from it did better ([de Clippel and others 2014](https://doi.org/10.1257/aer.104.11.3434), abstract).
+
+**How real groups do it, and a better rule from them.** [Delić and others 2018](https://doi.org/10.1007/s40558-018-0106-y) (read in full) had 200 students in 55 groups choose one of ten European cities for a trip together:
+- Some began with everybody's favourites, some by ruling out what somebody did not want, some with what matters to them. Both quick ways, favourites and ruling out, seemed to need less discussion.
+- Rules that only add up what everybody wanted beforehand could hardly predict the choice: it forms while people talk.
+- Of the 127 whose favourite was not chosen, 99 were excited about the result all the same.
+- One group invented this rule: 10, 5 and 3 points for the best three, and everybody may give one city **minus 5**.
+
+The same test with that rule (nearest gets 10, the furthest gets minus 5; with equal points the better average wins, which helps it a little):
+
+| Points | Extra average time, 3 / 4 / 5 / 6 people | Somebody's worst place |
+|---|---|---|
+| 10, 5, 3 | 3 / 5 / 9 / 13 min | 8 / 49 / 63 / 60% |
+| **10, 5, 3 and one minus 5** | 3 / 3 / 4 / 7 | 4 / 9 / 16 / 13% |
+
+One "no" per person is what helps, not the finer points. Here nobody goes first or last, so the order does not matter. For a poll in a chat this is the better way; crossing out in turn is simpler and rules out the worst place completely.
+
+Limits: students, an imagined trip, ten well-known capitals, no travel times shown.
 
 **Would a visitor notice it?** Only as a sentence in the help: "Several good areas? Pick one more than you are people, and let everybody cross one out." A suggestion, no function.
 
