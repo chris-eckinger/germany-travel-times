@@ -889,9 +889,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
 
   // ---- values and colours ---------------------------------------------------------------------------------------------
-  // How values become colours is the page's business: { mark, shares, longest: { parts, isQuickest: the shortest instead } or null, coloursMark, coloursOf(values, beside) }.
-  // needsEachPlace: the value is not a sum, so every place's own times have to be there. across: { parts, valueOf(times, weights, count) } makes another value of the places' own times; beside: the same, for the colours only, while the
-  // values stay the average.
+  // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values) }.
+  // needsEachPlace: the value is not a sum, so every place's own times have to be there.
   function setShown(next) {
     const isOther = next.mark !== shown.mark, needsSummits = Boolean(next.summits && !shown.summits && summits); shown = next;
     if (needsSummits) { state.isDone = false; setTimeout(look, 0); }
@@ -903,25 +902,33 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const mark = shown.mark + "\n" + chunk.placesMark;
     if (chunk.valuesFor === mark) return chunk.values;
     const keys = chunk.sums.keys();
-    const hasOwn = keys.every((key) => chunk.minutes.has(key)), across = ({ parts, valueOf }) => timesOf(chunk, parts).across(keys, keys.map((key) => chunk.sums.weightOf(key)), parts, valueOf);
-    chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts)[shown.longest.isQuickest ? "quickest" : "longest"](keys, shown.longest.parts) : chunk.sums.values(shown.shares);
-    chunk.beside = shown.beside && hasOwn ? across(shown.beside) : null;
+    const hasOwn = keys.every((key) => chunk.minutes.has(key));
+    chunk.values = shown.longest && hasOwn ? timesOf(chunk, shown.longest.parts).longest(keys, shown.longest.parts) : chunk.sums.values(shown.shares);
     chunk.valuesFor = mark; chunk.coloursFor = ""; chunk.smallest = Infinity; chunk.largest = -Infinity; chunk.hasGaps = false;
     const { values } = chunk; for (let tile = 0; tile < values.length; tile++) { const value = values[tile]; if (value === value) { if (value < chunk.smallest) chunk.smallest = value; if (value > chunk.largest) chunk.largest = value; } else chunk.hasGaps = true; }
     return chunk.values;
   }
   // Tiles that nothing in the timetables joins to all places get a colour of their own (shown.apartNumber) instead of that of a long
-  // journey. shown.isApart(station) says it; a tile counts with its nearest station, one without any with the tile before it.
+  // journey. shown.isApart(group) says it. A tile counts with its nearest station, one without any with the stations around it: most of those of its region, or of the
+  // nearest region that has some. The colours (markApart) and the words (isApartAt) ask the same function.
   let stationNames = null;
   orderLoading.then((numbers) => { stationNames = stationNames || numbers; for (const chunk of everyChunk()) chunk.coloursFor = ""; onChange("tiles"); }).catch(() => { /* told where the search needs them */ });
-  function markApart(chunk, values) {
-    const { firstStation } = chunk.geometry, first = firstStation.find((station) => station >= 0), groups = new Map(); if (first === undefined) return;
-    const isApart = (station) => { const today = stationNames[station], group = shown.groupOf(today); if (!groups.has(group)) groups.set(group, shown.isApart(group)); return groups.get(group); };
-    let isNow = isApart(first);
-    for (let tile = 0; tile < values.length; tile++) { if (firstStation[tile] >= 0) isNow = isApart(firstStation[tile]); if (isNow && values[tile] !== values[tile]) { chunk.colours[tile] = shown.apartNumber; chunk.hasApart = true; } }
+  let groupsOfRegions = { of: null, stations: null, groups: [] };
+  function groupOfRegion(region) {
+    if (groupsOfRegions.of !== shown.groupOf || groupsOfRegions.stations !== stationNames) groupsOfRegions = { of: shown.groupOf, stations: stationNames, groups: [] };
+    const { groups } = groupsOfRegions; if (region in groups) return groups[region];
+    const { firstStation, stations } = index.regions[region], counts = new Map();
+    for (let station = firstStation; station < firstStation + stations; station++) { const group = shown.groupOf(stationNames[station]); counts.set(group, (counts.get(group) || 0) + 1); }
+    if (counts.size) return (groups[region] = [...counts].reduce((most, one) => (one[1] > most[1] ? one : most))[0]);
+    const here = index.regions[region].middle; let nearest = -1, least = Infinity;
+    index.regions.forEach((one, number) => { if (!one.stations) return; const [latitude, longitude] = one.middle, away = Math.hypot(latitude - here[0], (longitude - here[1]) * Math.cos(here[0] * Math.PI / 180)); if (away < least) { least = away; nearest = number; } });
+    return (groups[region] = least < Infinity ? groupOfRegion(nearest) : undefined);
   }
-  function isApartAt(tile) { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return Boolean(station >= 0 && stationNames && shown.isApart && shown.isApart(shown.groupOf(stationNames[station]))); }
-  function coloursOf(chunk) { const values = valuesOf(chunk); if (!values) return null; chunk.oldColours = null; const mark = shown.coloursMark; if (chunk.coloursFor !== mark || !chunk.colours) { chunk.colours = shown.coloursOf(values, chunk.beside); chunk.coloursFor = mark; chunk.hasApart = false; if (chunk.hasGaps && shown.isApart && stationNames) markApart(chunk, values); } return chunk.colours; }
+  // station: the nearest one of the tile, or -1.
+  const isApartWith = (station, region) => Boolean(stationNames && shown.isApart && shown.isApart(station >= 0 ? shown.groupOf(stationNames[station]) : groupOfRegion(region))), isApartIn = (chunk, at) => isApartWith(chunk.geometry.firstStation[at], chunk.region);
+  function markApart(chunk, values) { for (let tile = 0; tile < values.length; tile++) if (values[tile] !== values[tile] && isApartIn(chunk, tile)) { chunk.colours[tile] = shown.apartNumber; chunk.hasApart = true; } }
+  function isApartAt(tile) { const place = placeOf(tile); return place ? isApartIn(place.chunk, place.at) : tile >= 0 && isApartWith(-1, regionOf(tile)); }
+  function coloursOf(chunk) { const values = valuesOf(chunk); if (!values) return null; chunk.oldColours = null; const mark = shown.coloursMark; if (chunk.coloursFor !== mark || !chunk.colours) { chunk.colours = shown.coloursOf(values); chunk.coloursFor = mark; chunk.hasApart = false; if (chunk.hasGaps && shown.isApart && stationNames) markApart(chunk, values); } return chunk.colours; }
   // The shortest and the longest time among the tiles seen since the places or the view changed, so that moving the map only
   // ever widens it. hasGaps: some tile has no connection.
   let seen = { mark: "" };
@@ -1096,7 +1103,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     workers.push(worker); loadOfWorker.push(0);
   }
   return {
-    index, folder, tiles, state, chunks, isApartAt,
+    index, folder, tiles, state, chunks, isApartAt, colourNumberAt: (tile) => { const place = placeOf(tile), colours = place && coloursOf(place.chunk); return colours ? colours[place.at] : null; },
     // what: the opened start map, or null. Resolves nothing and paints nothing: the page paints.
     setStartMap(what) { startMap = what; },
     startMinutesAt: (tile) => (startMap && tile >= 0 ? startMap.minutesAt(regionOf(tile), positionOf(tile), largeTilesOf(regionOf(tile))) : NaN),

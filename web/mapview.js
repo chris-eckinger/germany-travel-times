@@ -142,10 +142,12 @@ export function createMapView(container, handlers) {
     // The visitor's own name for the place stands beside its dot. Symbols of the last layer are placed first, and the room kept
     // around the dot hides the background map's name of the same town, so that "Köln Hbf" does not stand beside "Cologne".
     addPlaceDotPictures();
-    map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots", maxzoom: settings.placeDotZoom + 0.5,
+    map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots",
       layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
-        "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": 0.8, "text-optional": true },
-      paint: { "icon-opacity": fadingOut, "text-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+        "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": ["interpolate", ["linear"], ["zoom"], 10.5, 0.8, 12, 1.7, 13, 2.9, 14, 5.2], "text-optional": true },
+      paint: { "icon-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+    // Nothing to see: placed before the names, it keeps the room of every ring, so that no name covers the ring of another place.
+    map.addLayer({ id: "place-dots-room", type: "symbol", source: "place-dots", layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": 0 }, paint: { "icon-opacity": 0 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
     const underOurs = below || "place-outlines";      // without the background map there is no name to stay under: rings, names and outlines still lie on the colours
     addOverview(underOurs);
@@ -454,7 +456,7 @@ export function createMapView(container, handlers) {
       const layers = map.getStyle().layers, order = layers.map((layer) => layer.id), at = order.indexOf("summit-minutes");
       const country = layers.find((layer) => layer.type === "symbol" && /"country"/.test(JSON.stringify(layer.filter || "")) && !/"match"/.test(JSON.stringify(layer.filter)));
       if (isFirst ? at < order.length - 2 : country && order[at + 1] !== country.id) map.moveLayer("summit-minutes", isFirst ? undefined : country.id);
-      if (isFirst && map.getStyle().layers.at(-1).id !== "place-dots") map.moveLayer("place-dots");          // the visitor's own places before the towns: one of them can be the best of all
+      if (isFirst && map.getStyle().layers.at(-1).id !== "place-dots-room") { map.moveLayer("place-dots"); map.moveLayer("place-dots-room"); }          // the visitor's own places before the towns: one of them can be the best of all
     },
     setHere(spot) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
@@ -491,8 +493,8 @@ export function createMapView(container, handlers) {
     // isAwaited: a promise that says whether they stand on the drawn map, for a picture of it.
     setPlaceDots(places, isAwaited) {
       const isMany = places.length > 12;
-      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
-        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
+      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "", colour = "", beside = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
+        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: beside ? " " + beside.replaceAll(" ", "\u00a0") : time && "\n" + time, latitude, longitude, dot: colour ? "place-dot-" + colour : "place-dot", size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
       const source = map.getSource("place-dots"); if (source) { addPlaceDotPictures(); source.setData(placeDotData); }
       if (isAwaited) return !source ? Promise.resolve(false) : new Promise((resolve) => { const done = () => { clearTimeout(timer); resolve(true); }, timer = setTimeout(() => { map.off("idle", done); resolve(false); }, 8000); map.once("idle", done); map.triggerRepaint(); });
     },

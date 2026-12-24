@@ -35,10 +35,10 @@ export function resultsOfPhotonAnswer(answer, countryCodes = ["DE"], question = 
     const kind = kindOf(properties), detail = [kind, place].filter(Boolean).join(" · "), mark = [label, detail, properties.countrycode].join("|");
     if (seen.has(mark)) continue;
     seen.add(mark);
-    // An address or a street also says its town: a picture that is passed on names that instead.
+    // An address or a street also says its parts: what is passed on leaves out the house number (sharednames.js).
     const townName = properties.city || properties.town || properties.village || properties.county || "", isAddress = properties.type === "street" || (!properties.name && Boolean(street));
     const city = properties.city || properties.town || properties.village || "";
-    results.push({ label, detail, apart: city && city !== label ? { town: city } : { region: properties.state || properties.country || "" }, ...(isAddress && townName ? { near: { town: townName, district: properties.district || "" } } : {}), country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
+    results.push({ label, detail, apart: city && city !== label ? { town: city } : { region: properties.state || properties.country || "" }, ...(isAddress ? { near: { town: townName, district: properties.district || "", street: properties.street || properties.name || "", number: properties.housenumber || "" } } : {}), country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
   }
   if (ASKS_FOR_MAIN.test(wanted)) return mainStationFirst(results, wanted);
   return results.sort((first, second) => Number(second.isTheCity) - Number(first.isTheCity));
