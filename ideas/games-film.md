@@ -50,6 +50,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 43 | **Everybody on the way:** a short film on the map, who has to leave first so that all arrive together | method (film), trial ready | nice to show around; the card has the same times already |
 | 44 | **What is this map about?** Opened by a list's link, no word on the screen says "public transport" | repair of five texts, patch ready | no switch, no more space |
 | 45 | **"Tap anywhere else":** after the first place nothing says that a second tap gives the exact time there | a sentence on the card, or in the line at the bottom when no card is open; patch ready | no switch; gone after the first tap |
+| 47 | **"Zurich can't be chosen":** a search for a town without timetables brings namesakes, a tap there "outside this map" | two sentences, patch ready | no switch; only words |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1312,6 +1313,31 @@ One walk each on the newest page, by somebody who knows it; phone size.
 | Then search "Mainz" | both together | the card says "28 min on average", Darmstadt 56 min, Mainz 0 min: right, but the average with one's own place says little there | nothing new: the card of an own place is point 1 of `signs.md` |
 | Link of a list | see what was sent | which spot is quick for whom | the hint of 45, there is no card |
 | "To the places" | the way there | nothing | the hint of 45 |
+
+## 47. "Zurich can't be chosen" (visits that go wrong; a repair, no new switch)
+
+**The principle.** Games tell a player at a closed door that it is closed, and why. A door that simply does not open looks like a fault.
+
+**Looked at** (`wrong.js`, phone size, 615d28e5 on `equal-countries-ui`):
+
+| Somebody | gets | What is missing |
+|---|---|---|
+| searches "Zürich", "Wien", "Basel" | a hamlet in Sweden, one in Bavaria, an address in Rotterdam | **that Switzerland and Austria have no timetables here.** The address service does name Zurich first; the page drops it without a word |
+| searches "Istanbul" | places of that name in Oslo, Gävle, Aberdeen | the same |
+| taps Zurich, Vienna, Milan or Warsaw | "That point is outside this map." | **the spot is in the middle of the map one sees**; not the map is missing but the timetables |
+| types "Frankfrut", "Londn", "Muenchen", an address | the right one first | nothing |
+| types "xqzvw" | "Nothing found in the countries on this map." | nothing |
+| taps a forest | the tile | nothing |
+
+Slow lines and typing were looked at by others (`perception.md`, `medical-imaging.md`, `genetics-search.md`).
+
+**Repair** (`not-here.patch`, `web/main.js` and `web/search.js`). Under the results: "Zurich (Switzerland) can't be chosen: this page has no timetables for that area." The results stay as they are. It comes only when the first hit of the address service is a city or town without timetables. After a tap: "No travel times here: this spot is on water, or in an area this page has no timetables for." No further request is sent.
+
+![Search for Zürich and Wien, tap on Zurich, with the repair; the pictures still say "country" instead of "area"](../trials/games-film/not-here.jpg)
+
+**Checked.** The sentence comes for Zürich, Wien, Innsbruck, Salzburg, Basel, Bern, Warschau, Istanbul, and for Venezia (Italy is in the search because of South Tyrol). It does not come for Prag, Frankfurt, Essen, London, Stockholm, Bozen, Kopenhagen.
+
+**Limits.** "Mailand" gets no sentence: the service puts a village in Germany first. "Milano" and "Rome" could not be tried: the address service often gave no answer during the trial, and the page then shows stops, without the sentence. Not tried: people, laptop size, the project's checks.
 
 ## Reading: what is read and what is open
 
