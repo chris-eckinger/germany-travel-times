@@ -64,6 +64,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **58. Europe's trains keep the same beat** | folding: laying all rounds of a pulsar over each other | **Works as a story, nothing for the page.** In 13 of 16 countries the trains of both directions mirror each other just before the full and the half hour, from France to Finland; in Great Britain, Spain and Ireland there is no clear common minute. Values known from the literature come out right |
 | **59. Where the trains wait for each other** | conjunction: several planets close together at one time | **Works as a picture and a story; a suggestion for a post.** In Husum a change takes 9 minutes on average, in any direction, where chance would give 34; in Herzberg am Harz 8. At the typical German station changing is only 7% better than chance |
 | **60. Fine colours for a far city** | stretching the brightness of a picture until faint things show | **A real gap, shown as a picture; not built, because the colour scale stays.** From Berlin, Cologne is one single colour today (98% of its tiles). With steps fitted to the view one sees which parts are quicker. No gain in one's own city. Idea 16 (minutes at the quickest spots) answers part of it without new colours |
+| **61. How the towns hang together** | the web of galaxies, drawn as the shortest tree through all of them | **Works as a picture for a post, and found a gap.** 1,385 towns, each tied on by its quickest link. Most of the country hangs together with links of up to an hour; the area from Berlin to Erfurt and the Harz joins last. Bad Marienberg, with at least four bus lines in the 2026 timetable book, has one bus call a day in our data |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -2001,6 +2002,40 @@ For a post the safest examples are Husum and Herzberg.
 
 **Verdict.** The gap is real, but the owner has decided that the colour scale stays (passed on by the lead on 24 December), so this is not built. Idea 16 is the better first step; a second scale would be the owner's decision.
 
+## 61. How the towns hang together (works as a picture; one gap found)
+
+**Principle.** Galaxies form threads and knots around empty regions. To draw this web without choosing anything by hand, one joins all galaxies by the shortest set of links that leaves none out: sort all possible links, take the shortest, leave out any that would close a loop ([Naidoo and others 2019](https://arxiv.org/abs/1907.00989); read: introduction, method, reasons and discussion, not the parameter tests). It shows patterns that average distances between pairs miss. The same tree sorts collisions in particle physics, the paper says.
+
+**Meaning here.** Towns instead of galaxies, minutes instead of light years. The tree is what one would keep if every town were left with just enough links to reach all others.
+
+![The web](astro-physics/web.jpg)
+
+**Trial.** 1,385 German towns from the background map (suburbs within 25 km of a large city are not in that list), up to three stops each; average of both directions, setting out every 10 minutes from 6 to 22 h, waiting included (`web.py`, `web.c`; 20 minutes on four cores).
+
+| Links of up to | Largest connected group | Groups |
+|---|---|---|
+| 30 min | 16 towns | 1,208 |
+| 45 min | 54 | 771 |
+| 50 min | 260 | 626 |
+| 60 min | **860** | 421 |
+| 90 min | 1,134 | 244 |
+
+- **Between 45 and 60 minutes the country falls into place:** first Frankfurt with Cologne (47), Nuremberg with Munich (48), Frankfurt with Hamburg (48), then north and west with Bavaria (53).
+- **Last comes the area from Berlin to Leipzig, Erfurt and the Harz** (58 minutes, 217 towns with 572). The seam lies close to the former border but not on it: Goslar and Helmstedt hang on the eastern side. That trips across that border take longer was found before (`living-navigation.md`, 35; `hidden-borders.md`); this is no second proof, since the towns also lie further apart there.
+- **The long blue links are mostly evenings, not distance:** 237 towns have no other town within 90 minutes on average. In many of them the last bus leaves in the afternoon, and who sets out at 19 h counts the night.
+
+**By the way: towns that hang by a thread are a check of the timetables.** `web_gaps.py` lists towns with under 60 bus calls a day and no train: 18. Kellinghusen was known (the session for genetics, lines on the open map).
+
+- **Bad Marienberg (Westerwald) is a gap, now confirmed:** one bus call on a weekday in our data. The timetable book for 2026 of the local transport association has lines 449, 464, 483 and 957 there ([483](https://www.vrminfo.de/fileadmin/data/pdf/fahrplanbuecher/2026/483.pdf); search excerpts, the tables were not counted).
+- Werlte (21) lies in the Emsland, where gaps are known. Rennerod (56) is on the same lines as Bad Marienberg and probably lacks buses, too.
+- The others (Aub, Fladungen, Penkun, Arnstein in the Harz foreland and more) are small places where few buses may simply be true. Not looked up.
+
+**Where it breaks down.** A tree has no loops, so it hides that one can go round; Berlin to Hanover is not in it, because smaller towns in between are nearer. One missing bus line moves a link. A town's stop is not its centre: Papenburg's station lies just over 2 km from the centre and was not used, so its link (7 hours) is wrong. Building works of January 2027 are in it, also the closed line from Berlin to Hanover.
+
+**Known before?** The way of joining places as the limit grows is used for road networks ([Australia 2024](https://arxiv.org/abs/2408.09054), abstract only). With door-to-door times by bus and train I found nothing, after one search.
+
+**Verdict.** A picture for a post. Nothing for the page. The list of thin towns went to the session for timetables.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -2069,6 +2104,8 @@ For a post the safest examples are Husum and Herzberg.
 | Instituto Geográfico Nacional, eclipse of 2 August 2027 ([page](https://astronomia.ign.es/en/web/guest/eclipses-de-sol-y-luna/eclipse-total-sol-de-2-de-agosto-2027)) | text in full, table of municipalities not | idea 57: check of the shadow |
 | Lewis and others 2026, planets to touch ([2611.41709](https://arxiv.org/abs/2611.41709)) | in full | two hints for the travel times to touch |
 | Infante-Sainz and Akhlaghi 2024, bright and faint in one picture ([2401.03814](https://arxiv.org/abs/2401.03814)) | in full (short) | idea 60 |
+| Naidoo and others 2019, the shortest tree through all galaxies ([1907.00989](https://arxiv.org/abs/1907.00989)) | main parts | idea 61 |
+| Urban regions of Australia from road networks 2024 ([2408.09054](https://arxiv.org/abs/2408.09054)) | abstract | the same way of joining, for roads |
 | Christian and others 2024, printed star clusters for blind people ([2504.01161](https://arxiv.org/abs/2504.01161)); accidental coincidences in LUX-ZEPLIN ([2612.11993](https://arxiv.org/abs/2612.11993)); data scouting at CMS ([2403.16134](https://arxiv.org/abs/2403.16134)); Visplot ([2604.14151](https://arxiv.org/abs/2604.14151)) | first page only | open; the ideas they suggested were done already |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
@@ -2211,6 +2248,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `symmetry.py`, `symmetry_picture.py` | 58: the mirror minute of every country's trains, and the picture |
 | `conjunction.py`, `conjunction_picture.py` | 59: average waits when changing, against chance, and the map; run from their own folder |
 | `view_colours.js`, `view_colours.py` | 60: the page's times in one view (`PAGE=. KEY=travel-times-v1` for the live page), painted with today's and with fitted steps |
+| `web.c`, `web.py`, `web_picture.py`, `web_gaps.py` | 61: minutes between all towns (after `hits.py` has built), the tree and its picture, towns with hardly any bus |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
