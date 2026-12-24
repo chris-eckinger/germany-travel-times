@@ -7,6 +7,7 @@
 # KNOWN_RIDES=<number>: with new timetables, exactly this many impossibly fast rides (checks/impossible_rides.py) were looked at and accepted.
 # RIDES_DATA=<absolute folder>: the country-data the page was packed from, if it is not the one here.
 # WITH_LEGAL_NOTICE=1: legal-notice.html is taken from web/ of the packed commit; what changes is printed.
+# WITH_PRIVACY=1: the text of privacy.html is taken from web/ of the packed commit too; what changes is printed.
 # KEEP_ALSO=<commit>: the files of this earlier version of the published branch stay too, for pages open since then (when updates follow each other quickly).
 # WITHOUT_OLD_TRIAL=1: the files of the trial before the launch go; trial/index.html stays and leads to the root.
 # In the work folder: packed/ and new/ and back/ (the way back to the state before); all are made afresh.
@@ -17,9 +18,9 @@ git -C "$checkout" fetch -q origin "$branch"; head=$(git -C "$checkout" rev-pars
 [ -z "$(git -C "$checkout" status --porcelain)" ] || { echo "The checkout has changes"; exit 1; }
 [ "$head" = "$(git -C "$checkout" rev-parse "origin/$branch")" ] || { echo "The checkout is not the published state"; exit 1; }
 unpack() { rm -rf "${work:?}/$3"; mkdir "$work/$3"; git -C "$checkout" archive "$1" "$2" | tar x -C "$work/$3"; }
-publish() {   # <folder>: only page/, index.html, legal-notice.html and classic/index.html are taken over; trial/ only loses files, and only if the prepared folder has none of them
-  rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"; cp --remove-destination "$1/legal-notice.html" "$checkout/docs/legal-notice.html"; cp --remove-destination "$1/classic/index.html" "$checkout/docs/classic/index.html"
-  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html docs/classic/index.html
+publish() {   # <folder>: only page/, index.html, legal-notice.html, privacy.html and classic/index.html are taken over; trial/ only loses files, and only if the prepared folder has none of them
+  rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"; cp --remove-destination "$1/legal-notice.html" "$checkout/docs/legal-notice.html"; cp --remove-destination "$1/privacy.html" "$checkout/docs/privacy.html"; cp --remove-destination "$1/classic/index.html" "$checkout/docs/classic/index.html"
+  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html docs/privacy.html docs/classic/index.html
   if [ "$(cd "$1/trial" && find . -type f)" = ./index.html ]; then git -C "$checkout" ls-files -z docs/trial ":!docs/trial/index.html" | xargs -0r git -C "$checkout" rm -q --; fi
   diff -rq "$checkout/docs" "$1"
   git -C "$checkout" commit -qm "$2" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; git -C "$checkout" push -q origin "HEAD:$branch"
@@ -43,6 +44,10 @@ if [ ! -d "$checkout/docs/page/$regions" ]; then   # new timetables: no ride may
 fi
 [ -z "${KEEP_ALSO:-}" ] || git -C "$checkout" show "$KEEP_ALSO:docs/page/files.json" > "$work/keep-also.json"
 python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${KEEP_ALSO:+--keep-also="$work/keep-also.json"} ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"}
+if [ -n "${WITH_PRIVACY:-}" ]; then      # the mark of its style sheet stays
+  mark=$(grep -oE 'notice\.css\?v=[0-9a-f]+' "$checkout/docs/privacy.html"); git -C "$checkout" show "$commit:web/privacy.html" | sed "s/\"notice\.css\"/\"$mark\"/" > "$work/privacy.html"; [ "$(grep -c "$mark" "$work/privacy.html")" = 1 ]
+  cp --remove-destination "$work/privacy.html" "$work/new/privacy.html"; diff "$checkout/docs/privacy.html" "$work/new/privacy.html" || true
+fi
 [ -z "${WITH_LEGAL_NOTICE:-}" ] || diff "$checkout/docs/legal-notice.html" "$work/new/legal-notice.html" || true
 python3 -I "$here/prototype/launch.py" --return "$work/new" "$checkout/docs" "$work/back"
 cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff "$checkout/docs/classic/index.html" "$work/new/classic/index.html" || true

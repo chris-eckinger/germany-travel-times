@@ -6,11 +6,13 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 24 December 2026, 08:59 UTC (e9584d04):** a new timetable version: through trains joined, village buses with drivable times, Romania's weekend repaired; the site is 711 MB with the files of the two versions before.
+**Live since 24 December 2026, 10:18 UTC (2e9ccb0b):** every trial explains itself with one sentence and "Show me", the legend names the timetable sources in view, the page says where timetables are missing. The site is 871 MB; 220 MB of that are files kept only for pages opened on e9584d04.
 
-**Next updates, in this order:** 714e386e (`claude/research-walks-tiles`; it repairs the page staying at "Calculating" for good after a second place and a quick change of day, the "walks" message in `web/regionmap.js`), then the fourth list of trials 89d8089c, which contains it; each only when its own checks are through. If both are ready together, ask the lead session whether to publish them as one. The packed data in d004e196 lacks that repair: pack it again with 714e386e. In all of them the net for closed pages in the head of the published `index.html` must stay.
+**Before that, live from 24 December 2026, 09:54 UTC (7fe107a2):** the page no longer stays at "Calculating" after a second place and a quick change of day; the fourth list of trials. **From 08:59 UTC (e9584d04):** the new timetable version.
 
-**The walks update after those** brings the site to about 905 of 930 MB: prepare it without `KEEP_ALSO`, and publish no other large data update right before it.
+**Room for the walks update:** the next small update of 24 December goes out without `KEEP_ALSO`, some hours after 09:54 UTC. That takes the 220 MB off, and the site is about 651 MB. Tried beforehand: a page still open on e9584d04 then says "This map has been updated. Reload the page." with a button, and goes on after it (laptop and phone size, three situations each). The walks update itself also goes without `KEEP_ALSO`, and no other large data update comes right before it.
+
+**In every update** the net for closed pages in the head of the published `index.html` must stay. Page files alone are packed with `prototype/program_files_anew.py`, so that the data keeps its names and the repository hardly grows.
 
 **Before that, live from 24 December 2026, 07:34 UTC (e13d9c45):** the page loads again by itself after a lost request, and saved lists open in seconds on phones; the site is 662 MB. Open: with the list of 49 places the legend keeps saying "From at least 47 of your 49 places so far" although everything is worked out (`fewestInView` in `web/regionmap.js`; the version before did the same). In `checks/site/region_page_check.js` (branch `claude/research-browser`) "it needs no new search" fails without a fault of the page: the loader in `index.html` fetches the search program on every visit, but none is started; the check should count started workers instead of files.
 
