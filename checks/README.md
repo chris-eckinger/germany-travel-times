@@ -73,6 +73,7 @@ sh engine/build.sh
 | `site/last_trip_check.js` | The sentence on the last trip, there and back, for 26 pairs of places (short, long, over a border, rare lines) against the page's own single trips. `<site folder> <page> [weekday\|friday]` |
 | `site/late_name_check.js` | A spot tapped before the walks of its area are there gets the name of its stop when they come, instead of keeping its coordinates. `<site folder> <page> [phone\|laptop]` |
 | `site/held_map_check.js` | The map dragged and then held for good (a mouse button let go outside the window): the calculation finishes all the same. `<site folder> <page> [laptop\|phone]` |
+| `site/card_room_check.js` | The open card ends above the legend and scrolls inside; names above their rings, times at the rings only with several places. `<site folder> <page>` |
 | `site/station_early_check.js` | A main station tapped before walks and station lists are there gets its name by itself. `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/station_names_check.js` | A tap on a main station names the station (30 of 31; not Dublin Connolly). `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/no_stop_check.js` | A tile without a stop within reach on foot says so. `<folder with the packed page, vendor/ in it> [phone\|laptop]` |

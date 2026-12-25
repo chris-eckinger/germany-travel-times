@@ -150,8 +150,8 @@ export function createMapView(container, handlers) {
       layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
         "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": ["interpolate", ["linear"], ["zoom"], 10.5, 0.8, 12, 1.7, 13, 2.9, 14, 5.2], "text-optional": true },
       paint: { "icon-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
-    // Nothing to see: placed before the names, it keeps the room of every ring, so that no name covers the ring of another place.
-    map.addLayer({ id: "place-dots-room", type: "symbol", source: "place-dots", layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": 0 }, paint: { "icon-opacity": 0 } });
+    // Nothing to see: placed before the names, it keeps the room of every ring, so that no name covers the ring of another place. Smaller than the ring: else its own name would find no room above it.
+    map.addLayer({ id: "place-dots-room", type: "symbol", source: "place-dots", layout: { "icon-image": ["get", "dot"], "icon-size": ["*", 0.6, ["get", "size"]], "icon-allow-overlap": true, "icon-padding": 0 }, paint: { "icon-opacity": 0 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
     const underOurs = below || "place-outlines";      // without the background map there is no name to stay under: rings, names and outlines still lie on the colours
     addOverview(underOurs);

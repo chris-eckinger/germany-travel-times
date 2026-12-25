@@ -509,11 +509,20 @@ const oneForEachTile = (places, rings) => rings.map((ring, number) => { const al
 function ringsOf(places, names) {
   const isTimed = timesOwnPlaces(), range = rangeInForce(); return oneForEachTile(places, places.map((place, number) => { const value = isTimed ? regionMap.finalValueAt(place.tile) : null, hasTime = value !== null && value < settings.noConnectionMinutes && passes(value, range); return { point: tiles.point(place.tile).map((part) => part / 1e7), name: names[number], time: hasTime ? minutesText(value) : "", colour: hasTime && !suitsShown() ? colourOfValue(value) : "" }; }));
 }
-// While a spot is chosen, the name at the ring of each place carries its travel time, the same number as on the card; "" as long as it is not known. Not beside the mouse.
+// While a spot is chosen, the name at the ring of each place carries its travel time, the same number as on the card; "" as long as it is not known. Not beside the mouse, and not for an only place: the card says it already.
 function timesAtRings() {
-  const { selection } = state; if (!selection || !hasValues() || isComparing() || !shares || !countedJobs.length) return [];
+  const { selection } = state; if (!selection || state.places.length < 2 || !hasValues() || isComparing() || !shares || !countedJobs.length) return [];
   const { tile } = selection, value = valueAt(tile), jobs = wantedJobs(), counted = jobsAt(tile); if (value === null || isPartial(tile) || regionMap.isApartAt(tile) || jobs.length > settings.placesNamedPerTile || jobs.length > 1 && !placeTimesReady() || counted.length < jobs.length) return [];
   const parts = partsThatCount(); return state.places.map((place) => { const job = place.tile !== tile && counted.find((one) => one.tile === place.tile); return job ? minutesText(counted.length === 1 ? value : regionMap.timeAt(keyOf(job), tile, parts)) : ""; });
+}
+// With "More" the card grows down to the legend at most and scrolls from there. Where the picture of the hours would then lie out of sight, it stands right under the lines, with "Add as place" and "Less"
+// in one row below it (isTight); so much the card always shows, even over the legend.
+function fitCard() {
+  const card = element("selectionCard"), own = card.getBoundingClientRect(), legend = element("legend").getBoundingClientRect(), hours = document.getElementById("hoursBox"), isBeside = legend.left >= own.right || legend.right <= own.left || !legend.height;
+  if (card.hidden || card.classList.contains("showsLess") || isBeside) { card.classList.remove("isTight"); card.style.removeProperty("--cardRoom"); return; }
+  const room = legend.top - 8 - own.top, lines = element("selectionValues").getBoundingClientRect().bottom - own.top + card.scrollTop, picture = hours && !hours.hidden ? hours.offsetHeight + 6 : 0;
+  card.classList.toggle("isTight", picture > 0 && room < lines + picture + (narrowScreen.matches ? 190 : 155));      // the buttons between the lines and the picture
+  card.style.setProperty("--cardRoom", Math.round(Math.max(room, lines + picture + 60)) + "px");
 }
 function renderPlaceDots() {
   if (dotsAreShared || !mapView || !tiles) return; if (!towns && [...state.places, state.selection].some((one) => one && needsTown(one))) loadTowns();      // paper cannot wait for the town
@@ -1260,6 +1269,7 @@ function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { 
 function pointAt(selector) {
   for (const one of document.querySelectorAll(".pointedAt")) one.classList.remove("pointedAt");
   const target = selector && document.querySelector(selector); if (!target) return;
+  if (element("selectionCard").contains(target)) { const card = element("selectionCard"), own = card.getBoundingClientRect(), { top, bottom } = target.getBoundingClientRect(), covered = card.classList.contains("isTight") ? 60 : 12; if (bottom > own.bottom - covered) card.scrollTop += Math.min(bottom - own.bottom + covered, top - own.top - 12); }      // behind the edge of the card
   if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: target.offsetHeight > 0.8 * element("panelBody").clientHeight ? "start" : "center" }); }
   target.classList.add("pointedAt");
 }
@@ -1995,7 +2005,7 @@ function renderSelection() {
   if (!selection) { mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
   mapView.setSelection(tiles.outline(selection.tile));
   markLegend(selection.tile); if (selection.isFromMap) sawTimeOf(selection.tile);
-  if (selection.tile !== moreFor) { moreFor = selection.tile; if (narrowScreen.matches) showsMore = false; }
+  if (selection.tile !== moreFor) { moreFor = selection.tile; card.scrollTop = 0; if (narrowScreen.matches) showsMore = false; }
   const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile), numbers = placesAt(selection.tile).map((place) => state.places.indexOf(place) + 1), inList = "Place" + (numbers.length > 1 ? "s " : " ") + joinNames(numbers) + " of your list";
   element("selectionName").textContent = nameOfSelection();
   const isAbout = hasValues() && answersAtOnce(selection.tile), startLine = showsStartMap() ? startMapLine(selection.tile, true) : "", lines = startLine ? [startLine] : valueLines(selection.tile, true); element("selectionValues").classList.toggle("isAbout", isAbout);
@@ -2038,7 +2048,7 @@ function renderSelection() {
   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; writeText(button, placeNumber >= 0 ? inList : (state.places.length && !example) || startLine ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here");
   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
   compare.disabled = isComing; compare.hidden = suitsShown() || secondShown() || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); writeText(compare, here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON);
-  renderText(); renderAround(); renderHours(); renderTripLines(); renderSecond();
+  renderText(); renderAround(); renderHours(); renderTripLines(); renderSecond(); fitCard();
   // The box beside the mouse stands on the same tile: it says the same as the card.
   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
   keepTappedInView();
@@ -3117,6 +3127,7 @@ async function start() {
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   element("emptyHintButton").onclick = showAllTimes;
   element("moreButton").onclick = () => { showsMore = !showsMore; renderSelection(); };
+  const cardFits = new ResizeObserver(fitCard); for (const one of ["legend", "selectionCard", "selectionValues"]) cardFits.observe(element(one)); addEventListener("resize", fitCard);
   element("markButton").onclick = toggleMark;
   element("townListButton").onclick = openTownList; element("townListCopy").onclick = copyTownList;
   element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
