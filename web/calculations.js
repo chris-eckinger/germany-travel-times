@@ -9,6 +9,7 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
+import { isPhoneDevice } from "./device.js";
 import { settings } from "./settings.js";
 import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js";
 import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js";
@@ -30,8 +31,7 @@ export function engineLimitOf(isPhone, cores, reportedGigabytes, hops) {
   return Math.max(1, Math.min(Math.max(onHalf, onFew), reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : Infinity));
 }
 
-// A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
-export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+export { isPhoneDevice };
 
 // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
 // store: the result store of storage.js, or null.

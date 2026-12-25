@@ -2,7 +2,7 @@
 // A scale of its own: blue is shorter, orange longer, near white about the same. The two hues and the steps stay apart in
 // simulated red-blind, green-blind and blue-blind vision at the strength of the map (research/reading-maps.md).
 // What the page says about it. here: the name of the tile; places: the names of the places that count; isTo: trips to the places.
-export const COMPARE_BUTTON = "Where is it quicker than here?", COMPARE_BUTTON_AGAIN = "Compare with this spot instead", COMPARE_END = "Back to travel times";
+export const COMPARE_END = "Back to travel times";
 const LONGEST_NAMES = 44;
 export function compareSentence(here, places, isTo, isLongest) {
   const names = places.length < 3 && places.join(" and ").length <= LONGEST_NAMES ? places.join(" and ") : "your " + places.length + " places";

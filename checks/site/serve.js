@@ -34,7 +34,9 @@ const chosenByHand = (browser) => {
   };
   return browser;
 };
-module.exports = { port, address, serve, chosenByHand };
+// For the lines behind "More" on the card: runs in the page and presses "More" on every card that opens (context.addInitScript(keepMoreOpen) or tab.evaluate(keepMoreOpen)).
+const keepMoreOpen = () => { setInterval(() => { const more = document.getElementById("moreButton"); if (more && !more.hidden && more.textContent === "More" && !document.getElementById("selectionCard").hidden) more.click(); }, 60); };
+module.exports = { port, address, serve, chosenByHand, keepMoreOpen };
 // web/regionmap.js in the check's folder, with the names of the first two tile files as pack_trial.py put them into the packed page (they carry their content).
 module.exports.linkRegionMap = (web, trial, folder) => {
   const fs = require("fs"), path = require("path"), line = /const FIRST_FILES = \{[^}]*\};/, to = path.join(folder, "regionmap.js"), packed = line.exec(fs.readFileSync(path.join(trial, "regionmap.js"), "utf8")), own = fs.readFileSync(path.join(web, "regionmap.js"), "utf8");

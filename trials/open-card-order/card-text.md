@@ -1,0 +1,463 @@
+# The words of the open card, in the order they are seen
+
+One spot 4 km west of Mühlhausen (between Kassel, Leipzig and Hanover, near Eigenrieden), Monday to Thursday, from the places. Taken from the page itself. Lists of 8 on a phone keep only sums, so the card there says less.
+
+## Phone, 390 wide, 1 place: "More" open
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 2 h 53 on average by day, 26 min waiting
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Day out: about 7 h there
+- Morning 2 h 43
+- Day 2 h 45
+- Evening 3 h 08
+- Night 5 h 22
+- Of this 26 min waiting to depart, 18 min on foot at the end, 2 h 09 on the way
+- Try a trip you know: the map says a little more, because it counts the wait for the next departure.
+- Good hours to leave Kassel: 5:00 to 18:00
+- About 24 trips a day, no fixed rhythm.
+- Last trip 20:16, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 2 h 53
+- Fri: 2 h 53
+- Sat: 3 h 14
+- Sun: …
+- Working out Sunday …
+- And the way back?
+- When should the meeting end?
+- What if a line didn’t run?
+- Where does the time go?
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Phone, 390 wide, 1 place: every question answered
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 2 h 53 on average by day, 26 min waiting
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Day out: about 7 h there
+- Morning 2 h 43
+- Day 2 h 45
+- Evening 3 h 08
+- Night 5 h 22
+- Of this 26 min waiting to depart, 18 min on foot at the end, 2 h 09 on the way
+- Try a trip you know: the map says a little more, because it counts the wait for the next departure.
+- Good hours to leave Kassel: 5:00 to 18:00
+- About 24 trips a day, no fixed rhythm.
+- Last trip 20:16, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 2 h 53
+- Fri: 2 h 53
+- Sat: 3 h 14
+- Sun: 3 h 14
+- Sunday: 21 min longer than Mon–Thu.
+- Back: 2 h 44, 9 min shorter
+- Last trip 21:04, arrives 23:20, with a tight change. Safer: 20:00, arrives 23:09.
+- ‹ It ends at 14:00 ›
+- End at 14:25 rather than 14:00: the way home is 25 min shorter.
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 35% of the trips:
+- 3 h 15 instead of 2 h 53.
+- Way out: train from Leinefelde to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 45% of the trips).
+- Riding: 1 h 29
+- the longest in one seat: 50 min
+- Waiting at 3 changes: 31 min
+- Waiting to depart: 26 min
+- On foot: 27 min
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Phone, 390 wide, 3 places: "More" open
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 3 h 03 on average by day
+- Leipzig: 3 h 27
+- Kassel: 2 h 53
+- Hannover: 2 h 48
+- Fairness 95%
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- About 7 h together on a day out
+- Morning 2 h 54
+- Day 2 h 51
+- Evening 3 h 17
+- Night 5 h 17
+- Of this 29 min waiting to depart, 20 min on foot at the end, 2 h 14 on the way
+- Good hours to leave your places: 5:00 to 18:00
+- Last trip 20:16 from Kassel, arrives 23:13.
+- Mon–Thu: 3 h 03
+- Fri: …
+- Sat: …
+- Sun: …
+- Working out Friday, place 1 of 3 …
+- And the way back?
+- Who shares the ride?
+- When should the meeting end?
+- What if a line didn’t run?
+- Where does the time go?
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Phone, 390 wide, 3 places: every question answered
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 3 h 03 on average by day
+- Leipzig: 3 h 27
+- Kassel: 2 h 53
+- Hannover: 2 h 48
+- Fairness 95%
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- About 7 h together on a day out
+- Morning 2 h 54
+- Day 2 h 51
+- Evening 3 h 17
+- Night 5 h 17
+- Of this 29 min waiting to depart, 20 min on foot at the end, 2 h 14 on the way
+- Good hours to leave your places: 5:00 to 18:00
+- Last trip 20:16 from Kassel, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 3 h 03
+- Fri: 3 h 03
+- Sat: 3 h 24
+- Sun: 3 h 24
+- Sunday: 21 min longer than Mon–Thu.
+- Back: 2 h 49, 14 min shorter
+- Last trip 20:47 to Leipzig, arrives 0:23.
+- ‹ There by 14:00 ›
+- Two of you (Kassel and Hannover) share the last 1 h 30, from Göttingen.
+- ‹ It ends at 14:00 ›
+- End at 14:25 rather than 14:00: the way home on average is 25 min shorter, most for Kassel (25 min).
+- Kassel
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 35% of the trips:
+- 3 h 15 instead of 2 h 53.
+- Way out: train from Leinefelde to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 45% of the trips).
+- Leipzig
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 35% of the trips:
+- 3 h 48 instead of 3 h 27.
+- Way out: train from Bad Langensalza to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 40% of the trips).
+- Hannover
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 40% of the trips:
+- 3 h 08 instead of 2 h 48.
+- Way out: train from Leinefelde to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 50% of the trips).
+- Riding: 1 h 42
+- the longest in one seat: 50 min
+- Waiting at 3 changes: 24 min
+- Waiting to depart: 30 min
+- On foot: 27 min
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Phone, 390 wide, 8 places: "More" open
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 5 h 07 on average by day
+- weighted mean over 8 places
+- nearest
+- ← Jena: 2 h 54
+- ← Halle: 3 h 10
+- ← Berlin: 4 h 30
+- farthest
+- ← TU Dresden: 5 h 15
+- ← Frankfurt (Oder): 6 h 21
+- ← Greifswald: 8 h 15
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Morning 4 h 41
+- Day 4 h 42
+- Evening 5 h 45
+- Night 7 h 00
+- Mon–Thu: 5 h 07
+- Fri: 5 h 12
+- Sat: 5 h 28
+- Sun: 5 h 27
+- Saturday: 21 min longer than Mon–Thu.
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Laptop, 1366 wide, 1 place: "More" open
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 2 h 53 on average by day
+- 26 min waiting
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Day out: about 7 h there
+- Morning 2 h 43
+- Day 2 h 45
+- Evening 3 h 08
+- Night 5 h 22
+- Of this 26 min waiting to depart, 18 min on foot at the end, 2 h 09 on the way
+- Try a trip you know: the map says a little more, because it counts the wait for the next departure.
+- Good hours to leave Kassel: 5:00 to 18:00
+- About 24 trips a day, no fixed rhythm.
+- Last trip 20:16, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 2 h 53
+- Fri: 2 h 53
+- Sat: 3 h 14
+- Sun: 3 h 14
+- Sunday: 21 min longer than Mon–Thu.
+- And the way back?
+- When should the meeting end?
+- What if a line didn’t run?
+- Where does the time go?
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Laptop, 1366 wide, 1 place: every question answered
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 2 h 53 on average by day
+- 26 min waiting
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Day out: about 7 h there
+- Morning 2 h 43
+- Day 2 h 45
+- Evening 3 h 08
+- Night 5 h 22
+- Of this 26 min waiting to depart, 18 min on foot at the end, 2 h 09 on the way
+- Try a trip you know: the map says a little more, because it counts the wait for the next departure.
+- Good hours to leave Kassel: 5:00 to 18:00
+- About 24 trips a day, no fixed rhythm.
+- Last trip 20:16, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 2 h 53
+- Fri: 2 h 53
+- Sat: 3 h 14
+- Sun: 3 h 14
+- Sunday: 21 min longer than Mon–Thu.
+- Back: 2 h 44, 9 min shorter
+- Last trip 21:04, arrives 23:20, with a tight change. Safer: 20:00, arrives 23:09.
+- ‹ It ends at 14:00 ›
+- End at 14:25 rather than 14:00: the way home is 25 min shorter.
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 35% of the trips:
+- 3 h 15 instead of 2 h 53.
+- Way out: train from Leinefelde to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 45% of the trips).
+- Riding: 1 h 29
+- the longest in one seat: 50 min
+- Waiting at 3 changes: 31 min
+- Waiting to depart: 26 min
+- On foot: 27 min
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Laptop, 1366 wide, 3 places: "More" open
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 3 h 03 on average by day
+- Leipzig: 3 h 27
+- Kassel: 2 h 53
+- Hannover: 2 h 48
+- Fairness 95%
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- About 7 h together on a day out
+- Morning 2 h 54
+- Day 2 h 51
+- Evening 3 h 17
+- Night 5 h 17
+- Of this 29 min waiting to depart, 20 min on foot at the end, 2 h 14 on the way
+- Good hours to leave your places: 5:00 to 18:00
+- Last trip 20:16 from Kassel, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 3 h 03
+- Fri: 3 h 03
+- Sat: …
+- Sun: …
+- Working out Saturday, place 1 of 3 …
+- And the way back?
+- Who shares the ride?
+- When should the meeting end?
+- What if a line didn’t run?
+- Where does the time go?
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Laptop, 1366 wide, 3 places: every question answered
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 3 h 03 on average by day
+- Leipzig: 3 h 27
+- Kassel: 2 h 53
+- Hannover: 2 h 48
+- Fairness 95%
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- About 7 h together on a day out
+- Morning 2 h 54
+- Day 2 h 51
+- Evening 3 h 17
+- Night 5 h 17
+- Of this 29 min waiting to depart, 20 min on foot at the end, 2 h 14 on the way
+- Good hours to leave your places: 5:00 to 18:00
+- Last trip 20:16 from Kassel, arrives 23:13, with a tight change. Safer: 19:41, arrives 23:13.
+- Mon–Thu: 3 h 03
+- Fri: 3 h 03
+- Sat: 3 h 24
+- Sun: 3 h 24
+- Sunday: 21 min longer than Mon–Thu.
+- Back: 2 h 49, 14 min shorter
+- Last trip 20:47 to Leipzig, arrives 0:23.
+- ‹ There by 14:00 ›
+- Two of you (Kassel and Hannover) share the last 1 h 30, from Göttingen.
+- ‹ It ends at 14:00 ›
+- End at 14:25 rather than 14:00: the way home on average is 25 min shorter, most for Kassel (25 min).
+- Kassel
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 35% of the trips:
+- 3 h 15 instead of 2 h 53.
+- Way out: train from Leinefelde to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 45% of the trips).
+- Leipzig
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 35% of the trips:
+- 3 h 48 instead of 3 h 27.
+- Way out: train from Bad Langensalza to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 40% of the trips).
+- Hannover
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 40% of the trips:
+- 3 h 08 instead of 2 h 48.
+- Way out: train from Leinefelde to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 50% of the trips).
+- Riding: 1 h 42
+- the longest in one seat: 50 min
+- Waiting at 3 changes: 24 min
+- Waiting to depart: 30 min
+- On foot: 27 min
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Laptop, 1366 wide, 8 places: "More" open
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 5 h 07 on average by day
+- Greifswald: 8 h 15
+- Frankfurt (Oder): 6 h 21
+- HTW Dresden: 5 h 15
+- TU Dresden: 5 h 15
+- Potsdam: 5 h 14
+- Berlin: 4 h 30
+- Halle: 3 h 10
+- Jena: 2 h 54
+- Fairness 83%
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Too far for one day: plan a night
+- Morning 4 h 41
+- Day 4 h 42
+- Evening 5 h 45
+- Night 7 h 00
+- Of this 36 min waiting to depart, 29 min on foot at the end, 4 h 02 on the way
+- Good hours to leave your places: 4:00 to 17:00
+- Mon–Thu: 5 h 07
+- Fri: 5 h 12
+- Sat: 5 h 28
+- Sun: 5 h 27
+- Saturday: 21 min longer than Mon–Thu.
+- What if a line didn’t run?
+- Where does the time go?
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it
+
+## Laptop, 1366 wide, 8 places: every question answered
+
+- Near Mühlhausen, Holzecke
+- 4 km west of Mühlhausen/Thüringen
+- 5 h 07 on average by day
+- Greifswald: 8 h 15
+- Frankfurt (Oder): 6 h 21
+- HTW Dresden: 5 h 15
+- TU Dresden: 5 h 15
+- Potsdam: 5 h 14
+- Berlin: 4 h 30
+- Halle: 3 h 10
+- Jena: 2 h 54
+- Fairness 83%
+- ＋ Add as place
+- Where is it quicker than here?
+- Less
+- Too far for one day: plan a night
+- Morning 4 h 41
+- Day 4 h 42
+- Evening 5 h 45
+- Night 7 h 00
+- Of this 36 min waiting to depart, 29 min on foot at the end, 4 h 02 on the way
+- Good hours to leave your places: 4:00 to 17:00
+- Mon–Thu: 5 h 07
+- Fri: 5 h 12
+- Sat: 5 h 28
+- Sun: 5 h 27
+- Saturday: 21 min longer than Mon–Thu.
+- Berlin
+- Without the bus, tram or boat from Mühlhausen, Pfafferode to Mühlhausen, Holzecke, used by about 35% of the trips:
+- 4 h 40 instead of 4 h 30.
+- Way out: train from Großengottern to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 50% of the trips).
+- Frankfurt (Oder)
+- Without the bus, tram or boat from Mühlhausen, Pfafferode to Mühlhausen, Holzecke, used by about 40% of the trips:
+- 6 h 32 instead of 6 h 21.
+- Way out: train from Großengottern to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 40% of the trips).
+- Greifswald
+- Without the bus, tram or boat from Mühlhausen, Pfafferode to Mühlhausen, Holzecke, used by about 40% of the trips:
+- 8 h 25 instead of 8 h 15.
+- Way out: train from Großengottern to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 40% of the trips).
+- Halle
+- Without the bus, tram or boat from Mühlhausen, Pfafferode to Mühlhausen, Holzecke, used by about 40% of the trips:
+- 3 h 21 instead of 3 h 10.
+- Way out: train from Großengottern to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 40% of the trips).
+- HTW Dresden
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 30% of the trips:
+- 5 h 28 instead of 5 h 15.
+- Way out: bus, tram or boat from Peterhof to Mühlhausen, Pfafferode, 9 min on foot at the end (about 30% of the trips).
+- Jena
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 40% of the trips:
+- 3 h 17 instead of 2 h 54.
+- Way out: train from Bad Langensalza to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 50% of the trips).
+- Potsdam
+- Without the bus, tram or boat from Mühlhausen, Pfafferode to Mühlhausen, Holzecke, used by about 35% of the trips:
+- 5 h 24 instead of 5 h 14.
+- Way out: train from Großengottern to Mühlhausen (Thüringen), 1 h 14 on foot at the end (about 45% of the trips).
+- TU Dresden
+- Without the bus, tram or boat from Mühlhausen, Weises Ziegelei to Mühlhausen, Pfafferode, used by about 30% of the trips:
+- 5 h 28 instead of 5 h 15.
+- Way out: bus, tram or boat from Peterhof to Mühlhausen, Pfafferode, 9 min on foot at the end (about 30% of the trips).
+- Riding: 3 h 22
+- the longest in one seat: 1 h 48
+- Waiting at 4 changes: 29 min
+- Waiting to depart: 36 min
+- On foot: 40 min
+- 27 residents in this tile
+- ☆ Mark this spot
+- Copy as text
+- The area around it

@@ -1,4 +1,4 @@
-// ON TRIAL (share): "Who shares the ride?" Everybody travels to the chosen spot on their own, but who comes through the same station in time for the same
+// Behind "More" on the card (share): "Who shares the ride?" Everybody travels to the chosen spot on their own, but who comes through the same station in time for the same
 // train has met already. Idea: ideas/living-navigation.md, 19, and ideas/fair-division.md, 37.
 // Read from the times that the map has: from every place to a station, and from there to the spot (one more search, aside.js). At a station the last
 // ride that still arrives in time is common to all who can catch it. So a common way ends at the spot and begins at the station where the last of
@@ -29,9 +29,9 @@ export function loadHubs(offsetOf) {
 const kilometres = (one, other) => Math.hypot((one.latitude - other.latitude) * 111.2, (one.longitude - other.longitude) * 111.2 * Math.cos((one.latitude + other.latitude) * Math.PI / 360));
 export const isNearSpot = (place, spot) => kilometres(place, spot) < NEAR_KILOMETRES;
 // Those that lie roughly on the way of two people at least, the ones with the most trains.
-export function hubsBetween(hubs, places, spot, most = MOST_HUBS) {
+export function hubsBetween(hubs, places, spot) {
   const reach = places.map((place) => DETOUR * kilometres(place, spot) + DETOUR_KILOMETRES);
-  return hubs.filter((hub) => { const rest = kilometres(hub, spot); let count = 0; places.forEach((place, at) => { if (kilometres(place, hub) + rest <= reach[at]) count++; }); return count > 1; }).sort((one, other) => other.trains - one.trains).slice(0, most);
+  return hubs.filter((hub) => { const rest = kilometres(hub, spot); let count = 0; places.forEach((place, at) => { if (kilometres(place, hub) + rest <= reach[at]) count++; }); return count > 1; }).sort((one, other) => other.trains - one.trains).slice(0, MOST_HUBS);
 }
 
 // ---- the sum
@@ -48,20 +48,18 @@ function endWith(pairs, ride, direct) {
   }
   return best;
 }
-// All rides of the last hours from the stations on the way: { hub, seconds, lost }, lost: what each person loses by it against their own best way. For the trials "share" and "company".
-// atOnce: which of them have time for the change, so do not have to sit in the train already. onFoot (company): per person station -> seconds, the stations near home, where nobody has to arrive by train first.
+// All rides of the last hours from the stations on the way: { hub, seconds, lost }, lost: what each person loses by it against their own best way.
 // direct: per person their own trips as [end at home, end at the spot]; own: the best end at home; last: the limit, counted like the ends. A person without a trip loses Infinity.
 export const bestEnds = (direct, last) => direct.map((trips) => trips.reduce((best, [home, spot]) => (spot <= last && home < best ? home : best), Infinity));
 export function lastRides(spotPairs, last) {
   const rides = []; for (let one = 0; one < spotPairs.length; one += 2) { const end = spotPairs[one + 1] >> CHANGE_BITS; if (end <= last) rides.push({ at: spotPairs[one], seat: seatOf(spotPairs[one + 1]), end }); }
   return rides.sort((one, other) => other.at - one.at).slice(0, RIDES_TRIED);
 }
-export function* commonRides({ direct, own, tables, spotTable, hubs, last, onFoot = null }) {
+export function* commonRides({ direct, own, tables, spotTable, hubs, last }) {
   for (const hub of hubs) {
     const spotPairs = spotTable.get(hub.station), theirs = tables.map((table) => table.get(hub.station)); if (!spotPairs || !spotPairs.length) continue;
     for (const ride of lastRides(spotPairs, last)) {
-      const atOnce = onFoot && theirs.map((pairs, at) => Math.min(pairs && pairs.length ? endWith(pairs, ride, []) : Infinity, (onFoot[at].get(hub.station) ?? Infinity) - ride.at - ride.seat) - own[at] <= SAME_SECONDS);
-      yield { hub, ride, atOnce, seconds: ride.end - ride.at - ride.seat, lost: theirs.map((pairs, at) => (atOnce && atOnce[at] ? 0 : pairs && pairs.length && own[at] < Infinity ? endWith(pairs, ride, direct[at]) - own[at] : Infinity)) };
+      yield { hub, ride, seconds: ride.end - ride.at - ride.seat, lost: theirs.map((pairs, at) => (pairs && pairs.length && own[at] < Infinity ? endWith(pairs, ride, direct[at]) - own[at] : Infinity)) };
     }
   }
 }

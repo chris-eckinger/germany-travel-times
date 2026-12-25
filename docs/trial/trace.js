@@ -38,11 +38,6 @@ export async function traceTrips({ start, direction, stations, seconds, found, e
   });
   return { trips, onFoot: found.onFoot, seconds: answer.seconds, memoryBytes: answer.memoryBytes };
 }
-// What the time at the tile becomes without the line most of its trips begin (or end) with (without.js). shares: 24 numbers (sum 1). Returns { before, after: mean seconds, byStop, byStopAfter: the shares of
-// starting times with a ride, line, instead: the line then used most, or null }; a line: { kind, share, walk: seconds on foot between the tile and it, stop, next: numbers of the stations, -1 for none }.
-export async function traceWithout({ start, direction, stations, seconds, found, entries }, shares, onShare = () => {}) {
-  return (await askWorker({ start, direction, stations, seconds, trips: [], without: { entries, walks: found.walks, shares, onFoot: found.onFoot } }, onShare)).without;
-}
 // The mean over the hours that count. shares: 24 numbers (sum 1). In seconds: { total, before, change, walk, ride, longest, changes, known }; known: the share of starting times that could be followed.
 export function timeSpent({ trips, onFoot }, shares) {
   const sum = { total: 0, before: 0, change: 0, walk: 0, ride: 0, longest: 0, changes: 0, known: 0 }; let ridden = 0;

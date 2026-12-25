@@ -17,6 +17,9 @@
 //        position in places; every region comes with all places before it is done with, and only final values are sent.
 //   in:  { type: "taken", identifier }    the page has used one "profiles" of a list and let go of it. Needed: without it the search waits, so that
 //        the profiles of many places do not pile up
+//   Without list and onlyRegions it is a search of several places at once for a page that keeps the values of each. known: per place the regions the page has already; isShort: the times come as bytes and starts, as for one place; placesPerJob: fewer places in one job need less memory at once; mostUntaken: so many
+//        "profiles" may be on their way; identifiers: those the places were searched under alone (pauseAfterFirst).
+//   in:  { type: "prefer", identifier, regions }    these regions first, of those not begun yet: the view has moved
 //   With list (a number) the preparation of the list is kept: a later search with the same list needs no places and goes straight to the
 //        regions asked for. selected: only these places, by their positions.
 //   in:  { type: "forgetList", list }
@@ -401,7 +404,7 @@ async function calculate(message) {
 }
 
 const MOST_UNTAKEN_PER_HELPER = 16, PLACES_PER_JOB = 8;
-let untaken = 0, currentList = null, goOn = [];                                             // profiles of a list the page has not used yet, and who waits for that
+let untaken = 0, currentList = null, currentOrder = [], goOn = [];                                             // profiles of a list the page has not used yet, and who waits for that
 const wakeAll = () => { const waiting = goOn; goOn = []; for (const wake of waiting) wake(); };
 const groupsOf = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (nothing, index) => list.slice(index * size, (index + 1) * size));
 // Lets the helpers work through jobs, each taking the next one when it is free.
@@ -414,28 +417,32 @@ function accessByRegion({ stations, seconds }) {
 // The regions in the order they are to be done: those the page asks for, those of the places, then the others. A joined region comes once.
 const regionsInOrder = (message, homes) => [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...searchedRegions()])].map((region) => (unitOf ? unitOf[region] : region)))];
 // Work for many places in jobs of a few, one after the other.
-async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += PLACES_PER_JOB) answers.push(...await work(places.slice(first, first + PLACES_PER_JOB), values.slice(first, first + PLACES_PER_JOB))); return answers; }
+async function inJobs(places, values, size, work) { const answers = []; for (let first = 0; first < places.length; first += size) answers.push(...await work(places.slice(first, first + size), values.slice(first, first + size))); return answers; }
 const GIVEN_UP = new Error("given up");
 const lists = new Map();                                                 // list -> { accesses, ofRegions, homes, isWhole }: what is kept of a list
-async function prepareList({ places, direction: directionName }, isStopped) {
+let paused = null;                                                       // the last search of one place that paused
+async function prepareList({ places, direction: directionName, identifiers = [], placesPerJob }, isStopped) {
+  const perJob = placesPerJob || PLACES_PER_JOB;
+  const isPrepared = (place) => Boolean(paused) && identifiers[place] === paused.identifier;
   const direction = directionName === "from" ? FROM_PLACE : TO_PLACE, accesses = places.map(accessByRegion), given = accesses.map(() => []), ofRegions = accesses.map(() => new Map()), homes = new Map();
   // The jobs of a list wait here and not at the helper, so that a list given up leaves none behind: only the job under way still finishes.
   const lastOf = new Map(); let isGivenUp = false;
   const ask = (helper, message) => { const turn = (lastOf.get(helper) || Promise.resolve()).then(() => { if (isGivenUp || isStopped()) { isGivenUp = true; throw GIVEN_UP; } return helper.ask(message); }); lastOf.set(helper, turn.catch(() => {})); return turn; };
   accesses.forEach((access, place) => { for (const region of access.keys()) { if (!homes.has(region)) homes.set(region, []); homes.get(region).push(place); } });
-  await spread([...homes], async (helper, [region, places]) => {
+  await spread([...homes].map(([region, places]) => [region, places.filter((place) => !isPrepared(place))]).filter(([, places]) => places.length), async (helper, [region, places]) => {
     if (isStopped()) return;
     const { values } = await ask(helper, { job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
     places.forEach((place, index) => given[place].push(values[index]));
   });
-  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await ask(tableHelper(), { job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
-    (unit, places, values, round) => inJobs(places, values, async (some, own) => (await ask(helperOfUnit(unit), { job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: (!round && accesses[some[index]].get(unit)) || null, given: [one] })) })).values), undefined, isStopped, true))
+  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, perJob, async (some, own) => (await ask(tableHelper(), { job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
+    (unit, places, values, round) => inJobs(places, values, perJob, async (some, own) => (await ask(helperOfUnit(unit), { job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: (!round && accesses[some[index]].get(unit)) || null, given: [one] })) })).values), undefined, isStopped, true))
     .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
-  else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
+  else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), perJob), async (helper, places) => {
     if (isStopped()) return;
     const answer = await ask(helper, { job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
     places.forEach((place, index) => { ofRegions[place] = answer.ofRegions[index]; });
   });
+  for (const place of accesses.keys()) if (isPrepared(place)) ofRegions[place] = paused.ofRegion;
   return { accesses, ofRegions, homes, isWhole: !isStopped() };
 }
 async function searchList(message) {
@@ -446,14 +453,15 @@ async function searchList(message) {
   if (!known) { stopped.delete(identifier); report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: true }); return; }
   const { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
   if (message.list && known.isWhole) lists.set(message.list, known);
-  const order = regionsInOrder(message, homes.keys());
+  const order = currentOrder = regionsInOrder(message, homes.keys()), alreadyThere = (message.known || []).map((regionsOfPlace) => new Set(regionsOfPlace));
+  const isKnown = (place, region) => Boolean(alreadyThere[place]) && (joins.has(region) ? joins.get(region).members : [region]).every((member) => alreadyThere[place].has(member));
   await spread(order, async (helper, region) => {
-    for (const places of groupsOf(selected, PLACES_PER_JOB)) {
-      while (untaken >= MOST_UNTAKEN_PER_HELPER * helpers.length && !isStopped()) await new Promise((resolve) => goOn.push(resolve));
+    for (const places of groupsOf(selected.filter((place) => !isKnown(place, region)), message.placesPerJob || PLACES_PER_JOB)) {
+      while (untaken >= (message.mostUntaken || MOST_UNTAKEN_PER_HELPER * helpers.length) && !isStopped()) await new Promise((resolve) => goOn.push(resolve));
       if (isStopped()) return;
       untaken += places.length * (joins.has(region) ? joins.get(region).members.length : 1);                                         // counted before the work, so that the helpers together keep to the limit
-      const { profiles } = await helper.ask({ job: "profilesOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region) || null, given: ofRegions[place].has(region) ? [ofRegions[place].get(region)] : [] })) });
-      profiles.forEach((answer, index) => byMember(region, answer).forEach(({ region: member, counts, pairs }) => report({ type: "profiles", identifier, region: member, place: places[index], isFinal: true, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer])));
+      const { profiles } = await helper.ask({ job: "profilesOfPlaces", part: partOf(region), direction, isShort: message.isShort, places: places.map((place) => ({ access: accesses[place].get(region) || null, given: ofRegions[place].has(region) ? [ofRegions[place].get(region)] : [] })) });
+      profiles.forEach((answer, index) => byMember(region, answer).forEach(({ region: member, counts, pairs, bytes, starts }) => report({ type: "profiles", identifier, region: member, place: places[index], isFinal: true, counts, seconds: seconds(), ...(bytes ? { bytes, starts } : { pairs }) }, [counts.buffer, ...(bytes ? [bytes.buffer, starts.buffer] : [pairs.buffer])])));
     }
   });
   report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), ...(joins.size ? { rounds } : {}) });
@@ -461,6 +469,12 @@ async function searchList(message) {
 
 const askedLater = new Map();                                             // search -> { isAll, regions }: what the page wants of the regions that wait
 function askLater({ identifier, regions: some }) { const asked = askedLater.get(identifier) || { isAll: false, regions: new Set() }; if (some) for (const region of some) asked.regions.add(region); else asked.isAll = true; askedLater.set(identifier, asked); wakeAll(); }
+// Those not begun yet, in the new order. The queue stays the same array: the helpers take from it.
+function prefer({ identifier, regions: wanted }) {
+  if (identifier !== currentList) return;
+  const first = new Set(wanted.map((region) => (unitOf ? unitOf[region] : region))), rest = currentOrder.splice(0);
+  currentOrder.push(...rest.filter((region) => first.has(region)), ...rest.filter((region) => !first.has(region)));
+}
 const stopped = new Set();                                              // the searches the page wants no more of
 async function searchProfiles(message) {
   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessByRegion(message);
@@ -470,7 +484,8 @@ async function searchProfiles(message) {
     send(region, false, answer);
     return answer.values;
   }));
-  const order = regionsInOrder(message, homes);
+  // pauseAfterFirst: only what is in view; the rest comes with the other places (searchList), which takes over what was prepared here.
+  const order = regionsInOrder({ ...message, onlyRegions: message.onlyRegions || message.pauseAfterFirst }, homes);
   // message.restWaits: the regions beyond message.firstRegions wait until the page asks for them (theRest), for some or for all.
   const later = new Set(order); for (const region of message.restWaits ? regionsInOrder({ ...message, onlyRegions: true }, []) : order) later.delete(region);
   const takeAsked = () => { const asked = askedLater.get(identifier), taken = !asked ? [] : asked.isAll ? [...later] : regionsInOrder({ firstRegions: [...asked.regions], onlyRegions: true }, []).filter((region) => later.has(region)); for (const region of taken) later.delete(region); return taken; };
@@ -492,6 +507,7 @@ async function searchProfiles(message) {
   const doRegion = async (helper, region, isWanted = () => true) => { if (stopped.has(identifier)) return; const answer = await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: table.values.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) }); if (isWanted()) send(region, true, answer); };
   if (joins.size) await aroundSets(); else { await spread(order.filter((region) => !later.has(region)), doRegion); await untilAsked((regions) => spread(regions, doRegion)); }
   askedLater.delete(identifier);
+  if (message.pauseAfterFirst) paused = { identifier, ofRegion: table.values };
 
   // With sets the table is asked several times, a second or two in all, but hardly any region outside their country gets anything better from
   // the later answers. So the others begin with the first one, and a region that does get better is searched and sent again (the page takes the
@@ -537,11 +553,11 @@ async function searchProfiles(message) {
     if (improved.size) report({ type: "improved", identifier, regions: [...improved].filter(([, count]) => count >= 5).map(([region]) => region) });
   }
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
-  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), ...(joins.size ? { rounds } : {}) });
+  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), isPaused: Boolean(message.pauseAfterFirst), ...(joins.size ? { rounds } : {}) });
 }
 
 let earlier = Promise.resolve();
-self.onmessage = (event) => { if (event.data.type === "isBusy") Promise.all(helpers.map((helper) => helper.ask({ job: "isBusy" }))).then((answers) => report({ type: "busy", question: event.data.question, isBusy: isLoading() || answers.some((one) => one.isBusy) }), () => report({ type: "busy", question: event.data.question, isBusy: false })); else if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
+self.onmessage = (event) => { if (event.data.type === "isBusy") Promise.all(helpers.map((helper) => helper.ask({ job: "isBusy" }))).then((answers) => report({ type: "busy", question: event.data.question, isBusy: isLoading() || answers.some((one) => one.isBusy) }), () => report({ type: "busy", question: event.data.question, isBusy: false })); else if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "prefer") prefer(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "rest") { for (const helper of helpers) helper.end(); helpers = []; } else if (message.type === "forgetList") lists.delete(message.list); else if (message.type === "calculate") { await wakeHelpers(); await calculate(message); } else if (message.type === "search") { await wakeHelpers(); await (message.places || message.list ? searchList(message) : searchProfiles(message)); } }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }

@@ -1,4 +1,4 @@
-// Browser check of the trial "weeklist" (web/listweek.js): node checks/site/week_list_check.js <served folder> <page in it> [laptop|phone] [list=esn-germany] [spots=10] [days=friday,saturday,sunday] [trip=longest]
+// Browser check of the week of a long list behind "More" (web/listweek.js): node checks/site/week_list_check.js <served folder> <page in it> [laptop|phone] [list=esn-germany] [spots=10] [days=friday,saturday,sunday] [trip=longest]
 // list=abroad: eight places in six countries with different weights, "to the places".
 // The box of a long list says for another day what the map itself says once that day is chosen: hour by hour and as the average.
 const { chromium } = require("playwright"), { address, serve } = require("./serve.js"), path = require("path");
@@ -13,9 +13,8 @@ let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) 
     const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36" } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(), errors = [];
     tab.on("pageerror", (error) => errors.push(error.message)); let bytes = 0; tab.on("requestfinished", async (request) => { try { bytes += (await request.sizes()).responseBodySize; } catch (error) { /* a worker that has gone */ } });
     if (list === "abroad") { await tab.goto(address + page + "../nothing-here").catch(() => {}); await tab.evaluate((places) => localStorage.setItem("travel-times-trial-v1", JSON.stringify({ places, direction: "to", kindOfDay: "weekday" })), ABROAD.map(([name, latitude, longitude, weight]) => ({ name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }))); }
-    await tab.goto(address + page + "#trials=1&weeklist=on" + (list === "abroad" ? "" : "&list=" + list) + (across ? "&trip=" + across : ""));
+    await tab.goto(address + page + "#" + [list === "abroad" ? "" : "list=" + list, across ? "trip=" + across : ""].filter(Boolean).join("&"));
     await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() > 5, null, { timeout: 200000 });
-    await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); });
     const done = async () => { await tab.waitForTimeout(400); await tab.waitForFunction(() => germanyTravelTimes.regionMap.state.isDone && !germanyTravelTimes.regionMap.searchesLeft() && !germanyTravelTimes.regionMap.describeList(), null, { timeout: 400000 }); };
     await done(); console.log(size + ": " + await tab.evaluate(() => germanyTravelTimes.countedPlaces()) + " places, " + (bytes / 1e6).toFixed(1) + " MB");
     const choose = (latitude, longitude) => tab.evaluate(async ([latitude, longitude]) => { const close = document.querySelector("#selectionClose"); if (!document.querySelector("#selectionCard").hidden) close.click(); germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 9 }); }, [latitude, longitude]);

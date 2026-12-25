@@ -124,10 +124,11 @@ try {
       <div class="selectionHead"><div id="selectionName" translate="no"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
       <div id="selectionValues" class="note"></div>
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
-      <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
+      <button id="moreButton" type="button" aria-expanded="false" aria-controls="moreLines" hidden>More</button>
+      <div id="moreLines" class="note" hidden></div>
+      <div id="spotLine" class="note" hidden></div>
       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
       <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
-      <button id="moreButton" type="button" aria-expanded="false" aria-controls="selectionValues" hidden>More</button>
       <div id="textBox" hidden><span class="note">The names of your places and their times. You can change it first.</span><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
     </div>
   </div>
@@ -197,6 +198,14 @@ try {
         <h2 id="residentsName">Residents nearby</h2>
         <div id="residentsRow" role="group" aria-labelledby="residentsName"><span>Show tiles with</span> <span id="residentsValue" class="quietText"></span> <div id="residentsTrack" class="rangeTrack"><input type="range" id="residentsFrom" aria-label="Fewest residents nearby"><input type="range" id="residentsTo" aria-label="Most residents nearby"></div></div>
         <div class="note">How many people live within 1 km of a tile, as the crow flies: few for quiet surroundings, many for lively ones.</div>
+      </section>
+      <section id="townSection" hidden>
+        <h2 id="townName">Near a city of</h2>
+        <div id="townRow" role="group" aria-labelledby="townName"><span>Show tiles in</span> <span id="townValue" class="quietText"></span> <div id="townTrack" class="rangeTrack"><input type="range" id="townFrom" aria-label="Smallest town"><input type="range" id="townTo" aria-label="Largest town"></div></div>
+        <div id="nearBox" hidden>
+          <div id="nearRow" role="group" aria-label="How far from such a city"><span>Show tiles</span> <span id="nearValue" class="quietText"></span> <div id="nearTrack" class="rangeTrack"><input type="range" id="nearFrom" aria-label="Fewest minutes to the nearest city"><input type="range" id="nearTo" aria-label="Most minutes to the nearest city"></div></div>
+          <div id="nearNote" class="note"></div>
+        </div>
       </section>
       <section id="calculationsSection">
         <h2>Calculations</h2>
