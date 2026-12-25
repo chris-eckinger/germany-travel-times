@@ -1,4 +1,4 @@
-// ON TRIAL (end): "When should the meeting end?" A few minutes earlier or later can save half an hour on the way home, because the trains have a beat. Idea:
+// Behind "More" on the card (end): "Heading back at". A few minutes earlier or later can save half an hour on the way home, because the trains have a beat. Idea:
 // ideas/medical-imaging.md, 5i. Read from the trips of the way home, which hold every departure of the day; so all minutes cost no more than one.
 const AROUND = 30 * 60, STEP = 5 * 60, GOODBYE = 5 * 60, WORTH = 5 * 60, NEVER = 48 * 3600;                   // seconds; GOODBYE: from the end of the meeting to setting out
 // people: [{ name, weight, trips, walk }], walk: the seconds on foot all the way; trips [leaving, arriving] in seconds, each arriving before every later one. Answers, for a meeting that ends at that second, how long
@@ -23,7 +23,7 @@ const lengthText = (seconds) => { const minutes = Math.round(seconds / 60), hour
 export function endText(people, asked, ahead = 0) {
   const best = bestEnd(people, asked - 3600 * ahead); if (!best) return "Not everybody gets home after " + clockText(asked) + " that day.";
   const isAlone = people.length === 1, way = isAlone ? "the way home" : "the way home on average";
-  if (best.saved < WORTH) return clockText(asked) + " is a good time to end: " + lengthText(best.mean + best.saved) + " " + (isAlone ? "until home" : "until home on average") + ", and nothing within half an hour is much better.";
+  if (best.saved < WORTH) return clockText(asked) + " is a good time to head back: " + lengthText(best.mean + best.saved) + " " + (isAlone ? "until home" : "until home on average") + ", and nothing within half an hour is much better.";
   const most = Math.max(...best.gains), who = people[best.gains.indexOf(most)].name;
-  return "End at " + clockText(best.end + 3600 * ahead) + " rather than " + clockText(asked) + ": " + way + " is " + lengthText(best.saved) + " shorter" + (isAlone ? "" : ", most for " + who + " (" + lengthText(most) + ")") + ".";
+  return "Head back at " + clockText(best.end + 3600 * ahead) + " rather than " + clockText(asked) + ": " + way + " is " + lengthText(best.saved) + " shorter" + (isAlone ? "" : ", most for " + who + " (" + lengthText(most) + ")") + ".";
 }

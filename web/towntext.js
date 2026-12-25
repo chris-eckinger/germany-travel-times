@@ -7,13 +7,13 @@ const CITY = 100000, TOWN = 2000;
 const many = (number) => number.toLocaleString("en");
 export const timeText = (minutes) => minutesText(minutes < Infinity ? minutes : NaN);
 export const nameText = ({ name, region }) => name + (region ? " (" + region + ")" : "");
-const longestOf = (times) => times.reduce((most, time, at) => (time > times[most] ? at : most), 0);
+const longestOf = (times) => { const place = times.reduce((most, time, at) => (time > times[most] ? at : most), 0); return { place, time: times[place] }; };
 
 // The own time of every place; from seven on the longest and whose it is. "" with one place and while the times are not there.
-export function placesText({ times }, { names, isLongest, isTo }) {
-  if (names.length < 2 || !times) return "";
+export function placesText({ times, longest }, { names, isLongest, isTo }) {
+  if (names.length < 2 || !times && !(longest && names.length > MOST_NAMED)) return "";
   if (names.length <= MOST_NAMED) return names.map((name, at) => name + " " + timeText(times[at])).join(" · ");
-  const most = longestOf(times); return "longest " + (isLongest ? "" : timeText(times[most]) + " ") + (isTo ? "to " : "from ") + names[most];
+  const { place, time } = longest || longestOf(times); return "longest " + (isLongest ? "" : timeText(time) + " ") + (isTo ? "to " : "from ") + names[place];
 }
 export function sizeText({ people, nearby, city }) {
   const size = city ? "part of " + city.name + ", " + many(city.people) : people ? (people >= CITY ? "city" : people >= TOWN ? "town" : "village") + " of " + many(people) : "";

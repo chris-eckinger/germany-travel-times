@@ -16,7 +16,7 @@ const place = (name, latitude, longitude, more = {}) => ({ identifierText: "", n
     }, places);
     await tab.goto(address + start + hash); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() > 1, null, { timeout: 120000 }); await done(tab); return tab;
   };
-  const done = (tab) => tab.waitForFunction(() => germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === germanyTravelTimes.state.places.length, null, { timeout: 180000 });
+  const done = (tab) => tab.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.regionMap.timesComing() && germanyTravelTimes.countedPlaces() === germanyTravelTimes.state.places.length, null, { timeout: 180000 });      // the times of the single places follow the view
   const tap = async (tab, [lng, lat], zoom) => { await tab.evaluate(([lng, lat, zoom]) => { const { map } = germanyTravelTimes, at = { lng, lat }; map.jumpTo({ center: at, zoom }); map.fire("click", { lngLat: at, point: map.project(at), originalEvent: new MouseEvent("click") }); }, [lng, lat, zoom]); await tab.waitForTimeout(500); await done(tab); await tab.waitForTimeout(800); };
   const copied = async (tab) => { if (!(await tab.isVisible("#textButton")) && (await tab.isVisible("#moreButton"))) await tab.click("#moreButton"); await tab.click("#textButton"); await tab.waitForTimeout(300); return tab.evaluate(() => textToCopy.value); };
   const saved = async (tab, name) => { await tab.evaluate(() => { painted.length = 0; }); const coming = tab.waitForEvent("download", { timeout: 120000 }); let file = null; coming.then((one) => { file = one; }, () => {});

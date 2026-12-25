@@ -11,8 +11,14 @@ Where from? When? How? Which areas? Each line opens its setting; the map answers
 - The row of hours scrolls by itself, in the browser's own way; the script only reads where it stands and never moves it while it may still be moving. That is what made it stop at a wrong hour in Safari before. It holds 21 days of hours, so it need not be set back to its middle after each swing.
 - A range means the same for leaving and arriving: 17:00 ± 1 h is 16:00 to 18:59, both ways.
 - Check of the picker alone: `node checks/site/newpicker_check.js <site folder> [chromium|firefox|webkit] [phone|laptop] [swings]`.
+- "⋯" shows rows with a line of explanation; each opens in the same place, "‹ More" leads back. A row is there only while its part has something to show: the row "Poster or 3D print" appears as soon as something is put into `#nd-poster`. "Trials" goes when the trials end. Countries, calculations with seconds, and the list of towns are not reached from here.
+- "Hear the map" is always on in this design, counted in quarter hours, without its own trial. The trial still chooses another way of counting.
+- The title of the legend is the same in the small and the large view. It says the day only when it is not Mon–Thu; the map in words and the printed page always say it.
+- A phone held sideways (wider than 700 px, at most 500 px high): the legend stands at the foot of the left bar, and an open setting has the bar for itself.
+- "Show all your places": a place under search, card, legend or panel does not count as in view (`coversOfMap` in main.js). On a very small phone the four lines give way first.
+- The map in words stands right after the map, for screen readers only, without a button, and does not announce itself. It is written when the browser is idle, or at once when reading focus comes to it; with data saving on, only then. Cost: 3 KB of script and the 121 KB list of towns (compressed), once; the text itself 15 to 55 ms on the test computer after each move of the map.
 - `web/main.js` calls the design where `design` is not null, and hands over what it needs in `designParts()`. Nothing else knows about it.
-- Check: `node checks/site/newdesign_check.js docs trial/ 375|390|1280 first|settings|places|list|all [folder for pictures]`; lists: `node checks/site/list_panel_check.js docs trial/ 390x844|360x640|1280x800 [folder for pictures]`. Every part takes about a minute, the list of 49 up to three.
+- Check: `node checks/site/newdesign_check.js docs trial/ 320|375|390|844|1280 first|settings|places|more|arrive|links|list|all [folder for pictures]`; lists: `node checks/site/list_panel_check.js docs trial/ 390x844|360x640|1280x800 [folder for pictures]`. Every part takes about a minute, the list of 49 up to three.
 
 Not built yet, and left out of the page: "near a city of", night colours of its own.
 

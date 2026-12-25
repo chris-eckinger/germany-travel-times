@@ -1,4 +1,4 @@
-// Trial "slow": what the time on the card is made of, from what the page holds without knowing the trips: the wait before setting out, the walk between
+// Behind "More" on the card: what the time on the card is made of, from what the page holds without knowing the trips: the wait before setting out, the walk between
 // the spot and its stop, and the rest as one number. Hour by hour for each place, then as the card's own average; the three always add up to its time.
 const HOURS = 24, HOUR_SECONDS = 3600;
 

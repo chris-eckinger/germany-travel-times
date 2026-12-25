@@ -14,7 +14,6 @@ if target.exists() and any(target.iterdir()): sys.exit("The target folder is not
 (target / "data").mkdir(parents=True)
 
 manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
-if not (regions / "summits.json").exists(): sys.exit("The points of the trial \"minutes on the map\" are missing: node prototype/fit_summits.mjs <region folder>")
 if any(one["tiles"] and not one.get("shape") for one in index["regions"]): sys.exit("The shapes by region are missing: node prototype/split_shapes.mjs <region folder>")
 if not index.get("names"): sys.exit("The names by region are missing: node prototype/names_by_region.mjs <site folder> <region folder> web")
 # Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
@@ -32,7 +31,6 @@ MISSING = f"This is a trial of the new page, with all {len(countries['countries'
 changes = {
     "settings.js": [(r'"germany-travel-times-(results-|data-)?v1"', lambda found: '"travel-times-trial-' + (found[1] or "") + 'v1"', 3)],
     "keptsearches.js": [(r'"travel-times-kept-searches"', '"travel-times-trial-kept-searches"', 1)],
-    "main.js": [(r'"germany-travel-times-v1-trials"', '"travel-times-trial-v1-trials"', 1)],
     "regionmap.js": [(r'folder = "regions/"', f'folder = "{folder}/"', 1), *((f'"{old}"', f'"../tiles/{index[key]}"', 1) for old, key in (("shapes.bin", "shapes"), ("stations-map.bin", "stationsMap")) if index.get(key))],
     "tileworker.js": [(r'"vendor/', '"../vendor/', 1)],
 }
@@ -57,7 +55,6 @@ def change(old, new):
 change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', ""); change("<title>[^<]*</title>", '<title>Travel Times: trial</title>\n<meta name="robots" content="noindex">')
 change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
-change("germany-travel-times-v1-trials", "travel-times-trial-v1-trials")
 (target / "index.html").write_text(page)
 for name in ("style.css", "newdesign.css", "overview.json", "lists.json", "listtowns.json", "alltowns.json", "townareas.json", "cities.json"): shutil.copyfile(web / name, target / name)
 # The program for the tiles is named by its content: a page of before and a page of now never get each other's.

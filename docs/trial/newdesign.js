@@ -1,4 +1,4 @@
-// Trial "newdesign": the page as one sentence in four lines, each of which opens its setting: Where from? When? How? Which areas? Loaded only while the trial is on (main.js: start).
+// The page as one sentence in four lines, each of which opens its setting: Where from? When? How? Which areas?
 // It takes the elements of the page as they are, with all they do, and puts them under the line they belong to; what it draws itself is the frame, the words of the lines, the small state
 // of the phone, the "i" with the sources and the list of gaps. page: what main.js hands over (designParts). The looks are in newdesign.css.
 import { tripPicker, hoursInLine, PRESETS } from "./newpicker.js";
@@ -14,9 +14,9 @@ const LOCATION = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" st
 const BLACK_I = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.500" fill="#0b0b0b"/><path d="M10 9v5M10 5.800v.1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg>';
 const sign = (key) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + SIGNS[key] + "</svg>";
 const LINES = ["who", "when", "how", "show"];
-const HEADINGS = { who: "Where from?", when: "When?", how: "How?", show: "Which areas?", more: "More", gaps: "How good are the times?" };
-const HINTS = { who: "Add a place here, or tap the map.", show: "The rest of the map turns grey.", gaps: "Every country from A to Z.", more: "What you rarely need." };
-const SOURCES_STAND = 5000, BUSY_SHOWS_AFTER = 400, PULL = 24, LONGEST_NAMES = 34;
+const HEADINGS = { who: "Where from?", when: "When?", how: "How?", show: "Which areas?", more: "More" };
+const HINTS = { who: "Add a place here, or tap the map.", show: "The rest of the map turns grey.", more: "What you rarely need." };
+const SOURCES_STAND = 5000, BUSY_SHOWS_AFTER = 400, PULL = 24, LONGEST_NAMES = 34, LONGEST_ANSWER = 14, NARROW = 360;
 // Countries where whole kinds of transport are missing, so that a sentence stands in the legend while the middle of the map lies there (coverage.js has the sentences).
 const WIDE_GAPS = ["slovakia", "romania", "iceland", "spain"];
 
@@ -24,18 +24,16 @@ const make = (tag, className = "", text = "") => { const one = document.createEl
 const button = (text, act, className = "") => { const one = make("button", className, text); one.type = "button"; one.onclick = act; return one; };
 const write = (one, text) => { if (one.textContent !== text) one.textContent = text; };
 
-export async function createDesign(page) {
+export function createDesign(page) {
   const { state, element, narrowScreen } = page, root = document.documentElement, panel = element("panel"), legend = element("legend");
-  const style = Object.assign(make("link"), { rel: "stylesheet", href: new URL("newdesign.css", import.meta.url).href });
-  await new Promise((resolve) => { style.onload = style.onerror = resolve; document.head.append(style); });
-  root.classList.add("newDesign");
 
   let open = "", isSmall = false, sourcesStand = true, whenView = null, picker = null, hadPlaces = false, busyTimer = 0, part = "", closer = null;
+  const lowScreen = matchMedia("(max-height: 500px) and (min-width: 701px)"), smallField = matchMedia("(max-width: 359.9px), (max-height: 500px)");      // low: a phone held sideways, with the bar on the left
   const isPhone = () => narrowScreen.matches, places = () => (page.isExample() ? [] : state.places), one = () => places().length === 1;
 
   // ---- The frame: search with "My location" in the field and "⋯", then the lines, each followed by its setting
   const field = make("div", "nd-field"), more = button("⋯", () => show("more"), "nd-more"); more.setAttribute("aria-label", "More");
-  element("searchInput").placeholder = "Search address or place"; element("locateButton").innerHTML = LOCATION; element("searchInput").before(field); field.append(element("searchInput"), element("locateButton")); field.after(more);
+  element("locateButton").innerHTML = LOCATION; element("searchInput").before(field); field.append(element("searchInput"), element("locateButton")); field.after(more);
   // The box stands in the page from the start: what lies outside it is not found by its id.
   const tools = {}, lines = {}, small = {}, box = make("div", "nd-lines"), foot = (text = "") => { const row = make("div", "nd-end"), said = make("span", "", text); row.append(said, button("Done", () => show(""), "nd-done")); return { row, said }; };
   element("panelHeader").after(box);
@@ -45,63 +43,81 @@ export async function createDesign(page) {
   const howFoot = foot(), showFoot = foot();
   const removeAll = element("placesClear"), who = tool("who"), [whoTitle, whoHint] = who.firstChild.children; removeAll.textContent = "Remove all";
   const lists = createListPanel(page, { head: whoTitle, hint: whoHint, above: ["directionSwitch", "heldBackNote", "awayNote"].map(element), placesList: element("placesList"), removeAll, copyLink: element("listLink"), close: () => show(""), addPlace: () => { if (isPhone()) show(""); element("searchInput").focus(); }, measure: () => measure() }); who.append(lists.box);
-  // The box to tick of the present page, as a button.
+  // The box to tick, as a button.
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
-  const when = tool("when", element("kindOfDaySwitch"), element("holidayNote"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
+  const when = tool("when", element("holidayNote"), element("whenBox")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
-  areas.append(travel, element("dayRow"), element("residentsSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
+  areas.append(travel, element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
 
-  // Behind "⋯": what is rarely needed, one part at a time. The parts look as they did.
-  const parts = { countries: ["Countries", element("countriesSection")], stored: ["Stored results", element("calculationsSection")], trials: ["Trials", element("trialSection")], about: ["Sources and about", element("aboutSection")] }, partButtons = {}, partBoxes = {}, chips = make("div", "nd-chips");
-  chips.append(button(HEADINGS.gaps, () => show("gaps")), button("Print", () => { show(""); print(); }));
-  let drawTrials = () => {};                         // trials.js: its list says how many places there are now
-  const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; if (key === "trials") drawTrials(); for (const name of Object.keys(partBoxes)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
-  rest.append(partArea);
-  const addPart = (key, name, section) => { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); };
-  for (const [key, [name, section]] of Object.entries(parts)) addPart(key, name, section);
-  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), tools2 = make("div", "nd-rows"); tools2.append(element("townListRow"), element("hearRow"));
-  rest.append(chips, tools2, partArea, legal);
-  const gaps = make("div", "nd-gaps"); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); tool("gaps", gaps, foot().row);
+  // Behind "⋯": what is rarely needed, as rows with a line of explanation. Each opens in the same place, with the way back at the foot. A row is there only while its part has something to show.
+  // The countries, the calculations with their seconds and the list of towns are not moved here: they stay out of sight in the panel of index.html.
+  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), saved = make("div", "nd-saved"), savedText = make("p"), savedDelete = element("storedDelete"), gaps = make("div", "nd-gaps"), posterNote = make("p", "nd-partNote"), pictureHome = make("div"), about = make("div");
+  saved.append(savedText, savedDelete); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); posterNote.setAttribute("role", "status"); about.append(legal, element("aboutSection"));
+  const parts = {
+    picture: ["Save as picture", "The map with your places and the colours", pictureHome], print: ["Print", "One page: map, places, settings", null, () => { show(""); page.print(); }],
+    poster: ["Poster or 3D print", "Files for a print shop or a 3D printer", null, () => page.takeAway({ note: posterNote, onOpen: () => show(""), onClose: () => more.focus({ preventScroll: true }) })],
+    hear: ["Hear the map", "The travel time as notes of a harp", element("hearRow")], gaps: ["How good are the times?", "What is missing, country by country", gaps], about: ["Sources and about", "Timetables, maps, legal notice, privacy", about],
+    stored: ["Saved results", "So your places open faster next time", saved], trials: ["Trials", "What is being tried out", make("div")] }, partRows = {}, partBoxes = {};
+  const rest = make("div", "nd-moreRows"), partArea = make("div", "nd-parts"), moreFoot = foot(), backToMore = button("‹ More", () => openPart(""), "nd-back"), moreTool = tool("more", rest, partArea, moreFoot.row), [moreTitle, moreHint] = moreTool.firstChild.children; moreTitle.tabIndex = -1; moreFoot.said.replaceWith(backToMore);
+  for (const [key, [name, line, content, act]] of Object.entries(parts)) {
+    const row = partRows[key] = button("", act || (() => openPart(key)), "nd-moreRow"), words = make("span"), arrow = make("i", "", "›"); arrow.setAttribute("aria-hidden", "true"); words.append(make("b", "", name), make("small", "", line)); row.append(words, arrow); rest.append(row);
+    if (content) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(content); partArea.append(inside); }
+  }
+  rest.append(posterNote);
+  let drawTrials = () => {}, hasTrials = false;      // trials.js: its list says how many places there are now
+  function openPart(key) {
+    const before = part; part = key; for (const name of Object.keys(partBoxes)) partBoxes[name].hidden = name !== part; rest.hidden = Boolean(part); backToMore.hidden = !part; write(moreTitle, part ? parts[part][0] : HEADINGS.more); write(moreHint, part ? part === "stored" || part === "gaps" ? "" : parts[part][1] : HINTS.more);
+    if (part === "gaps") writeGaps(); if (part === "trials") drawTrials(); if (part === "stored") page.askSaved(); drawMore(); moreTool.scrollTop = 0; measure();
+    if (open === "more" && before !== part) { if (!isPhone()) moreTool.scrollIntoView({ block: "nearest" }); (part ? moreTitle : partRows[before]).focus({ preventScroll: true }); }
+  }
+  // What is hidden inside has nothing to show: no picture without a place, no trials on the page for everyone.
+  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !places().length; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = !hasTrials; if (part && partRows[part].hidden) openPart(""); }
+  function drawSaved(count, isKept) {
+    savedText.textContent = !isKept ? "This browser keeps no results between visits: its storage is switched off or not available." : !count ? "No results are kept in this browser yet. They come by themselves, so your places open faster next time." : count === 1 ? "1 result is kept in this browser, so your place opens at once next time. Nobody else can see it." : count + " results are kept in this browser, so your places open at once next time. Nobody else can see them.";
+    savedDelete.hidden = !count; savedDelete.textContent = count === 1 ? "Delete it" : "Delete all " + count;
+  }
 
   const grab = button("", () => makeSmall(!isSmall), "nd-grab"); grab.append(make("i"));
   const first = button("", () => element("searchInput").focus(), "nd-zero"); first.innerHTML = sign("who") + "<span><b>Where from?</b>Search, or tap the map, to add your first place</span>";
   const firstRow = make("div", "nd-chips nd-first"); firstRow.append(button("Open a list", () => { show("who"); lists.go("lists"); }));
   const cols = make("div", "nd-cols"); for (const key of LINES) { const one = button("", () => show(key)), answer = make("b"); one.innerHTML = sign(key); one.append(make("small", "", HEADINGS[key]), answer); cols.append(one); small[key] = answer; }
-  box.append(moreTool, tools.gaps, grab, first, firstRow); for (const key of LINES) box.append(lineOf(key), tools[key]); box.append(cols);
+  box.append(moreTool, grab, first, firstRow); for (const key of LINES) box.append(lineOf(key), tools[key]); box.append(cols);
 
   // ---- The legend: one message under the colours, what is grey, and the "i"
-  const shortTitle = make("div", "nd-short"), busy = make("div", "nd-busy"), grey = make("div", "nd-grey"), greyField = make("i"), greyText = make("span"), land = make("div", "nd-land"), credits = make("div", "nd-credits"), creditText = make("div"), info = button("", () => standSources(!sourcesStand), "nd-i");
-  legend.append(grey, busy, land, credits); credits.append(creditText, info); busy.hidden = grey.hidden = land.hidden = true; busy.append(element("statusLine"), element("progressBar")); grey.append(greyField, greyText); element("legendTitle").before(shortTitle);
+  const busy = make("div", "nd-busy"), told = make("div", "nd-told"), toldText = make("span"), toldStrong = make("b"), toldMore = make("span"), toldButton = button("", () => { const now = page.message(); if (now && now.run) { toldButton.disabled = true; now.run(); setTimeout(() => { toldButton.disabled = false; }, 1500); } }, "nd-ring"), running = make("div", "nd-running"), grey = make("div", "nd-grey"), greyField = make("i"), greyText = make("span"), land = make("div", "nd-land"), credits = make("div", "nd-credits"), creditText = make("div"), info = button("", () => standSources(!sourcesStand), "nd-i");
+  legend.append(grey, busy, land, credits); credits.append(creditText, info); busy.hidden = grey.hidden = land.hidden = true; told.setAttribute("role", "status"); toldText.append(toldStrong, " ", toldMore); told.append(toldText, toldButton); told.hidden = true; busy.before(told); busy.append(element("statusLine"), element("progressBar")); running.append(make("i")); running.setAttribute("role", "progressbar"); running.setAttribute("aria-label", "Calculating"); running.hidden = true; panel.prepend(running); grey.append(greyField, greyText);
   info.innerHTML = BLACK_I; info.setAttribute("aria-label", "Sources"); creditText.append(make("div", "", "Door to door, with walking and waiting."), element("legendCredits")); element("creditsButton").textContent = "all sources";
   function standSources(isWanted) { sourcesStand = isWanted; credits.classList.toggle("isFolded", !sourcesStand); info.setAttribute("aria-expanded", String(sourcesStand)); }
   standSources(true); setTimeout(() => standSources(false), SOURCES_STAND);
 
   // On a phone the legend and the "i" stand on the panel, on a laptop on the map.
   function settle() {
-    if (isPhone()) { panel.prepend(legend); legend.append(credits); } else { element("tooltip").before(legend, credits); isSmall = false; }
+    if (isPhone()) { panel.prepend(legend); legend.append(credits); } else { if (lowScreen.matches) { panel.after(legend); element("tooltip").before(credits); } else element("tooltip").before(legend, credits); isSmall = false; }
+    element("searchInput").placeholder = smallField.matches ? "Search a place" : "Search address or place";
     draw(); measure();
   }
   // How much of the map the panel covers, for what stands at the lower edge.
   const freeUntil = () => Math.min(panel.getBoundingClientRect().top, legend.checkVisibility() ? legend.getBoundingClientRect().top : Infinity);
-  let covered = -1, legendHeight = -1; function measure() { const height = isPhone() || !legend.checkVisibility() ? 0 : Math.round(legend.offsetHeight); if (height !== legendHeight) { legendHeight = height; root.style.setProperty("--nd-legend", height + "px"); } const now = isPhone() ? Math.max(0, Math.round(innerHeight - freeUntil())) : 0; if (now !== covered) { covered = now; root.style.setProperty("--nd-covered", now + "px"); } }
-  const usuallyCovered = () => (page.hasTimes() || covered > 200 ? Math.max(130, Math.min(covered, innerHeight * 0.6)) : places().length ? 390 : 245);
+  let covered = -1, legendHeight = -1; function measure() { const height = isPhone() || lowScreen.matches || !legend.checkVisibility() ? 0 : Math.round(legend.offsetHeight); if (height !== legendHeight) { legendHeight = height; root.style.setProperty("--nd-legend", height + "px"); } const now = isPhone() ? Math.max(0, Math.round(innerHeight - freeUntil())) : 0; if (now !== covered) { covered = now; root.style.setProperty("--nd-covered", now + "px"); } page.roomChanged(); }
+  const usuallyCovered = () => (page.hasTimes() || covered > 200 ? Math.max(130, Math.min(covered, innerHeight * 0.6)) : places().length ? 390 : innerWidth < NARROW ? 300 : 245);
   const watcher = new ResizeObserver(measure); watcher.observe(panel); watcher.observe(legend); addEventListener("resize", measure);
 
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (before === "who") lists.close(); if (key && key !== "more") openPart(""); if (key) noteIsRead();
+    const before = open; open = key; if (before === "who") lists.close(); if (key === "more" || before === "more") openPart(""); 
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
-    more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open)); if (key === "gaps") writeGaps();
+    more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open));
     if (picker) { if (open === "when") picker.open(true); else picker.close(true); }
     if (!open && !keepsFocus) { const back = isPhone() && isSmall ? cols.children[LINES.indexOf(before)] : (lines[before] || { one: more }).one; if (back && back.checkVisibility()) back.focus({ preventScroll: true }); }
     if (open) { const here = tools[open]; if (isPhone()) here.scrollTop = 0; else here.scrollIntoView({ block: "nearest" }); }
     watchBack(); draw(); measure();
   }
   // Back on a phone and Escape close what is open, one thing at a time.
-  function watchBack() { if (!("CloseWatcher" in window) || !isPhone()) return; if (!open) { if (closer) { closer.destroy(); closer = null; } return; } if (closer) return; try { closer = new CloseWatcher(); closer.onclose = () => { closer = null; show(""); }; } catch (error) { closer = null; } }
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && open && !event.defaultPrevented && box.contains(document.activeElement)) show(""); });
+  const stepBack = () => { if (open === "more" && part) { openPart(""); watchBack(); } else show(""); };
+  function watchBack() { if (!("CloseWatcher" in window) || !isPhone()) return; if (!open) { if (closer) { closer.destroy(); closer = null; } return; } if (closer) return; try { closer = new CloseWatcher(); closer.onclose = () => { closer = null; stepBack(); }; } catch (error) { closer = null; } }
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && open && !closer && !event.defaultPrevented && box.contains(document.activeElement)) stepBack(); });
   function makeSmall(isWanted) { if (!isPhone() || isSmall === isWanted || !places().length) return; isSmall = isWanted; draw(); measure(); }
 
   // Pulling the panel down or up does the same as its handle; it follows the finger a little.
@@ -114,30 +130,33 @@ export async function createDesign(page) {
   // A card of a spot, from the map or the search, needs the room.
   new MutationObserver(() => { if (!open && !element("selectionCard").hidden) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
   let watchedMap = null; const watchMap = () => { const map = page.map(); if (!map || map === watchedMap) return; watchedMap = map; map.on("dragstart", () => mapTouched(false)); map.on("moveend", drawLand); };
-  // On a phone the note of the trial goes once the visitor does something: it covers a third of the map.
-  const noteIsRead = () => { if (isPhone()) page.noteIsRead(); }; element("searchInput").addEventListener("input", noteIsRead);
-  function mapTouched() { noteIsRead(); standSources(false); if (!open) makeSmall(true); }
+    // On a very small phone the lines give way, so that places have room between search and legend.
+  function makeRoom() { if (isPhone() && !open && freeUntil() - element("finder").getBoundingClientRect().bottom < 200) makeSmall(true); }
+  function mapTouched() { standSources(false); if (!open) makeSmall(true); }
 
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
-  const partWords = (part) => (part.name === "Except night" ? "except nights" : part.name.toLowerCase()), whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? partWords(preset()) : hoursInLine(whenView.hours, whenView.isArriving));
+  const partWords = (part) => (part.name === "Except night" ? "except nights" : part.name.toLowerCase()), whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? partWords(preset()) : hoursInLine(whenView.hours, whenView.isArriving).replace(/^arrive /, "arrive by "));
+  const away = () => (page.away().length ? page.away().length + " not counted" : "");
   function whoWords() {
-    const all = places(), way = state.direction === "to" ? "To " : "From ", list = page.openList(), alone = page.lists.alone(); if (alone) return way + page.shortNameOf(String(alone.name)) + " alone"; if (list) return way + list + (page.lists.now().isChanged ? " (" + all.length + ")" : "");
+    const all = places(), way = state.direction === "to" ? "To " : "From ", list = page.openList(), alone = page.lists.alone(); if (alone) return way + page.shortNameOf(String(alone.name)) + " alone"; if (list) return way + list + (page.lists.now().isChanged ? " (" + all.length + ")" : "").replace(/\)$/, away() ? ", " + away() + ")" : ")") + (away() && !/\)$/.test(list) && !page.lists.now().isChanged ? " (" + away() + ")" : "");
     const names = all.map(({ name }) => page.shortNameOf(String(name)) || String(name)), text = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
-    return way + (names.length === 1 || names.length < 5 && text.length <= LONGEST_NAMES ? text : names.length + " places");
+    return way + (names.length === 1 || names.length < 5 && text.length <= LONGEST_NAMES ? text : names.length + " places") + (away() ? " (" + away() + ")" : "");
   }
   const isTicket = () => state.ticketMode === "deutschlandticket", measureWords = () => { const count = page.counted(); return count < 2 ? "" : page.isLongest() ? count === 2 ? "longer trip of the two" : "longest of the " + count : count === 2 ? "average of both" : "average of all " + count; };
   const words = {
     who: whoWords, when: () => dayNow() + ", " + whenWords(),
     how: () => [measureWords(), isTicket() ? "D-Ticket only" : "public transport", longer.checked && "longer changes"].filter(Boolean).join(", "), show: () => (page.filterWords() ? "showing only " + page.filterWords() : "whole map shown, no filters") };
-  const briefWhen = () => { if (page.hoursAreOwn()) return "own hours"; const one = preset(); if (one) return one.brief || dayNow(); const text = whenView ? hoursInLine(whenView.hours, whenView.isArriving).replace(/^(leave|arrive) /, "") : ""; return text.length > 11 ? whenView.hours.length + " hours" : text; };
+  // "Sat, 9:00". On the smallest phones the day gives way when both do not fit; the title above has it.
+  const briefHours = () => { if (page.hoursAreOwn()) return "own hours"; const one = preset(); if (one) return one.brief; const text = whenView ? hoursInLine(whenView.hours, whenView.isArriving).replace(/^(leave|arrive) /, "") : ""; return text.length > 11 ? whenView.hours.length + " hours" : text; };
+  const briefWhen = () => { const hours = briefHours(); if (!hours) return dayNow(); const both = shortDay() + ", " + hours; return isUsualDay() || both.length > (innerWidth < NARROW ? 11 : LONGEST_ANSWER) ? hours : both; };
   const brief = { who: () => (page.lists.alone() ? page.shortNameOf(String(page.lists.alone().name)) : one() ? page.shortNameOf(String(places()[0].name)) || places()[0].name : places().length + " places"), when: briefWhen, how: () => (isTicket() ? "D-Ticket only" : page.counted() < 2 ? "all trips" : page.isLongest() ? "longest trip" : "average trip"),
     show: () => { const range = page.range(), all = page.filterWords(); return !all ? "everything" : range && all === page.rangeText(range) ? all : "filtered"; } };
-  // The legend's title while the four lines are small: only what the buttons below do not say.
-  const smallTitle = () => (one() ? whoWords() : (page.isLongest() ? "Longest trip" : "Average") + (state.direction === "to" ? " to " : " from ") + places().length + " places") + ", " + (state.kindOfDay === KINDS_OF_DAY[0].key ? "" : dayNow().slice(0, 3) + ", ") + whenWords() + (isTicket() ? ", D-Ticket only" : "") + (longer.checked ? ", longer changes" : "");
+  // How the title of the legend ends, in the small and the large view: the day only when it is not Mon–Thu. own: the name of an own part of the day.
+  const isUsualDay = () => state.kindOfDay === KINDS_OF_DAY[0].key, shortDay = () => dayNow().slice(0, 3), titleEnding = (own) => (isUsualDay() ? "" : ", " + shortDay()) + [own || whenWords()].filter(Boolean).map((text) => ", " + text).join("");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
-    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
+    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all.replace(/(^| and )(?=near |in open |(up to|more than|\d+–)[ \d]+ min from )/, "$1areas ");
   }
 
   function draw() {
@@ -145,16 +164,19 @@ export async function createDesign(page) {
     const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes()); root.classList.toggle("nd-nothing", page.countsNothing());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
     lists.draw();
-    const plain = isSmallNow && page.isPlain() && !page.asksMore(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
     change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
     write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
-    const opening = document.getElementById("openUpRow"); if (opening && !areas.contains(opening)) areas.append(opening);      // a trial of its own
     const text = page.hasTimes() && page.isPlain() ? greyWords() : ""; grey.hidden = !text; if (text) { write(greyText, "Grey: " + text + "."); greyField.style.background = page.restColour(); }
     // A calculation that takes no time says nothing: the legend would only jump.
-    const isBusy = has && (document.body.dataset.busy === "yes" || page.isHeldBack()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);
-    const picture = element("pictureRow"); if (picture && picture.parentElement !== tools2) { tools2.prepend(picture); picture.style.marginTop = ""; }
+    const isBusy = has && document.body.dataset.busy === "yes", message = page.message(); drawTold(message); running.hidden = !(isBusy && open && isPhone()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);
+    drawMore();
     if (hadPlaces !== has) { hadPlaces = has; drawLand(); if (open === "who" || !has) show("", true); measure(); }
+  }
+  // What lasts, with its way out. While it stands, what is being calculated keeps only its bar.
+  function drawTold(message) {
+    told.hidden = !message; toldButton.id = message && message.label === "Try again" ? "tryAgain" : ""; root.classList.toggle("nd-message", Boolean(message)); if (!message) return;
+    write(toldStrong, message.strong); write(toldMore, message.more); told.classList.toggle("isBad", Boolean(message.isBad)); toldButton.hidden = !message.run; if (message.run) write(toldButton, message.label);
   }
   // After the list of places is written anew: their sliders lie under "Which areas?", with the name above.
   function placesDrawn() {
@@ -166,7 +188,7 @@ export async function createDesign(page) {
   // ---- Where the times are not good
   function drawLand() {
     const map = page.map(), centre = map && map.getCenter(), key = centre && places().length ? page.countryAt(centre.lat, centre.lng) : "", isWide = WIDE_GAPS.includes(key); land.hidden = !isWide; if (!isWide || land.dataset.key === key) return;
-    land.dataset.key = key; const name = page.countries().find(([, other]) => other === key), all = button("All gaps", () => { show("gaps"); const row = gaps.querySelector("[data-land=" + CSS.escape(key) + "]"); if (row) gaps.scrollTop = row.offsetTop - gaps.offsetTop; }, "nd-link");
+    land.dataset.key = key; const name = page.countries().find(([, other]) => other === key), all = button("All gaps", () => { show("more"); openPart("gaps"); const row = gaps.querySelector("[data-land=" + CSS.escape(key) + "]"); if (row) gaps.scrollTop = row.offsetTop - gaps.offsetTop; }, "nd-link");
     land.replaceChildren(make("b", "", (name ? name[0] : "") + ": "), page.gaps[key] + " ", all);
   }
   function writeGaps() {
@@ -175,7 +197,7 @@ export async function createDesign(page) {
       make("div", "", "No known gaps does not mean complete. Residents are a census count in Germany and an estimate elsewhere."));
   }
 
-  narrowScreen.addEventListener("change", settle); settle();
+  for (const one of [narrowScreen, lowScreen, smallField]) one.addEventListener("change", settle); settle();
   return {
     directions: [{ key: "from", label: "From them" }, { key: "to", label: "To them" }], acrossPlaces: [{ key: "average", label: "Average" }, { key: "longest", label: "Longest trip" }], ticketModes: [{ key: "all", label: "All public transport" }, { key: "deutschlandticket", label: "D-Ticket only" }],
     // The picker tells what it shows, so the line above it says the same, also while it turns.
@@ -185,8 +207,8 @@ export async function createDesign(page) {
       return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
     },
     // trials.js: its line stands at the end of the panel, its list is a part behind "⋯".
-    takeTrials(line, list, draw) { drawTrials = draw; box.after(line); if (partBoxes.trials) partBoxes.trials.replaceChildren(list); else addPart("trials", "Trials", list); }, openTrials() { show("more"); openPart("trials"); partBoxes.trials.scrollIntoView({ block: "nearest" }); }, closeAll: () => show("", true),
-    draw, placesDrawn, mapTouched, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
+    takeTrials(line, list, draw) { drawTrials = draw; hasTrials = true; box.after(line); partBoxes.trials.replaceChildren(list); drawMore(); }, openTrials() { show("more"); openPart("trials"); }, closeAll: () => show("", true),
+    draw, drawSaved, titleEnding, placesDrawn, mapTouched, makeRoom, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
     // The part of the map that panel and legend cover on a phone; before they are drawn, what they usually do. padding: room around places, given as one number, so that they come to stand in the free part.
     covered: usuallyCovered, padding: (all) => (typeof all !== "number" || !isPhone() ? all : { top: all + 50, bottom: usuallyCovered() + 30, left: Math.min(all, 40), right: Math.min(all, 56) }),
     showSources() { show("more"); openPart("about"); element("aboutFold").open = true; element("creditsText").scrollIntoView({ block: "start" }); element("creditsText").focus({ preventScroll: true }); },

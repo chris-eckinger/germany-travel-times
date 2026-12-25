@@ -36,7 +36,7 @@ const stepAt = (lat, lng, bands) => { for (const resolution of [9, 8]) { const i
       let seen = 0, grey = 0, wrong = 0; for (const [lat, lng, isGrey, town] of spots) { const minutes = stepAt(lat, lng, bands); if (minutes === null) continue; const step = town >= least && town <= most ? 0 : minutes; seen++; if (isGrey) grey++; if (isGrey === (step >= from && step <= to)) wrong++; } return { seen, grey, wrong };
     };
     const right = ({ seen, grey, wrong }) => seen > 300 && grey > 0 && grey < seen && wrong <= seen / 200;
-    await tab.goto(address + page + "#trials=1&newdesign=on"); await settled(); await see(9, [8.7, 50.2]);
+    await tab.goto(address + page); await settled(); await see(9, [8.7, 50.2]);
     let now = await said(); check(size + ": at rest, nothing loaded", now.near === "In the city itself" && now.size === "any size" && /Choose a size first/.test(now.page) && !asked.length, now.near);
     await move("townFrom", 8); await settled(); now = await said(); check(size + ": only the size: the minutes are not used", now.near === "In the city itself" && !asked.length && /showing only near a city of 100,000 or more/.test(now.page) && /The city itself and suburbs that have grown together with it/.test(now.page));
     await move("nearTo", 6); await settled(); let found = await painted([3, 4], 0, 5); now = await said(); check(size + ": within 30 min of 100,000 or more", right(found) && now.near === "Up to 30 min by public transport" && /showing only up to 30 min from a city of 100,000 or more/.test(now.page), JSON.stringify(found));

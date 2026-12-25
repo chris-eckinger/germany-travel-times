@@ -4,7 +4,7 @@
 
 const PLACES_NAMED = 60, DOT = 8, SMALL_DOT = 6.5, MANY = 12;
 
-// page: { mapView, places() with the names for others, wordsToShare(text), isComplete(), sources() }
+// page: { mapView, title(), places() with the names for others, wordsToShare(text), isComplete(), sources() }
 export function setUpPrinting(page) {
   const sheet = document.createElement("div"); sheet.id = "printSheet"; sheet.setAttribute("aria-hidden", "true"); document.body.append(sheet);
   const add = (tag, text, name) => { const one = document.createElement(tag); if (text) one.textContent = text; if (name) one.className = name; sheet.append(one); return one; };
@@ -37,7 +37,7 @@ export function setUpPrinting(page) {
   addEventListener("beforeprint", () => {
     clear(); hold();
     const places = page.places(), text = (id) => { const one = document.getElementById(id); return one && !one.closest("[hidden]") ? one.innerText.trim().replace(/\s*\n\s*/g, " · ") : ""; };
-    add("h1", document.getElementById("legendTitle").textContent || "Travel Times");
+    add("h1", page.title() || "Travel Times");
     if (places.length) add("p", places.slice(0, PLACES_NAMED).map((place, index) => (index + 1) + " " + place.name).join(", ") + (places.length > PLACES_NAMED ? " and " + (places.length - PLACES_NAMED) + " more" : ""), places.length > MANY ? "sheetSmall" : "");
     if (places.length && !page.isComplete()) add("p", "Printed while the map was still being calculated: some tiles are missing or not final.");
     drawMap(places);

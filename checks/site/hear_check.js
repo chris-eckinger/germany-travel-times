@@ -19,7 +19,7 @@ function listen() {
   for (const size of sizes) {
     const isPhone = size === "phone", context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(), errors = [], loaded = [];
     await context.route((url) => !address.includes(url.hostname), (route) => route.abort()); tab.on("pageerror", (error) => errors.push(error.message)); tab.on("request", (request) => { if (/\/hear\.js/.test(request.url())) loaded.push(request.url()); });
-    await tab.addInitScript(listen); await tab.goto(address + page + "#trials=1&hear=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 });
+    await tab.addInitScript(listen); await tab.goto(address + page); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 });
     check(`${size}: without a place the button is not offered`, await tab.evaluate(() => !document.getElementById("hearButton").checkVisibility()));
     await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [8.7, 50.1], zoom: 8 })); await tab.waitForTimeout(1500);
     await tab.evaluate(() => { const { map } = germanyTravelTimes, lngLat = { lng: 8.663, lat: 50.107 }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }); await tab.waitForTimeout(1200); await tab.click("#addPlaceButton"); await tab.waitForTimeout(500); await tab.evaluate(() => { document.getElementById("selectionClose").click(); germanyTravelTimes.map.jumpTo({ center: [8.7, 50.1], zoom: 8 }); });

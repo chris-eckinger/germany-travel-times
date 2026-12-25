@@ -9,6 +9,8 @@ export const settings = {
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
+  // The link in the card to a planner of single trips. from, to: "latitude,longitude". Another planner is another name and address here.
+  tripPlanner: { name: "Google Maps", company: "Google", address: (from, to) => "https://www.google.com/maps/dir/?" + new URLSearchParams({ api: 1, origin: from, destination: to, travelmode: "transit" }) },
   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
@@ -69,7 +71,6 @@ export const settings = {
   tappedRoom: 58,                                    // pixels between the card and the chosen spot under it: room for its name
   tappedRoomAside: 40,                               // the same beside the card
   unusualPart: 0.15, unusualMinutes: 10,             // a part of the day stands out when it is this part of the time and this many minutes away from it
-  rareLine: 0.8,                                     // ON TRIAL: a line of a card trial comes forward when at most one town in five of the country has such a line
   tappedPause: 180,                                  // milliseconds the card must keep its height before the map moves
   equalMinutes: 5, shortAverage: 30, equalMinutesWhenShort: 2, // two averages this close count as equal; closer still below half an hour
   tappedPatience: 1500,                              // milliseconds after which the map moves although the time is not there yet
@@ -84,7 +85,6 @@ export const settings = {
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
   // The filter "Show tiles": tiles outside the chosen times turn grey. Which of these greys stands farthest from the colours at the edge of the range is chosen by restGreyFor
   // (combine.js) from "apart": per colour of the scale how far each grey stands from it. Made and explained by checks/rest_greys.mjs.
-  suitColours: [["#6d65fe", "#a8a3fc", "#d5d3fb"], ["#ada21e", "#cdc77b", "#e6e3c1"], ["#a80391", "#ca6abd", "#e5badf"], ["#1d9387", "#7abeb7", "#c0dfdc"]],      // trial "suits": one row a place, strong, middle, pale
   restGreys: { colours: ["#e2e2e2", "#a0a0a0", "#767676"], favour: 10, restsAfter: 300, apart: [[195,212,256], [303,235,206], [114,128,193], [221,133,108], [397,304,217], [170,204,258], [281,242,242], [137,162,218], [213,122,95], [319,237,189], [473,386,318], [107,131,200], [182,111,122], [305,204,138], [468,377,269], [252,171,67]] },
   // The stops of the filter slider: every "every" minutes up to "upTo" minutes.
   filterFineSteps: [{ upTo: 60, every: 1 }, { upTo: 180, every: 5 }, { upTo: 360, every: 15 }, { upTo: 1440, every: 60 }],
@@ -161,6 +161,11 @@ export const settings = {
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
   storageWorkerIdleMillisecondsBeforeRelease: 4000,
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
+  // From so many places on, what is in view is calculated for all of them in one pass; each place by itself follows quietly. On phones a helper takes so many places at once: more of them would need more memory. Three places go at once, or the third would need a round of its own.
+  // With two places the gain was 12 to 17 % on phones, and the first colours of a visit came two seconds later: they keep the way of one place after the other.
+  // Laptops: from so many places on, one search looks for all of them at once after the first one's colours. With two it gains hardly anything.
+  placesInOneSearch: 3,
+  placesInOnePass: 5, placesInOnePassOnPhones: 3, placesPerJobOnPhones: 2,
   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
   arrivingMostPlaces: 6, arrivingMostPlacesOnPhones: 3,       // more needs too much memory: highest measured on a laptop, Monday to Thursday, 6 places 2.0 GB, 9 places 2.6, 12 places 3.1; phone size, 3 places 1.1
@@ -228,39 +233,6 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 // Ideas that visitors of the trial page can switch on (trials.js; how to add one: trials/HOW-TO-ADD-A-TRIAL.md). Empty: nothing of it is loaded or seen.
 export const ON_TRIAL = [];
-// Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
-//   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
-// key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
-// changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence.
-export const TRIALS = [
-  { key: "newdesign", label: "New design", options: [{ key: "off", label: "Off" }, { key: "on", label: "One sentence in four lines" }], default: "off", restarts: true, look: "The page as one sentence: Where from? When? How? Which areas? Each line opens its setting." },
-  { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "Dark panels and a dimmed map, for the evening." },
-  { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are quicker to reach than the land around them carry their minutes. Zoom in for more." },
-  { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Open the panel without any place: it only holds what already works." },
-  { key: "tidy", label: "Less at once", options: [{ key: "off", label: "As now" }, { key: "on", label: "Only what the step needs" }], default: "off", look: "Start without places, add one, tap a spot, add a second: only what the step needs is there." },
-  { key: "legendmark", label: "The tapped tile on the colour scale", options: [{ key: "off", label: "As now" }, { key: "on", label: "Its field is framed" }], default: "off", look: "Tap a few spots: the legend frames the colour of each." },
-  { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
-  // Third list, by theme (trials/interface/third-list.md).
-  { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
-  { key: "when", label: "Trip picker", options: [{ key: "off", label: "As now" }, { key: "on", label: "One line that opens a picker" }], default: "off", look: "Turn the hours, or press “Evening”: the map shows the trips that set off then. The shaded hours count." },
-  { key: "whenplace", label: "Trip picker on a laptop", options: [{ key: "beside", label: "Beside the panel" }, { key: "inside", label: "In the panel" }], default: "beside", look: "The picker opens in the side panel, under its line, and the map stays free. Turn the hours with the mouse." },
-  { key: "times", label: "Clock times on the card", options: [{ key: "off", label: "Off" }, { key: "on", label: "When to leave, when you are there" }], default: "off", look: "Choose one hour in the trip picker and tap a spot: under each place stand the times of the trip. Tap them for more." },
-  // Decided against, so no longer offered: daylight, usual, openup, overnight, suits, second, company, leaveby. Their code is taken out elsewhere (claude/equal-countries-ui).
-  { key: "goodfor", label: "What a trip is good for", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a spot: the card says whether it is near enough for an evening or a day out, or calls for a night there." },
-  { key: "slow", label: "What makes it slow", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Waiting, walking and the rest" }], default: "off", look: "Tap a spot: the card says how much is waiting and walking. \"Where does the time go?\" follows the trips of the whole day." },
-  { key: "without", label: "What if a line didn’t run", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap a spot and press the button on the card: how much longer it takes without the line used most there, and the way out." },
-  { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With seven places or more, or by the longest trip, tap a town and press “More”: all four kinds of day for the whole list." },
-  { key: "share", label: "Who shares the ride?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you want to meet and press “Who shares the ride?”: who sits in the same train, and from where." },
-  { key: "end", label: "When should the meeting end?", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button on the card" }], default: "off", look: "Tap where you meet and press “When should it end?”: a few minutes can save half an hour on the way home." },
-  { key: "together", label: "Hours together", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap a town: the card says how long all of you can be there together on one day. Tap the line for the reason." },
-  { key: "hear", label: "Hear the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "Quarter hours" }, { key: "halves", label: "Half hours" }, { key: "motion", label: "Fast motion" }], default: "off", look: "Press “Hear the map”, rest on a spot and count the travel time by ear." },
-  { key: "ahead", label: "The other direction at once", options: [{ key: "off", label: "Worked out when asked" }, { key: "on", label: "Worked out in advance" }], default: "off", look: "Leave the finished map alone for a few seconds, then press “→ to the places”: that map is there at once." },
-  // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
-  { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
-  { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
-  { key: "more", label: "“More” on the card", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap a spot, then “More”: good hours, how often a trip leaves, the last trip, the way back and the whole week." },
-];
 export const CHANGE_TIMES = [{ key: "usual", label: "" }, { key: "longer", label: "15 more minutes for each change" }];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
@@ -268,3 +240,7 @@ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key:
 // The filter "Residents nearby": how many people live within so many kilometres of the middle of a tile, in steps. prototype/residents_around.mjs works it out for every
 // tile when the page is packed; other numbers here need a new packing.
 export const residentsAround = { radius: 1, steps: [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000] };
+
+// The filter "Near a city of": the steps of the scale, by the people of the town a tile lies in, or of the city it has grown together with; below the first is open country.
+// prototype/all_towns.py counts with the same steps. bands: the lower ends of the city sizes for which the minutes to the nearest city are worked out (prototype/city_goals.mjs).
+export const townSizes = { steps: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000], bands: [5000, 20000, 50000, 100000, 500000] };

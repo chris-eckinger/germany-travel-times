@@ -14,7 +14,7 @@ export function createTownPanel(page) {
   let isOpen = false, rows = [], drawn = [], number = CHOICES[0], back = null, copied = 0, ask = 0, isReady = false, cameBackTo = null, readyFor = "", turn = 0;
   list.tabIndex = -1; list.setAttribute("aria-label", "Towns, the quickest first"); note.setAttribute("role", "status"); segments.setAttribute("role", "group"); segments.setAttribute("aria-label", "How many towns to copy");
   choice.append(make("span", "", "How many"), segments); for (const one of CHOICES) { const text = one < Infinity ? String(one) : "all", part = button(text, () => { number = one; draw(); }); part.dataset.number = text; segments.append(part); }
-  const copy = button("", copyNow, "nt-copy"); foot.append(choice); page.done.prepend(copy); page.box.append(note, list, foot);
+  const copy = button("", copyNow, "nt-copy"); foot.append(choice); page.done.prepend(copy); page.box.append(list, note, foot);      // the message below the list: above it, it would move the rows
 
   // ---- The rows. An element stays with its town; only words that change are written.
   function rowElement() {
@@ -23,7 +23,7 @@ export function createTownPanel(page) {
     item.fill = (row, view, marked) => {
       // Until the times of a row are there its line only keeps their room.
       item.row = row; const { town } = row, isMarked = marked.has(town.tile), isExact = row.isExact && (view.names.length < 2 || row.times);
-      write(name, town.name); write(region, town.region ? " " + town.region : ""); write(time, timeText(row.time)); time.classList.toggle("isSoon", !row.isExact); own.hidden = view.names.length < 2; own.classList.toggle("isSoon", !row.times); write(own, placesText(row.times ? row : { times: view.names.map(() => row.time) }, view)); write(size, sizeText(town));
+      write(name, town.name); write(region, town.region ? " " + town.region : ""); write(time, timeText(row.time)); time.classList.toggle("isSoon", !row.isExact); own.hidden = view.names.length < 2; const isKnown = Boolean(placesText(row, view)); own.classList.toggle("isSoon", !isKnown); write(own, placesText(isKnown ? row : { times: view.names.map(() => row.time) }, view)); write(size, sizeText(town));
       write(star, isMarked ? "★" : "☆"); star.setAttribute("aria-pressed", String(isMarked)); const says = "Mark " + town.name; if (star.getAttribute("aria-label") !== says) star.setAttribute("aria-label", says); item.classList.toggle("isMarked", isMarked); go.setAttribute("aria-busy", String(!isExact));
     };
     return item;

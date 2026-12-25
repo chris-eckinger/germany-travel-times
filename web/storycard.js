@@ -1,6 +1,6 @@
-// The card of a chosen spot in the new design. In short: the time, one bar for each place, fairness. Behind "More" the four parts of one round trip, always open and the same for any
+// The card of a chosen spot. In short: the time, one bar for each place, fairness. Behind "More" the four parts of one round trip, always open and the same for any
 // number of places: the way here, the time here, the way back, other days. The single trips come from one search from the spot (spottrips.js), the other days from listweek.js.
-// Loaded with the new design only. page: what main.js hands over (storyParts); it is asked anew at every drawing.
+// page: what main.js hands over (storyParts); it is asked anew at every drawing.
 import { colourOf, minutesOfTile, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { shortStretch, tripsThatCount } from "./cardtimes.js";
 import { goodHours, hoursAreClear } from "./day_hours.js";
@@ -94,11 +94,12 @@ export function createStory(page) {
     if (isMany) { html.splice(3, 0, "<span class=\"nd-nf\">farthest</span>"); html.unshift("<span class=\"nd-nf\">nearest</span>"); }
     return "<span class=\"eachTime" + (isHourly ? " isClock" : "") + "\">" + html.join(" ") + "</span>";
   }
+  const dayWords = ([leaves, arrives], [start, stop]) => (leaves + start * HOUR < 0 ? ", leaving the day before" : arrives + stop * HOUR >= DAY ? " next day" : "");
   function short() {
     const now = look(), { people, count, value, isHourly } = now, lines = []; if (!count || !(value > 0)) return "";
     if (count === 1 && !people[0].isHere) {
       const wait = isHourly ? NaN : page.waitAt(now.tile), found = isHourly ? chosenTrip(now, people[0], now.map.tripsAt(people[0].key, now.tile), false) : null;
-      if (wait >= 0.5) lines.push(minutesText(wait) + " waiting"); if (isHourly) lines.push("<span class=\"nd-only1\">" + (!found ? COMING : found.onFoot ? firm(minutesText(found.onFoot / 60)) + " on foot" : found.isNone ? "no trip then" : firm(tripText(found.trip, ends(now, people[0])))) + "</span>");
+      if (wait >= 0.5) lines.push(minutesText(wait) + " waiting"); if (isHourly) lines.push("<span class=\"nd-only1\">" + (!found ? COMING : found.onFoot ? firm(minutesText(found.onFoot / 60)) + " on foot" : found.isNone ? "no trip then" : firm(tripText(found.trip, ends(now, people[0]), true)) + dayWords(found.trip, ends(now, people[0]))) + "</span>");
     }
     const rows = rowsOf(now); if (rows) lines.push(rows);
     if (count > 1) { const isReady = people.every(({ minutes }) => minutes !== null), fairness = isReady ? fairnessOf(people.map(({ minutes }) => minutes), people.map(({ weight }) => weight)) : NaN; lines.push(fairness === fairness ? "Fairness <b>" + Math.round(fairness) + "%</b>" : isReady ? "No fairness: not every place is within 24 h" : "&nbsp;"); }
@@ -289,7 +290,7 @@ export function createStory(page) {
   }
 
   // ---- What is asked for, and when it is drawn anew
-  // Clock times first, then the way back, then what the trips are made of, then the other days, the trips with longer changes last. Without "More" only a long list with a chosen hour needs anything.
+  // Clock times first, then the way back, then what the trips are made of and beside it the other days, the trips with longer changes last. Without "More" only a long list with a chosen hour needs anything.
   const careful = (now) => (now.count > MOST_ROWS ? [] : [...(now.isFrom || !now.isArriving ? ["carefulThere"] : []), ...(now.count === 1 ? ["carefulBack"] : [])]);
   let wantedAt = -1, hasRest = false;
   function want(isOpen) {
@@ -298,7 +299,7 @@ export function createStory(page) {
     const needs = !now || !now.count ? [] : isOpen ? ["there", "back", "followed"] : isMany && now.isHourly ? ["there"] : [];
     if (tile !== wantedAt) { wantedAt = tile; hasRest = false; }
     map.spotTrips.want(needs.length ? { tile, needs: hasRest && isOpen ? [...needs, ...careful(now)] : needs } : null);
-    const wantsDays = isOpen && needs.length > 0 && !isHeld && needs.every(settled), places = now && now.people.map(({ key, weight }) => ({ key, weight }));
+    const wantsDays = isOpen && needs.length > 0 && !isHeld && needs.every((need) => need === "followed" || settled(need)), places = now && now.people.map(({ key, weight }) => ({ key, weight }));
     if (wantsDays) map.listWeek.want({ tile, jobs: days.map(({ key }) => ({ ...now.jobs[0], kindOfDay: key })), places }); else if (!isOpen || !needs.length) map.listWeek.want(null);
     if (wantsDays && !hasRest && days.every(({ key }) => map.listWeek.stateOf(key) !== "coming")) { hasRest = true; map.spotTrips.want({ tile, needs: [...needs, ...careful(now)] }); }
     load.hidden = !(isOpen && isHeld);
