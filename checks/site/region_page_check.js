@@ -136,7 +136,7 @@ async function visit(size, answers, longList) {
   try {
     // --- first visit, no place
     const first = await reload(); check("the map is there with its tiles", first.map !== null, first.map === null ? await textOf("#startNote") : first.map.toFixed(1) + " s"); if (first.map === null) return;
-    await sleep(1500); const start = await picture(), legend = await textOf("#legendTitle");
+    await until(() => /How far everyone is/.test(document.getElementById("legendTitle").innerText) && germanyTravelTimes.drawn().coloured > 0, 20); await sleep(800); const start = await picture(), legend = await textOf("#legendTitle");
     check("before any place the map shows how far everyone is, and the legend says so", start.painted > 0.05 && start.coloured > 0.5 && /How far everyone is/.test(legend), { ...start, legend: legend.slice(0, 60) }); await shoot("1-start");
     dayparts = await page.evaluate(() => structuredClone(germanyTravelTimes.state.dayparts));
     colours = await page.evaluate(() => { const parts = [...document.querySelectorAll("#legendScale .legendBar span")].map((one) => getComputedStyle(one).backgroundColor.match(/\d+/g).slice(0, 3).map((part) => Number(part).toString(16).padStart(2, "0")).join("")); return parts.length === 15 || parts.length === 16 ? parts.map((one) => "#" + one) : null; }); check("the legend shows a colour for every step", Boolean(colours));
