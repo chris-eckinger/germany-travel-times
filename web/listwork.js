@@ -17,7 +17,7 @@ export function createListWork(base) {
     const own = passes.get(pass); if (!own) return;
     const blocks = await Promise.all(classes.map((name) => base.blockOf(region, name, !isOwner)));
     const firsts = [], chosen = only && (only.rows ? only.rows[region] : [only.at]); let count = 0; for (const block of blocks) { firsts.push(count); count += chosen ? chosen.length : block.count; }
-    const work = { region, classes, firsts, count, isFar: own.places.map(({ identifier }) => isFar(identifier, region)), sums: null, gaps: own.places.map(() => ({ count: 0, tiles: new Uint32Array(0), hours: new Uint32Array(0) })), left: 0, only }, groups = new Map();
+    const work = { region, classes, firsts, count, isFar: own.places.map(({ identifier }) => isFar(identifier, region)), sums: null, each: own.keepsEach ? own.places.map(() => new Uint16Array(HOURS * count)) : null, gaps: own.places.map(() => ({ count: 0, tiles: new Uint32Array(0), hours: new Uint32Array(0) })), left: 0, only }, groups = new Map();
     // First how large every group is, then their lists.
     const eachTile = (visit) => blocks.forEach((block, number) => { if (chosen) chosen.forEach((tile, at) => visit(block, tile, at)); else for (let tile = 0; tile < block.count; tile++) visit(block, tile, firsts[number] + tile); });
     const groupOfTile = new Int32Array(count);
@@ -99,9 +99,9 @@ export function createListWork(base) {
     engine.evaluate_tiles(count, offsetsAt, stationsAt, secondsAt, directWalkAt, 0, minutesAt);
     const minutes = new Uint16Array(engine.memory.buffer, minutesAt, HOURS * count);
     if (work.only) { const hours = minutes.slice(); postMessage({ type: "listHours", pass, place, region: work.region, tiles: group.tiles, hours }, [hours.buffer]); work.left--; return; }
-    const sums = work.sums || (work.sums = new Float32Array(HOURS * work.count)), gaps = work.gaps[place], noConnection = base.noConnection();
+    const sums = work.sums || (work.sums = new Float32Array(HOURS * work.count)), gaps = work.gaps[place], each = work.each && work.each[place], noConnection = base.noConnection();
     for (let tile = 0, at = 0; tile < count; tile++) {
-      const first = HOURS * group.tiles[tile]; let lacking = 0;
+      const first = HOURS * group.tiles[tile]; let lacking = 0; if (each) for (let hour = 0; hour < HOURS; hour++) each[first + hour] = minutes[at + hour];
       for (let hour = 0; hour < HOURS; hour++, at++) { const value = minutes[at]; sums[first + hour] += change * value; if (value >= noConnection) lacking |= 1 << hour; }
       if (!lacking) continue;
       if (gaps.count === gaps.tiles.length) for (const name of ["tiles", "hours"]) { const wider = new Uint32Array(Math.max(256, 2 * gaps.count)); wider.set(gaps[name]); release(gaps[name]); gaps[name] = wider; }
@@ -111,28 +111,28 @@ export function createListWork(base) {
   }
 
   // A region is complete for this worker's places: its sums go to the page, class by class.
-  function finish(pass, { region, classes, firsts, count, sums, gaps }) {
+  function finish(pass, { region, classes, firsts, count, sums, gaps, each }) {
     const handed = [], parts = classes.map((name, number) => {
-      const from = firsts[number], to = number + 1 < firsts.length ? firsts[number + 1] : count, own = sums.slice(HOURS * from, HOURS * to); handed.push(own.buffer);
-      return { name, sums: own, gaps: gaps.map((gap) => {
+      const from = firsts[number], to = number + 1 < firsts.length ? firsts[number + 1] : count, own = sums.slice(HOURS * from, HOURS * to), minutes = each && each.map((one) => one.slice(HOURS * from, HOURS * to)); handed.push(own.buffer); if (minutes) handed.push(...minutes.map(({ buffer }) => buffer));
+      return { name, sums: own, minutes, gaps: gaps.map((gap) => {
         let length = 0; for (let at = 0; at < gap.count; at++) if (gap.tiles[at] >= from && gap.tiles[at] < to) length++;
         const tiles = new Uint32Array(length), hours = new Uint32Array(length); let next = 0;
         for (let at = 0; at < gap.count; at++) if (gap.tiles[at] >= from && gap.tiles[at] < to) { tiles[next] = gap.tiles[at] - from; hours[next++] = gap.hours[at]; }
         handed.push(tiles.buffer, hours.buffer); return { tiles, hours };
       }) };
     });
-    release(sums, ...gaps.flatMap((gap) => [gap.tiles, gap.hours])); postMessage({ type: "listSums", pass, region, parts }, handed);
+    release(sums, ...(each || []), ...gaps.flatMap((gap) => [gap.tiles, gap.hours])); postMessage({ type: "listSums", pass, region, parts }, handed);
   }
 
 
   async function end(pass) {
     const own = passes.get(pass); if (!own) return;
     passes.delete(pass);
-    for (const groups of own.groupsOfPart.values()) for (const group of groups) release(group.work.sums);
+    for (const groups of own.groupsOfPart.values()) for (const group of groups) { release(group.work.sums, ...(group.work.each || [])); for (const pieces of group.waiting) for (const { counts, pairs } of pieces.values()) release(counts, pairs); }
   }
 
   return async function handle(message) {
-    if (message.type === "listPass") passes.set(message.pass, { places: message.places, groupsOfPart: new Map() });
+    if (message.type === "listPass") passes.set(message.pass, { places: message.places, keepsEach: message.keepsEach, groupsOfPart: new Map() });
     else if (message.type === "listRegion") await addRegion(message);
     else if (message.type === "listProfiles") await takeProfiles(message);
     else if (message.type === "listEnd") await end(message.pass);

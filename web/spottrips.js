@@ -172,7 +172,7 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
   }
   return {
     want, step, times, tripsOf, listOf, spentOf, ridesOf, sharedRides, allow() { if (wanted) allowed = wanted.tile; onChange(); step(); },
-    hoursOf: (key, need) => placeOf(key, need)?.hours || null, isBusy: () => Boolean(running), leavesRoom, isWanted: (key) => [...spots.values()].some((spot) => spot.key === key),
+    hoursOf: (key, need) => placeOf(key, need)?.hours || null, isBusy: () => Boolean(running), hasWork: () => Boolean(wanted) && !asks() && wanted.needs.some((need) => !isHere(need) && !failed.has(need)), leavesRoom, isWanted: (key) => [...spots.values()].some((spot) => spot.key === key),
     stateOf: (need) => (!wanted ? "coming" : isHere(need) ? "here" : failed.has(need) ? "failed" : asks() ? "asks" : "coming"),
   };
 }
