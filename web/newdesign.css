@@ -2,7 +2,6 @@
 .newDesign { --side-width: 318px; --nd-covered: 0px; --nd-line: #e7e5de; --nd-edge: #dcdad3; --nd-soft: #52514e; --nd-tab: #e6e5e1; --nd-lit: #dfeafa; --nd-card: #fff; }
 .newDesign.night { --nd-line: #383b40; --nd-edge: #4a4e54; --nd-soft: #b9b7b0; --nd-tab: #33373c; --nd-lit: #26384f; --nd-card: #26292d; }
 .newDesign :is(#panelHeader, #panelBody, #meetingHint, #placesHint, #levelHint, #legendGrey, .placeBadge, #weightsHint, #listsRow, #aloneSwitch, .maplibregl-ctrl-attrib) { display: none; }
-.nd-short { display: none; }
 .newDesign button { letter-spacing: -0.01em; }
 
 /* Search */
@@ -33,7 +32,12 @@
 .nd-end { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.35; color: var(--nd-soft); } .nd-end span { flex: 1; padding-left: 4px; }
 .newDesign :is(.nd-done, .whenDone) { flex: none; border: 0; border-radius: 10px; background: #256fc9; color: #fff; font-weight: 650; min-height: 44px; padding: 0 20px; }
 .nd-chips { display: flex; gap: 6px; flex-wrap: wrap; } .nd-chips button { flex: 1 0 auto; min-height: 40px; border: 1px solid var(--nd-edge); background: var(--nd-card); border-radius: 22px; padding: 4px 12px; font-size: 13px; } .nd-chips button.on { background: #256fc9; color: #fff; border-color: #256fc9; }
-.nd-many { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .nd-many > * { min-width: 0; } .nd-rows { display: grid; gap: 9px; } .nd-rows:not(:has(> :not([hidden]))), .nd-parts:not(:has(> :not([hidden]))) { display: none; }
+/* Behind "⋯": rows with a line of explanation, then one part in their place */
+.nd-moreRows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; } .nd-moreRows[hidden] { display: none; } .nd-moreRow { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 5px 12px; border: 1px solid var(--nd-line); border-radius: 10px; background: var(--nd-card); color: var(--ink); text-align: left; } .nd-moreRow[hidden] { display: none; }
+.nd-moreRow span { flex: 1; min-width: 0; } .nd-moreRow b { display: block; font-size: 14.5px; line-height: 1.25; font-weight: 650; } .nd-moreRow small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--nd-soft); } .nd-moreRow i { flex: none; font-style: normal; font-size: 20px; line-height: 1; color: var(--accent); }
+.newDesign .nd-tool[data-tool="more"] .nd-end { justify-content: space-between; } .nd-tool[data-tool="more"] .nd-end .nd-done { margin-left: auto; } .newDesign .nd-end .nd-back[hidden] { display: none; } .nd-head h2:focus { outline: none; }
+.newDesign .nd-parts :is(#aboutSection, #trialSection) > h2 { display: none; } .nd-saved p { margin: 0 4px 10px; font-size: 14px; line-height: 1.4; } .nd-saved button { min-height: 40px; border: 1px solid var(--nd-edge); border-radius: 22px; background: var(--nd-card); color: var(--ink); padding: 4px 14px; font-size: 13px; } .nd-saved button[hidden] { display: none; }
+.nd-many { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .nd-many > * { min-width: 0; } .nd-parts:not(:has(> :not([hidden]))) { display: none; }
 .newDesign .nd-tool section { padding: 0; border: 0; margin: 0; }
 .nd-link { border: 0; background: none; padding: 0; color: #1d5fb2; text-decoration: underline; font: inherit; } .night .nd-link { color: var(--accent); }
 /* Two choices side by side, and the days */
@@ -66,11 +70,10 @@
 .newDesign #residentsSection .note { margin: 0; font-size: 12.5px; }
 .newDesign .nd-tool .rangeTrack { --knob: 26px; margin: 11px 0 10px; } .newDesign .nd-tool .rangeTrack::before { inset: -16px -6px; }
 .nd-each { display: grid; gap: 4px; } .nd-each:not(:has(> :not([hidden]))) { display: none; } .newDesign .nd-each .placeRange { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 0 4px; padding: 0; font-size: 14px; } .newDesign .nd-each .placeRange[hidden] { display: none; } .nd-each b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nd-each .rangeTrack { order: 2; grid-column: 1 / -1; }
-.nd-gaps { position: relative; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; } .nd-gaps p { margin: 0 4px 8px; font-size: 13px; line-height: 1.4; color: var(--nd-soft); } .nd-gaps div { padding: 7px 4px; border-top: 1px solid var(--nd-line); font-size: 13px; line-height: 1.35; color: var(--nd-soft); } .nd-gaps b { display: block; color: var(--ink); font-size: 14px; }
+.nd-gaps { position: relative; } .nd-gaps p { margin: 0 4px 8px; font-size: 13px; line-height: 1.4; color: var(--nd-soft); } .nd-gaps div { padding: 7px 4px; border-top: 1px solid var(--nd-line); font-size: 13px; line-height: 1.35; color: var(--nd-soft); } .nd-gaps b { display: block; color: var(--ink); font-size: 14px; }
 
 /* Legend, sources, messages */
-.newDesign #legend { width: 318px; border: 0; border-radius: 10px; box-shadow: 0 1px 5px #0003; padding: 8px 10px 9px; } .newDesign #legendTitle, .nd-short { font-size: 12.8px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 4px; color: var(--ink); }
-.newDesign.nd-plain #legendTitle { display: none; } .newDesign.nd-plain .nd-short { display: block; }
+.newDesign #legend { width: 318px; border: 0; border-radius: 10px; box-shadow: 0 1px 5px #0003; padding: 8px 10px 9px; } .newDesign #legendTitle { font-size: 12.8px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 4px; color: var(--ink); }
 .newDesign.nd-times #legendNote, .newDesign #legendApart .rangeWords, .newDesign #legendApart.onlyRange:not([hidden]) { display: none; }
 .newDesign :is(.legendRangeLabel, .legendEnds) { font-size: 11.5px; color: var(--ink); }
 :is(.nd-grey, .nd-busy, .nd-land) { margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: var(--ink); } .nd-grey i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #0004; border-radius: 3px; vertical-align: -1px; }
@@ -128,7 +131,7 @@
   .nd-open :is(.nd-line, .nd-grab, .nd-cols, .nd-zero, .nd-first), .nd-small .nd-line, html.newDesign.nd-open #legend { display: none; }
   .nd-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin: 0 -6px; } .nd-cols button { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 58px; padding: 5px 1px; border: 1px solid var(--nd-edge); border-radius: 11px; background: var(--nd-card); letter-spacing: -0.02em; white-space: nowrap; }
   .nd-cols small { font-size: 11.5px; color: var(--nd-soft); } .nd-cols b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 650; }
-  .nd-tool { max-height: min(70dvh, 580px); overflow-y: auto; overscroll-behavior: contain; } .nd-tool[data-tool="who"]:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; } .nd-tool[data-tool="who"] > .nd-who { flex: 0 1 auto; } .nd-who > .nd-view { flex: 0 1 auto; } .newDesign #placesList, .nd-lists { max-height: none; } .nd-gaps { max-height: 50dvh; } .nd-end { position: sticky; bottom: -4px; background: var(--surface); padding: 2px 0 4px; }
+  .nd-tool { max-height: min(70dvh, 580px); overflow-y: auto; overscroll-behavior: contain; } .nd-tool[data-tool="who"]:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; } .nd-tool[data-tool="who"] > .nd-who { flex: 0 1 auto; } .nd-who > .nd-view { flex: 0 1 auto; } .newDesign #placesList, .nd-lists { max-height: none; } .nd-end { position: sticky; bottom: -4px; background: var(--surface); padding: 2px 0 4px; }
   .newDesign #legend { left: 8px; right: 8px; bottom: 100%; width: auto; max-width: none; margin-bottom: 8px; } .newDesign #legendTitle { margin-bottom: 4px; font-size: 12.8px; }
   .nd-credits { right: 0; bottom: calc(100% + 6px); max-width: calc(100vw - 16px); }
   .newDesign #finderNote { top: 66px; left: 50%; max-width: calc(100vw - 116px); }
@@ -147,5 +150,15 @@
   .newDesign:has(#selectionCard:not([hidden])) #startNote { top: auto; bottom: calc(var(--nd-covered) + 8px); } .newDesign:has(#startNote:not([hidden])) #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 144px); }
   .nd-tool .whenFoot { position: sticky; bottom: -4px; z-index: 1; background: var(--surface); padding: 2px 0 4px; }
 }
-/* A phone held sideways: the card ends above the legend */
-@media (max-height: 500px) and (min-width: 701px) { .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-legend, 120px) - 32px); } }
+/* "Done" stays in sight however long a setting is */
+@media (min-width: 701px) { .nd-tool > .nd-end, .nd-tool .whenFoot, .nd-who .nd-end { position: sticky; bottom: 0; z-index: 1; background: var(--surface); padding: 4px 0; } }
+/* A phone held sideways: the legend stands at the foot of the bar on the left, the card on the map beside it. While a setting is open it has the bar for itself, under the search. */
+@media (max-height: 500px) and (min-width: 701px) {
+  .newDesign #side { overflow: hidden; } .newDesign #finder { flex: none; padding: 8px 10px 4px; } .newDesign #panel { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 4px; } .newDesign .nd-line { min-height: 38px; padding-block: 2px; }
+  .newDesign #legend { position: static; flex: none; width: auto; max-width: none; margin: 0 8px 6px; padding: 5px 9px 6px; box-shadow: none; border-top: 1px solid var(--nd-edge); border-radius: 0; }
+  .newDesign.nd-open :is(#legend, .nd-line) { display: none; } .newDesign .nd-tool { margin: 0; border: 0; padding: 4px 2px 0; }
+  .newDesign #selectionCard { max-height: calc(100dvh - 24px); }
+  .nd-tool > .nd-end, .nd-tool .whenFoot, .nd-who .nd-end { bottom: -4px; padding-bottom: 8px; }
+}
+/* The map in words (main.js: renderWordsSoon) is there for screen readers only, without a button */
+.newDesign #mapWords { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); } .newDesign #mapWordsButton { display: none; }
