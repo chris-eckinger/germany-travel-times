@@ -940,14 +940,20 @@ function spokenText(text) {
 // The map in words, for whoever does not see it: what the colours in view show, in some sentences and two lists (mapinwords.js). Asked for by a button that only the keyboard
 // and screen readers find; nothing is loaded or worked out before. From then on the text is written anew with every finished picture. One about places or hours that no longer hold goes at once.
 const WORDS_CLOSE_KILOMETRES = 60;
-let wordsAreWanted = false, wordsTimer = 0, wordsAbout = "";
+let wordsAreWanted = false, wordsTimer = 0, wordsAbout = "", wordsAtOnce = false;
+// In the new design there is no button: the text always stands right after the map, for screen readers. It is written while the browser has nothing else to do, or at once when reading comes to it,
+// and never says itself. On a line that saves data it waits for the reading.
+function setUpWords() { const box = element("mapWords"); element("map").after(box); box.tabIndex = -1; wordsAreWanted = true; box.addEventListener("focusin", () => { wordsAtOnce = true; if (!wordsAbout) renderWords(); }); renderWordsSoon(); }
+const whenIdle = (act) => (globalThis.requestIdleCallback ? requestIdleCallback(act, { timeout: 10000 }) : setTimeout(act, 1500));
 const wordsMark = () => [wantedJobs().map((job) => keyOf(job) + "*" + job.weight).join(), (shares || []).join(), acrossPlaces, here ? here.tile : ""].join("|");
 function renderWordsSoon() {
   if (!wordsAreWanted) return; const box = element("mapWordsText"); clearTimeout(wordsTimer);
   if (!state.places.length) { wordsAbout = ""; writeText(box, "Choose a place first, by the search. Then the map is described here."); return; }
   if (placesAreApart()) { wordsAbout = ""; writeText(box, APART_TEXT); return; }
   if (wordsAbout !== wordsMark()) { wordsAbout = ""; writeText(box, "The description comes when the map is calculated."); }
-  wordsTimer = setTimeout(renderWords, 600);
+  if (!design || wordsAtOnce) { wordsTimer = setTimeout(renderWords, 600); return; }
+  if (navigator.connection && navigator.connection.saveData) return;
+  const own = wordsTimer = setTimeout(() => whenIdle(() => { if (own === wordsTimer) renderWords(); }), 2000);
 }
 async function renderWords() {
   const isReady = () => regionMap.state.isDone && hasValues() && countedJobs.length === wantedJobs().length && !mapView.map.isMoving();
@@ -961,7 +967,7 @@ async function renderWords() {
     const names = countedJobs.length > settings.placesNamedPerTile ? "" : (example ? "Example place, until you choose your own: " : countedJobs.length === 1 ? "Your place: " : "Your places: ") + countedJobs.map((job) => nameText(nameOfJob(job))).join("; ") + ".", paragraph = (html) => "<p>" + html + "</p>";
     writeHtml(box, [markNames(escapeText(spokenText(legendTitleText) + ".")), names, ...said.sentences.map(escapeText)].filter(Boolean).map(paragraph).join("") + said.lists.map(({ heading, areNames, entries }) => paragraph(heading) + "<ul>" + entries.map(([name, time]) => "<li>" + (areNames ? nameText(name) : name) + ": " + time + "</li>").join("") + "</ul>").join(""));
     wordsAbout = about;
-  } catch (error) { console.error(error); writeText(box, "The description could not be loaded. Press the button again to try once more."); }
+  } catch (error) { console.error(error); writeText(box, "The description could not be loaded." + (design ? "" : " Press the button again to try once more.")); }
 }
 // Walking the map by keyboard: a ring marks the middle, and after every step the time there is said and shown, then the place. With mouse or finger nothing changes.
 const WALK_HELP = "Map. Arrow keys move, plus and minus zoom. The time at the middle is read out. Enter opens its card, H says how far it is from your first place.", WALK_PATIENCE = 60000;
@@ -3393,6 +3399,7 @@ async function start() {
   let shapes = null;
   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
   downloadJson("overview.json").then((outlines) => { if (drawn && drawn.count) return; shapes = outlines; showShapes("waiting"); }).catch(() => { /* the shapes are a convenience */ });
+  if (design) setUpWords();
 
   // What says which timetables there are. The tiles do not wait for it; the first search does.
   const described = loadManifest().then(async (loaded) => {
