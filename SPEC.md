@@ -38,7 +38,7 @@ When two goals pull in different directions, the one higher in this list wins.
 
 - **Tiles:** H3 resolution 9 (about 0.1 km²) where at least 20 people live in the surrounding resolution 8 tile, resolution 8 elsewhere.
 - **Walking:** real paths from OpenStreetMap at 4.8 km/h, with no cut-off. Each tile uses all stops within 800 m, the nearest few beyond that, and its nearest train station.
-- **Time of day counts.** By public transport, travel time depends on when you leave. So the map keeps hourly averages, waiting included, for all 24 hours, and the visitor chooses which hours count by grouping them into dayparts and weighting them.
+- **Time of day counts.** By public transport, travel time depends on when you leave. So the map keeps hourly averages, waiting included, for all 24 hours, and the visitor chooses which hours count: one hour, a range around it, a part of the day such as the morning, or single hours, also with gaps. The chosen hours all count the same.
 - **Kinds of day:** Monday–Thursday as one, Friday, Saturday, Sunday. Friday staying its own kind of day is fixed (the owner, 20 December 2026).
 - **Hosting:** a static site on GitHub Pages, from a public repository.
 - **Map:** a street map in the background and an address search, so that it is easy to see which tile to pick. On the Frankfurt map that was very hard.
