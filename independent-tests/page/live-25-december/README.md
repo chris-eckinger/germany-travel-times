@@ -31,6 +31,20 @@ Not tested: real iPhones and Macs, "Arrive by" with a list of places.
 - "How many" changes only what is copied, not the list.
 - Fine: 390, 1366 and 320 px; copying 10, 50 and all; at 390 px three places with "Arrive by" (averages added up by hand for two towns); two stars and the places are still there after loading the page again.
 
+## The site checks (branch state e9b2e200, page trial/) and the live page by hand (60458757)
+
+14 of 19 runs passed: words phone and laptop, trials 390, printing, towns as a list, newdesign 320 (first, settings), 390 (first, arrive, links, list), 844 (all), 1280 (first, arrive, links).
+
+The other five fail because of the check, not the page, as far as I can see. The three newdesign and trials runs failed again when repeated:
+
+- hear, phone and laptop: the button now lies in a panel under "⋯". By hand on the live page it plays and says the time at both sizes.
+- newdesign 1280 list: it waits for an opened setting; on the laptop all settings are open already. By hand the 49 places are there.
+- newdesign 320 arrive: it wants more than 50 values in its grid and finds 43; the average does change with "Arrive by".
+- trials 1280: a made-up idea of the check looks the same with and without it; the page registers no idea.
+
+**Places hidden at the start on phones.** Stored places, no stored view: a place can lie under the colour key or the settings. 390x844: Mainz (with Kassel, Göttingen),
+Munich (with Hamburg). 320x568: at least one place hidden in all three groups tried. The button for all places brings them out. Laptop: none hidden.
+
 ## Scripts
 
 They need Playwright and a folder with the page at its root (`docs` of a state).
@@ -40,3 +54,4 @@ They need Playwright and a folder with the page at its root (`docs` of a state).
 - `extent.cjs`, `moves.cjs <folder> <milliseconds> [WxH]` – which places, days and moves of the map crash
 - `seq2live.py`, `wkvalues.py` – the steps and the values in WebKit or Firefox by WebDriver
 - `part.cjs <folder>` – reads the list of towns; `visit.cjs <folder> <folder for pictures>` – three places, stars, loading again
+- `hear.cjs <folder> <folder for pictures>` – Hear the map by hand; `cover.cjs <folder>` – places hidden at the start
