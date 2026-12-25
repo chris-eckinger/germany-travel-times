@@ -95,7 +95,7 @@ export function tripPicker(box, acts) {
   const presetOnes = PRESETS.map(({ name, hours }, at) => { const one = withIcon(button(name), at); one.onclick = () => { more.hidden = true; choose([...hours]); }; presets.append(one); return { one, hours }; }), moreButton = withIcon(button("Single hours"), 5); presets.append(moreButton); moreButton.classList.add("whenMoreButton"); 
   moreButton.onclick = () => { more.hidden = !more.hidden; draw(view); if (!more.hidden) sheet.scrollTop = 9999; };
   for (let hour = 0; hour < HOURS; hour++) { const one = button(String(hour).padStart(2, "0")); one.title = clock(hour) + " to " + lastMinute({ from: hour, length: 1 }); one.setAttribute("aria-label", one.title); one.onclick = () => choose(view.hours.includes(hour) ? view.hours.filter((other) => other !== hour) : [...view.hours, hour]); grid.append(one); }
-  const own = button("Your parts of the day, with weights", "quiet"); own.classList.add("whenOwn"); own.onclick = () => acts.own(); more.append(make("div", "note", "Single hours, also with gaps:"), grid, own);
+  more.append(make("div", "note", "Single hours, also with gaps:"), grid);
   turn.append(dial.box, spreads); foot.append(notes, done); sheet.append(top, soon, days, turn, presets, more, foot); box.append(sheet);
 
   sheet.dataset.place = "inside";
@@ -110,9 +110,9 @@ export function tripPicker(box, acts) {
     for (const one of tabOnes) press(one, one.dataset.value === tab); tabOnes[1].classList.toggle("isWaiting", Boolean(view.whyNoArriving)); if (view.whyNoArriving) tabOnes[1].setAttribute("aria-disabled", "true"); else tabOnes[1].removeAttribute("aria-disabled");
     turn.hidden = !isTurned; for (const { one, hours: ofIt } of presetOnes) { const isIt = isTurned && sameHours(hours, ofIt); press(one, isIt); one.classList.toggle("isNamed", isIt && more.hidden); } moreButton.classList.toggle("isNamed", !more.hidden || !around); moreButton.setAttribute("aria-expanded", String(!more.hidden));
     { const at = around ? SPREADS.reduce((best, spread, i) => (Math.abs(spread - around.spread) < Math.abs(SPREADS[best] - around.spread) ? i : best), 0) : 0; if (!isPushed) range.value = String(at); range.classList.toggle("isUneven", !around); headValue.textContent = !hours.length ? "none" : around ? spreadWords(around.spread) + (around.spread < WHOLE ? " · " + clock(all[0].from) + "–" + lastMinute(all[0]) : "") : hours.length + (hours.length === 1 ? " hour" : " single hours"); range.setAttribute("aria-valuetext", headValue.textContent); } [...grid.children].forEach((one, hour) => press(one, !isOwn && hours.includes(hour)));
-    const sentence = isOwn ? "Your own parts of the day count. You change them under “Hours that count”." : whenInWords(hours, kindOfDay, isArriving) + "."; if (words.textContent !== sentence) words.textContent = sentence;
+    const sentence = hours.length ? whenInWords(hours, kindOfDay, isArriving) + "." : "No hour is chosen."; if (words.textContent !== sentence) words.textContent = sentence;
     if (isTurned) { const middle = around ? around.middle : all.length ? (all[0].from + Math.floor((all[0].length - 1) / 2)) % HOURS : 12; dial.draw(middle, hours, around ? around.spread : null, isChosen); dial.input.setAttribute("aria-label", isArriving ? "Arrive at" : "Leave at"); dial.input.setAttribute("aria-valuetext", clock(middle) + ". " + sentence); }
    
   }
-  return { draw, open: (keepsFocus) => toggle(true, keepsFocus), close: (keepsFocus) => toggle(false, keepsFocus), isOpen: () => isOpen, notes, words, own };
+  return { draw, open: (keepsFocus) => toggle(true, keepsFocus), close: (keepsFocus) => toggle(false, keepsFocus), isOpen: () => isOpen, notes, words };
 }

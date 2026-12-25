@@ -70,8 +70,8 @@ export async function createDesign(page) {
   box.append(moreTool, tools.gaps, grab, first, firstRow); for (const key of LINES) box.append(lineOf(key), tools[key]); box.append(cols);
 
   // ---- The legend: one message under the colours, what is grey, and the "i"
-  const shortTitle = make("div", "nd-short"), busy = make("div", "nd-busy"), grey = make("div", "nd-grey"), greyField = make("i"), greyText = make("span"), land = make("div", "nd-land"), credits = make("div", "nd-credits"), creditText = make("div"), info = button("", () => standSources(!sourcesStand), "nd-i");
-  legend.append(grey, busy, land, credits); credits.append(creditText, info); busy.hidden = grey.hidden = land.hidden = true; busy.append(element("statusLine"), element("progressBar")); grey.append(greyField, greyText); element("legendTitle").before(shortTitle);
+  const shortTitle = make("div", "nd-short"), busy = make("div", "nd-busy"), told = make("div", "nd-told"), toldText = make("span"), toldStrong = make("b"), toldMore = make("span"), toldButton = button("", () => { const now = page.message(); if (now && now.run) { toldButton.disabled = true; now.run(); setTimeout(() => { toldButton.disabled = false; }, 1500); } }, "nd-ring"), running = make("div", "nd-running"), grey = make("div", "nd-grey"), greyField = make("i"), greyText = make("span"), land = make("div", "nd-land"), credits = make("div", "nd-credits"), creditText = make("div"), info = button("", () => standSources(!sourcesStand), "nd-i");
+  legend.append(grey, busy, land, credits); credits.append(creditText, info); busy.hidden = grey.hidden = land.hidden = true; told.setAttribute("role", "status"); toldText.append(toldStrong, " ", toldMore); told.append(toldText, toldButton); told.hidden = true; busy.before(told); busy.append(element("statusLine"), element("progressBar")); running.append(make("i")); running.setAttribute("role", "progressbar"); running.setAttribute("aria-label", "Calculating"); running.hidden = true; panel.prepend(running); grey.append(greyField, greyText); element("legendTitle").before(shortTitle);
   info.innerHTML = BLACK_I; info.setAttribute("aria-label", "Sources"); creditText.append(make("div", "", "Door to door, with walking and waiting."), element("legendCredits")); element("creditsButton").textContent = "all sources";
   function standSources(isWanted) { sourcesStand = isWanted; credits.classList.toggle("isFolded", !sourcesStand); info.setAttribute("aria-expanded", String(sourcesStand)); }
   standSources(true); setTimeout(() => standSources(false), SOURCES_STAND);
@@ -121,10 +121,11 @@ export async function createDesign(page) {
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
   const partWords = (part) => (part.name === "Except night" ? "except nights" : part.name.toLowerCase()), whenWords = () => (page.hoursAreOwn() ? "your own hours" : !whenView ? "" : preset() ? partWords(preset()) : hoursInLine(whenView.hours, whenView.isArriving));
+  const away = () => (page.away().length ? page.away().length + " not counted" : "");
   function whoWords() {
-    const all = places(), way = state.direction === "to" ? "To " : "From ", list = page.openList(), alone = page.lists.alone(); if (alone) return way + page.shortNameOf(String(alone.name)) + " alone"; if (list) return way + list + (page.lists.now().isChanged ? " (" + all.length + ")" : "");
+    const all = places(), way = state.direction === "to" ? "To " : "From ", list = page.openList(), alone = page.lists.alone(); if (alone) return way + page.shortNameOf(String(alone.name)) + " alone"; if (list) return way + list + (page.lists.now().isChanged ? " (" + all.length + ")" : "").replace(/\)$/, away() ? ", " + away() + ")" : ")") + (away() && !/\)$/.test(list) && !page.lists.now().isChanged ? " (" + away() + ")" : "");
     const names = all.map(({ name }) => page.shortNameOf(String(name)) || String(name)), text = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
-    return way + (names.length === 1 || names.length < 5 && text.length <= LONGEST_NAMES ? text : names.length + " places");
+    return way + (names.length === 1 || names.length < 5 && text.length <= LONGEST_NAMES ? text : names.length + " places") + (away() ? " (" + away() + ")" : "");
   }
   const isTicket = () => state.ticketMode === "deutschlandticket", measureWords = () => { const count = page.counted(); return count < 2 ? "" : page.isLongest() ? count === 2 ? "longer trip of the two" : "longest of the " + count : count === 2 ? "average of both" : "average of all " + count; };
   const words = {
@@ -145,16 +146,21 @@ export async function createDesign(page) {
     const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes()); root.classList.toggle("nd-nothing", page.countsNothing());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
     lists.draw();
-    const plain = isSmallNow && page.isPlain() && !page.asksMore(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
+    const plain = isSmallNow && page.isPlain() && !page.asksMore() && !page.titleStands(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
     change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
     write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
     const opening = document.getElementById("openUpRow"); if (opening && !areas.contains(opening)) areas.append(opening);      // a trial of its own
     const text = page.hasTimes() && page.isPlain() ? greyWords() : ""; grey.hidden = !text; if (text) { write(greyText, "Grey: " + text + "."); greyField.style.background = page.restColour(); }
     // A calculation that takes no time says nothing: the legend would only jump.
-    const isBusy = has && (document.body.dataset.busy === "yes" || page.isHeldBack()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);
+    const isBusy = has && document.body.dataset.busy === "yes", message = page.message(); drawTold(message); running.hidden = !(isBusy && open && isPhone()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);
     const picture = element("pictureRow"); if (picture && picture.parentElement !== tools2) { tools2.prepend(picture); picture.style.marginTop = ""; }
     if (hadPlaces !== has) { hadPlaces = has; drawLand(); if (open === "who" || !has) show("", true); measure(); }
+  }
+  // What lasts, with its way out. While it stands, what is being calculated keeps only its bar.
+  function drawTold(message) {
+    told.hidden = !message; toldButton.id = message && message.label === "Try again" ? "tryAgain" : ""; root.classList.toggle("nd-message", Boolean(message)); if (!message) return;
+    write(toldStrong, message.strong); write(toldMore, message.more); told.classList.toggle("isBad", Boolean(message.isBad)); toldButton.hidden = !message.run; if (message.run) write(toldButton, message.label);
   }
   // After the list of places is written anew: their sliders lie under "Which areas?", with the name above.
   function placesDrawn() {

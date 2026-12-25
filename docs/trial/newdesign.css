@@ -139,11 +139,14 @@
   .newDesign #panel, .nd-tool .nd-head, .nd-tool #holidayNote, .newDesign .whenSheet > * { transition: opacity 0.2s 0.25s, background 0.2s 0.25s, box-shadow 0.2s 0.25s; } .newDesign #panel:has(.isTurning) { background: none; box-shadow: none; transition-delay: 0s; } .nd-tool:has(.isTurning) :is(.nd-head, #holidayNote), .newDesign .whenSheet.isTurning > :not(.whenTurn) { opacity: 0; transition-delay: 0s; } .newDesign .whenSheet .whenTurn { transition: background 0s 0.45s, box-shadow 0s 0.45s; } .newDesign .whenSheet.isTurning .whenTurn { transition: none; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 9px var(--surface), 0 1px 14px 9px #0006; } .nd-tool:has(.isTurning) { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) { .newDesign * { transition: none !important; } }
-/* Messages: why the map is grey, and none on top of another */
-.newDesign.nd-nothing #legendNote { display: block; font-size: 12.5px; }
+/* Messages: what lasts stands under the colours with its way out, what passes is the short black one */
+.nd-told { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--nd-edge); font-size: 13px; line-height: 1.4; color: var(--ink); } .nd-told[hidden], .nd-running[hidden], .nd-ring[hidden] { display: none; } .nd-told.isBad b { color: #a3261c; } .newDesign.night .nd-told.isBad b { color: #ff9d92; }
+.nd-ring { position: relative; min-height: 32px; margin-left: 6px; padding: 2px 12px; border: 1px solid #256fc9; border-radius: 18px; background: var(--nd-card); color: var(--link, #1d5aa6); font-size: 13px; font-weight: 600; } .nd-ring::after { content: ""; position: absolute; inset: -7px -4px; }
+.newDesign.nd-message .nd-busy #statusLine { display: none; } .newDesign.nd-message.nd-empty #legend { display: block; } .newDesign.nd-message.nd-empty #legendScale { display: none; } .newDesign #startNote[hidden], .newDesign #failureNote { display: none; }
+.nd-away { opacity: 1; } .nd-away .nd-name { flex: 1; min-width: 0; } .nd-away .nd-name b { display: block; font-weight: 600; } .nd-away .nd-name small { display: block; font-weight: 400; font-size: 12px; color: var(--nd-soft); }
+.nd-running { display: none; }
 @media (max-width: 700px) {
-  .newDesign:has(#startNote:not([hidden])):not(:has(#selectionCard:not([hidden]))) #finderNote { top: 130px; }
-  .newDesign:has(#selectionCard:not([hidden])) #startNote { top: auto; bottom: calc(var(--nd-covered) + 8px); } .newDesign:has(#startNote:not([hidden])) #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 144px); }
+  .nd-running { display: block; position: absolute; left: 14px; right: 14px; top: 0; height: 4px; border-radius: 2px; background: var(--nd-edge); overflow: hidden; z-index: 2; } .nd-running i { position: absolute; inset: 0 60% 0 0; border-radius: 2px; background: #256fc9; animation: nd-running 1.6s ease-in-out infinite alternate; }
   .nd-tool .whenFoot { position: sticky; bottom: -4px; z-index: 1; background: var(--surface); padding: 2px 0 4px; }
 }
 /* A phone held sideways: the card ends above the legend */
@@ -168,3 +171,6 @@
   .newDesign.nd-open #selectionCard:not([hidden]) { padding: 0 6px 0 12px; } .newDesign.nd-open #selectionCard > * { display: none; }
   .newDesign.nd-open #selectionCard > .nd-mini { display: flex; align-items: center; gap: 7px; min-height: 40px; } .nd-mini i { flex: none; width: 15px; height: 15px; border-radius: 3px; border: 1px solid var(--border); } .nd-mini b { font-size: 16px; white-space: nowrap; } .nd-mini span { color: var(--nd-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+@keyframes nd-running { to { transform: translateX(150%); } } @media (prefers-reduced-motion: reduce) { .nd-running i { animation: none; } }
+/* The weight of a place: minus and plus with the number between */
+.nd-steps { display: flex; align-items: center; gap: 2px; } .nd-steps[hidden], .newDesign .nd-weight[hidden] { display: none; } .newDesign #placesList .nd-steps button { width: 40px; min-height: 40px; border: 1px solid var(--nd-edge); border-radius: 9px; background: var(--nd-card); color: var(--ink); font-size: 18px; } .newDesign .nd-steps input { width: 44px; height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; appearance: textfield; -moz-appearance: textfield; } .nd-steps input::-webkit-inner-spin-button { display: none; }

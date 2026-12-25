@@ -94,11 +94,12 @@ export function createStory(page) {
     if (isMany) { html.splice(3, 0, "<span class=\"nd-nf\">farthest</span>"); html.unshift("<span class=\"nd-nf\">nearest</span>"); }
     return "<span class=\"eachTime" + (isHourly ? " isClock" : "") + "\">" + html.join(" ") + "</span>";
   }
+  const dayWords = ([leaves, arrives], [start, stop]) => (leaves + start * HOUR < 0 ? ", leaving the day before" : arrives + stop * HOUR >= DAY ? " next day" : "");
   function short() {
     const now = look(), { people, count, value, isHourly } = now, lines = []; if (!count || !(value > 0)) return "";
     if (count === 1 && !people[0].isHere) {
       const wait = isHourly ? NaN : page.waitAt(now.tile), found = isHourly ? chosenTrip(now, people[0], now.map.tripsAt(people[0].key, now.tile), false) : null;
-      if (wait >= 0.5) lines.push(minutesText(wait) + " waiting"); if (isHourly) lines.push("<span class=\"nd-only1\">" + (!found ? COMING : found.onFoot ? firm(minutesText(found.onFoot / 60)) + " on foot" : found.isNone ? "no trip then" : firm(tripText(found.trip, ends(now, people[0])))) + "</span>");
+      if (wait >= 0.5) lines.push(minutesText(wait) + " waiting"); if (isHourly) lines.push("<span class=\"nd-only1\">" + (!found ? COMING : found.onFoot ? firm(minutesText(found.onFoot / 60)) + " on foot" : found.isNone ? "no trip then" : firm(tripText(found.trip, ends(now, people[0]), true)) + dayWords(found.trip, ends(now, people[0]))) + "</span>");
     }
     const rows = rowsOf(now); if (rows) lines.push(rows);
     if (count > 1) { const isReady = people.every(({ minutes }) => minutes !== null), fairness = isReady ? fairnessOf(people.map(({ minutes }) => minutes), people.map(({ weight }) => weight)) : NaN; lines.push(fairness === fairness ? "Fairness <b>" + Math.round(fairness) + "%</b>" : isReady ? "No fairness: not every place is within 24 h" : "&nbsp;"); }
