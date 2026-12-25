@@ -2794,7 +2794,7 @@ const townListSoon = () => { if (!townListTimer) townListTimer = setTimeout(() =
 const aboutText = (minutes) => "about " + timeText(minutes < 60 ? Math.max(5, Math.round(minutes / 5) * 5) : Math.round(minutes / 10) * 10);
 const measureHeading = () => (longestShown() ? "Longest trip" : "Average trip");
 function renderTownListRow() {
-  const row = element("townListRow"); row.hidden = !hasValues() || isComparing(); if (!row.hidden && showsTownList) townListSoon();
+  const row = element("townListRow"); row.hidden = !hasValues() || isComparing(); if (!row.hidden && showsTownList) townListSoon(); if (mapTowns) mapTowns.notify();
 }
 async function openTownList() {
   const box = element("townListBox"), button = element("townListButton"); showsTownList = !showsTownList; box.hidden = !showsTownList; button.setAttribute("aria-expanded", String(showsTownList)); button.textContent = showsTownList ? "Close the list of towns" : "List of towns"; if (!showsTownList) return;
@@ -2823,6 +2823,12 @@ async function renderTownList() {
   writeText(element("townListNote"), (isWaiting ? "Still calculating: the list is not complete yet. " : "") + (rows.length ? rows.length.toLocaleString("en") + (rows.length === 1 ? " town" : " towns") + (filterWords() ? " in the coloured tiles" : "") + " on the part of the map you see. Time " + (state.direction === "to" ? "from" : "to") + " the town centre." + (rows.some((row) => row.isAbout) ? " “About”: zoom in for the exact time." : "") : isWaiting ? "" : "No town in a coloured tile on the part of the map you see."));
   element("townListTable").hidden = element("townListCopy").hidden = !rows.length;
 }
+// The towns of the whole map with their times, for the list (townlist.js says what it can do); made when it is first asked for. The names are those that may be shared.
+let mapTowns = null, mapTownsComing = null;
+const townsOfMap = () => mapTownsComing || (mapTownsComing = import("./townlist.js").then(({ createTowns }) => (mapTowns = createTowns({ regionMap, view() {
+  const jobs = shares ? wantedJobs() : [], parts = partsThatCount(); if (!jobs.length || !parts.length || isComparing()) return null; const range = rangeInForce();
+  return { mark: JSON.stringify([jobs.map((job) => [keyOf(job), job.weight]), parts, regionMap.timeIs(), longestShown()]), passes: (value) => passes(value, range), parts, places: jobs.map((job) => ({ key: keyOf(job), name: sharedName(placeOfJob(job) || job), weight: job.weight })) };
+} }))).catch((error) => { mapTownsComing = null; throw error; }));
 // The first line of the copy: what the times are. A few places by name, a long list by its number.
 function wordsOfTownList() {
   const shown = placeAlone() ? [placeAlone()] : state.places, names = namesForTitle(shown.map(sharedName)), who = names.length > settings.placesNamedPerTile ? names.length + " places" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0];
@@ -3078,6 +3084,7 @@ async function start() {
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (showsTownList && ["values", "done", "tiles"].includes(what)) townListSoon();
+      if (mapTowns && what !== "pointed") mapTowns.notify();
       if (!regionMap) return;
       if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
@@ -3115,7 +3122,7 @@ async function start() {
   refreshValues();
   setUpPrinting({ mapView, title: () => legendTitleText, wordsToShare, places: () => state.places.map((place) => ({ name: sharedName(place), latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits, sources: sourcesText });
   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
-    townRows: () => townList, placeRanges: () => placeRangesInForce().map(({ key, from, to }) => ({ key, from, to })), rangeNow: rangeInForce, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length],
+    townRows: () => townList, townsOfMap, placeRanges: () => placeRangesInForce().map(({ key, from, to }) => ({ key, from, to })), rangeNow: rangeInForce, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length],
     aheadAt: clockShiftAt, isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
     tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds, apartNumber: NOT_YET_NUMBER,
     // names the picture as it is painted: equal texts mean equal pixels

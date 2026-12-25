@@ -18,7 +18,7 @@ node "$here/prototype/split_shapes.mjs" "$regions"                              
 node --max-old-space-size=9000 "$here/prototype/residents_around.mjs" "$regions" "$site/vendor/h3-js.umd.js"      # for the filter "Residents nearby"
 [ ! -d "$here/trials/nearest-city" ] || node --max-old-space-size=9000 "$here/prototype/near_city_files.mjs" "$regions" "$here/trials/nearest-city"      # the filter "Near a city of": its minutes fit only the tiles they were made for
 node "$here/prototype/names_by_region.mjs" "$site" "$regions" "$here/web"                                    # the names of the stops, one file per region
-node "$here/prototype/fit_summits.mjs" "$regions"                                                            # trial "minutes on the map": needs the files of the sets
+node --max-old-space-size=9000 "$here/prototype/town_tiles.mjs" "$regions" "$site/vendor/h3-js.umd.js" "$here/web/alltowns.json"      # the tiles of the towns, for the list of towns: needs the files of the sets and of the filters
 [ -z "${START_MAP:-}" ] || python3 -I "$here/prototype/add_start_map.py" "$START_MAP" "$regions"                      # worked out for exactly these regions, else it refuses
 python3 "$here/prototype/pack_trial.py" "$site" "$regions" "$packed" --other-days                            # also writes trains*.json for the station search
 python3 "$here/prototype/repack.py" "$packed"                                                                 # the same content in fewer bytes: last, so that all marks stay
