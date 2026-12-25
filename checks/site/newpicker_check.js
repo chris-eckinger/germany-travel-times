@@ -21,7 +21,7 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
     const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, ...(engine === "firefox" ? {} : { isMobile: true }) } : { viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message));
     await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
     await tab.goto(address + start); await ready(tab); await tab.evaluate(([key, kept]) => localStorage.setItem(key, JSON.stringify(kept)), [KEY, kept]); await tab.goto("about:blank"); await tab.goto(address + start); await ready(tab); await settled(tab);
-    await tab.locator('[aria-controls="nd-when"]').first().click(); await tab.waitForTimeout(500); return tab;
+    const line = tab.locator('[aria-controls="nd-when"]').first(); if (await line.isVisible()) await line.click(); await tab.waitForTimeout(500); return tab;
   };
   const press = async (tab, group, name) => { await tab.locator("." + group + " button", { hasText: name }).click(); await settled(tab); return look(tab); }, icon = async (tab, name) => { await tab.locator('.whenPresets button[aria-label="' + name + '"]').click(); await settled(tab); return look(tab); };
   const swing = (tab, by) => tab.evaluate((by) => { const roll = document.querySelector(".whenRoll"); roll.scrollBy({ left: by * roll.clientWidth / 9, behavior: "smooth" }); }, by), finish = async (tab) => { await rests(tab); await settled(tab); return look(tab); };

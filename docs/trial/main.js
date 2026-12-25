@@ -1753,7 +1753,7 @@ function toggleMarkAt(tile, name) {
   const at = markAt(tile), [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
   if (at >= 0) marks.splice(at, 1); else marks.push({ latitude, longitude, name: name.slice(0, 80) });
   try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (error) { /* storage is switched off: they last until the page is closed */ }
-  renderSelection();
+  renderSelection(); designTowns.marksChanged();
 }
 function renderMarks() {
   if (!tiles || !mapView) return;
@@ -2208,10 +2208,17 @@ function roomBeside() {
 }
 const isOutOfSight = (places) => { const { map } = mapView, { clientWidth, clientHeight } = map.getContainer(), covers = coversOfMap(); return places.some((place) => { const [latitude, longitude] = tiles.point(place.tile), { x, y } = map.project([longitude / 1e7, latitude / 1e7]); return x < 0 || y < 0 || x > clientWidth || y > clientHeight || covers.some(({ left, right, top, bottom }) => x > left && x < right && y > top && y < bottom); }); };
 // Card, legend and panel come and go without the map moving.
-let roomTimer = 0; function roomChanged() { clearTimeout(roomTimer); roomTimer = setTimeout(() => { if (mapView && tiles && regionMap && !mapView.map.isMoving()) renderOverview(); }, 150); }
+let roomTimer = 0; function roomChanged() { clearTimeout(roomTimer); roomTimer = setTimeout(() => { if (mapView && tiles && regionMap && !mapView.map.isMoving()) { bringOut(); renderOverview(); } }, 150); }
 // After a place was added, all of them come to stand where nothing lies on them: once the card is gone and the panel has its new height.
 function showAdded(isBrought) {
   setTimeout(() => { if (!state.places.length || !isBrought && !isOutOfSight(state.places)) return; if (isBrought) design.makeRoom(); if (isBrought) mapView.map.fitBounds(placesBounds(), { padding: roomAround(), maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration: calmDuration(800) }); else { viewBefore = null; toOverviewAndBack(); } }, 250);
+}
+// The map opened on the kept places before the colours and the settings had their height: a place that comes to lie under them is brought out, until the visitor does something or the map is moved by anything else (a link, a search).
+let bringsOut = 0, stoodAt = ""; const standsAt = () => { const { lng, lat } = mapView.map.getCenter(); return [lng.toFixed(5), lat.toFixed(5), mapView.map.getZoom().toFixed(3)].join(); };
+ const STARTS = ["pointerdown", "wheel", "keydown"], startEnds = () => { bringsOut = 0; for (const name of STARTS) removeEventListener(name, startEnds, true); };
+function openedOnPlaces() { bringsOut = 4; stoodAt = standsAt(); for (const name of STARTS) addEventListener(name, startEnds, { capture: true, passive: true }); }
+function bringOut() { if (!bringsOut || mapView.map.isMoving()) return; if (standsAt() !== stoodAt || state.selection) { startEnds(); return; }
+  if (!tiles || !state.places.length || !isOutOfSight(state.places)) return; bringsOut--; design.makeRoom(); mapView.map.once("moveend", () => { stoodAt = standsAt(); }); showPlaces(roomAround(), calmDuration(400));
 }
 const calmDuration = (duration) => (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : duration);
 function toOverviewAndBack() {
@@ -2976,7 +2983,7 @@ const designTowns = {
   async panel(box, done, goTo) {
     if (townPanel) return townPanel;
     const [{ createTownPanel }, { copyBoth }, towns] = await Promise.all([import("./townpanel.js"), import("./townlist.js"), townsOfMap(), townsToShare(state.places)]);
-    return (townPanel = createTownPanel({ box, done, towns, copyBoth, isPhone: isPhoneDevice(), view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); townPanel.draw(); } }));
+    return (townPanel = createTownPanel({ box, done, towns, copyBoth, isPhone: isPhoneDevice(), view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); } }));
   },
   marksChanged() { if (townPanel) townPanel.draw(); },
   async goTo(town) { if (await selectPoint(town.latitude, town.longitude, town.name, true)) { state.selection.isFromTowns = true; renderSelection(); } },
@@ -3045,7 +3052,7 @@ async function start() {
   const places = keptPlacePoints(true); if (!places.length && !linkInAddress()) designStands();
   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
   else if (cameBack) mapView.map.jumpTo({ center: cameBack.center, zoom: cameBack.zoom });
-  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: design.padding(80), maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else if (wantsExample()) showExampleView(); else showAllCountries();
+  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: design.padding(80), maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }), openedOnPlaces(); else if (wantsExample()) showExampleView(); else showAllCountries();
   // Until the tiles are there, the countries show as rough grey shapes.
   let shapes = null;
   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
@@ -3074,7 +3081,7 @@ async function start() {
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (mapTowns && what !== "pointed") mapTowns.notify();
-      if (!regionMap) return;
+      if (!regionMap || what === "towns") return;
       if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "waits") { renderSelection(); return; }

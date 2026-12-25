@@ -1697,7 +1697,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
         if (isOutline) Object.assign(message, { isOutline, population: new Uint32Array(0), firstStation: new Int32Array(message.count).fill(-1), reached: new Uint32Array(0) });
         chunk.geometry = message;
       }
-      if (isOnMap(message.region)) onChange("tiles"); if (chunk.sums) onChange("values");       // the sums of a kept list can be there before their tiles
+      if (isOnMap(message.region)) onChange("tiles"); else if (message.name === "s") onChange("towns"); if (chunk.sums) onChange("values");       // the sums of a kept list can be there before their tiles
       if (isSlowLine() || !isOutline && target.size) look(); else if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
     } else if (message.type === "endWalks") { endWalksOfTiles.set(message.place + "/" + message.tile, message.found); onChange(message.type === "trips" ? "trips" : "waits");
     } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
@@ -1707,7 +1707,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && hasWalks(chunk)) { Object.assign(chunk.geometry, { firstStation: message.firstStation, reached: message.reached, knowsSets: true }); chunk.parts = null; if (isOnMap(message.region)) onChange("tiles"); }
     } else if (message.type === "minutes") {
       const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
-      for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); chunk.ends = null; if (bringUpToDate(chunk) ? isOnMap(message.region) : isWatched(chunk)) onChange(lead ? "tiles" : "values"); }
+      for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); chunk.ends = null; if (name === "s") { if (bringUpToDate(chunk)) onChange("towns"); } else if (bringUpToDate(chunk) ? isOnMap(message.region) : isWatched(chunk)) onChange(lead ? "tiles" : "values"); }      // towns outside the view: only their list hears of them, also when the map is long done
       if (pointedTile >= 0 && regionOf(pointedTile) === message.region) onChange("pointed");
       if (together) fillSoon();
       if (isWaitingForTimes && !timesComing()) { onChange("times"); packWhenQuiet(); }

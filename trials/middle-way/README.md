@@ -1,6 +1,34 @@
 # 7 to 12 places on a laptop: one pass that keeps each place's hours, then a quiet round
 
-A trial. `middle-way.patch` goes on d39322ee: `git apply trials/middle-way/middle-way.patch`, then pack the trial page. The engine is unchanged.
+The code is in `web/` since commit 2f7a16a0, which stands on 02320d8b of the redesign. The engine is unchanged. The next section is the newest state; what follows it was measured with the first patch on d39322ee.
+
+## On the newest state, with the list of towns
+
+New design, laptop size, 12 places, Chromium. The first two columns: e9b2e200, two runs each, taken in turns. The last one: one run on 02320d8b. Seconds.
+
+| | Live page | With the change | On 02320d8b |
+|---|---|---|---|
+| First colours | 3.4 to 3.6 | 3.5 to 3.7 | 3.7 |
+| Opening | 38.3 to 38.9 | 20.9 to 21.9 | 22.8 |
+| Another day | 23.5 to 24.3 | 12.8 to 14.2 | 12.7 |
+| Other direction | 31.4 to 31.6 | 13.2 to 13.7 | 13.1 |
+| Day back | 36.7 to 41.6 | 17.4 to 17.8 | 17.7 |
+| First move, right after opening | 6.3 to 6.4 | 9.1 to 9.2 | 10.2 |
+| Next two moves | 2.4 to 2.5, 1.4 to 1.8 | 3.1 to 5.1, 3.2 to 6.7 | 3.0, 7.4 |
+| Moves 14 s after a change of day | 4.1, 1.9 to 2.5, 0.8 | 4.7 to 5.1, 4.5 to 6.8, 5.0 to 5.6 | 5.0, 5.8, 5.1 |
+| Most memory with changes of day and direction, MB | 3,754 to 3,854 | 2,676 to 2,814 | 2,648 |
+| Most memory in the whole run, MB | 3,754 to 3,854 | 3,614 to 3,616 | 3,624 |
+
+- **The list of towns and the quiet round do not search at the same time.** The list goes first, the quiet round begins after it. Stations already searched are used for the towns.
+- **Memory with the list open:** all towns at once took 4.3 to 4.4 GB on the live page after a rest, and 4.5 GB with the change. Now the towns come after the view, four regions at a time for each worker (`townsAtOnce`): 2.8 to 3.0 GB, all towns after 20 to 22 s instead of 19 s (one run each). One region at a time: 2.5 GB, 26 s. This holds from 7 places on; with fewer the list works as before.
+- The value of every town is the same as on the live page (59,286 entries, two kinds of day).
+- **8 places:** trips at two spots right; the list of towns right.
+- **Firefox 162** (software drawing, on Linux): same values as the live page in the same Firefox at 1,862 tiles, with all hours of 12 places at 1,352 of them. Opening 24.5 to 26.7 s, live page 43.1 to 46.0 s. "More" comes to its end.
+- Driven from outside by a test program, Firefox stood still for 95 s in about one opening of five, the live page as often. The search worker then hangs while it starts a helper. In an ordinary Firefox this did not happen in 48 openings (live page 40, with the change 8), so it comes from the driving.
+- Checks passed on 02320d8b: many places, trips at a spot (12 and 8 places, now with a real tap), several places, story card (79 points, with 49 places), towns as a list (3 and 8 places), town rows (6 places), ranges and towns. With 3 places the trips, and the times together, passed on e9b2e200.
+- **Moves before the quiet round:** they do go first, the round stands back. What makes them slower is the pass each of them needs; no cheap way was found.
+
+Not tested: real computers and phones, Safari, mobile data, a slow line, 9 to 11 places.
 
 ## What was there already
 
@@ -49,11 +77,6 @@ Moves after 45 s of rest, so with the quiet round through (one run each, on the 
 - `many_places_check.js` (new, 12 places): the first helper, the search or a tile worker can't be loaded or never arrives, the page finishes with the same values; the card's Friday, Saturday and Sunday are those of the map, hour by hour for each place.
 - `story_card_check.js` passes on a laptop (79 points, with 49 places too).
 - These don't tell anything about this patch: `lost_worker_check.js` expects the page in the folder itself and stops on the live page too; `week_list_check.js` found no rows with 8 places, and its run on the live page was not finished; `several_places_check.js` fails at the same four points on the live page.
-- `spot_trips_check.js` asks without tapping a spot, and the page's card takes that question back when it redraws, so it fails with the quiet round. The way through the card works (times above). With 49 places it ran out of time.
-
-## Not tested
-
-Real computers and phones, Firefox, Safari, mobile data, a slow line, 8 to 11 places; 7 places only with the first version.
 
 ## First version, without the quiet round
 

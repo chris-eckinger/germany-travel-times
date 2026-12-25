@@ -10,7 +10,7 @@ sh engine/build.sh
 
 ## The checks
 
-Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
+Retired with the new design of 25 December 2026: `hear_check` ("Hear the map" is not in the new design) and `long_card_check` (the old card; `card_room_check`, `last_trip_check`, `way_back_check` and `story_card_check` cover the new one).
 
 | Command | What it confirms | Time here |
 |---|---|---|
@@ -41,6 +41,7 @@ Behind the page since the new design of 25 December 2026, so a failure there say
 | `python3 -I checks/countries_through.py <kind of day> <from> <to> <country> …` | The trains between two places (patterns of station names) without a change, each with its whole run and where it comes from | about 1 minute |
 | `python3 -I checks/countries_seams.py germany <country>` | Lists every trip put together at a border and marks those that turn back, change kind or line, or stand long; shares no code with the joining. RE11 stands in Trier are real and stay marked | a few seconds |
 | `node checks/engine_limit.mjs` | How many engines run side by side on phones, small and large computers, with Germany alone and with every country | 1 s |
+| `node checks/site/opens_in_view_check.js <site folder> <page>` | Kept places are in view when the page opens, on two phones and a laptop; a map moved by hand or by the page stays | 2 min |
 | `node checks/site/old_browser_check.js <site folder>` | A browser without WebAssembly SIMD, which the engine needs, gets a plain sentence instead of a page that waits | 10 s |
 | `node checks/site/unchanged_check.js <site before> <site after> [laptop\|phone]` | With no country on, all tiles and shown values of four views are the same as before | about 3 minutes a size |
 | `node checks/site/download_check.js [laptop\|phone]` | A file that goes silent in the middle, once or always, or comes slowly but steadily: retry, message with "Try again", an address that names only countries | about 4 minutes a size |
@@ -94,7 +95,6 @@ Behind the page since the new design of 25 December 2026, so a failure there say
 | `site/standstill_check.js` | A worker that hangs for good: the page goes on by itself; a slow device or line does not set it off (15 minutes). `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/lost_worker_check.js` | A worker whose program never arrives: the page finishes all the same or says so. `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/files_check.js` | Every file the page can ask for is there. `<folder as it will be published>` |
-| `site/long_card_check.js` | What "More" opens: best hours, rhythm, last trip, way back, week, each by the clock of the place where it happens (London, Helsinki, Köln); and the times at the rings against the card. `<site folder> <page> [phone\|laptop] [folder for pictures]` |
 | `site/apart_check.js` | Colour and words agree: every tile of Iceland in view is grey and "not connected", the empty north of joined countries is "over 24 h". `<site folder> <page> [phone\|laptop]` |
 | `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `[PAGE=trial/ for a page in a folder] <folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
 | `site/words_walk_check.js`, `site/start_walk_check.js` | The map in words and the arrow keys, with places and before the first one. `<folder with the page at its root> <laptop\|phone>` |
@@ -102,7 +102,6 @@ Behind the page since the new design of 25 December 2026, so a failure there say
 | `site/names_shared_check.js` | House numbers in the ways of writing of the countries on the map; none, and no "My location", in the saved picture, the printed sheet and the copied text. `<site folder> <page> [folder for pictures]` |
 | `site/for_everyone_check.js` | What became regular on 24 Dec 2026, by real finger and real mouse: first tap, ring and name, short card, card on the map, minutes under the finger, "Show tiles" under the colours, the hint when nothing lies in the range, "Clear". `<site folder> <page> phone\|small\|laptop [folder for pictures]` |
 | `site/slider_note_check.js` | "Show tiles": the hint on the map when no tile in view is left, at 390, 320 and 1366 pixels; a reload, a new visit; the word of trial `before` when the area is too small for a line. `<site folder> <page> [folder for pictures]` |
-| `node checks/site/hear_check.js <served folder> [page in it] [laptop\|phone]` | "Hear the map": nothing loaded and no sound device before the press; silent while moving, struck where one rests, by a tap or an arrow key; moving on breaks it off; the plucks and the line that shows them belong to the time, in all three versions; the line can be hidden; silent over land without times, in a hidden tab and after Stop; off again at the next visit. |
 | `node checks/site/hear_count_check.js <served folder> [page in it]` | "Hear the map": every time from 0 to 24 hours told from the recorded sound alone, also as through a small phone with noise; how far the plucks stand apart. 3 minutes. |
 | `site/example_check.js` | The Berlin example at the start: marked as one, never kept, gone with the first own place, not with own places, a list link or data saving. The other checks start without it (`serve.js`). `<site folder> <page> <phone or laptop>` |
 | `site/trials_check.js` | The frame for trials (`web/trials.js`) with three made-up ideas that are in no page: none registered and the page for everyone, links, two that exclude each other, the example and the way back. Ideas really registered: entry complete, example different with and without. `<site folder> <page> <width>x<height> [folder for pictures]` |
@@ -123,6 +122,7 @@ Behind the page since the new design of 25 December 2026, so a failure there say
 | `site/phone_search_check.js` | The search at 320, 375 and 390 px: every result can be tapped, and a card that opens over the earlier searches takes their place. `<served folder> <page>` |
 | `node checks/site/sets_once_check.mjs <folder with web/>` | An additional set (Paris, Lyon) is added to a worker's index only once, also when the worker begins late |
 | `site/several_places_check.js` | What several places have for everyone: the line "Fairness 77%" against the three times, whereabouts, what changes from spot to spot, the box beside the mouse, the line of the reach before; links of trials that are over. `<site folder> <page> <phone or laptop> [folder for pictures]` |
+| `node checks/site/many_places_check.js <served folder> <page> [places=12] [only=lost\|days]` | Many places on a laptop: a lost helper, search worker or tile worker during the opening and the quiet round; the hours of every place after a change of day against a page opened with that day. |
 | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
 | `node checks/site/region_map_sets_check.js <folder with new/ and reference/> [laptop\|phone] [places] [views] [without]` | The region map with an additional set against today's search: every tile in view, 24 hours; also other kinds of day, long lists, and a file of the set that cannot be loaded (settings at the head of the file) |
 | `node checks/site/set_failure_check.js <folder above the packed page> <its folder> [laptop\|phone]` | A data file of an additional set fails while the page works: only the set drops out, the view and the places stay, and "Try again" brings it back; the whole site out of reach | two minutes |

@@ -165,6 +165,10 @@ export const settings = {
   // With two places the gain was 12 to 17 % on phones, and the first colours of a visit came two seconds later: they keep the way of one place after the other.
   // Laptops: from so many places on, one search looks for all of them at once after the first one's colours. With two it gains hardly anything.
   placesInOneSearch: 3,
+  // Laptops: from so many places on, that pass is all the view needs. The single places follow as a quiet round, with less at once.
+  placesByPassAlone: 7,
+  quietRound: { waitsMilliseconds: 1500, untaken: 12, megabytes: 40 },
+  townsAtOnce: 4,                                    // tile regions with towns under way for each worker, for so many places
   placesInOnePass: 5, placesInOnePassOnPhones: 3, placesPerJobOnPhones: 2,
   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,

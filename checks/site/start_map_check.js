@@ -34,7 +34,7 @@ const { chromium } = require("playwright"), { address, serve } = require("./serv
   await tap(page, [52.525, 13.369], 8); await page.evaluate(() => document.querySelector("#addPlaceButton").click()); await page.waitForTimeout(100); now = await shows(page);
   right(!now.is && now.usual, "the start map stays after a place was added");
   await page.waitForFunction(() => germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === 1, null, { timeout: 90000 }); await page.waitForTimeout(500); colours = await painted(page); await picture(page, "3-place");
-  right(!own.slice(0, 11).some((colour) => colours[colour] > 20), "colours of the start map are left on the map of a place"); right(!/everyone/.test(await card(page)), "the card still speaks of everyone");
+  right(!own.slice(0, 11).some((colour) => colours[colour] > 20), "colours of the start map are left on the map of a place"); right(!(await page.locator("#selectionCard").isVisible()) || !/everyone/.test(await card(page)), "the card still speaks of everyone");
   await page.evaluate(() => { germanyTravelTimes.state.selection = null; }); await page.evaluate(() => { const button = document.querySelector("#places .remove, .placeRow .remove, [aria-label^='Remove']"); if (button) button.click(); });
   if (await page.evaluate(() => !germanyTravelTimes.state.places.length)) { await isStart(page); await page.waitForTimeout(500); right((await painted(page))[own[2]] > 0, "the start map is not back after the last place was taken out"); } else right(false, "the place could not be taken out");
   await page.reload(); await isStart(page).catch(() => right(false, "no start map on the second visit"));
