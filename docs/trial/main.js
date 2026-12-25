@@ -1753,7 +1753,7 @@ function toggleMarkAt(tile, name) {
   const at = markAt(tile), [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
   if (at >= 0) marks.splice(at, 1); else marks.push({ latitude, longitude, name: name.slice(0, 80) });
   try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (error) { /* storage is switched off: they last until the page is closed */ }
-  renderSelection();
+  renderSelection(); designTowns.marksChanged();
 }
 function renderMarks() {
   if (!tiles || !mapView) return;
@@ -2976,7 +2976,7 @@ const designTowns = {
   async panel(box, done, goTo) {
     if (townPanel) return townPanel;
     const [{ createTownPanel }, { copyBoth }, towns] = await Promise.all([import("./townpanel.js"), import("./townlist.js"), townsOfMap(), townsToShare(state.places)]);
-    return (townPanel = createTownPanel({ box, done, towns, copyBoth, isPhone: isPhoneDevice(), view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); townPanel.draw(); } }));
+    return (townPanel = createTownPanel({ box, done, towns, copyBoth, isPhone: isPhoneDevice(), view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); } }));
   },
   marksChanged() { if (townPanel) townPanel.draw(); },
   async goTo(town) { if (await selectPoint(town.latitude, town.longitude, town.name, true)) { state.selection.isFromTowns = true; renderSelection(); } },
