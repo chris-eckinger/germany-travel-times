@@ -83,7 +83,7 @@
 <template id="program">
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=e6aa7017bf"></script>
+<script type="module" src="page/main.js?v=7d9d31e7a9"></script>
 </template>
 <script>
 // Brings the program. The browser alone tries every file once: if one fails, the page would stay at "Loading the map…" for good, and a file that never
@@ -161,8 +161,8 @@ html.designComing #startNote.failure { color: inherit; border-color: transparent
 html.designComing #startNote.failure button { min-height: 44px; margin-left: 8px; padding: 0 14px; border: 1px solid #256fc9; border-radius: 22px; background: none; color: #1d5aa6; font: inherit; font-weight: 650; }
 </style>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=e6aa7017bf">
-<link rel="stylesheet" href="page/newdesign.css?v=e6aa7017bf">
+<link rel="stylesheet" href="page/style.css?v=7d9d31e7a9">
+<link rel="stylesheet" href="page/newdesign.css?v=7d9d31e7a9">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -219,10 +219,6 @@ html.designComing #startNote.failure button { min-height: 44px; margin-left: 8px
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
         <div id="hearRow"><button id="hearButton" type="button" class="quiet" aria-pressed="false">Hear the map</button> <label id="hearVolumeLabel" hidden>Volume <input type="range" id="hearVolume" min="0" max="100" value="60"></label><button id="hearTest" type="button" class="quiet" aria-pressed="false" hidden>Test yourself</button><div id="hearLine" hidden></div><div id="hearHint" class="note" role="status"></div></div>
-        <div id="townListRow" hidden>
-          <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
-          <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
-        </div>
         <label id="longerChangesRow" class="note" hidden><input type="checkbox" id="longerChanges"> 15 more minutes for each change</label>
         <div id="longerChangesNote" class="note" hidden>Far trips can come out a little too long.</div>
       </section>
