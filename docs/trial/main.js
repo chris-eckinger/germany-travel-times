@@ -1733,7 +1733,7 @@ function keptMarks() {
   return marks;
 }
 // Another tab may have changed the marks: read them again, or this tab would write its old ones over them. Without storage they stay as they are.
-function readMarksAgain() { let kept = null; try { kept = localStorage.getItem(MARKS_KEY); } catch (error) { /* storage is switched off */ } if (kept === null) return; marks = null; if (state.selection) renderSelection(); else renderMarks(); }
+function readMarksAgain() { let kept = null; try { kept = localStorage.getItem(MARKS_KEY); } catch (error) { /* storage is switched off */ } if (kept === null) return; marks = null; if (state.selection) renderSelection(); else renderMarks(); designTowns.marksChanged(); }
 addEventListener("storage", (event) => { if (event.key === MARKS_KEY) readMarksAgain(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) readMarksAgain(); });
 // Zoomed out the page works out no fine tiles: those of the marks in view are asked for.
@@ -1741,9 +1741,10 @@ const marksInView = () => { if (!mapView) return []; const bounds = mapView.map.
 const markAt = (tile) => keptMarks().findIndex((mark) => tiles.at(mark.latitude, mark.longitude) === tile);
 // An own place keeps the name it was given.
 const nameOfSelection = () => joinNames(placesAt(state.selection.tile).map((place) => place.name)) || state.selection.name;
-function toggleMark() {
-  const { tile } = state.selection, at = markAt(tile), [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
-  if (at >= 0) marks.splice(at, 1); else marks.push({ latitude, longitude, name: nameOfSelection().slice(0, 80) });
+function toggleMark() { toggleMarkAt(state.selection.tile, nameOfSelection()); }
+function toggleMarkAt(tile, name) {
+  const at = markAt(tile), [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7);
+  if (at >= 0) marks.splice(at, 1); else marks.push({ latitude, longitude, name: name.slice(0, 80) });
   try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (error) { /* storage is switched off: they last until the page is closed */ }
   renderSelection();
 }
@@ -1765,7 +1766,7 @@ function watchClosing() {
     closer = null;
     // A view lying over the map goes first; it listens for Esc itself.
     if (openLayer()) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); watchClosing(); return; }
-    element("selectionClose").click();
+    if (design && design.backToTowns()) return; element("selectionClose").click();
   };
 }
 // Esc belongs first to the search field and to a view lying over the map; then the card stays.
@@ -1773,7 +1774,7 @@ addEventListener("keydown", (event) => { if (closer && event.key === "Escape" &&
 function renderSelection() {
   watchClosing();
   renderMarks();
-  const card = element("selectionCard"), selection = state.selection;
+  const card = element("selectionCard"), selection = state.selection; if (design) design.cardDrawn(Boolean(selection && selection.isFromTowns));
   if (selection && !selection.named && isCoordinates(selection.name)) nameSelection();      // tapped before the walks were there: only they tell which stop's name to ask for
   if (card.hidden !== !selection) { card.hidden = !selection; if (!hasSeenTime) renderStatus(); }
  
@@ -2994,9 +2995,37 @@ function tryAgainButton() {
 
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 // What newdesign.js needs of this page, read at the moment it asks.
+// New design: the list of towns (townpanel.js), loaded with its first opening. What it shows and copies about the places and the settings is put together here; names as in every text that is shared, without house numbers.
+const townsCanShow = () => hasValues() && !example && !isComparing() && !showsStartMap();
+const placesOfTowns = () => (placeAlone() ? [placeAlone()] : state.places.filter((place) => place.weight > 0));
+let townPanel = null;
+function settingsOfTowns() {
+  const shown = placesOfTowns(), way = state.direction === "to" ? "to " : "from ", upTo = (range) => (!range.from ? "up to " + timeText(range.to) : rangeText(range)), said = [state.ticketMode === "deutschlandticket" ? "D-Ticket only" : "Public transport", kindLabel(state.kindOfDay)];
+  const hours = design.whenWords(); said.push(hours === "your own hours" ? hoursInWords() || "own hours" : hours); if (state.changeTime === "longer") said.push("15 min extra per change");
+  const range = rangeInForce(); if (range) said.push((shown.length < 2 ? "" : longestShown() ? "longest " : "average ") + upTo(range));
+  const own = placeRangesInForce(); if (own.length > settings.placesNamedPerTile) said.push(own.length + " places with a limit of their own"); else for (const one of own) said.push(upTo(one) + " " + way + sharedName(one.place));
+  if (residentsInForce()) said.push(residentsWords(residentsInForce()) + " within 1 km"); if (townsInForce()) said.push(townsWords(townsInForce())); if (nearInForce()) said.push(nearWords(nearInForce()));
+  if (!longestShown() && new Set(shown.map((place) => place.weight)).size > 1) { const more = shown.filter((place) => place.weight !== 1); if (more.length > settings.placesNamedPerTile) said.push("some places count more"); else for (const place of more) said.push(sharedName(place) + " counts " + (place.weight === 0.5 ? "half" : place.weight === 2 ? "twice" : place.weight + " times")); }
+  return [...said, "one way"].join(", ");
+}
+function viewOfTowns(isShared) {
+  const names = namesForTitle(placesOfTowns().map((place) => (isShared ? sharedName(place) : shortNameOf(String(place.name)) || String(place.name)))), who = names.length > 4 ? names.length + " places" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0] || "";
+  return { isLongest: longestShown(), isTo: state.direction === "to", names, who, settings: settingsOfTowns(), address: (location.origin + location.pathname).replace(/index\.html$/, "") };
+}
+const designTowns = {
+  canShow: townsCanShow,
+  async panel(box, done, goTo) {
+    if (townPanel) return townPanel;
+    const [{ createTownPanel }, { copyBoth }, towns] = await Promise.all([import("./townpanel.js"), import("./townlist.js"), townsOfMap(), townsToShare(state.places)]);
+    return (townPanel = createTownPanel({ box, done, towns, copyBoth, view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); townPanel.draw(); } }));
+  },
+  marksChanged() { if (townPanel) townPanel.draw(); },
+  async goTo(town) { if (await selectPoint(town.latitude, town.longitude, town.name, true)) { state.selection.isFromTowns = true; renderSelection(); } },
+  leaveCard() { if (state.selection) { state.selection = null; renderSelection(); } },
+};
 function designParts() {
   return { state, element, narrowScreen, roomChanged, askSaved: renderStoredNote, takeAway: openTakeawayBox, print: printPage, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, message: messageNow, away: () => state.awayPlaces, removeAway: (place) => withUndo("Removed " + place.name + ".", () => { state.awayPlaces = state.awayPlaces.filter((one) => one !== place); placesChanged(); }), countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
-    lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
+    lists: designLists, towns: designTowns, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
 async function start() {

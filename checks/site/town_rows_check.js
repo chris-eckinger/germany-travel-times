@@ -1,7 +1,7 @@
 // What stands under the list of towns (web/townlist.js, createTowns): every town of the whole map with its exact time, each place's own time, the same values as the tiles of the map, and
 // both forms on the clipboard.   node checks/site/town_rows_check.js <site folder> <page> phone|laptop <places: 1 to 6, 49>
 const { chromium } = require("playwright"), path = require("path"), { execSync } = require("child_process"), { address, serve } = require("./serve.js"), [, , site, start, size, number = "3"] = process.argv, isPhone = size === "phone", places = Number(number);
-const PLACES = [["Kassel", 51.3183, 9.4896], ["Lyon", 45.7606, 4.8595], ["Praha", 50.0833, 14.4357], ["Utrecht", 52.0893, 5.1097], ["Köln", 50.94303, 6.95873], ["Wien", 48.1852, 16.3761]];
+const PLACES = [["Kassel", 51.3183, 9.4896], ["Lyon", 45.7606, 4.8595], ["Praha", 50.0833, 14.4357], ["Utrecht", 52.0893, 5.1097], ["Köln", 50.94303, 6.95873], ["Leipzig", 51.3456, 12.3815]];
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail === "" ? "" : "  (" + (typeof detail === "string" ? detail : JSON.stringify(detail)).slice(0, 700) + ")")); };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext({ ...(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), permissions: ["clipboard-read", "clipboard-write"] }), tab = await context.newPage(), errors = [];

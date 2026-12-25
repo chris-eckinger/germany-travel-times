@@ -1249,7 +1249,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function forgetFarChunks(now) {
     let bytes = 0, coarseBytes = 0, hours = 0; const old = [], oldCoarse = [];
     for (const chunk of everyChunk()) {
-      if (!chunk.geometry) continue;
+      if (!chunk.geometry || chunk.name === "s" && isUpToDate(chunk)) continue;                 // the towns of the whole map are small and stay for the way back to their list
       const own = bytesOf(chunk), isOld = chunk.seenAt < now; if (chunk.name === "a") { coarseBytes += own; if (isOld) oldCoarse.push(chunk); } else { bytes += own; if (isOld) old.push(chunk); }
       if (isOld) hours += hoursOf(chunk);
     }
