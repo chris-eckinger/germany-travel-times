@@ -57,7 +57,7 @@ export async function createDesign(page) {
   const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; for (const name of Object.keys(parts)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
   rest.append(partArea);
   for (const [key, [name, section]] of Object.entries(parts)) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); }
-  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), tools2 = make("div", "nd-rows"); tools2.append(element("townListRow"));
+  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), tools2 = make("div", "nd-rows"); tools2.append(element("townListRow"), element("hearRow"));
   rest.append(chips, tools2, partArea, legal);
   const gaps = make("div", "nd-gaps"); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); tool("gaps", gaps, foot().row);
 
@@ -88,7 +88,7 @@ export async function createDesign(page) {
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (key && key !== "more") openPart("");
+    const before = open; open = key; if (key && key !== "more") openPart(""); if (key) noteIsRead();
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
     more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open)); if (key === "gaps") writeGaps();
@@ -112,7 +112,9 @@ export async function createDesign(page) {
   // A card of a spot, from the map or the search, needs the room.
   new MutationObserver(() => { if (!open && !element("selectionCard").hidden) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
   let watchedMap = null; const watchMap = () => { const map = page.map(); if (!map || map === watchedMap) return; watchedMap = map; map.on("dragstart", () => mapTouched(false)); map.on("moveend", drawLand); };
-  function mapTouched() { standSources(false); if (!open) makeSmall(true); }
+  // On a phone the note of the trial goes once the visitor does something: it covers a third of the map.
+  const noteIsRead = () => { if (isPhone()) page.noteIsRead(); }; element("searchInput").addEventListener("input", noteIsRead);
+  function mapTouched() { noteIsRead(); standSources(false); if (!open) makeSmall(true); }
 
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
@@ -140,7 +142,7 @@ export async function createDesign(page) {
     watchMap(); const has = places().length > 0; if (!has) isSmall = false;
     const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
-    const plain = isSmallNow && page.isPlain(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
+    const plain = isSmallNow && page.isPlain() && !page.asksMore(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
     change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
     write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
