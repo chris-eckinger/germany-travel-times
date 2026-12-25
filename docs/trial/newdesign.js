@@ -48,7 +48,7 @@ export function createDesign(page) {
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
   const when = tool("when", element("holidayNote"), element("whenBox")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
-  areas.append(travel, element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
+  areas.append(travel, element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row), showHint = showing.querySelector(".nd-head span");
 
   // Behind "⋯": what is rarely needed, as rows with a line of explanation. Each opens in the same place, with the way back at the foot. A row is there only while its part has something to show.
   // The countries, the calculations with their seconds and the list of towns are not moved here: they stay out of sight in the panel of index.html.
@@ -176,7 +176,7 @@ export function createDesign(page) {
   }
 
   function draw() {
-    watchMap(); const has = places().length > 0; if (!has) isSmall = false;
+    watchMap(); const has = places().length > 0; if (!has) isSmall = false; write(showHint, has || !isWide() ? HINTS.show : "Travel time, people nearby, near a city: once you have a place.");
     const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes()); root.classList.toggle("nd-nothing", page.countsNothing());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
     lists.draw();
