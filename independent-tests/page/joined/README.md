@@ -27,3 +27,9 @@ With touch gestures it always finished.
 | Finger held for 5 seconds, then dragged on, while it calculates | the map follows, the calculation finishes, 3 of 3 |
 | Copied list of towns | its first line names start, day, ticket and longer changes |
 | Page against the full search, laptop, Mon–Thu, both directions | 1,220 pairs x 24 hours, no difference |
+
+## The public page, 67edbf7f (stamp 42a7dc763e), 25 December 2026
+
+Laptop and phone size, Chromium. First visit, one and three places, "More", slider per place, own list and coming back, list of towns, D-Ticket, longest trip, ESN East, old `trial/` links: right.
+Times against the full search: 35 pairs x 24 hours at each size, no difference.
+**Not as announced:** an address with `#trials=` still opens the page with the "Trials" part and all its switches.
