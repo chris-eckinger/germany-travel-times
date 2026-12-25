@@ -2,7 +2,7 @@
 
 ## Start here: six small groups
 
-Newer than the tables below: they compare the next update (`1b816bc2`) with the draft as changed on 24 December 2026. **Where they differ from the tables, the groups count.**
+Newer than the tables below. Groups 1 to 3 compare the update `1b816bc2` with the draft of 24 December 2026; groups 4 to 6 describe the built new design (`e3306125`), 25 December 2026. **Where they differ from the tables, the groups count.**
 
 1. [Starting](group-1-starting.md): empty page, search, first and second place, remove and undo
 2. [Long lists and saved lists](group-2-long-lists.md)
