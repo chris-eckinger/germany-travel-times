@@ -17,7 +17,7 @@ const WIDTH = isPhone ? 390 : 1366, HEIGHT = isPhone ? 844 : 800, MOMENTS = [0, 
   const open = async () => {                          // a place as kept from an earlier visit, but no searches of one
     await page.goto(address); await ready();
     const key = await page.evaluate(() => Object.keys(localStorage).find((name) => /^travel-times.*-v1$/.test(name)) || "travel-times-trial-v1");
-    await page.evaluate(async (name) => { localStorage.setItem(name, JSON.stringify({ places: [{ identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] }] })); for (const { name: store } of await indexedDB.databases()) indexedDB.deleteDatabase(store); }, key);
+    await page.evaluate(async (name) => { localStorage.setItem(name, JSON.stringify({ places: [{ identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] }] })); for (const { name: store } of await indexedDB.databases()) indexedDB.deleteDatabase(store); for (const store of await caches.keys()) if (/kept-searches$/.test(store)) await caches.delete(store); }, key);
     await page.reload(); await ready(); return finished();
   };
   // Of the tile groups that stand on every place: one out of view may still have the values of the list before.

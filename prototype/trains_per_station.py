@@ -53,6 +53,10 @@ def write_stations(site, target, manifest, countries):
 
 
 def marks_of(site, part):
+    if not (site / part["days"]["weekday"]["file"]["file"]).exists():      # the site folder is a packed page, which has the numbers but not the timetables
+        for path in sorted(site.glob("trains*.json")):
+            found = json.loads(path.read_text()).get(part["stations"]["file"]["file"]) if not path.name.startswith(("trainstations", "trainstops")) else None
+            if found is not None: return part["stations"]["file"]["file"], found
     stations, day = (read_container(site / one["file"]["file"])[1] for one in (part["stations"], part["days"]["weekday"]))
     trip = np.repeat(np.arange(len(day["trip_hops"])), day["trip_hops"].astype(np.int64))
     trains = np.bincount(day["hop_arrival_station"][day["trip_mode"][trip] >= 1].astype(np.int64), minlength=len(stations["train_station"]))

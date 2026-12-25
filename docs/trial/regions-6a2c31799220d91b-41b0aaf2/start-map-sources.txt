@@ -1,3 +1,0 @@
-start-map.*.bin holds one number for each large tile: the average travel time from there to all residents of the countries on the map.
-The averages were calculated from the timetables of all countries on the map, without the additional sets of Paris and Lyon, from walking paths and from numbers of residents. So places around these two cities look somewhat farther than they are.
-All sources, their notices and their licences: "Credits" on the page, the files licences-*.txt and countries.json.

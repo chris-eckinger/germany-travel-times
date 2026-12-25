@@ -4,11 +4,12 @@
 // Example, for a page made by prototype/pack_trial.py in x/trial beside x/vendor:  node checks/site/region_page_check.js x trial/ docs trial
 // "trial": files that countries.json names and only the older page used may be missing; they are counted, not failed.
 // "quick": ends after the first place. "answers=<file>": keeps the results of the full search there and uses them again for the same data (it takes 3 to 4 minutes a view).
+// "newdesign": the same visit with the trial "newdesign" on, through its own controls: the four lines, the picker of the hours and the button "Lists" over the places.
 // The values are compared with checks/site/full_search.mjs, one search over the whole timetable without regions, for the same data. It runs first, one
 // view after the other, because it needs about 6 GB; then the browser. Nothing is asked of other hosts: the address search is answered here.
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), { execFileSync } = require("node:child_process"), { createHash } = require("node:crypto"), playwright = require("playwright"), { serve, address } = require("./serve.js");
 const [servedFolder, pageFolder, wholeFolder, ...options] = process.argv.slice(2); if (wholeFolder === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
-const sizes = ["laptop", "phone"].filter((one) => options.includes(one)), engineName = ["firefox", "webkit"].find((one) => options.includes(one)) || "chromium", isTrial = options.includes("trial"), isQuick = options.includes("quick"), keptFile = (options.find((one) => one.startsWith("answers=")) || "").slice(8);
+const sizes = ["laptop", "phone"].filter((one) => options.includes(one)), engineName = ["firefox", "webkit"].find((one) => options.includes(one)) || "chromium", isTrial = options.includes("trial"), isQuick = options.includes("quick"), isDesign = options.includes("newdesign"), keptFile = (options.find((one) => one.startsWith("answers=")) || "").slice(8);
 const root = path.resolve(servedFolder), pageRoot = path.join(root, pageFolder), site = path.resolve(wholeFolder), pageAddress = address + pageFolder, began = Date.now(), outcomes = [], screenshots = path.join(__dirname, "screenshots");
 let sizeNow = "";
 const say = (text) => console.log(((Date.now() - began) / 1000).toFixed(0).padStart(4) + " s " + sizeNow.padEnd(7) + text);
@@ -69,12 +70,16 @@ async function visit(size, answers, longList) {
   page.on("pageerror", (error) => { if (!(blockedCount && /could not be downloaded/.test(error.message))) errors.push(error.message); }); page.on("crash", () => check("the page does not crash", false));
   page.on("request", (request) => { const url = new URL(request.url()); if (url.protocol.startsWith("http") && url.hostname !== "localhost") hosts.add(url.hostname); else asked.push(url.pathname.split("/").pop()); });
   page.on("response", (response) => { if (response.status() === 404) notFound.push(new URL(response.url()).pathname); });
+  if (isDesign) await context.addInitScript(() => { const key = "travel-times-trial-v1-trials"; if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ newdesign: "on", byHand: ["newdesign"] })); });
   await context.route((url) => url.hostname === "photon.komoot.io", (route) => { const text = (new URL(route.request().url()).searchParams.get("q") || "").toLowerCase(), found = PLACES.filter((one) => one.name.toLowerCase().startsWith(text.slice(0, 4))); return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: found.map((one) => ({ type: "Feature", geometry: { type: "Point", coordinates: [one.point[1], one.point[0]] }, properties: { osm_type: "N", osm_id: 1, osm_key: "railway", osm_value: "station", type: "house", name: one.name + " station", city: one.name, country: one.name === "København" ? "Danmark" : "Deutschland", countrycode: one.name === "København" ? "DK" : "DE" } })) }) }); });
   await context.route((url) => Boolean(blocked && blocked.test(url.pathname)), (route) => { blockedCount++; return route.abort("connectionreset"); });
   const press = (selector) => (isPhone ? page.tap(selector) : page.click(selector)), until = async (work, seconds, given) => { const from = Date.now(); while (Date.now() - from < 1000 * seconds) { if (await page.evaluate(work, given).catch(() => false)) return (Date.now() - from) / 1000; await sleep(50); } return null; };
   const isDone = () => { const page = globalThis.germanyTravelTimes; return Boolean(page && page.regionMap.state.isDone && page.regionMap.isComplete()); };
   const settle = async (seconds = 120) => { await sleep(150); const took = await until(isDone, seconds); await sleep(250); return took; };
-  const panel = async (open) => { if (isPhone && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")) === open) { await page.tap("#panelHeader"); await sleep(350); } };
+  // The new design has one setting open at a time, under its line; "who" holds the places, the direction and the lists.
+  const setting = async (key) => { const line = `.nd-line[aria-controls=nd-${key}]`, isOpen = () => page.evaluate((one) => document.getElementById("nd-" + one).checkVisibility(), key); if (!(await isOpen())) { await closeSetting(); await press(line); await sleep(350); } };
+  const closeSetting = async () => { const done = page.locator(":is(.nd-done, .whenDone):visible").first(); if (await done.count()) { await (isPhone ? done.tap() : done.click()); await sleep(400); } };
+  const panel = async (open) => { if (isDesign) return open ? setting("who") : closeSetting(); if (isPhone && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")) === open) { await page.tap("#panelHeader"); await sleep(350); } };
   // How much of the picture in view is painted, and how much of that in a colour of the scale (grey has none).
   const picture = () => page.evaluate(() => { const map = germanyTravelTimes.mapView, canvas = map.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, coloured = 0; for (let at = 0; at < pixels.length; at += 4) if (pixels[at + 3]) { painted++; if (Math.max(pixels[at], pixels[at + 1], pixels[at + 2]) - Math.min(pixels[at], pixels[at + 1], pixels[at + 2]) > 20) coloured++; } return { painted: painted / (pixels.length / 4), coloured: coloured / Math.max(1, painted) }; });
   const textOf = (selector) => page.evaluate((one) => { const box = document.querySelector(one); return box && !box.hidden ? box.innerText.replace(/\s+/g, " ").trim() : ""; }, selector);
@@ -119,10 +124,15 @@ async function visit(size, answers, longList) {
     await until((count) => germanyTravelTimes.state.places.length === count, 10, place.count); const coloured = await until((count) => germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.drawn() && germanyTravelTimes.drawn().coloured > 0, 120, place.count), view = coloured === null ? null : (Date.now() - from) / 1000; await settle();
     return { view, done: (Date.now() - from) / 1000 };
   }
-  const choose = async (group, value) => { await panel(true); await press(`#${group} button[data-value="${value}"]`); await sleep(100); const took = await settle(); await panel(false); return took; };
-  const chip = async (name) => { await panel(true); const button = page.locator("#daypartBar .chip", { hasText: name }).first(); if (isPhone) await button.tap(); else await button.click(); await settle(); await panel(false); };
+  const choose = async (group, value) => {
+    if (isDesign) {
+      await setting({ directionSwitch: "who", kindOfDaySwitch: "when", ticketSwitch: "how" }[group]); await press(value === "now" ? ".whenNow" : group === "kindOfDaySwitch" ? `#nd-when button[data-value="${value}"]:visible` : `#${group} button[data-value="${value}"]`);
+      if (group === "kindOfDaySwitch" && value !== "now") await press("#nd-when button[title='Except night']"); await sleep(100); const took = await settle(); await closeSetting(); return took;
+    }
+    await panel(true); await press(`#${group} button[data-value="${value}"]`); await sleep(100); const took = await settle(); await panel(false); return took; };
+  const chip = async (name) => { if (isDesign) { await setting("when"); await press(`#nd-when button[title="${name === "Overall" ? "Except night" : name}"]`); await settle(); return closeSetting(); } await panel(true); const button = page.locator("#daypartBar .chip", { hasText: name }).first(); if (isPhone) await button.tap(); else await button.click(); await settle(); await panel(false); };
   const reload = async (to = pageAddress) => { asked.length = 0; const from = Date.now(); await page.goto("about:blank"); await page.goto(to, { waitUntil: "commit" }); const map = await until(() => globalThis.germanyTravelTimes && germanyTravelTimes.drawn() && germanyTravelTimes.drawn().count > 0, 90); return { map: map === null ? null : (Date.now() - from) / 1000 }; };
-  const shoot = async (name) => { fs.mkdirSync(screenshots, { recursive: true }); await page.screenshot({ path: path.join(screenshots, `region-page-${size}-${name}.png`) }); };
+  const shoot = async (name) => { fs.mkdirSync(screenshots, { recursive: true }); await page.screenshot({ path: path.join(screenshots, `region-page-${size}${isDesign ? "-newdesign" : ""}-${name}.png`) }); };
   try {
     // --- first visit, no place
     const first = await reload(); check("the map is there with its tiles", first.map !== null, first.map === null ? await textOf("#startNote") : first.map.toFixed(1) + " s"); if (first.map === null) return;
@@ -151,7 +161,7 @@ async function visit(size, answers, longList) {
     // --- three places, weights
     for (const [number, place] of PLACES.slice(1).entries()) { const more = await add({ ...place, count: number + 2 }); check(`${place.name} is added as place ${number + 2}`, Boolean(more && more.view !== null), more ? `view ${more.view === null ? "never" : more.view.toFixed(1) + " s"}, complete ${more.done.toFixed(1)} s` : "nothing found"); }
     await compare("three places", [...FEW, "Stockholm", "Dublin", "Helsinki"], PLACES); await shoot("3-three-places");
-    await panel(true); await page.locator("#placesList .placeRow input[type=number]").nth(1).fill("3"); await sleep(300); await settle(); await panel(false); await compare("a weight of 3 for the second place", FEW.slice(0, 4), PLACES, [1, 3, 1]);
+    await panel(true); if (isDesign) await press("#placesList .nd-weight >> nth=1"); await page.locator("#placesList .placeRow input[type=number]" + (isDesign ? ":visible" : "")).nth(isDesign ? 0 : 1).fill("3"); await sleep(300); await settle(); await panel(false); await compare("a weight of 3 for the second place", FEW.slice(0, 4), PLACES, [1, 3, 1]);
     // --- the next visit
     const kept = await until(async () => (await germanyTravelTimes.regionMap.usageOfKept()).count >= 3, 60); check("the searches are kept in the browser", kept !== null);
     const second = await reload(); const complete = await settle(); check("the next visit has the places, the weights and the colours again", second.map !== null && complete !== null && await page.evaluate(() => germanyTravelTimes.state.places.map((place) => place.weight).join()) === "1,3,1", `map ${second.map === null ? "never" : second.map.toFixed(1)} s, then complete ${complete === null ? "never" : complete.toFixed(1)} s`);
@@ -167,6 +177,12 @@ async function visit(size, answers, longList) {
     if (longList) {
       await page.evaluate(() => { localStorage.clear(); }); const opened = await reload(pageAddress + "#list=" + longList.link), from = Date.now(), took = opened.map === null ? null : await until((count) => germanyTravelTimes.state.places.length === count, 30, longList.places.length) === null ? null : await settle(300);
       check(`the link to "${longList.name}" opens the list and finishes`, took !== null, took === null ? await textOf("#statusLine") : `${longList.places.length} places, ${((Date.now() - from) / 1000).toFixed(1)} s`); await shoot("5-list"); if (took !== null) await compare("its values are the weighted mean of the single places", FEW, longList.places, longList.places.map((place) => place.weight));
+    }
+    // --- the same list by the button over the places
+    if (longList && isDesign) {
+      await panel(true); await press("#placesClear"); await sleep(500); await closeSetting(); await press(".nd-first button"); await sleep(300); const row = page.locator(".nd-listRow .nd-openList", { hasText: longList.name.split(":")[0] }).first(), from = Date.now(); await (isPhone ? row.tap() : row.click());
+      const took = await until((count) => germanyTravelTimes.state.places.length === count, 30, longList.places.length) === null ? null : await settle(300); await panel(true); const named = await textOf(".nd-list"); await closeSetting();
+      check("the list button opens the same list and has its name", took !== null && named.includes(longList.places.length + " places"), `${named}, ${((Date.now() - from) / 1000).toFixed(1)} s`); if (took !== null) await compare("its values are the same", FEW.slice(0, 3), longList.places, longList.places.map((place) => place.weight));
     }
     // --- all places gone
     await panel(true); await press("#placesClear"); await sleep(800); await panel(false); const empty = await picture(); const title = await textOf("#legendTitle"); check("\"Clear\" leaves no place and brings back how far everyone is", await page.evaluate(() => germanyTravelTimes.state.places.length) === 0 && empty.coloured > 0.5 && /How far everyone is/.test(title), { ...empty, title });
