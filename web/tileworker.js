@@ -347,7 +347,17 @@ async function trips({ place: name, region, classes: [own], at, tile, profiles }
   postMessage({ type: "trips", place: name, tile, found: { trips: Int32Array.from(kept.reverse().flat()), directWalk: directWalk[0] } });
 }
 const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
-let earlier = h3Ready;
+// The calculations go one after the other, in the order they came. Only the walks and the places of a tapped spot (accessOf, atPlaces: a tenth of a second) go before the tiles that wait:
+// with twelve places those can take 6 s. They need nothing the others leave behind.
+const line = [], first = []; let isAtWork = false;
+async function workOff() {
+  if (isAtWork) return; isAtWork = true;
+  while (line.length || first.length) {
+    const message = (engine && first.shift()) || line.shift() || first.shift();      // the first message of all starts the engine
+    try { await h3Ready; await handle(message); } catch (error) { if (error && error.unreadable !== undefined) postMessage({ type: "unreadable", place: error.unreadable }); else { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); } }
+  }
+  isAtWork = false;
+}
 // Downloads begin at once; the calculations go one after the other.
 let kept = null;
 // The walks around a place are worked out by one of the workers and handed to the others. That does not wait for its turn.
@@ -369,7 +379,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "summits") { joinSummits(index, event.data.found); return; }
   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
-  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { if (error && error.unreadable !== undefined) { postMessage({ type: "unreadable", place: error.unreadable }); return; } console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
+  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); if (type === "place") places.set(event.data.place, event.data); else (type === "atPlaces" || type === "accessOf" ? first : line).push(event.data); workOff(); };
 // Asked for again with the next message when it could not be loaded ("Try again" sends one).
 async function startEngine() { engine = (await WebAssembly.instantiate((await download(settings.engineFile)).buffer, {})).instance.exports; floor = room(16); engineIsReady(); postMessage({ type: "started" }); }
 async function handle(message) {
@@ -387,7 +397,6 @@ async function handle(message) {
     }
     postMessage({ type: "access", place: message.place, found });
   } else if (message.type.startsWith("list")) await listWork(message);
-  else if (message.type === "place") places.set(message.place, message);
   else if (message.type === "load") for (const name of message.classes) blockOf(message.region, name).then(() => { if (blocksOf.has(message.region) && blocksOf.get(message.region)[name]) wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }, (error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); });          // nobody waits for it: a place has its turn while a large file is on its way
   else if (message.type === "work") await work(message);
   else if (message.type === "waits") await waits(message);
