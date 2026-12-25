@@ -314,7 +314,7 @@ html.night .mainTime::before { filter: brightness(var(--dimmed)); }
 /* On a laptop the card lies at one place on the map, beside the panel, so that the controls under it never move. */
 @media (min-width: 701px) { #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: min(calc(100vh - 24px), var(--cardRoom, 100vh)); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
 /* "More" stands beside the second button. */
-#moreButton { border: 0; background: none; color: var(--ink2); font-size: 13px; text-decoration: underline; padding: 4px 6px; min-height: 32px; margin-left: auto; align-self: center; }
+#moreButton { border: 0; background: none; color: var(--ink2); font-size: 13px; text-decoration: underline; padding: 4px 6px; min-height: 32px; margin: -4px 0 -7px auto; align-self: center; }
 #moreButton[hidden] { display: none; } #aroundBox:has(#aroundPart:not([hidden])) { width: 100%; } /* What "More" opens stands below it, so that nothing above moves: when, how, the questions, and last what belongs to the spot itself. */
 #moreButton { order: 1; } #moreLines { order: 2; margin: 0; } #spotLine { order: 7; } :is(#markButton, #textButton, #aroundBox) { order: 8; } #spotLine { margin: 4px 0 0; } #textBox, #aroundBox:has(#aroundPart:not([hidden])) { order: 9; }
 #selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } :is(.selectionHead, #selectionValues, #moreLines, #spotLine, #addPlaceButton, #textBox) { width: 100%; } #selectionCard.showsLess :is(#markButton, #textButton, #textBox, #aroundBox) { display: none; }
@@ -360,7 +360,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a; 
   .legendRange, .legendRange * { color: CanvasText; }
   .segments button.on, .chip.on, #hourGrid button.on, #aloneSwitch button.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   #progressFill { forced-color-adjust: none; background: Highlight; }
-  button.primary, body.showsWindow #compareButton, .placeBadge, .placeMarkerBadge { border: 1px solid ButtonText; }      /* their shape was only a background */
+  button.primary, .placeBadge, .placeMarkerBadge { border: 1px solid ButtonText; }      /* their shape was only a background */
   #walkBox:not(.isOff) i { border-color: CanvasText; } #walkBox:not(.isOff) span { border: 1px solid CanvasText; }
 }
 /* "More contrast" in the settings of the device: the quiet texts and the thin lines become strong. The colours of the map say something and stay. */
@@ -466,7 +466,7 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
 .pointedAt { outline: 3px solid #e0007a !important; outline-offset: 3px; border-radius: 6px; }
 @media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
 /* On a phone the card is short: "More" stands beside the second button, and what it opens below them. */
-@media (max-width: 379px) { #compareButton { padding-left: 8px; padding-right: 8px; font-size: 12px; } #moreButton { padding: 4px 2px; } }
+@media (max-width: 379px) { #moreButton { padding: 4px 2px; } }
 /* 24 bars, one per hour of leaving; pale: hours that do not count in the value above. */
 .hoursChart { display: block; margin: 6px 0; }
 .hoursBars { display: flex; align-items: flex-end; gap: 1px; height: 44px; border-bottom: 1px solid var(--muted); }

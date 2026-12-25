@@ -10,8 +10,6 @@ node checks/site/site_check.js order    # only: a list starts with its central p
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
 
-`node checks/site/quicker_check.js [site folder] [folder for pictures]` checks the trial "Quicker for everybody" at both sizes, 1 to 2 minutes.
-
 `node checks/site/several_places_check.js <site folder> <page> phone|laptop` checks what several places have for everyone, about 1 minute.
 
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.
@@ -86,6 +84,6 @@ Proven on 23 December 2026 with faults put in on purpose: another walking speed,
 
 `trials_ignored_check.js`: the page for everyone ignores an address with `#trials`; it only leaves the address.
 
-**Behind "More", since 24 Dec 2026.** `day_out_check.js`: the line about a day out with one place against real ways there and back, from two calculations, for 14 places in 7 areas. `without_check.js`: what the card says without the line used most at a spot, eight scenes in seven countries; the search without a change has to give the card's time. `card_lines_long_list_check.js`: a long list with "More" open says only what it can know.
+**Behind "More", since 24 Dec 2026.** `day_out_check.js`: the line about a day out with one place against real ways there and back, from two calculations, for 14 places in 7 areas. `card_lines_long_list_check.js`: a long list with "More" open says only what it can know.
 
 `together_check.js`: hours together on a day out against a plain recount, `node checks/site/together_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures.

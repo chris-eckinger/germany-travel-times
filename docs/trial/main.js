@@ -4,7 +4,7 @@ import { renderWeek } from "./week.js";
 import { withoutNumber } from "./sharednames.js";
 import { borderOfPicture } from "./beforeline.js";
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES, CHANGE_TIMES } from "./settings.js";
-import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+import { compareNumbersOf, compareBordersAt, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { NO_FAIRNESS, averageOf, fairnessOf } from "./fairness.js";
 import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
 import { largerTowns } from "./towns.js";
@@ -351,7 +351,7 @@ function fairnessAt(tile, counted, orShown) {
 // The value of a tile: minutes (NaN: no connection), or null while there is none. orShown: that of the tile drawn there will do.
 const valueAt = (tile, orShown) => (regionMap && shares && countedJobs.length ? regionMap.valueAt(tile, orShown) : null);
 const hasValues = () => Boolean(regionMap && shares && countedJobs.length);
-// "Compare with here": the tile everything is compared with, { tile, latitude, longitude, name }, or null. It is for this visit
+// "Compare with here", without a button on the card since 25 Dec 2026: the tile everything is compared with, { tile, latitude, longitude, name }, or null. It is for this visit
 // only and is not kept. While that tile has no value (nothing calculated yet, no connection) the map shows travel times.
 let here = null;
 const hereValue = () => { const value = here ? valueAt(here.tile) : null; return value === null ? NaN : value; };
@@ -1687,49 +1687,22 @@ async function findSpent(tile) {
   own.isDone = true; if (state.selection && state.selection.tile === tile) renderSelection();
 }
 // It ends when the card is closed, something else is chosen or the map is calculated again.
-function dropSpent() { const tile = state.selection && state.selection.tile; if (!spentFor || (state.selection && isCalculated() && shares && spentFor.mark === markOfSpent(tile))) return; const isUnderWay = !spentFor.isDone; spentFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); }
+function dropSpent() { const tile = state.selection && state.selection.tile; if (!spentFor || (state.selection && isCalculated() && shares && spentFor.mark === markOfSpent(tile))) return; const isUnderWay = !spentFor.isDone; spentFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!spentFor || spentFor.isDone) stopTracing(); }).catch(() => {}); }
 function spentHtmlOf(tile) {
   if (!slowOf(tile)) return "";
-  if (!spentFor) return "<button id=\"spentButton\" class=\"quiet\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">Where does the time go?</button>";
+  if (!spentFor) return "<button id=\"spentButton\" class=\"quiet\" type=\"button\"" + (isCalculated() ? "" : " disabled") + ">Where does the time go?</button>";
   if (!spentFor.isDone) return "<span class=\"quietText\" role=\"status\">Following the trips of the day" + (spentFor.count > 1 ? ", place " + (spentFor.place + 1) + " of " + spentFor.count : "") + " …<span class=\"spentShare\" aria-hidden=\"true\">" + (spentFor.share ? " " + Math.round(100 * spentFor.share) + "%" : "") + "</span></span>";
   if (!spentFor.minutes) return "<span class=\"quietText\">The trips to this spot could not be taken apart.</span>";
   return "<span class=\"spentParts\">" + spentLines(spentFor.minutes, minutesText).map(([name, time, isPart]) => (isPart ? "<span>" + name + "</span><b>" + time + "</b>" : "<span class=\"quietText spentOf\">" + name + "</span><span class=\"quietText\">" + time + "</span>")).join("") + "</span>";
 }
-// Behind "More" (without.js): the button "What if a line didn't run?" searches the surroundings of the spot again without the line used most there, one place after the other.
-let withoutFor = null;                                                  // { mark, place, count, found: per place { name, lines } or null; isDone }
-const isTracing = () => Boolean((spentFor && !spentFor.isDone) || (withoutFor && !withoutFor.isDone));      // one search at a time
-async function findWithout(tile) {
-  const mark = markOfSpent(tile), counted = jobsAt(tile), hours = shares.slice(), own = withoutFor = { mark, place: 0, count: counted.length, share: 0, found: [], isDone: false }, isOver = () => withoutFor !== own, isFrom = state.direction === "from"; renderSelection();
-  try {
-    const [{ traceWithout }, { withoutLine, withoutLines, withoutMinutes }] = await Promise.all([import("./trace.js"), import("./without.js")]);
-    for (const job of counted) {
-      let tracing = null; for (let wait = 0; !tracing && wait < 40; wait++) { if (wait) await new Promise((resolve) => setTimeout(resolve, 250)); tracing = await regionMap.tracingOf(keyOf(job), tile); if (isOver()) return; }      // the trips at the spot are asked for only now
-      if (!tracing) throw new Error("the times are not at hand");
-      const value = regionMap.timeAt(keyOf(job), tile, partsThatCount()), found = withoutMinutes(await traceWithout(tracing, hours, (share) => { if (isOver()) return; own.share = Math.max(own.share, (own.place + share) / own.count); const line = document.querySelector("#withoutBox .withoutShare"); if (line) line.textContent = Math.round(100 * own.share) + "%"; }), value); if (isOver()) return;
-      const [stop, next, insteadStop, insteadNext] = found && own.count === 1 ? await Promise.all([found.line.stop, found.line.next, found.instead ? found.instead.stop : -1, found.instead ? found.instead.next : -1].map((station) => tiles.stopName(station))) : []; if (isOver()) return;
-      own.found.push({ name: shortNameOf(nameOfJob(job)), lines: !found ? null : own.count === 1 ? withoutLines(found, { stop, next, insteadStop, insteadNext }, isFrom, minutesText) : [withoutLine(found, minutesText)] }); own.place++; if (own.place < own.count) renderSelection();
-    }
-  } catch (error) { if (isOver()) return; console.error(error); own.found = []; }
-  own.isDone = true; if (state.selection && state.selection.tile === tile) renderSelection();
-}
-function dropWithout() { const tile = state.selection && state.selection.tile; if (!withoutFor || (state.selection && isCalculated() && shares && withoutFor.mark === markOfSpent(tile))) return; const isUnderWay = !withoutFor.isDone; withoutFor = null; if (isUnderWay) import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); }
-function stopWithout() { withoutFor = null; import("./trace.js").then(({ stopTracing }) => { if (!isTracing()) stopTracing(); }).catch(() => {}); renderSelection(); const button = document.getElementById("withoutButton"); if (button) button.focus({ preventScroll: true }); }
-function withoutHtmlOf(tile) {
-  if (!showsMore || regionMap.isLong() || !shares || !(valueAt(tile) > 0) || isComparing() || isTheOnlyPlace(tile) || !jobsAt(tile).length || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
-  if (!withoutFor) return "<button id=\"withoutButton\" class=\"quiet\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">What if a line didn’t run?</button>";
-  if (!withoutFor.isDone) return "<span class=\"quietText\" role=\"status\">Searching without the line used most here" + (withoutFor.count > 1 ? ", place " + (withoutFor.place + 1) + " of " + withoutFor.count : "") + " … <span class=\"withoutShare\" aria-hidden=\"true\">" + Math.round(100 * withoutFor.share) + "%</span></span> <button id=\"withoutStop\" class=\"quiet\" type=\"button\">Stop</button>";
-  if (!withoutFor.found.some(({ lines }) => lines)) return "<span class=\"quietText\">This could not be worked out for this spot.</span>";
-  if (withoutFor.count === 1) return "<span class=\"withoutLines\">" + withoutFor.found[0].lines.map(escapeText).join("<br>") + "</span>";
-  return "<span class=\"withoutLines\">Without the line used most here:<br>" + withoutFor.found.map(({ name, lines }) => "<span translate=\"no\">" + escapeText(name) + "</span>: " + (lines ? escapeText(lines[0]) : "could not be worked out")).join("<br>") + "</span>";
-}
 // What "More" opens stands in the page in the order in which it is seen (style.css), for the keyboard and for whoever listens.
-const ON_CARD = ["hoursBox", "tripLines", "weekBox", "backBox", "shareBox", "endBox", "withoutBox", "spentBox", "spotLine"], nextOnCard = (id) => ON_CARD.slice(ON_CARD.indexOf(id) + 1).map((one) => document.getElementById(one)).find(Boolean), putOnCard = (box) => nextOnCard(box.id).before(box);
+const ON_CARD = ["hoursBox", "tripLines", "weekBox", "backBox", "shareBox", "endBox", "spentBox", "spotLine"], nextOnCard = (id) => ON_CARD.slice(ON_CARD.indexOf(id) + 1).map((one) => document.getElementById(one)).find(Boolean), putOnCard = (box) => nextOnCard(box.id).before(box);
 // The questions behind "More" stand together, each as a button; the answer takes its place, below those that are left. html: "" hides it.
 function renderQuestion(id, html) {
   let box = document.getElementById(id); if (!box) { if (!html) return; box = document.createElement("div"); box.id = id; box.className = "question"; box.setAttribute("role", "status"); putOnCard(box); }
   box.hidden = !html; box.classList.toggle("isAnswered", Boolean(html) && !html.startsWith("<button")); writeHtml(box, markNames(html));
 }
-function renderQuestions(tile) { renderQuestion("spentBox", tile >= 0 ? spentHtmlOf(tile) : ""); renderQuestion("withoutBox", tile >= 0 ? withoutHtmlOf(tile) : ""); }
+function renderQuestions(tile) { renderQuestion("spentBox", tile >= 0 ? spentHtmlOf(tile) : ""); }
 // Long walks: says only what is unusual. In which parts of the day at least half of the quickest trips have a walk of an hour and a half or more between this
 // tile and its station, and how long the most used of these walks is: a real one, no average. Parts with about the same walk stand together.
 const LONG_WALK_SECONDS = 5400;
@@ -1888,7 +1861,7 @@ function renderSelection() {
  
   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
   if (!mapView) return;
-  dropSpent(); dropWithout();
+  dropSpent();
   renderBesideMap();
   renderPlaceDots();
   if (!selection) { mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
@@ -1931,8 +1904,6 @@ function renderSelection() {
   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; element("side").scrollTop = 0; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; writeText(button, placeNumber >= 0 ? inList : (state.places.length && !example) || startLine ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here");
-  const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
-  compare.disabled = isComing; compare.hidden = (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); writeText(compare, here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON);
   renderText(); renderAround(); renderHours(); renderTripLines(); renderQuestions(lines.length ? selection.tile : -1); fitCard();
   // The box beside the mouse stands on the same tile: it says the same as the card.
   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
@@ -2069,19 +2040,19 @@ function renderShare(share) {
   const found = now[hour] !== undefined ? now[hour] : (now[hour] = commonWay({ people: people.map((person, at) => ({ name: names[at], trips: trips[at] })), tables: now.tables, spotTable: now.spotTable, hubs, limit: (hour - clockShiftAt(tile)) * 3600, isTowards }));
   say(found ? shareText(found, isTowards) : "Not all of you have a trip then.");
 }
-// Behind "More": when the meeting at the chosen spot should end. The way home is that "to the places", so with this direction on the map nothing more is searched.
+// Behind "More", "Heading back at": when to set out for home from the chosen spot. The way home is that "to the places", so with this direction on the map nothing more is searched.
 let endFor = -1; const endHour = { end: 14 };
 const isEndOn = () => showsMore && hasCode("end") && state.selection && hasValues() && shares && !isComparing() && !longestShown() && wantedJobs().length <= settings.placesNamedPerTile && !regionMap.isApartAt(state.selection.tile) && sharePeople().length > 0;
 const jobsHome = () => { const near = new Set(sharePeople().map((job) => job.tile)); return jobsOfView({ direction: "to" }).filter((job) => near.has(job.tile)); };
 function renderEnd(jobs) {
   let box = document.getElementById("endBox");
   if (!box) {
-    box = document.createElement("div"); box.id = "endBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"endButton\" class=\"quiet\">When should the meeting end?</button><div id=\"endAnswer\"><div id=\"endHour\" class=\"hourChoice\"></div><div id=\"endLine\" class=\"note\" role=\"status\"></div></div>"; putOnCard(box);
+    box = document.createElement("div"); box.id = "endBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"endButton\" class=\"quiet\">Heading back at</button><div id=\"endAnswer\"><div id=\"endHour\" class=\"hourChoice\"></div><div id=\"endLine\" class=\"note\" role=\"status\"></div></div>"; putOnCard(box);
     element("endButton").onclick = () => { endFor = state.selection.tile; renderBesideMap(); }; hourButtons(element("endHour"), endHour, () => "end");
   }
   box.hidden = !isEndOn(); if (box.hidden) { if (!state.selection) endFor = -1; return; }
   element("endButton").hidden = jobs.length > 0; element("endAnswer").hidden = !jobs.length; box.classList.toggle("isAnswered", jobs.length > 0); if (!jobs.length) return;
-  const { tile } = state.selection, found = jobs.map((job) => regionMap.tripsAt(job.key, tile)), trips = found.map(pairsOf); element("endHour").querySelector("span").textContent = "It ends at " + endHour.end + ":00";
+  const { tile } = state.selection, found = jobs.map((job) => regionMap.tripsAt(job.key, tile)), trips = found.map(pairsOf); element("endHour").querySelector("span").textContent = "Heading back at " + endHour.end + ":00";
   const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600, clockShiftAt(tile)) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
   writeHtml(element("endLine"), markNames(escapeText(text)));
 }
@@ -2928,8 +2899,7 @@ async function start() {
   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
-  element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
-  element("selectionCard").addEventListener("click", (event) => { if (event.target.closest("#spentButton") && state.selection && isCalculated()) findSpent(state.selection.tile); if (event.target.closest("#withoutStop")) stopWithout(); if (event.target.closest("#withoutButton") && state.selection && isCalculated()) findWithout(state.selection.tile); });
+  element("selectionCard").addEventListener("click", (event) => { if (event.target.closest("#spentButton") && state.selection && isCalculated()) findSpent(state.selection.tile); });
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   element("emptyHintButton").onclick = showAllTimes;
   element("moreButton").onclick = () => { showsMore = !showsMore; renderSelection(); };

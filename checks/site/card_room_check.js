@@ -38,11 +38,11 @@ let failed = 0; const check = (what, isGood, detail = "") => { if (!isGood) fail
     const found = await tab.evaluate(async () => {
       const card = document.getElementById("selectionCard"), box = (id) => document.getElementById(id).getBoundingClientRect(), own = card.getBoundingClientRect(), add = box("addPlaceButton"), hours = box("hoursBox"), less = box("moreButton");
       const cut = [...card.querySelectorAll("button")].filter((one) => one.checkVisibility()).filter((one) => { const range = document.createRange(); range.selectNodeContents(one); const text = range.getBoundingClientRect(), outer = one.getBoundingClientRect(); return text.left < outer.left - 0.5 || text.right > outer.right + 0.5 || text.top < outer.top - 0.5 || text.bottom > outer.bottom + 0.5 || one.id === "addPlaceButton" && text.height > 30; }).map((one) => one.textContent);
-      const isCovered = Math.min(add.bottom, own.bottom) > hours.top + 1 && add.top < hours.bottom - 1 && add.top < own.bottom, inRow = document.getElementById("compareButton").checkVisibility() && Math.abs(box("compareButton").top - add.top) < 20;
+      const isCovered = Math.min(add.bottom, own.bottom) > hours.top + 1 && add.top < hours.bottom - 1 && add.top < own.bottom;
       card.scrollTop = 1e6; await new Promise((resolve) => setTimeout(resolve, 200)); const cross = box("selectionClose"), at = document.elementFromPoint((cross.left + cross.right) / 2, (cross.top + cross.bottom) / 2), isCross = Boolean(at && at.closest("#selectionClose")); card.scrollTop = 0;
-      return { cut, isCovered, inRow, isLess: less.bottom <= own.bottom + 1, isCross, add: Math.round(add.width) };
+      return { cut, isCovered, isLess: less.bottom <= own.bottom + 1, isCross, add: Math.round(add.width) };
     });
-    check(size + "every button shows its whole text", !found.cut.length && !found.inRow, JSON.stringify(found)); check(size + "nothing over the picture of the hours", !found.isCovered); check(size + "“Less” in sight", found.isLess); check(size + "the cross stays in view at the end of the card", found.isCross); await context.close();
+    check(size + "every button shows its whole text", !found.cut.length, JSON.stringify(found)); check(size + "nothing over the picture of the hours", !found.isCovered); check(size + "“Less” in sight", found.isLess); check(size + "the cross stays in view at the end of the card", found.isCross); await context.close();
   }
   console.log(failed ? "FAILED: " + failed : "ALL PASSED"); await browser.close(); server.kill(); process.exit(failed ? 1 : 0);
 })().catch((error) => { console.log("STOPPED: " + error.message.slice(0, 300)); process.exit(1); });

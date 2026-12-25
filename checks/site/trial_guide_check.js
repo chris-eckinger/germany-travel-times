@@ -6,8 +6,8 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
 const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] });
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
-const WORDS = { goodfor: ["#moreLines", /out: (only )?about \d+ h there|Better stay the night/], slow: ["#spentBox", /Riding .*Waiting to depart/], without: ["#withoutBox", /Without the|Searching without/], day: ["#dayRow", /Leaving/], together: ["#togetherLine", /together on a day out|plan a night/],
-  share: ["#shareBox", /share|Nobody/], end: ["#endBox", /End at|good time to end/], weeklist: ["#weekBox", /Mon–Thu.*Sun/] };
+const WORDS = { goodfor: ["#moreLines", /out: (only )?about \d+ h there|Better stay the night/], slow: ["#spentBox", /Riding .*Waiting to depart/], day: ["#dayRow", /Leaving/], together: ["#togetherLine", /together on a day out|plan a night/],
+  share: ["#shareBox", /share|Nobody/], end: ["#endBox", /Head back at|good time to head back/], weeklist: ["#weekBox", /Mon–Thu.*Sun/] };
 // The same for what is no words: run in the page once the example stands.
 const SEEN = {};
 (async () => {

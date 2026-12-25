@@ -26,7 +26,6 @@ export const GUIDES = {
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#moreButton", point: ".dayOutLine", needs: { least: 1, most: 1 } },
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: ["#moreButton", "#spentButton"], point: "#spentBox", needs: { least: 1 } },
-  without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: ["#moreButton", "#withoutButton"], point: "#withoutBox", needs: { least: 1 } },
   share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: ["#moreButton", "#shareButton"], point: "#shareBox", needs: { least: 2, most: 6 } },
   end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: ["#moreButton", "#endButton"], point: "#endBox", needs: { least: 1, most: 6 } },
   sliders: { places: THREE, press: "#placeRangesButton", point: "#placesList", needs: { least: 2 } },

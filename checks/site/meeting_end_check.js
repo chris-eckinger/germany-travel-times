@@ -1,4 +1,4 @@
-// Browser check of "When should the meeting end?" behind "More" (web/meetingend.js): node checks/site/meeting_end_check.js <served folder> <page in it> [laptop|phone]
+// Browser check of "Heading back at" behind "More" (web/meetingend.js): node checks/site/meeting_end_check.js <served folder> <page in it> [laptop|phone]
 // The minutes are compared with a slow sum over the same trips, minute by minute, and with the page's hourly minutes for the way home.
 const { chromium } = require("playwright"), { address, serve, keepMoreOpen } = require("./serve.js"), path = require("path"), [folder, page, ...options] = process.argv.slice(2), sizes = ["laptop", "phone"].filter((one) => !options.length || options.includes(one)), shots = process.env.SHOTS;
 let failures = 0; const check = (name, isRight, detail = "") => { if (!isRight) failures++; console.log((isRight ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : "  (" + detail + ")")); };
@@ -20,8 +20,8 @@ const SETS = [["Göttingen", [51.5367, 9.9266], [[53.5528, 10.0067], [50.943, 6.
     for (let hour = 14; hour <= 18; hour++) {
       if (hour > 14) await tab.click("#endHour button:last-child"); const line = await tab.evaluate(() => document.querySelector("#endHour span").textContent + " | " + document.querySelector("#endLine").textContent);
       const mean = (end) => { let sum = 0; for (const trips of lists) { const next = trips.find(([leaves]) => leaves >= 60 * end + 300); if (!next) return Infinity; sum += (next[1] - 60 * end) / 60; } return sum / lists.length; };
-      const asked = 60 * hour, gains = []; for (let end = asked - 30; end <= asked + 30; end += 5) gains.push([mean(asked) - mean(end), end]); const most = Math.max(...gains.map(([gain]) => gain)), said = /End at (\d+:\d+) rather than \d+:\d+: .*? is (.*?) shorter/.exec(line);
-      check(`${size}: ${name}, ${lists.length} home: ${hour}:00`, said ? most >= 4.5 && Math.abs(minutesOf(said[2]) - most) <= 1 && gains.some(([gain, end]) => clock(end) === said[1] && gain > most - 1) : most < 5.5 && /good time to end/.test(line), line.split(" | ")[1]);
+      const asked = 60 * hour, gains = []; for (let end = asked - 30; end <= asked + 30; end += 5) gains.push([mean(asked) - mean(end), end]); const most = Math.max(...gains.map(([gain]) => gain)), said = /Head back at (\d+:\d+) rather than \d+:\d+: .*? is (.*?) shorter/.exec(line);
+      check(`${size}: ${name}, ${lists.length} home: ${hour}:00`, said ? most >= 4.5 && Math.abs(minutesOf(said[2]) - most) <= 1 && gains.some(([gain, end]) => clock(end) === said[1] && gain > most - 1) : most < 5.5 && /good time to head back/.test(line), line.split(" | ")[1]);
     }
     check(`${size}: ${name}: no script errors, ${took.toFixed(1)} s after the press`, !errors.length, errors.slice(0, 2).join(" / ") + (hoursSeen ? `trips against hourly minutes: at most ${apart.toFixed(2)} min apart in ${hoursSeen} hours` : "")); await context.close();
   }

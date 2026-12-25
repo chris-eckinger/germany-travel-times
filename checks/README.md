@@ -68,7 +68,7 @@ sh engine/build.sh
 | `site/slow_storage_check.js` | The browser's storage slow or silent: the map is finished all the same, also with a place taken out and put back meanwhile. `<site folder> [page] [browser]` |
 | `site/laptop_card_check.js` | The card on the map: the controls stay in place, a spot under the card comes out in one move, elsewhere the map stays. `<site folder> <page>` |
 | `site/share_page_check.js`, `site/share_rule_check.mjs` | "Who shares the ride?" behind "More": a sentence for every hour, there and back; the rule on made-up trips. `<site folder> <page> [laptop\|phone]`; `<folder with share.js>` |
-| `site/meeting_end_check.js` | "When should the meeting end?" behind "More": the minutes against a slow sum over the same trips. `<site folder> <page> [laptop\|phone]` |
+| `site/meeting_end_check.js` | "Heading back at" behind "More": the minutes against a slow sum over the same trips. `<site folder> <page> [laptop\|phone]` |
 | `site/last_trip_check.js` | The sentence on the last trip, there and back, for 26 pairs of places (short, long, over a border, rare lines) against the page's own single trips. `<site folder> <page> [weekday\|friday]` |
 | `site/late_name_check.js` | A spot tapped before the walks of its area are there gets the name of its stop when they come, instead of keeping its coordinates. `<site folder> <page> [phone\|laptop]` |
 | `site/held_map_check.js` | The map dragged and then held for good (a mouse button let go outside the window): the calculation finishes all the same. `<site folder> <page> [laptop\|phone]` |
