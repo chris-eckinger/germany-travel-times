@@ -16,7 +16,11 @@ const OLD = "germany-travel-times-v1", NEW = "travel-times-v1", KEPT = { places:
 const ready = (page) => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 120000 });
 const done = async (page) => { await page.waitForTimeout(700); await page.waitForFunction(() => { const own = globalThis.germanyTravelTimes; return own && own.isReady() && own.isComplete() && own.countedPlaces() > 0 && (own.regionMap || !own.calculations.state.running); }, null, { timeout: 300000, polling: 300 }); };
 const stateOf = (page) => page.evaluate(() => { const { state } = germanyTravelTimes; return { places: state.places.map((one) => one.name + " " + one.weight).join(), lists: state.ownLists.map((one) => one.name).join(), direction: state.direction, day: state.kindOfDay, ticket: state.ticketMode }; });
-const day = (page, key) => page.evaluate((wanted) => document.querySelector(`#kindOfDaySwitch button[data-value="${wanted}"]`).click(), key);
+const day = async (page, key) => {   // the switch of the page before the new design, else the days of "When?", opened first where the settings are folded
+  if (await page.evaluate((wanted) => { const one = document.querySelector(`#kindOfDaySwitch button[data-value="${wanted}"]`); if (one) one.click(); return Boolean(one); }, key)) return;
+  const press = () => page.evaluate((wanted) => { const one = document.querySelector(`#whenDays button[data-value="${wanted}"], .whenDays button[data-value="${wanted}"]`); if (one) one.click(); return Boolean(one); }, key);
+  if (await press()) return; await page.evaluate(() => document.querySelectorAll(".nd-line")[1].click()); await page.waitForTimeout(1200); if (!(await press())) throw new Error("no button for the day");
+};
 const mainOf = (page) => page.evaluate(() => [...document.querySelectorAll("script[src]")].map((one) => one.src).find((one) => one.includes("main.js")).split("/site/")[1]);
 const HAMBURG = [53.553, 10.006], PASSAU = [48.5737, 13.4510];
 const value = async (page, [latitude, longitude]) => { await page.evaluate(([at, along]) => germanyTravelTimes.map.jumpTo({ center: [along, at], zoom: 10 }), [latitude, longitude]); await page.waitForTimeout(1500); await done(page); return page.evaluate(([at, along]) => { const own = germanyTravelTimes, minutes = own.valueOfTile(own.tileAtPoint(at, along)); return minutes === null ? null : Math.round(minutes * 10) / 10; }, [latitude, longitude]); };
@@ -31,7 +35,7 @@ async function run(name) {
   const open = await visit("", { [NEW]: KEPT }, context), idle = await visit(""); await done(open); await ready(idle); const first = await stateOf(open), [minutes] = await values(open), version = await mainOf(open);
 
   folder = after; await day(open, "friday"); await done(open); check("a page that is open calculates another day after the switch", (await stateOf(open)).day === "friday" && (await value(open, HAMBURG)) > 60); await day(open, "saturday"); await done(open);
-  await idle.waitForFunction(() => [...document.querySelectorAll("#listSelect option")].some((one) => one.text.includes("ESN East"))); await idle.evaluate(() => { const select = document.querySelector("#listSelect"); select.value = [...select.options].find((one) => one.text.includes("ESN East")).value; select.dispatchEvent(new Event("change")); }); await done(idle);
+  await idle.evaluate(() => { location.hash = "#list=esn-east"; }); await idle.waitForFunction(() => germanyTravelTimes.state.places.length === 8, null, { timeout: 60000 }); await done(idle);
   check("an open page that had calculated nothing yet starts after the switch", (await idle.evaluate(() => germanyTravelTimes.countedPlaces())) === 8); nothingWrong("open pages miss no file"); await idle.close(); await open.close();
 
   const root = await visit("?fresh", null, context); await done(root); const kept = await stateOf(root), [now] = await values(root);

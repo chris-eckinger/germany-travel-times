@@ -55,5 +55,5 @@ fi
 python3 -I "$here/prototype/launch.py" --return "$work/new" "$checkout/docs" "$work/back"
 cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff "$checkout/docs/classic/index.html" "$work/new/classic/index.html" || true
 node "$here/checks/site/files_check.js" "$work/new"      # every file the page can ask for is there; a missing one stops here
-node "$here/checks/site/update_check.js" "$checkout/docs" "$work/new" "$work/back" ${4:-}
+node "$here/checks/site/${UPDATE_CHECK:-update_check.js}" "$checkout/docs" "$work/new" "$work/back" ${4:-}
 [ -n "${4:-}" ] || echo "$commit $head" > "$work/passed"
