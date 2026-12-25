@@ -1,4 +1,5 @@
-// The page as one sentence in four lines, each of which opens its setting: Where from? When? How? Which areas?
+// The page as one sentence in four lines, each of which opens its setting: Where from? When? How? Which areas? On tablets and laptops the bar on the left is wide
+// enough to have all four open at once, one under the other (isWide): there the lines are not needed, and only "⋯" opens and closes.
 // It takes the elements of the page as they are, with all they do, and puts them under the line they belong to; what it draws itself is the frame, the words of the lines, the small state
 // of the phone, the "i" with the sources and the list of gaps. page: what main.js hands over (designParts). The looks are in newdesign.css.
 import { tripPicker, hoursInLine, PRESETS } from "./newpicker.js";
@@ -29,19 +30,19 @@ export function createDesign(page) {
 
   let open = "", isSmall = false, sourcesStand = true, whenView = null, picker = null, hadPlaces = false, busyTimer = 0, part = "", closer = null;
   const lowScreen = matchMedia("(max-height: 500px) and (min-width: 701px)"), smallField = matchMedia("(max-width: 359.9px), (max-height: 500px)");      // low: a phone held sideways, with the bar on the left
-  const isPhone = () => narrowScreen.matches, places = () => (page.isExample() ? [] : state.places), one = () => places().length === 1;
+  const isPhone = () => narrowScreen.matches, isWide = () => !isPhone() && !lowScreen.matches, places = () => (page.isExample() ? [] : state.places), one = () => places().length === 1;
 
   // ---- The frame: search with "My location" in the field and "⋯", then the lines, each followed by its setting
-  const field = make("div", "nd-field"), more = button("⋯", () => show("more"), "nd-more"); more.setAttribute("aria-label", "More");
+  const field = make("div", "nd-field"), more = button("⋯", () => show(open === "more" ? "" : "more"), "nd-more"); more.setAttribute("aria-label", "More"); more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "nd-more");
   element("locateButton").innerHTML = LOCATION; element("searchInput").before(field); field.append(element("searchInput"), element("locateButton")); field.after(more);
   // The box stands in the page from the start: what lies outside it is not found by its id.
-  const tools = {}, lines = {}, small = {}, box = make("div", "nd-lines"), foot = (text = "") => { const row = make("div", "nd-end"), said = make("span", "", text); row.append(said, button("Done", () => show(""), "nd-done")); return { row, said }; };
+  const tools = {}, lines = {}, small = {}, box = make("div", "nd-lines"), foot = (text = "") => { const row = make("div", "nd-end"), said = make("span", "", text); row.append(said, button("Done", () => show(""), "nd-done nd-close")); return { row, said }; };
   element("panelHeader").after(box);
-  const tool = (key, ...inside) => { const one = make("section", "nd-tool"), head = make("div", "nd-head"), title = make("h2", "", HEADINGS[key]), hint = make("span", "", HINTS[key] || ""); one.dataset.tool = key; one.id = "nd-" + key; title.id = "nd-title-" + key; one.setAttribute("aria-labelledby", title.id); one.hidden = true; head.append(title, hint); box.append(one); one.append(head, ...inside); tools[key] = one; return one; };
+  const tool = (key, ...inside) => { const one = make("section", "nd-tool"), head = make("div", "nd-head"), title = make("h2", "", HEADINGS[key]), hint = make("span", "", HINTS[key] || ""); one.dataset.tool = key; one.id = "nd-" + key; title.id = "nd-title-" + key; one.setAttribute("aria-labelledby", title.id); one.hidden = true; if (SIGNS[key]) head.innerHTML = sign(key); head.append(title, hint); box.append(one); one.append(head, ...inside); tools[key] = one; return one; };
   const lineOf = (key) => { const one = button("", () => show(open === key ? "" : key), "nd-line"), text = make("span"), arrow = make("i", "", "▼"); one.innerHTML = sign(key); arrow.setAttribute("aria-hidden", "true"); one.append(text, arrow); one.setAttribute("aria-controls", "nd-" + key); lines[key] = { one, text, arrow }; return one; };
 
   const howFoot = foot(), showFoot = foot();
-  const removeAll = element("placesClear"), who = tool("who"), [whoTitle, whoHint] = who.firstChild.children; removeAll.textContent = "Remove all";
+  const removeAll = element("placesClear"), who = tool("who"), whoTitle = who.querySelector("h2"), whoHint = who.querySelector(".nd-head span"), turnAround = element("directionSwitch"); removeAll.textContent = "Remove all";
   const lists = createListPanel(page, { head: whoTitle, hint: whoHint, above: ["directionSwitch", "heldBackNote", "awayNote"].map(element), placesList: element("placesList"), removeAll, copyLink: element("listLink"), close: () => show(""), addPlace: () => { if (isPhone()) show(""); element("searchInput").focus(); }, measure: () => measure() }); who.append(lists.box);
   // The box to tick, as a button.
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
@@ -79,7 +80,7 @@ export function createDesign(page) {
 
   const grab = button("", () => makeSmall(!isSmall), "nd-grab"); grab.append(make("i"));
   const first = button("", () => element("searchInput").focus(), "nd-zero"); first.innerHTML = sign("who") + "<span><b>Where from?</b>Search, or tap the map, to add your first place</span>";
-  const firstRow = make("div", "nd-chips nd-first"); firstRow.append(button("Open a list", () => { show("who"); lists.go("lists"); }));
+  const firstRow = make("div", "nd-chips nd-first"); firstRow.append(button("Open a list", () => { show("who"); lists.go("lists"); measure(); }));
   const cols = make("div", "nd-cols"); for (const key of LINES) { const one = button("", () => show(key)), answer = make("b"); one.innerHTML = sign(key); one.append(make("small", "", HEADINGS[key]), answer); cols.append(one); small[key] = answer; }
   box.append(moreTool, grab, first, firstRow); for (const key of LINES) box.append(lineOf(key), tools[key]); box.append(cols);
 
@@ -91,7 +92,18 @@ export function createDesign(page) {
   standSources(true); setTimeout(() => standSources(false), SOURCES_STAND);
 
   // On a phone the legend and the "i" stand on the panel, on a laptop on the map.
+  // In the wide bar the choices with one row to spare stand beside the heading or beside each other.
+  const direct = turnAround.nextElementSibling, pair = make("div", "nd-pair"), whenAbout = button("Timetables of January 2027", () => { const isOn = tools.when.classList.toggle("tellsMore"); whenAbout.setAttribute("aria-expanded", String(isOn)); }, "nd-link nd-aboutTimes"); whenAbout.setAttribute("aria-expanded", "false");
+  how.querySelector(".nd-head").after(pair); pair.append(element("acrossSwitch"), element("ticketSwitch")); tools.when.querySelector(".nd-head").append(whenAbout);
+  let wasWide = false;
+  function settleBar() {
+    const wide = isWide(); root.classList.toggle("nd-wide", wide); if (wide === wasWide) return; wasWide = wide;
+    if (wide) { whoHint.after(turnAround); how.querySelector(".nd-head").append(changeRow); } else { direct.before(turnAround); howFoot.row.before(changeRow); }
+    if (open !== "more") { open = ""; root.classList.remove("nd-open"); lists.close(); } for (const key of LINES) { tools[key].hidden = !wide || open === "more"; lines[key].one.classList.remove("on"); lines[key].one.setAttribute("aria-expanded", "false"); write(lines[key].arrow, "▼"); }
+    if (picker) { if (wide) picker.open(true); else picker.close(true); }
+  }
   function settle() {
+    settleBar();
     if (isPhone()) { panel.prepend(legend); legend.append(credits); } else { if (lowScreen.matches) { panel.after(legend); element("tooltip").before(credits); } else element("tooltip").before(legend, credits); isSmall = false; }
     element("searchInput").placeholder = smallField.matches ? "Search a place" : "Search address or place";
     draw(); measure();
@@ -104,20 +116,24 @@ export function createDesign(page) {
 
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
+    if (isWide() && key !== "more") {
+      const wasMore = open === "more"; open = ""; if (wasMore) openPart(""); tools.more.hidden = true; for (const name of LINES) tools[name].hidden = false; more.setAttribute("aria-expanded", "false"); root.classList.remove("nd-open");
+      if (key) tools[key].scrollIntoView({ block: "nearest" }); else { lists.close(); if (wasMore && !keepsFocus) more.focus({ preventScroll: true }); } draw(); measure(); return;
+    }
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
     const before = open; open = key; if (before === "who") lists.close(); if (key === "more" || before === "more") openPart(""); 
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
     more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open));
-    if (picker) { if (open === "when") picker.open(true); else picker.close(true); }
-    if (!open && !keepsFocus) { const back = isPhone() && isSmall ? cols.children[LINES.indexOf(before)] : (lines[before] || { one: more }).one; if (back && back.checkVisibility()) back.focus({ preventScroll: true }); }
+    if (picker && !isWide()) { if (open === "when") picker.open(true); else picker.close(true); }
+    if (!open && !keepsFocus) { const back = isPhone() && isSmall && before !== "more" ? cols.children[LINES.indexOf(before)] : (lines[before] || { one: more }).one; if (back && back.checkVisibility()) back.focus({ preventScroll: true }); }
     if (open) { const here = tools[open]; if (isPhone()) here.scrollTop = 0; else here.scrollIntoView({ block: "nearest" }); }
     watchBack(); draw(); measure();
   }
   // Back on a phone and Escape close what is open, one thing at a time.
   const stepBack = () => { if (open === "more" && part) { openPart(""); watchBack(); } else show(""); };
   function watchBack() { if (!("CloseWatcher" in window) || !isPhone()) return; if (!open) { if (closer) { closer.destroy(); closer = null; } return; } if (closer) return; try { closer = new CloseWatcher(); closer.onclose = () => { closer = null; stepBack(); }; } catch (error) { closer = null; } }
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && open && !closer && !event.defaultPrevented && box.contains(document.activeElement)) stepBack(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && open && !closer && !event.defaultPrevented && (box.contains(document.activeElement) || document.activeElement === more)) stepBack(); });
   function makeSmall(isWanted) { if (!isPhone() || isSmall === isWanted || !places().length) return; isSmall = isWanted; draw(); measure(); }
 
   // Pulling the panel down or up does the same as its handle; it follows the finger a little.
@@ -128,7 +144,7 @@ export function createDesign(page) {
   panel.addEventListener("click", (event) => { if (performance.now() - pulledAt < 300) { event.preventDefault(); event.stopPropagation(); } }, true);
   element("map").addEventListener("pointerdown", () => standSources(false), { passive: true });
   // A card of a spot, from the map or the search, needs the room.
-  new MutationObserver(() => { if (!open && !element("selectionCard").hidden) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if (element("selectionCard").hidden) return; if (isPhone()) standSources(false); if (!open) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
   let watchedMap = null; const watchMap = () => { const map = page.map(); if (!map || map === watchedMap) return; watchedMap = map; map.on("dragstart", () => mapTouched(false)); map.on("moveend", drawLand); };
     // On a very small phone the lines give way, so that places have room between search and legend.
   function makeRoom() { if (isPhone() && !open && freeUntil() - element("finder").getBoundingClientRect().bottom < 200) makeSmall(true); }
@@ -149,7 +165,7 @@ export function createDesign(page) {
     how: () => [measureWords(), isTicket() ? "D-Ticket only" : "public transport", longer.checked && "longer changes"].filter(Boolean).join(", "), show: () => (page.filterWords() ? "showing only " + page.filterWords() : "whole map shown, no filters") };
   // "Sat, 9:00". On the smallest phones the day gives way when both do not fit; the title above has it.
   const briefHours = () => { if (page.hoursAreOwn()) return "own hours"; const one = preset(); if (one) return one.brief; const text = whenView ? hoursInLine(whenView.hours, whenView.isArriving).replace(/^(leave|arrive) /, "") : ""; return text.length > 11 ? whenView.hours.length + " hours" : text; };
-  const briefWhen = () => { const hours = briefHours(); if (!hours) return dayNow(); const both = shortDay() + ", " + hours; return isUsualDay() || both.length > (innerWidth < NARROW ? 11 : LONGEST_ANSWER) ? hours : both; };
+  const briefWhen = () => { const hours = briefHours(); if (!hours) return dayNow(); if (whenView && whenView.isArriving && !page.hoursAreOwn()) { const text = "by " + hours; return isUsualDay() || text.length + 5 > LONGEST_ANSWER ? (isUsualDay() ? text : shortDay() + ", arrive") : shortDay() + ", " + text; } const both = shortDay() + ", " + hours; return isUsualDay() || both.length > (innerWidth < NARROW ? 11 : LONGEST_ANSWER) ? hours : both; };
   const brief = { who: () => (page.lists.alone() ? page.shortNameOf(String(page.lists.alone().name)) : one() ? page.shortNameOf(String(places()[0].name)) || places()[0].name : places().length + " places"), when: briefWhen, how: () => (isTicket() ? "D-Ticket only" : page.counted() < 2 ? "all trips" : page.isLongest() ? "longest trip" : "average trip"),
     show: () => { const range = page.range(), all = page.filterWords(); return !all ? "everything" : range && all === page.rangeText(range) ? all : "filtered"; } };
   // How the title of the legend ends, in the small and the large view: the day only when it is not Mon–Thu. own: the name of an own part of the day.
@@ -202,9 +218,9 @@ export function createDesign(page) {
     directions: [{ key: "from", label: "From them" }, { key: "to", label: "To them" }], acrossPlaces: [{ key: "average", label: "Average" }, { key: "longest", label: "Longest trip" }], ticketModes: [{ key: "all", label: "All public transport" }, { key: "deutschlandticket", label: "D-Ticket only" }],
     // The picker tells what it shows, so the line above it says the same, also while it turns.
     tripPicker(home, acts) {
-      picker = tripPicker(home, { ...acts, toggled: () => { acts.toggled(); if (!picker.isOpen() && open === "when") show(""); } }); const { draw: drawPicker } = picker;
+      picker = tripPicker(home, { ...acts, stays: isWide, toggled: () => { if (isWide()) return; acts.toggled(); if (!picker.isOpen() && open === "when") show(""); } }); const { draw: drawPicker } = picker;
       tools.when.querySelector(".nd-head span").replaceWith(picker.words); const note = make("div", "", "Timetables of January 2027, without holidays, delays and closures. Central European Time."); picker.notes.append(note);
-      return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
+      note.className = "nd-timesNote"; if (isWide()) setTimeout(() => picker.open(true)); return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
     },
     // trials.js: its line stands at the end of the panel, its list is a part behind "⋯".
     takeTrials(line, list, draw) { drawTrials = draw; hasTrials = true; box.after(line); partBoxes.trials.replaceChildren(list); drawMore(); }, openTrials() { show("more"); openPart("trials"); }, closeAll: () => show("", true),
