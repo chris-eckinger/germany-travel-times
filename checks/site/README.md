@@ -84,6 +84,8 @@ Proven on 23 December 2026 with faults put in on purpose: another walking speed,
 
 **Added on 24 Dec 2026, what makes it slow (behind "More").** `slow_check.js`: the line on the card and the button "Where does the time go?" in eleven scenes (Czechia, Romania, Norway, London to Paris and Canterbury, three places in Germany, Denmark and Sweden, "D-Ticket only", "Longest trip", inside the city networks of Paris and Lyon), whether the parts add up to the card, and whether it gives way to a calculation: `node checks/site/slow_check.js <served folder> <page in it> [folder for pictures] [only=<scene>]`.
 
+`trials_ignored_check.js`: the page for everyone ignores an address with `#trials`; it only leaves the address.
+
 **Behind "More", since 24 Dec 2026.** `day_out_check.js`: the line about a day out with one place against real ways there and back, from two calculations, for 14 places in 7 areas. `without_check.js`: what the card says without the line used most at a spot, eight scenes in seven countries; the search without a change has to give the card's time. `card_lines_long_list_check.js`: a long list with "More" open says only what it can know.
 
 `together_check.js`: hours together on a day out against a plain recount, `node checks/site/together_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures.

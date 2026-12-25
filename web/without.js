@@ -18,3 +18,9 @@ export function withoutLines({ line, instead, value, then, lost, byStopAfter }, 
   if (instead) lines.push("Way out: " + KINDS[instead.kind] + between(names.insteadStop, names.insteadNext, isFrom) + ", " + timeText(instead.walk / 60) + " on foot " + (isFrom ? "at the end" : "to get there") + " (" + partOf(instead.share) + ").");
   return lines;
 }
+// The same in a few words, for a card with several places: each has a line of its own.
+export function withoutLine({ line, value, then, lost, byStopAfter }, timeText) {
+  if (line.walk > FAR) return "no line near enough to take out";
+  if (byStopAfter < NO_WAY) return "no way left by public transport";
+  return Math.round(then) - Math.round(value) < 1 ? "as quick as before, " + timeText(then) : timeText(then) + " instead of " + timeText(value) + (lost > NO_WAY ? ", at some hours no way left" : "");
+}

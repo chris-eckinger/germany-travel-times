@@ -1132,8 +1132,11 @@ const showTile = (tile) => { const [latitude, longitude] = tiles.point(tile); ma
 // Parts that name no trial or option of today change nothing, and "Copy link" never carries any of it.
 // trialChoice(key) is what the code that a trial changes asks.
 const trial = { on: false, choices: {}, byHand: new Set(), linked: [] }, TRIALS_KEPT = "travel-times-trial-v1-trials";
+// Only the trial page (docs/trial, with its note) knows trials. On the page for everyone an address with them is ignored, and leaves with the first address the page writes.
+const knowsTrials = Boolean(document.getElementById("trialNote")), namesTrials = () => knowsTrials && new URLSearchParams(location.hash.slice(1)).has("trials");
 const isTrialOption = (entry, key) => entry.options.some((option) => option.key === key);
 function readTrials() {
+  if (!knowsTrials) { trial.choices = Object.fromEntries(TRIALS.map((entry) => [entry.key, entry.default])); return; }
   const parts = new URLSearchParams(location.hash.slice(1));
   let kept = { ...trial.choices, byHand: [...trial.byHand] };
   try { kept = Object.assign({}, kept, JSON.parse(localStorage.getItem(TRIALS_KEPT) || "{}")); } catch (error) { /* no storage: what this page knows */ }
@@ -1147,6 +1150,7 @@ function readTrials() {
 }
 const trialsChosen = () => TRIALS.filter((entry) => trial.choices[entry.key] !== entry.default);
 function keepTrials() {
+  if (!knowsTrials) return;
   const chosen = Object.fromEntries(trialsChosen().map((entry) => [entry.key, trial.choices[entry.key]]));
   try { if (Object.keys(chosen).length) localStorage.setItem(TRIALS_KEPT, JSON.stringify({ ...chosen, byHand: [...trial.byHand] })); else localStorage.removeItem(TRIALS_KEPT); } catch (error) { /* no storage */ }
 }
@@ -1697,13 +1701,13 @@ const isTracing = () => Boolean((spentFor && !spentFor.isDone) || (withoutFor &&
 async function findWithout(tile) {
   const mark = markOfSpent(tile), counted = jobsAt(tile), hours = shares.slice(), own = withoutFor = { mark, place: 0, count: counted.length, share: 0, found: [], isDone: false }, isOver = () => withoutFor !== own, isFrom = state.direction === "from"; renderSelection();
   try {
-    const [{ traceWithout }, { withoutLines, withoutMinutes }] = await Promise.all([import("./trace.js"), import("./without.js")]);
+    const [{ traceWithout }, { withoutLine, withoutLines, withoutMinutes }] = await Promise.all([import("./trace.js"), import("./without.js")]);
     for (const job of counted) {
       let tracing = null; for (let wait = 0; !tracing && wait < 40; wait++) { if (wait) await new Promise((resolve) => setTimeout(resolve, 250)); tracing = await regionMap.tracingOf(keyOf(job), tile); if (isOver()) return; }      // the trips at the spot are asked for only now
       if (!tracing) throw new Error("the times are not at hand");
       const value = regionMap.timeAt(keyOf(job), tile, partsThatCount()), found = withoutMinutes(await traceWithout(tracing, hours, (share) => { if (isOver()) return; own.share = Math.max(own.share, (own.place + share) / own.count); const line = document.querySelector("#withoutBox .withoutShare"); if (line) line.textContent = Math.round(100 * own.share) + "%"; }), value); if (isOver()) return;
-      const [stop, next, insteadStop, insteadNext] = found ? await Promise.all([found.line.stop, found.line.next, found.instead ? found.instead.stop : -1, found.instead ? found.instead.next : -1].map((station) => tiles.stopName(station))) : []; if (isOver()) return;
-      own.found.push({ name: shortNameOf(nameOfJob(job)), lines: found ? withoutLines(found, { stop, next, insteadStop, insteadNext }, isFrom, minutesText) : null }); own.place++; if (own.place < own.count) renderSelection();
+      const [stop, next, insteadStop, insteadNext] = found && own.count === 1 ? await Promise.all([found.line.stop, found.line.next, found.instead ? found.instead.stop : -1, found.instead ? found.instead.next : -1].map((station) => tiles.stopName(station))) : []; if (isOver()) return;
+      own.found.push({ name: shortNameOf(nameOfJob(job)), lines: !found ? null : own.count === 1 ? withoutLines(found, { stop, next, insteadStop, insteadNext }, isFrom, minutesText) : [withoutLine(found, minutesText)] }); own.place++; if (own.place < own.count) renderSelection();
     }
   } catch (error) { if (isOver()) return; console.error(error); own.found = []; }
   own.isDone = true; if (state.selection && state.selection.tile === tile) renderSelection();
@@ -1715,7 +1719,8 @@ function withoutHtmlOf(tile) {
   if (!withoutFor) return "<button id=\"withoutButton\" class=\"quiet\" type=\"button\"" + (isCalculated() && !isTracing() ? "" : " disabled") + ">What if a line didn’t run?</button>";
   if (!withoutFor.isDone) return "<span class=\"quietText\" role=\"status\">Searching without the line used most here" + (withoutFor.count > 1 ? ", place " + (withoutFor.place + 1) + " of " + withoutFor.count : "") + " … <span class=\"withoutShare\" aria-hidden=\"true\">" + Math.round(100 * withoutFor.share) + "%</span></span> <button id=\"withoutStop\" class=\"quiet\" type=\"button\">Stop</button>";
   if (!withoutFor.found.some(({ lines }) => lines)) return "<span class=\"quietText\">This could not be worked out for this spot.</span>";
-  return "<span class=\"withoutLines\">" + withoutFor.found.map(({ name, lines }) => (withoutFor.count > 1 ? "<b translate=\"no\">" + escapeText(name) + "</b><br>" : "") + (lines ? lines.map(escapeText).join("<br>") : "This could not be worked out.")).join("<br>") + "</span>";
+  if (withoutFor.count === 1) return "<span class=\"withoutLines\">" + withoutFor.found[0].lines.map(escapeText).join("<br>") + "</span>";
+  return "<span class=\"withoutLines\">Without the line used most here:<br>" + withoutFor.found.map(({ name, lines }) => "<span translate=\"no\">" + escapeText(name) + "</span>: " + (lines ? escapeText(lines[0]) : "could not be worked out")).join("<br>") + "</span>";
 }
 // What "More" opens stands in the page in the order in which it is seen (style.css), for the keyboard and for whoever listens.
 const ON_CARD = ["hoursBox", "tripLines", "weekBox", "backBox", "shareBox", "endBox", "withoutBox", "spentBox", "spotLine"], nextOnCard = (id) => ON_CARD.slice(ON_CARD.indexOf(id) + 1).map((one) => document.getElementById(one)).find(Boolean), putOnCard = (box) => nextOnCard(box.id).before(box);
@@ -2339,7 +2344,7 @@ function whenSearchIsReady(run) {
 function searchCanStart() {
   if (searchIsReady) return;
   searchIsReady = true;
-  if (new URLSearchParams(location.hash.slice(1)).has("trials") && !stripWasClosed()) tellTrials();
+  if (namesTrials() && !stripWasClosed()) tellTrials();
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
 }
@@ -2960,7 +2965,7 @@ async function start() {
     },
     onEnd: () => { fingerTile = -1; clearTimeout(readTimer); if (regionMap) regionMap.watch(watchedTiles()); element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); mapView.setSelection(state.selection ? tiles.outline(state.selection.tile) : null); } });
   renderTrials(); showHearing(); placePanelParts(); narrowScreen.addEventListener("change", () => { placePanelParts(); renderSelection(); });
-  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && namesTrials()) tellTrials(); });
   onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
 
   // The map opens where the places are, or on all countries, so that the first tiles loaded are those in view.
