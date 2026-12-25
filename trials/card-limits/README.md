@@ -89,7 +89,7 @@ One worker (`tracegroup.js`, a trial) searches from the spot, follows all trips,
 Compared with each place's own search, five times (Fulda, Winterberg twice, Husum, Uckermark "from", Fulda "to"; the lists hold 47 to 49 different places):
 
 - The time before and the line used most are the same for every place.
-- The time without the line is the same for every place in Fulda "to", Husum and Uckermark, for 46 of 47 in Fulda "from" and for 38 of 47 in Winterberg. The other nine there are 2 to 17 minutes longer in the new way.
+- The time without the line is the same for every place in Fulda "to", Husum and Uckermark, for 46 of 47 in Fulda "from" and for 38 of 47 in Winterberg. The other nine there are 2 to 19 minutes longer in the new way.
 - **The new way is right there, and the page of today is too low.** Today the line is taken out only in the last step, the search around the spot. A trip can still use it earlier on its way. With the line taken out in every step, the own searches of Winterberg give the same as the new way for 47 of 47, and those of Fulda "to" for 36 of the 36 that could be checked.
 
 ## The same trains?
@@ -102,6 +102,6 @@ For "Who shares the ride?" this means: the last train to the spot is sure. A sha
 
 ## Not tested
 
-D-Ticket, longer changes and laptop size for "Without a line";
+D-Ticket, longer changes and laptop size for "Without a line"; the one place in Fulda "from" that differs by a minute.
 
 Real phones, Firefox and Safari; longer changes and D-Ticket with 49 places; spots outside Germany other than Strasbourg.
