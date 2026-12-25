@@ -655,7 +655,7 @@ function keepLineBefore() {
   const isWhole = regionMap.state.isDone || Boolean(picture && picture.count && picture.coloured === picture.count && countedJobs.length === wantedJobs().length); if (!isWhole) return;
   if (!filterWords() || !picture) { setLineBefore([], ""); return; }
   const { west, east } = mapView.box(0), width = mapView.map.getContainer().clientWidth * (picture.box.east - picture.box.west) / (east - west);
-  const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [SHOWN_COLOURS[ALL_COLOURS.length], settings.notCalculatedYetColour, settings.notYetWithFilterColour]);
+  const lines = borderOfPicture(mapView.hexagonCanvas, picture.box, width, [SHOWN_COLOURS[ALL_COLOURS.length], SHOWN_COLOURS[NOT_YET_NUMBER], SHOWN_COLOURS[SHOWN_COLOURS.length - 1]]);
   setLineBefore(lines, lines.isTooSmall ? BEFORE_TOO_SMALL : !lines.length ? "" : "Line: " + changed.map(([key, options]) => options.find((option) => option.key === last[key]).label.replace(/^[←→] /, "")).join(", ") + ", " + filterWords());
 }
 // isOnlyHours: the same places and view with other hours; then the tiles need not be painted anew.
@@ -775,16 +775,24 @@ const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) =>
 const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";
 // Last the grey of tiles not calculated yet while a filter is on that leaves out others in the pale grey: the two cannot be told apart otherwise.
 const SHOWN_COLOURS = [...NEW_COLOURS, ...NEW_COLOURS.map(fadedColour), settings.notYetWithFilterColour];
-const waitingNumber = () => (state.places.length && (rangeInForce() || placeRangesInForce().length || residentsInForce() || townsInForce() || nearInForce()) && SHOWN_COLOURS[ALL_COLOURS.length] === settings.restGreys.colours[0] ? SHOWN_COLOURS.length - 1 : NOT_YET_NUMBER);
+const waitingNumber = () => (state.places.length && (rangeInForce() || placeRangesInForce().length || residentsInForce() || townsInForce() || nearInForce()) && (isNight || SHOWN_COLOURS[ALL_COLOURS.length] === settings.restGreys.colours[0]) ? SHOWN_COLOURS.length - 1 : NOT_YET_NUMBER);
 // The grey of the tiles left out goes by the colours at the edge of the range: one while one handle is at rest, else two.
 function restColourWanted() {
-  const range = rangeInForce(), ranges = placeRangesInForce(), isAnywhere = ranges.length || residentsInForce() || townsInForce() || nearInForce(), numberOf = (isPast) => { const step = FIELD_ENDS.findIndex(isPast); return step < 0 ? FIELD_ENDS.length : step; }; if (!range && !isAnywhere) return settings.restGreys.colours[0];
+  const range = rangeInForce(), ranges = placeRangesInForce(), isAnywhere = ranges.length || residentsInForce() || townsInForce() || nearInForce(), numberOf = (isPast) => { const step = FIELD_ENDS.findIndex(isPast); return step < 0 ? FIELD_ENDS.length : step; }; if (isNight) return nightColours.NIGHT.tiles.rest; if (!range && !isAnywhere) return settings.restGreys.colours[0];
   // The time of a single place and the residents nearby leave out tiles anywhere, not only at the edge: then every colour of the range can lie beside the grey.
   if (isAnywhere) { const first = range && range.from ? numberOf((end) => end > range.from) : 0, last = range && range.to ? numberOf((end) => end >= range.to) : FIELD_ENDS.length; return restGreyFor(Array.from({ length: last - first + 1 }, (none, at) => first + at)); }
   if (suitsShown()) return settings.restGreys.colours[2];
   return restGreyFor([...(range.from ? [numberOf((end) => end > range.from)] : []), ...(range.to ? [numberOf((end) => end >= range.to)] : [])]);
 }
 let restTimer = 0, showsRest = false;
+// The greys of the tiles without a colour: by day light ones, at night dark ones. Says whether they changed.
+function setGreys() {
+  const notYet = greyNotYet(), isOther = SHOWN_COLOURS[NOT_YET_NUMBER] !== notYet; SHOWN_COLOURS[NOT_YET_NUMBER] = START_COLOURS[START_WAITING] = notYet; SHOWN_COLOURS[NEW_COLOURS.length + NOT_YET_NUMBER] = fadedColour(notYet);
+  SHOWN_COLOURS[SHOWN_COLOURS.length - 1] = isNight ? nightColours.NIGHT.tiles.waitingWithFilter : settings.notYetWithFilterColour; return setRestColour() || isOther;
+}
+const greyNotYet = () => (isNight ? nightColours.NIGHT.tiles.waiting : settings.notCalculatedYetColour);
+// A grey as it looks on the map, for the small fields in the words: at night a light ground lies under it.
+const asOnMap = (colour) => (isNight ? "color-mix(in srgb, " + colour + " calc(var(--tileStrength) * 100%), " + nightColours.NIGHT.under + ")" : colour);
 function setRestColour() {
   const colour = restColourWanted(), at = ALL_COLOURS.length, isOther = SHOWN_COLOURS[at] !== colour; if (!isOther) return false;
   SHOWN_COLOURS[at] = colour; SHOWN_COLOURS[NEW_COLOURS.length + at] = fadedColour(colour); return true;
@@ -853,11 +861,11 @@ function renderLegend() {
   // What the grey of tiles that nothing joins to the places means.
   const hasGrey = hasValues() && regionMap.hasApart(), isFarOut = hasValues() && mapView.map.getZoom() < settings.countriesInViewZoom;
   const shownRange = hasValues() ? rangeInForce() : null; apart.hidden = !isApart && !hasGrey && !isFarOut && !shownRange; apart.classList.toggle("onlyRange", !isApart && !hasGrey && !isFarOut);      // on a laptop the note below says it
-  if (!apart.hidden) writeHtml(apart, isApart ? "<b>" + APART_TEXT + "</b>" : (shownRange ? "<span class=\"rangeWords\"><span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!shownRange.from ? "beyond " + timeText(shownRange.to) : shownRange.to ? "outside " + rangeText(shownRange) : "under " + timeText(shownRange.from)) + ".</span> " : "") + (!hasGrey && !isFarOut ? "" : (hasGrey ? "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> " : "") + (hasGrey ? "or without" : "Without") + " colour: no travel times here yet."));
+  if (!apart.hidden) writeHtml(apart, isApart ? "<b>" + APART_TEXT + "</b>" : (shownRange ? "<span class=\"rangeWords\"><span class=\"swatch\" style=\"background:" + asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]) + "\"></span> everything " + (!shownRange.from ? "beyond " + timeText(shownRange.to) : shownRange.to ? "outside " + rangeText(shownRange) : "under " + timeText(shownRange.from)) + ".</span> " : "") + (!hasGrey && !isFarOut ? "" : (hasGrey ? "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> " : "") + (hasGrey ? "or without" : "Without") + " colour: no travel times here yet."));
   if (isApart || showsStartMap()) { writeHtml(note, ""); return; }
   if (!hasValues()) {
-    const swatchOf = (colour) => "<span class=\"swatch\" style=\"background:" + colour + "\"></span>";
-    writeHtml(note, !state.places.length ? "Choose a place to colour the map. " + swatchOf(settings.notCalculatedYetColour) + " the tiles, without travel times yet." : !wanted ? (heldBack ? "Not calculated: see the note under " + (design ? "“Where from?”." : "Places.") : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight."
+    const swatchOf = (colour) => "<span class=\"swatch\" style=\"background:" + asOnMap(colour) + "\"></span>";
+    writeHtml(note, !state.places.length ? "Choose a place to colour the map. " + swatchOf(SHOWN_COLOURS[NOT_YET_NUMBER]) + " the tiles, without travel times yet." : !wanted ? (heldBack ? "Not calculated: see the note under " + (design ? "“Where from?”." : "Places.") : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight."
       : "Calculating… " + swatchOf(SHOWN_COLOURS[waitingNumber()]) + " not calculated yet." + (regionMap && regionMap.hasOld() ? OLD_COLOURS_TEXT : ""));
     return;
   }
@@ -865,7 +873,7 @@ function renderLegend() {
   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (suitsShown() || secondShown()) parts.shift();                         // the scale with the names says it all
   const range = rangeInForce(), isAnywhere = placeRangesInForce().length || residentsInForce() || townsInForce() || nearInForce();
-  if (filterWords()) parts.unshift("<b>" + escapeText(filterWords().replace(/^./, (letter) => letter.toUpperCase())) + ".</b> <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!isAnywhere && !range.from ? "beyond." : isAnywhere || range.to ? "else." : "quicker."));
+  if (filterWords()) parts.unshift("<b>" + escapeText(filterWords().replace(/^./, (letter) => letter.toUpperCase())) + ".</b> <span class=\"swatch\" style=\"background:" + asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]) + "\"></span> everything " + (!isAnywhere && !range.from ? "beyond." : isAnywhere || range.to ? "else." : "quicker."));
   writeHtml(note, markNames(parts.join(" ")) + (regionMap.hasOld() ? OLD_COLOURS_TEXT : ""));
 }
 
@@ -1312,9 +1320,24 @@ const TRIAL_CODE = {
 const codeAsked = {}, codeHere = new Set();
 const codeOf = (key) => codeAsked[key] || (codeAsked[key] = (TRIAL_CODE[key] ? TRIAL_CODE[key]() : Promise.resolve()).then(() => { codeHere.add(key); }).catch((error) => { setTimeout(() => { delete codeAsked[key]; }, 30000); throw error; }));
 function hasCode(key, then = renderSelection) { if (codeHere.has(key)) return true; if (!codeAsked[key]) codeOf(key).then(then, () => {}); return false; }
-// Trial "night": dark panels and a dimmed map, always or while the device is set to dark.
-const deviceIsDark = matchMedia("(prefers-color-scheme: dark)");
-const showNight = () => document.documentElement.classList.toggle("night", trialChoice("night") === "on" || (trialChoice("night") === "auto" && deviceIsDark.matches));
+// Night colours, a part of the new design: dark panels and a dark map around the tiles while the device is set to dark (nightstyle.js, loaded only then). The tiles keep their colours.
+const deviceIsDark = matchMedia("(prefers-color-scheme: dark)"); let nightColours = null, isNight = false, wantsDaylight = false;
+async function showNight() {
+  if (design && deviceIsDark.matches && !nightColours) try { nightColours = await import("./nightstyle.js"); } catch (error) { return; }      // without it the page stays light
+  if (!wantsDaylight) { const isDark = Boolean(design && deviceIsDark.matches); document.documentElement.classList.toggle("night", isDark); setNight(isDark); }
+}
+function setNight(isDark) {
+  isNight = isDark; if (mapView) mapView.setNight(isDark ? nightColours : null);
+  if (setGreys() && regionMap) { showFilter(); drawHexagons(true); }
+}
+// What leaves the page is light at any hour: the picture and the sheet of paper show the map by day, which stands here for that moment.
+async function byDaylight(act, isWholePage = false) {
+  if (!isNight) return act();
+  wantsDaylight = true; if (isWholePage) document.documentElement.classList.remove("night"); setNight(false);
+  try { await mapView.whenDrawn(); return await act(); } finally { wantsDaylight = false; showNight(); }
+}
+const printPage = () => byDaylight(async () => { const read = new Promise((resolve) => { addEventListener("beforeprint", () => setTimeout(resolve, 500), { once: true }); setTimeout(resolve, 3000); }); print(); await read; }, true);
+addEventListener("keydown", (event) => { if (isNight && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "p") { event.preventDefault(); printPage(); } });
 deviceIsDark.addEventListener("change", showNight);
 // The page may have written its own address over a pasted one before it hears of it (followAddress, while it still starts). What was pasted counts; this listener is the first.
 addEventListener("hashchange", (event) => { const wanted = event.newURL ? new URL(event.newURL).hash : location.hash; if (wanted !== location.hash) history.replaceState(null, "", location.pathname + location.search + wanted); });
@@ -3017,12 +3040,12 @@ function renderEmptyHint(range) {
 }
 function showAllTimes() { state.filterMinutes = state.filterFrom = 0; for (const key of ["residentsFrom", "residentsTo", "townFrom", "townTo", "nearFrom", "nearTo"]) state[key] = 0; for (const place of state.places) delete place.range; setLineBefore([], ""); persist(); setRestColourSoon(); showFilter(); }
 // The colours of the steps that pass at each position of a slider, and the grey over what does not pass.
-const restOfTrack = () => "rgb(" + partsOfColour(SHOWN_COLOURS[ALL_COLOURS.length]).join(" ") + " / 0.82)";
+const restOfTrack = () => isNight ? "rgb(56 59 64 / 0.9)" : "rgb(" + partsOfColour(SHOWN_COLOURS[ALL_COLOURS.length]).join(" ") + " / 0.82)";
 function trackOfChoices(choices) {
   const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
-  return choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")";
+  return choices.length < 2 ? greyNotYet() : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")";
 }
 // The slider of a place stands under its name: the same handles, times and colours as "Show tiles", for this one trip.
 // All of them behind one button, closed at first; what is set keeps working, and the closed button says how many.
@@ -3050,7 +3073,7 @@ function renderPlaceRanges() {
     row.hidden = !showsPlaceRanges || !offersPlaceRanges() || !countedJobOf(place); if (row.hidden) continue;
     const steps = placeSteps(place), range = rangeOfSteps(steps, place.range || noRange), choices = steps ? steps.choices : []; track.classList.toggle("isOff", !steps); for (const input of track.querySelectorAll("input")) input.disabled = !steps;
     if (steps) { const { from, to, last } = steps; setTrack(track, from, to, last, from ? "from " + timeText(choices[from - 1]) : "no shortest time", to < last ? "up to " + timeText(choices[to]) : "no longest time"); }
-    track.style.setProperty("--rest", restOfTrack()); track.style.setProperty("--track", steps ? trackOfChoices(choices) : settings.notCalculatedYetColour); writeText(value, range ? rangeText(range) : "any time");
+    track.style.setProperty("--rest", restOfTrack()); track.style.setProperty("--track", steps ? trackOfChoices(choices) : greyNotYet()); writeText(value, range ? rangeText(range) : "any time");
   }
 }
 // All filters in words, or "": "within 2 h, Köln within 1 h 30".
@@ -3136,9 +3159,9 @@ async function savePicture() {
     const ranges = suitsShown() ? suitNames().map((name, number) => ({ label: inTitle.length === suitNames().length ? inTitle[number].split(",")[0] : wordsToShare(name), borders: [], colours: SUIT_COLOURS[number] })) : [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     // Far out the rings with their names, as on the map; close up the map shows only the traced tile, so the picture writes the names itself.
     dotsAreShared = true; const isRinged = mapView.map.getZoom() < settings.placeDotZoom && await mapView.setPlaceDots(ringsOf(shown, inTitle).filter(Boolean), true);
-    const blob = await makePicture({ map: mapView.map, isRinged, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
+    const blob = await byDaylight(() => makePicture({ map: mapView.map, isRinged, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), title, lines, ranges,
       tileStrength: settings.hexagonOpacity,
-      credits: ["Make a map like this for your own " + (names.length > 1 ? "places" : "place") + ": " + (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), "Estimates from published timetables; made on " + made, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles", sourcesText()] });
+      credits: ["Make a map like this for your own " + (names.length > 1 ? "places" : "place") + ": " + (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), "Estimates from published timetables; made on " + made, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles", sourcesText()] }));
     await handOver(blob, "travel-times.png");
   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; dotsAreShared = false; dotsShown = ""; renderPlaceDots(); }
 }
@@ -3416,7 +3439,7 @@ const NO_BACKGROUND = "The background map is not answering. Everything else work
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
   return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
-    lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
+    lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), print: printPage, hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
 async function start() {
@@ -3442,7 +3465,7 @@ async function start() {
   setUpSearch();
   renderStatus();
 
-  mapView = createMapView("map", {
+  await showNight(); mapView = createMapView("map", {
     onSelect: (latitude, longitude, byRestingFinger, byFinger) => { if (design) design.mapTouched(true); if (tiles && !(byFinger && comesCloser(latitude, longitude))) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { hearLeft(); element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
@@ -3451,6 +3474,7 @@ async function start() {
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
     onBackground: (isAvailable) => { if (!isAvailable) { if (!design || element("finderNote").hidden && !(element("startNote").classList.contains("failure") && !element("startNote").hidden)) showFinderNote(NO_BACKGROUND, true); } else if (finderNoteText === NO_BACKGROUND) showFinderNote(""); },
   });
+  setNight(isNight);
   setUpWalk();
   element("mapWordsButton").onclick = () => { wordsAreWanted = true; wordsAbout = ""; renderWordsSoon(); element("mapWordsText").focus(); };
   // A finger that rests reads the times (slide.js). Zoomed in, the tile that is read is outlined, because the finger covers it.

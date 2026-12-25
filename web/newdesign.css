@@ -1,6 +1,8 @@
 /* Trial "newdesign" (newdesign.js): loaded only while it is on; the looks are those of the agreed model. Phones: panel from below, legend on it. Laptops: a bar on the left. */
 .newDesign { --side-width: 318px; --nd-covered: 0px; --nd-line: #e7e5de; --nd-edge: #dcdad3; --nd-soft: #52514e; --nd-tab: #e6e5e1; --nd-lit: #dfeafa; --nd-card: #fff; }
-.newDesign.night { --nd-line: #383b40; --nd-edge: #4a4e54; --nd-soft: #b9b7b0; --nd-tab: #33373c; --nd-lit: #26384f; --nd-card: #26292d; }
+.newDesign.night { --nd-line: #383b40; --nd-edge: #4a4e54; --nd-soft: #b9b7b0; --nd-tab: #33373c; --nd-lit: #26384f; --nd-card: #26292d; --nd-blue: var(--accent); --link: var(--accent); }
+.newDesign.night :is(.whenDays, .whenPresets, .whenSpreads) button.on, .newDesign.night .whenRoll .middle, .newDesign.night .hourButtons button.on { background: #2f6db8; border-color: #2f6db8; } .newDesign.night .whenSheet .whenPresets button:is(.on, .isNamed) { background: var(--surface); }
+.newDesign.night #finderNote { border: 1px solid var(--nd-edge); }
 .newDesign :is(#panelHeader, #panelBody, #meetingHint, #placesHint, #levelHint, #legendGrey, .placeBadge, #weightsHint, #listsRow, #aloneSwitch, .maplibregl-ctrl-attrib) { display: none; }
 .nd-short { display: none; }
 .newDesign button { letter-spacing: -0.01em; }

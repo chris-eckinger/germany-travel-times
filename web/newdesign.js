@@ -53,7 +53,7 @@ export async function createDesign(page) {
 
   // Behind "⋯": what is rarely needed, one part at a time. The parts look as they did.
   const parts = { countries: ["Countries", element("countriesSection")], stored: ["Stored results", element("calculationsSection")], trials: ["Trials", element("trialSection")], about: ["Sources and about", element("aboutSection")] }, partButtons = {}, partBoxes = {}, chips = make("div", "nd-chips");
-  chips.append(button(HEADINGS.gaps, () => show("gaps")), button("Print", () => { show(""); print(); }));
+  chips.append(button(HEADINGS.gaps, () => show("gaps")), button("Print", () => { show(""); page.print(); }));
   const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; for (const name of Object.keys(parts)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
   rest.append(partArea);
   for (const [key, [name, section]] of Object.entries(parts)) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); }
