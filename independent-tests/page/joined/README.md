@@ -17,3 +17,13 @@ The scripts expect `serve.js` of `checks/site/` beside them.
 
 A false alarm of mine: with a mouse on an emulated phone the map can think it is still being dragged, and the page then waits.
 With touch gestures it always finished.
+
+## 5986d5db (a held map counts as at rest after three seconds)
+
+| Point | Result |
+|---|---|
+| The case of the false alarm, mouse on an emulated phone | 9 of 9 finish (stuck before) |
+| The same with touch gestures | 6 of 6 finish |
+| Finger held for 5 seconds, then dragged on, while it calculates | the map follows, the calculation finishes, 3 of 3 |
+| Copied list of towns | its first line names start, day, ticket and longer changes |
+| Page against the full search, laptop, Mon–Thu, both directions | 1,220 pairs x 24 hours, no difference |
