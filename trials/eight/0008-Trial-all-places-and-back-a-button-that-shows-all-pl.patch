@@ -1,0 +1,98 @@
+From 2a2a5a7e672c138afae9f1f4d1fbc67b4fc6b754 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:15:09 +0000
+Subject: [PATCH 8/8] Trial: all places and back, a button that shows all
+ places and leads back to the view
+
+---
+ web/main.js       | 32 +++++++++++++++++++++++++++++++-
+ web/settings.js   |  1 +
+ web/style.css     |  3 +++
+ web/trialguide.js |  1 +
+ 4 files changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/web/main.js b/web/main.js
+index eff03820..5a779928 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1320,7 +1320,7 @@ function renderMarkers() {
+   mapView.setGroundIsGrey(trialChoice("ground") === "grey");
+   document.body.classList.toggle("loudMainTime", trialChoice("cardtime") === "large"); document.body.classList.toggle("cardOnMap", trialChoice("card") === "map"); document.body.classList.toggle("shortCard", isShortCard());
+   document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
+-  renderPlaceDots();
++  renderPlaceDots(); renderOverview();
+ }
+ function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) example = null; persist(); renderExample(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+ 
+@@ -1817,6 +1817,36 @@ function addSelectionAsPlace() {
+ // Trial "opening": a single place is shown closer, in the middle. In the wide view the land around a small town is nearly all one colour.
+ const opensCloser = (places) => trialChoice("opening") === "closer" && places.length === 1, zoomOfOnePlace = () => (narrowScreen.matches ? settings.zoomOfOnePlaceOnPhones : settings.zoomOfOnePlace);
+ const showPlaces = (padding, duration) => mapView.map.fitBounds(placesBounds(), { padding, maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration });
++// Trial "overview": a button under + and − shows all places while one of them is out of view; the next tap brings back exactly the view from before. That way back ends
++// as soon as the map is moved in any other way.
++let viewBefore = null, overviewButton = null, isOverviewMove = false;
++const OVERVIEW_SIGNS = { all: '<path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/><circle cx="6.5" cy="7" r="1" fill="currentColor"/><circle cx="11.5" cy="11" r="1" fill="currentColor"/>', back: '<path d="M7 3 3 7l4 4"/><path d="M3 7h7a4 4 0 0 1 0 8H7"/>' };
++// The part of the map that is free of the card and the colours, as room to its edges: { top, bottom, left, right }.
++function roomAround() {
++  const frame = mapView.map.getContainer().getBoundingClientRect(), room = { top: 40, bottom: 40, left: 40, right: 60 }; if (!narrowScreen.matches) return room;
++  const covers = [element("finder"), element("selectionCard")].filter((one) => one.checkVisibility()).map((one) => one.getBoundingClientRect().bottom - frame.top), top = Math.max(0, ...covers) + 24, bottom = frame.bottom - element("legend").getBoundingClientRect().top + 24;
++  return frame.height - top - bottom > 90 ? { top, bottom, left: 30, right: 60 } : room;
++}
++function toOverviewAndBack() {
++  const { map } = mapView, duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
++  if (viewBefore) { const view = viewBefore; viewBefore = null; map.easeTo({ ...view, duration }); return; }
++  const view = { center: map.getCenter(), zoom: map.getZoom() };
++  isOverviewMove = true; showPlaces(roomAround(), duration); isOverviewMove = false; viewBefore = view; renderOverview();
++}
++function renderOverview() {
++  if (!mapView) return;
++  if (!overviewButton) {
++    if (trialChoice("overview") !== "on") return;
++    const { map } = mapView, box = document.createElement("div"); overviewButton = document.createElement("button"); overviewButton.type = "button"; overviewButton.id = "overviewButton"; overviewButton.onclick = toOverviewAndBack;
++    box.className = "maplibregl-ctrl maplibregl-ctrl-group"; box.append(overviewButton); map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
++    map.on("movestart", () => { if (!isOverviewMove) viewBefore = null; }); map.on("moveend", renderOverview);
++  }
++  const { map } = mapView, { clientWidth, clientHeight } = map.getContainer(); if (!state.places.length || trialChoice("overview") !== "on") viewBefore = null;
++  const isOut = state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile), { x, y } = map.project([longitude / 1e7, latitude / 1e7]); return x < 0 || y < 0 || x > clientWidth || y > clientHeight; });
++  overviewButton.hidden = overviewButton.parentElement.hidden = trialChoice("overview") !== "on" || (!viewBefore && !isOut);
++  const label = viewBefore ? "Back to where you were" : state.places.length === 1 ? "Show your place" : "Show all your places"; if (overviewButton.title === label) return;
++  overviewButton.title = label; overviewButton.setAttribute("aria-label", label); overviewButton.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + OVERVIEW_SIGNS[viewBefore ? "back" : "all"] + "</svg>";
++}
+ function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
+ 
+ let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
+diff --git a/web/settings.js b/web/settings.js
+index fd10708f..5ff7f504 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -260,6 +260,7 @@ export const TRIALS = [
+   { key: "nearest", label: "Quickest place", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A third choice beside “Longest trip”" }], default: "off", look: "Choose “Quickest place”: only the quickest of your places counts, as for airports. Lines part their areas." },
+   { key: "whom", label: "Quicker for everybody?", options: [{ key: "off", label: "Only on average, as now" }, { key: "on", label: "Grey where one place loses" }], default: "off", look: "Tap a town, press “Where is it quicker than here?”: grey is quicker on average, but much longer for one place." },
+   { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
++  { key: "overview", label: "All places and back", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under + and −" }], default: "off", look: "Zoom in until a place is out of view: a button under + and − shows all your places, and then leads back." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index 0614417e..4b60fb30 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -414,3 +414,6 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ #dayRow:not([hidden]) { display: flex; }
+ #dayRow[hidden] { display: none; }
+ #daySlider { --track: linear-gradient(to right, #fff 0 4%, #c9c8c3 4% 10%, #ececea 14% 74%, #b5b4af 80%, #5d5c58 84% 100%); }
++/* ON TRIAL (overview) */
++#overviewButton { display: grid; place-items: center; color: #333; }
++html.night #overviewButton { color: #e8e7e3; }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index b702dc85..0cbdff4d 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -63,6 +63,7 @@ export const GUIDES = {
+   nearest: { places: THREE, set: { across: "quickest" }, point: "#acrossSwitch", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+   whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], point: "#compareButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+   day: { places: ["Tübingen"], point: "#dayRow", needs: { least: 1 } },
++  overview: { places: TWO, centre: [9.4896, 51.3183], zoom: 10.5, point: "#overviewButton", needs: { least: 1 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 

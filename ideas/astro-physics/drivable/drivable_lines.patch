@@ -1,0 +1,51 @@
+--- a/prep/drivable_lines.py	2026-12-24 05:07:09.384397398 +0000
++++ b/prep/drivable_lines.py	2026-12-24 05:07:09.385492365 +0000
+@@ -43,7 +43,7 @@
+     with gzip.open(f"{built}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as handle:
+         lines = ["/".join(row.split("\t")[1:4:2]) for row in handle.read().rstrip("\n").split("\n")[1:]]
+     assert len(lines) == len(day["trip_hops"]) and not len(day["mismatch_hop"])
+-    begins, ride, changed, found, slowest = np.r_[0, np.cumsum(day["trip_hops"].astype(np.int64))], day["hop_ride"].copy(), [], {}, {}
++    begins, ride, changed, found, dwell = np.r_[0, np.cumsum(day["trip_hops"].astype(np.int64))], day["hop_ride"].copy(), [], {}, day["hop_dwell"].copy()
+     for trip, line in enumerate(lines):
+         if line not in settings["spread"] and line not in settings["whole"]:
+             continue
+@@ -58,23 +58,24 @@
+             arrives.append(clock)
+         if not (any((start + second) % 60 for second in arrives) if line in settings["spread"] else sum(ways) * 3600 > clock * LISTED_KMH):
+             continue
+-        now, left, new = leaves[0], leaves[0], []                  # now: to the second; left: as written
++        now, left, new, late, stays = leaves[0], leaves[0], [], 0, waits[:1]                  # now: to the second; left: as written
+         for number, way in enumerate(ways):
+             now += way / LISTED_DRIVES_KMH * 3600
+             arrive = math.ceil((start + now) / 60 - 1e-6) * 60 - start if now > arrives[number] else arrives[number]
+             now = max(now, arrives[number])
+             new.append(arrive - left)
++            late = max(late, arrive - arrives[number])
+             if number + 1 < len(ways):
+                 now, left = max(now, leaves[number + 1]), max(arrive, leaves[number + 1])
+                 assert left == arrive or waits[number + 1], "a wait where there was none"
+-                assert not waits[number + 1], "a trip with a wait on the way: not foreseen"
++                stays.append(left - arrive)                         # what is left of a wait on the way: nobody leaves earlier than written
+         assert min(new) >= 0
+-        if max(np.cumsum(new) - np.cumsum(rides)) <= 60:            # drivable already; only the rounding to minutes would move it again
++        if late <= 60:            # drivable already; only the rounding to minutes would move it again
+             continue
+-        ride[hops.start:hops.stop] = new
++        ride[hops.start:hops.stop], dwell[hops.start:hops.stop] = new, stays
+         changed.append(trip)
+-        found.setdefault(line, []).append((round(sum(ways)), clock // 60, sum(new) // 60))
+-    return header, day, ride, changed, found
++        found.setdefault(line, []).append((round(sum(ways)), clock // 60, (sum(new) + sum(stays)) // 60))
++    return header, day, (ride, dwell), changed, found
+ 
+ 
+ def made_for(path):
+@@ -103,7 +104,7 @@
+ for kind, (header, day, ride, changed, found) in results.items():
+     before = content_hash(day_path(kind))
+     if changed:
+-        write_container(day_path(kind), "service-day", {**day, "hop_ride": ride.astype(day["hop_ride"].dtype)}, bool(header["compression"]),
++        write_container(day_path(kind), "service-day", {**day, "hop_ride": ride[0].astype(day["hop_ride"].dtype), "hop_dwell": ride[1].astype(day["hop_dwell"].dtype)}, bool(header["compression"]),
+                         **{name: value for name, value in header.items() if name not in ("content", "compression")})
+     record[kind] = {"before": before, "after": content_hash(day_path(kind)), "trips": len(changed)}
+     print(f"{kind}: {len(changed)} trips, {before} -> {record[kind]['after']}")

@@ -1,0 +1,157 @@
+diff --git a/checks/site/printing_check.js b/checks/site/printing_check.js
+new file mode 100644
+index 00000000..cfd8e136
+--- /dev/null
++++ b/checks/site/printing_check.js
+@@ -0,0 +1,35 @@
++// Printing: node checks/site/printing_check.js [site folder] [page inside it, e.g. trial/] [folder for the PDFs]
++// Laptop and phone size, one place and a list of 49; A4 upright and sideways each. Looks at the sheet, then at the page after it.
++const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
++const [folder = "site", inside = "", out = ""] = process.argv.slice(2), TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
++let failed = 0; const check = (name, isRight, more = "") => { if (!isRight) failed++; console.log((isRight ? "ok      " : "FAILED  ") + name + (more ? "  " + more : "")); };
++(async () => {
++  const server = http.createServer((ask, answer) => { const file = path.join(folder, decodeURIComponent(new URL(ask.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(file, (error, data) => { answer.writeHead(error ? 404 : 200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }); answer.end(error ? "" : data); }); }).listen(0);
++  await new Promise((resolve) => server.once("listening", resolve)); const browser = await chromium.launch(), home = `http://127.0.0.1:${server.address().port}/${inside}`;
++  const lists = JSON.parse(fs.readFileSync(path.join(folder, inside, "lists.json"))).lists, long = lists.find((one) => one.places.length >= 45);
++  for (const [size, width, height] of [["laptop", 1280, 800], ["phone", 390, 844]]) for (const count of [1, long.places.length]) {
++    const name = `${size}, ${count === 1 ? "1 place" : count + " places"}`, context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage(), errors = []; page.on("pageerror", (error) => errors.push(error.message));
++    await page.goto(home); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 180000 });
++    if (count === 1) { await page.fill("#searchInput", "Frankfurt Hbf"); await page.waitForSelector(".searchResult"); await page.click(".searchResult"); await page.waitForSelector("#addPlaceButton:visible"); await page.click("#addPlaceButton"); }
++    else { const find = (title) => [...document.querySelectorAll("#listSelect option")].find((one) => one.textContent.includes(title)); await page.waitForFunction(find, long.name, { timeout: 30000 }).catch(() => {});
++      const value = await page.evaluate((title) => { const all = [...document.querySelectorAll("#listSelect option")]; return (all.find((one) => one.textContent.includes(title)) || { value: "?" + all.map((one) => one.textContent) }).value; }, long.name); if (value.startsWith("?")) throw new Error("no such list: " + value);
++      await page.evaluate((chosen) => { const box = document.getElementById("listSelect"); box.value = chosen; box.dispatchEvent(new Event("change")); }, value); }
++    await page.waitForFunction((n) => germanyTravelTimes.state.places.length === n, count, { timeout: 30000 });
++    await page.pdf({ format: "A4" }); const early = await page.evaluate(() => [germanyTravelTimes.isComplete(), document.getElementById("printSheet").textContent.includes("still being calculated")]); check(name + ": unfinished map says so", early[0] || early[1], early[0] ? "(was finished already)" : "");
++    await page.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 420000, polling: 500 }); await page.waitForTimeout(2500);
++    const looks = () => page.evaluate(() => { const G = germanyTravelTimes, c = G.map.getCenter(); return JSON.stringify([G.pictureMark(), c.lng, c.lat, G.map.getZoom(), G.map.getCanvas().width, G.map.getCanvas().height, document.getElementById("legend").innerText, document.getElementById("statusLine").textContent, Object.keys(localStorage).sort().map((k) => [k, localStorage[k]])]); });
++    const before = await looks(), shot = await page.locator("#map").screenshot();
++    for (const landscape of [false, true]) {
++      const pdf = await page.pdf({ format: "A4", landscape }); if (out) fs.writeFileSync(path.join(out, `${size}-${count}-${landscape ? "sideways" : "upright"}.pdf`), pdf);
++      const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; check(`${name}, ${landscape ? "sideways" : "upright"}: one sheet`, pages === 1, pages + "");
++    }
++    const sheet = await page.evaluate(() => { const box = document.getElementById("printSheet"), c = box.querySelector("canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, seen = new Set(); let empty = 0, all = 0; for (let i = 0; i < d.length; i += 4 * 97) { all++; if (!d[i + 3]) empty++; else seen.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); } return { empty: empty / all, colours: seen.size, text: box.innerText || box.textContent, shown: getComputedStyle(box).display }; });
++    check(name + ": the map is on it", sheet.empty < 0.01 && sheet.colours > 20, `${(sheet.empty * 100).toFixed(1)}% empty, ${sheet.colours} colours`); check(name + ": no sentence about an unfinished map", !sheet.text.includes("still being calculated")); check(name + ": not to be seen on the screen", sheet.shown === "none");
++    await page.waitForTimeout(1000); const now = await looks(); check(name + ": the page is as before", now === before, now === before ? "" : (() => { const [a, b] = [before, now].map((one) => JSON.parse(one)); return a.map((one, i) => (JSON.stringify(one) === JSON.stringify(b[i]) ? "" : JSON.stringify(one).slice(0, 300) + " -> " + JSON.stringify(b[i]).slice(0, 300))).filter(Boolean).join("; "); })()); const later = await page.locator("#map").screenshot(); const differ = await page.evaluate(async ([a, b]) => { const read = async (one) => { const picture = new Image(); picture.src = "data:image/png;base64," + one; await picture.decode(); const c = document.createElement("canvas"); c.width = picture.width; c.height = picture.height; const pen = c.getContext("2d"); pen.drawImage(picture, 0, 0); return pen.getImageData(0, 0, c.width, c.height).data; }, [x, y] = [await read(a), await read(b)]; let count = x.length === y.length ? 0 : 1e9; for (let i = 0; i < x.length; i += 4) if (Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2])) > 12) count++; return count; }, [shot.toString("base64"), later.toString("base64")]); check(name + ": the picture on the screen is the same", differ <= 20, differ + " points differ"); if (out && !shot.equals(later)) { fs.writeFileSync(path.join(out, `${size}-${count}-before.png`), shot); fs.writeFileSync(path.join(out, `${size}-${count}-after.png`), later); }
++    const box = await page.locator("#map").boundingBox(); await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.3); await page.waitForSelector("#selectionCard:visible", { timeout: 10000 }).catch(() => {});
++    const after = await page.evaluate(() => [document.getElementById("printSheet").childElementCount, !document.getElementById("selectionCard").hidden]); check(name + ": a tap clears the sheet and opens the card", after[0] === 0 && after[1]);
++    await page.waitForTimeout(1500); const pdf = await page.pdf({ format: "A4", landscape: true }); if (out) fs.writeFileSync(path.join(out, `${size}-${count}-card.pdf`), pdf); check(name + ", sideways with an open card: one sheet", (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length === 1);
++    check(name + ": no error", !errors.length, errors.join(" | ")); await context.close();
++  }
++  await browser.close(); server.close(); console.log(failed ? failed + " FAILED" : "all right"); process.exit(failed ? 1 : 0);
++})();
+diff --git a/web/README.md b/web/README.md
+index d0378552..6f2f4a6a 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -67,6 +67,7 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
+ - **Back to an earlier view:** the colours of the last four views stay in memory (`recentPictures` in `main.js`, one byte per tile each) and are shown at once, while the values are read back. A result that still waits to be packed is read from memory (`held` in `storage.js`). On a phone, where one worker packs and reads, reading goes first: a worker that only packs single results is ended, and the packing is done afterwards (`makeWay`). Phone size, one place, going back while the newer result is being packed: values after 2.7 s instead of 12.7 s, colours after 0.2 s; a few seconds later, 2.3 s and 0.3 s. With several places the sums of a list are not put off, so there the values can still take over ten seconds while the colours are there within half a second.
+ - **Direct links to the ready-made lists:** the part of the address after `#` names the list and the view: `#list=esn-east&direction=to&day=saturday&ticket=deutschlandticket&daypart=morning`. Only `list` is needed; a part left out means the standard (from the places, weekday, all connections, whole day); parts the page does not know are ignored, so later versions can add some. A list's link name is its name in small letters with hyphens (`linkNameFromListName`), or the short one in `listLinkNames` of `settings.js`; both open it. `openLinkedList` runs at the start, before anything is calculated, and on `hashchange`; `followAddress` keeps the address in step: the link while a ready-made list is loaded unchanged, nothing after an edit. A daypart travels only if it is one of the standard four, unchanged. The browser does not send this part of the address to any server.
+ - **Tile sets:** `loadTiles(manifest, progress, tileSet)` in `tiles.js`. "mixed" is the page's own: the coarse tiles (H3 resolution 8) without those where at least `manifest.finer_tiles.least_residents` people live, plus the seven fine children (resolution 9) of each of those (`loadMixedTiles`, `mergeInTreeOrder`). The tiles stand in the order of the hexagon tree, so the tiles of one coarser hexagon stay neighbours (the previews and the compact layout rely on that); `tiles.isFine` says which tiles are fine and `tiles.sortedNumbers` finds a tile by its id. `tileAt` looks for the fine tile at a point first. "coarse" is the coarse tiles alone, for devices short of memory (`chooseTileSet` in `main.js`): an exact part of the mixed set, since the middle child of a tile has the tile's point and walks; `tiles.mixedNumbers` says which tile of the mixed set each is, and with it `decodeSums` reads the site's ready-made list files (made for the mixed set) there too. Results of the coarse set carry its name (`keyOf` in `calculations.js`). Places are kept in the browser as the id of the coarse tile plus the point (`keptPlace`, `tileOfKept`), which both sets read. In the mixed set the stamps of the zoomed-out picture come in two sizes (`paintStamps`), and the zoomed-in picture is painted in three layers (`drawHexagons`).
++- **On paper (`printing.js`, "On paper" in `style.css`):** the browser throws the map's picture away once it is on the screen, so printing gave a white hole. At `beforeprint` the map is drawn once more and copied onto a sheet of its own, with the places, a scale, the legend and the open card. While printing the map keeps its size, otherwise it takes the paper for a new window and loads other tiles. Checked by `checks/site/printing_check.js` (Chromium only; Firefox, Safari and a real printer were not tried).
+ - **Trials:** for things the owner wants to compare before deciding. Those running now follow below. To add one: (1) an entry in `TRIALS` in `settings.js`, `{ key, label, options: [{ key, label }], default }`, where `default` is the option that is the page's own setting; (2) where the code decides, ask `trialChoice(key)` (`main.js`). That is all: the switch appears in the section "Trials", only when the address carries `trials` (`#trials=1`, or `#list=esn-east&trials=1`); a choice stands in the address (`&key=option`) and survives a reload; "Copy link" never carries it; without `trials`, and for parts that name no trial or option, the default applies. A choice repaints the map; a trial that needs more than that (other data, say) reloads the page from its own code. To end one: put the winner into the settings, remove the entry and the `trialChoice` call, and note it in `DECISIONS.md`. The checks try the mechanism with a made-up trial (`runTileSets` in `checks/site/site_check.js`).
+ - **All countries on (the standard):** no tick boxes; the start view holds all countries; `overview.json` (rough outlines, `trials/overview/build_overview.js`) draws every country in the same grey while tiles load; "Countries" says where timetables have known gaps (`coverage.js`, one sentence per country, also in the card of a tile there); "D-Ticket only" shows when a place lies where the ticket counts. A computer that reports 32 GB or more loads every country at the start (`holdsAllCountries`), unless the visitor had switched all of them off. Countries that no link joins to a place are grey (`tileRangesApart`). Other devices load the countries chosen or loaded before, those with a place, and for up to 6 places those within 50 km of one, as far as the memory limit allows (`keysNearby`, `megabyteLimit`); what is not loaded stays paler, and a tap offers to load it. Beyond the memory limit the page asks once. Countries that would exceed the engine's limits stay away, largest first, never one with a place. Another way of loading only has to call `setCountryState(keys, "waiting" | "ready" | "drawn")`. The way back for one round: `#trials=1&everywhere=off` brings the tick boxes. Check: `node checks/site/everywhere_check.js`.
+ - **Time filter:** on phones it stands on the map, under the colours (`placeFilter` in `main.js`), on wider screens in the panel.
+diff --git a/web/main.js b/web/main.js
+index 62064e26..d7321529 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -13,6 +13,7 @@ import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "
+ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+ import { search, loadStations, loadTrainStations, placeNameOf } from "./search.js";
+ import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
++import { setUpPrinting } from "./printing.js";
+ 
+ const element = (identifier) => document.getElementById(identifier);
+ const DEFAULT_DAYPARTS = [
+@@ -1981,6 +1982,7 @@ async function start() {
+   addressFollows = true; renderLists();
+   listsLoaded.then(() => renderLists());
+   refreshValues();
++  setUpPrinting({ mapView, places: () => state.places.map((place) => ({ name: place.name, latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7 })), isComplete: () => regionMap.state.isDone && !refreshWaits });
+   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
+     isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
+     tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds,
+diff --git a/web/printing.js b/web/printing.js
+new file mode 100644
+index 00000000..7e613cab
+--- /dev/null
++++ b/web/printing.js
+@@ -0,0 +1,48 @@
++// A sheet of paper with the map on it. Nothing happens until the browser says that printing begins ("Save as PDF" included).
++// The browser throws the picture of the map away once it is on the screen, so a printer would find a white hole. The map is drawn once more here and
++// copied in the same moment. What the sheet looks like: "On paper" in style.css, which also hides everything else while printing.
++
++const PLACES_NAMED = 60, DOT = 8, SMALL_DOT = 6.5, MANY = 12;
++
++// page: { mapView, places(), isComplete(), title() }
++export function setUpPrinting(page) {
++  const sheet = document.createElement("div"); sheet.id = "printSheet"; sheet.setAttribute("aria-hidden", "true"); document.body.append(sheet);
++  const add = (tag, text, name) => { const one = document.createElement(tag); if (text) one.textContent = text; if (name) one.className = name; sheet.append(one); return one; };
++  const clear = () => sheet.replaceChildren();
++
++  function drawMap(places) {
++    const map = page.mapView.map; map.redraw();
++    const from = map.getCanvas(), box = from.getBoundingClientRect(), copy = add("canvas"), pen = copy.getContext("2d");
++    copy.width = from.width; copy.height = from.height; pen.drawImage(from, 0, 0); pen.scale(from.width / box.width, from.height / box.height);
++    pen.strokeStyle = "#999"; pen.lineWidth = 2; pen.strokeRect(0, 0, box.width, box.height);                    // the frame: around the element it would stand a little off in Chromium
++    pen.textAlign = "center"; const radius = places.length > MANY ? SMALL_DOT : DOT;
++    places.forEach((place, index) => {
++      const spot = map.project([place.longitude, place.latitude]); if (spot.x < 0 || spot.y < 0 || spot.x > box.width || spot.y > box.height) return;
++      pen.beginPath(); pen.arc(spot.x, spot.y, radius, 0, 7); pen.fillStyle = "#0b0b0b"; pen.fill(); pen.strokeStyle = "#fff"; pen.lineWidth = 1.5; pen.stroke();
++      pen.fillStyle = "#fff"; pen.font = "bold " + (radius + 2) + "px sans-serif"; pen.fillText(String(index + 1), spot.x, spot.y + radius * 0.45);
++    });
++    // The page's scale stands beside the picture and is hidden on phones, so the sheet gets its own: the longest round length up to 110 points.
++    const y = box.height - 14, metres = map.unproject([box.width / 2, y]).distanceTo(map.unproject([box.width / 2 + 100, y])) / 100;
++    const long = [1, 2, 5].flatMap((one) => [1, 10, 100, 1000, 1e4, 1e5, 1e6].map((ten) => one * ten)).filter((one) => one / metres <= 110).sort((a, b) => b - a)[0]; if (!long) return;
++    const width = long / metres, x = box.width - width - 14; pen.textAlign = "left";
++    pen.fillStyle = "rgba(255, 255, 255, 0.85)"; pen.fillRect(x - 5, y - 19, width + 10, 26); pen.strokeStyle = pen.fillStyle = "#222"; pen.lineWidth = 2;
++    pen.beginPath(); pen.moveTo(x, y - 5); pen.lineTo(x, y); pen.lineTo(x + width, y); pen.lineTo(x + width, y - 5); pen.stroke(); pen.font = "11px sans-serif"; pen.fillText(long < 1000 ? long + " m" : long / 1000 + " km", x + 4, y - 6);
++  }
++
++  // The map keeps its size while printing: it would take the size of the paper for a new window and load other tiles.
++  const holder = page.mapView.map.getContainer(), hold = () => { const box = holder.getBoundingClientRect(); holder.style.setProperty("--print-width", box.width + "px"); holder.style.setProperty("--print-height", box.height + "px"); };
++
++  addEventListener("beforeprint", () => {
++    clear(); hold();
++    const places = page.places(), text = (id) => { const one = document.getElementById(id); return one && !one.closest("[hidden]") ? one.innerText.trim().replace(/\s*\n\s*/g, " · ") : ""; };
++    add("h1", document.getElementById("legendTitle").textContent || "Travel Times");
++    if (places.length) add("p", places.slice(0, PLACES_NAMED).map((place, index) => (index + 1) + " " + place.name).join(", ") + (places.length > PLACES_NAMED ? " and " + (places.length - PLACES_NAMED) + " more" : ""), places.length > MANY ? "sheetSmall" : "");
++    if (places.length && !page.isComplete()) add("p", "Printed while the map was still being calculated: some tiles are missing or not final.");
++    drawMap(places);
++    const legend = document.getElementById("legend").cloneNode(true); for (const one of legend.querySelectorAll("#legendTitle, #legendCredits, .filterRow")) one.remove(); sheet.append(legend);
++    const spot = text("selectionName"), times = text("selectionValues"); if (spot || times) add("p", [spot, times].filter(Boolean).join(": "));
++    add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · timetables and all sources: see the page.", "sheetSmall");
++    // Not at "afterprint": some browsers send it before they have read the sheet.
++    addEventListener("pointerdown", clear, { once: true, capture: true });
++  });
++}
+diff --git a/web/style.css b/web/style.css
+index 516260e9..1e7007c3 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -296,3 +296,25 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ #legendFront { font-size: 12px; margin-top: 4px; }
+ #legendFront span { display: inline-block; width: 22px; height: 0; border-top: 3px solid #0b0b0b; box-shadow: 0 0 0 1.5px #fff; vertical-align: middle; margin-right: 4px; }
+ #legendFront.noLine span { display: none; }
++/* On paper (printing.js) */
++#printSheet { display: none; }
++@media print {
++  @page { margin: 12mm; }
++  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
++  body > *:not(#printSheet, #map) { display: none !important; }
++  #map { position: fixed !important; inset: 0 auto auto 0 !important; width: var(--print-width) !important; height: var(--print-height) !important; opacity: 0; visibility: hidden; z-index: -1; }
++  #map * { visibility: hidden !important; }
++  #printSheet { --ink: #0b0b0b; --ink2: #52514e; --muted: #6f6d68; --border: rgba(11, 11, 11, 0.14); display: block; color: #0b0b0b; font-size: 10pt; line-height: 1.35; }
++  #printSheet, #printSheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; filter: none !important; }
++  #printSheet h1 { font-size: 15pt; margin: 0 0 1mm; }
++  #printSheet p { margin: 0 0 2mm; }
++  #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
++  #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
++  #printSheet #legendNote { display: block; }
++  #printSheet .sheetSmall { font-size: 8pt; color: #444; }
++}
++@media print and (orientation: landscape) {   /* the words beside the map */
++  #printSheet { display: grid; grid-template-columns: fit-content(190mm) minmax(66mm, 1fr); grid-auto-rows: max-content; column-gap: 6mm; }
++  #printSheet > * { grid-column: 2; min-width: 0; }
++  #printSheet canvas { grid-column: 1; grid-row: 1 / span 12; max-width: 190mm; max-height: 88vh; margin: 0; }
++}

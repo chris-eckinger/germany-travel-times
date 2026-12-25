@@ -1,0 +1,160 @@
+From 25f8ddcf1952a32b426803e9218c2f28e887fd05 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:14:02 +0000
+Subject: [PATCH 7/8] Trial: slide through the day, a slider for the hour of
+ leaving
+
+---
+ checks/site/trial_guide_check.js |  2 +-
+ web/index.html                   |  1 +
+ web/main.js                      | 46 +++++++++++++++++++++++++++-----
+ web/settings.js                  |  1 +
+ web/style.css                    |  4 +++
+ web/trialguide.js                |  1 +
+ 6 files changed, 47 insertions(+), 8 deletions(-)
+
+diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
+index ca013ffd..c913027d 100644
+--- a/checks/site/trial_guide_check.js
++++ b/checks/site/trial_guide_check.js
+@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
+ const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
+ // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
+ const WORDS = { fairness: ["#selectionValues", /fair/i], where: ["#selectionValues", /km .* of|in or near/], changes: ["#selectionValues", /tapped before.*(less|more|same)/], wait: ["#selectionValues", /if you check the timetable/], before: ["#legendBefore", /Mon–Thu, within 1 h/], front: ["#legendFront", /equally long/],
+-  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], hours: [".hoursChart", /Good hours to leave/], rhythm: ["#tripLines", /every (hour|two hours)/], nearest: ["#legend", /the quickest of/], picture: ["#pictureButton", /picture/] };
++  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], hours: [".hoursChart", /Good hours to leave/], rhythm: ["#tripLines", /every (hour|two hours)/], nearest: ["#legend", /the quickest of/], day: ["#dayRow", /Leaving/], picture: ["#pictureButton", /picture/] };
+ (async () => {
+   const server = await serve(path.resolve(site)), browser = await chromium.launch(), isPhone = size === "phone", errors = [];
+   const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));
+diff --git a/web/index.html b/web/index.html
+index beb9405d..8ec77020 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -158,6 +158,7 @@
+         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
+         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
+         <label class="filterRow isEmpty"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
++        <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
+       </section>
+       <section id="countriesSection" hidden>
+         <h2>Countries</h2>
+diff --git a/web/main.js b/web/main.js
+index ffb006c4..eff03820 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -70,9 +70,40 @@ function startNow() {
+   state.dayparts = [...state.dayparts, { name: "leaving " + hour + ":00\u2013" + (hour + 1) + ":00", hours: [hour], weight: 1, isNow: true }];
+   state.activeDaypart = state.dayparts.length - 1; state.kindOfDay = kindOfDay;
+ }
++// Trial "day": a slider under the colours goes through the day, an hour at a step from 4:00 to 3:00 in the night; at its left end stands the whole day again. It is a part of
++// the day for the moment, like "Now", and nothing of it is kept. The hours are those of the clock at the places; where that is not one clock, or not the start, the page's own.
++const FIRST_HOUR_OF_SLIDER = 4; let hourWanted = null, hourTimer = 0;
++const slidPart = () => { const part = nowPart(); return part && part.isSlid ? part : null; };
++function clockOfSlider() {
++  const shifts = new Set(state.places.map((place) => clockShiftAt(place.tile))); if (shifts.size === 1 && (state.direction === "from" || shifts.has(0))) return { shift: [...shifts][0], text: "" };
++  return { shift: 0, text: " (Central European Time)" };
++}
++function slideTo(step) {
++  const before = slidPart(), from = before ? beforeNow : { kindOfDay: state.kindOfDay, activeDaypart: nowPart() ? beforeNow.activeDaypart : state.activeDaypart }; endNow(true);
++  if (step) {
++    const { shift, text } = clockOfSlider(), local = (FIRST_HOUR_OF_SLIDER + step - 1) % 24, hour = (local - shift + 24) % 24;
++    beforeNow = { ...from, kindOfDay: state.kindOfDay };
++    state.dayparts = [...state.dayparts, { name: "leaving " + local + ":00\u2013" + (local + 1) + ":00" + text, hours: [hour], weight: 1, isNow: true, isSlid: true, step }]; state.activeDaypart = state.dayparts.length - 1;
++  }
++  renderDayparts(); refreshValues(); renderDaySlider();
++}
++// While a finger slides, the map takes the latest hour as soon as it has finished the one before; the words beside the slider follow at once.
++function slideSoon() {
++  clearTimeout(hourTimer); if (hourWanted === null) return;
++  const { step, at } = hourWanted; if (regionMap.isComplete() || performance.now() - at > 1000) { hourWanted = null; slideTo(step); return; }
++  hourTimer = setTimeout(slideSoon, 30);
++}
++function renderDaySlider() {
++  const row = element("dayRow"), slider = element("daySlider"), isOn = trialChoice("day") === "on"; if (!isOn && slidPart()) { endNow(true); renderDayparts(); }
++  row.hidden = !isOn || !state.places.length || !regionMap; if (row.hidden) return;
++  if (hourWanted === null) slider.value = String(slidPart() ? slidPart().step : 0);
++  const step = Number(slider.value), local = (FIRST_HOUR_OF_SLIDER + step - 1) % 24, text = step ? "from " + local + ":00 to " + (local + 1) + ":00" : "all day";
++  element("dayValue").textContent = text; slider.setAttribute("aria-valuetext", text);
++  slider.oninput = () => { hourWanted = { step: Number(slider.value), at: performance.now() }; renderDaySlider(); slideSoon(); };
++}
+ // Whoever comes back to the page later gets the hour that runs then.
+ document.addEventListener("visibilitychange", () => {
+-  if (document.hidden || !nowPart()) return;
++  if (document.hidden || !nowPart() || slidPart()) return;
+   const { hour, kindOfDay } = momentNow();
+   if (nowPart().hours[0] !== hour || state.kindOfDay !== kindOfDay) { startNow(); renderDayparts(); switchesChanged(); }
+ });
+@@ -715,7 +746,7 @@ function renderStatus() {
+     } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating travel times by public transport" : "Working out the tiles in view…"; busy = true; fraction = null; }
+     else if (saysTapForTime()) text = ["By public transport · tap a spot for its time", "Public transport · tap for a time"].find((one, last) => last || fitsOnOneLine(line, one));
+     else if (isPlainPicture()) text = plainPictureText(line);
+-    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && !nowPart() ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
++    else text = measureWords() + (placeAlone() ? shortNameOf(alone.name) + " alone" : (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "")) + ", " + (nowPart() && !slidPart() ? "now, " : "") + kindLabel(state.kindOfDay) + (state.activeDaypart >= 0 && (!nowPart() || slidPart()) ? ", " + nameInSentence(state.dayparts[state.activeDaypart].name) : "") + ticketText(state.ticketMode).replace(" · ", ", ");
+   }
+   // On a phone the open panel covers the legend: this line then is all that says what the map shows, the time filter too.
+   line.textContent = text + (!busy && regionMap && filterInForce() ? ", within " + timeText(filterInForce()) : "");
+@@ -1093,7 +1124,7 @@ function renderTrials() {
+ const narrowScreen = matchMedia("(max-width: 700px)");
+ function placePanelParts() {
+   const row = document.querySelector(".filterRow"), show = element("showSection"), isNarrow = narrowScreen.matches;
+-  if (isNarrow) { if (!row.closest("#legend")) element("legendScale").after(row); } else if (!row.closest("#showSection")) show.append(row);
++  if (isNarrow) { if (!row.closest("#legend")) element("legendScale").after(row, element("dayRow")); } else if (!row.closest("#showSection")) show.append(row, element("dayRow"));
+   if (isNarrow !== (element("panelBody").firstElementChild === show)) { if (isNarrow) element("panelBody").prepend(show); else element("placesSection").after(show); }
+ }
+ const linkToShownList = () => location.origin + location.pathname + linkFragment();
+@@ -1956,14 +1987,15 @@ function renderSwitch(container, options, current, choose) {
+ function renderSwitches() {
+   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
+   const isNowOffered = trialChoice("now") === "on";
+-  if (!isNowOffered && nowPart()) { endNow(); renderDayparts(); }
+-  renderSwitch(element("kindOfDaySwitch"), isNowOffered ? [{ key: "now", label: "Now" }, ...KINDS_OF_DAY] : KINDS_OF_DAY, nowPart() ? "now" : state.kindOfDay, (key) => {
+-    if (key === "now") startNow(); else { endNow(); delete setAside.kindOfDay; state.kindOfDay = key; }
++  if (!isNowOffered && nowPart() && !slidPart()) { endNow(); renderDayparts(); }
++  renderDaySlider();
++  renderSwitch(element("kindOfDaySwitch"), isNowOffered ? [{ key: "now", label: "Now" }, ...KINDS_OF_DAY] : KINDS_OF_DAY, nowPart() && !slidPart() ? "now" : state.kindOfDay, (key) => {
++    if (key === "now") startNow(); else { if (slidPart()) beforeNow.kindOfDay = key; else endNow(); delete setAside.kindOfDay; state.kindOfDay = key; }
+     renderDayparts(); switchesChanged();
+   });
+   let note = document.getElementById("nowNote");
+   if (!note) { note = document.createElement("div"); note.id = "nowNote"; note.className = "note"; element("kindOfDaySwitch").after(note); }
+-  note.hidden = !nowPart();
++  note.hidden = !nowPart() || Boolean(slidPart());
+   note.textContent = nowPart() ? "Trips that set out between " + nowPart().hours[0] + ":00 and " + (nowPart().hours[0] + 1) + ":00 on an ordinary day (" + kindLabel(state.kindOfDay) + "). Delays, closures and holidays are not in it." : "";
+   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { delete setAside.ticketMode; state.ticketMode = key; switchesChanged(); });
+   renderTicketSwitch();
+diff --git a/web/settings.js b/web/settings.js
+index fd5e742e..fd10708f 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -259,6 +259,7 @@ export const TRIALS = [
+   { key: "rhythm", label: "Rhythm of a connection", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the card says at which minutes one leaves, for example almost every hour at :43." },
+   { key: "nearest", label: "Quickest place", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A third choice beside “Longest trip”" }], default: "off", look: "Choose “Quickest place”: only the quickest of your places counts, as for airports. Lines part their areas." },
+   { key: "whom", label: "Quicker for everybody?", options: [{ key: "off", label: "Only on average, as now" }, { key: "on", label: "Grey where one place loses" }], default: "off", look: "Tap a town, press “Where is it quicker than here?”: grey is quicker on average, but much longer for one place." },
++  { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index e47f89a7..0614417e 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -410,3 +410,7 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ /* ON TRIAL (whom) */
+ #compareLoses { display: block; margin-top: 2px; }
+ #compareLoses::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; background: #8d8d8d; forced-color-adjust: none; }
++/* ON TRIAL (day): its track is the day, light, and the night, dark. It stays while the map is compared, where the slider above it goes. */
++#dayRow:not([hidden]) { display: flex; }
++#dayRow[hidden] { display: none; }
++#daySlider { --track: linear-gradient(to right, #fff 0 4%, #c9c8c3 4% 10%, #ececea 14% 74%, #b5b4af 80%, #5d5c58 84% 100%); }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index f6890579..b702dc85 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -62,6 +62,7 @@ export const GUIDES = {
+   rhythm: { places: ["Lyon"], tap: [[5.72, 45.19]], point: "#tripLines", needs: { least: 1, most: 1 } },
+   nearest: { places: THREE, set: { across: "quickest" }, point: "#acrossSwitch", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+   whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], point: "#compareButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
++  day: { places: ["Tübingen"], point: "#dayRow", needs: { least: 1 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 

@@ -1,0 +1,16 @@
+// Idea 68: node well.js <docs folder> <page inside, e.g. trial/> <out.json> [start ...]. Times of the page from 12 far cities to homes within 30 km of six main stations.
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
+const [folder, inside, out, ...own] = process.argv.slice(2), T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
+const starts = ["Hamburg Hbf", "Berlin Hbf", "Köln Hbf", "München Hbf", "Stuttgart Hbf", "Leipzig Hbf", "Bremen Hbf", "Nürnberg Hbf", "Dresden Hbf", "Mannheim Hbf", "Münster Hbf", "Freiburg Hbf"];
+const middles = { "Göttingen": [51.5366, 9.9266], "Frankfurt": [50.1071, 8.6632], "Bamberg": [49.9007, 10.8993], "Erfurt": [50.9726, 11.0381], "Kassel": [51.3182, 9.4897], "Regensburg": [49.0117, 12.0995] };
+(async () => {
+  const s = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); }); }).listen(0);
+  await new Promise((r) => s.once("listening", r)); const b = await chromium.launch(), all = {}, wanted = own.length ? own : [...starts];
+  await Promise.all([0, 1, 2, 3].map(async () => { for (;;) { const place = wanted.shift(); if (!place) return; const x = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await x.newPage(); try {
+    await p.goto(`http://127.0.0.1:${s.address().port}/${inside}`); await p.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 180000 });
+    await p.fill("#searchInput", place); await p.waitForSelector(".searchResult"); await p.click(".searchResult"); await p.waitForSelector("#addPlaceButton:visible"); await p.click("#addPlaceButton"); all[place] = { name: await p.evaluate(() => germanyTravelTimes.state.places[0].name) };
+    for (const [name, [a, o]] of Object.entries(middles)) { await p.evaluate(([a, o]) => germanyTravelTimes.map.jumpTo({ center: [o, a], zoom: 9.2 }), [a, o]); await p.waitForTimeout(1500); await p.waitForFunction(() => germanyTravelTimes.isComplete(), null, { timeout: 200000, polling: 300 }); await p.waitForTimeout(700);
+      all[place][name] = await p.evaluate(([a, o]) => { const t = germanyTravelTimes, k = Math.cos(a * Math.PI / 180), r = [], seen = new Set(), put = (y, x) => { const i = t.tiles.at(a + y / 111.2, o + x / 111.2 / k); if (!(i >= 0) || seen.has(i)) return; seen.add(i); const w = t.tiles.residents(i), v = t.valueOfTile(i); if (v > 0 && (w > 0 || !r.length)) r.push([+x.toFixed(2), +y.toFixed(2), w || 0, +v.toFixed(1)]); }; put(0, 0); for (let y = -30; y <= 30; y += .5) for (let x = -30; x <= 30; x += .5) if (Math.hypot(x, y) <= 30) put(y, x); return r; }, [a, o]); }
+    console.log(place, "->", all[place].name, Object.keys(middles).map((n) => all[place][n].length).join(" ")); } catch (e) { console.log(place, e.message.slice(0, 160)); } await x.close(); } }));
+  fs.writeFileSync(out, JSON.stringify(all)); await b.close(); s.close();
+})();

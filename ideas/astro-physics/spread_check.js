@@ -1,0 +1,17 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const folder=process.argv[2];
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.wasm':'application/wasm'};
+(async()=>{const server=http.createServer((q,r)=>{const f=path.join(folder,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(e?'':d);});}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const b=await chromium.launch();
+const c=await b.newContext({viewport:{width:1366,height:800}}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await c.addInitScript(()=>{if(location.protocol!=='about:'&&!localStorage.getItem('travel-times-v1'))localStorage.setItem('travel-times-v1',JSON.stringify({places:[{identifierText:'',name:'Berlin',weight:1,point:[525250000,133690000]}],prepareViews:false}));});
+const done=()=>p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isComplete()&&germanyTravelTimes.countedPlaces()>0,null,{timeout:90000}).then(()=>p.waitForTimeout(1200));
+const st=()=>p.evaluate(()=>({mark:germanyTravelTimes.pictureMark(),filter:germanyTravelTimes.state.filterMinutes,button:document.getElementById('playSpread')&&!document.getElementById('playSpread').hidden?document.getElementById('playSpread').textContent:'hidden',label:document.getElementById('filterValue').textContent,kept:(JSON.parse(localStorage.getItem('travel-times-v1'))||{}).filterMinutes||0}));
+const play=()=>p.evaluate(()=>document.getElementById('playSpread').click()),url=`http://127.0.0.1:${server.address().port}/`;
+await p.goto(url+'#trials=1');await done();console.log('off      ',JSON.stringify(await st()));
+await p.goto('about:blank');await p.goto(url+'#trials=1&spread=on&summits=on&waiting=faded');await done();console.log('on       ',JSON.stringify(await st()));
+await play();await p.waitForTimeout(2000);console.log('playing  ',JSON.stringify(await st()));await play();await p.waitForTimeout(800);console.log('stopped  ',JSON.stringify(await st()));
+await play();await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('#directionSwitch').querySelectorAll('button')[1].click());await done();console.log('to       ',JSON.stringify(await st()));
+await p.evaluate(()=>document.querySelector('#directionSwitch').querySelectorAll('button')[0].click());await done();console.log('from     ',JSON.stringify(await st()));
+await p.evaluate(()=>{const s=document.getElementById('filterSlider');s.value=20;s.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(800);console.log('filter 20',JSON.stringify(await st()));
+await play();await p.waitForTimeout(1500);console.log('playing  ',JSON.stringify(await st()));await p.waitForTimeout(6500);console.log('ended    ',JSON.stringify(await st()));
+await play();await p.waitForTimeout(1500);await p.evaluate(()=>{const s=document.getElementById('filterSlider');s.value=30;s.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(6500);console.log('dragged  ',JSON.stringify(await st()));
+await b.close();server.close();})();

@@ -1,0 +1,180 @@
+From f94da43035e18743cd08453391257457dce8e0b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:00:54 +0000
+Subject: [PATCH 2/8] Trial: watch everybody set off, a short film on the map
+
+---
+ checks/site/trial_guide_check.js |  2 +-
+ web/index.html                   |  2 ++
+ web/main.js                      | 29 +++++++++++++++++++++++++++--
+ web/meet.js                      | 31 +++++++++++++++++++++++++++++++
+ web/settings.js                  |  1 +
+ web/style.css                    |  8 ++++++++
+ web/trialguide.js                |  1 +
+ 7 files changed, 71 insertions(+), 3 deletions(-)
+ create mode 100644 web/meet.js
+
+diff --git a/checks/site/trial_guide_check.js b/checks/site/trial_guide_check.js
+index 80c33457..51805095 100644
+--- a/checks/site/trial_guide_check.js
++++ b/checks/site/trial_guide_check.js
+@@ -7,7 +7,7 @@ const place = (name, latitude, longitude) => ({ identifierText: "", name, weight
+ const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
+ // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
+ const WORDS = { fairness: ["#selectionValues", /fair/i], where: ["#selectionValues", /km .* of|in or near/], changes: ["#selectionValues", /tapped before.*(less|more|same)/], wait: ["#selectionValues", /if you check the timetable/], before: ["#legendBefore", /Mon–Thu, within 1 h/], front: ["#legendFront", /equally long/],
+-  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], picture: ["#pictureButton", /picture/] };
++  alone: ["#aloneSwitch", /Utrecht/], longwalk: ["#selectionValues", /km on foot/], gaps: ["#selectionValues", /missing here/], legendwords: ["#legend", /Average from 3 places/], legendunits: ["#legendScale", /30–60 min/], shortcard: ["#moreButton", /More/], example: ["#exampleButton", /example/], around: ["#aroundButton", /area/], marks: ["#markButton", /Mark/], lasttrip: ["#tripLines", /Last trip/], meet: ["#meetButton", /Watch everybody/], picture: ["#pictureButton", /picture/] };
+ (async () => {
+   const server = await serve(path.resolve(site)), browser = await chromium.launch(), isPhone = size === "phone", errors = [];
+   const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));
+diff --git a/web/index.html b/web/index.html
+index d1aea886..beb9405d 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -117,6 +117,8 @@
+       <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
+       <button id="markButton" type="button" class="quiet" hidden>☆ Mark this spot</button>
+       <button id="spotButton" type="button" class="quiet" hidden>Show this spot to others</button>
++      <button id="meetButton" type="button" class="quiet" hidden>Watch everybody set off</button>
++      <div id="meetLine" hidden></div>
+       <button id="textButton" type="button" class="quiet" aria-expanded="false" aria-controls="textBox" hidden>Copy as text</button>
+       <button id="moreButton" type="button" aria-expanded="false" aria-controls="selectionValues" hidden>More</button>
+       <div id="textBox" hidden><textarea id="textToCopy" rows="6" aria-label="Text for a message"></textarea><button id="textCopy" type="button" class="primary">Copy</button></div>
+diff --git a/web/main.js b/web/main.js
+index 51c03a16..e5238b13 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1161,6 +1161,30 @@ async function copyText() {
+   try { await navigator.clipboard.writeText(field.value); } catch (error) { field.focus(); field.select(); button.textContent = "Now copy the marked text"; return; }
+   button.textContent = "Copied"; clearTimeout(copyText.timer); copyText.timer = setTimeout(() => { button.textContent = "Copy"; }, 2500);
+ }
++// Trial "meet": who sets off when, as a short film on the map (meet.js). Its button is there once every place has its time to the tapped tile.
++let film = null;                                     // { tile, what, stop }
++function peopleFor(tile) {
++  if (trialChoice("meet") !== "on" || isComparing() || !placeTimesReady() || state.places.some((place) => place.tile === tile)) return null;
++  const jobs = jobsAt(tile), parts = partsThatCount(); if (jobs.length < 2 || jobs.length < wantedJobs().length || jobs.length > settings.placesNamedPerTile) return null;
++  const people = jobs.map((job) => ({ name: shortNameOf(nameOfJob(job)).split(",")[0], home: tiles.point(job.tile).map((degrees) => degrees / 1e7), minutes: Math.round(regionMap.timeAt(keyOf(job), tile, parts)) }));
++  return people.every(({ minutes }) => minutes === minutes) ? people.sort((one, other) => other.minutes - one.minutes) : null;
++}
++function stopFilm() { if (!film) return; film.stop(); film = null; element("meetLine").hidden = true; element("selectionCard").classList.remove("filming"); }
++function renderMeet() {
++  const people = state.selection ? peopleFor(state.selection.tile) : null;
++  if (film && (!state.selection || film.tile !== state.selection.tile || trialChoice("meet") !== "on" || isComparing() || (people && film.what !== JSON.stringify(people)))) stopFilm();     // while the new view loads there are no times for a moment
++  element("meetButton").hidden = !people && !film; element("meetButton").textContent = film ? "Back to the card" : state.direction === "to" ? "Watch everybody go home" : "Watch everybody set off";
++}
++async function playMeet() {
++  if (film) { stopFilm(); renderMeet(); return; }
++  const { tile } = state.selection, people = peopleFor(tile); if (!people) return;
++  const mine = film = { tile, what: JSON.stringify(people), stop() {} }, line = element("meetLine"); line.hidden = false; line.textContent = "\u00a0"; element("selectionCard").classList.add("filming"); renderMeet();
++  let playFilm; try { ({ playFilm } = await import("./meet.js")); } catch (error) { if (film === mine) { stopFilm(); renderMeet(); } return; }
++  if (film !== mine) return;
++  const frame = mapView.map.getContainer().getBoundingClientRect(), spot = tiles.point(tile).map((degrees) => degrees / 1e7), below = element("selectionCard").getBoundingClientRect().bottom - frame.top + 40;
++  mine.stop = playFilm({ map: mapView.map, people, spot, isHome: state.direction === "to", tell: (text) => { line.textContent = text; }, minutesText, bounds: boundsAround([...people.map(({ home }) => home), spot]), maxZoom: settings.zoomAfterAdding,
++    padding: narrowScreen.matches ? { top: Math.min(below, frame.height * 0.5), bottom: Math.min(190, frame.height * 0.25), left: 20, right: 110 } : { top: 80, bottom: 80, left: 80, right: 140 } });
++}
+ async function copyLink() {
+   const link = linkToShownList(), button = element("listLink");
+   if (!hoursAreUsual()) showFinderNote("The link opens with the usual parts of the day, so others can see other times than you do now.", true);
+@@ -1555,7 +1579,7 @@ function renderSelection() {
+   renderExample();
+   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
+   if (!mapView) return;
+-  if (!selection) { mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
++  if (!selection) { renderMeet(); mapView.setSelection(null); markLegend(-1); aroundFor = -1; drawAround(null); return; }
+   mapView.setSelection(tiles.outline(selection.tile));
+   markLegend(selection.tile); if (selection.isFromMap) sawTimeOf(selection.tile);
+   const placeNumber = state.places.findIndex((place) => place !== example && place.tile === selection.tile);
+@@ -1598,7 +1622,7 @@ function renderSelection() {
+   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
+   compare.disabled = isComing; compare.hidden = Boolean(fairnessShown()) || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+-  renderText(); renderAround(); renderTripLines();
++  renderMeet(); renderText(); renderAround(); renderTripLines();
+   // The box beside the mouse stands on the same tile: it says the same as the card.
+   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
+   keepTappedInView();
+@@ -2317,6 +2341,7 @@ async function start() {
+   element("spotButton").onclick = shareSpot;
+   element("moreButton").onclick = () => { showsMore = !showsMore; renderSelection(); };
+   element("markButton").onclick = toggleMark;
++  element("meetButton").onclick = playMeet;
+   element("textButton").onclick = () => { element("textBox").hidden = !element("textBox").hidden; textFor = ""; renderText(); }; element("textCopy").onclick = copyText;
+   // With the keyboard (detail 0) the next step after adding a place is the next search.
+   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
+diff --git a/web/meet.js b/web/meet.js
+new file mode 100644
+index 00000000..f84d3820
+--- /dev/null
++++ b/web/meet.js
+@@ -0,0 +1,31 @@
++// Trial "meet": a short film of everybody on the way, all towards one spot (cross-cutting in films: several people under way at once). They arrive together, so whoever has the
++// longest way sets off first; on the way home all start together and arrive one after the other. The dots move straight and evenly: they show when, not where along.
++const HOUR_IN_FILM = 900, SHORTEST_FILM = 1500, LONGEST_FILM = 9000, PAUSE_BEFORE = 700, PAUSE_AFTER = 900;          // milliseconds
++
++// people: [{ name, home: [latitude, longitude], minutes }], the longest way first. map: MapLibre's; tell(text): the clock's line; minutesText: how the page writes a time.
++// Returns stop(), which takes the dots away.
++export function playFilm({ map, people, spot, isHome, tell, minutesText, padding, bounds, maxZoom }) {
++  const dots = people.map(({ home }) => {
++    const box = document.createElement("div"); box.className = "meetDot"; box.setAttribute("aria-hidden", "true"); box.append(document.createElement("span"));
++    return new maplibregl.Marker({ element: box, anchor: "left", subpixelPositioning: true }).setLngLat([home[1], home[0]]).addTo(map);
++  });
++  map.fitBounds(bounds, { padding, maxZoom, duration: 0 });
++  const first = people[0], last = people[people.length - 1], longest = first.minutes, length = Math.max(SHORTEST_FILM, Math.min(LONGEST_FILM, longest / 60 * HOUR_IN_FILM));
++  const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches, start = performance.now() + PAUSE_BEFORE; let frame = 0, said = "";
++  const step = (now) => {
++    const passed = isStill ? longest : Math.max(0, Math.min(1, (now - start) / length)) * longest, left = longest - passed, isOver = isStill || now > start + length + PAUSE_AFTER;
++    people.forEach(({ name, home, minutes }, number) => {
++      const share = !minutes ? 1 : isHome ? Math.min(1, passed / minutes) : Math.max(0, 1 - left / minutes), [from, to] = isHome ? [spot, home] : [home, spot], waits = isHome ? share >= 1 : share <= 0;
++      const at = isOver ? home : [0, 1].map((part) => from[part] + (to[part] - from[part]) * share), box = dots[number].setLngLat([at[1], at[0]]).getElement(), text = (isOver || (isHome && waits) ? minutesText(minutes) + " " : "") + name;
++      box.classList.toggle("waits", waits && !isOver); if (box.firstChild.textContent !== text) box.firstChild.textContent = text;
++    });
++    const gone = people.filter(({ minutes }) => minutes >= left).pop() || first, arrived = people.filter(({ minutes }) => minutes <= passed);
++    const isEqual = Math.round(longest) === Math.round(last.minutes);
++    const text = isOver ? (isEqual ? "Everybody travels about " + minutesText(longest) + "." : isHome ? last.name + " is home after about " + minutesText(last.minutes) + ", " + first.name + " after " + minutesText(longest) + "." : "To arrive together, " + first.name + " sets off about " + minutesText(longest - last.minutes) + " before " + last.name + ".")
++      : isHome ? minutesText(Math.floor(passed)) + " under way" + (arrived.length ? ". Home: " + arrived.map(({ name }) => name).join(", ") : "") : passed >= longest ? "Everybody is there" : minutesText(Math.ceil(left)) + " before: " + gone.name + (gone === first ? "" : " too") + " is under way";
++    if (said !== text) tell(said = text);
++    if (!isOver) frame = requestAnimationFrame(step);
++  };
++  step(performance.now());
++  return () => { cancelAnimationFrame(frame); dots.forEach((dot) => dot.remove()); };
++}
+diff --git a/web/settings.js b/web/settings.js
+index 41552e8f..006650f1 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -254,6 +254,7 @@ export const TRIALS = [
+   { key: "sights", label: "Worth seeing", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "World Heritage sites with their time" }], look: "World Heritage sites carry their travel time. Zoom in to see more." },
+   { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Without any place, one button shows an example." },
+   { key: "lasttrip", label: "Last trip", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the last line of its card says when the last trip of the evening leaves." },
++  { key: "meet", label: "Everybody on the way", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "A button on the card plays it" }], default: "off", look: "Tap a town and press “Watch everybody set off”: you see who has to leave first." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/style.css b/web/style.css
+index eaa57f59..3cad901e 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -390,3 +390,11 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ .trialStripSay { margin: 3px 0 7px; } .trialStripRow { display: flex; flex-wrap: wrap; gap: 8px; } #trialStrip .trialStripRow button { width: auto; min-height: 34px; padding: 5px 12px; font-size: 13px; margin: 0; }
+ .pointedAt { outline: 3px solid #e0007a !important; outline-offset: 3px; border-radius: 6px; }
+ @media (min-width: 701px) { #trialStrip { position: fixed; z-index: 4; top: 12px; left: calc(var(--side-width) + 12px); width: min(440px, calc(100vw - var(--side-width) - 90px)); } body.cardOnMap:has(#selectionCard:not([hidden])) #trialStrip { left: calc(var(--side-width) + 340px); width: min(440px, calc(100vw - var(--side-width) - 410px)); } }
++/* ON TRIAL (meet): while the film runs the card is only name, clock and "Back"; on a phone it would lie over the map. */
++#meetLine:not([hidden]) { margin: 6px 0; font-weight: 700; }
++#selectionCard.filming :is(#selectionValues, #addPlaceButton, #compareButton, #markButton, #spotButton, #moreButton, #textButton, #textBox, #aroundBox, #tripLines) { display: none; }
++.meetDot { display: flex; align-items: center; pointer-events: none; }
++.meetDot::before { content: ""; flex: none; width: 12px; height: 12px; margin-left: -8px; border-radius: 50%; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; }
++.meetDot.waits::before { background: #fff; }
++.meetDot span { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #0b0b0b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
++.meetDot.waits span { background: #fff; color: #0b0b0b; }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index cf0b29fd..b9bcdc69 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -57,6 +57,7 @@ export const GUIDES = {
+   sights: { places: ["Lyon"], centre: [4.6, 45.6], zoom: 6.2, needs: { least: 1 } },
+   example: { places: [], point: "#exampleButton", needs: { most: 0 } },
+   lasttrip: { places: ["Göttingen"], tap: [[10.36, 51.72]], point: "#tripLines", needs: { least: 1 } },
++  meet: { places: THREE, tap: [[5.6909, 50.8503]], point: "#meetButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 
