@@ -36,15 +36,15 @@ function tripsOfRow({ stations, seconds }, profileOf, isFromSpot) {
   let earliest = Infinity; return found.filter(({ arrives }) => arrives < earliest && ((earliest = arrives), true)).reverse();
 }
 
-export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess, viewOf, mayStart, isMetered, isLong, startMessage, accessFor, partOf, numberInPart, lateParts, evaluate, tripsAtHand, borrow, onChange }) {
-  let wanted = null, borrowed = null, worker = null, workerView = "", running = "", restTimer = 0, graceTimer = 0, turn = 0, tracer = null, allowed = -1;
+export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess, viewOf, mayStart, mayGoOn, isMetered, isLong, startMessage, accessFor, partOf, numberInPart, lateParts, evaluate, tripsAtHand, borrow, onChange }) {
+  let wanted = null, borrowed = null, worker = null, workerView = "", running = "", restTimer = 0, graceTimer = 0, turn = 0, tracer = null, isFollowing = false, allowed = -1;
   const known = new Map(), failed = new Set(), spots = new Map(), times = [];         // known: name of a search -> { places: Map key -> { trips, directWalk, hours }, legs }
   const jobOf = (need) => ({ ...wanted.job, direction: need === "back" || need === "carefulBack" ? turned(wanted.job.direction) : wanted.job.direction, changes: need.startsWith("careful") ? "longer" : wanted.job.changes });
   const nameOf = (need) => { const job = jobOf(need); return [wanted.tile, job.direction, viewOf(job), wanted.placesMark].join("/"); };
   const isAtHand = (need) => need === "there" && wanted.places.every(({ key }) => tripsAtHand(key, wanted.tile));
   const isHere = (need) => (need === "followed" ? Boolean(known.get(nameOf(need))?.legs) : known.has(nameOf(need)) || isAtHand(need));
   const asks = () => isMetered() && allowed !== wanted.tile;
-  function end() { clearTimeout(restTimer); turn++; if (borrowed) borrowed.stop(); borrowed = null; if (worker) worker.terminate(); if (tracer) tracer.terminate(); worker = tracer = null; workerView = running = ""; }
+  function end() { clearTimeout(restTimer); turn++; if (borrowed) borrowed.stop(); borrowed = null; if (worker) worker.terminate(); if (tracer) tracer.terminate(); worker = tracer = null; isFollowing = false; workerView = running = ""; }
   const rest = () => { clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); };
   function want(next) {
     const places = next ? [...target()].map(([key, job]) => ({ key, job })) : [], placesMark = places.map(({ key }) => key).sort().join("\n");
@@ -58,7 +58,7 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
     wanted = mark ? { tile: next.tile, needs: ORDER.filter((need) => next.needs.includes(need)), places, placesMark, mark, job: places[0].job, since: wanted && wanted.mark === mark ? wanted.since : performance.now() } : null; step();
   }
   function step() {
-    if (!wanted || !mayStart()) { if (running) end(); rest(); return; }
+    if (!wanted || !(isFollowing ? mayGoOn() : mayStart())) { if (running) end(); rest(); return; }
     if (running || asks()) return;
     // A short list usually has the trips there from the places' own searches within a second. With twelve places they can wait behind the map's tiles: then the search
     // from the spot is quicker, and what follows the trips needs it anyway.
@@ -68,6 +68,8 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
     if (need === "followed" && known.has(nameOf(need))) { follow(); return; }
     search(need);
   }
+  // Following the trips keeps one core busy for some seconds and needs no timetable of another day: the search for the other days (listweek.js) goes beside it. Beside a search it waits.
+  const leavesRoom = () => !wanted || isFollowing || !running && wanted.needs.every((need) => need.startsWith("careful") || isHere(need) || failed.has(need));
   function fail(need, own) { if (own !== turn) return; end(); failed.add(need); onChange(); step(); }
   async function search(need) {
     const job = jobOf(need), direction = turned(job.direction), view = viewOf(job), name = nameOf(need);
@@ -113,7 +115,7 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
   // The trips of the day and the first after it, each asked for once, however many places take it.
   async function follow() {
     const name = nameOf("followed"), found = known.get(name), job = jobOf("followed"), direction = turned(job.direction), isFromSpot = direction === "from", began = performance.now();
-    const questions = [], numbers = new Map(); end(); const own = turn; running = "followed"; onChange();
+    const questions = [], numbers = new Map(); end(); const own = turn; running = "followed"; isFollowing = true; onChange();
     for (const { list } of found.places.values()) {
       const until = list.findIndex(({ leaves }) => leaves >= DAY_SECONDS);
       for (const trip of until < 0 ? list : list.slice(0, until + 1)) {
@@ -127,7 +129,7 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
       tracer.onmessage = ({ data }) => {
         if (own !== turn || !data.trips && !data.error) return; if (data.error) { console.error(data.error); fail("followed", own); return; }
         tracer.terminate(); tracer = null; found.legs = data.trips.map((rides, at) => ({ rides, legs: rides && rides.length ? clockLegs(rides, questions[at], isFromSpot) : null, isFromSpot }));
-        times.push({ need: "followed", seconds: (performance.now() - began) / 1000, asked: questions.length, memoryBytes: data.memoryBytes }); running = ""; onChange(); step();
+        times.push({ need: "followed", seconds: (performance.now() - began) / 1000, asked: questions.length, memoryBytes: data.memoryBytes }); running = ""; isFollowing = false; onChange(); step();
       };
       tracer.postMessage({ start: { ...start, tiles: null, helperCount: 1 }, direction, stations, seconds: Array.from(seconds), trips: questions, wantsVehicles: true });
     } catch (error) { fail("followed", own); }
@@ -170,7 +172,7 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
   }
   return {
     want, step, times, tripsOf, listOf, spentOf, ridesOf, sharedRides, allow() { if (wanted) allowed = wanted.tile; onChange(); step(); },
-    hoursOf: (key, need) => placeOf(key, need)?.hours || null, isBusy: () => Boolean(running), isWanted: (key) => [...spots.values()].some((spot) => spot.key === key),
+    hoursOf: (key, need) => placeOf(key, need)?.hours || null, isBusy: () => Boolean(running), leavesRoom, isWanted: (key) => [...spots.values()].some((spot) => spot.key === key),
     stateOf: (need) => (!wanted ? "coming" : isHere(need) ? "here" : failed.has(need) ? "failed" : asks() ? "asks" : "coming"),
   };
 }
