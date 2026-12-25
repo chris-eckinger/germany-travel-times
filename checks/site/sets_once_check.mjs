@@ -1,0 +1,3 @@
+// The index of a worker that begins late must be the same as the page's, with the set in it once.
+const { joinSets } = await import(new URL("web/regionsets.js", "file://" + (await import("node:path")).resolve(process.argv[2]) + "/")); const make = () => ({ stations: 5, tiles: 9, mostTakenOff: 0, regions: [{ cell: "x", stations: 5, firstStation: 0, needs: [0] }] }), sets = [{ regions: [{ cell: "x", stations: 3 }], walks: { x: { file: "f", needs: [0], classes: ["a"] } }, coarse: "c", mostTakenOff: 60 }];
+const page = make(); joinSets(page, structuredClone(sets)); const once = JSON.stringify(page), late = structuredClone(page); joinSets(late, structuredClone(sets)); console.log("late worker like the page:", JSON.stringify(late) === once, late.regions[0].needs.join());

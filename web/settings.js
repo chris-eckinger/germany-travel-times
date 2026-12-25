@@ -96,7 +96,7 @@ export const settings = {
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
-  resultsNumber: 3,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
+  resultsNumber: 4,                                  // raised by hand when a repair changes results while the data stay: what browsers have kept is then calculated anew
   nearMissPixels: 16,                                // how far beside the tiles a tap by finger still counts: about a quarter of a centimetre
   zoomToChoose: 7, zoomPerTap: 3,                    // from which zoom the first tap by finger chooses a tile; 3 steps closer keep the area under a fingertip in view
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
