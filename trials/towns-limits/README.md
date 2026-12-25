@@ -86,7 +86,7 @@ So the sizes stay as they are, and the card names the step of the slider, which 
 - **While it is set the size says which cities are meant**, no longer where a tile has to lie, and its handles stop at the borders of the five sizes worked out. At rest ("off") the size counts for itself.
 - **One sentence says what is shown:** "Shown: every city of 100,000 people or more and all within 30 min of one. Public transport by day; looks farther where bus times are missing." The words never move what stands below, or the slider under the finger.
 - **The card**, also on grey tiles: "Nearest city of 100,000 people or more: 35–40 min by public transport".
-- **Data:** the lists of `claude/research-regions` at 9714d05c, `trials/nearest-city/`, cut by `prototype/near_city_files.mjs` into 125 files, 10.7 MB together. A visitor loads only the sizes chosen and the regions in view: 2 files for Frankfurt at 100,000 or more. `pack_all.sh` cuts them if that folder is there. They fit only the present tiles; other tiles or timetables need new lists.
+- **Data:** the lists of `claude/research-regions` at c231507c, `trials/nearest-city/` (made for docs/ of 2830c51a; the checks below ran with those of 9714d05c, 1 to 48 tiles per size differ), cut by `prototype/near_city_files.mjs` into 125 files, 10.7 MB together. A visitor loads only the sizes chosen and the regions in view: 2 files for Frankfurt at 100,000 or more. `pack_all.sh` cuts them if that folder is there. They fit only the present tiles; other tiles or timetables need new lists.
 - The additional trains of Paris and Lyon are not in the minutes; the page says only the general sentence on missing buses.
 
 **Test of the words**, five simulated fresh readers (not visitors), five spots each, coloured or grey:
