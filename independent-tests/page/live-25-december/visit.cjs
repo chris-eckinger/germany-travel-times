@@ -1,0 +1,13 @@
+// a returning visitor (places, a kept list from the earlier page) and the list of towns with several places, stars and "Arrive by"
+const{chromium}=require("playwright"),{serve,address}=require("./serve.js"),path=require("path");
+(async()=>{await serve(path.resolve(process.argv[2]));const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),p=await c.newPage();p.on("pageerror",e=>console.log("PAGEERR",e.message.slice(0,150)));p.on("console",m=>/error/.test(m.type())&&console.log("ERR",m.text().slice(0,120)));
+const idle=async()=>{await p.waitForTimeout(700);await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.isComplete()&&!germanyTravelTimes.regionMap.searchesLeft(),null,{timeout:90000});await p.waitForTimeout(500)};
+const P={Mainz:[500012000,82588000],Kassel:[513127000,94797000],"Göttingen":[515367000,99259000]};
+await p.goto(address+"manifest.json");await p.evaluate(x=>localStorage.setItem("travel-times-v1",x),JSON.stringify({places:Object.entries(P).map(([name,point])=>({identifierText:"",name,weight:1,point})),direction:"from",kindOfDay:"sunday",timeIs:"arriving",when:{hours:[...Array(15).keys()].map(i=>i+6)}}));await p.goto(address);await idle();
+const list=async(n)=>{await p.locator("button:visible",{hasText:/^Towns as a list/}).first().click();await p.waitForTimeout(3500);await p.screenshot({path:`${process.argv[3]}/v-${n}.png`});return p.evaluate(()=>[...document.querySelectorAll("#panel button,#panel li")].map(x=>x.innerText.replace(/\s+/g," ")).filter(t=>/live within 1/.test(t)).slice(0,3).join(" || "))};
+console.log("3 places, arrive:",await list("arrive3"));
+const stars=p.locator("#panel button:visible",{hasText:/^☆$/});console.log("stars seen",await stars.count());for(let i=0;i<2;i++){await p.locator("#panel button:visible",{hasText:/^☆$/}).first().click();await p.waitForTimeout(400)}await p.screenshot({path:process.argv[3]+"/v-stars.png"});
+console.log("filled",await p.locator("#panel button:visible",{hasText:/^★$/}).count(),"| keys",await p.evaluate(()=>Object.keys(localStorage).join()));
+console.log("foot",await p.evaluate(()=>document.querySelector("#panel").innerText.replace(/\s+/g," ").slice(-260)));
+await p.reload();await idle();console.log("after reload:",await p.evaluate(()=>germanyTravelTimes.state.places.map(x=>x.name).join()+" "+germanyTravelTimes.state.kindOfDay+" "+germanyTravelTimes.state.timeIs));await list("again");console.log("stars kept",await p.locator("#panel button:visible",{hasText:/^★$/}).count());
+await b.close();process.exit(0)})().catch(e=>{console.log("FAILED",e.message.slice(0,400));process.exit(1)})
