@@ -1,7 +1,7 @@
-// Trial "What if a line didn't run": taps spots, presses the button and compares what the card then says with the time the map has.
+// Behind "More", "What if a line didn't run": taps spots, presses the button and compares what the card then says with the time the map has.
 //   node checks/site/without_check.js <served folder> [page in it] [folder for pictures] [only=czechia,norway] [phone]          needs 3 GB of free memory
 // Not checked here: a second program that takes the line out by itself. What is checked: the search without a change gives the card's time, taking a line out never makes a trip quicker, and the way out is another line.
-const { chromium, devices } = require("playwright"), { serve, address } = require("./serve.js"), path = require("path");
+const { chromium, devices } = require("playwright"), { serve, address, keepMoreOpen } = require("./serve.js"), path = require("path");
 const rest = process.argv.slice(3), only = (rest.find((one) => one.startsWith("only=")) || "").slice(5).split(",").filter(Boolean), isPhone = rest.includes("phone"), [page = "", pictures] = rest.filter((one) => !one.startsWith("only=") && one !== "phone");
 const PRAHA = ["Praha", 50.0833, 14.4357], BRNO = ["Brno", 49.1907, 16.6128], BERGEN = ["Bergen", 60.3894, 5.3327], CLUJ = ["Cluj-Napoca", 46.7847, 23.5864], YORK = ["York", 53.9583, -1.0933], PARIS = ["Paris", 48.8443, 2.3744], AACHEN = ["Aachen", 50.7678, 6.0914];
 const SCENES = {
@@ -19,18 +19,18 @@ let failed = 0, checked = 0; const check = (what, isRight, more = "") => { check
   const server = await serve(process.argv[2]), browser = await chromium.launch(), errors = [];
   for (const [key, [places, direction, more, spots]] of Object.entries(SCENES)) {
     if (only.length && !only.includes(key)) continue;
-    const context = await browser.newContext(isPhone ? devices["iPhone 13"] : { viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(String(error)));
+    const context = await browser.newContext(isPhone ? devices["iPhone 13"] : { viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); await tab.addInitScript(keepMoreOpen); tab.on("pageerror", (error) => errors.push(String(error)));
     tab.on("console", (message) => { if (message.type() === "error" && !/Failed to load|net::/.test(message.text())) errors.push(message.text().slice(0, 200)); }); await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
     await tab.addInitScript((kept) => { for (const store of ["travel-times-trial-v1", "germany-travel-times-v1"]) localStorage.setItem(store, JSON.stringify(kept)); }, { places: places.map(([name, ...point]) => ({ identifierText: "", name, weight: 1, point: point.map((one) => Math.round(one * 1e7)) })), direction, kindOfDay: "weekday", ...(more ? { ticketMode: "deutschlandticket" } : {}) });
     // What the search hands over is kept beside what the card says.
     await tab.route(/\/without\.js/, async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: (await answer.text()).replace("export function withoutMinutes(found, value) {", "export function withoutMinutes(found, value) { (globalThis.foundWithout = globalThis.foundWithout || []).push({ found, value });") }); });
-    await tab.goto(address + page + "#trials=1&without=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 }); await tab.click("#trialStripClose", { timeout: 2000 }).catch(() => {});
+    await tab.goto(address + page + ""); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 });
     for (const [name, latitude, longitude] of spots) try {
       await tab.evaluate(([north, east]) => { document.getElementById("selectionClose").click(); globalThis.foundWithout = []; germanyTravelTimes.map.jumpTo({ center: [east, north], zoom: 9 }); }, [latitude, longitude]); await tab.waitForTimeout(500);
       await tab.waitForFunction((count) => germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete(), places.length, { timeout: 90000 });
       const spot = await tab.evaluate(([north, east]) => { const at = germanyTravelTimes.map.project([east, north]), box = germanyTravelTimes.map.getContainer().getBoundingClientRect(); return [at.x + box.x, at.y + box.y]; }, [latitude, longitude]);
       if (isPhone) await tab.touchscreen.tap(...spot); else await tab.mouse.click(...spot);
-      await tab.waitForSelector("#withoutButton:not([disabled])", { timeout: 60000 }); let began = Date.now(); const press = () => tab.evaluate(() => { document.getElementById("withoutButton").click(); return [document.getElementById("selectionValues").textContent.includes("Searching without the line"), Boolean(document.getElementById("withoutStop"))].join(); });
+      await tab.waitForSelector("#withoutButton:not([disabled])", { timeout: 60000 }); let began = Date.now(); const press = () => tab.evaluate(() => { document.getElementById("withoutButton").click(); return [document.getElementById("selectionCard").textContent.includes("Searching without the line"), Boolean(document.getElementById("withoutStop"))].join(); });
       const atOnce = await press();
       if (name === spots[0][0]) {
         await tab.waitForFunction(() => !document.querySelector(".withoutShare") || parseInt(document.querySelector(".withoutShare").textContent, 10) > 0, null, { timeout: 60000 }); const isUnderWay = await tab.evaluate(() => Boolean(document.getElementById("withoutStop"))), workers = tab.workers().length;
@@ -39,7 +39,7 @@ let failed = 0, checked = 0; const check = (what, isRight, more = "") => { check
         // How the share grows, every half second.
         await tab.evaluate(() => { globalThis.sharesSeen = []; const timer = setInterval(() => { const line = document.querySelector(".withoutShare"); if (line) sharesSeen.push(line.textContent); else clearInterval(timer); }, 500); });
       }
-      await tab.waitForFunction(() => document.querySelector(".withoutLines") || /could not be worked/.test(document.getElementById("selectionValues").textContent), null, { timeout: 90000 });
+      await tab.waitForFunction(() => document.querySelector(".withoutLines") || /could not be worked/.test(document.getElementById("selectionCard").textContent), null, { timeout: 90000 });
       const said = await tab.evaluate(() => (document.querySelector(".withoutLines") || { innerText: "nothing" }).innerText), seen = await tab.evaluate(() => globalThis.foundWithout), line = (one) => [one.kind, one.stop, one.next].join();
       if (name === spots[0][0]) console.log("        " + (await tab.evaluate(() => sharesSeen)).join(" "));
       if (pictures) await tab.screenshot({ path: path.join(pictures, "without-" + key + "-" + name + (isPhone ? "-phone" : "") + ".png") });

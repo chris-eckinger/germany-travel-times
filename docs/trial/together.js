@@ -1,4 +1,4 @@
-// ON TRIAL (together): "About 5 h together on a day out", one line for the chosen spot. Nobody leaves home before 8:00 and everybody is home by 22:00, each by the
+// Behind "More" on the card (together): "About 5 h together on a day out", one line for the chosen spot. Nobody leaves home before 8:00 and everybody is home by 22:00, each by the
 // clock at home. From the single trips both ways, not from averages. The idea is from ideas/fair-division.md, section 4.
 export const LEAVES_FROM = 8 * 3600, HOME_BY = 22 * 3600, FEWEST_SECONDS = 3600;      // with less than an hour together it is no day out
 

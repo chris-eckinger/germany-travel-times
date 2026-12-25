@@ -13,7 +13,7 @@ const TOWNS = {
 // places: names from TOWNS, none for a trial about the empty page; or list: a ready-made list by its name in links; set: what is chosen, { direction, kindOfDay, daypart (its name), filterMinutes, across };
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
-// press: a button that is pressed at the end; slide: the step of the slider "Leaving";
+// press: a button that is pressed at the end, or several, one after the other; slide: the step of the slider "Leaving";
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
@@ -24,26 +24,18 @@ export const GUIDES = {
   legendmark: { places: ["Odense"], tap: [[9.8, 55.5]], point: "#legendScale", needs: { least: 1 } },
   resultmaps: { places: ["Köln"], point: "#searchInput" },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
-  goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
-  daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
-  overnight: { places: ["Praha"], tap: [[12.4, 50.24]], point: ".overnightLine", needs: { least: 1 } },
-  usual: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".usualLine", needs: { least: 1 } },
-  slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
-  without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
-  openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
-  leaveby: { places: ["Frankfurt", "Amsterdam", "Malmö"], set: { kindOfDay: "friday" }, tap: [[10.00792, 53.55275]], point: "#tripLines", needs: { least: 1, most: 12, mostOnPhone: 6 } },
-  share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: "#shareButton", point: "#shareBox", needs: { least: 2, most: 6 } },
-  company: { places: ["Utrecht", "Antwerpen", "Köln", "Stuttgart", "Freiburg"], tap: [[9.92588, 51.53672]], press: "#companyButton", point: "#companyBox", needs: { least: 5 } },
-  end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: "#endButton", point: "#endBox", needs: { least: 1, most: 6 } },
+  goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#moreButton", point: ".dayOutLine", needs: { least: 1, most: 1 } },
+  slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: ["#moreButton", "#spentButton"], point: "#spentBox", needs: { least: 1 } },
+  without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: ["#moreButton", "#withoutButton"], point: "#withoutBox", needs: { least: 1 } },
+  share: { places: ["Köln", "Stuttgart", "Freiburg"], tap: [[13.369, 52.525]], press: ["#moreButton", "#shareButton"], point: "#shareBox", needs: { least: 2, most: 6 } },
+  end: { places: ["Hamburg", "Köln", "Leipzig"], tap: [[9.92588, 51.53672]], press: ["#moreButton", "#endButton"], point: "#endBox", needs: { least: 1, most: 6 } },
   sliders: { places: THREE, press: "#placeRangesButton", point: "#placesList", needs: { least: 2 } },
   towns: { places: ["Praha"], press: "#townListButton", point: "#townListRow", needs: { least: 1 } },
   more: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#moreButton", point: "#tripLines", needs: { least: 1 } },
   weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
-  together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
-  suits: { places: ["Hamburg", "Köln", "Leipzig"], press: "#suitsButton", point: "#suitsScale", needs: { least: 2, most: 4 } },
+  together: { places: THREE, tap: [[5.6909, 50.8503]], press: "#moreButton", point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   hear: { places: ["Praha"], point: "#hearRow", needs: { least: 1 } },
   ahead: { places: ["Praha"], point: "#directionSwitch", needs: { on: "laptop", least: 1, most: 3 } },
-  second: { places: ["Utrecht", "Antwerpen", "Köln", "Hamburg", "Leipzig", "Praha"], tap: [[6.9587, 50.9430]], press: "#secondButton", point: "#secondRow", needs: { least: 5 } },
 };
 export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
 

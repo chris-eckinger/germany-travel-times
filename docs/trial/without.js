@@ -1,4 +1,4 @@
-// Trial "without": what if the line that most trips to or from a spot use there did not run, and which way is left? The search is done by tracesearch.js (traceWithout in trace.js).
+// Behind "More" on the card: what if the line that most trips to or from a spot use there did not run, and which way is left? The search is done by tracesearch.js (traceWithout in trace.js).
 // A line is here everything of one kind that goes from one stop to the same next one; names of lines are not in the page's data.
 const KINDS = ["bus, tram or boat", "underground or suburban train", "train"], MOST_OFF = 1.5, NO_WAY = 0.05, FAR = 5400;          // FAR: seconds on foot from which the line is not one of this spot
 

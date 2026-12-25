@@ -67,13 +67,12 @@ sh engine/build.sh
 | `site/cities_check.js` | The city in front of a stop that does not name it, on the card, in the list and in the search; ten cities outside Germany; stops just beyond a city keep their name; a kept place keeps its old name |
 | `site/slow_storage_check.js` | The browser's storage slow or silent: the map is finished all the same, also with a place taken out and put back meanwhile. `<site folder> [page] [browser]` |
 | `site/laptop_card_check.js` | The card on the map: the controls stay in place, a spot under the card comes out in one move, elsewhere the map stays. `<site folder> <page>` |
-| `site/share_page_check.js`, `site/share_rule_check.mjs` | Trial "Who shares the ride?": a sentence for every hour, there and back; the rule on made-up trips. `<site folder> <page> [laptop\|phone]`; `<folder with share.js>` |
-| `site/meeting_end_check.js` | Trial "When should the meeting end?": the minutes against a slow sum over the same trips. `<site folder> <page> [laptop\|phone]` |
-| `site/company_page_check.js` | Trial "How many travel together?": seconds until the answer, and the sentence, for 5, 12 or 49 places. `<site folder> <page> <laptop\|phone> <places, e.g. 5,12,49>` |
+| `site/share_page_check.js`, `site/share_rule_check.mjs` | "Who shares the ride?" behind "More": a sentence for every hour, there and back; the rule on made-up trips. `<site folder> <page> [laptop\|phone]`; `<folder with share.js>` |
+| `site/meeting_end_check.js` | "When should the meeting end?" behind "More": the minutes against a slow sum over the same trips. `<site folder> <page> [laptop\|phone]` |
 | `site/last_trip_check.js` | The sentence on the last trip, there and back, for 26 pairs of places (short, long, over a border, rare lines) against the page's own single trips. `<site folder> <page> [weekday\|friday]` |
 | `site/late_name_check.js` | A spot tapped before the walks of its area are there gets the name of its stop when they come, instead of keeping its coordinates. `<site folder> <page> [phone\|laptop]` |
 | `site/held_map_check.js` | The map dragged and then held for good (a mouse button let go outside the window): the calculation finishes all the same. `<site folder> <page> [laptop\|phone]` |
-| `site/card_room_check.js` | The open card ends above the legend and scrolls inside; names above their rings, times at the rings only with several places. `<site folder> <page>` |
+| `site/card_room_check.js` | The open card ends above the legend and scrolls inside, and nothing of the short card moves; names above their rings, times at the rings only with several places. `<site folder> <page>` |
 | `site/station_early_check.js` | A main station tapped before walks and station lists are there gets its name by itself. `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/station_names_check.js` | A tap on a main station names the station (30 of 31; not Dublin Connolly). `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/no_stop_check.js` | A tile without a stop within reach on foot says so. `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
@@ -81,7 +80,6 @@ sh engine/build.sh
 | `site/standstill_check.js` | A worker that hangs for good: the page goes on by itself; a slow device or line does not set it off (15 minutes). `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/lost_worker_check.js` | A worker whose program never arrives: the page finishes all the same or says so. `<folder with the packed page, vendor/ in it> [phone\|laptop]` |
 | `site/files_check.js` | Every file the page can ask for is there. `<folder as it will be published>` |
-| `site/leave_by_check.js` | "To be there by 22:00: leave by …" (trial leaveby), both ways between the 31 pairs of `leave_by_pairs.json`, against the page's own single trips; the rare cases by the rule alone. `ask=<file>` writes every trip named as a question for `arrivals_recount.c`. `<site folder> <page> [weekday\|friday]` |
 | `site/long_card_check.js` | What "More" opens: best hours, rhythm, last trip, way back, week, each by the clock of the place where it happens (London, Helsinki, Köln); and the times at the rings against the card. `<site folder> <page> [phone\|laptop] [folder for pictures]` |
 | `site/apart_check.js` | Colour and words agree: every tile of Iceland in view is grey and "not connected", the empty north of joined countries is "over 24 h". `<site folder> <page> [phone\|laptop]` |
 | `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `<folder with the page at its root> <chrome\|safari> <laptop\|phone>` |

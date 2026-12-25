@@ -1,4 +1,4 @@
-// ON TRIAL (end): "When should the meeting end?" A few minutes earlier or later can save half an hour on the way home, because the trains have a beat. Idea:
+// Behind "More" on the card (end): "When should the meeting end?" A few minutes earlier or later can save half an hour on the way home, because the trains have a beat. Idea:
 // ideas/medical-imaging.md, 5i. Read from the trips of the way home, which hold every departure of the day; so all minutes cost no more than one.
 const AROUND = 30 * 60, STEP = 5 * 60, GOODBYE = 5 * 60, WORTH = 5 * 60, NEVER = 48 * 3600;                   // seconds; GOODBYE: from the end of the meeting to setting out
 // people: [{ name, weight, trips, walk }], walk: the seconds on foot all the way; trips [leaving, arriving] in seconds, each arriving before every later one. Answers, for a meeting that ends at that second, how long

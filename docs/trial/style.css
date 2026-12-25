@@ -138,10 +138,6 @@ body.showsStartMap #legendScale { display: none; }
 .startBuses { display: none; }
 @media (max-width: 700px) { .startMore { display: none; } .startBuses { display: inline; } }      /* a phone has the line about the buses in the card: the legend would cover Spain */
 body.comparing #legendScale, body.comparing .filterRow { display: none; }
-#secondRow { margin: 5px 0; line-height: 1.35; } #secondRow[hidden] { display: none; } #secondEnd { margin-top: 5px; }
-body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #suitsRow[hidden] { display: none; }
-.suitHead, .suitName { display: flex; align-items: center; gap: 8px; } .suitHead { font-size: 10.5px; } .suitHead span:first-child, .suitWho { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.suitHead span:not(:first-child) { width: 56px; } .suitHead span:last-child { text-align: right; } .suitName { margin-bottom: 3px; } .suitName .legendBar { flex: none; width: 120px; } .suitWords { line-height: 1.35; margin: 5px 0; }
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }
 #compareSentence { line-height: 1.35; margin-bottom: 5px; }
@@ -319,9 +315,9 @@ html.night .mainTime::before { filter: brightness(var(--dimmed)); }
 @media (min-width: 701px) { #selectionCard { position: fixed; left: calc(var(--side-width) + 12px); top: 12px; width: 316px; max-height: min(calc(100vh - 24px), var(--cardRoom, 100vh)); overflow-y: auto; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); } }
 /* "More" stands beside the second button. */
 #moreButton { border: 0; background: none; color: var(--ink2); font-size: 13px; text-decoration: underline; padding: 4px 6px; min-height: 32px; margin-left: auto; align-self: center; }
-#moreButton[hidden] { display: none; } #aroundBox:has(#aroundPart:not([hidden])) { width: 100%; } #moreButton { order: 1; } #textBox, #aroundBox:has(#aroundPart:not([hidden])) { order: 2; }
-#selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } :is(.selectionHead, #selectionValues, #addPlaceButton, #textBox) { width: 100%; } #selectionCard.showsLess :is(#markButton, #aroundBox) { display: none; }
-@media (max-width: 700px) { #selectionCard.showsLess :is(#textButton, #textBox) { display: none; } }
+#moreButton[hidden] { display: none; } #aroundBox:has(#aroundPart:not([hidden])) { width: 100%; } /* What "More" opens stands below it, so that nothing above moves: when, how, the questions, and last what belongs to the spot itself. */
+#moreButton { order: 1; } #moreLines { order: 2; margin: 0; } #spotLine { order: 7; } :is(#markButton, #textButton, #aroundBox) { order: 8; } #spotLine { margin: 4px 0 0; } #textBox, #aroundBox:has(#aroundPart:not([hidden])) { order: 9; }
+#selectionCard:not([hidden]) { flex-direction: row; flex-wrap: wrap; } :is(.selectionHead, #selectionValues, #moreLines, #spotLine, #addPlaceButton, #textBox) { width: 100%; } #selectionCard.showsLess :is(#markButton, #textButton, #textBox, #aroundBox) { display: none; }
 @media (max-width: 700px) { #moreButton { min-height: 38px; } }
 /* Numbers of the large tile, until the exact ones are there */
 #selectionValues.isAbout, #selectionValues.isAbout b { color: var(--ink2); font-weight: 400; }
@@ -422,9 +418,6 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
 @media (max-width: 700px), (max-height: 500px) { #legendApart .rangeWords { display: inline; } #legendApart.onlyRange:not([hidden]) { display: block; } }
 /* A long card on a phone scrolls between the search field and the panel, and its first button stays in reach. */
 @media (max-width: 700px) and (min-height: 501px) { #selectionCard { max-height: min(calc(100dvh - 128px), var(--cardRoom, 100vh)); overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; } #selectionCard > * { flex-shrink: 0; } #addPlaceButton { position: sticky; bottom: 0; z-index: 1; } body:has(#emptyHint:not([hidden])) #selectionCard { max-height: max(110px, calc(100dvh - var(--aboveLegend, 200px) - 186px)); } }
-/* Little height between the top and the legend (fitCard): the picture of the hours right under the lines, "Add as place" and "Less" in one row that stays in sight. */
-#selectionCard.isTight > :is(.selectionHead, #selectionValues) { order: -3; } #selectionCard.isTight > #hoursBox { order: -2; } #selectionCard.isTight > :is(#addPlaceButton, #moreButton) { order: -1; position: sticky; bottom: 0; z-index: 1; }
-#selectionCard.isTight > #addPlaceButton { width: auto; flex: 1 1 calc(100% - 70px); } #selectionCard.isTight.isLow > :is(#addPlaceButton, #moreButton) { position: static; } #selectionCard.isTight > #moreButton { background: inherit; }
 /* The name and the cross stay in sight while the card scrolls. */
 #selectionCard > .selectionHead { position: sticky; top: 0; z-index: 2; background: inherit; }
 /* The map in words: seen only while the keyboard is in it. */
@@ -453,7 +446,6 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
   #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
   #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
   #printSheet #legendNote { display: block; }
-  #printSheet :is(#suitsButton, #secondEnd) { display: none; }
   #printSheet .sheetSmall { font-size: 8pt; color: #444; }
 }
 @media print and (orientation: landscape) {   /* the words beside the map */
@@ -495,7 +487,7 @@ html.night #overviewButton { color: #e8e7e3; }
 /* Four kinds of day, hour by hour. The rows stand from the start, so nothing moves when the times come. */
 #weekBox { margin: 0 0 4px; font-size: 12px; color: var(--ink2); }
 #weekBox[hidden] { display: none; } /* What "More" opens stands below the buttons, so that none of them moves. */
-:is(#hoursBox, #tripLines, #backBox, #weekBox) { width: 100%; order: 2; } #tripLines { order: 3; } #backBox { order: 4; } #weekBox { order: 5; } #hoursBox[hidden] { display: none; }
+:is(#hoursBox, #tripLines, #weekBox) { width: 100%; order: 3; } #weekBox { order: 4; } #hoursBox[hidden] { display: none; }
 .weekRow, .weekHours { display: grid; grid-template-columns: 56px minmax(0, 1fr) 62px; align-items: center; column-gap: 6px; }
 .weekRow > div { display: grid; grid-template-columns: repeat(24, 1fr); height: 18px; padding: 1px 0; }
 .weekRow i { background: var(--grid); cursor: pointer; }
@@ -510,21 +502,11 @@ html.night #overviewButton { color: #e8e7e3; }
 .onlyHeard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 html.night .weekRow i { filter: brightness(var(--dimmed)); }
 @media (forced-colors: active) { .weekRow i { forced-color-adjust: none; } }
-/* The button, and in its place the answer. */
-#backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
-#backBox > * { grid-area: 1 / 1; display: block; } #backBox > .isOff { visibility: hidden; }
-#backLine { color: var(--ink); }
-/* Trial "slow": what the time is made of */
-.spentButton { border: 0; background: none; color: var(--ink2); font: inherit; text-decoration: underline; padding: 6px 0; min-height: 32px; } .spentButton:disabled { opacity: 0.5; }
-.spentParts + br { display: none; } .withoutLines { display: block; margin: 4px 0; } .withoutLines + br { display: none; } .spentParts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; margin: 4px 0; } .spentParts > :nth-child(even) { text-align: right; } .spentOf { padding-left: 12px; }
-@media (max-width: 700px) { .spentButton { min-height: 44px; } }
-/* Trial "openup": residents reached as time passes. */
-#openUpRow { margin-top: 8px; } #openUpBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #openUpPicture { touch-action: pan-y; cursor: crosshair; } #openUpPicture svg { display: block; width: 100%; height: auto; }
-#openUpPicture text { font-size: 9px; fill: var(--muted); } #openUpPicture .grid { stroke: var(--grid); } #openUpPicture .usual { fill: var(--muted); fill-opacity: 0.22; } #openUpPicture polyline.own { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
-#openUpPicture circle.own { fill: var(--accent); stroke: var(--surface); stroke-width: 2; } #openUpPicture .moment { stroke: var(--ink2); stroke-width: 1; } #openUpSlider { width: 100%; margin: 0; }
-/* ON TRIAL (share, end) */
-#selectionCard > :is(#shareBox, #endBox, #companyBox) { width: 100%; margin: 0 0 4px; order: 6; } :is(#shareBox, #endBox, #companyBox)[hidden], :is(#shareBox, #endBox, #companyBox) [hidden] { display: none; }
+/* The questions behind "More": buttons side by side, and below them the answers of those that were pressed. */
+.question { margin: 0; order: 5; color: var(--ink); font-size: 12.5px; line-height: 1.45; } .question.isAnswered { width: 100%; order: 6; margin-bottom: 4px; } .question[hidden], .question [hidden], .question .isOff { display: none; }
+/* What the time is made of */
+.spentParts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; margin: 4px 0; } .spentParts > :nth-child(even) { text-align: right; } .spentOf { padding-left: 12px; }
 .hourChoice { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hourChoice span { min-width: 9.5em; text-align: center; } .hourChoice button { min-width: 38px; }
-#shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
-#togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
-#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
+#shareLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
+#togetherBox { margin: 0; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
+#togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; } #togetherSlot + br { display: none; }
