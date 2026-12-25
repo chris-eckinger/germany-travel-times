@@ -80,7 +80,7 @@
 .newDesign.nd-times #legendNote, .newDesign #legendApart .rangeWords, .newDesign #legendApart.onlyRange:not([hidden]) { display: none; }
 .newDesign :is(.legendRangeLabel, .legendEnds) { font-size: 11.5px; color: var(--ink); }
 :is(.nd-grey, .nd-busy, .nd-land) { margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: var(--ink); } .nd-grey i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #0004; border-radius: 3px; vertical-align: -1px; }
-.nd-land { padding-top: 6px; border-top: 1px solid var(--nd-edge); } .newDesign .nd-busy #statusLine { font-weight: 600; font-size: 12.5px; } .newDesign .nd-busy #progressBar { margin-top: 5px; border-radius: 2px; }
+.nd-land { padding-top: 6px; border-top: 1px solid var(--nd-edge); } .newDesign .nd-busy #statusLine { font-weight: 600; font-size: 12.5px; letter-spacing: -0.02em; } .newDesign .nd-busy #progressBar { margin-top: 5px; border-radius: 2px; }
 .nd-credits { position: absolute; z-index: 2; display: flex; align-items: flex-start; gap: 6px; max-width: min(330px, calc(100vw - 16px)); background: color-mix(in srgb, var(--surface) 94%, transparent); border-radius: 13px; font-size: 11px; line-height: 1.4; color: var(--nd-soft); box-shadow: 0 1px 4px #0003; right: 10px; bottom: 10px; }
 .nd-credits > div { min-width: 0; padding: 5px 0 5px 11px; } .nd-credits.isFolded > div { display: none; } .newDesign .nd-credits #legendCredits { margin: 0; font-size: 11px; line-height: 1.4; color: inherit; display: block; } .newDesign #legendSources { white-space: normal; }
 .nd-i { position: relative; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; } .nd-i::after { content: ""; position: absolute; inset: -9px; } .nd-i svg { width: 20px; height: 20px; }
@@ -138,6 +138,7 @@
   .newDesign #legend { left: 8px; right: 8px; bottom: 100%; width: auto; max-width: none; margin-bottom: 8px; } .newDesign #legendTitle { margin-bottom: 4px; font-size: 12.8px; }
   .nd-credits { right: 0; bottom: calc(100% + 6px); max-width: calc(100vw - 16px); }
   .newDesign #finderNote { top: 66px; left: 50%; max-width: calc(100vw - 116px); }
+  .newDesign #finder > #searchResults:not([hidden]) ~ #finderNote { position: static; transform: none; width: auto; max-width: none; margin: 6px 46px 0 0; }        /* below the results, not over them */
   .newDesign #startNote { top: 66px; }
   .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 76px); }
 
@@ -156,7 +157,7 @@
   .nd-tool .whenFoot { position: sticky; bottom: -4px; z-index: 1; background: var(--surface); padding: 2px 0 4px; }
 }
 /* ---- The card of a spot: name, time, one bar for each place; behind "More" the four parts of a round trip (storycard.js) */
-.newDesign #selectionCard:not([hidden]) { display: block; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 12px 12px; } .newDesign #selectionCard > .selectionHead { margin: 0 -12px; padding: 9px 12px 2px; }
+.newDesign #selectionCard:not([hidden]) { display: block; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 12px 12px; } .newDesign #selectionCard > .selectionHead { width: auto; margin: 0 -12px; padding: 9px 12px 2px; }
 .newDesign #selectionCard .eachTime { grid-template-columns: minmax(0, 1fr) 78px auto; gap: 2px 8px; margin: 3px 0; } .newDesign #selectionCard .isClock { grid-template-columns: minmax(0, 1fr) 72px minmax(98px, auto); } .newDesign #selectionCard .isClock .eachMinutes { font-weight: 600; font-variant-numeric: tabular-nums; } .newDesign #selectionCard .eachMinutes { text-align: right; white-space: nowrap; } .newDesign #selectionCard .eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-nf { grid-column: 1 / -1; color: var(--nd-soft); font-size: 12.5px; } .nd-only1 { font-weight: 600; }
 .nd-duo { display: flex; gap: 8px; margin-top: 8px; } .newDesign .nd-duo #addPlaceButton { position: static; flex: 1; width: auto; min-height: 40px; margin: 0; } .newDesign .nd-duo #moreButton { min-width: 76px; min-height: 40px; margin: 0; border: 1px solid var(--nd-edge); border-radius: 9px; background: var(--nd-card); color: var(--ink); font-size: 14px; text-decoration: none; padding: 2px 10px; } .newDesign .nd-duo #moreButton[hidden] { display: none; }
@@ -192,3 +193,38 @@
 }
 /* The map in words (main.js: renderWordsSoon) is there for screen readers only, without a button */
 .newDesign #mapWords { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); } .newDesign #mapWordsButton { display: none; }
+/* Tablets and laptops: the bar is wide and all four settings are open in it, one under the other; the heading of each takes along what fits beside it (newdesign.js: settleBar). */
+.nd-head > svg, .nd-aboutTimes { display: none; }
+@media (min-width: 701px) and (min-height: 500.1px) { .newDesign { --side-width: clamp(318px, 35.2vw, 460px); } }
+.nd-wide #finder { position: sticky; top: 0; z-index: 4; background: var(--surface); }
+.nd-wide :is(.nd-lines > .nd-line, .nd-close, .whenDone) { display: none; }
+.newDesign.nd-wide .nd-lines > .nd-tool { gap: 8px; margin: 0; padding: 9px 2px 11px; border: 0; border-top: 1px solid var(--nd-line); border-radius: 0; } .newDesign.nd-wide .nd-lines > .nd-tool[hidden] { display: none; } .newDesign.nd-wide .nd-lines > :is(.nd-tool[data-tool="who"], .nd-tool[data-tool="more"]) { border-top: 0; padding-top: 2px; }
+.nd-wide .nd-head { gap: 8px; margin: 0; } .nd-wide .nd-head > svg { display: block; flex: none; width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .nd-wide .nd-head h2 { margin: 0; }
+.nd-wide .nd-tool > .nd-end, .nd-wide .nd-who .nd-end { position: static; padding: 0; } .nd-wide .nd-tool[data-tool="how"] > .nd-end:not(:has(span:not(:empty))) { display: none; } .nd-wide .nd-tool[data-tool="show"] > .nd-end { display: none; }
+/* Where from? */
+.nd-wide .nd-head #directionSwitch { flex: 0 1 220px; margin-left: auto; } .nd-wide .nd-tool[data-tool="who"]:has(.nd-who[data-view=""]) .nd-head > span, .nd-wide .nd-tool[data-tool="who"]:not(:has(.nd-who[data-view=""])) #directionSwitch { display: none; }
+.nd-wide.nd-empty .nd-tool[data-tool="who"]:has(.nd-who[data-view=""]), .nd-wide.nd-empty .nd-lines:has(.nd-who:not([data-view=""])) > :is(.nd-zero, .nd-first), .nd-wide .nd-lines:has(> .nd-tool[data-tool="more"]:not([hidden])) > :is(.nd-zero, .nd-first) { display: none; }
+.nd-wide.nd-empty .nd-first { margin-bottom: 12px; } .nd-wide.nd-empty .nd-tool:is([data-tool="when"], [data-tool="how"], [data-tool="show"]) { opacity: 0.72; } .nd-wide.nd-empty .nd-tool:is(:hover, :focus-within) { opacity: 1; }
+.nd-wide .nd-list { min-height: 42px; border-width: 1px; padding-block: 2px; } .nd-wide .nd-list small { display: block; line-height: 1.15; }
+.newDesign.nd-wide #placesList { max-height: 200px; gap: 4px; scrollbar-width: thin; } .newDesign.nd-wide .nd-view > #placesList { min-height: 0; } .nd-wide .nd-chips button { min-height: 36px; }
+.nd-wide #placesList .placeRow { padding-block: 0; } .newDesign.nd-wide #placesList .placeRow :is(button, input) { height: 34px; min-height: 34px; }
+.nd-wide .nd-view:first-child:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; } .nd-wide .nd-view:first-child > * { grid-column: 1 / -1; } .nd-wide .nd-view:first-child > .nd-list { grid-column: 1; grid-row: 1; } .nd-wide .nd-view:first-child > .nd-chips { grid-column: 2; grid-row: 1; flex-wrap: nowrap; align-items: center; } .nd-wide .nd-view:first-child > .nd-chips button { min-height: 42px; border-radius: 11px; padding: 2px 9px; font-size: 12.5px; } .nd-wide .nd-view:first-child > .nd-end, .nd-wide .nd-addPlace { display: none; }
+/* When? */
+.nd-wide .nd-head .whenWords { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .nd-wide .nd-aboutTimes { display: block; margin-left: auto; min-height: 32px; font-size: 12.5px; }
+.nd-wide [data-tool="when"]:not(.tellsMore) :is(#holidayNote, .nd-timesNote), .nd-wide .whenEnds { display: none; } .nd-wide .whenFoot:not(:has(#clockNote:not([hidden]))) { display: none; } .nd-wide .tellsMore .whenFoot { display: flex !important; }
+.nd-wide .whenSheet:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; } .nd-wide .whenSheet > * { grid-column: 1 / -1; min-width: 0; } .nd-wide .whenSheet > .whenTop { grid-column: 1; gap: 6px; } .nd-wide .whenSheet > .whenDays { grid-column: 2; grid-row: 1; }
+.nd-wide .whenSheet :is(.whenDays button, .whenNow) { min-height: 40px; } .newDesign.nd-wide .whenSheet .whenNow { padding: 0 8px; font-size: 12.5px; } .newDesign.nd-wide .whenSheet .whenTabs button { padding: 0 5px; font-size: 12px; } .newDesign.nd-wide .whenSheet .whenDays button { flex: 1 1 auto; padding: 0 3px; font-size: 12px; letter-spacing: -0.03em; }
+@media (max-width: 1230px) { .nd-wide .whenSheet > :is(.whenTop, .whenDays) { grid-column: 1 / -1 !important; grid-row: auto !important; } .newDesign.nd-wide .whenSheet :is(.whenTabs, .whenDays) button { font-size: 12.5px; } .nd-wide .nd-pair { flex-wrap: wrap; } }
+.nd-wide .whenTurn .whenSpreads { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 0 2px; } .nd-wide .whenRange { display: contents; } .nd-wide .whenRange b { grid-column: 3; grid-row: 1; min-width: 124px; text-align: right; } .nd-wide .whenSpreads input { grid-column: 2; grid-row: 1; }
+/* How? */
+.nd-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .nd-wide .nd-pair { display: flex; gap: 8px; } .newDesign.nd-wide .nd-pair .segments { flex: 1 0 auto; } .newDesign.nd-wide .nd-pair .segments button { padding: 2px 8px; } .nd-wide .nd-head .nd-chips { margin-left: auto; } .nd-wide .nd-head .nd-chips button { min-height: 34px; }
+/* Which areas? the name with the value below it, beside them the slider over all the rest of the row */
+.newDesign.nd-wide .nd-many :is(.filterRow, #residentsSection:not([hidden]), #townSection:not([hidden]), #nearBox:not([hidden])), .newDesign.nd-wide .nd-each .placeRange:not([hidden]) { grid-template-columns: 132px minmax(0, 1fr); gap: 0 10px; align-items: center; margin: 0; } .nd-wide .nd-many { gap: 6px; }
+.newDesign.nd-wide .nd-many .rangeTrack, .newDesign.nd-wide .nd-each .rangeTrack { grid-column: 2 !important; grid-row: 1 / span 2 !important; margin: 9px 4px; } .newDesign.nd-wide :is(.nd-many, .nd-each) .quietText { grid-column: 1 !important; grid-row: 2 !important; justify-self: start; min-width: 0; min-height: 17px; text-align: left !important; white-space: normal; font-size: 12.5px; line-height: 1.3; }
+.newDesign.nd-wide .nd-each .placeRange b { grid-column: 1; grid-row: 1; } .nd-wide .nd-many :is(h2, .filterRow > span:first-child) { align-self: end; }
+.newDesign.nd-wide .nd-many #nearValue { grid-row: 1 / span 2 !important; } .newDesign.nd-wide .nd-many :is(#nearBox > .note) { grid-row: 3; } .nd-wide .nd-end span { padding-left: 0; }
+.nd-wide.nd-empty .nd-many { display: none; }
+.nd-wide #residentsSection > .note { display: none; }
+@media print { html.newDesign body .nd-credits { display: none !important; } }
+/* On a small phone the button for adding the spot stays in sight below a long text */
+@media (max-width: 700px) and (max-height: 640px) { .nd-duo:has(#moreButton:not([aria-expanded="true"])) { position: sticky; bottom: -12px; z-index: 1; margin-inline: -12px; padding: 6px 12px 10px; background: var(--surface); } }
