@@ -162,7 +162,7 @@ Page at most 1,394 to 1,901 MB instead of 2,277 to 2,982, everything within 10 t
 
 The times beside the bold names showed in neither at the zoom that was looked at; in the code (`regionmap.js`) long lists have none.
 
-So the limit stays at 12. Not tried: calculating 7 to 12 places in one pass like a long list and still keeping the hours of each place for the tiles in view.
+So the limit stays at 12. One pass that keeps the hours of each place for the tiles in view is tried in `trials/middle-way`.
 
 ### In the card: the other days beside the following of the trips
 
