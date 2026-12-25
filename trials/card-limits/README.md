@@ -1,0 +1,75 @@
+# The open card without limits on the number of places
+
+Question: can everything on the card work for any number of places, for one chosen spot? Read in fd979e4b (claude/equal-countries-ui, "page" below) and ec3875cf (claude/redesign-trial, "redesign"). Nothing on the page is changed.
+
+## Answer
+
+Yes, with no group of limits left for the times, and two entries that need a decision or a test. One search from the chosen spot, the other way round, gives the trips of all places at once. `web/listweek.js` does this already for the other days of a long list, but keeps only the minutes per hour. A second step follows all these trips through the timetable at once and tells trains, changes and walks.
+
+## The entries
+
+Limits are written laptop / phone. "Trips": the search from the spot. "Following": the second step.
+
+| Entry | Limit today | Real reason | For 49 places and one spot |
+|---|---|---|---|
+| Time of each place | all named up to 6 on the short card, up to 12 / 6 opened; above that the 3 nearest and 3 farthest | room on the card | there already; only the layout |
+| Clock times (redesign) | 12 / 6; above 6 for the three nearest and farthest | a long list keeps no trips | trips |
+| Hour by hour | none | | works |
+| The four kinds of day | none | | works |
+| Rhythm | 1 place | our choice: a rhythm belongs to one connection | trips, if wanted for each place |
+| Last trip | 6 / 6 | our choice; one search per place for the note on tight changes | trips, and one more search with longer changes |
+| What makes it slow: wait, walk, on the way | 12 / 6 | a long list keeps no trips | wait: trips. Walk at the spot: following |
+| Where does the time go? (button) | 12 / 6 | one following per place | following, once for all |
+| What if a line didn't run? (button) | 12 / 6 | one search per place without its line | **open**, see below |
+| A day out | 1 place; several have "Time together" | our choice | not needed |
+| Time together | 12 / 6 | two searches per place | trips, both directions |
+| Way back | 6 / 6 | our choice; one search per place | trips, other direction |
+| When should it end? | 6 / 6 | the same | the same trips as the way back |
+| Who shares the ride? | 2 to 6 | our choice; needs every place's times at up to 400 stations | who sits in the same train: following. Who could join by leaving earlier: **decision**, see below |
+| How many travel together? (redesign) | from 5 up, no upper limit | | works; took 24 to 31 s for 49 places in an earlier test |
+| All there by 22:00 (redesign) | 12 / 6 | a long list keeps no trips | trips |
+| An evening, a day out or stay the night; before sunset; arriving the same day (redesign) | 12 / 6 | the same | trips |
+
+Not on the card, but with the same limits: the slider of each place, "Longest trip" and fairness as map colours (12 / 6), and the map by hour of arrival (6 / 3). There every tile needs every place, so memory is the real reason. The search from one spot does not help.
+
+## Is it exact?
+
+Compared with each place's own search, trip by trip (setting out and arriving, to the second), for trips that set out within the day:
+
+| | Spots | Trips | Different | Hourly minutes different |
+|---|---|---|---|---|
+| 12 places in five countries, "to the places", Friday | 6 | 1,661 | 0 | 0 |
+| 12 places in five countries, "from the places", Monday to Thursday | 5 | 1,325 | 0 | 0 |
+| 8 places, D-Ticket | 5 | 704 | 0 | 0 |
+| 6 places, 15 more minutes for each change | 5 | 563 | 1 trip arrives a minute earlier | 0 |
+| 6 places, phone size | 3 | 442 | 0 | 0 |
+
+## What it costs
+
+Chromium on one machine; phone size means the page for phones, not a real phone. The map was finished before.
+
+| | One search: middle, longest | Page while searching, highest | Page while opening, highest |
+|---|---|---|---|
+| 49 places, phone size | 1.9 s, 3.1 s | 1,736 MB | 2,008 MB |
+| 49 places, laptop | 1.7 s, 2.5 s | 2,163 MB | 2,298 MB |
+| 6 places, phone size | 2.0 s, 3.2 s | 1,492 MB | 1,338 MB |
+| 12 places, laptop | 4.6 s, 8.3 s | 2,819 MB | 1,693 MB |
+| 12 places, laptop, search with one helper instead of three | 3.0 s, 9.0 s | 2,579 MB | 1,695 MB |
+
+- 49 places: 5 spots, both directions. The others: 3 spots, both directions, one run. In the runs for exactness 12 places on a laptop reached up to 3,088 MB.
+- Following all trips of 49 places (1,009 to 1,316 trips): 3.4 to 4.3 s in 8 tries; every trip was found. The following itself took up to 86 MB.
+- All of it for one tap on phone size, with 49 places: both directions, one search with longer changes and the following, about 10 to 13 s after the map is finished. This is the sum of the parts, not a run. The clock times come first, after 2 to 3 s.
+
+## Where it does not hold by itself
+
+- **After midnight** the two ways cut the list differently: one keeps a single trip after the end of the day, the other a whole tail. The page has to cut both by one rule.
+- **The walk at the spot** is not in the search from the spot, only in the following.
+- **Who could join by leaving earlier** is no quickest trip of anybody, so the following cannot see it. It needs one run over the whole list. Suggestion: above 6 places name only who sits in the same train anyway.
+- **What if a line didn't run?** Each place has a most used line of its own. Near the spot these are few, so one search from the spot for each such line should do. Not built, not tested.
+- **Before the map is finished** nothing for the spot is searched today. With a long list that wait is much longer than the search itself.
+- **Few places on a laptop** are the memory problem, not many: the places' own times are still held while the second search loads its timetables. One helper instead of three saved about 240 MB in one comparison.
+- **Mobile data:** what the search loads beyond the map was not measured. Other days need other timetables. The page asks first today and should go on doing so.
+
+## Not tested
+
+Real phones, Firefox and Safari; longer changes and D-Ticket with 49 places; spots outside Germany other than Strasbourg; whether the followed trains are the same as those of each place's own search (only that every trip is found).
