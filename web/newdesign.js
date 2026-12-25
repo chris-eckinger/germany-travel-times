@@ -49,13 +49,14 @@ export async function createDesign(page) {
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
   const when = tool("when", element("kindOfDaySwitch"), element("holidayNote"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
-  areas.append(travel, element("dayRow"), element("residentsSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
+  areas.append(travel, element("dayRow"), element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
 
   // Behind "⋯": what is rarely needed, one part at a time. The parts look as they did.
   const parts = { countries: ["Countries", element("countriesSection")], stored: ["Stored results", element("calculationsSection")], trials: ["Trials", element("trialSection")], about: ["Sources and about", element("aboutSection")] }, partButtons = {}, partBoxes = {}, chips = make("div", "nd-chips");
-  chips.append(button(HEADINGS.gaps, () => show("gaps")), button("Print", () => { show(""); print(); }));
+  const moreFoot = foot(), takeAway = button("Poster or 3D print", () => page.takeAway({ note: moreFoot.said, onOpen: () => show(""), onClose: () => more.focus({ preventScroll: true }) })); moreFoot.said.setAttribute("role", "status");
+  chips.append(button(HEADINGS.gaps, () => show("gaps")), button("Print", () => { show(""); page.print(); }), takeAway);
   let drawTrials = () => {};                         // trials.js: its list says how many places there are now
-  const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; if (key === "trials") drawTrials(); for (const name of Object.keys(partBoxes)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
+  const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, moreFoot.row), openPart = (key) => { part = key; if (key === "trials") drawTrials(); for (const name of Object.keys(partBoxes)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
   rest.append(partArea);
   const addPart = (key, name, section) => { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); };
   for (const [key, [name, section]] of Object.entries(parts)) addPart(key, name, section);
@@ -137,7 +138,7 @@ export async function createDesign(page) {
   const smallTitle = () => (one() ? whoWords() : (page.isLongest() ? "Longest trip" : "Average") + (state.direction === "to" ? " to " : " from ") + places().length + " places") + ", " + (state.kindOfDay === KINDS_OF_DAY[0].key ? "" : dayNow().slice(0, 3) + ", ") + whenWords() + (isTicket() ? ", D-Ticket only" : "") + (longer.checked ? ", longer changes" : "");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
-    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
+    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all.replace(/(^| and )(?=near |in open |(up to|more than|\d+–)[ \d]+ min from )/, "$1areas ");
   }
 
   function draw() {

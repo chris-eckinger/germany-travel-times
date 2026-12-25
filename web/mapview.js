@@ -57,7 +57,7 @@ export function createMapView(container, handlers) {
   function addOverview(below) {
     if (!overviewData || map.getSource("overview") || !map.getSource("hexagons")) return;
     map.addSource("overview", { type: "geojson", data: overviewData });
-    map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
+    map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": night ? night.NIGHT.waiting : settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
   }
   // The hexagons as the graphics processor draws them (hexagonlayer.js), or null while the canvas is in use. They stand where the
   // canvas picture stands: above the background, under the names.
@@ -93,6 +93,7 @@ export function createMapView(container, handlers) {
   // pale green beside the tiles reads as "very near". Each colour changes back over one step of zoom.
   const groundBefore = new Map();
   function paintGround() {
+    if (night) return;
     const far = settings.countriesInViewZoom, set = (layer, name, grey, usual) => {
       const key = layer.id + " " + name; if (!groundBefore.has(key)) groundBefore.set(key, map.getPaintProperty(layer.id, name)); const before = groundBefore.get(key);
       map.setPaintProperty(layer.id, name, ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before]); };
@@ -102,6 +103,9 @@ export function createMapView(container, handlers) {
       else if (layer.type === "fill" && ["park", "landcover"].includes(layer["source-layer"]) && !(layer.paint || {})["fill-pattern"]) { set(layer, "fill-color", settings.farGroundColour, "#f8f4f0"); if ((layer.paint || {})["fill-outline-color"]) set(layer, "fill-outline-color", settings.farGroundColour, "#f8f4f0"); }
     }
   }
+  // At night: what nightstyle.js holds, handed over by main.js. The map by day never loads it.
+  let night = null, dayStyle = null; const styleNow = () => (night ? night.nightStyle(dayStyle) : dayStyle);
+  const letters = () => (night ? { "text-color": night.lettersAtNight(night.NIGHT.letters, markerColour), "text-halo-color": night.lettersAtNight(night.NIGHT.halo, "#ffffff") } : { "text-color": markerColour, "text-halo-color": "#ffffff" });
   let aboveColours;                                          // the layer of the map style that follows the colours
   let frontData = null;
   function addFront() {
@@ -110,7 +114,7 @@ export function createMapView(container, handlers) {
     map.addSource("front", { type: "geojson", data: frontData, tolerance: 0 });
     map.addLayer({ id: "front-edge", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 6 } }, "selection-halo");
     map.addLayer({ id: "front", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 2.6 } }, "selection-halo");
-    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { "text-color": "#0b0b0b", "text-halo-color": "#ffffff", "text-halo-width": 2.4 } });
+    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { ...letters(), "text-halo-width": 2.4 } });
   }
   // Trial "before": its layers come with the first line, below the chosen tile.
   function addLineBefore() {
@@ -149,12 +153,14 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots",
       layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
         "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": ["interpolate", ["linear"], ["zoom"], 10.5, 0.8, 12, 1.7, 13, 2.9, 14, 5.2], "text-optional": true },
-      paint: { "icon-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+      paint: { "icon-opacity": fadingOut, ...letters(), "text-halo-width": 1.5 } });
     // Nothing to see: placed before the names, it keeps the room of every ring, so that no name covers the ring of another place. Smaller than the ring: else its own name would find no room above it.
     map.addLayer({ id: "place-dots-room", type: "symbol", source: "place-dots", layout: { "icon-image": ["get", "dot"], "icon-size": ["*", 0.6, ["get", "size"]], "icon-allow-overlap": true, "icon-padding": 0 }, paint: { "icon-opacity": 0 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
     const underOurs = below || "place-outlines";      // without the background map there is no name to stay under: rings, names and outlines still lie on the colours
     addOverview(underOurs);
+    // The light ground under the tiles: their own picture in one tone, below the roads.
+    if (night) { const roads = (map.getStyle().layers || []).find((layer) => layer["source-layer"] === "transportation"); map.addLayer({ id: "tile-ground", type: "raster", source: "hexagons", paint: { "raster-brightness-min": 0.905, "raster-brightness-max": 0.905, "raster-saturation": 0, "raster-fade-duration": 0 } }, roads ? roads.id : underOurs); }
     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, underOurs);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
@@ -191,7 +197,7 @@ export function createMapView(container, handlers) {
 
   const lookAtStreets = () => { if (map.getSource("openmaptiles") && map.isSourceLoaded("openmaptiles")) { map.off("render", lookAtStreets); tellStreets(); } }; map.on("render", lookAtStreets);
   // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
-  bringStyle(settings.mapStyleAddress, tellBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
+  bringStyle(settings.mapStyleAddress, tellBackground).then((style) => { dayStyle = style; map.setStyle(styleNow(), { diff: false }); }).catch(() => handlers.onBackground(false));
 
   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
@@ -497,6 +503,10 @@ export function createMapView(container, handlers) {
       if (layer) { hexagonCanvas.width = hexagonCanvas.height = 2; this.showPicture(this.box(0)); }      // an empty picture
     },
     pictureOpacity: () => pictureOpacity,
+    // colours: nightstyle.js, or null for the map by day.
+    setNight(colours) { if (colours === night) return; night = colours; if (dayStyle) map.setStyle(styleNow(), { diff: false }); },
+    // Once all of the map in view is drawn; after a few seconds in any case.
+    whenDrawn: () => new Promise((resolve) => { const end = setTimeout(resolve, 6000); map.once("idle", () => { clearTimeout(end); resolve(); }); map.triggerRepaint(); }),
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);

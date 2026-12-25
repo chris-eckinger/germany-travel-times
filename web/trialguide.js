@@ -19,7 +19,6 @@ const TOWNS = {
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
   newdesign: { places: ["Kassel", "Leipzig", "Hannover"], point: ".nd-lines" },
-  night: { places: ["Praha"], tap: [[15.77, 50.03]], point: CARD },
   summits: { places: ["Göttingen"], centre: [9.9, 51.6], zoom: 8.3, needs: { least: 1 } },
   level: { places: [], now: "Your places are kept.", point: "#placesSection", needs: { most: 0 } },
   tidy: { places: [], now: "Now tap the map. Your places are kept.", needs: { most: 0 } },
