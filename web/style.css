@@ -200,8 +200,8 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .rangeTrack.isOff { opacity: 0.5; cursor: default; }
 .rangeTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
 .rangeTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
-#residentsRow, #townRow, #nearRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
-#residentsTrack, #townTrack, #nearTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
+#residentsRow, #townRow, #nearRow, #cityRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
+#residentsTrack, #townTrack, #nearTrack, #cityTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 #filterTrack { order: 3; flex: 1 0 100%; }
@@ -266,7 +266,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 #filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 /* What does nothing before the first place. */
-body.noPlaces :is(#showSection, #residentsSection, #townSection, #legend .filterRow) { display: none; }
+body.noPlaces :is(#showSection, #residentsSection, #townSection, #filterGuide, #legend .filterRow) { display: none; }
 
 #aboutFold > summary { display: none; }
 #aboutFold > summary { cursor: pointer; font-size: 13px; font-weight: 600; padding: 10px 0; }
@@ -525,5 +525,4 @@ html.night :is(#whenRoll .middle, .hourButtons button.on, #whenDone, :is(#whenDa
 #togetherBox { margin: 0; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
 #togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; } #togetherSlot + br { display: none; }
 /* The distance belongs to the size above it. */
-#nearBox { padding-left: 12px; border-left: 3px solid var(--grid); }
 #nearTrack { --track: linear-gradient(to left, #f1efe9, #55534d); }

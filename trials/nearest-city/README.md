@@ -1,6 +1,6 @@
 # Minutes by public transport to the nearest city
 
-Data for the filter "Near a city of" of the new design, 25 December 2026, with the town circles of `web/townareas.json` in b1f418e5 (made from 59,286 towns). Other circles or other tiles need new files. Made from the final timetables and walks of all 22 countries (`2830c51a`; the page that went live with `67edbf7f` holds the same data).
+Data for the filter "Time to a city" of the new design, 25 December 2026, with the town circles of `web/townareas.json` in b1f418e5 (made from 59,286 towns). Other circles or other tiles need new files. Made from the final timetables and walks of all 22 countries (`2830c51a`; the page that went live with `67edbf7f` holds the same data).
 
 **The files.** `cities-<band>.bin`, one per size of city: 5,000 to 20,000 people, 20,000 to 50,000, 50,000 to 100,000, 100,000 to 500,000, and from 500,000. Deflated; one byte per tile, 12,731,022 tiles, in the order of the page's shapes: region by region as in `index.json`, in each region the tiles as its shape lists them. 0 means up to 5 minutes, 1 up to 10, and so on to 23, up to 120; 24 means more, or no connection. 3.2, 2.1, 1.4, 1.4 and 0.7 MB. They fit only these tiles; new walks or timetables need new files.
 

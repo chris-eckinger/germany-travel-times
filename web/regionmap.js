@@ -1393,7 +1393,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function sizeOf(tile) { if (!townAreas) return undefined; const [latitude, longitude] = tiles.point(tile); return townAreas.sizesAt([latitude], [longitude])[0]; }
   function passesTown(tile) { if (!shown.towns || state.townsFailed) return true; if (!townAreas) { askForTowns(); return false; } const size = sizeOf(tile); return size >= shown.towns.from && size <= shown.towns.to; }
   // ---- size of the town ------------------------------------------------------------------------------------------------
-  // The filter "Near a city of", its size. The filter shown.towns = { from, to } lets a tile pass whose town reaches so many steps (townSizes in settings.js), from <= steps <= to; open country has 0. Which town that is, and as
+  // The filter "Size of the town". The filter shown.towns = { from, to } lets a tile pass whose town reaches so many steps (townSizes in settings.js), from <= steps <= to; open country has 0. Which town that is, and as
   // which city it counts, follows from the circles of the towns (townareas.js), loaded with the first use; until then as with the residents nearby.
   let townAreas = null, townsLoading = null;
   function askForTowns() {

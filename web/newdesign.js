@@ -47,7 +47,7 @@ export function createDesign(page) {
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
   const when = tool("when", element("holidayNote"), element("whenBox")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
-  areas.append(travel, element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
+  areas.append(travel, element("residentsSection"), element("townSection"), element("placeRangesButton"), each, element("filterGuide")); const showing = tool("show", areas, showFoot.row);
 
   // Behind "⋯": what is rarely needed, as rows with a line of explanation. Each opens in the same place, with the way back at the foot. A row is there only while its part has something to show.
   // The countries, the calculations with their seconds and the list of towns are not moved here: they stay out of sight in the panel of index.html.
@@ -156,7 +156,7 @@ export function createDesign(page) {
   const isUsualDay = () => state.kindOfDay === KINDS_OF_DAY[0].key, shortDay = () => dayNow().slice(0, 3), titleEnding = (own) => (isUsualDay() ? "" : ", " + shortDay()) + [own || whenWords()].filter(Boolean).map((text) => ", " + text).join("");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
-    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all.replace(/(^| and )(?=near |in open |(up to|more than|\d+–)[ \d]+ min from )/, "$1areas ");
+    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all.replace(/(^| and )(?=in a |in open |(up to|more than|\d+–)[ \d]+ min from )/, "$1areas ");
   }
 
   function draw() {
