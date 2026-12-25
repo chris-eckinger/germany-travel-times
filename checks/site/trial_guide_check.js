@@ -41,6 +41,8 @@ const SEEN = {};
     await tab.click("#trialStripShow"); await tab.waitForFunction(() => { const back = document.getElementById("trialStripBack"), show = document.getElementById("trialStripShow"); return back && !show; }, null, { timeout: 90000 }).catch(() => {}); await tab.waitForTimeout(400);
     // "Where does the time go?" (slow) takes some seconds.
     if (entry.key === "slow") await tab.waitForSelector(".spentParts", { timeout: 30000 }).catch(() => {});
+    // So do the ways of the others (share, end).
+    if (["share", "end"].includes(entry.key)) await tab.waitForFunction((id) => { const one = document.getElementById(id); return one && one.textContent && !/^Looking/.test(one.textContent); }, entry.key + "Line", { timeout: 60000 }).catch(() => {});
     const seen = await tab.evaluate((selector) => { const one = selector && document.querySelector(selector), box = one && one.getBoundingClientRect(), top = box && document.elementFromPoint(box.left + box.width / 2, Math.min(innerHeight - 2, box.top + Math.min(box.height / 2, 14))); const strip = document.getElementById("trialStrip").getBoundingClientRect();
       return { isMarked: !selector || Boolean(one && one.classList.contains("pointedAt")), isThere: !selector || Boolean(one && one.checkVisibility() && box.top >= 0 && box.top < innerHeight - 10 && (one.contains(top) || top === one)), places: germanyTravelTimes.state.places.map((place) => place.name).join(), strip: Math.round(strip.height), words: one ? one.innerText.replace(/\s+/g, " ").slice(0, 170) : "", isBusy: Boolean(document.getElementById("trialStripShow")) }; }, guide.point || "");
     if (pictures) await tab.screenshot({ path: path.join(pictures, size + "-" + entry.key + ".png") });

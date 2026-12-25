@@ -1637,14 +1637,14 @@ function tripLinesOf(tile) {
 }
 function renderTripLines() {
   let box = document.getElementById("tripLines"); const lines = state.selection && hasValues() ? tripLinesOf(state.selection.tile) : [];
-  if (!box) { if (!lines.length) return; box = document.createElement("div"); box.id = "tripLines"; box.className = "note"; element("selectionCard").append(box); }
+  if (!box) { if (!lines.length) return; box = document.createElement("div"); box.id = "tripLines"; box.className = "note"; putOnCard(box); }
   box.hidden = !lines.length; writeHtml(box, lines.map((text) => "<div>" + markNames(escapeText(text)) + "</div>").join(""));
   // The search with longer changes is asked for beside the map, which may have been drawn before this line was.
   if (carefulJobs.there && !regionMap.asideKeys().includes(carefulJobs.there.job.key)) queueMicrotask(renderBesideMap);
 }
 function renderHours() {
   let box = document.getElementById("hoursBox"); const { selection } = state, chart = selection && hasValues() && !state.places.some((place) => place !== example && place.tile === selection.tile) ? hoursChartOf(selection.tile) : "";
-  if (!box) { if (!chart) return; box = document.createElement("div"); box.id = "hoursBox"; box.className = "note"; element("selectionCard").append(box); }
+  if (!box) { if (!chart) return; box = document.createElement("div"); box.id = "hoursBox"; box.className = "note"; putOnCard(box); }
   box.hidden = !chart; writeHtml(box, markNames(chart));
 }
 // Behind "More" (slow.js): what the time is made of. For the longest trip only that one counts.
@@ -1717,9 +1717,11 @@ function withoutHtmlOf(tile) {
   if (!withoutFor.found.some(({ lines }) => lines)) return "<span class=\"quietText\">This could not be worked out for this spot.</span>";
   return "<span class=\"withoutLines\">" + withoutFor.found.map(({ name, lines }) => (withoutFor.count > 1 ? "<b translate=\"no\">" + escapeText(name) + "</b><br>" : "") + (lines ? lines.map(escapeText).join("<br>") : "This could not be worked out.")).join("<br>") + "</span>";
 }
+// What "More" opens stands in the page in the order in which it is seen (style.css), for the keyboard and for whoever listens.
+const ON_CARD = ["hoursBox", "tripLines", "weekBox", "backBox", "shareBox", "endBox", "withoutBox", "spentBox", "spotLine"], nextOnCard = (id) => ON_CARD.slice(ON_CARD.indexOf(id) + 1).map((one) => document.getElementById(one)).find(Boolean), putOnCard = (box) => nextOnCard(box.id).before(box);
 // The questions behind "More" stand together, each as a button; the answer takes its place, below those that are left. html: "" hides it.
 function renderQuestion(id, html) {
-  let box = document.getElementById(id); if (!box) { if (!html) return; box = document.createElement("div"); box.id = id; box.className = "question"; box.setAttribute("role", "status"); element("selectionCard").append(box); }
+  let box = document.getElementById(id); if (!box) { if (!html) return; box = document.createElement("div"); box.id = id; box.className = "question"; box.setAttribute("role", "status"); putOnCard(box); }
   box.hidden = !html; box.classList.toggle("isAnswered", Boolean(html) && !html.startsWith("<button")); writeHtml(box, markNames(html));
 }
 function renderQuestions(tile) { renderQuestion("spentBox", tile >= 0 ? spentHtmlOf(tile) : ""); renderQuestion("withoutBox", tile >= 0 ? withoutHtmlOf(tile) : ""); }
@@ -1975,7 +1977,7 @@ function renderBesideMap() {
   const together = isTogetherOn() ? togetherJobs() : null, isTogetherHeld = Boolean(together) && regionMap.isMetered() && togetherFor !== state.selection.tile, bothWays = together && !isTogetherHeld ? [...together.there, ...together.back].filter(({ key }) => ![...back, ...home].some((job) => job.key === key)) : [];
   regionMap.wantAside(state.selection ? state.selection.tile : -1, [...bothWays, ...back, ...Object.values(carefulJobs).filter((one) => one && state.selection && one.tile === state.selection.tile && one.view === viewNow()).map((one) => one.job), ...home.filter(({ key }) => !back.some((job) => job.key === key)), ...(share && share.job ? [share.job] : []), ...(week && !week.asks ? week.others.flatMap(({ jobs }) => jobs) : [])]);
   const isList = !week && isWeekListOn(); if (!isList) regionMap.listWeek.want(null);
-  renderWeek(element("selectionCard"), element("addPlaceButton"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderShare(share); renderEnd(home); renderTogether(together, isTogetherHeld);
+  renderWeek(element("selectionCard"), nextOnCard("weekBox"), week ? week.shown() : isList ? weekOfList() : null); renderBack(back); renderShare(share); renderEnd(home); renderTogether(together, isTogetherHeld);
 }
 // Which day is being worked out, and how far it is with several places: never a silent wait.
 function comingText(others) {
@@ -1998,7 +2000,7 @@ const isBackOn = () => showsMore && state.selection && hasValues() && shares && 
 function renderBack(jobs) {
   let box = document.getElementById("backBox");
   if (!box) {
-    box = document.createElement("div"); box.id = "backBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"backButton\" class=\"quiet\">And the way back?</button><div id=\"backLine\" class=\"note\" role=\"status\"></div>"; element("selectionCard").insertBefore(box, element("addPlaceButton"));
+    box = document.createElement("div"); box.id = "backBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"backButton\" class=\"quiet\">And the way back?</button><div id=\"backLine\" class=\"note\" role=\"status\"></div>"; putOnCard(box);
     element("backButton").onclick = () => { backFor = state.selection.tile; renderBesideMap(); };
   }
   box.hidden = !isBackOn(); if (box.hidden || !jobs.length) carefulJobs.back = null; if (box.hidden) { if (!state.selection) backFor = -1; return; }
@@ -2041,7 +2043,7 @@ function hourButtons(row, hours, keyNow) {
 function renderShare(share) {
   let box = document.getElementById("shareBox");
   if (!box) {
-    box = document.createElement("div"); box.id = "shareBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"shareButton\" class=\"quiet\">Who shares the ride?</button><div id=\"shareAnswer\"><div id=\"shareHour\" class=\"hourChoice\"></div><div id=\"shareLine\" class=\"note\" role=\"status\"></div></div>"; element("selectionCard").insertBefore(box, element("addPlaceButton"));
+    box = document.createElement("div"); box.id = "shareBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"shareButton\" class=\"quiet\">Who shares the ride?</button><div id=\"shareAnswer\"><div id=\"shareHour\" class=\"hourChoice\"></div><div id=\"shareLine\" class=\"note\" role=\"status\"></div></div>"; putOnCard(box);
     element("shareButton").onclick = () => { shareFor = state.selection.tile; renderBesideMap(); };
     hourButtons(element("shareHour"), shareHour, () => state.direction);
   }
@@ -2069,7 +2071,7 @@ const jobsHome = () => { const near = new Set(sharePeople().map((job) => job.til
 function renderEnd(jobs) {
   let box = document.getElementById("endBox");
   if (!box) {
-    box = document.createElement("div"); box.id = "endBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"endButton\" class=\"quiet\">When should the meeting end?</button><div id=\"endAnswer\"><div id=\"endHour\" class=\"hourChoice\"></div><div id=\"endLine\" class=\"note\" role=\"status\"></div></div>"; element("selectionCard").insertBefore(box, element("addPlaceButton"));
+    box = document.createElement("div"); box.id = "endBox"; box.className = "question"; box.innerHTML = "<button type=\"button\" id=\"endButton\" class=\"quiet\">When should the meeting end?</button><div id=\"endAnswer\"><div id=\"endHour\" class=\"hourChoice\"></div><div id=\"endLine\" class=\"note\" role=\"status\"></div></div>"; putOnCard(box);
     element("endButton").onclick = () => { endFor = state.selection.tile; renderBesideMap(); }; hourButtons(element("endHour"), endHour, () => "end");
   }
   box.hidden = !isEndOn(); if (box.hidden) { if (!state.selection) endFor = -1; return; }

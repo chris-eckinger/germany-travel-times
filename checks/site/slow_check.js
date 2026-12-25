@@ -50,7 +50,7 @@ const minutesOf = (text) => { const found = /(?:(\d+) h)? ?(?:(\d+)(?: min)?)?$/
       const since = Date.now(); while (Date.now() - since < 4000 && tab.workers().some((one) => one.url().includes("tracesearch"))) await tab.waitForTimeout(50); const passed = Date.now() - since;
       const now = await tab.evaluate(() => ({ isDone: germanyTravelTimes.isComplete(), isOff: Boolean(document.querySelector("#spentButton:disabled")), text: document.getElementById("selectionCard").innerText })), workers = tab.workers().filter((one) => one.url().includes("tracesearch")).length;
       check(name + ": another day chosen ends it at once", !workers && !/Following/.test(now.text) && (now.isDone || now.isOff || !now.text.includes("Where does")), passed + " ms");
-      await done(); await tab.waitForTimeout(800); check(name + ": afterwards it can be asked again", Boolean(await tab.$("#spentButton:not([disabled])")));
+      await done(); check(name + ": afterwards it can be asked again", await tab.waitForSelector("#spentButton:not([disabled])", { timeout: 8000 }).then(() => true, () => false));
     }
     check(name + ": its worker is gone", !tab.workers().some((one) => one.url().includes("tracesearch"))); check(name + ": no error on the page", !errors.length, errors.join("; ")); await context.close();
   }

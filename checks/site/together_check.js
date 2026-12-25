@@ -25,7 +25,7 @@ const secondsOf = (text) => { const [hours, minutes] = text.split(":").map(Numbe
       const took = (Date.now() - began) / 1000, shown = await tab.evaluate(() => ({ line: document.getElementById("togetherLine").textContent, why: document.getElementById("togetherWhy").textContent, height: document.getElementById("togetherBox").offsetHeight, row: document.querySelector("#togetherFold > summary").offsetHeight }));
       await tab.waitForFunction(() => { const { regionMap, state } = germanyTravelTimes; return regionMap.asideKeys().filter((key) => regionMap.hoursAsideAt(key, state.selection.tile)).length === regionMap.asideKeys().length; }, null, { timeout: 60000 }).catch(() => {});
       const own = await tab.evaluate((ahead) => {
-        const { regionMap, state } = germanyTravelTimes, { tile } = state.selection, keys = regionMap.asideKeys(), count = keys.length / 2, people = [];
+        const { regionMap, state } = germanyTravelTimes, { tile } = state.selection, count = state.places.length, keys = regionMap.asideKeys().slice(0, 2 * count), people = [];      // first the ways there, then the ways back; other questions of the card follow
         for (let one = 0; one < count; one++) { const there = regionMap.tripsAt(keys[one], tile), back = regionMap.tripsAt(keys[count + one], tile); if (!there || !back) return null; people.push({ there, back, ahead: ahead[one] }); }
         const pairs = ({ trips }) => Array.from({ length: trips.length / 2 }, (nothing, at) => [trips[2 * at], trips[2 * at + 1]]);
         // Second by second: is this person there, having left home at 8:00 or later? Can they still leave now and be home by 22:00?
