@@ -112,6 +112,35 @@ if "rail" in options and options.get("without") != "rail":
         writer.writerows(row for row in rows if row["transfer_type"] == "2" and (row["from_stop_id"] == row["to_stop_id"] or row["mode"] == "WALK"))
         with zipfile.ZipFile(options["transfers"], "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("transfers.txt", text.getvalue())
+# The night trains to and from London are divided and joined at Edinburgh around midnight, without a public call there. By hand, by train number:
+# southbound the part goes on as the train from Inverness; northbound the train to Inverness goes on as the part of the next morning.
+night, day_after = 0, {1: 2, 2: 4, 8: 2}
+sleepers = defaultdict(list)
+for trip, headcode, bits in connection.execute("""SELECT t, short_name, bits FROM trip_source JOIN routes USING (route_id) JOIN agency USING (agency_id)
+                                                  WHERE agency_name = 'Caledonian Sleeper' AND short_name IN ('1B35', '1B36', '1M34', '1S16', '1A14', '1Y15')""").fetchall():
+    calls = connection.execute("SELECT stop_id, arrival_seconds, departure_seconds, can_board, can_alight FROM stop_times WHERE trip_id=? ORDER BY stop_sequence", [str(trip)]).fetchall()
+    sleepers[headcode].append((trip, bits, calls))
+for bit in (1, 2, 8):
+    lines = []
+    for part in ("1B35", "1B36"):
+        for trip, bits, calls in sleepers[part]:
+            for _, main_bits, main in sleepers["1M34"]:
+                if bits & bit and main_bits & bit:
+                    lines.append((trip, calls + [call for call in main if call[1] > calls[-1][2] + 600]))
+                    connection.execute("UPDATE trip_source SET bits = bits & ~? WHERE t=?", [bit, trip])
+    for part in ("1A14", "1Y15"):
+        portions = [row for row in sleepers[part] if row[1] & day_after[bit]] or sleepers[part]
+        for main_trip, main_bits, main in sleepers["1S16"]:
+            if main_bits & bit and portions:
+                calls = [(stop, arrival + 86400, departure + 86400, board, alight) for stop, arrival, departure, board, alight in portions[0][2]]
+                lines.append((portions[0][0], [call for call in main if call[2] < calls[0][1] - 600 and call[3]] + calls))
+    for like, calls in lines:
+        number = connection.execute("SELECT max(t) + 1 FROM trip_source").fetchone()[0]
+        connection.execute("INSERT INTO trip_source SELECT ?, source_id || '+night', file, route_id, headsign, ?, short_name FROM trip_source WHERE t=?", [number, bit, like])
+        connection.executemany("INSERT INTO stop_times VALUES (?,?,?,?,?,?,?)", [(str(number), stop, place, *rest) for place, (stop, *rest) in enumerate(calls)])
+        night += 1
+connection.execute("DELETE FROM stop_times WHERE trip_id IN (SELECT t::VARCHAR FROM trip_source WHERE bits = 0); DELETE FROM trip_source WHERE bits = 0")
+print(f"night trains joined at Edinburgh: {night}")
 connection.execute("CREATE TABLE trips AS SELECT t::VARCHAR AS trip_id, route_id, 'days' || bits AS service_id, headsign AS trip_headsign, short_name AS trip_short_name FROM trip_source")
 dates = dict(zip((1, 2, 4, 8), options["days"].split(",")))
 connection.execute("CREATE TABLE active (date VARCHAR, service_id VARCHAR)")

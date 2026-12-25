@@ -134,6 +134,8 @@ the same station in both countries: 58
      3 m  Hyllie St.  =  Hyllie station  (238 trips in common)
      2 m  Odense St.  =  Odense station  (6 trips in common)
 
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 3
+
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 70
     70  norway's feed: rail  (Öresundståg)
         for example : Hyllie St. 24:01 > Landskrona station 24:39

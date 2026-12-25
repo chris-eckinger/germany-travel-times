@@ -1,18 +1,5 @@
 {
- "about": "Wrong stops and invented times in the French files. closed_lines and closed_calls are read by prep/invented_times.py, explained by checks/wrong_stations_live.py.",
- "closed_lines": [
-  {
-   "file": "83521",
-   "line": "TAD 45-",
-   "why": "On-demand lines of the Loiret: every stop stands two minutes after the one before, up to 23 km on."
-  },
-  {
-   "file": "80921",
-   "line": "Soir",
-   "operator": "Vallée du Loing - Nemours",
-   "why": "Evening on-demand bus of the additional set: 23 stops of an area at three times only."
-  }
- ],
+ "about": "Wrong stops in the French files. closed_calls are read by prep/invented_times.py, explained by checks/wrong_stations_live.py.",
  "closed_calls": [
   {
    "file": "82321",

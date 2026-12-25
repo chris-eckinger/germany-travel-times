@@ -13,8 +13,8 @@
    "time_zone": "Europe/Luxembourg",
    "search_code": "lu",
    "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
+    "weekday": "20270107+20270102:TICE",
+    "friday": "20270108+20270102:TICE",
     "saturday": "20270102",
     "sunday": "20270103"
    },
@@ -318,7 +318,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "notes": [
-    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
+    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink; a few impossible times are corrected or left out.",
     "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits.",
     "“D-Ticket only” counts nothing in Ireland and Northern Ireland."
    ],
@@ -366,7 +366,7 @@
    ],
    "notes": [
     "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
-    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long; the time to check in before a ship is not counted.",
+    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long.",
     "“D-Ticket only” counts nothing in Finland."
    ]
   },
@@ -396,7 +396,8 @@
     "latvia",
     "russia",
     "finland",
-    "sweden"
+    "sweden",
+    "germany"
    ],
    "notes": [
     "Some small ferries in Estonia are not in the timetable data. Times to those islands can be shorter in reality.",
@@ -544,6 +545,7 @@
    "notes": [
     "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
+    "Some buses and boats run only when booked in advance.",
     "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
@@ -705,7 +707,8 @@
    "notes": [
     "The timetables come from the Bus Open Data Service and from Network Rail’s data feeds; this is not an official service of either.",
     "Saturday is 9 January 2027, because many trains do not run on 2 January.",
-    "Missing: Eurostar, part of FlixBus, ships to the Isle of Man, the Isles of Scilly, the Channel Islands and France, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "Eurostar and most ships to France come with France’s timetable. Missing: part of FlixBus, ships to the Isle of Man, the Isles of Scilly and the Channel Islands, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "A few impossible times in the timetable (on about 360 bus trips) are corrected or left out. Where a company’s timetable ends at New Year and no new one is published (Arriva in Wales, Telford and Derby, Ipswich, High Wycombe, parts of Hampshire and Sussex), the December one is used.",
     "“D-Ticket only” counts nothing in Great Britain."
    ],
    "positions_from_platforms": true
@@ -746,8 +749,8 @@
    ],
    "notes": [
     "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence.",
-    "City buses are missing in many towns, among them Nîmes, Valence, Valenciennes, Belfort, Montbéliard, Douai, Arras and Compiègne; trips there can be quicker in reality.",
-    "Corsica cannot be reached: no ferry is in the timetables, and its trains and city buses are missing.",
+    "Buses are missing in a few towns, among them Châtellerault and Saumur; in Compiègne, Vitrolles, Salon-de-Provence and Morlaix they follow the holiday timetable.",
+    "Corsica is reached by ship from Marseille only, and its trains are missing.",
     "Some on-demand buses, among them most of those around Tours, are not on the map, because the timetable gives no real times for them."
    ],
    "platform_counts": {

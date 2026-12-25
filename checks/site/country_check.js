@@ -15,7 +15,7 @@ const SIZES = {
 // main: a point in the country; near: a German city with trains to it; minutes: between which values the trip main -> near may
 // lie over the day (weekday, overall); inside: a second point of the country; coveredWithTicket: whether D-Ticket reaches main from near;
 // tooFarWithTicket: main is not covered and more than a day's walk from the last covered station, so nothing around it may have a value.
-// far: without any station of the ticket. empty: the measured share of tiles beyond the 24 hours from near, plus about two hundredths (Sweden 0.463, Norway 0.664); 0.01 where nothing is named.
+// far: without any station of the ticket. empty: the measured share of tiles beyond the 24 hours from near, plus about two hundredths (Sweden 0.493, Norway 0.730, since "Overall" leaves the night out); 0.01 where nothing is named.
 const COUNTRIES = {
   luxembourg: { name: "Luxembourg", main: [49.6000, 6.1343, "Luxembourg Gare"], near: [49.7567, 6.6518, "Trier Hbf"], minutes: [55, 110], inside: [49.4960, 5.9850, "Esch-sur-Alzette"], search: "Luxembourg", coveredWithTicket: true },
   netherlands: { name: "the Netherlands", main: [51.9849, 5.9012, "Arnhem Centraal"], near: [51.8343, 6.2542, "Emmerich"], minutes: [30, 90], inside: [52.0894, 5.1101, "Utrecht Centraal"], search: "Arnhem", coveredWithTicket: true },

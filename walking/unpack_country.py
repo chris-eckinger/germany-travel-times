@@ -1,6 +1,7 @@
 """Prepares the walks of a country that was delivered finished: its own lists stay as they are, only what crosses a border is calculated.
 
   python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work> [<border strip file>]
+  python3 -I walking/unpack_country.py --outline <country-data/<country>> <data/<country>/work>       the outline alone
 
 Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin), border-strip.bin and the outline of the delivery and writes them in the formats of the
 steps before: tiles_on_land/, walk/own/, tiles_coarse.bin, land.geojson and walk_graph/ (only the paths near the border; the file strip_only in it tells
@@ -20,7 +21,32 @@ sys.path.insert(0, os.path.join(HERE, "..", "prep"))
 from container import read_container
 
 TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
-delivered, work = sys.argv[1:3]
+only_outline = "--outline" in sys.argv
+delivered, work = [word for word in sys.argv[1:] if word != "--outline"][:2]
+
+
+def unpack_outline():
+    """The outline, rounded for the delivery, so that some shores cross themselves: made valid again."""
+    outline = next((path for path in (f"{delivered}/land.geojson", f"{delivered}/land.geojson.gz") if os.path.exists(path)), None)
+    if not outline:
+        return
+    import gzip
+    import shapely
+    with (gzip.open(outline, "rt") if outline.endswith(".gz") else open(outline)) as handle:
+        land = json.load(handle)
+    pieces = shapely.get_parts(shapely.from_geojson(json.dumps(land["geometry"])))
+    pieces = shapely.get_parts(shapely.make_valid(pieces))
+    pieces = [part for piece in pieces for part in shapely.get_parts(piece) if part.geom_type == "Polygon"]
+    whole = shapely.union_all(pieces)
+    land["geometry"] = json.loads(shapely.to_geojson(whole))
+    json.dump(land, open(f"{work}/land.geojson", "w"))
+    print(f"outline: {len(shapely.get_parts(whole)):,} pieces, valid: {shapely.is_valid(whole)}")
+
+
+if only_outline:                        # a country that only has to be known as a third one
+    os.makedirs(work, exist_ok=True)
+    unpack_outline()
+    sys.exit()
 strip = sys.argv[3] if len(sys.argv) > 3 else "border-strip.bin"
 for folder in ("tiles_on_land", "walk/own", "walk_graph"):
     os.makedirs(f"{work}/{folder}", exist_ok=True)
@@ -34,7 +60,7 @@ for group in ("coarse", "split"):
         piece["h3"] = streams["h3_low"].astype(np.uint64) | streams["h3_high"].astype(np.uint64) << np.uint64(32)
         piece["latitude"], piece["longitude"] = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
         tiles.append(piece)
-        population.append(streams["population"])
+        population.append(streams.get("population", np.zeros(len(piece), dtype="<u4")))          # Germany's large tiles come without
         counts.append(np.diff(streams["access_offsets"].astype(np.int64)))
         stations.append(streams["access_stations"])
         seconds.append(streams["access_seconds"])
@@ -56,19 +82,7 @@ with open(f"{work}/walk/own/station_footpaths.bin", "wb") as out:
     out.write(struct.pack("<4sIII", b"WFOT", 1, station_count, len(paths["footpath_targets"])))
     for values, kind in ((paths["footpath_offsets"], "<u4"), (paths["footpath_targets"], "<u4"), (paths["footpath_seconds"], "<u2"), (np.zeros(station_count), "<u2")):
         values.astype(kind).tofile(out)
-outline = next((path for path in (f"{delivered}/land.geojson", f"{delivered}/land.geojson.gz") if os.path.exists(path)), None)
-if outline:                             # rounded for the delivery, so that some shores cross themselves: made valid again
-    import gzip
-    import shapely
-    with (gzip.open(outline, "rt") if outline.endswith(".gz") else open(outline)) as handle:
-        land = json.load(handle)
-    pieces = shapely.get_parts(shapely.from_geojson(json.dumps(land["geometry"])))
-    pieces = shapely.get_parts(shapely.make_valid(pieces))
-    pieces = [part for piece in pieces for part in shapely.get_parts(piece) if part.geom_type == "Polygon"]
-    whole = shapely.union_all(pieces)
-    land["geometry"] = json.loads(shapely.to_geojson(whole))
-    json.dump(land, open(f"{work}/land.geojson", "w"))
-    print(f"outline: {len(shapely.get_parts(whole)):,} pieces, valid: {shapely.is_valid(whole)}")
+unpack_outline()
 subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/{strip}", f"{work}/walk_graph"], check=True)
 open(f"{work}/walk_graph/strip_only", "w").close()
 print(f"{len(tiles):,} tiles, {len(stations):,} walks to stations, {len(paths['footpath_targets']):,} footpaths")

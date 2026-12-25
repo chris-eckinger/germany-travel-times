@@ -23,10 +23,12 @@ for step in $steps; do
         python3 -I $here/merge.py "$work/parts.duckdb" "$work/feed.duckdb" 20261222 days=$dates
         feed=$work/feed.duckdb; built=$data/built; publisher="National Transport Authority"; address=https://www.transportforireland.ie/
       else
-        regions=; for region in london scotland south-east south-west wales east-anglia east-midlands west-midlands yorkshire north-east north-west; do regions="$regions $region=$raw/regions/$region/feed.zip"; done
+        regions=; zips=; for region in london scotland south-east south-west wales east-anglia east-midlands west-midlands yorkshire north-east north-west; do regions="$regions $region=$raw/regions/$region/feed.zip"; zips="$zips $raw/regions/$region/feed.zip"; done
         rail=$work/rail.zip
         python3 -I $here/read_network_rail.py "$raw/network-rail/schedule.cif.gz" "$raw/network-rail/naptan.csv" "$rail" "$dates"
-        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$rail $regions "national=$raw/bus/all.zip@FlixBus"
+        # holiday timetables, missing days and expired timetables of the buses; the two dates after the days: see the program
+        python3 -I $here/choose_services.py "$work/services.csv" "$work" $days monday=20270111 before=20261223 $zips | tee "$work/services.log" | cut -c1-300
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$rail $regions "national=$raw/bus/all.zip@FlixBus" "services=$work/services.csv"
         export PREP_MEMORY=9GB
         publisher="Department for Transport"; address=https://www.gov.uk/guidance/find-and-use-bus-open-data
         feed=$work/feed.duckdb; built=$data/built
@@ -35,8 +37,14 @@ for step in $steps; do
       mkdir -p "$built"
       python3 -I prep/prepare_country.py "$country" "$feed"
       python3 -I $here/remove_copies.py "$feed"
+      # stops in the wrong place or at an impossible time: Ireland's from a list, Great Britain's by a rule
+      if [ "$country" = ireland ]; then python3 -I prep/repair_stops.py "$feed" countries/ireland-repairs.json; else python3 -I $here/spread_times.py "$feed"; fi
       python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
-      $here/service_days.sh "$country" "$feed" "$built" ;;
+      $here/service_days.sh "$country" "$feed" "$built"
+      if [ "$country" = great-britain ]; then      # trips on demand that list a whole area
+        python3 -I prep/listed_built.py "$built" "$work/listed"; python3 -I prep/unpack_built.py "$work/listed" "$work/unpacked"
+        cp "$work/unpacked"/* "$built/"; rm -r "$work/listed" "$work/unpacked"
+      fi ;;
     tiles)
       python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg $gb/whole_uk.geojson $ie/whole_roi.geojson
       : > "$work/none.bin"
@@ -56,7 +64,7 @@ for step in $steps; do
       rm -rf "$walk" "$tables"
       (cd walking && cargo build --release)       # an older program has other limits
       python3 -I walking/connect_stops.py "$graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
-      walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
+      walking/walks_by_line.sh "$built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
       python3 -I $here/count_tiles.py "$tables"
       # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields; Ayr, a stop of the coach from Belfast

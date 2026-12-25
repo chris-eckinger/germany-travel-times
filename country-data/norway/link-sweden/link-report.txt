@@ -1125,6 +1125,8 @@ the same station in both countries: 202
      0 m  Hovfjället Överbyn Ingo  =  Vägsjöfors Ingo Överbyn  (6 trips in common)
      0 m  Sälsätern  =  Sälsätern  (6 trips in common)
 
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 8
+
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 31
     15  norway's feed: bus 111 (Västtrafik AB)
      6  norway's feed: bus 600 (VY Bus4You)

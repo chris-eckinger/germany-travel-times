@@ -8,7 +8,7 @@
 // Every slower tile counts, however little, except those accepted by name in ACCEPTED. Exit code 1 if one is left.
 const path = require("node:path");
 const { chromium } = require("playwright");
-const siteFolder = path.resolve(process.env.SITE_FOLDER || path.join(__dirname, "..", "..", "site")), { address, serve } = require("./serve.js");
+const siteFolder = path.resolve(process.env.SITE_FOLDER || path.join(__dirname, "..", "..", "site")), { address, serve, chosenByHand } = require("./serve.js");
 
 // Accepted one by one, each with its entry in DECISIONS.md: the area, and by how many minutes at most. Never widen one to make the check pass.
 const ACCEPTED = [
@@ -23,8 +23,8 @@ if (!keys.length || !places.length || places.flat().some(Number.isNaN)) { consol
 
 async function values(browser, chosen, [latitude, longitude]) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), page = await context.newPage();
-  // As the visitor's own choice: a phone asks before it switches on a large country that only a link names.
-  await context.addInitScript(([point, direction, kindOfDay, chosen]) => { if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1", JSON.stringify({ direction, kindOfDay, places: [{ identifierText: "", name: "x", weight: 1, point }], lists: [] })); if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(chosen)); }, [[Math.round(latitude * 1e7), Math.round(longitude * 1e7)], DIRECTION, KIND, chosen]);
+  // As the visitor's own choice: a phone asks before it switches on a large country that only a link names, and before the memory gets short (answered here).
+  await context.addInitScript(([point, direction, kindOfDay, chosen]) => { if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1", JSON.stringify({ direction, kindOfDay, places: [{ identifierText: "", name: "x", weight: 1, point }], lists: [] })); if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(chosen)); if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1-memory-agreed", "64000"); }, [[Math.round(latitude * 1e7), Math.round(longitude * 1e7)], DIRECTION, KIND, chosen]);
   await page.goto(address + (chosen.length ? "#countries=" + chosen.join(",") : ""));
   // With countries the page starts a second time; what it shows before that is Germany alone.
   await page.waitForFunction((abroad) => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && (!abroad || germanyTravelTimes.countries()) && (germanyTravelTimes.state.awayPlaces.length || (germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining())), chosen.length > 0, { timeout: 180000 });
@@ -53,7 +53,7 @@ async function values(browser, chosen, [latitude, longitude]) {
 const SAME = (one, other) => one.length === other.length && one.every((key) => other.includes(key));
 
 (async () => {
-  const browser = await chromium.launch(), earlier = new Map(), folderBefore = process.env.SITE_BEFORE;
+  const browser = chosenByHand(await chromium.launch()), earlier = new Map(), folderBefore = process.env.SITE_BEFORE;
   if (folderBefore) {
     const server = await serve(path.resolve(folderBefore));
     for (const place of places) earlier.set(place, await values(browser, keys, place));

@@ -1,6 +1,6 @@
-stations of denmark within 500 m of one of sweden: 178; of sweden: 229
+stations of denmark within 500 m of one of sweden: 190; of sweden: 229
 
-== weekday: trips touching the common stations: denmark 13,401, sweden 39,026
+== weekday: trips touching the common stations: denmark 16,047, sweden 39,026
   matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail 083 = 300: 1, 4, 0, 0  *
     one kept, rail 083 = 306: 1, 15, 0, 0  *
@@ -208,7 +208,7 @@ stations of denmark within 500 m of one of sweden: 178; of sweden: 229
        1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
        1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
 
-== friday: trips touching the common stations: denmark 13,563, sweden 40,341
+== friday: trips touching the common stations: denmark 16,283, sweden 40,341
   matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail 083 = 305: 1, 12, 0, 0  *
     one kept, rail 083 = 306: 1, 6, 0, 0  *
@@ -421,7 +421,7 @@ stations of denmark within 500 m of one of sweden: 178; of sweden: 229
        1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
        1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
 
-== saturday: trips touching the common stations: denmark 9,862, sweden 24,596
+== saturday: trips touching the common stations: denmark 11,798, sweden 24,596
   matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail 083 = 30: 1, 12, 0, 0  *
     one kept, rail 083 = 304: 1, 12, 0, 0  *
@@ -603,7 +603,7 @@ stations of denmark within 500 m of one of sweden: 178; of sweden: 229
        1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
        1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
 
-== sunday: trips touching the common stations: denmark 9,135, sweden 21,234
+== sunday: trips touching the common stations: denmark 10,730, sweden 21,234
   matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail 083 = 301: 1, 4, 0, 0  *
     one kept, rail 083 = 307: 1, 6, 0, 0  *
@@ -787,7 +787,7 @@ stations of denmark within 500 m of one of sweden: 178; of sweden: 229
 seconds between the two halves at a seam: 
   184 m apart, kept as a station of its own beside Stockholm Centralstation: Stockholm C | Stockholm City station
 
-the same station in both countries: 74
+the same station in both countries: 75
   2581 m  Kalmar S St.  =  Kalmar Centralstation  (74 trips in common)
    212 m  Varberg St.  =  Varberg station  (168 trips in common)
    157 m  Københavns Lufthavn St.  =  Copenhagen Airport  (624 trips in common)
@@ -797,6 +797,7 @@ the same station in both countries: 74
    127 m  Oslo S  =  Oslo S  (name and place)
    123 m  Nørreport St.  =  Köpenhamn Nörreport  (600 trips in common)
    119 m  Gedser Færge (Jernbanevejen)  =  Gedser faerge  (name and place)
+   108 m  Aarhus H (Letbane)  =  Århus H  (name and place)
     91 m  Hamburg Hbf  =  Hamburg Hbf  (8 trips in common)
     88 m  Lessebo St.  =  Lessebo station  (74 trips in common)
     84 m  Helsingborg C  =  Helsingborg Centralstation  (292 trips in common)
@@ -862,6 +863,9 @@ the same station in both countries: 74
      5 m  Nykøbing Falster St. (Banegårdspladsen)  =  Nyköbing (Falster) Banegården  (name and place)
      2 m  Odense St.  =  Odense  (6 trips in common)
      2 m  Bergåsa St.  =  Bergåsa station  (135 trips in common)
+  2.1 km from the stop of that name in sweden, no walks estimated: Landskrona St.
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 2
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 

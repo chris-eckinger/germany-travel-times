@@ -20,8 +20,8 @@ State on 23 December 2026: **complete, buses and trains, all sources cleared for
 ## Gaps
 
 - About a third of FlixBus.
-- **Eurostar** is left out here: it is in France's open file, and Network Rail writes its times abroad in local time.
-- Ships to the Isle of Man, the Isles of Scilly and the Channel Islands, to France, Spain and Belgium, and Larne, Birkenhead, Liverpool and Heysham to Ireland. Network Rail lists **only one ship a day each way** between Cairnryan and Belfast; there are more.
+- **Eurostar** is left out here: it comes with France's open file (see "Joining with France"), and Network Rail writes its times abroad in local time.
+- Ships to the Isle of Man, the Isles of Scilly and the Channel Islands, to Spain and Belgium, and Larne, Birkenhead, Liverpool and Heysham to Ireland. Network Rail lists **only one ship a day each way** between Cairnryan and Belfast; there are more.
 - The Isle of Man and the Channel Islands themselves.
 - 94 timing points have no position in NaPTAN. 8,643 calls there are left out, mostly bus stops of rail replacement and airport buses (Edinburgh Airport, Heathrow).
 - The source has no change times per station, so the general ones hold.
@@ -35,6 +35,18 @@ Thursday 7, Friday 8, **Saturday 9** and Sunday 3 January 2027.
 - Thursday and Friday have about 2.5% fewer buses than 12 January: some schools are still on holiday.
 - Ferries and trains abroad on Saturday are joined with 2 January elsewhere.
 
+## Which buses run on which day (`countries/british-isles/choose_services.py`)
+
+The calendar of the bus files gives wrong answers in three ways, found on 23 December 2026 by comparing the days with each other. The program corrects them route by route; its log (`work/services.log`) lists every company, before and after.
+
+1. **Holiday timetables on normal days.** The reduced timetables of 24 December and of 29 to 31 December also stand as valid on every normal Thursday, some of them on Saturday and Friday: Leeds line 24 had 227 trips on Thursday and 139 on Friday. They are left out, with Friday as the measure: 549 routes in the week, 226 on Saturday, 157 on Friday. Different trips on Thursday before, after, and on Friday: First Leeds 5,058, 3,045, 3,041; First Bradford 2,315, 1,309, 1,306; West Midlands Bus 27,360, 17,759, 17,958 (Friday before: 23,290).
+2. **Days without the regular timetable.** The buses of Grimsby and Cleethorpes stand only on Monday to Wednesday. Such routes take Monday's timetable (11 January) or that of the neighbouring day.
+3. **Expired timetables.** Some companies' timetables end between 24 December and 2 January, and the next one is not in the source. The old one goes on: Arriva Wales, Arriva Midlands (with Telford and Tamworth), Arriva Derby, Ipswich Buses, Carousel Buses, Stagecoach South, Grant Palmer, Pulhams, Select Bus Services, Hotel Hoppa, Kent Country and a few single lines. **Assumed:** that the companies drive in January as in December.
+
+**Still missing in the source:** Redline X20 (Aylesbury - Thame) from Monday to Friday, Arriva line 1 around Wrexham on Saturday, single lines elsewhere. Checked with `checks/legs_by_day.py` (no large area lacks a day any more) and with a comparison of every company's trips in the week with Friday and the weekend: only Safeguard Buses and York Pullman still have a fifth more trips in the week.
+
+**When the raw files are new:** the dates of the holidays stand in the program; look at them and at the log again.
+
 ## Trains: how the schedule file is read (`countries/british-isles/read_network_rail.py`)
 
 The official format description lies on pages that refuse automated reading or forbid passing on, so the columns come from an openly licensed reader (Ruby package `rail_feeds` 0.0.3, BSD licence). What the marks mean was then settled **from the file itself**, 783,838 schedules:
@@ -43,7 +55,7 @@ The official format description lies on pages that refuse automated reading or f
 - **Passengers:** the categories OO, XX, OL, BR, BS, XC and XZ have public times; EE, EL, XU, OU, ZZ, DT and all freight never have any.
 - **Boarding and alighting:** calls with a public arrival only are marked D, with a public departure only U, with both T or R; N is not advertised. 0000 means no public time.
 - **After midnight:** a train that starts at 00:30 is filed under the new day (days of running such as Tuesday to Saturday show it).
-- **Joins and divisions:** 780 on the four days, 10 over midnight stay two trips. In the finished timetable 560 trips are joined ones. "Next working" is not linked.
+- **Joins and divisions:** 780 on the four days, 10 over midnight belong to the night trains: the parts from Aberdeen and Fort William are joined with the train from Inverness at Edinburgh, northbound the other way round, by train number in `merge.py`, because the file has no public call there. In the finished timetable 560 trips are joined ones. "Next working" is not linked.
 - **Bank holiday mark, change of clock:** no effect on our days.
 - **Platforms:** 4A and 4B are two ends of platform 4 and count once. Counted singly, Nottingham had 22 platforms instead of 7.
 - **Left out because the bus file has them:** London Underground, Tyne and Wear Metro, the tram-train in Sheffield, ships inside the country.
@@ -60,17 +72,21 @@ Many bus operators appear in several files or twice in one. `remove_copies.py` t
 
 | | Mon-Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips before | 576,973 | 513,902 | 500,952 | 304,397 |
-| Exact copies | 100,588 | 60,742 | 92,315 | 60,697 |
-| Near copies | 28,190 | 21,670 | 20,233 | 12,280 |
-| Trips left | 448,195 | 431,490 | 388,404 | 231,420 |
-| Rides from stop to stop | 16.6 M | 15.9 M | 14.4 M | 8.4 M |
+| Trips before | 530,683 | 521,337 | 499,973 | 309,075 |
+| Exact copies | 71,874 | 62,371 | 93,586 | 62,772 |
+| Near copies | 22,440 | 21,324 | 19,628 | 12,378 |
+| Trips left | 436,369 | 437,642 | 386,759 | 233,925 |
+| Rides from stop to stop | 16.0 M | 16.1 M | 14.3 M | 8.5 M |
 
-About 10,500 weekday trips (2%) still have a neighbour on the same line and way within two minutes. Some are real, some are copies with other times. They do no harm to travel times.
+Before the repair of the days, about 10,500 weekday trips (2%) had a neighbour on the same line and way within two minutes. Some are real, some are copies with other times. They do no harm to travel times.
+
+## Impossible times
+
+Some bus operators give all stops between two timed points the time of one of them: five kilometres in 0 minutes, then ten minutes to the next corner. `spread_times.py` corrects this where a ride of more than 3 km would be faster than 150 km/h even with a minute added (the limits of `checks/wrong_stations_live.py`), and where several short rides together cover 5 km or more as fast: between the two nearest published times that fit, the calls are spread by distance. 1,817 calls on 359 trips moved, by 8 minutes on average and at most 24; those times are calculated, not published. Two trips of school bus 655 (two stops, 6.5 km, 0 minutes) are left out. Afterwards `prep/listed_built.py` spreads the times of about 30 on-demand trips a day that list a whole area. Shorter stretches with the same fault stay as published. On more than half the rides of some ordinary buses the clock stands still, because their stops are less than a minute apart; `wrong_stations_live.py` tells them from on-demand buses. Only the on-demand areas in Lincolnshire stay as they are.
 
 ## Stations
 
-186,400 stations, 2,609 with trains. **Largest class** (at least 14 platforms and 500 trains): Clapham Junction, London Bridge, Victoria, Waterloo, Leeds, Liverpool Street, Manchester Piccadilly, Glasgow Central, Edinburgh, Reading, Euston. **Large** (8 and 150): 17 more, from Stratford (1,145 trains) to Carlisle. Only platforms used on the four days count: Birmingham New Street shows 12, Cardiff 8.
+189,622 stations, 2,609 with trains. **Largest class** (at least 14 platforms and 500 trains): Clapham Junction, London Bridge, Victoria, Waterloo, Leeds, Liverpool Street, Manchester Piccadilly, Glasgow Central, Edinburgh, Reading, Euston. **Large** (8 and 150): 17 more, from Stratford (1,145 trains) to Carlisle. Only platforms used on the four days count: Birmingham New Street shows 12, Cardiff 8.
 
 ## Clock
 
@@ -80,8 +96,9 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 
 - 355,048 coarse tiles (resolution 8) and 812,399 fine ones (resolution 9, where at least 20 people live in the coarse tile). 65,766,471 residents.
 - **Homes on the shore count:** 4,000 of the coarse tiles have their centre in the sea but residents on land, 355,047 of them, for example in Brighton and Sheerness.
-- 1,098 tiles of open water left out. 145,405 coarse tiles have no residents, 137,628 of them also no stop within 15 minutes on foot (1.2 km).
-- 94.5% of the residents live within 15 minutes on foot of a stop.
+- 1,098 tiles of open water left out. 145,405 coarse tiles have no residents, 137,492 of them also no stop within 15 minutes on foot (1.2 km).
+- 95.1% of the residents live within 15 minutes on foot of a stop.
+- **Chosen by line** since 23 December 2026 (`walking/walks_by_line.sh`, README "Chosen by line"): 11,495,254 walks from tiles to stops instead of 8,631,063, 42 instead of 33 MB. No walk of under 800 m was lost. An independent search on 40 random tiles and 40 stations: 641 entries compared, no mismatch.
 - Walks over the sea are left out. 1,136 coarse tiles with 4,372 residents have no walk to any stop, mostly on islands without one.
 - **141 stops**, 5 of them with trains, lay 500 m to 1.9 km from the path network and have a link of 1.25 times the straight line (`walking/connect_stops.py`).
 - Walks to the nearest train station have no limit in distance; 5,050 of 18.2 hours or more, which the file cannot hold, are left out.
@@ -91,7 +108,7 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 - **Against the operators' printed timetables** (PDF files valid from 13 December 2026, compared column by column by a program): about 1,580 train columns agree at every stop, for Transport for Wales, Avanti, GWR, Northern, Grand Central, Southern, South Western Railway and West Midlands Trains. The deviations looked at are mostly 1 to 5 minutes, or changes for the date (engineering works). **Not covered:** Scotland, East Anglia, the South East, London's suburban trains; those sites refuse automated reading or did not answer.
 - **Our files against the published files:** 960 random trips, 240 for each kind of day (40 trains, 200 buses, Underground and trams from five regions), compared call by call (`check_trips.py`): 959 agree. The other one has the right times; the source puts the two platforms of Blackhorse Lane tram stop 457 m apart. An earlier build was checked the same way with other regions.
 - **Stations in the wrong place:** `find_misplaced.py` looks for rides that would be impossibly fast. It found one, Belsize Park Underground station, which the bus service's file puts into the Irish Sea; it now stands at its platforms (`positions_from_platforms`).
-- Walks: `check_tables.py` finds no problem; an independent search on 60 random tiles gives the same entries, no mismatch.
+- Walks: `check_tables.py` finds no problem; for the independent search see "Tiles and walks".
 - **In the page** (a local copy of the live site with both islands added): no tile gets slower from London, Holyhead, Dublin or Belfast when the other country is switched on (`slower_tiles.js`), and `countries_lost.py ireland great-britain` ends with 0. One place in London with both islands: 20 s on a laptop, 16 s at phone size; the page's process takes up to 2.8 and 2.4 GB (test machine, 4 cores, no download time).
 - **Time zones:** every agency in the eleven regional files, the national bus file and the files of the Republic's and Northern Ireland's buses states Europe/London, the Irish ferry file Europe/Dublin. Both clocks agree all year. Network Rail's file states no zone and is in local time.
 - Every trip in the eleven regional files has stop times.
@@ -100,19 +117,32 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 
 ## Joining with Ireland
 
-`countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland, because the later country holds the link.
+`countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland and France, because the later country holds the link.
 
+- **Check-in of the ships** stands in `countries/ship-check-in.json` and is put in by `prep/ship_check_in.py` in the common rebuild, not in these files: 40 minutes at Holyhead and Dublin, 30 at Fishguard, Rosslare, Cairnryan and Belfast, 45 at Harwich and Hoek van Holland, from Stena Line's page. Network Rail's file does not tell Irish Ferries from Stena, so the 40 minutes are assumed for its ships. NorthLink's ships have no rule: the file already has their time.
 - **Ships, each way per day:** Dublin Port Terminal 1 to Holyhead 2, Terminal 2 to Holyhead 4, Rosslare to Fishguard 2, Belfast to Cairnryan 1. They are in Great Britain's own timetable, whole.
-- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 76 tiles near the Irish ports get the quay in their list, and 20 tiles in Ayr the coach stop that only the Irish file has.
+- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 66 tiles near the Irish ports get the quay in their list, and 20 tiles in Ayr the coach stop that only the Irish file has.
 - **The coach Belfast to Glasgow** (Ulsterbus 923, three a day each way with the ship) stays whole. Two trips a day that only run inside Scotland are dropped by the general rule, because Great Britain's file does not know them.
 - Five stations are the same in both countries: two at Port Rodie (Stranraer), Stena Terminal, Buchanan Bus Station, Rosslare Europort.
 - **Saturday:** Great Britain shows 9 January, Ireland 2 January. The coach is Ireland's, the ships are Great Britain's, so no trip is put together from two dates.
 
+## Joining with France
+
+`countries/british-isles/join.sh france` makes `data/great-britain/link-france/` in about four minutes, from the repository alone; `join.sh ireland` does the same for Ireland. The result is in `country-data/great-britain/link-france/`. It was made from France's data of 23 December 2026 with the finished links (`country-data/france/` at 651ae42 with 0732822 over it) and holds for exactly those days (`built-for.json`). When the days of either country change, run it again. It needs `walking/unpack_country.py` with the choice of a border strip and France's entry in `countries.json`, both from France's branch.
+
+- **Eurostar comes from France's file alone** (`LEFT_OUT` in `read_network_rail.py` keeps operator ES out here): on a weekday 12 trains each way Paris, 5 Amsterdam, 3 Brussels, all to St Pancras, none to Ebbsfleet or Ashford. The rule takes France's station for "London St Pancras International LL" (117 m) and the bus stop in front; the main station (130 m) is a footpath away, as in Britain's own data.
+- **No trip is in both files**, so none is replaced or dropped, and `countries_lost.py france great-britain` ends with 0.
+- **Coaches (FlixBus) come from Britain's file alone;** France's has none. They stop at Calais, Dunkerque, Lille, Paris Bercy and Disneyland. The paths around Paris are in `country-data/great-britain/border-strip-paris.bin` (25 km around both stops, OpenStreetMap extract of Ile-de-France, openstreetmap.fr, 17 December 2026, ODbL).
+- **Ships (France's file):** Portsmouth, Poole and Newhaven. Poole has no stop within the 500 m of an ordinary footpath, so it stands in `countries/terminals.json`.
+- **Not joined:** France's ships to Rosslare. Its position there lies in the village, about 950 m from the quay and 1.5 km on foot from the station. It has to be corrected in France's data; then Ireland and France can be joined.
+- **Check-in** of Eurostar and France's ships belongs into France's files.
+- **Licence:** the link holds station pairs and walks made from France's timetable, so it is offered under ODbL 1.0 like France's own data.
+- **In the page** (local copy of the live site, phone size, weekday, average with waiting): Paris - London 197 minutes, London - Paris 194, Paris - Manchester 368, Paris - Edinburgh 546, London - Lille 190. No tile gets slower from Paris, London, Calais or Portsmouth (`slower_tiles.js ireland,france,great-britain`).
+
 ## For the joins still to come
 
-- **France, Belgium, the Netherlands:** Eurostar was left out of Network Rail's file on purpose (`LEFT_OUT` in `read_network_rail.py`, operator ES), so it cannot run twice. It has to come from the other countries' files, with London St Pancras, Ebbsfleet and Ashford joined to the stations here.
-- **The Netherlands:** the ship Harwich - Hoek van Holland, two each way per day, is in Great Britain's timetable, whole. Its quay there was set by hand (51.9755, 4.1285).
-- Coaches (FlixBus) run through to the mainland and may be in the other countries' files too.
+- **Germany:** 3 to 5 of Britain's coaches a day are in Germany's file too, from Dover on (London - München, Prague, Hamburg, Warsaw), at every shared stop to the minute. Without a link both stand side by side and nobody can change between them, so nothing is counted wrongly. A link would count them once and let the others be used from German stops. The same coach is one that matches at two or more stops at least 30 km apart, with at most two minutes' difference; trips 3 to 10 minutes apart are other lines.
+- **Belgium and the Netherlands:** their files have none of Britain's coaches. The ship Harwich - Hoek van Holland, two each way per day, is in Britain's timetable, whole; its quay there was set by hand (51.9755, 4.1285).
 
 ## Files
 
