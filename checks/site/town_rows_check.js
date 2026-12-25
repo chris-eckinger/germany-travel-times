@@ -1,7 +1,7 @@
 // What stands under the list of towns (web/townlist.js, createTowns): every town of the whole map with its exact time, each place's own time, the same values as the tiles of the map, and
 // both forms on the clipboard.   node checks/site/town_rows_check.js <site folder> <page> phone|laptop <places: 1 to 6, 49>
 const { chromium } = require("playwright"), path = require("path"), { execSync } = require("child_process"), { address, serve } = require("./serve.js"), [, , site, start, size, number = "3"] = process.argv, isPhone = size === "phone", places = Number(number);
-const PLACES = [["Kassel", 51.3183, 9.4896], ["Lyon", 45.7606, 4.8595], ["Praha", 50.0833, 14.4357], ["Utrecht", 52.0893, 5.1097], ["Köln", 50.94303, 6.95873], ["Milano", 45.4864, 9.2036]];
+const PLACES = [["Kassel", 51.3183, 9.4896], ["Lyon", 45.7606, 4.8595], ["Praha", 50.0833, 14.4357], ["Utrecht", 52.0893, 5.1097], ["Köln", 50.94303, 6.95873], ["Wien", 48.1852, 16.3761]];
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail === "" ? "" : "  (" + (typeof detail === "string" ? detail : JSON.stringify(detail)).slice(0, 700) + ")")); };
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch(), context = await browser.newContext({ ...(isPhone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 800 } }), permissions: ["clipboard-read", "clipboard-write"] }), tab = await context.newPage(), errors = [];
@@ -15,7 +15,7 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
     await new Promise((resolve) => { const look = () => { out.changes++; const at = performance.now(), rows = towns.rows().length; out.most = Math.max(out.most, Math.round(performance.now() - at)); if (rows && !first) { first = performance.now() - began; inView = rows; } if (towns.state().isDone || towns.state().failure) resolve(); }; towns.open(look); setTimeout(resolve, 200000); });
     return { ...out, first: Math.round(first / 100) / 10, firstRows: inView, seconds: Math.round((performance.now() - began) / 100) / 10, rows: towns.rows().length, state: towns.state(), places: towns.places().slice(0, 3) };
   });
-  check("every town of the whole map", found.state.isDone && !found.state.failure && found.rows > 57000, { ...found, megabytesBefore: before, megabytes: memory() });
+  check("every town of the whole map", found.state.isDone && !found.state.failure && found.rows > 59000, { ...found, megabytesBefore: before, megabytes: memory() });
   // The rows: their order, the same times as the tiles of the map, wherever they are there.
   const rows = await tab.evaluate(() => {
     const { regionMap } = germanyTravelTimes, list = towns.rows(); let same = 0, differ = 0, one = null, isInOrder = true;

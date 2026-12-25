@@ -7,10 +7,6 @@
 import crypto from "node:crypto"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
 import { createRequire } from "node:module";
 const [folder, library, listFile, target = folder] = process.argv.slice(2), h3 = createRequire(import.meta.url)(library), list = JSON.parse(fs.readFileSync(listFile)), read = (name) => JSON.parse(fs.readFileSync(path.join(folder, name))), index = read("index.json");
-// The tiles that may lie at the centre of each town: the small one and the large one; the region has one of the two.
-const TILE = 9, REGION = 3, points = {}; const keysOf = list.names.map(() => null); { let north = 0, east = 0;
-  list.names.forEach((name, town) => { north += list.steps[2 * town]; east += list.steps[2 * town + 1]; const cell = h3.latLngToCell(north / 1000, east / 1000, TILE), region = h3.cellToParent(cell, REGION), position = Number((BigInt("0x" + cell) >> 18n) & 0x3FFFFn);
-    keysOf[town] = { region, keys: [position * 2 + 1, (position & ~7) * 2] }; for (const key of keysOf[town].keys) (points[region] ||= new Set()).add(key); }); }
 const open = (file) => { const b = fs.readFileSync(path.join(folder, file)), found = new Map(); for (let e = 0; e < b.readUInt32LE(12); e++) { const at = 64 + 40 * e; found.set(b.toString("latin1", at, at + 24).replace(/\0+$/, ""), [b.readUInt32LE(at + 32), b.readUInt32LE(at + 36)]); } return (name) => found.has(name) ? zlib.inflateSync(b.subarray(found.get(name)[0], found.get(name)[0] + found.get(name)[1])) : null; };
 const planes = (values, bytes) => { const out = Buffer.alloc(values.length * bytes); for (let plane = 0; plane < bytes; plane++) for (let at = 0; at < values.length; at++) out[plane * values.length + at] = (values[at] >>> (8 * plane)) & 255; return out; };
 const zigzag = (value) => ((value << 1) ^ (value >> 31)) >>> 0, back = (step) => (step >>> 1) ^ -(step & 1);
@@ -48,7 +44,25 @@ const sets = fs.readdirSync(folder).filter((name) => /^set-.*\.json$/.test(name)
 const opened = new Map(), openOnce = (file) => { if (!opened.has(file)) opened.set(file, open(file)); return opened.get(file); }, around = read("around.json"), near = fs.existsSync(path.join(folder, "nearcity.json")) ? read("nearcity.json") : { bands: [] };
 const stepsOf = (region, name) => [around.files[around.ofRegion[region]], ...near.bands.map((band, at) => near.files[at][near.ofRegion[region]])].map((file) => openOnce(file)(region + name));
 const shapes = new Map(), shapeOf = (region) => { const file = index.regions[region].shape || index.shapes; if (!shapes.has(file)) shapes.set(file, open(file)); return shapes.get(file)(String(region)); };
-const streams = {}, counts = {}, filters = [], coarse = new Map(), numberOf = new Map(index.regions.map((region, number) => [region.cell, number])), rowOf = new Map(); let total = 0;
+const numberOf = new Map(index.regions.map((region, number) => [region.cell, number])), keysHeld = new Map();
+// Every tile of a region as position * 2 + small, rising.
+function keysIn(cell) {
+  if (!keysHeld.has(cell)) { const region = numberOf.get(cell); let keys = new Uint32Array(0); if (region !== undefined && index.regions[region].tiles) { const bytes = shapeOf(region), count = bytes.length / 4; let position = 0; keys = Uint32Array.from({ length: count }, (nothing, tile) => { position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); return position * 2 + (bytes[tile] & 1); }); } keysHeld.set(cell, keys); }
+  return keysHeld.get(cell);
+}
+const holds = (keys, key) => { let low = 0, high = keys.length - 1; while (low <= high) { const middle = (low + high) >> 1; if (keys[middle] === key) return true; if (keys[middle] < key) low = middle + 1; else high = middle - 1; } return false; };
+// The tile of each town: the small or large one at its centre. Nobody lives there now and then (a wood, a lake): then the nearest tile there is, up to RINGS small tiles away (about 2 km).
+const TILE = 9, REGION = 3, RINGS = 6, points = {}; let moved = 0;
+function tileOf(latitude, longitude) {
+  const centre = h3.latLngToCell(latitude, longitude, TILE);
+  for (let ring = 0; ring <= RINGS; ring++) {
+    const near = ring ? h3.gridRingUnsafe(centre, ring).map((cell) => [h3.greatCircleDistance(h3.cellToLatLng(cell), [latitude, longitude], "km"), cell]).sort((one, other) => one[0] - other[0]).map(([, cell]) => cell) : [centre];
+    for (const cell of near) { const region = h3.cellToParent(cell, REGION), keys = keysIn(region), position = Number((BigInt("0x" + cell) >> 18n) & 0x3FFFFn); for (const key of [position * 2 + 1, (position & ~7) * 2]) if (holds(keys, key)) { if (ring) moved++; return { region, key }; } }
+  }
+  return null;
+}
+let north = 0, east = 0; const tileOfTown = list.names.map((name, town) => { north += list.steps[2 * town]; east += list.steps[2 * town + 1]; const found = tileOf(north / 1000, east / 1000); if (found) (points[found.region] ||= new Set()).add(found.key); return found; }); keysHeld.clear();
+const streams = {}, counts = {}, filters = [], coarse = new Map(), rowOf = new Map(); let total = 0;
 for (const region of index.regions.keys()) {
   const info = index.regions[region], all = info.tiles && points[info.cell]; if (!all) continue;
   const bytes = shapeOf(region), count = bytes.length / 4, classes = { a: 0, b: 0, c: 0 }, place = new Map(); let position = 0, last7 = -1, last8 = -1;
@@ -68,10 +82,10 @@ for (const region of index.regions.keys()) {
     if (!own.length) continue; own.sort((one, other) => one[0] - other[0]); const flat = own.flatMap((one) => one[1]);
     set.streams[info.cell] = Buffer.concat([planes([own.length, flat.length], 4), planes(own.map(([at], n) => at - (n ? own[n - 1][0] : 0)), 3), planes(own.map((one) => one[1].length), 1), planes(flat.map((one) => one[0]), 3), planes(flat.map((one) => one[1]), 3)]); }
 }
-const NONE = 65535, found = keysOf.map(({ region, keys }) => keys.map((key) => rowOf.get(region + "/" + key)).find(Boolean) || [NONE, NONE]);
+const NONE = 65535, found = tileOfTown.map((one) => (one ? rowOf.get(one.region + "/" + one.key) : [NONE, NONE]));
 streams.towns = Buffer.concat([planes(found.map(([region]) => region), 2), planes(found.map(([, row]) => row), 2)]); streams.filters = Buffer.concat(filters);
 const ofTowns = write("towns.bin", streams), ofSets = {};
 for (const set of sets) ofSets[set.coarse] = { file: write(`towns-set-${set.key}.bin`, set.streams), cells: Object.keys(set.streams) };
 // sum: that of the list the numbers of the towns count in, so that a newer list never gets the times of an older one.
 const text = JSON.stringify({ file: ofTowns, towns: found.length, sum: crypto.createHash("sha256").update(JSON.stringify([list.names, list.steps])).digest("hex").slice(0, 10), steps: around.steps, bands: near.bands, regions: counts, sets: ofSets });
-fs.writeFileSync(path.join(target, "towntiles.json"), text); console.log(found.length, "towns on", total, "tiles,", found.filter(([region]) => region === NONE).length, "without one;", text.length, "bytes of index");
+fs.writeFileSync(path.join(target, "towntiles.json"), text); console.log(found.length, "towns on", total, "tiles,", found.filter(([region]) => region === NONE).length, "without one,", moved, "beside their centre;", text.length, "bytes of index");
