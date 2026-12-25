@@ -1962,7 +1962,7 @@ function renderBesideMap() {
 }
 // Which day is being worked out, and how far it is with several places: never a silent wait.
 function comingText(others) {
-  const now = regionMap.asideNow(); if (!now) return "The other days follow when the map is finished.";
+  const now = regionMap.asideNow(); if (!now) return regionMap.state.isDone ? "The other days follow in a moment." : "The other days follow when the map is finished.";
   const other = others.find(({ kind, jobs }) => jobs.some((job) => job.key === now.key)); if (!other) return "The other days follow in a moment.";
   return "Working out " + kindLabel(other.kind) + (other.jobs.length > 1 ? ", place " + (other.jobs.findIndex((job) => job.key === now.key) + 1) + " of " + other.jobs.length : "") + " …";
 }
@@ -2035,7 +2035,7 @@ function renderShare(share) {
   if (share.hasFailed || (job && regionMap.asideStateOf(job, tile) === "failed")) { say("Could not be loaded."); return; }
   if (!job) { say(Array.isArray(shareHubs) ? "No train station lies on the way of two of you." : "Loading the stations …"); return; }
   const now = shareTables, { people, hubs } = now, trips = people.map(({ key }) => pairsOf(regionMap.tripsAt(key, tile)));
-  if (regionMap.asideStateOf(job, tile) !== "here" || trips.some((one) => !one)) { say(regionMap.asideNow() ? "Looking for common trains …" : "Follows when the map is finished."); return; }
+  if (regionMap.asideStateOf(job, tile) !== "here" || trips.some((one) => !one)) { say(regionMap.asideNow() || regionMap.state.isDone ? "Looking for common trains …" : "Follows when the map is finished."); return; }
   if (!now.tables) {
     say("Looking for common trains …");
     if (!now.isAsked) { now.isAsked = true; Promise.all([job.key, ...people.map(({ key }) => key)].map((key) => regionMap.timesAtStations(key, hubs.map((hub) => hub.station)))).then(([spotTable, ...tables]) => { now.spotTable = spotTable; now.tables = tables; renderBesideMap(); }); }
@@ -2058,7 +2058,7 @@ function renderEnd(jobs) {
   box.hidden = !isEndOn(); if (box.hidden) { if (!state.selection) endFor = -1; return; }
   element("endButton").hidden = jobs.length > 0; element("endAnswer").hidden = !jobs.length; box.classList.toggle("isAnswered", jobs.length > 0); if (!jobs.length) return;
   const { tile } = state.selection, found = jobs.map((job) => regionMap.tripsAt(job.key, tile)), trips = found.map(pairsOf); element("endHour").querySelector("span").textContent = "Heading back at " + endHour.end + ":00";
-  const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600, clockShiftAt(tile)) : "Not all of you have a trip home.") : regionMap.asideNow() ? "Looking at the ways home …" : "Follows when the map is finished.";
+  const text = jobs.some((job) => regionMap.asideStateOf(job, tile) === "failed") ? "Could not be loaded." : trips.every(Boolean) ? (trips.every((list) => list.length) ? endText(jobs.map((job, at) => ({ name: townsOf(jobs)[at], weight: job.weight, trips: trips[at], walk: found[at].directWalk })), endHour.end * 3600, clockShiftAt(tile)) : "Not all of you have a trip home.") : regionMap.asideNow() || regionMap.state.isDone ? "Looking at the ways home …" : "Follows when the map is finished.";
   writeHtml(element("endLine"), markNames(escapeText(text)));
 }
 // Behind "More": how long everybody can be at this spot on one day (together.js). It needs the single trips both ways, so it is worked out for the tapped spot alone.

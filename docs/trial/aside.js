@@ -6,8 +6,9 @@
 //     want(tile, jobs)      what the card shows now; [] when nothing. jobs as in want of regionmap.js, each with its key; a job with parts is wanted for these
 //                           regions of the timetables instead of those of the tile
 //     stateOf(job, tile)    "here", "coming" or "failed"
+// hasWork(): something is still to do; onRest() is called when nothing is.
 import { startSurely } from "./sureworker.js";
-export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile, partsFor, isAtHand, mayStart, startMessage, orderOf, lateParts, onChange }) {
+export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile, partsFor, isAtHand, mayStart, startMessage, orderOf, lateParts, onChange, onRest }) {
   let tile = -1, jobs = [], worker = null, workerView = "", running = null, current = null, starting = false, restTimer = 0;
   const failed = new Set(), REST_MILLISECONDS = 20000, times = [];
   const nameOf = (job) => job.key + (job.parts ? "/" + job.parts.join() : "");
@@ -16,7 +17,7 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
   function giveUp(view) { failed.add(view); end(); onChange(); step(); }
   function want(nextTile, nextJobs) {
     if (nextTile === tile && nextJobs.map(nameOf).join("\n") === jobs.map(nameOf).join("\n")) return;
-    tile = nextTile; jobs = nextJobs; failed.clear(); step();
+    tile = nextTile; jobs = nextJobs; failed.clear(); step(); if (!jobs.length) onRest();
   }
   // The jobs still to do, those of the view whose timetables are loaded first.
   const open = () => jobs.filter((job) => !failed.has(viewOf(job)) && !isHere(job)).sort((one, other) => (viewOf(other) === workerView) - (viewOf(one) === workerView));
@@ -26,7 +27,7 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
     const now = performance.now(), left = open();
     for (const job of left) if (!searches.has(job.key)) { const one = newSearch(job); one.usedAt = now; findKept(one, step).then(() => { onChange(); step(); }); }
     const next = left.find((job) => { const one = searches.get(job.key); return one.isLookedUp && one.access; });
-    if (!next) { if (!left.length) rest(); return; }
+    if (!next) { if (!left.length) { rest(); onRest(); } return; }
     clearTimeout(restTimer); search(searches.get(next.key), next.parts || partsFor(chunk));
   }
   function rest() { current = null; clearTimeout(restTimer); if (worker) restTimer = setTimeout(end, REST_MILLISECONDS); }
@@ -52,5 +53,5 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
     if (!data.isStopped && searches.get(one.key) === one) for (const [part, piece] of found) if (!one.raw[part]) one.raw[part] = piece;
     onChange(); step();
   }
-  return { want, step, now: () => current, share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
+  return { want, step, end, hasWork: () => Boolean(jobs.length && chunkOfTile(tile) && open().length), now: () => current, share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
 }
