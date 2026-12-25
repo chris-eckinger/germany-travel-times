@@ -9,24 +9,25 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=07e4f6147a";
-import { usualSpeed } from "./data.js?v=07e4f6147a";
-import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=07e4f6147a";
+import { settings } from "./settings.js?v=e08dcb65c4";
+import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js?v=e08dcb65c4";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=e08dcb65c4";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
-// How many engines this device may run side by side. Each takes about 0.4 GB while it holds Germany's timetable, and more
-// with other countries: together they stay within settings.enginesMegabytes, but one is always possible.
-// hops: the rides of the largest kind of day of everything in use.
+// How many engines this device may run side by side. Each takes about 0.4 GB while it holds Germany's timetable, and about
+// twice that with every other country (hops: the rides of the largest kind of day of everything in use).
 //   A phone (as recognised below): one.
-//   Otherwise one core stays free for the page, and the reported memory sets a ceiling: 8 GB or more (the most a
-//   browser reports) allows settings.enginesSideBySide, less than that one. A browser that reports no memory at all
-//   (Firefox, Safari) gets settings.enginesSideBySideWithoutMemoryFigure.
-export function engineLimitOf(isPhone, cores, reportedGigabytes, hops = 0) {
-  if (isPhone) return 1;
-  const byMemory = reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : reportedGigabytes >= 8 ? settings.enginesSideBySide : 1;
-  const byTimetable = hops ? Math.floor(settings.enginesMegabytes / (hops * settings.engineBytesPerHop / 1048576)) : settings.enginesSideBySide;
-  return Math.max(1, Math.min(settings.enginesSideBySide, (cores || 1) - 1, byMemory, byTimetable));
+//   Less than 8 GB reported: one. Otherwise as many as half the cores, up to settings.enginesSideBySide, that together stay within
+//   settings.enginesMegabytes on a device that reports 8 GB (the most that older browsers report), in proportion more on one
+//   that reports more, up to settings.enginesMegabytesAtMost. Small devices: up to settings.enginesOnFewCores also on all cores but one, within settings.enginesMegabytes.
+//   No memory reported at all (Firefox, Safari): at most settings.enginesSideBySideWithoutMemoryFigure.
+export function engineLimitOf(isPhone, cores, reportedGigabytes, hops) {
+  if (isPhone || reportedGigabytes < 8) return 1;
+  const within = (megabytesTogether) => Math.floor(megabytesTogether / (hops * settings.engineBytesPerHop / 1048576));
+  const onHalf = Math.min(settings.enginesSideBySide, Math.floor((cores || 1) / 2), within(Math.min(settings.enginesMegabytesAtMost, settings.enginesMegabytes * (reportedGigabytes || 8) / 8)));
+  const onFew = Math.min(settings.enginesOnFewCores, (cores || 1) - 1, within(settings.enginesMegabytes));
+  return Math.max(1, Math.min(Math.max(onHalf, onFew), reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : Infinity));
 }
 
 // A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
@@ -35,7 +36,34 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
 // store: the result store of storage.js, or null.
 // countries: null, or the countries in use besides Germany (countries.js).
-export function createCalculations(manifest, tiles, store, onChange, countries = null) {
+// The name under which a result is kept: the place's tile, the view, and the tile set and countries it was calculated with.
+export const resultSuffix = (tileSet, countries) => (tileSet === "mixed" ? "" : "|" + tileSet) + (countries ? countries.resultMark : "");
+export const resultKey = (job, suffix) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + suffix;
+
+// Tells why a worker stopped. The browser does not say why one did not start: without a connection its program cannot be fetched either.
+function explainWorkerError(event, tell) {
+  const short = "The device may have too little free memory.";
+  if (event.message) { tell(event.message + ". " + short); return; }
+  const lacksConnection = () => tell(DOWNLOAD_FAILED + " (worker.js: no connection)");
+  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=e08dcb65c4", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
+}
+// Starts an engine that loads its timetable. The timetable does not depend on the tiles, so this can happen while the page still
+// loads them; the engine is ready once it has got them too (takeOver). Until then its messages are collected in received.
+export function prepareEngine(manifest, kindOfDay, ticketMode, countries) {
+  const engine = { worker: null, kindOfDay, ticketMode, ready: false, othersMayStart: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null, received: [] };
+  engine.worker = new Worker(new URL("worker.js?v=e08dcb65c4", import.meta.url), { type: "module" });
+  engine.worker.onmessage = (event) => engine.received.push(event.data);
+  engine.tellFailure = (text) => engine.received.push({ type: "failed", text });
+  engine.worker.onerror = (event) => explainWorkerError(event, (text) => engine.tellFailure(text));       // the explanation may come after takeOver
+  const day = manifest.days[kindOfDay], kinds = [day.tables.yesterday, day.tables.today, day.tables.tomorrow];
+  engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
+    tableFiles: kinds.map((kind) => manifest.days[kind].file.file), tableKinds: kinds, countries });
+  return engine;
+}
+
+// engineAhead: null, or an engine that prepareEngine has started while the page was still loading its tiles.
+// enginesTrial: tells the choice of the trial "engines" (settings.js).
+export function createCalculations(manifest, tiles, store, onChange, countries = null, engineAhead = null, enginesTrial = () => "off") {
   // key -> { minutes, usedAt }: the results in memory. When a country got its small tiles while the page runs (refine.js), a
   // result of before has the values of the large tiles there: isSpread. ownOfSmall: the minutes of those tiles, once calculated.
   const results = new Map();
@@ -52,7 +80,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   // The background list: jobs still to do, and who gets each result. paused: the visitor has stopped it.
   const background = { jobs: [], onResult: null, paused: false };
   const pageIsHidden = () => Boolean(globalThis.document && document.hidden);
-  // The engines: { worker, kindOfDay, ticketMode, ready, running: the calculation under way or null, loadingText, loadSeconds, loadSecondsNotYetShown, memoryMegabytes, idleTimer }
+  // The engines: { worker, kindOfDay, ticketMode, ready, othersMayStart: whether its first place has its colours in view, running: the calculation under way or null, loadingText, loadSeconds, loadSecondsNotYetShown, memoryMegabytes, idleTimer }
   const engines = [];
   let wanted = [], nextIdentifier = 1, useCounter = 0, waitingSince = 0, waitedFor = "";
 
@@ -60,13 +88,13 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   // The numbers in the settings are for the coarse tiles (26 MB a result); a set with more tiles holds fewer, that much larger, results.
   const countKeptInMemory = () => Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
   let resultsKeptInMemory = countKeptInMemory();
-  state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory, countries ? countries.mostHops : 0);
+  state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory, countries ? countries.mostHops : Math.max(...Object.values(manifest.days).map((day) => day.hops)));
   // Results of another tile set than the page's own (mixed) carry its name, so that they never mix.
   // So do results with other countries: a trip may pass through them, so even German tiles can have other values. The mark
   // names the countries with the versions of their data; Germany's own results carry none and stay valid.
-  const suffix = () => (tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet) + (countries ? countries.resultMark : "");
+  const suffix = () => resultSuffix(tiles.tileSet, countries);
   let keySuffix = suffix();
-  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
+  const keyOf = (job) => resultKey(job, keySuffix);
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
   const fits = (engine, job) => job.kindOfDay === engine.kindOfDay && job.ticketMode === engine.ticketMode;
@@ -78,10 +106,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   const isStored = (key) => Boolean(store && store.has(key));
   const hasResult = (job) => results.has(keyOf(job)) || isStored(keyOf(job));
   // Keeps at most resultsKeptInMemory results in memory: the least recently used go, those not wanted first.
+  // Results that have left the memory here but may still be in use elsewhere: see letGo.
+  let givenUp = [];
   function trimMemory() {
     const neededKeys = new Set(wanted.map(keyOf)), inMemory = [...results.entries()];
     inMemory.sort((first, second) => (neededKeys.has(first[0]) - neededKeys.has(second[0])) || first[1].usedAt - second[1].usedAt);
-    for (const [key] of inMemory.slice(0, Math.max(0, inMemory.length - resultsKeptInMemory))) results.delete(key);
+    for (const [key] of inMemory.slice(0, Math.max(0, inMemory.length - resultsKeptInMemory))) { givenUp.push(results.get(key).minutes); results.delete(key); }
   }
 
   // What the page shows of the engines: the calculation to tell about, how many run, the timetable in memory.
@@ -100,17 +130,16 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     engine.worker.terminate(); engine.running = null;
   }
   function releaseAll() { for (const engine of [...engines]) release(engine); describe(); }
-  function startEngine(kindOfDay, ticketMode) {
-    const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
+  function startEngine(kindOfDay, ticketMode) { return takeOver(prepareEngine(manifest, kindOfDay, ticketMode, countries)); }
+  // Gives an engine the tiles and takes its messages from here on, first those it has sent already.
+  function takeOver(engine) {
+    const early = engine.received;
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=07e4f6147a", import.meta.url), { type: "module" });
-    engine.worker.onmessage = (event) => receive(engine, event.data);
-    engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
-    const day = manifest.days[kindOfDay];
-    engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
-      tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
-      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries, tiles: tilesForWorker() });
     engines.push(engine);
+    engine.worker.postMessage({ type: "tiles", tiles: tilesForWorker(), countries });
+    engine.worker.onmessage = (event) => receive(engine, event.data);
+    engine.tellFailure = (text) => fail(engine, text);
+    queueMicrotask(() => { for (const message of early) receive(engine, message); });       // not at once: the caller does not have these calculations yet
     return engine;
   }
   function fail(engine, text) {
@@ -129,14 +158,16 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     state.failure = text; wanted = []; state.waiting = 0;
     describe(); onChange();
   }
+  function letOthersStart(engine) { if (!engine.othersMayStart) { engine.othersMayStart = true; queueMicrotask(advance); } }      // after the message is dealt with
   function receive(engine, message) {
     if (!engines.includes(engine)) return;                    // released meanwhile
     if (message.type === "trickling") engine.isTrickling = message.isTrickling;
     else if (message.type === "loading") engine.loadingText = message.text;
     else if (message.type === "ready") { engine.ready = true; engine.loadingText = ""; engine.loadSeconds = engine.loadSecondsNotYetShown = message.loadSeconds; engine.memoryMegabytes = megabytes(message.memoryBytes); advance(); return; }
-    else if (message.type === "progress" && engine.running && engine.running.identifier === message.identifier) { engine.running.step = message.step; engine.running.fraction = message.fraction; }
+    else if (message.type === "progress" && engine.running && engine.running.identifier === message.identifier) { engine.running.step = message.step; engine.running.fraction = message.fraction; if (message.step === "tiles") letOthersStart(engine); }
     else if (message.type === "partial" && engine.running && engine.running.identifier === message.identifier) {
       if (!message.stage) engine.running.firstSeconds = message.seconds;
+      letOthersStart(engine);
       if (!engine.running.background && !engine.running.finer) {
         const key = keyOf(engine.running), parts = message.stage ? partials.get(key) || [] : [];
         let part = { tiles: message.tiles, minutes: message.minutes, standsFor: engine.running.stagesStandFor[message.stage] };
@@ -150,7 +181,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       const job = engine.running;
       let minutes = message.minutes;
       for (const newStart of job.tilesChanged) minutes = spreadValues(minutes, 24, newStart);         // begun before a country got its small tiles
-      engine.running = null; engine.memoryMegabytes = megabytes(message.memoryBytes);
+      engine.running = null; engine.memoryMegabytes = megabytes(message.memoryBytes); engine.othersMayStart = true;
       if (job.finer) {
         finer.jobs = finer.jobs.filter((other) => keyOf(other) !== keyOf(job));
         const entry = results.get(keyOf(job));
@@ -199,10 +230,14 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       const busyInView = engines.filter((engine) => engine.running && fits(engine, lead)).length;
       // An engine more only pays when at least two calculations are left for it: loading a timetable takes about as long as one calculation's search.
       const limit = isBackground ? Math.min(state.engineLimit, settings.enginesSideBySideInBackground) : state.engineLimit;
-      const enginesWanted = Math.max(1, Math.min(limit, Math.ceil((queue.length + busyInView) / 2)));
+      // On trial: from three calculations on, an engine for each of the visitor's places, as far as the limit allows.
+      const calculationsLeft = queue.length + busyInView, isOnePerPlace = enginesTrial() !== "off" && open.length > 0 && calculationsLeft >= 3;
+      const enginesWanted = Math.max(1, Math.min(limit, isOnePerPlace ? calculationsLeft : Math.ceil(calculationsLeft / 2)));
       // Engines that hold another timetable and have nothing to do make room.
       for (const engine of [...engines]) if (!fits(engine, lead) && !engine.running) release(engine);
-      while (engines.filter((engine) => fits(engine, lead)).length < enginesWanted && engines.length < state.engineLimit) startEngine(lead.kindOfDay, lead.ticketMode);
+      // Two engines may load side by side from the start; more would make the first place later, so they wait until it has its colours in view.
+      const inView = engines.filter((engine) => fits(engine, lead)), wantedNow = inView.some((engine) => engine.othersMayStart) ? enginesWanted : Math.min(enginesWanted, isOnePerPlace && enginesTrial() === "together" ? enginesWanted : settings.enginesAtTheStart);
+      for (let count = inView.length; count < wantedNow && engines.length < state.engineLimit; count++) startEngine(lead.kindOfDay, lead.ticketMode);
       for (const engine of engines.filter((candidate) => candidate.ready && fits(candidate, lead)).slice(0, limit)) {
         if (!queue.length) break;
         if (engine.running) continue;
@@ -219,11 +254,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     // An engine without work is released after a pause: the first one late, the extra ones soon.
     for (const [index, engine] of engines.entries()) {
       if (engine.running || !engine.ready || candidates.some((job) => fits(engine, job))) { clearTimeout(engine.idleTimer); engine.idleTimer = null; }
-      else if (!engine.idleTimer) engine.idleTimer = setTimeout(() => { release(engine); describe(); onChange(); }, index === 0 ? settings.engineIdleMillisecondsBeforeRelease : settings.extraEngineIdleMillisecondsBeforeRelease);
+      else if (!engine.idleTimer) engine.idleTimer = setTimeout(() => { release(engine); describe(); onChange(); }, index === 0 ? (isPhone ? settings.engineIdleMillisecondsBeforeReleaseOnPhones : settings.engineIdleMillisecondsBeforeRelease) : settings.extraEngineIdleMillisecondsBeforeRelease);
     }
     describe(); onChange();
   }
 
+  if (engineAhead) takeOver(engineAhead);
   return {
     state,
     // jobs: [{ identifierText, tile, name, direction, kindOfDay, ticketMode }]: every result the page still needs.
@@ -272,6 +308,17 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       const minutes = new Uint16Array(unpacked);
       results.set(key, { minutes, usedAt: ++useCounter }); trimMemory();
       return minutes;
+    },
+    // The same without holding the result in memory afterwards.
+    async minutesInPassing(key) {
+      if (results.has(key)) return results.get(key).minutes;
+      const unpacked = isStored(key) ? await store.read(key, false, true) : null;
+      return unpacked && unpacked.byteLength === tiles.count * 24 * 2 ? new Uint16Array(unpacked) : null;
+    },
+    // The page calls this when it reads no result: those given up whose minutes nobody uses any more give their memory back at once.
+    letGo(isInUse) {
+      const held = new Set([...results.values()].map((entry) => entry.minutes.buffer));      // by their memory: two arrays may lie in the same
+      givenUp = givenUp.filter((minutes) => { if (held.has(minutes.buffer)) return false; if (isInUse(minutes) || (store && store.holds(minutes))) return true; giveBack(minutes); return false; });
     },
     isInMemory: (jobOrKey) => results.has(keyFrom(jobOrKey)),
     // Reads kept results into memory ahead of their use (as many as memory holds), a few side by side, while nothing is calculated.

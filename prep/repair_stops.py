@@ -1,0 +1,70 @@
+"""Repair stops that the timetable file puts in the wrong place or at an impossible time. Run after load_feed.py, before prepare_country.py.
+
+Usage: python3 -I prep/repair_stops.py <database_file> <repairs.json> [<more repairs.json>] ...      (a file that does not exist is skipped)
+
+A repairs file is {"repairs": [...]}. checks/wrong_stations_live.py finds the cases. Each repair names stops by name, not by number, as
+numbers change between timetables, and gives a "why". Without "beside", every stop of that name counts; with it, only the calls right
+before or after a stop called "beside" and at most "within_seconds" from it. Then one of:
+  "position": [latitude, longitude]     the right place is known: every stop of that name moves there (without "beside")
+  "arrival_plus": seconds               the arrival is wrong: moved, on trips coming from "beside"
+  "later_plus": seconds                 this call and all later ones of the trip are too early, on trips coming from "beside": moved. The
+                                        seconds come from other trips of the same file over the same way, never from a guess
+  "leave_out": "this call" or [name, ...]   no right place or time is known: those trips no longer make this call, or no longer call at
+                                        these stops, so nobody can get on or off there; the vehicle still runs through. Without "beside"
+                                        only "this call": no trip calls at the stop any more
+The repairs are done in the order of the file, each on what the ones before have left.
+A repair that finds nothing is said aloud: the publisher may have corrected it, then it can go.
+"""
+import json
+import os
+import sys
+
+import duckdb
+
+connection = duckdb.connect(sys.argv[1])
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '4GB')}'")
+repairs = [repair for path in sys.argv[2:] if os.path.exists(path) for repair in json.load(open(path, encoding="utf-8"))["repairs"]]
+for repair in repairs:
+    name, beside = repair["stop"], repair.get("beside")
+    if "position" in repair:
+        assert not beside, "a position holds for every stop of the name"
+        latitude, longitude = repair["position"]
+        count = len(connection.execute("UPDATE stops SET stop_lat = ?, stop_lon = ? WHERE stop_name = ? RETURNING stop_id", [str(latitude), str(longitude), name]).fetchall())
+        print(f"  {name}: {count} stops moved")
+        if not count:
+            print(f"  NOTHING FOUND for {name}: is the repair still needed?")
+        continue
+    assert beside or repair.get("leave_out") == "this call", f"{name}: beside which stop?"
+    connection.execute("""CREATE OR REPLACE TEMP TABLE found AS
+        WITH having_it AS (SELECT DISTINCT trip_id FROM stop_times JOIN stops USING(stop_id) WHERE stop_name = $name),
+        calls AS (SELECT t.trip_id, t.stop_sequence, s.stop_name AS name,
+            lag(s.stop_name) OVER w AS name_before, lead(s.stop_name) OVER w AS name_after,
+            t.arrival_seconds - lag(t.departure_seconds) OVER w AS seconds_before, lead(t.arrival_seconds) OVER w - t.departure_seconds AS seconds_after
+            FROM stop_times t JOIN having_it USING(trip_id) JOIN stops s USING(stop_id) WINDOW w AS (PARTITION BY t.trip_id ORDER BY t.stop_sequence))
+        SELECT trip_id, stop_sequence, coalesce(name_before = $beside AND seconds_before <= $limit, false) AS comes_from FROM calls
+        WHERE name = $name AND ($beside IS NULL OR comes_from OR coalesce(name_after = $beside AND seconds_after <= $limit, false))""",
+        {"name": name, "beside": beside, "limit": repair.get("within_seconds", 0)})
+    if "arrival_plus" in repair:
+        connection.execute("DELETE FROM found WHERE NOT comes_from")
+        changed = connection.execute("""UPDATE stop_times SET arrival_seconds = arrival_seconds + ? FROM found f
+            WHERE stop_times.trip_id = f.trip_id AND stop_times.stop_sequence = f.stop_sequence RETURNING arrival_seconds, departure_seconds""", [repair["arrival_plus"]]).fetchall()
+        assert all(arrival <= departure for arrival, departure in changed), f"{name}: would arrive after it leaves"
+        done = f"{len(changed)} arrivals moved by {repair['arrival_plus'] // 60} minutes"
+    elif "later_plus" in repair:
+        connection.execute("DELETE FROM found WHERE NOT comes_from")
+        changed = connection.execute("""UPDATE stop_times SET arrival_seconds = arrival_seconds + $plus, departure_seconds = departure_seconds + $plus
+            FROM (SELECT trip_id, min(stop_sequence) AS first FROM found GROUP BY 1) f
+            WHERE stop_times.trip_id = f.trip_id AND stop_times.stop_sequence >= f.first RETURNING stop_times.trip_id""", {"plus": repair["later_plus"]}).fetchall()
+        done = f"{len(changed)} calls moved by {repair['later_plus'] // 60} minutes on {len(set(changed))} trips"
+    else:
+        if repair["leave_out"] == "this call":
+            changed = connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM found) RETURNING trip_id").fetchall()
+        else:
+            changed = connection.execute("""DELETE FROM stop_times WHERE trip_id IN (SELECT trip_id FROM found)
+                AND stop_id IN (SELECT stop_id FROM stops WHERE list_contains(?, stop_name)) RETURNING trip_id""", [repair["leave_out"]]).fetchall()
+        done = f"{len(changed)} calls left out on {len(set(changed))} trips"
+        short = connection.execute("SELECT count(*) FROM (SELECT trip_id FROM stop_times WHERE trip_id IN (SELECT trip_id FROM found) GROUP BY 1 HAVING count(*) < 2)").fetchone()[0]
+        assert not short, f"{name}: {short} trips would have a single stop left"
+    print(f"  {name}{f' beside {beside}' if beside else ''}: {done}")
+    if not changed:
+        print(f"  NOTHING FOUND for {name}: is the repair still needed?")

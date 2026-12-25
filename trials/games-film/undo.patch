@@ -1,0 +1,54 @@
+diff --git a/docs/page/main.js b/docs/page/main.js
+index e1ecdf0..b25a7d2 100644
+--- a/docs/page/main.js
++++ b/docs/page/main.js
+@@ -46,6 +46,7 @@ function persist() {
+     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
+       direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
++  if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
+   followAddress();
+ }
+ // A place as it is kept in the browser: the id of the cell of resolution 8 around it, its name, its weight and its point (the
+@@ -377,7 +378,7 @@ function renderPlaces() {
+     const show = document.createElement("button"); show.type = "button"; show.textContent = "⌖"; show.title = "Show on the map"; show.setAttribute("aria-label", "Show place " + (index + 1) + " on the map");
+     show.onclick = () => showTile(place.tile);
+     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "✕"; remove.title = "Remove"; remove.setAttribute("aria-label", "Remove place " + (index + 1));
+-    remove.onclick = () => { state.places.splice(index, 1); placesChanged(); };
++    remove.onclick = () => removePlace(index);
+     row.append(badge, name, weight, show, remove); list.append(row);
+   });
+   const placeCount = wantedJobs().length;
+@@ -634,6 +635,17 @@ async function copyLink() {
+   if (!isCopied) { prompt("Copy this link:", link); return; }
+   button.textContent = "Link copied"; clearTimeout(copyLink.timer); copyLink.timer = setTimeout(() => { button.textContent = "Copy link"; }, 2500);
+ }
++// Trial "undo": a place taken away by its cross can be brought back for a while, with its name, its weight and its number.
++let undoable = null;                                 // what the places and lists were just after; any other change ends the offer
++const listsAndPlaces = () => JSON.stringify([state.places.map(keptPlace), state.awayPlaces, state.ownLists]);
++function removePlace(index) {
++  const [place] = state.places.splice(index, 1);
++  undoable = null; placesChanged();
++  if (trialChoice("undo") !== "on") return;
++  undoable = listsAndPlaces();
++  showFinderNote("Removed " + place.name + ".", true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); state.places.splice(index, 0, place); placesChanged(); } });
++  finderNoteTimer = setTimeout(() => { undoable = null; element("finderNote").hidden = true; }, 15000);
++}
+ function loadList(list) {
+   const away = list.isAway ? list.places.filter((place) => tileOfKept(place) < 0) : [];
+   if (list.isAway) list = { places: list.places.filter((place) => tileOfKept(place) >= 0).map((place) => ({ identifierText: tiles.idText(tileOfKept(place)), name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 })) };
+diff --git a/docs/page/settings.js b/docs/page/settings.js
+index cbbd136..f281f52 100644
+--- a/docs/page/settings.js
++++ b/docs/page/settings.js
+@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "undo", label: "After a place is removed", options: [{ key: "off", label: "As today" }, { key: "on", label: "Offer Undo" }], default: "off", look: "Remove a place with its cross. Does Undo bring it back?" },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 

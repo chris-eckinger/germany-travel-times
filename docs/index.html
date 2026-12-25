@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Germany Travel Times</title>
-<meta name="description" content="How long it takes by public transport, door to door, from or to any place in Germany, for every hour of the day: for one place or a whole list of places, shown on a map.">
+<title>Travel Times</title>
+<meta name="description" content="How long it takes by public transport, door to door, from or to any place on the map, for every hour of the day: for one place or a whole list of places, shown on a map.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Germany Travel Times">
-<meta property="og:description" content="How long it takes by public transport, door to door, from or to any place in Germany, for every hour of the day: for one place or a whole list of places, shown on a map.">
+<meta property="og:title" content="Travel Times">
+<meta property="og:description" content="How long it takes by public transport, door to door, from or to any place on the map, for every hour of the day: for one place or a whole list of places, shown on a map.">
 <meta property="og:url" content="https://chris-eckinger.github.io/germany-travel-times/">
-<meta property="og:image" content="https://chris-eckinger.github.io/germany-travel-times/preview-1.png">
+<meta property="og:image" content="https://chris-eckinger.github.io/germany-travel-times/preview-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,35 +18,38 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=07e4f6147a">
+<link rel="stylesheet" href="style.css?v=e08dcb65c4">
 </head>
 <body>
-<div id="map" aria-label="Map of Germany"></div>
+<div id="map" aria-label="Map"></div>
 
+<h1 id="pageName" class="onlyRead">Travel Times</h1>
+<div id="announcer" class="onlyRead" role="status"></div>
 <div id="side">
-  <div id="finder">
+  <div id="finder" role="search">
     <div class="searchRow">
       <input id="searchInput" type="search" placeholder="Search address, place or stop" autocomplete="off" spellcheck="false" aria-label="Search address, place or stop">
       <button id="locateButton" type="button" title="My location" aria-label="My location">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>
       </button>
     </div>
-    <div id="searchResults" hidden></div>
+    <div id="searchResults" role="group" aria-label="Search results" hidden></div>
     <div id="finderNote" class="note" hidden></div>
     <div id="selectionCard" hidden>
       <div class="selectionHead"><div id="selectionName"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
       <div id="selectionValues" class="note"></div>
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
+      <button id="compareButton" type="button" class="quiet" hidden>Where is it quicker than here?</button>
     </div>
   </div>
 
   <div id="panel" class="collapsed">
-    <button id="panelHeader" type="button" aria-expanded="false">
+    <button id="panelHeader" type="button" aria-expanded="false" aria-controls="panelBody">
       <span id="statusLine">Loading…</span><span id="panelArrow" aria-hidden="true">▴</span>
     </button>
     <div id="progressBar"><div id="progressFill"></div></div>
     <div id="panelBody">
-      <section>
+      <section id="placesSection">
         <h2>Places</h2>
         <div id="listsRow">
           <select id="listSelect" title="Lists of places" aria-label="Load a list of places"><option value="">Load a list…</option></select>
@@ -60,35 +63,39 @@
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
         <div id="coarseNote" class="note" hidden><span id="coarseText"></span> <button id="coarseButton" type="button" class="quiet">Try the fine tiles</button></div>
+        <div id="weightsHint" hidden>How many people, or how many trips, for each place? Only the ratio counts.</div>
         <div id="placesList"></div>
         <div id="awayNote" class="note" hidden><span id="awayText"></span> <button id="awayButton" type="button" class="quiet"></button></div>
         <div id="placesHint" class="note"></div>
       </section>
-      <section>
+      <section id="showSection">
         <h2>Show</h2>
-        <div class="segments" id="directionSwitch"></div>
-        <div class="segments" id="kindOfDaySwitch"></div>
-        <div class="segments" id="ticketSwitch"></div>
-        <label class="filterRow"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
+        <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
+        <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
+        <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
+        <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
+        <label class="filterRow isEmpty"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
       </section>
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
         <div id="countryRows"></div>
+        <div id="coverage" class="note" hidden></div>
         <div id="countriesWarning" class="note" role="status" hidden></div>
         <div id="countriesNote" class="note"></div>
       </section>
       <section>
         <h2>Hours that count</h2>
-        <div id="daypartBar"></div>
+        <div id="daypartBar" role="group" aria-label="Part of the day"></div>
         <div id="daypartEditor" hidden>
           <div class="daypartRow">
             <input type="text" id="daypartName" title="Name of the daypart" aria-label="Name of the daypart">
             <input type="number" id="daypartWeight" min="0" step="0.5" title="Weight in Overall" aria-label="Weight in Overall">
           </div>
-          <div id="hourGrid"></div>
+          <div id="hourGrid" role="group" aria-label="Hours of this daypart"></div>
           <button id="daypartDelete" type="button" class="quiet">delete daypart</button>
         </div>
-        <div id="overallHint" class="note"><b>Overall</b> combines every daypart by its weight. Choose a daypart to see it alone and to edit its hours.</div>
+        <div id="clockNote" class="note" hidden></div>
+        <div id="overallHint" class="note"></div>
       </section>
       <section>
         <h2>Calculations</h2>
@@ -101,7 +108,7 @@
       </section>
       <section id="trialSection" hidden>
         <h2>Trials</h2>
-        <div class="note">Only shown with “trials” in the address. What is chosen stands in the address, so the same address shows the same on another device.</div>
+        <div class="note">Every switch works at once, and all can be on together. The choice stays in this browser. <button id="trialReset" type="button" class="quiet">Reset trials</button></div>
         <div id="trialSwitches"></div>
       </section>
       <section>
@@ -116,15 +123,17 @@
 
 <div id="legend">
   <div id="legendTitle"></div>
-  <div id="legendScale"></div>
+  <div id="acrossSentence" hidden></div><div id="fairnessScale" hidden></div><div id="legendScale"></div>
+  <div id="compareLegend" hidden></div>
+  <div id="legendGrey" hidden></div>
   <div id="legendNote"></div>
-  <div id="legendCredits">Data: DELFI e.V. / gtfs.de · © OpenStreetMap contributors · Zensus 2022 · all credits: ⓘ</div>
+  <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
 </div>
 <div id="tooltip" hidden></div>
 <div id="startNote">Loading the map…</div>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=07e4f6147a"></script>
+<script type="module" src="main.js?v=e08dcb65c4"></script>
 </body>
 </html>

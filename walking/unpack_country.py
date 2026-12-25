@@ -1,10 +1,10 @@
 """Prepares the walks of a country that was delivered finished: its own lists stay as they are, only what crosses a border is calculated.
 
-  python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work>
+  python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work> [<border strip file>]
 
-Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin) and border-strip.bin of the delivery and writes them in the formats of the
-steps before: tiles_on_land/, walk/own/, tiles_coarse.bin and walk_graph/ (only the paths near the border; the file strip_only in it tells
-link_walking.py so). After this build_country.sh <country> walking ticket works as for any country, without its OpenStreetMap file.
+Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin), border-strip.bin and the outline of the delivery and writes them in the formats of the
+steps before: tiles_on_land/, walk/own/, tiles_coarse.bin, land.geojson and walk_graph/ (only the paths near the border; the file strip_only in it tells
+link_walking.py so). A country with several strips (France: north, south, ports) names the one its joined neighbours lie at. After this build_country.sh <country> walking ticket works as for any country, without its OpenStreetMap file.
 """
 import glob
 import json
@@ -21,6 +21,7 @@ from container import read_container
 
 TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
 delivered, work = sys.argv[1:3]
+strip = sys.argv[3] if len(sys.argv) > 3 else "border-strip.bin"
 for folder in ("tiles_on_land", "walk/own", "walk_graph"):
     os.makedirs(f"{work}/{folder}", exist_ok=True)
 summary = json.load(open(f"{delivered}/tiles/tiles.json"))
@@ -55,6 +56,19 @@ with open(f"{work}/walk/own/station_footpaths.bin", "wb") as out:
     out.write(struct.pack("<4sIII", b"WFOT", 1, station_count, len(paths["footpath_targets"])))
     for values, kind in ((paths["footpath_offsets"], "<u4"), (paths["footpath_targets"], "<u4"), (paths["footpath_seconds"], "<u2"), (np.zeros(station_count), "<u2")):
         values.astype(kind).tofile(out)
-subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/border-strip.bin", f"{work}/walk_graph"], check=True)
+outline = next((path for path in (f"{delivered}/land.geojson", f"{delivered}/land.geojson.gz") if os.path.exists(path)), None)
+if outline:                             # rounded for the delivery, so that some shores cross themselves: made valid again
+    import gzip
+    import shapely
+    with (gzip.open(outline, "rt") if outline.endswith(".gz") else open(outline)) as handle:
+        land = json.load(handle)
+    pieces = shapely.get_parts(shapely.from_geojson(json.dumps(land["geometry"])))
+    pieces = shapely.get_parts(shapely.make_valid(pieces))
+    pieces = [part for piece in pieces for part in shapely.get_parts(piece) if part.geom_type == "Polygon"]
+    whole = shapely.union_all(pieces)
+    land["geometry"] = json.loads(shapely.to_geojson(whole))
+    json.dump(land, open(f"{work}/land.geojson", "w"))
+    print(f"outline: {len(shapely.get_parts(whole)):,} pieces, valid: {shapely.is_valid(whole)}")
+subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/{strip}", f"{work}/walk_graph"], check=True)
 open(f"{work}/walk_graph/strip_only", "w").close()
 print(f"{len(tiles):,} tiles, {len(stations):,} walks to stations, {len(paths['footpath_targets']):,} footpaths")

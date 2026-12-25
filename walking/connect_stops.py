@@ -1,6 +1,6 @@
 """Joins stops on the mainland that lie far from the path network to it. Run before build_walking_tables.
 
-  python3 -I walking/connect_stops.py <walk graph folder> <stations input> <land.geojson> <output graph folder>
+  python3 -I walking/connect_stops.py <walk graph folder> <stations input> <land.geojson>[,<land.geojson>...] <output graph folder>
 
 build_walking_tables ties a stop to a path only within 500 m, and only to a piece of the network with at least 1,000 nodes. Some stops
 are farther away, because the road beside them is not open to walkers in the map (Limerick Junction and Edgeworthstown among them), and
@@ -25,14 +25,19 @@ offsets, targets, lengths = (np.fromfile(f"{graph}/{name}.bin", "<u4") for name 
 stations = np.fromfile(stations_path, dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
 _, piece = connected_components(csr_matrix((np.ones(len(targets), np.int8), targets.astype(np.int64), offsets.astype(np.int64)), shape=(len(nodes),) * 2), directed=False)
 large = np.flatnonzero((np.bincount(piece)[piece] >= LARGE) & (np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000))
-large = large[np.argsort(nodes[large, 0], kind="stable")]
-latitudes = nodes[large, 0] / 1e7
-land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
-shapely.prepare(land)
+# sorted by rows of the farthest distance and by longitude within a row, so that a stop looks at a few nodes only
+ROW = int(np.ceil(FARTHEST_METRES * 1.01 / 111195 * 1e7))
+place = (nodes[large, 0].astype(np.int64) // ROW << 33) + nodes[large, 1] + (1 << 32)
+order = np.argsort(place, kind="stable")
+large, place = large[order], place[order]
+lands = [shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])) for path in land_path.split(",")]
+for land in lands:
+    shapely.prepare(land)
 found = []
 for number, (latitude, longitude, _) in enumerate(stations.tolist()):
-    margin = FARTHEST_METRES / 111195
-    near = large[np.searchsorted(latitudes, latitude - margin):np.searchsorted(latitudes, latitude + margin)]
+    row, margin = int(latitude * 1e7 // ROW), FARTHEST_METRES * 1.02 / 111195 / np.cos(np.radians(latitude)) * 1e7
+    ranges = np.searchsorted(place, [(each << 33) + (1 << 32) + int(longitude * 1e7 + side * margin) for each in (row - 1, row, row + 1) for side in (-1, 1)])
+    near = np.concatenate([large[low:high] for low, high in ranges.reshape(3, 2)])
     if not len(near):
         continue
     metres = np.hypot(nodes[near, 0] / 1e7 - latitude, (nodes[near, 1] / 1e7 - longitude) * np.cos(np.radians(latitude))) * 111195
@@ -40,7 +45,7 @@ for number, (latitude, longitude, _) in enumerate(stations.tolist()):
     if not SNAP_METRES * 0.99 < metres[best] <= FARTHEST_METRES:
         continue
     line = shapely.LineString([(longitude, latitude), (nodes[near[best], 1] / 1e7, nodes[near[best], 0] / 1e7)])
-    if land.contains(line):
+    if any(land.contains(line) for land in lands):
         found.append((number, int(near[best]), metres[best]))
 # the new nodes go to the end; every link is stored from both ends
 new = np.array([[round(stations["latitude"][number] * 1e7), round(stations["longitude"][number] * 1e7)] for number, _, _ in found], dtype="<i4").reshape(-1, 2)

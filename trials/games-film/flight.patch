@@ -1,0 +1,53 @@
+diff --git a/docs/page/main.js b/docs/page/main.js
+index e1ecdf0..24d1d1f 100644
+--- a/docs/page/main.js
++++ b/docs/page/main.js
+@@ -529,7 +529,7 @@ function searchArea() {
+ }
+ // Whether a point is on the map. Where the tiles around it are not known yet it counts as such (tiles.bring loads them).
+ const isOnMap = (latitude, longitude) => !tiles.isKnownAt(latitude, longitude) || tiles.at(latitude, longitude) >= 0;
+-const showTile = (tile) => { const [latitude, longitude] = tiles.point(tile); mapView.showPoint(latitude / 1e7, longitude / 1e7); };
++const showTile = (tile) => { const [latitude, longitude] = tiles.point(tile); mapView.showPoint(latitude / 1e7, longitude / 1e7, trialChoice("flight") === "outandin"); };
+ // Trials: things the owner wants to compare before deciding. Each is one entry of TRIALS in settings.js. Their switches
+ // show when the address carries "trials" (#trials=1, or #list=esn-east&trials=1). What is chosen stands in the address
+ // (&<key>=<option>) and stays in this browser until "Reset trials". A link changes only the trials it names, so links add up.
+diff --git a/docs/page/mapview.js b/docs/page/mapview.js
+index 0114a71..4422fae 100644
+--- a/docs/page/mapview.js
++++ b/docs/page/mapview.js
+@@ -380,7 +380,11 @@ export function createMapView(container, handlers) {
+       });
+     },
+     isWhereThePageBroughtIt: () => broughtByPage,
+-    showPoint(latitude, longitude) { broughtByPage = true; map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
++    showPoint(latitude, longitude, outAndIn) {
++      broughtByPage = true;
++      const end = { center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom) };
++      if (outAndIn) map.flyTo({ ...end, speed: settings.flightSpeed }); else map.easeTo({ ...end, duration: 600 });   // trial "flight"
++    },
+     centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },
+   };
+ }
+diff --git a/docs/page/settings.js b/docs/page/settings.js
+index cbbd136..a1daab2 100644
+--- a/docs/page/settings.js
++++ b/docs/page/settings.js
+@@ -65,6 +65,7 @@ export const settings = {
+   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
+   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
++  flightSpeed: 4,                                    // trial "flight": the map's own measure; from 0.5 s (near) to 1.7 s (across Germany)
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+   // Travel times.
+   walkingKilometresPerHour: 4.8,
+@@ -182,7 +183,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "flight", label: "Way to a searched place", options: [{ key: "straight", label: "Straight" }, { key: "outandin", label: "Out, across and in" }], default: "straight", look: "Search a place far away. Do you see where it lies?" },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 

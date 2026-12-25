@@ -1,5 +1,5 @@
 // The compact layout for the hourly sums of a list of places: what the page keeps in the browser for lists it has
-// calculated. (The site's ready-made lists have their own, much smaller layout: listfile.js.) It has no imports.
+// calculated. (The site's ready-made lists have their own, much smaller layout: listfile.js.)
 //
 // What is kept is, per tile and hour, the mean over the places in whole minutes (the sums divided by the sum of the
 // weights, rounded), allowed to be off by a few further minutes, and per place the tiles that have hours without a
@@ -17,6 +17,8 @@
 // and the prediction goes on from the values as they will be read back, so the deviations do not add up.
 //
 // File: "GTTSUMS1", u32 length of the description, the description (JSON, UTF-8), then the coded stream.
+import { release } from "./data.js?v=e08dcb65c4";
+
 const HOURS = 24, DAY_MINUTES = 1440, MAGIC = "GTTSUMS1";
 const UNARY_LENGTH = 14, MODELS_PER_CONTEXT = UNARY_LENGTH + 2;       // "is zero", "is negative", then the unary steps
 const CONTEXT_COUNT = 64 + 8, FIRST_HOUR_CONTEXT = 64;
@@ -121,8 +123,9 @@ export async function encodeSums(content, slow) {
   const tolerance = Math.max(0, Math.round(content.tolerance || 0)), toleranceShare = Math.max(0, Number(content.toleranceShare) || 0);
   const widthAt = (predicted) => 2 * Math.max(tolerance, Math.round(Math.min(predicted, DAY_MINUTES) * toleranceShare)) + 1;
   // values: the exact whole minutes at first; each tile's are replaced by what will be read back once it is written.
-  const values = new Int16Array(tileCount * HOURS), factor = 1 / weightSum, exact = new Int32Array(HOURS);
-  for (let index = 0; index < values.length; index++) values[index] = Math.round(sums[index] * factor);
+  // content.mayOverwrite: sums are the means already, in whole minutes (16 bits each), and nobody needs them afterwards: no second array then.
+  const values = content.mayOverwrite ? new Int16Array(sums.buffer, sums.byteOffset, tileCount * HOURS) : new Int16Array(tileCount * HOURS), factor = 1 / weightSum, exact = new Int32Array(HOURS);
+  if (!content.mayOverwrite) for (let index = 0; index < values.length; index++) values[index] = Math.round(sums[index] * factor);
   const coder = createEncoder(), models = newModels(CONTEXT_COUNT * MODELS_PER_CONTEXT), choiceModels = newModels(64);
   const differencesBefore = new Int32Array(HOURS), differences = new Int32Array(HOURS), bitsOf = new Float32Array(1024);
   for (let size = 0; size < 1024; size++) bitsOf[size] = Math.log2(1 + size);
@@ -172,6 +175,7 @@ export async function encodeSums(content, slow) {
       hoursBefore = hours;
     }
   }
+  release(values);                                         // the whole minutes, a copy of this function's own or one that may be overwritten
   const coded = coder.finish();
   const description = new TextEncoder().encode(JSON.stringify({ tileCount, weightSum, tolerance, toleranceShare, referenceCount, gapCounts: gaps.map((place) => place.tiles.length), description: content.description }));
   const file = new Uint8Array(12 + description.length + coded.length);
@@ -221,30 +225,33 @@ export async function decodeSums(buffer, slow) {
       gaps.push(place);
     }
     if (coder.isPastEnd()) return null;                    // cut short
-    const sums = new Float32Array(tileCount * HOURS);
+    // One place's result: whole minutes, which stay in the array they are in.
+    const sums = header.description && header.description.single ? values : new Float32Array(tileCount * HOURS);
     for (let index = 0; index < sums.length; index++) sums[index] = Math.max(0, values[index]) * weightSum;
+    if (sums !== values) release(values);
     return { tileCount, weightSum, tolerance, toleranceShare, description: header.description, sums, gaps };
   } catch (error) { return null; }
 }
 
 // One place's result in the same layout: minutes is a Uint16Array of 24 values per tile, 1440 (or more) = no connection.
 // The hours without a connection are kept exactly (as the gaps of one place); all other values within the tolerance.
-// options: { tolerance, toleranceShare, referenceCount }. Resolves to a Uint8Array.
-export async function encodeSingle(minutes, tileCount, options, slow) {
+// options: { tolerance, toleranceShare, referenceCount }. mayOverwrite: minutes is a copy of the caller's own and may be changed.
+// Resolves to a Uint8Array.
+export async function encodeSingle(minutes, tileCount, options, slow, mayOverwrite) {
   const gapTiles = [], gapHours = [];
   for (let tile = 0, at = 0; tile < tileCount; tile++) {
     let gaps = 0;
     for (let hour = 0; hour < HOURS; hour++, at++) if (minutes[at] >= DAY_MINUTES) gaps |= 1 << hour;
     if (gaps) { gapTiles.push(tile); gapHours.push(gaps); }
   }
-  return encodeSums({ tileCount, sums: minutes, weightSum: 1, gaps: [{ tiles: Uint32Array.from(gapTiles), hours: Uint32Array.from(gapHours) }],
+  return encodeSums({ tileCount, sums: minutes, weightSum: 1, mayOverwrite, gaps: [{ tiles: Uint32Array.from(gapTiles), hours: Uint32Array.from(gapHours) }],
     tolerance: options.tolerance, toleranceShare: options.toleranceShare, referenceCount: options.referenceCount, description: { single: true } }, slow);
 }
 // Reads what encodeSingle wrote. Resolves to a Uint16Array like the one that was packed, or to null.
 export async function decodeSingle(buffer, slow) {
   const decoded = await decodeSums(buffer, slow);
   if (!decoded || !decoded.description || !decoded.description.single || decoded.gaps.length !== 1) return null;
-  const minutes = new Uint16Array(decoded.sums.length), longest = DAY_MINUTES - 1, gaps = decoded.gaps[0];
+  const minutes = new Uint16Array(decoded.sums.buffer), longest = DAY_MINUTES - 1, gaps = decoded.gaps[0];
   for (let at = 0; at < minutes.length; at++) minutes[at] = decoded.sums[at] < longest ? decoded.sums[at] : longest;
   for (let index = 0; index < gaps.tiles.length; index++) for (let hour = 0, base = gaps.tiles[index] * HOURS; hour < HOURS; hour++) if ((gaps.hours[index] >>> hour) & 1) minutes[base + hour] = DAY_MINUTES;
   return minutes;

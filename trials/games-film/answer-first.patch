@@ -1,0 +1,52 @@
+diff --git a/docs/trial/main.js b/docs/trial/main.js
+index fbff524..27cba73 100644
+--- a/docs/trial/main.js
++++ b/docs/trial/main.js
+@@ -230,6 +230,13 @@ function refreshValues() {
+   regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
+   batchTotal = regionMap.searchesLeft(); showValues(); renderStatus(); renderSwitches();
+ }
++// What was tapped is painted first, and the map is worked out after that frame. Several taps until then are worked out once.
++let refreshWaits = false;
++function refreshAfterThisFrame() {
++  if (refreshWaits) return;
++  refreshWaits = true;
++  requestAnimationFrame(() => setTimeout(() => { refreshWaits = false; refreshValues(); }));
++}
+ let refreshScheduled = false;
+ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
+ 
+@@ -700,7 +707,7 @@ function renderMarkers() {
+   mapView.setMarkerColour(settings.markerColour);
+   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
+ }
+-function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
++function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // Selecting a tile
+@@ -970,13 +977,13 @@ function renderFilter() {
+   element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : regionMap && regionMap.range().hasGaps ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
+   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); showValues(true); drawHexagons(true); };
+ }
+-function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshValues(); }
++function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshAfterThisFrame(); }
+ 
+ function renderDayparts() {
+   const bar = element("daypartBar"); bar.textContent = "";
+   const chip = (label, index) => {
+     const button = document.createElement("button"); button.type = "button"; button.className = "chip" + (index === state.activeDaypart ? " on" : ""); button.textContent = label; button.setAttribute("aria-pressed", String(index === state.activeDaypart));
+-    button.onclick = () => { state.activeDaypart = index; persist(); renderDayparts(); refreshValues(); focusAgain(bar, ".on"); };
++    button.onclick = () => { state.activeDaypart = index; persist(); renderDayparts(); refreshAfterThisFrame(); focusAgain(bar, ".on"); };
+     bar.append(button);
+   };
+   chip("Overall", -1);
+@@ -1201,7 +1208,7 @@ async function start() {
+   listsLoaded.then(() => renderLists());
+   refreshValues();
+   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
+-    isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
++    isReady: () => searchIsReady, isComplete: () => regionMap.state.isDone && !refreshWaits, trialChoice, linkToShownList, valueOfTile: valueAt, wantedNow: () => middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })), countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), drawn: () => drawn,
+     tileAtPoint: (latitude, longitude) => tiles.at(latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds,
+     // names the picture as it is painted: equal texts mean equal pixels
+     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + "-" + (mark >>> 0).toString(16); } };

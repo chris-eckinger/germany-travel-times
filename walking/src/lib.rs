@@ -140,6 +140,9 @@ impl PointGrid {
         let mut found: Vec<(f64, u32)> = Vec::new();
         let last_ring = (limit_centimetres / GRID_CELL_MINIMUM_CENTIMETRES).ceil() as i64 + 1;
         for ring in 0..=last_ring {
+            if found.len() == self.cell_points.len() {
+                break; // no point is left: a country without trains, or with fewer stations than wanted
+            }
             self.visit_ring(latitude, longitude, ring, |point| {
                 let centimetres = distance_centimetres(latitude, longitude, point_latitude[point as usize], point_longitude[point as usize]);
                 if centimetres <= limit_centimetres {

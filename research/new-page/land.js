@@ -1,0 +1,15 @@
+// predicted view against the real landing, and seconds from landing until everything in view is there. node land.js FOLDER ROUNDS
+const {chromium}=require("playwright"),{serve}=require("./new.js");
+(async()=>{for(const folder of process.argv[2].split(",")){const s=serve(folder),b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1366,height:768}})).newPage();p.on("pageerror",e=>console.log("ERROR",e.message));
+await p.addInitScript(()=>{if(location.protocol!=="about:")localStorage.setItem("germany-travel-times-v1",JSON.stringify({places:[{identifierText:"",name:"Kassel",weight:1,point:[513184000,94896000]}],prepareViews:false,direction:"from"}))});
+await p.goto("http://localhost:"+s.address().port+"/");await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.regionMap.state.isDone&&!germanyTravelTimes.regionMap.searchesLeft(),null,{timeout:120000});await p.waitForTimeout(1500);
+const r=await p.evaluate(async()=>{const {map,mapView,regionMap}=germanyTravelTimes,out=[],real=regionMap.headsFor;let said=null;if(real){/* the page calls its own reference: watch the box instead */}
+ const wait=(ms)=>new Promise(r=>setTimeout(r,ms)),off=[];const box=mapView.box.bind(mapView);mapView.box=(share,view)=>{if(view)said=view;return box(share,view)};
+ const go=async(name,act)=>{said=null;const landed=new Promise(r=>map.once("moveend",r));act();const early=said;await landed;const t=performance.now(),b=map.getBounds();let share=NaN;{let n=0,k=0;for(const [region,held] of regionMap.chunks)for(const c of ["a","b","c"])if(held[c]&&held[c].seenAt>=t-50){n++;if(held[c].values)k++}share=n?k/n:0}
+  const colouredAtLanding=regionMap.isComplete();while(!regionMap.state.isDone&&performance.now()-t<20000)await wait(5);out.push({name,ms:Math.round(performance.now()-t),done:colouredAtLanding});
+  if(early){const w=b.getEast()-b.getWest(),h=b.getNorth()-b.getSouth();off.push([name,Math.max(Math.abs(early.west-b.getWest())/w,Math.abs(early.east-b.getEast())/w,Math.abs(early.south-b.getSouth())/h,Math.abs(early.north-b.getNorth())/h)])}await wait(400)};
+ for(const [n,la,lo] of [["Munich",48.14,11.56],["Hamburg",53.55,10],["Stockholm",59.33,18.06],["Utrecht",52.09,5.11],["Prague",50.08,14.43]])await go("ease "+n,()=>mapView.showPoint(la,lo));
+ await go("zoom in",()=>map.zoomIn());await go("zoom out",()=>map.zoomTo(map.getZoom()-3,{duration:500}));await go("around",()=>map.easeTo({zoom:map.getZoom()+1.5,around:[13,50.5],duration:400}));
+ await go("fit",()=>map.fitBounds([[5,47],[15,55]],{padding:{left:300,top:20,right:40,bottom:60},duration:800}));await go("pan",()=>map.panBy([500,200],{duration:400}));await go("fly",()=>map.flyTo({center:[2.35,48.86],zoom:8,duration:1200}));await go("least zoom",()=>map.easeTo({zoom:1,duration:300}));
+ return{out,off:off.map(([n,x])=>n+" "+(100*x).toFixed(3)+"%")}});
+const l=r.out.map(x=>x.ms).sort((a,b)=>a-b);console.log(folder,"ms from landing to complete: middle",l[l.length>>1],"all",r.out.map(x=>x.name+" "+x.ms+(x.done?"*":"")).join(", "));console.log("   view predicted, off by share of the view:",r.off.join(", "));await b.close();s.close()}})()
