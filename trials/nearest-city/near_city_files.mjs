@@ -2,8 +2,8 @@
 //     node --max-old-space-size=6000 prototype/near_city_files.mjs <region folder> <folder with cities-*.bin>          after split_shapes.mjs, or in a packed page (its folder regions-...)
 // A byte: 0 for up to 5 minutes, 1 for up to 10 ... 23 for up to 120, 24 for more or no connection. The minutes fit only the tiles they were made for: another number of tiles is refused. Written are
 //   nearcity.json                   { bands: [least people], far: [a file per band], files: [per band: [names]], ofRegion: [number in files, or -1] }; index.json gets "nearCity": true
-//                                   farUp, filesUp: the same for "this size or any larger one": entry n holds the smallest number of the bands n and above; for the largest band they are its own files
-//   nearcity-<band>up-...           those files, built as the ones below, so that a choice with an open upper end loads one file per area instead of one per size
+//                                   after the lists of the bands far and files hold ready ones for "this size or any larger one" (READY below), the smallest number of all these bands.
+//                                   open[n]: the numbers of the lists to load for "band n or any larger one"; the smallest number of them counts. Every other choice loads its own bands.
 //   nearcity-<band>-far.<hash>.bin      for a map seen from far away: the class a of every region, a stream "<region>a"
 //   nearcity-<band>-<cell>.<hash>.bin   per H3 cell of resolution 1: the streams "<region>a", "<region>b", "<region>c"
 import { createHash } from "node:crypto"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
@@ -36,7 +36,6 @@ function container(streams) {
 let written = 0;
 const write = (name, streams) => { const file = container(streams), full = path.join(inFolder, `nearcity-${name}.${createHash("sha256").update(file).digest("hex").slice(0, 10)}.bin`).replace(/\\/g, "/"); fs.writeFileSync(path.join(folder, full), file); written += file.length; return full; };
 const cellOf = regions.map((region) => (region.tiles ? /a-([0-9a-f]{6})\./.exec(region.a)[1] : "")), cells = [...new Set(cellOf.filter(Boolean))], farFiles = [], files = [];
-const farUp = [], filesUp = [];
 function cut(name, minutes, farList, list) {
   const far = {}, near = new Map(cells.map((cell) => [cell, {}])), before = written;
   regions.forEach((region, number) => { for (const one of ["a", "b", "c"]) if (ofClass[number][one].length) near.get(cellOf[number])[number + one] = Uint8Array.from(ofClass[number][one], (tile) => minutes[tile]); if (region.tiles) far[number + "a"] = near.get(cellOf[number])[number + "a"]; });
@@ -48,8 +47,9 @@ const all = bands.map((band) => {
   if (minutes.some((one) => one > 24)) throw new Error("A step beyond 24");
   cut(String(band), minutes, farFiles, files); return minutes;
 });
-// From the largest band down: the quickest of this size and all above it.
-const least = all[all.length - 1].slice(), last = bands.length - 1, ups = [[farFiles[last]], [files[last]]];
-for (let band = last - 1; band >= 0; band--) { for (let tile = 0; tile < count; tile++) if (all[band][tile] < least[tile]) least[tile] = all[band][tile]; cut(bands[band] + "up", least, ups[0], ups[1]); }
-farUp.push(...ups[0].reverse()); filesUp.push(...ups[1].reverse()); console.log(`all: ${(written / 1e6).toFixed(1)} MB`);
-fs.writeFileSync(path.join(folder, "nearcity.json"), JSON.stringify({ bands, far: farFiles, files, farUp, filesUp, ofRegion: cellOf.map((cell) => cells.indexOf(cell)) })); index.nearCity = true; fs.writeFileSync(path.join(folder, "index.json"), JSON.stringify(index));
+// Ready lists from these sizes up; a smaller lower end takes the single lists below the first of them and that one.
+const READY = [20000, 50000, 100000, 200000, 500000], numberOf = new Map();
+for (const from of READY) { const first = bands.indexOf(from); if (first < 0) throw new Error("No band starts at " + from); const least = all[first].slice(); for (const other of all.slice(first + 1)) for (let tile = 0; tile < count; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; numberOf.set(first, files.length); cut(from + "up", least, farFiles, files); }
+const open = bands.map((_, band) => { const lists = []; for (let at = band; at < bands.length; at++) { if (numberOf.has(at)) return [...lists, numberOf.get(at)]; lists.push(at); } return lists; });
+console.log(`all: ${(written / 1e6).toFixed(1)} MB; open: ${JSON.stringify(open)}`);
+fs.writeFileSync(path.join(folder, "nearcity.json"), JSON.stringify({ bands, far: farFiles, files, open, ofRegion: cellOf.map((cell) => cells.indexOf(cell)) })); index.nearCity = true; fs.writeFileSync(path.join(folder, "index.json"), JSON.stringify(index));
