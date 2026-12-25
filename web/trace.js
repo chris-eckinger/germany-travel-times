@@ -12,6 +12,14 @@ function askWorker(message, onShare) {
     worker.postMessage(message);
   });
 }
+// The legs of one followed trip in the order of the clock, without the walk at the tile where the following began; null: they do not fit together.
+export function clockLegs(rides, { time, arrival }, isFrom) {
+  // In the order of the search: ride after ride with the way to it, then the walk at the place.
+  const legs = [], add = (kind, length, more = {}) => { if (length > 0) legs.push({ kind, seconds: length, ...more }); }; let now = time;
+  for (const { begin, end, walk: way, kind } of rides) { add("walk", way); add("wait", begin - now - way); if (begin - now - way < 0) return null; add("ride", end - begin, { vehicle: kind }); now = end; }
+  const rest = arrival - now; if (rest < 0) return null; add("walk", rest);
+  return isFrom ? legs.reverse() : legs;
+}
 // tracing: what regionmap.js hands over (tracingOf). Returns the quickest trips through the day in the order of the clock, times in seconds of the day:
 // (onShare is told how much is done, 0 to 1) { trips: [{ from, last, leave, arrive, legs: [{ kind: "walk" | "wait" | "ride", seconds, station, vehicle }] or null }], onFoot, seconds, memoryBytes }.
 // from, last: the first and last second of setting out for which it is the quickest within one hour; legs begin when one leaves the door.
@@ -25,13 +33,8 @@ export async function traceTrips({ start, direction, stations, seconds, found, e
   const answer = await askWorker({ start, direction, stations, seconds, trips: questions }, onShare);
   const trips = rows.map(({ from, last, leave, arrive, walk, question }) => {
     const rides = answer.trips[question]; if (!rides || !rides.length) return { from, last, leave, arrive, legs: null };
-    // In the order of the search: the walk at the tile, then ride after ride with the way to it, then the walk at the place.
-    const legs = [], add = (kind, length, more = {}) => { if (length > 0) legs.push({ kind, seconds: length, ...more }); }; let now = questions[question].time;
-    add("walk", walk);
-    for (const { begin, end, walk: way, kind } of rides) { add("walk", way); add("wait", begin - now - way); if (begin - now - way < 0) return { from, last, leave, arrive, legs: null }; add("ride", end - begin, { vehicle: kind }); now = end; }
-    const rest = questions[question].arrival - now; if (rest < 0) return { from, last, leave, arrive, legs: null };
-    add("walk", rest);
-    return { from, last, leave, arrive, legs: isFrom ? legs.reverse() : legs };
+    const legs = clockLegs(rides, questions[question], isFrom), first = walk > 0 ? [{ kind: "walk", seconds: walk }] : [];
+    return { from, last, leave, arrive, legs: legs && (isFrom ? [...legs, ...first] : [...first, ...legs]) };
   });
   return { trips, onFoot: found.onFoot, seconds: answer.seconds, memoryBytes: answer.memoryBytes };
 }

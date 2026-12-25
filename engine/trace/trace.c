@@ -7,6 +7,17 @@ static void forget_places(void) {}
 
 static int32_t *onward[TABLE_LIMIT]; static int32_t *near_walk;                    // onward: the next hop of the same trip, or -1; near_walk: seconds on foot from where one stands, or -1
 static int32_t kept_seed_count; static const int32_t *kept_seed_stations, *kept_seed_leave, *kept_seed_arrival;
+// The latest moment at which one can be ready here and still arrive by "arrival"; "time" when the list has none. Whoever changes here for the same arrival then goes on with the same vehicles,
+// however early they came, and nobody waits any longer in all.
+static int32_t latest_ready(const StationState *state, int32_t time, int32_t arrival) {
+    const int32_t count = (int32_t)state->count; const Pair *pairs = count > 2 ? pairs_of(state) : 0;
+    for (int32_t index = 0; index < count; index++) {
+        const Pair *pair = index == count - 1 ? &state->newest : index == count - 2 ? &state->second : &pairs[index];
+        if (pair->leave < time) break;
+        if (arrival_of(pair->arrive) == arrival) return pair->leave;
+    }
+    return time;
+}
 typedef struct { int32_t board_station, alight_station, board_time, alight_time, may_board, may_alight, trip; } Ride;
 
 static Ride ride_at(const DayCopy *copy, int32_t position) {
@@ -48,16 +59,18 @@ static int32_t goes_on(const DayCopy *copy, const Ride *ride, int32_t arrival, i
     if (profile_evaluate(state, *ready) != arrival) return 0;
     return station < packed_station_count ? 3 : is_seeded(station, *ready, arrival) ? 2 : 0;
 }
-// Follows one trip. station, time: there at this moment, for the first ride; arrival: when it has to be at the end. Writes 7 numbers per ride to out: station and
-// moment of boarding, station and moment of getting off, seconds on foot to where it is boarded, kind of vehicle, how it goes on (1 to 3, see goes_on).
+// Follows one trip. station, time: there at this moment, for the first ride; arrival: when it has to be at the end. Writes 8 numbers per ride to out: station and
+// moment of boarding, station and moment of getting off, seconds on foot to where it is boarded, kind of vehicle, how it goes on (1 to 3, see goes_on),
+// and the number of this very vehicle in this part of the network.
 // Returns the number of rides, or 0 when the trip was not found again.
 #define MOST_RIDES 60
+#define ROW 8
 EXPORT(follow) int32_t follow(int32_t station, int32_t time, int32_t arrival, int32_t *out) {
-    int32_t is_first = 1, is_twin = 0, rides = 0;
+    int32_t is_first = 1, is_twin = 0, rides = 0, earliest = time;                   // earliest: when one is really ready here
     for (; rides < MOST_RIDES; rides++) {
         const int32_t *here = change_parts[station_states[station].change_class], extra_off = !is_twin ? here[3] : 0;
         near_walk[station] = 0; for (int32_t at = footpath_offsets[station]; at < footpath_offsets[station + 1]; at++) if (footpath_targets[at] != station) near_walk[footpath_targets[at]] = footpath_seconds[at];
-        int32_t found = NEVER, found_how = 0, found_ready = 0, found_twin = 0; Ride boarded = { 0 }, left = { 0 }; int32_t kind = 0;
+        int32_t found = NEVER, found_how = 0, found_ready = 0, found_twin = 0; Ride boarded = { 0 }, left = { 0 }; int32_t kind = 0, vehicle = 0;
         for (int32_t day = 0; day < 3; day++) {
             const DayCopy *copy = &day_copies[day]; const int32_t forwards = scan_direction == DIRECTION_TO_PLACE, step = forwards ? -1 : 1, *next = onward[copy->table - tables];
             // The first hop that can be boarded at "time" or later. The hops stand by their departure, which from the place is where one gets off.
@@ -83,15 +96,16 @@ EXPORT(follow) int32_t follow(int32_t station, int32_t time, int32_t arrival, in
                     if (own) { how = own; ready = own_ready; twin = own_twin; off = later; if (own == 1) break; }
                     if (next[at] < 0) break;
                 }
-                if (how) { found = ride.board_time; found_how = how; found_ready = ready; found_twin = twin; boarded = ride; left = off; kind = mode; }
+                if (how) { found = ride.board_time; found_how = how; found_ready = ready; found_twin = twin; boarded = ride; left = off; kind = mode; vehicle = 3 * ride.trip + day; }
             }
         }
         const int32_t on_foot = found == NEVER ? 0 : near_walk[boarded.board_station];
         near_walk[station] = -1; for (int32_t at = footpath_offsets[station]; at < footpath_offsets[station + 1]; at++) near_walk[footpath_targets[at]] = -1;
-        if (found == NEVER) return 0;
-        int32_t *row = out + 7 * rides; row[0] = boarded.board_station; row[1] = boarded.board_time; row[2] = left.alight_station; row[3] = left.alight_time; row[4] = on_foot; row[5] = kind; row[6] = found_how;
+        if (found == NEVER) { if (time == earliest) return 0; time = earliest; rides--; continue; }
+        int32_t *row = out + ROW * rides; row[0] = boarded.board_station; row[1] = boarded.board_time; row[2] = left.alight_station; row[3] = left.alight_time; row[4] = on_foot; row[5] = kind; row[6] = found_how; row[7] = vehicle;
         if (found_how != 3) return rides + 1;
-        station = left.alight_station; time = found_ready; is_twin = found_twin; is_first = 0;
+        station = left.alight_station; earliest = found_ready; is_twin = found_twin; is_first = 0;
+        time = latest_ready(&station_states[is_twin ? station_twin[station] : station], earliest, arrival);
     }
     return 0;
 }

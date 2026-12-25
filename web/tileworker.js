@@ -321,7 +321,7 @@ async function atPlaces({ place: name, rows, own, profile, request }) {
   // The stations of the rows have numbers of their own here; own: the spot's walks to them, -1 for those it does not reach.
   keepWithinKnownWalks(onFoot, count, new Int32Array(memory, offsets, count + 1), new Int32Array(memory, stations, entries), new Int32Array(memory, seconds, entries), own);
   engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, out);
-  postMessage({ type: "atPlaces", request, minutes: new Uint16Array(memory, out, 24 * count).slice() });
+  postMessage({ type: "atPlaces", request, minutes: new Uint16Array(memory, out, 24 * count).slice(), onFoot: new Int32Array(memory, directWalk, count).slice() });
 }
 // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
 async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
