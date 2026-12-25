@@ -9,6 +9,8 @@ export const settings = {
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
+  // The link in the card to a planner of single trips. from, to: "latitude,longitude". Another planner is another name and address here.
+  tripPlanner: { name: "Google Maps", company: "Google", address: (from, to) => "https://www.google.com/maps/dir/?" + new URLSearchParams({ api: 1, origin: from, destination: to, travelmode: "transit" }) },
   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
@@ -235,7 +237,6 @@ export const ON_TRIAL = [];
 // look: what to look for, one short sentence.
 export const TRIALS = [
   { key: "newdesign", label: "New design", options: [{ key: "off", label: "Off" }, { key: "on", label: "One sentence in four lines" }], default: "off", restarts: true, look: "The page as one sentence: Where from? When? How? Which areas? Each line opens its setting." },
-  { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "Dark panels and a dimmed map, for the evening." },
   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are quicker to reach than the land around them carry their minutes. Zoom in for more." },
   { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Open the panel without any place: it only holds what already works." },
   { key: "tidy", label: "Less at once", options: [{ key: "off", label: "As now" }, { key: "on", label: "Only what the step needs" }], default: "off", look: "Start without places, add one, tap a spot, add a second: only what the step needs is there." },
@@ -268,3 +269,7 @@ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key:
 // The filter "Residents nearby": how many people live within so many kilometres of the middle of a tile, in steps. prototype/residents_around.mjs works it out for every
 // tile when the page is packed; other numbers here need a new packing.
 export const residentsAround = { radius: 1, steps: [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000] };
+
+// The filter "Near a city of": the steps of the scale, by the people of the town a tile lies in, or of the city it has grown together with; below the first is open country.
+// prototype/all_towns.py counts with the same steps. bands: the lower ends of the city sizes for which the minutes to the nearest city are worked out (prototype/city_goals.mjs).
+export const townSizes = { steps: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000], bands: [5000, 20000, 50000, 100000, 500000] };

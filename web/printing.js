@@ -42,7 +42,7 @@ export function setUpPrinting(page) {
     if (places.length && !page.isComplete()) add("p", "Printed while the map was still being calculated: some tiles are missing or not final.");
     drawMap(places);
     const legend = document.getElementById("legend").cloneNode(true); for (const one of legend.querySelectorAll("#legendTitle, #legendCredits, .filterRow")) one.remove(); sheet.append(legend);
-    const spot = text("selectionName"), times = text("selectionValues"); if (spot || times) add("p", [spot, times].filter(Boolean).join(": "));
+    const spot = text("selectionName"), times = text("selectionValues"); if ((spot || times) && !/^This is your place/.test(times)) add("p", [spot, times].filter(Boolean).join(": "));
     add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles. " + page.sources(), "sheetSmall");
     const words = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT); while (words.nextNode()) words.currentNode.data = page.wordsToShare(words.currentNode.data);
     for (const one of sheet.querySelectorAll("[title], [aria-label], [data-mark]")) for (const words of ["title", "aria-label", "data-mark"]) one.removeAttribute(words);

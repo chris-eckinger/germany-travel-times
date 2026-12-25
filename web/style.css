@@ -217,8 +217,8 @@ body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #su
 .rangeTrack.isOff { opacity: 0.5; cursor: default; }
 .rangeTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
 .rangeTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
-#residentsRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
-#residentsTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
+#residentsRow, #townRow, #nearRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
+#residentsTrack, #townTrack, #nearTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 #filterTrack { order: 3; flex: 1 0 100%; }
@@ -284,8 +284,8 @@ body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #su
 #filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 /* ON TRIAL (level): what does nothing before the first place. */
-body.noPlaces :is(#showSection, #hoursSection, #residentsSection, #legend .filterRow) { display: none; }
-body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #residentsSection, #placesClear, #listSave) { display: none; }
+body.noPlaces :is(#showSection, #hoursSection, #residentsSection, #townSection, #legend .filterRow) { display: none; }
+body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #residentsSection, #townSection, #placesClear, #listSave) { display: none; }
 /* ON TRIAL (tidy): the text about the page behind one line; before the first place neither countries nor calculations, unless there is something to do there. */
 body:not(.tidy) #aboutFold > summary, body.tidy #aboutSection > h2, body.tidy.firstLevel #countriesSection,
 body.tidy.firstLevel #calculationsSection:not(:has(#failureNote:not([hidden]), #storedDelete:not([hidden]))) { display: none; }
@@ -293,18 +293,16 @@ body.tidy.firstLevel #calculationsSection:not(:has(#failureNote:not([hidden]), #
 #aboutFold > .note + .note { margin-top: 8px; }
 #creditsText:focus { outline: none; }
 
-/* Trial "night" */
-html.night { color-scheme: dark; --surface: #1d1f22; --page: #26292d; --ink: #e9e8e4; --ink2: #b9b7b0; --muted: #98968f; --grid: #383b40; --border: rgba(255, 255, 255, 0.18); --accent: #7db1f2; --failure: #ff9d94; --dimmed: 0.72; }
+/* Night colours (nightstyle.js) */
+html.night { color-scheme: dark; --surface: #1d1f22; --page: #26292d; --ink: #e9e8e4; --ink2: #b9b7b0; --muted: #98968f; --grid: #383b40; --border: rgba(255, 255, 255, 0.18); --accent: #7db1f2; --failure: #ff9d94; }
 html.night :is(#searchInput, #locateButton, #searchResults, #selectionCard) { background: #1d1f22; }
 html.night :is(#legend, #finderNote) { background: rgba(29, 31, 34, 0.95); }
 html.night :is(button.primary, .segments button.on, .chip.on, #hourGrid button.on) { background: #2f6db8; color: #fff; border-color: #2f6db8; }
+html.night .rangeTrack { --rest: rgb(56 59 64 / 0.9); }
 html.night .placeBadge { color: #14161a; }
 html.night .searchMore { color: var(--ink2); }
 html.night .frameSwatch { border-color: var(--ink); }
-html.night #map { background: #000; }
-html.night .maplibregl-canvas { opacity: var(--dimmed); }
-html.night :is(.legendBar, .eachBar, .swatch) { filter: brightness(var(--dimmed)); }
-html.night #filterTrack { background: var(--outside), linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), var(--track); }
+html.night #map { background: #25282c; }
 html.night .maplibregl-ctrl-scale { background: rgba(29, 31, 34, 0.8); color: var(--ink2); border-color: var(--ink2); }
 html.night .maplibregl-ctrl-group { background: #1d1f22; }
 html.night .maplibregl-ctrl-group button + button { border-top-color: #383b40; }
@@ -316,7 +314,6 @@ html.night .maplibregl-ctrl-attrib { background: rgba(29, 31, 34, 0.9); color: v
 /* ON TRIAL (cardtime): one time speaks, with its colour from the map beside it; the times of the parts of the day are quiet. */
 .mainTime { font-size: 21px; line-height: 1.25; color: var(--ink); }
 .mainTime::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 4px; border: 1px solid var(--border); background: color-mix(in srgb, var(--here) calc(var(--tileStrength) * 100%), #e8e7e3); vertical-align: -1px; }
-html.night .mainTime::before { filter: brightness(var(--dimmed)); }
 .daypartTime b { font-weight: 400; color: var(--ink); }
 /* On phones the words and numbers at the scales are as large as the rest of the legend. A range is as wide as its words need. */
 @media (max-width: 700px) {
@@ -450,6 +447,18 @@ html.night #emptyHint { background: rgba(29, 31, 34, 0.96); }
 #walkBox:not(.isOff) span { position: absolute; top: 20px; transform: translateX(-50%); width: max-content; max-width: 260px; padding: 4px 10px; border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); text-align: center; font-size: 13px; line-height: 1.4; }
 #walkBox span:empty { display: none; }
 @media (max-width: 700px) { #mapWords:focus-within { left: 12px; top: 64px; max-height: calc(100vh - 140px); } }
+/* The link to a planner of single trips: the last row of the card. */
+#plannerBox { width: 100%; order: 9; margin-top: 4px; } #plannerBox[hidden], #plannerBox [hidden] { display: none; }
+#plannerBox > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } #plannerBox a { display: inline-flex; align-items: center; min-height: 38px; color: var(--accent); }
+#plannerBox label { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink2); } #plannerBox select { min-width: 0; max-width: 170px; min-height: 38px; padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--page); color: var(--ink); font: inherit; }
+/* A poster or a 3D print of the map (takeaway.js) */
+#takeFrame { position: absolute; z-index: 1; box-sizing: border-box; border: 2px solid #0b0b0b; outline: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 4000px rgba(60, 60, 58, 0.35); pointer-events: none; }
+#takeBox { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 8px; box-sizing: border-box; max-width: 620px; margin: 0 auto; padding: 10px 40px 10px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+#takeBox .takeButtons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } #takeBox .takeButtons button { min-height: 40px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--page); color: var(--ink); font: inherit; } #takeBox .takeButtons button:disabled { opacity: 0.5; } #takeBox > div:first-of-type { padding-right: 12px; } #takeNote { min-height: 2.7em; }
+#takeClose { position: absolute; top: 2px; right: 2px; width: 38px; height: 38px; font-size: 20px; }
+#map:has(#takeFrame) { overflow: hidden; }
+body.takesAway :is(#legend, #selectionCard, #tooltip, #trialStrip) { display: none !important; }
+@media (max-width: 700px) { body.takesAway :is(#panel, #finder) { display: none !important; } }
 /* On paper (printing.js) */
 #printSheet { display: none; }
 @media print {
@@ -520,7 +529,6 @@ html.night #overviewButton { color: #e8e7e3; }
 .weekHours b { position: absolute; font-weight: 400; transform: translateX(-50%); } .weekHours b:first-child { transform: none; } .weekHours b:last-child { transform: translateX(-100%); }
 .weekLine { min-height: 1.4em; margin-top: 3px; }
 .onlyHeard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-html.night .weekRow i { filter: brightness(var(--dimmed)); }
 @media (forced-colors: active) { .weekRow i { forced-color-adjust: none; } }
 /* The button, and in its place the answer. */
 #backBox { margin: 0; min-height: 38px; display: grid; align-items: center; justify-items: start; } #backBox[hidden] { display: none; }
@@ -576,3 +584,6 @@ html.night :is(#whenRoll .middle, .hourButtons button.on, #whenDone, :is(#whenDa
 #shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
 #togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
 #togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
+/* The distance belongs to the size above it. */
+#nearBox { padding-left: 12px; border-left: 3px solid var(--grid); }
+#nearTrack { --track: linear-gradient(to left, #f1efe9, #55534d); }
