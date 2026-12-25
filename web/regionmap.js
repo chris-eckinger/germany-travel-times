@@ -604,7 +604,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const aside = createAside({
     searches, newSearch, findKept: (one, letGo) => findKept(one, letGo), viewOf, partsFor: (chunk) => partsFor(chunk), isAtHand: (one, chunk) => isAtHand(one, chunk), orderOf: (station) => order[station], lateParts: () => [...lateParts],
     chunkOfTile: (tile) => { const place = tile >= 0 ? placeOf(tile) : null; return place && partOfStation && knowsStops(place.chunk) ? place.chunk : null; },
-    mayStart: () => state.isDone && !state.failure && !isLong() && !spotTrips.isBusy() && (isQuietPart() || !state.waitingSearches && (!state.searching || isResting() || isPreparing())),
+    mayStart: () => state.isDone && !state.failure && !isLong() && (isQuietPart() || !state.waitingSearches && (!state.searching || isResting() || isPreparing())) && !spotTrips.isBusy(),
     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
     onRest: () => { if (!isHeldForAside) return; isHeldForAside = false; if (isPhone) aside.end(); setTimeout(searchNext, 0); },      // on a phone never two engines for long
   });
@@ -1398,7 +1398,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function sizeOf(tile) { if (!townAreas) return undefined; const [latitude, longitude] = tiles.point(tile); return townAreas.sizesAt([latitude], [longitude])[0]; }
   function passesTown(tile) { if (!shown.towns || state.townsFailed) return true; if (!townAreas) { askForTowns(); return false; } const size = sizeOf(tile); return size >= shown.towns.from && size <= shown.towns.to; }
   // ---- size of the town ------------------------------------------------------------------------------------------------
-  // The filter "Near a city of", its size. The filter shown.towns = { from, to } lets a tile pass whose town reaches so many steps (townSizes in settings.js), from <= steps <= to; open country has 0. Which town that is, and as
+  // The filter "Size of the town". The filter shown.towns = { from, to } lets a tile pass whose town reaches so many steps (townSizes in settings.js), from <= steps <= to; open country has 0. Which town that is, and as
   // which city it counts, follows from the circles of the towns (townareas.js), loaded with the first use; until then as with the residents nearby.
   let townAreas = null, townsLoading = null;
   function askForTowns() {
@@ -1419,25 +1419,31 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // Its minutes by public transport. The filter shown.near = { bands, sizes, from, to } lets a tile pass from which the nearest city of these sizes (their numbers in townSizes.bands) is so many steps of five minutes away:
   // 0 for up to 5 minutes ... 24 for more than 120 or no connection; of several sizes the quickest counts. The steps come from files of their own (prototype/near_city_files.mjs), only
   // those of the sizes chosen and of the regions in view; until then as with the residents nearby.
-  let nearLoading = null; const nearFiles = new Map();
-  const loadNear = () => nearLoading || (nearLoading = downloadJson(folder + "nearcity.json").then((found) => { if (found.bands.join() !== townSizes.bands.join()) throw new Error("The minutes to a city were worked out for other sizes"); return found; }));
+  // For "this size or any larger one" nearcity.json names in "open" which lists to load, some of them made ready for it, so that it takes few files.
+  let nearLoading = null, nearIndex = null; const nearFiles = new Map();
+  const loadNear = () => nearLoading || (nearLoading = downloadJson(folder + "nearcity.json").then((found) => { if (found.bands.join() !== townSizes.bands.join()) throw new Error("The minutes to a city were worked out for other sizes"); return nearIndex = found; }));
   async function loadNearOf(chunk, band) {
     const { far, files, ofRegion } = await loadNear(), file = level === 7 && chunk.name === "a" ? far[band] : files[band][ofRegion[chunk.region]];
     if (!nearFiles.has(file)) nearFiles.set(file, fetchDataFile(folder + file).then(readContainerDirectory));
     const found = await unpackStream(await nearFiles.get(file), chunk.region + chunk.name); if (found.length !== chunk.geometry.count) throw new Error("The minutes to a city do not belong to these tiles");
     chunk.nearByBand[band] = found; chunk.coloursFor = ""; sorted = null;
   }
+  const tellNear = () => { if (!stepsTimer) stepsTimer = setTimeout(() => { stepsTimer = 0; onChange("tiles"); }, 60); };
+  function nearFails(error) { if (!state.nearFailed) { state.nearFailed = true; console.warn(String(error)); nearLoading = null; nearFiles.clear(); for (const one of everyChunk()) one.coloursFor = ""; sorted = null; } tellNear(); }
+  let isAskingNear = false;
   // The steps of a chunk's tiles for the sizes chosen, or null while they are on their way.
   function nearOf(chunk) {
     if (state.nearFailed || !shown.near || !chunk.geometry) return null;
-    const { bands, sizes } = shown.near, mark = bands.join() + (state.townsFailed ? "" : "/" + sizes.from + "-" + sizes.to); if (chunk.nearFor === mark) return chunk.near; if (!chunk.nearByBand) { chunk.nearByBand = chunk.name === "s" ? towns.steps.get(chunk.region).slice(1) : []; chunk.nearAsked = new Set(); }
-    for (const band of bands) if (!chunk.nearByBand[band] && !chunk.nearAsked.has(band)) {
-      chunk.nearAsked.add(band); const tell = () => { if (!stepsTimer) stepsTimer = setTimeout(() => { stepsTimer = 0; onChange("tiles"); }, 60); };
-      loadNearOf(chunk, band).then(tell, (error) => { chunk.nearAsked.delete(band); if (!state.nearFailed) { state.nearFailed = true; console.warn(String(error)); nearLoading = null; nearFiles.clear(); for (const one of everyChunk()) one.coloursFor = ""; sorted = null; } tell(); });
+    const isTown = chunk.name === "s", { bands, sizes } = shown.near, mark = bands.join() + (state.townsFailed ? "" : "/" + sizes.from + "-" + sizes.to); if (chunk.nearFor === mark) return chunk.near; if (!chunk.nearByBand) { chunk.nearByBand = isTown ? towns.steps.get(chunk.region).slice(1) : []; chunk.nearAsked = new Set(); }
+    if (!nearIndex && !isTown) { if (!isAskingNear) { isAskingNear = true; loadNear().then(tellNear, nearFails).finally(() => { isAskingNear = false; }); } return null; }
+    const lists = !isTown && bands[bands.length - 1] === townSizes.bands.length - 1 && nearIndex.open ? nearIndex.open[bands[0]] : bands;
+    for (const band of lists) if (!chunk.nearByBand[band] && !chunk.nearAsked.has(band)) {
+      chunk.nearAsked.add(band);
+      loadNearOf(chunk, band).then(tellNear, (error) => { chunk.nearAsked.delete(band); nearFails(error); });
     }
-    if (!bands.every((band) => chunk.nearByBand[band])) return null;
+    if (!lists.every((band) => chunk.nearByBand[band])) return null;
     const inTown = state.townsFailed ? null : sizesOf(chunk); if (!inTown && !state.townsFailed) return null;
-    const least = chunk.nearByBand[bands[0]].slice(); if (bands.length > 1) { for (const band of bands.slice(1)) { const other = chunk.nearByBand[band]; for (let tile = 0; tile < least.length; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; } }
+    const least = chunk.nearByBand[lists[0]].slice(); if (lists.length > 1) { for (const band of lists.slice(1)) { const other = chunk.nearByBand[band]; for (let tile = 0; tile < least.length; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; } }
     // The minutes lead to the inner part of a city. All that counts as the city itself is no way from it, so that a longer time never shows less.
     if (inTown) for (let tile = 0; tile < least.length; tile++) if (inTown[tile] >= sizes.from && inTown[tile] <= sizes.to) least[tile] = 0;
     chunk.nearFor = mark; return chunk.near = least;

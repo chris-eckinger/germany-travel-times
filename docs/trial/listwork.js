@@ -7,19 +7,19 @@
 import { release } from "./data.js";
 const HOURS = 24, NONE = -1, SEVERAL = -2;
 
-// base: what tileworker.js lends: { blockOf, forgetBlock, walksOf, places, fillDirectWalk, room, engine(), clearRoom(), index(), noConnection() }
+// base: what tileworker.js lends: { blockOf, shapeOf, letGo, walksOf, places, fillDirectWalk, room, engine(), clearRoom(), index(), noConnection() }
 export function createListWork(base) {
   const passes = new Map();
 
-  // The tiles of some classes of one region (or only some of them: only = { at } for one, { rows: { region: their numbers } } for the towns of a region), sorted into groups by the parts their stations lie in.
+  // The tiles of some classes of one region (or a single tile of it), sorted into groups by the parts their stations lie in.
   // partOfRow, numberOfRow: for every station the region can reach, its part and its number there.
   async function addRegion({ pass, region, classes, partOfRow, numberOfRow, isOwner, tellsParts, only }) {
     const own = passes.get(pass); if (!own) return;
-    const blocks = await Promise.all(classes.map((name) => base.blockOf(region, name, !isOwner)));
-    const firsts = [], chosen = only && (only.rows ? only.rows[region] : [only.at]); let count = 0; for (const block of blocks) { firsts.push(count); count += chosen ? chosen.length : block.count; }
-    const work = { region, classes, firsts, count, isFar: own.places.map(({ identifier }) => isFar(identifier, region)), sums: null, gaps: own.places.map(() => ({ count: 0, tiles: new Uint32Array(0), hours: new Uint32Array(0) })), left: 0, only }, groups = new Map();
+    const shape = await base.shapeOf(region), blocks = await Promise.all(classes.map((name) => base.blockOf(region, name, !isOwner)));
+    const firsts = []; let count = 0; for (const block of blocks) { firsts.push(count); count += only ? 1 : block.count; }
+    const work = { region, classes, firsts, count, kinds: shape.kinds, isFar: own.places.map(({ identifier }) => isFar(identifier, region)), sums: null, gaps: own.places.map(() => ({ count: 0, tiles: new Uint32Array(0), hours: new Uint32Array(0) })), left: 0, only }, groups = new Map();
     // First how large every group is, then their lists.
-    const eachTile = (visit) => blocks.forEach((block, number) => { if (chosen) chosen.forEach((tile, at) => visit(block, tile, at)); else for (let tile = 0; tile < block.count; tile++) visit(block, tile, firsts[number] + tile); });
+    const eachTile = (visit) => blocks.forEach((block, number) => { if (only) visit(block, only.at, 0); else for (let tile = 0; tile < block.count; tile++) visit(block, tile, firsts[number] + tile); });
     const groupOfTile = new Int32Array(count);
     eachTile(({ offsets, stations }, tile, at) => {
       const from = offsets[tile], to = offsets[tile + 1]; let part = from < to ? partOfRow[stations[from]] : NONE;
@@ -32,21 +32,21 @@ export function createListWork(base) {
       const rows = []; localOf.fill(-1);
       eachTile(({ offsets, stations }, tile, at) => { if (groupOfTile[at] === group.part) for (let entry = offsets[tile]; entry < offsets[tile + 1]; entry++) if (localOf[stations[entry]] < 0) { localOf[stations[entry]] = 0; rows.push(stations[entry]); } });
       rows.sort((one, other) => partOfRow[one] - partOfRow[other] || one - other); rows.forEach((row, local) => { localOf[row] = local; });
-      Object.assign(group, { rows: Int32Array.from(rows), stationCount: rows.length, partsOfStations: [], tiles: new Uint32Array(group.count), kinds: new Uint8Array(group.count), latitudeE7: new Int32Array(group.count), longitudeE7: new Int32Array(group.count), offsets: new Int32Array(group.count + 1), stations: new Int32Array(group.entries), seconds: new Int32Array(group.entries) });
+      Object.assign(group, { rows: Int32Array.from(rows), stationCount: rows.length, partsOfStations: [], tiles: new Uint32Array(group.count), numbers: new Uint32Array(group.count), latitudeE7: new Int32Array(group.count), longitudeE7: new Int32Array(group.count), offsets: new Int32Array(group.count + 1), stations: new Int32Array(group.entries), seconds: new Int32Array(group.entries) });
       for (let from = 0; from < rows.length;) { const part = partOfRow[rows[from]]; let to = from; while (to < rows.length && partOfRow[rows[to]] === part) to++; group.partsOfStations.push({ part, numbers: Uint32Array.from(rows.slice(from, to), (row) => numberOfRow[row]) }); parts.add(part); from = to; }
       let next = 0, entryAt = 0;
       eachTile((block, tile, at) => {
         if (groupOfTile[at] !== group.part) return;
-        group.tiles[next] = at; group.kinds[next] = block.kinds[tile]; group.latitudeE7[next] = block.latitudeE7[tile]; group.longitudeE7[next] = block.longitudeE7[tile];
+        group.tiles[next] = at; group.numbers[next] = block.numbers[tile]; group.latitudeE7[next] = block.latitudeE7[tile]; group.longitudeE7[next] = block.longitudeE7[tile];
         for (let entry = block.offsets[tile]; entry < block.offsets[tile + 1]; entry++) { group.stations[entryAt] = localOf[block.stations[entry]]; group.seconds[entryAt++] = block.seconds[entry]; }
         group.offsets[++next] = entryAt;
       });
       group.waiting = own.places.map(() => new Map());
       for (const { part } of group.partsOfStations) { if (!own.groupsOfPart.has(part)) own.groupsOfPart.set(part, []); own.groupsOfPart.get(part).push(group); }
     }
-    // The groups hold all that is needed now.
+    // The groups hold all that is needed now. (The numbers of the tiles belong to the region.)
     // Not released: another pass may be waiting for the same block, and would find no stations in it.
-    for (const name of classes) base.forgetBlock(region, name);
+    blocks.forEach((block, number) => { delete shape.blocks[classes[number]]; }); base.letGo(region);
     work.left = groups.size * own.places.length;
     if (tellsParts) postMessage({ type: "listParts", pass, region, parts: [...parts] });
     // Tiles without any station can only be walked to.
@@ -95,10 +95,10 @@ export function createListWork(base) {
     engine.use_profiles(known.direction === "from" ? 1 : 0, base.index().mostTakenOff, group.stationCount, countsAt, pairsAt, states);
     new Int32Array(buffer, offsetsAt, count + 1).set(group.offsets); new Int32Array(buffer, stationsAt, group.stations.length).set(group.stations); new Int32Array(buffer, secondsAt, group.seconds.length).set(group.seconds);
     const directWalk = new Int32Array(buffer, directWalkAt, count);
-    if (work.isFar[place]) directWalk.fill(base.never); else base.fillDirectWalk(known, walks, work.region, group, null, directWalk);
+    if (work.isFar[place]) directWalk.fill(base.never); else base.fillDirectWalk(known, walks, work.region, group, work.kinds, directWalk);
     engine.evaluate_tiles(count, offsetsAt, stationsAt, secondsAt, directWalkAt, 0, minutesAt);
     const minutes = new Uint16Array(engine.memory.buffer, minutesAt, HOURS * count);
-    if (work.only) { const hours = minutes.slice(); postMessage({ type: "listHours", pass, place, region: work.region, tiles: group.tiles, hours }, [hours.buffer]); work.left--; return; }
+    if (work.only) { const hours = minutes.slice(); postMessage({ type: "listHours", pass, place, hours }, [hours.buffer]); work.left--; return; }
     const sums = work.sums || (work.sums = new Float32Array(HOURS * work.count)), gaps = work.gaps[place], noConnection = base.noConnection();
     for (let tile = 0, at = 0; tile < count; tile++) {
       const first = HOURS * group.tiles[tile]; let lacking = 0;

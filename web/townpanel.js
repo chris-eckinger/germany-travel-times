@@ -3,7 +3,7 @@
 // page: { box, towns (townlist.js: open, close, state, rows, want, ready, places), copyBoth, view(isShared): as in towntext.js, with the names as on the page or as they are given to others, done: the button that closes, markedTiles(): a Set, mark(town), goTo(town), isPhone }
 import { chatText, MOST_NAMED, placesText, sizeText, tableCells, timeText } from "./towntext.js";
 
-const AT_ONCE = 40, NEAR = 600, CHOICES = [10, 50, Infinity], SAYS_COPIED = 2500;
+const AT_ONCE = 40, NEAR = 600, CHOICES = [10, 50, Infinity], SAYS_COPIED = 2500, SAYS_WAITING = 700;
 const make = (tag, className = "", text = "") => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
 const button = (text, act, className = "") => { const one = make("button", className, text); one.type = "button"; one.onclick = act; return one; };
 const write = (one, text) => { if (one.textContent !== text) one.textContent = text; };
@@ -11,7 +11,7 @@ const many = (number) => number.toLocaleString("en");
 
 export function createTownPanel(page) {
   const { towns } = page, list = make("ol", "nt-list"), note = make("div", "nt-note"), foot = make("div", "nt-foot"), choice = make("div", "nt-choice"), segments = make("div", "segments");
-  let isOpen = false, rows = [], drawn = [], number = CHOICES[0], back = null, copied = 0, ask = 0, isReady = false, cameBackTo = null, readyFor = "", turn = 0, seen = [];
+  let isOpen = false, rows = [], drawn = [], number = CHOICES[0], back = null, copied = 0, ask = 0, isReady = false, cameBackTo = null, readyFor = "", turn = 0, waitsSince = 0, seen = [];
   list.tabIndex = -1; list.setAttribute("aria-label", "Towns, the quickest first"); note.setAttribute("role", "status"); segments.setAttribute("role", "group"); segments.setAttribute("aria-label", "How many towns to copy");
   choice.append(make("span", "", "How many"), segments); for (const one of CHOICES) { const text = one < Infinity ? String(one) : "all", part = button(text, () => { number = one; draw(); }); part.dataset.number = text; segments.append(part); }
   const copy = button("", copyNow, "nt-copy"); foot.append(choice); page.done.prepend(copy); page.box.append(list, note, foot);      // the message below the list: above it, it would move the rows
@@ -41,7 +41,7 @@ export function createTownPanel(page) {
   }
   // On a phone the times of every place in every town would take too much memory with a long list: "all" then has them only for the rows in view.
   const isShort = (view) => page.isPhone && number === Infinity && view.names.length > MOST_NAMED && !markedRows().length;
-  const wantSeen = () => { cancelAnimationFrame(ask); ask = requestAnimationFrame(() => { if (!isOpen || !drawn.length) return; const from = list.scrollTop - 200, to = list.scrollTop + list.clientHeight + 400; seen = drawn.filter((item) => item.offsetTop + item.offsetHeight > from && item.offsetTop < to).map((item) => item.row); if (seen.length) towns.want(seen); }); };
+  const wantSeen = () => { cancelAnimationFrame(ask); ask = requestAnimationFrame(() => { if (!isSeen() || !drawn.length) return; const from = list.scrollTop - 200, to = list.scrollTop + list.clientHeight + 400; seen = drawn.filter((item) => item.offsetTop + item.offsetHeight > from && item.offsetTop < to).map((item) => item.row); if (seen.length) towns.want(seen); }); };
   for (const name of ["wheel", "touchstart", "pointerdown", "keydown"]) list.addEventListener(name, () => { cameBackTo = null; }, { passive: true });
   list.addEventListener("scroll", () => { more(); wantSeen(); }, { passive: true });
 
@@ -55,8 +55,9 @@ export function createTownPanel(page) {
     for (const part of segments.children) { const isOn = part.dataset.number === (number < Infinity ? String(number) : "all"); part.classList.toggle("on", isOn); part.setAttribute("aria-pressed", String(isOn)); }
     if (!copied) write(copy, isMarked ? (count === 1 ? "Copy the marked town" : "Copy the " + many(count) + " marked") : count === rows.length ? (count === 1 ? "Copy the town" : "Copy all " + many(count)) : "Copy the first " + many(count));
     // What is copied has exact times, and they have to be there before the button is pressed: a browser only lets a page copy during the press itself.
-    const { isDone } = towns.state(), view = page.view(), isLess = isShort(view), isExact = (row) => row.isExact && (view.names.length < 2 || row.times || isLess && !seen.includes(row)); isReady = count > 0 && isDone && wanted.every(isExact); copy.disabled = !isReady;
-    const key = wanted.length + (wanted.length ? wanted[0].town.name + wanted[count - 1].town.name : "") + isMarked + isDone; if (count && isDone && !isReady && key !== readyFor) { readyFor = key; const now = ++turn; Promise.resolve(towns.ready(isLess ? seen : wanted)).then(() => { if (now === turn && isOpen) draw(); }, () => {}); }
+    const { isDone } = towns.state(), view = page.view(), isLess = isShort(view), isExact = (row) => row.isExact && (view.names.length < 2 || row.times || isLess && !seen.includes(row)); isReady = count > 0 && isDone && wanted.every(isExact); copy.disabled = !isReady; if (isReady || !isDone) waitsSince = 0; else if (!waitsSince) { waitsSince = performance.now(); setTimeout(() => { if (isSeen()) drawFoot(); }, SAYS_WAITING); }
+    if (!copied && waitsSince && performance.now() - waitsSince >= SAYS_WAITING - 5) write(copy, count === 1 ? "Getting its times…" : isLess ? "Getting the times…" : "Getting the times of " + many(count) + "…");
+    const key = wanted.length + (wanted.length ? wanted[0].town.name + wanted[count - 1].town.name : "") + isMarked + isDone; if (count && isDone && !isReady && key !== readyFor) { readyFor = key; const now = ++turn; Promise.resolve(towns.ready(isLess ? seen : wanted)).then(() => { if (now === turn) draw(); }, () => {}); }
   }
   async function copyNow() {
     const { isMarked, rows: wanted } = toCopy(), view = page.view(true); if (!isReady) return;
@@ -64,15 +65,19 @@ export function createTownPanel(page) {
     clearTimeout(copied); write(copy, isThere ? "Copied" : "Copying did not work here"); copied = setTimeout(() => { copied = 0; drawFoot(); }, SAYS_COPIED);
   }
 
+  // While a town's card is open the list is out of sight but goes on: the way back finds it as it was.
+  const isSeen = () => isOpen && list.checkVisibility();
   function draw() {
-    if (!isOpen) return; const { isLoaded, isDone, failure } = towns.state(); rows = towns.rows(); drawRows(drawn.length);
+    if (!isSeen()) return; const { isLoaded, isDone, failure } = towns.state(); rows = towns.rows(); if (!isDone) rows = rows.filter((row) => row.time < Infinity);      // they would stand on top while the quick ones are still being worked out
+    drawRows(drawn.length);
     write(note, failure || (!isLoaded ? "Loading the towns…" : !isDone ? "Still calculating: more towns are coming, and the order can change." : !rows.length ? "No town is in colour. The filters leave them all out." : isShort(page.view()) ? "In the copy: each place’s times only for the rows in view." : ""));
     drawFoot();
   }
   // ---- To a town and back to its row
   function leaveFor(row) { const item = drawn.find((one) => one.row === row); back = { town: row.town, below: item ? item.offsetTop - list.scrollTop : 0 }; page.goTo(row.town); }
   return {
-    open() { if (!isOpen) { isOpen = true; readyFor = ""; towns.open(heard); } draw(); if (back) return; cameBackTo = null; list.scrollTop = 0; list.focus({ preventScroll: true }); },
+    isAway: () => Boolean(back),
+    open() { if (!isOpen) { isOpen = true; readyFor = ""; towns.open(heard); } draw(); if (back) return; cameBackTo = null; list.scrollTop = 0; wantSeen(); list.focus({ preventScroll: true }); },
     // The same row at the same height, also when others have come in above it meanwhile.
     comeBack() {
       if (!back) return; const { town, below } = back; back = null; const at = rows.findIndex((row) => row.town === town); if (at < 0) return; if (at >= drawn.length - 8) drawRows(at + AT_ONCE);
