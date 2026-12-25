@@ -117,6 +117,6 @@ Still open: the reader of the messages guessed a purpose each time and asked "wh
 
 ## What shaped it
 
-- **Wordle:** its maker saw players typing their result by hand as coloured squares and built exactly that text; it was criticised for leaving out the address. A shared text is the sender's own story, not an advertisement. <https://www.gamedeveloper.com/marketing/josh-wardle-reflects-on-the-the-unconventional-road-to-wordle-s-success> (read: summary)
-- **A student project on planning group trips:** with many options to vote on, only two people answered. Hence few lines, chosen by the sender. <https://ecuad.arcabc.ca/_flysystem/repo-bin/2024-05/ecuad_18618.pdf> (read: summary, small study)
+- **Wordle:** its maker saw players typing their result by hand as coloured squares and built exactly that text, without a link that pulls people into the game. A shared text is the sender's own, not an advertisement; here one plain line with the address is enough. <https://www.gamedeveloper.com/marketing/josh-wardle-reflects-on-the-the-unconventional-road-to-wordle-s-success> (read: the article)
+- Searched without use: studies on how groups choose from a list in a chat. Only shop pages and student projects came up, and the one figure that would have fitted could not be found in its source.
 - Long messages are cut with "Read more" in WhatsApp; no reliable figure found for where. Ten lines are my judgement, not a measured limit.
