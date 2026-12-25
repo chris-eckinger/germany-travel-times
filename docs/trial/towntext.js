@@ -16,7 +16,7 @@ export function placesText({ times, longest }, { names, isLongest, isTo }) {
   const { place, time } = longest || longestOf(times); return "longest " + (isLongest ? "" : timeText(time) + " ") + (isTo ? "to " : "from ") + names[place];
 }
 export function sizeText({ people, nearby, city }) {
-  const size = city ? "part of " + city.name + ", " + many(city.people) : people ? (people >= CITY ? "city" : people >= TOWN ? "town" : "village") + " of " + many(people) : "";
+  const size = city ? "in or next to " + city.name + ", " + many(city.people) : people ? (people >= CITY ? "city" : people >= TOWN ? "town" : "village") + " of " + many(people) : "";
   return [size, many(nearby || 0) + " live within 1\u00a0km"].filter(Boolean).join(" · ");
 }
 

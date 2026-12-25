@@ -13,7 +13,7 @@ export function createTownPanel(page) {
   const { towns } = page, list = make("ol", "nt-list"), note = make("div", "nt-note"), foot = make("div", "nt-foot"), choice = make("div", "nt-choice"), segments = make("div", "segments");
   let isOpen = false, rows = [], drawn = [], number = CHOICES[0], back = null, copied = 0, ask = 0, isReady = false, cameBackTo = null, readyFor = "", turn = 0, waitsSince = 0, seen = [], here = null;
   list.tabIndex = -1; list.setAttribute("aria-label", "Towns, the quickest first"); note.setAttribute("role", "status"); segments.setAttribute("role", "group"); segments.setAttribute("aria-label", "How many towns to copy");
-  choice.append(make("span", "", "How many"), segments); for (const one of CHOICES) { const text = one < Infinity ? String(one) : "all", part = button(text, () => { number = one; draw(); }); part.dataset.number = text; segments.append(part); }
+  choice.append(make("span", "", "Copy"), segments); for (const one of CHOICES) { const text = one < Infinity ? String(one) : "all", part = button(text, () => { number = one; draw(); }); part.dataset.number = text; segments.append(part); }
   const copy = button("", copyNow, "nt-copy"); foot.append(choice); page.done.prepend(copy); page.box.append(list, note, foot);      // the message below the list: above it, it would move the rows
 
   // ---- The rows. An element stays with its town; only words that change are written.
@@ -55,16 +55,16 @@ export function createTownPanel(page) {
   function drawFoot() {
     const { isMarked, rows: wanted } = toCopy(), count = wanted.length; foot.hidden = copy.hidden = !rows.length; choice.hidden = isMarked;
     for (const part of segments.children) { const isOn = part.dataset.number === (number < Infinity ? String(number) : "all"); part.classList.toggle("on", isOn); part.setAttribute("aria-pressed", String(isOn)); }
-    if (!copied) write(copy, isMarked ? (count === 1 ? "Copy the marked town" : "Copy the " + many(count) + " marked") : count === rows.length ? (count === 1 ? "Copy the town" : "Copy all " + many(count)) : "Copy the first " + many(count));
+    const said = isMarked ? (count === 1 ? "Copy the marked town" : "Copy the " + many(count) + " marked") : count === rows.length ? (count === 1 ? "Copy the town" : "Copy all " + many(count)) : "Copy the first " + many(count); if (!copied) write(copy, isMarked ? said : "Copy"); if (copied || isMarked) copy.removeAttribute("aria-label"); else copy.setAttribute("aria-label", said);      // the choice beside it says how many
     // What is copied has exact times, and they have to be there before the button is pressed: a browser only lets a page copy during the press itself.
     const { isDone } = towns.state(), view = page.view(), isLess = isShort(view), isExact = (row) => row.isExact && (view.names.length < 2 || row.times || isLess && !seen.includes(row)); isReady = count > 0 && isDone && wanted.every(isExact); copy.disabled = !isReady; if (isReady || !isDone) waitsSince = 0; else if (!waitsSince) { waitsSince = performance.now(); setTimeout(() => { if (isSeen()) drawFoot(); }, SAYS_WAITING); }
-    if (!copied && waitsSince && performance.now() - waitsSince >= SAYS_WAITING - 5) write(copy, count === 1 ? "Getting its times…" : isLess ? "Getting the times…" : "Getting the times of " + many(count) + "…");
+    if (!copied && waitsSince && performance.now() - waitsSince >= SAYS_WAITING - 5) copy.removeAttribute("aria-label"), write(copy, count === 1 ? "Getting its times…" : isLess ? "Getting the times…" : "Getting the times of " + many(count) + "…");
     const key = wanted.length + (wanted.length ? wanted[0].town.name + wanted[count - 1].town.name : "") + isMarked + isDone; if (count && isDone && !isReady && key !== readyFor) { readyFor = key; const now = ++turn; Promise.resolve(towns.ready(isLess ? seen : wanted)).then(() => { if (now === turn) draw(); }, () => {}); }
   }
   async function copyNow() {
     const { isMarked, rows: wanted } = toCopy(), view = page.view(true); if (!isReady) return;
     const isThere = await page.copyBoth({ text: chatText(wanted, view, { listed: rows.length, isMarked }), cells: tableCells(wanted, view) }).catch(() => false);
-    clearTimeout(copied); write(copy, isThere ? "Copied" : "Copying did not work here"); copied = setTimeout(() => { copied = 0; drawFoot(); }, SAYS_COPIED);
+    clearTimeout(copied); copy.removeAttribute("aria-label"); write(copy, isThere ? "Copied" : "Copying did not work here"); copied = setTimeout(() => { copied = 0; drawFoot(); }, SAYS_COPIED);
   }
 
   // While a town's card is open the list is out of sight but goes on: the way back finds it as it was.
