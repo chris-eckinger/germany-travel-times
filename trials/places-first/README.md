@@ -1,6 +1,12 @@
 # Less memory and earlier colours while the line is slow, or its speed is not known yet
 
-`places-first.patch` goes on `claude/equal-countries-ui`, commit ecb0de86. Only `web/regionmap.js` changes. No data, and no value changes.
+The same repair for three branches, as the lines around it differ. Only `web/regionmap.js` changes. No data, and no value changes.
+
+| Patch | Branch and commit |
+|---|---|
+| `places-first.patch` | `claude/equal-countries-ui`, ecb0de86; also applies to 89fbe910 |
+| `places-first-redesign.patch` | `claude/redesign-trial`, 06797378 |
+| `places-first-tiles.patch` | `claude/always-on-tiles`, 926ac650 |
 
 ## What was wrong
 
@@ -34,8 +40,18 @@ Monday to Thursday, "from the places", Chromium on a computer, one run each. Slo
 - A phone with 12 places works in another way (as a long list), so nothing changes there.
 - On a slow line the map is complete up to 4 seconds later with 3 or 6 places at laptop size.
 
+On the two other branches, phone size, 6 places, slow line, one run each:
+
+| Branch | Highest memory, MB | Half coloured, s | Complete, s |
+|---|---|---|---|
+| redesign | 2452 → 1482 | 92.2 → 55.7 | 93.3 → 91.9 |
+| tiles | 2544 → 1829 | 92.3 → 56.4 | 93.3 → 93.0 |
+
 ## Checked
 
 - The times of three places in all parts of the map that both versions had worked out: identical (843 parts, and 887 when the page takes every line for slow).
 - `moving_check.js` (laptop, phone), `failed_files_check.js` and `several_places_check.js` (laptop, phone, every line taken for slow): all passed, before and after.
+- The same comparison on the redesign branch (869 parts) and the tiles branch (855 parts), with the repair and every line taken for slow: identical.
+- With the trial "ahead" on, 3 places and a slow line, on the interface and the redesign branch: no search and no work for the other direction before the map is complete, and it does come afterwards.
+- `ahead_check.js` on the redesign branch with the repair, laptop, 6 rounds of random changes: 19 of 19 passed, also with every line taken for slow.
 - Not tested: a real phone, Firefox, Safari, Friday to Sunday.
