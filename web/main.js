@@ -3236,7 +3236,7 @@ async function start() {
 }
 // Told by the largest program file. In the browser's cache it says nothing, but then the rest may be there too.
 function isLineSlow() {
-  const [file] = performance.getEntriesByType("resource").filter((one) => one.name.includes("/maplibre-gl.js") && one.transferSize > 100000);
+  const [file] = performance.getEntriesByType("resource").filter((one) => /\/maplibre-gl\.js/.test(one.name) && one.transferSize > 100000);
   return Boolean(file) && file.transferSize / Math.max(1, file.responseEnd - file.startTime) * 1000 < settings.fastLineBytesPerSecond;
 }
 // Once a visit, when the first picture is complete: files of an earlier version of the site leave this browser.
