@@ -38,6 +38,7 @@ const SEEN = {};
     if (only && entry.key !== only) continue;
     const guide = GUIDES[entry.key], on = (guide.needs || {}).on; if (on && on !== size) continue;
     const errorsBefore = errors.length; await go("#trials=1&" + entry.key + "=" + entry.options.find((option) => option.key !== entry.default).key);
+    for (let turn = 0; turn < 50 && !(await strip()).includes(entry.label); turn++) await tab.waitForTimeout(100);      // its code comes after the page
     if (!(await strip()).includes(entry.label)) { check(entry.key + ": the strip", false, await strip()); continue; }
     await tab.click("#trialStripShow"); await tab.waitForFunction(() => { const back = document.getElementById("trialStripBack"), show = document.getElementById("trialStripShow"); return back && !show; }, null, { timeout: 90000 }).catch(() => {}); await tab.waitForTimeout(400);
     // "Where does the time go?" (slow) takes some seconds.
