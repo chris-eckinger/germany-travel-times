@@ -177,6 +177,8 @@
   .newDesign.nd-open #selectionCard > .nd-mini { display: flex; align-items: center; gap: 7px; min-height: 40px; } .nd-mini i { flex: none; width: 15px; height: 15px; border-radius: 3px; border: 1px solid var(--border); } .nd-mini b { font-size: 16px; white-space: nowrap; } .nd-mini span { color: var(--nd-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @keyframes nd-running { to { transform: translateX(150%); } } @media (prefers-reduced-motion: reduce) { .nd-running i { animation: none; } }
+/* On a very small phone the sources scroll in themselves, so that they never reach the search field */
+@media (max-width: 359.9px) { .nd-credits:not(.isFolded) > div { max-height: 76px; overflow-y: auto; } }
 /* The weight of a place: minus and plus with the number between */
 .nd-steps { display: flex; align-items: center; gap: 2px; } .nd-steps[hidden], .newDesign .nd-weight[hidden] { display: none; } .newDesign #placesList .nd-steps button { width: 40px; min-height: 40px; border: 1px solid var(--nd-edge); border-radius: 9px; background: var(--nd-card); color: var(--ink); font-size: 18px; } .newDesign .nd-steps input { width: 44px; height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; appearance: textfield; -moz-appearance: textfield; } .nd-steps input::-webkit-inner-spin-button { display: none; }
 /* "Done" stays in sight however long a setting is */
