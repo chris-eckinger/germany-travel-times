@@ -79,18 +79,22 @@ export function createDesign(page) {
   }
 
   // The list of towns (townpanel.js): the way in is the last line of the legend; a town opens its card, with the way back in its head.
-  const townBox = make("div", "nd-towns"), townsLine = button("", () => (open === "towns" ? show("") : openTowns()), "nd-townsLine"), townBack = button("‹ Towns", backToTowns, "nd-townBack"); let townPanel = null, isAway = false, comesFromTowns = false;
+  const townBox = make("div", "nd-towns"), townsLine = button("", () => (open === "towns" ? show("") : openTowns()), "nd-townsLine"), townBack = button("‹ Towns", backToTowns, "nd-townBack"); let townPanel = null, isAway = false, comesFromTowns = false, townTurn = 0;
   const townFoot = foot(); townFoot.said.remove(); townFoot.row.classList.add("nt-end"); tool("towns", townBox, townFoot.row); townsLine.append(make("span", "", "Towns as a list"), make("i", "", "›")); townsLine.hidden = townBack.hidden = true; townsLine.setAttribute("aria-expanded", "false"); townsLine.setAttribute("aria-controls", "nd-towns"); townBack.setAttribute("aria-label", "Back to the list of towns"); element("selectionName").before(townBack);
   async function openTowns() {
     leaveTowns(); page.towns.leaveCard(); show("towns"); if (!townPanel) { townBox.textContent = "Loading the towns…"; try { townPanel = await page.towns.panel(townBox, townFoot.row, goToTown); townBox.firstChild.remove(); } catch (error) { console.error(error); townBox.textContent = "The towns did not load. Close this and open it again."; return; } }
     if (open === "towns") townPanel.open();
   }
   const fillsBar = (key) => key === "more" || key === "towns", leavesTowns = () => { if (townPanel && !townPanel.isAway()) townPanel.close(); };      // in the wide bar these two stand in place of the settings
-  function goToTown(town) { isAway = comesFromTowns = true; show("", true); makeSmall(true); page.towns.goTo(town).finally(() => { comesFromTowns = false; if (element("selectionCard").hidden) leaveTowns(); }); }
+  // Beside the wide bar the card stands on the map: there the list stays open, with the open town marked (true: it stays).
+  function goToTown(town) {
+    const stays = isWide(), turn = ++townTurn; comesFromTowns = true; if (stays) townPanel.opened(town); else { isAway = true; show("", true); makeSmall(true); }
+    page.towns.goTo(town).finally(() => { if (turn !== townTurn) return; comesFromTowns = false; if (element("selectionCard").hidden) { leaveTowns(); townPanel.opened(null); } }); return stays;
+  }
   function leaveTowns() { if (!isAway) return; isAway = false; townBack.hidden = true; if (townPanel) { townPanel.forget(); if (open !== "towns") townPanel.close(); } }
   function backToTowns() { isAway = false; townBack.hidden = true; page.towns.leaveCard(); show("towns"); townPanel.open(); townPanel.comeBack(); }
   // The card shows another spot, or none: there is no way back any more.
-  function cardDrawn(isFromTowns) { if (isFromTowns && isAway) townBack.hidden = false; else if (!comesFromTowns) leaveTowns(); }
+  function cardDrawn(isFromTowns) { if (isFromTowns && isAway) townBack.hidden = false; else if (!comesFromTowns) leaveTowns(); if (!isFromTowns && !comesFromTowns && townPanel) townPanel.opened(null); }
 
   const grab = button("", () => makeSmall(!isSmall), "nd-grab"); grab.append(make("i"));
   const first = button("", () => element("searchInput").focus(), "nd-zero"); first.innerHTML = sign("who") + "<span><b>Where from?</b>Search, or tap the map, to add your first place</span>";
@@ -113,6 +117,7 @@ export function createDesign(page) {
   function settleBar() {
     const wide = isWide(); root.classList.toggle("nd-wide", wide); if (wide === wasWide) return; wasWide = wide;
     if (wide) { whoHint.after(turnAround); how.querySelector(".nd-head").append(changeRow); } else { direct.before(turnAround); howFoot.row.before(changeRow); }
+    if (!wide && open === "towns" && !element("selectionCard").hidden) show("", true);      // a phone has no room for the list and a card
     if (!fillsBar(open)) { open = ""; root.classList.remove("nd-open"); lists.close(); } for (const key of LINES) { tools[key].hidden = !wide || fillsBar(open); lines[key].one.classList.remove("on"); lines[key].one.setAttribute("aria-expanded", "false"); write(lines[key].arrow, "▼"); }
     if (picker) { if (wide) picker.open(true); else picker.close(true); }
   }
@@ -147,7 +152,7 @@ export function createDesign(page) {
   // Back on a phone and Escape close what is open, one thing at a time.
   const stepBack = () => { if (open === "more" && part) { openPart(""); watchBack(); } else show(""); };
   function watchBack() { if (!("CloseWatcher" in window) || !isPhone()) return; if (!open) { if (closer) { closer.destroy(); closer = null; } return; } if (closer) return; try { closer = new CloseWatcher(); closer.onclose = () => { closer = null; stepBack(); }; } catch (error) { closer = null; } }
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && open && !closer && !event.defaultPrevented && (box.contains(document.activeElement) || document.activeElement === more)) stepBack(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && open && !("CloseWatcher" in window && open === "towns" && !element("selectionCard").hidden) && !closer && !event.defaultPrevented && (box.contains(document.activeElement) || document.activeElement === more)) stepBack(); });
   function makeSmall(isWanted) { if (!isPhone() || isSmall === isWanted || !places().length) return; isSmall = isWanted; draw(); measure(); }
 
   // Pulling the panel down or up does the same as its handle; it follows the finger a little.
