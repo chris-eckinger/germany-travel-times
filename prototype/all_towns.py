@@ -2,9 +2,9 @@
 
   python3 -I prototype/all_towns.py <cities500.txt> <admin1CodesASCII.txt> <homes.bin>      (from the repository folder; needs numpy)
 
-The towns of web/listtowns.json under the names they have there, and every place of GeoNames from 500 people in the page's countries
-(https://download.geonames.org/export/dump/cities500.zip, CC BY 4.0) that is not among them yet. No smallest size beyond that. Parts of a town are left out as in list_towns.py.
-<homes.bin>: the residents of all tiles as the page has them, three 64-bit numbers each (latitude, longitude, people); web/tiles.js reads the same numbers from the tile files.
+The towns of web/listtowns.json under the names they have there, and every place of the GeoNames file "cities500" in the page's countries
+(https://download.geonames.org/export/dump/cities500.zip, CC BY 4.0) that is not among them yet. No smallest size of our own: the source holds places from 500 people and seats of municipalities of any size. Parts of a town are left out as in list_towns.py.
+<homes.bin>: the residents of all tiles as the page has them, three 64-bit numbers each (latitude, longitude, people); made by prototype/homes.mjs.
 Written per town: the inhabited tile nearest to its point (the middle of a town can be a park or a square where nobody lives; none within 1.5 km: left out), its people (GeoNames, three digits; 0: not known), the people within 1 km of its point (three digits), and for a name that occurs more than once its region."""
 import collections, json, math, pathlib, sys, unicodedata
 import numpy
@@ -38,7 +38,7 @@ for people, name, north, east, names, country, codes in places:
     if same:
         nearest = min(same, key=lambda town: kilometres((north, east), town[2:4])); nearest[0], nearest[4], nearest[5] = people, country, region; given.add(id(nearest)); continue
     if any(bare(town[1]) in names and kilometres((north, east), town[2:4]) < SAME_PLACE_KM for town in around): continue      # the same place entered twice
-    if people < 500 or (country == "IT" and region != "17"): continue
+    if country == "IT" and region != "17": continue
     if any(people * 3 <= one[0] and codes[:len(one[2])] == one[2] and kilometres((north, east), one[1]) < math.sqrt(one[0] / PEOPLE_PER_KM2 / math.pi) for one in large[country]): parts += 1; continue
     if country == "RO": name = name.translate(str.maketrans("şţŞŢ", "șțȘȚ"))
     town = [people, name, north, east, country, region]; add(town); given.add(id(town))
