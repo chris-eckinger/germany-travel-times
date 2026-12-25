@@ -138,6 +138,7 @@
   .newDesign #legend { left: 8px; right: 8px; bottom: 100%; width: auto; max-width: none; margin-bottom: 8px; } .newDesign #legendTitle { margin-bottom: 4px; font-size: 12.8px; }
   .nd-credits { right: 0; bottom: calc(100% + 6px); max-width: calc(100vw - 16px); }
   .newDesign #finderNote { top: 66px; left: 50%; max-width: calc(100vw - 116px); }
+  .newDesign #finder > #searchResults:not([hidden]) ~ #finderNote { position: static; transform: none; width: auto; max-width: none; margin: 6px 46px 0 0; }        /* below the results, not over them */
   .newDesign #startNote { top: 66px; }
   .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 76px); }
 
