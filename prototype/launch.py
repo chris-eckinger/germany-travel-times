@@ -147,7 +147,8 @@ guard = next((pathlib.Path(one.split("=", 1)[1]).read_text() for one in sys.argv
 if "startguard.js" in scripts and not guard: sys.exit("The page starts with web/startguard.js: --guard is missing")
 if guard and ("</script" in guard or "travel-times-trial-" in guard or "germany-travel-times-v1" not in guard): sys.exit("web/startguard.js has changed")
 scripts.pop("startguard.js", None)
-style, front = (packed / "style.css").read_text(), (packed / "index.html").read_text()
+design = packed / "newdesign.css"                    # the second style sheet, that of the page in four lines
+style, front = (packed / "style.css").read_text() + (design.read_text() if design.exists() else ""), (packed / "index.html").read_text()
 if "germany-travel-times-v1" in "".join(scripts.values()): sys.exit("The new page uses the storage of the present one")
 # Every German timetable after this one holds lines from other files, first the MVV's own, whose licence (CC BY) asks for the credit: no update without it.
 WITHOUT_MVV, MVV = "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933", "Münchner Verkehrs- und Tarifverbund GmbH (MVV)"
@@ -208,7 +209,7 @@ START = (f"<script>\n{guard.rstrip()}\n</script>\n" if guard and not waitsForWeb
 })();
 </script>
 """
-front = replaced(front, r'(href|src)="\.\./', r'\1="'); front = replaced(front, r'"(style\.css|main\.js)"', rf'"{PAGE}/\1?v={stamp}"', 2)
+front = replaced(front, r'(href|src)="\.\./', r'\1="'); front = replaced(front, r'"(style\.css|newdesign\.css|main\.js)"', rf'"{PAGE}/\1?v={stamp}"', 2 + design.exists())
 # --head=<folder>: title, description and link picture from its index.html, with the picture beside it; else those of the published page stay.
 head = next((pathlib.Path(one.split("=", 1)[1]) for one in sys.argv if one.startswith("--head=")), None); told = (head / "index.html").read_text() if head else present
 about, title = "".join(re.findall(r'<meta (?:name="description"|property="og:|name="twitter:)[^\n]*\n', told)), re.search(r"<title>[^<]*</title>", told)[0]

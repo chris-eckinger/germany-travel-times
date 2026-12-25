@@ -5,7 +5,7 @@
 const fs = require("node:fs"), path = require("node:path");
 const site = path.resolve(process.argv[2] || ""), page = path.join(site, "page"), missing = [], seen = new Set(), counts = {};
 if (!fs.existsSync(path.join(page, "main.js"))) { console.log("FAILED: no page/main.js in this folder"); process.exit(1); }
-const NOT_ASKED_FOR = new Set(["travel-times.png"]);                                         // the name under which the visitor saves a picture
+const NOT_ASKED_FOR = new Set(["read-me.txt", "travel-times-poster.png", "travel-times.png"]);                                         // the name under which the visitor saves a picture
 // The new page searches in the files of the regions: the timetables, walks and tiles by country stay named in these two lists, but are not published with it.
 const BY_COUNTRY = new Set(["days", "footpaths", "tiles", "walks", "built_for", "engine", "finer_tiles"]), LISTS_BY_COUNTRY = new Set(["countries.json", "manifest.json"]);
 const FILE = /^(?:\.{0,2}\/)?[A-Za-z0-9_.\/-]+\.(?:js|json|css|wasm|bin|txt|png|svg|html)$/;
