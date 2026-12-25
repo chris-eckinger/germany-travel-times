@@ -832,6 +832,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (partOfStation && [...target.keys()].some((key) => { const one = searches.get(key); return one && one.isPart && !one.isBegun && !isEnough(one); })) searchNext();
     if (!lead) completePartial();
     const first = placesFirst(); isNarrowed = Boolean(first); if (isNarrowed) isInPortions = true; askFor(first ? [...neededChunks()].filter(([region]) => first.has(region)) : neededChunks(), now, lead ? 5 * workers.length : goesBySteps() ? 12 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
+    // Asking in portions stops early: what still waits its turn counts as seen all the same, else a small memory lets go of what the view needs and it is worked out again.
+    if (goesBySteps()) for (const [region, name] of neededChunks()) chunkOf(region, name).seenAt = now;
     forgetFarChunks(now); checkDone();
   }
   // The page's own list of a region's tiles is for naming a tile. A phone has no pointer: far out it waits for the tap, which asks for its list (tiles.bring).
