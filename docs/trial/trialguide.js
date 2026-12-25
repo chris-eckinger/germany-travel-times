@@ -14,6 +14,7 @@ const TOWNS = {
 // centre and zoom: the view, else all places; tap: spots tapped one after the other, [longitude, latitude]; then: chosen when the first map is finished, like set;
 // now: what the strip says once the example stands, where there are no example places;
 // press: a button that is pressed at the end; slide: the step of the slider "Leaving"; leaving: first hour and number of hours of the trip picker, which opens;
+// spots: only for hear, [word, name, longitude, latitude], a button each;
 // point: what is outlined at the end, the panel is opened if it lies in there; needs: { least, most } places, or on: "phone" / "laptop".
 const TWO = ["Kassel", "Leipzig"], THREE = ["Utrecht", "Köln", "Antwerpen"], CARD = "#selectionCard";
 export const GUIDES = {
@@ -45,7 +46,7 @@ export const GUIDES = {
   weeklist: { places: [], list: "esn-east", tap: [[10.8876, 50.6838]], press: "#moreButton", point: "#weekBox", needs: { least: 7 } },
   together: { places: THREE, tap: [[5.6909, 50.8503]], point: "#togetherBox", needs: { least: 2, most: 12, mostOnPhone: 6 } },
   suits: { places: ["Hamburg", "Köln", "Leipzig"], press: "#suitsButton", point: "#suitsScale", needs: { least: 2, most: 4 } },
-  hear: { places: ["Praha"], point: "#hearRow", needs: { least: 1 } },
+  hear: { places: ["Praha"], spots: [["Near", "Kolín", 15.2137, 50.0256], ["Farther", "Brno", 16.6127, 49.1907], ["Far", "Košice", 21.2690, 48.7225]], now: "Three spots are under the button. Your places are kept.", point: "#hearRow", needs: { least: 1 } },
   ahead: { places: ["Praha"], point: "#directionSwitch", needs: { on: "laptop", least: 1, most: 3 } },
   second: { places: ["Utrecht", "Antwerpen", "Köln", "Hamburg", "Leipzig", "Praha"], tap: [[6.9587, 50.9430]], press: "#secondButton", point: "#secondRow", needs: { least: 5 } },
 };

@@ -1328,7 +1328,7 @@ let strip = null;                                        // { keys, at: which of
 let guideRun = null;
 const isWide = () => !narrowScreen.matches;
 function renderStrip() {
-  if (!element("trialStrip")) return;
+  renderHearSpots(); if (!element("trialStrip")) return;
   const entry = strip && TRIALS.find((one) => one.key === strip.keys[strip.at]); if (entry ? !hasCode("guide", renderStrip) : !codeHere.has("guide")) return;
   drawStrip(element("trialStrip"), entry ? { entry, number: strip.at + 1, count: strip.keys.length, lacking: lackingFor(entry.key, state.places.filter((place) => place !== example).length, !isWide()), isExample: Boolean(guided), isBusy: strip.isBusy, isChanged: Boolean(guided && guided.example && guided.example !== placesOnly()) } : null,
     { show: () => showGuide(entry.key), back: () => { endGuide(); renderStrip(); }, close: () => { endGuide(); strip = null; renderStrip(); try { sessionStorage.setItem(STRIP_CLOSED, location.hash); } catch (error) { /* no storage: it comes back */ } }, next: () => { const isShown = Boolean(guided); strip.at = (strip.at + 1) % strip.keys.length; if (isShown) showGuide(strip.keys[strip.at]); else renderStrip(); } });
@@ -2546,22 +2546,66 @@ function renderOverview() {
 function showSurroundings() { showPlaces(40, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800); }
 
 let tooltipAt = null;                                    // where the box beside the mouse stands: it is written again when the exact time is there
-// "Hear the map" (hear.js): the time under the pointer or finger as a note of a harp. Off at every visit; nothing is loaded, and no sound made, before its button is pressed.
-let hearing = null;
-function hearTile(tile, x, isTap = false) { if (hearing && !isComparing()) hearing.point(tile >= 0 && hasValues() ? valueAt(tile, true) ?? null : null, 2 * x / Math.max(1, element("map").clientWidth) - 1, isTap); }
+// "Hear the map" (hear.js): the time where the pointer or finger rests, as plucks of a harp to be counted. Off at every visit; nothing is loaded, and no sound made, before its button is pressed.
+let hearing = null, hearWays = null, heardPlan = null, heardOf = "", hidesHeard = false;
+const hearSide = (x) => 2 * x / Math.max(1, element("map").clientWidth) - 1;
+// Where the time is still being worked out it is struck as soon as it is there, if one is still at the same spot.
+let hearWaits = 0, hearIsTap = false;
+function hearTile(tile, x, isTap = false, patience = 100) {
+  clearTimeout(hearWaits); hearIsTap = isTap; if (!hearing || isComparing()) return; const value = tile >= 0 && hasValues() ? valueAt(tile, true) ?? null : null; heardOf = ""; hearing.point(tile, value, hearSide(x), isTap);
+  if (value === null && tile >= 0 && patience) hearWaits = setTimeout(() => hearTile(tile, x, isTap, patience - 1), 200);
+}
+function hearLeft() { if (!hearIsTap) clearTimeout(hearWaits); if (hearing) hearing.left(); }
 function renderHearing(failure = "") {
-  writeText(element("hearButton"), hearing ? "Stop the sound" : "Hear the map"); element("hearButton").setAttribute("aria-pressed", String(Boolean(hearing))); element("hearVolumeLabel").hidden = !hearing;
-  writeText(element("hearHint"), failure || (hearing ? (matchMedia("(pointer: coarse)").matches ? "Tap the map, or hold a finger on it and slide." : "Move over the map, or use the arrow keys on it.") + " High: a short trip. Low: a long one. One very low note: over 24 hours." : ""));
+  const isOn = Boolean(hearing), way = hearWays && hearWays[trialChoice("hear")], isFinger = matchMedia("(pointer: coarse)").matches; if (!isOn) { hidesHeard = false; drawHeard(null); }
+  writeText(element("hearButton"), isOn ? "Stop the sound" : "Hear the map"); element("hearButton").setAttribute("aria-pressed", String(isOn)); element("hearVolumeLabel").hidden = element("hearTest").hidden = !isOn;
+  element("hearTest").setAttribute("aria-pressed", String(hidesHeard)); element("hearTest").classList.toggle("on", hidesHeard); document.body.classList.toggle("hidesHeard", hidesHeard);
+  writeText(element("hearHint"), failure || (!isOn || !way ? "" : (isFinger ? (hidesHeard ? "Hold a finger on the map; a tap would show the time. " : "Tap the map, or hold a finger on it. ") : hidesHeard ? "Rest on the map; a click would show the time. " : "Rest on the map, or use the arrow keys on it. ") + way.say + " Rounded to " + way.unit + " minutes. One very short, very high tick: under " + way.least + ". A quick run downwards: over 24 hours."));
+}
+// The line that shows what is being struck: a dot for every pluck, lit as it sounds. It stands under the button, or over the map while the button is out of sight.
+function drawHeard(plan) {
+  const line = element("hearLine"); heardPlan = plan; line.hidden = !plan; line.replaceChildren(); if (!plan) return;
+  const make = (className, text = "") => { const one = document.createElement("span"); one.className = className; if (text) writeText(one, text); return one; }, { minutes, kinds } = plan;
+  if (hidesHeard && !plan.isIntro) { const show = document.createElement("button"); show.type = "button"; show.className = "quiet"; writeText(show, "Show the time"); show.onclick = () => { const wasHidden = hidesHeard; hidesHeard = false; drawHeard(plan); hidesHeard = wasHidden; lightHeard(plan.strokes.length); }; line.append(make("", "How long was that? "), show); }
+  else {
+    const time = plan.isIntro ? "The strings" : minutes !== minutes ? "over 24 h" : !minutes ? "under " + hearWays[trialChoice("hear")].least : "about " + timeText(minutes);
+    if (heardOf) line.append(make("", heardOf + ": ")); line.append(make("hearTime", time));
+    kinds.forEach(({ string, count, word }, number) => { const group = make("hearKind"), dots = make("hearDots"); dots.setAttribute("aria-hidden", "true"); for (let one = 0; one < count; one++) dots.append(make("hearDot " + string)); group.append(dots, make("", word)); line.append(make("", number ? (plan.isIntro ? ", " : " + ") : plan.isIntro ? ": " : " = "), group); });
+  }
+  const row = element("hearRow"), box = element("hearButton").getBoundingClientRect(), there = box.width && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2), isFloating = !(there && row.contains(there));
+  line.classList.toggle("isFloating", isFloating); if (!isFloating) { line.style.bottom = ""; element("hearHint").before(line); return; }
+  document.body.append(line); const own = line.getBoundingClientRect(), low = [...document.querySelectorAll("#legend, #panel, #selectionCard, .nd-sheet, .nd-card")].filter((one) => one.checkVisibility()).map((one) => one.getBoundingClientRect()).filter(({ top, left, right }) => top > innerHeight / 3 && right > own.left && left < own.right);
+  line.style.bottom = Math.max(8, innerHeight - Math.min(innerHeight, ...low.map(({ top }) => top)) + 8) + "px";
+}
+function lightHeard(count) {
+  if (!heardPlan) return; const dots = [...element("hearLine").querySelectorAll(".hearDot")], counted = heardPlan.strokes.filter(({ kind }) => kind >= 0), done = heardPlan.strokes.slice(0, count).filter(({ kind }) => kind >= 0);
+  counted.forEach((stroke, index) => { if (dots[index]) { dots[index].classList.toggle("lit", index < done.length); dots[index].closest(".hearKind").classList.toggle("lit", done.some(({ kind }) => kind === stroke.kind)); } });
 }
 async function switchHearing() {
   if (hearing) { hearing.stop(); hearing = null; renderHearing(); return; }
-  let context; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; context = new AudioContext(); context.resume().catch(() => { /* the first note tries again */ }); } catch { renderHearing("This browser cannot play it."); return; }      // "ambient": an iPhone's silent switch silences it, and music that is playing goes on
-  const waiting = hearing = { point() {}, setVolume() {}, stop() { context.close().catch(() => { /* already closed */ }); } }; renderHearing();
-  try { const { createHearing } = await import("./hear.js"); if (hearing === waiting) hearing = createHearing({ context, ranges: COLOUR_RANGES, volume: element("hearVolume").value / 100 }); }
+  let context; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; context = new AudioContext(); context.resume().catch(() => { /* the first pluck tries again */ }); } catch { renderHearing("This browser cannot play it."); return; }      // "ambient": an iPhone's silent switch silences it, and music that is playing goes on
+  const waiting = hearing = { point() {}, left() {}, introduce() {}, setWay() {}, setVolume() {}, stop() { context.close().catch(() => { /* already closed */ }); } }; renderHearing();
+  try { const { createHearing, WAYS } = await import("./hear.js"); hearWays = WAYS; if (hearing === waiting) { hearing = createHearing({ context, way: trialChoice("hear"), volume: element("hearVolume").value / 100, onPlan: drawHeard, onStroke: lightHeard, onQuiet: () => { if (!hidesHeard && element("hearLine").classList.contains("isFloating")) drawHeard(null); } }); renderHearing(); hearing.introduce(); } }
   catch { if (hearing === waiting) { waiting.stop(); hearing = null; renderHearing("The sound could not be loaded. Try again."); } }
 }
 // Only with the trial (hear); turned off, it falls silent.
-function showHearing() { const isOn = trialChoice("hear") === "on"; element("hearRow").hidden = !isOn; if (!isOn && hearing) switchHearing(); }
+function showHearing() { const isOn = trialChoice("hear") !== "off"; element("hearRow").hidden = !isOn; if (!isOn && hearing) switchHearing(); if (isOn && hearing) { const isNew = hearing.setWay(trialChoice("hear")); renderHearing(); if (isNew) hearing.introduce(); } }
+// With the example of the trial: a spot near, one farther and one far away, each struck by its own button.
+function renderHearSpots() {
+  const box = element("hearSpots"), spots = guided && strip && strip.keys[strip.at] === "hear" && codeHere.has("guide") ? GUIDES.hear.spots : []; if (box.childElementCount === spots.length) return;
+  box.replaceChildren(...spots.map(([word, name, longitude, latitude]) => { const button = document.createElement("button"); button.type = "button"; button.className = "quiet"; writeHtml(button, word + ": " + nameText(name)); button.onclick = () => hearSpot(name, latitude, longitude); return button; }));
+}
+let spotRun = null;
+async function hearSpot(name, latitude, longitude) {
+  const run = spotRun = {}, { map } = mapView; if (!hearing) { await switchHearing(); await new Promise((resolve) => setTimeout(resolve, 3000)); if (run !== spotRun) return; } if (!map.getBounds().contains([longitude, latitude])) map.jumpTo({ center: [longitude, latitude] });
+  await tiles.bring([[latitude, longitude]]); const tile = tiles.at(latitude, longitude);
+  clearTimeout(hearWaits);
+  for (let turn = 0; turn < 200 && run === spotRun && hearing && guided; turn++) {
+    const value = hasValues() ? valueAt(tile, turn > 60) ?? null : null; if (value !== null) { heardOf = name; hearing.point(tile, value, hearSide(map.project([longitude, latitude]).x), true); mapView.setSelection(tiles.outline(tile)); return; }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+element("hearTest").addEventListener("click", () => { hidesHeard = !hidesHeard; drawHeard(null); renderHearing(); });
 element("hearButton").addEventListener("click", switchHearing);
 element("hearVolume").addEventListener("input", () => { if (hearing) hearing.setVolume(element("hearVolume").value / 100); });
 // aboveFinger: the box stands above the finger, which would cover it.
@@ -3275,7 +3319,7 @@ async function start() {
   mapView = createMapView("map", {
     onSelect: (latitude, longitude, byRestingFinger, byFinger) => { if (design) design.mapTouched(true); if (tiles && !(byFinger && comesCloser(latitude, longitude))) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
-    onPointLeft: () => { element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
+    onPointLeft: () => { hearLeft(); element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderFilterValue(); renderStatus(); renderSources(); keepView(); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
@@ -3292,7 +3336,7 @@ async function start() {
       fingerTile = tile; clearTimeout(readTimer); readTimer = setTimeout(() => { if (regionMap) regionMap.watch(watchedTiles()); }, 150);      // where the finger stays, not all it slides across
       if (mapView.map.getZoom() >= settings.tileLines.fromZoom) mapView.setSelection(tile < 0 ? null : tiles.outline(tile));   // farther out a tile is a dot, and every outline paints the map anew
     },
-    onEnd: () => { fingerTile = -1; clearTimeout(readTimer); if (regionMap) regionMap.watch(watchedTiles()); element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); mapView.setSelection(state.selection ? tiles.outline(state.selection.tile) : null); } });
+    onEnd: () => { hearLeft(); fingerTile = -1; clearTimeout(readTimer); if (regionMap) regionMap.watch(watchedTiles()); element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); mapView.setSelection(state.selection ? tiles.outline(state.selection.tile) : null); } });
   renderTrials(); showHearing(); placePanelParts(); narrowScreen.addEventListener("change", () => { placePanelParts(); renderSelection(); });
   addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
   onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });

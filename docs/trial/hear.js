@@ -1,65 +1,75 @@
-// "Hear the map": the time under the pointer or finger as a soft harp. Made in the browser: no sound files, no library, nothing is loaded or sent.
-// One note per colour field of the legend, from high and close (short trips) to low and distant (long ones), all from one five-note scale, so that no
-// two of them clash. Each of the five ranges has its own quiet chord, heard when one stays in it. Notes keep to a beat, thin out in a quick movement,
-// and stop when the hand rests. More than 24 hours is one very low, soft note; where there are no times it is silent. The page loads this file only when
-// the button has been pressed, and nothing sounds before that.
-const BEAT = 0.15, AHEAD = 0.03, QUIET_AFTER = 1.1, STAY = 0.4, CHORDS_APART = 1.6, BASSES_APART = 0.6, MOST_VOICES = 18;                                  // seconds; voices at once
-const NOTES = [78, 76, 74, 71, 69, 66, 64, 62, 59, 57, 54, 52, 50, 47, 45];                                                      // F sharp 5 down to A 2: D major without its two sharp-edged notes
-const CHORDS = [[50, 57, 66], [47, 54, 62], [45, 52, 59], [40, 52, 59], [38, 50, 57]];                                           // per range, from notes of the same scale; the first is its bass
-const DISTANCE = [{ open: 4200, near: 0.95, room: 0.16 }, { open: 3200, near: 0.85, room: 0.24 }, { open: 2300, near: 0.72, room: 0.36 }, { open: 1500, near: 0.56, room: 0.5 }, { open: 950, near: 0.42, room: 0.66 }];
-const SOUND = { partials: [1, 0.42, 0.2, 0.1, 0.05, 0.03], attack: 0.008, fall: 1.5, bite: 1.6, loud: 2.1 };                              // partials: strength of the overtones; attack, fall: seconds; bite: how much brighter the first moment is
-const FAR = 33, FAR_AFTER = 0.18;                                                                                                // more than 24 hours: A 1, below everything else; seconds one has to be there, so that a sweep across does not drum
+// "Hear the map": the travel time where the pointer or finger rests, struck on a harp so that it can be counted. Made in the browser: no sound files, no library,
+// nothing is loaded or sent. How high a string is says only WHICH unit it stands for, never how long the trip is: people read a value badly from a pitch, but count up to
+// five plucks well when they come about four a second. So there are at most five of a kind, a clear pause between the kinds, and a string is damped before it is struck again.
+// The page loads this file only when the button has been pressed, and nothing sounds before that.
+const STEP = 0.25, BETWEEN = 0.45, HOUR = 0.5;             // seconds from pluck to pluck, from one kind to the next, and of an hour in the version in fast motion
+const REST = 0.3, DAMPED = 0.09, MOVED_ON = 0.1;           // seconds a pointer rests before it strikes; a string is damped so long before its next pluck; how quickly all falls silent when one moves on
+// Strings of one D major chord, more than an octave apart. partials: strength of the overtones; many on the deep one, which a phone could not play otherwise.
+const STRINGS = {
+  deep: { note: 45, partials: [0.8, 0.9, 0.9, 0.85, 0.7, 0.5, 0.35, 0.25, 0.15, 0.1], loud: 1.35, fall: 1.9, room: 0.22, side: -0.3 },
+  middle: { note: 62, partials: [1, 0.42, 0.2, 0.1, 0.05, 0.03], loud: 1.1, fall: 1.5, room: 0.2, side: 0 },
+  high: { note: 78, partials: [1, 0.3, 0.1, 0.04], loud: 1, fall: 1.1, room: 0.2, side: 0.3 },
+  start: { note: 57, partials: [1, 0.7, 0.5, 0.3, 0.15], loud: 0.95, fall: 0.5, room: 0.3, side: -0.2 },
+  beat: { note: 62, partials: [1, 0.42, 0.2, 0.1, 0.05, 0.03], loud: 0.7, fall: 0.8, room: 0.2, side: 0 },
+  far: { note: 33, partials: [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.45, 0.3, 0.2], loud: 1.35, fall: 2.4, room: 0.4, side: -0.3 },
+  tick: { note: 90, partials: [1, 0.2], loud: 0.5, fall: 0.09, room: 0.1, side: 0.3 },
+};
+const FALLING = [57, 50, 45, 38, 33], FALLING_STEP = 0.11;  // over 24 hours: a quick run down to a very low string, which nobody takes for a count
+const INTRO_STEP = 0.7;
 const pitch = (note) => 440 * 2 ** ((note - 69) / 12);
 
-// context: a running AudioContext, or an OfflineAudioContext for a recording. ranges: COLOUR_RANGES of the page.
-export function createInstrument(context, ranges, volume = 0.6) {
-  const sound = SOUND, wave = context.createPeriodicWave(new Float32Array(sound.partials.length + 1), new Float32Array([0, ...sound.partials]));
-  const out = context.createGain(), calm = context.createDynamicsCompressor(), near = context.createGain(), room = context.createGain(), echo = context.createConvolver();
-  out.gain.value = volume; calm.threshold.value = -20; calm.ratio.value = 3; calm.attack.value = 0.01; calm.release.value = 0.3;
+// The versions. unit: the time is rounded to so many minutes; say: how to count, in one sentence.
+export const WAYS = {
+  on: { unit: 15, small: ["quarter", "quarters"], say: "Add up the plucks: each deep one is 6 hours, each middle one 1 hour, each high one 15 minutes.", least: "8 minutes" },
+  halves: { unit: 30, small: ["half", "halves"], say: "Add up the plucks: each deep one is 6 hours, each middle one 1 hour, a high one half an hour.", least: "15 minutes" },
+  motion: { unit: 15, small: ["quarter", "quarters"], say: "First each deep pluck is 6 hours. Then a start pluck, which does not count, and a beat for every full hour. The high pluck is the arrival: halfway to the next beat is half an hour more.", least: "8 minutes", isMotion: true },
+};
+// What is struck for a time: { minutes: as rounded, kinds: [{ string, count, word }], strokes: [{ at, string, kind }] }, at in seconds. minutes: NaN is more than 24 hours.
+export function planOf(minutes, way) {
+  const { unit, small, isMotion } = WAYS[way], strokes = [], kinds = [];
+  if (minutes !== minutes) return { minutes, kinds: [], strokes: FALLING.map((note, index) => ({ at: index * FALLING_STEP, string: "far", note, kind: -1, isShort: index < FALLING.length - 1 })) };
+  const rounded = unit * Math.round(minutes / unit), sixes = Math.floor(rounded / 360), hours = Math.floor(rounded % 360 / 60), rest = rounded % 60 / unit; let at = 0;
+  if (!rounded) return { minutes: 0, kinds: [], strokes: [{ at: 0, string: "tick", kind: -1 }] };
+  const row = (string, count, word) => { if (!count) return; if (strokes.length) at += BETWEEN; kinds.push({ string, count, word }); for (let one = 0; one < count; one++) { if (one) at += STEP; strokes.push({ at, string, kind: kinds.length - 1 }); } };
+  const plural = (count, [one, more]) => count + " " + (count === 1 ? one : more);
+  row("deep", sixes, (sixes > 1 ? sixes + " × " : "") + "6 hours");
+  if (!isMotion) { row("middle", hours, plural(hours, ["hour", "hours"])); row("high", rest, plural(rest, small)); return { minutes: rounded, kinds, strokes }; }
+  const left = rounded % 360; if (strokes.length) at += BETWEEN;
+  strokes.push({ at, string: "start", kind: -1 }); if (hours) kinds.push({ string: "beat", count: hours, word: plural(hours, ["hour", "hours"]) }); for (let one = 1; one <= hours; one++) strokes.push({ at: at + one * HOUR, string: "beat", kind: kinds.length - 1 });
+  kinds.push({ string: "high", count: 1, word: rest ? plural(rest, small) + ", arrival" : "arrival" }); strokes.push({ at: at + left / 60 * HOUR, string: "high", kind: kinds.length - 1 });
+  return { minutes: rounded, kinds, strokes };
+}
+
+// The strings one after the other, played once after the press: whoever has just heard them knows which one a single pluck is.
+export function introOf(way) {
+  const { small, isMotion } = WAYS[way], kinds = [["deep", "6 hours"], ...(isMotion ? [["start", "start"], ["beat", "1 hour"], ["high", "arrival"]] : [["middle", "1 hour"], ["high", "1 " + small[0]]])];
+  return { isIntro: true, minutes: 0, kinds: kinds.map(([string, word]) => ({ string, count: 1, word })), strokes: kinds.map(([string], kind) => ({ at: kind * INTRO_STEP, string, kind })) };
+}
+
+// context: a running AudioContext, or an OfflineAudioContext for a recording.
+export function createInstrument(context, volume = 0.6) {
+  const out = context.createGain(), calm = context.createDynamicsCompressor(), near = context.createGain(), room = context.createGain(), echo = context.createConvolver(), waves = {};
+  for (const [name, { partials }] of Object.entries(STRINGS)) waves[name] = context.createPeriodicWave(new Float32Array(partials.length + 1), new Float32Array([0, ...partials]));
+  out.gain.value = volume; calm.threshold.value = -14; calm.ratio.value = 3; calm.attack.value = 0.005; calm.release.value = 0.2;
   echo.buffer = hall(context); near.connect(calm); room.connect(echo); echo.connect(calm); calm.connect(out); out.connect(context.destination);
-  const firstOf = []; ranges.reduce((sum, range, index) => (firstOf[index] = sum) + range.colours.length, 0);
-  // Where a time stands: its range, and its field among all fields of the legend.
-  const placeOf = (minutes) => { let range = ranges.findIndex((one) => minutes < one.upTo); if (range < 0) return null; return { range, field: firstOf[range] + ranges[range].borders.filter((border) => minutes >= border).length }; };
-  let wanted = null, side = 0, movedAt = -9, nextBeat = 0, last = -1, before = -1, lastAt = -9, busy = 0, rangeNow = -1, rangeSince = 0, isFar = false, farHeard = false, chordOf = -1, chordAt = -9, bassOf = -1, bassAt = -9, ends = [];
-  const heard = [];                                        // for checks: [time, note, strength]
-  function sing(note, at, strength, range, { slow = 1, pan = 0 } = {}) {
-    ends = ends.filter((end) => end > at); if (ends.length >= MOST_VOICES) return;
-    const far = DISTANCE[range], tone = context.createGain(), filter = context.createBiquadFilter(), place = context.createStereoPanner(), dry = context.createGain(), wet = context.createGain(), attack = sound.attack * slow, end = at + attack + sound.fall * slow * (1 + range * 0.12);
-    filter.type = "lowpass"; filter.Q.value = 0.3; const open = Math.min(9000, Math.max(far.open, pitch(note) * 1.6));
-    filter.frequency.setValueAtTime(open * sound.bite, at); filter.frequency.exponentialRampToValueAtTime(open, at + 0.12 * slow + attack); filter.frequency.exponentialRampToValueAtTime(Math.max(300, open * 0.45), end);
-    // Low notes need more strength to seem equally loud, above all from a phone.
-    const peak = strength * sound.loud * 0.2 * (1 + (78 - note) / 60) * (1 - range * 0.11);
-    tone.gain.setValueAtTime(0.0001, at); tone.gain.linearRampToValueAtTime(peak, at + attack); tone.gain.setValueAtTime(peak, at + attack); tone.gain.exponentialRampToValueAtTime(0.0002, end); tone.gain.linearRampToValueAtTime(0, end + 0.03);
-    dry.gain.value = far.near; wet.gain.value = far.room; place.pan.value = pan * 0.5;
-    const string = context.createOscillator(); string.setPeriodicWave(wave); string.frequency.value = pitch(note); string.connect(tone); string.start(at); string.stop(end + 0.05); string.onended = () => place.disconnect(); ends.push(end);
-    tone.connect(filter); filter.connect(place); place.connect(dry); place.connect(wet); dry.connect(near); wet.connect(room); heard.push([at, note, strength]);
+  let sounding = [];
+  // until: when the same string is struck again, or Infinity.
+  function pluck({ string: name, note, isShort }, at, until, across) {
+    const string = STRINGS[name], fall = isShort ? 0.3 : string.fall, tone = context.createGain(), hand = context.createGain(), filter = context.createBiquadFilter(), place = context.createStereoPanner(), wet = context.createGain(), voice = context.createOscillator();
+    const own = pitch(note ?? string.note), end = Math.min(at + fall, until), peak = string.loud * 0.6, open = Math.min(9000, Math.max(2200, own * 5));
+    voice.setPeriodicWave(waves[name]); voice.frequency.value = own; filter.type = "lowpass"; filter.Q.value = 0.3;
+    filter.frequency.setValueAtTime(open * 1.6, at); filter.frequency.exponentialRampToValueAtTime(open, at + 0.1); filter.frequency.exponentialRampToValueAtTime(Math.max(400, open * 0.4), at + fall);
+    tone.gain.setValueAtTime(0, at); tone.gain.linearRampToValueAtTime(peak, at + 0.006); tone.gain.exponentialRampToValueAtTime(peak * 0.001, at + fall + 0.006);
+    hand.gain.setValueAtTime(1, at); if (until < at + fall) { hand.gain.setValueAtTime(1, Math.max(at, until - DAMPED)); hand.gain.linearRampToValueAtTime(0, until - 0.01); }
+    wet.gain.value = string.room; place.pan.value = Math.max(-1, Math.min(1, across * 0.4 + string.side));
+    voice.connect(tone); tone.connect(filter); filter.connect(hand); hand.connect(place); place.connect(near); place.connect(wet); wet.connect(room);
+    voice.start(at); voice.stop(end + 0.05); const one = { voice, hand, at, end }; sounding.push(one); voice.onended = () => { place.disconnect(); wet.disconnect(); sounding = sounding.filter((other) => other !== one); };
   }
   return {
-    heard, again() { last = before = -1; farHeard = false; },
     setVolume(value) { out.gain.setTargetAtTime(value, context.currentTime, 0.05); },
-    // minutes: the time under the pointer (null: nothing there, NaN: more than 24 hours); across: -1 left to 1 right.
-    move(minutes, across, now) {
-      movedAt = now; side = across; if (minutes === null) { wanted = null; isFar = farHeard = false; rangeNow = -2; return; }
-      wanted = minutes === minutes ? placeOf(minutes) : null; isFar = !wanted; const range = wanted ? wanted.range : -1;
-      if (range !== rangeNow) { rangeNow = range; rangeSince = now; }
-    },
-    // To be called about every 15 to 30 ms while something moves. true: there is still something to come.
-    tick(now) {
-      if (now > movedAt + QUIET_AFTER) return false;
-      if (now + AHEAD < nextBeat) return true;
-      const at = Math.max(now + 0.005, nextBeat), isSlow = busy > 5; nextBeat = (nextBeat > now - 1 ? Math.max(nextBeat, at - BEAT) : at) + BEAT; busy = Math.max(0, busy - 0.45);
-      // Once for each time one comes there, however long one stays.
-      if (isFar) { if (!farHeard && now - rangeSince >= FAR_AFTER) { farHeard = true; last = before = -1; sing(FAR, at, 0.42, 4, { slow: 1.6, pan: side }); lastAt = at; } return true; }
-      if (!wanted) return true;
-      farHeard = false;
-      if (rangeNow >= 0 && rangeNow !== chordOf && now - rangeSince >= STAY && now - chordAt >= CHORDS_APART) { const hadBass = bassOf === rangeNow && now - bassAt < 2; chordOf = bassOf = rangeNow; chordAt = now; if (!hadBass) bassAt = now; CHORDS[rangeNow].forEach((note, index) => (index || !hadBass) && sing(note, at + index * 0.05, 0.3, rangeNow, { slow: 2.2, pan: (index - 1) * 0.6 })); }
-      if (wanted.field === last || at - lastAt < BEAT * (isSlow ? 1.9 : 0.9)) return true;
-      if (wanted.field === before && at - lastAt < 0.6) return true;                       // to and fro at the border of two colours is no trill
-      const isNearby = Math.abs(wanted.field - last) <= 1; before = last; last = wanted.field; busy += 1;
-      if (wanted.range !== bassOf && at - bassAt >= BASSES_APART) { bassOf = wanted.range; bassAt = at; sing(CHORDS[bassOf][0], at, 0.5, bassOf, { slow: 1.3 }); }
-      sing(NOTES[last], at, isSlow ? 0.5 : isNearby || lastAt < 0 ? 0.85 : 0.7, wanted.range, { pan: side }); lastAt = at;
-      return true;
-    },
+    play({ strokes }, from, across = 0) { strokes.forEach((stroke, index) => { const next = strokes.find((other, later) => later > index && other.string === stroke.string && stroke.note === undefined); pluck(stroke, from + stroke.at, next ? from + next.at : Infinity, across); }); },
+    // A hand on all strings: what sounds dies away, what has not begun never does.
+    damp(now) { for (const { voice, hand, at } of sounding) { hand.gain.cancelScheduledValues(now); if (at > now) { hand.gain.setValueAtTime(0, now); voice.stop(now); } else { hand.gain.setValueAtTime(hand.gain.value, now); hand.gain.linearRampToValueAtTime(0, now + MOVED_ON); voice.stop(now + MOVED_ON + 0.02); } } },
   };
 }
 // A small hall: noise that dies away and loses its brightness, always the same.
@@ -72,21 +82,35 @@ function hall(context) {
   return buffer;
 }
 // The live instrument. context: an AudioContext made in the press itself (main.js), because browsers allow no sound without one. The sound stops with the
-// tab, and the sound device is let go when nothing has moved for a while.
-export function createHearing({ context, ranges, volume }) {
-  const instrument = createInstrument(context, ranges, volume); let timer = 0, idleSince = 0, isOver = false;
-  const rest = () => { clearInterval(timer); timer = idleSince = 0; if (!isOver) context.suspend().catch(() => { /* already closed */ }); };
-  const run = () => { if (!timer) timer = setInterval(() => { if (instrument.tick(context.currentTime)) idleSince = 0; else if (!idleSince) idleSince = performance.now(); else if (performance.now() - idleSince > 5000) rest(); }, 25); };
+// tab, and the sound device is let go when nothing has been struck for a while. onPlan(plan or null), onStroke(how many of its strokes have sounded): for the line that shows it.
+// onQuiet: nothing has been struck for five seconds.
+export function createHearing({ context, volume, way, onPlan, onStroke, onQuiet }) {
+  const instrument = createInstrument(context, volume); let timer = 0, isOver = false, about = "", waits = null, playing = null, quietSince = 0;
+  const now = () => context.currentTime, hush = () => { if (playing) instrument.damp(now()); playing = waits = null; };
+  const rest = () => { clearInterval(timer); timer = 0; hush(); about = ""; if (!isOver) context.suspend().catch(() => { /* already closed */ }); };
+  function strike({ minutes, across, plan = planOf(minutes, way) }) { hush(); const from = now() + 0.04; playing = { plan, from, said: 0 }; onPlan(plan); instrument.play(plan, from, across); }
+  function turn() {
+    if (waits && performance.now() >= waits.from && context.state === "running") strike(waits);
+    if (playing) { const heard = now() - (context.outputLatency || 0) - playing.from, said = playing.plan.strokes.filter(({ at }) => at <= heard).length; if (said !== playing.said) onStroke(playing.said = said); if (heard > playing.plan.strokes[playing.plan.strokes.length - 1].at + 2.5) playing = null; }
+    if (waits || playing) quietSince = 0; else if (!quietSince) quietSince = performance.now(); else if (performance.now() - quietSince > 5000) { rest(); onQuiet(); }
+  }
   const watchTab = () => { if (document.hidden) rest(); };
   document.addEventListener("visibilitychange", watchTab);
   return {
     setVolume: instrument.setVolume,
+    // Whether that is another version than before.
+    setWay(next) { if (next === way) return false; way = next; hush(); about = ""; onPlan(null); return true; },
     stop() { rest(); isOver = true; document.removeEventListener("visibilitychange", watchTab); context.close().catch(() => { /* already closed */ }); },
-    // minutes and across: as in createInstrument. isTap: a tap answers even when the colour is the same as before.
-    point(minutes, across, isTap = false) {
+    introduce() { if (isOver || document.hidden) return; about = ""; waits = { across: 0, isTap: true, plan: introOf(way), from: 0 }; quietSince = 0; if (!timer) timer = setInterval(turn, 20); },
+    // tile and its time (null: none there, NaN: more than 24 hours); across: -1 left to 1 right. isTap: a tap or a key answers at once, and again for the same tile.
+    point(tile, minutes, across, isTap = false) {
       if (isOver || document.hidden) return;
+      const next = minutes === null ? "" : tile + " " + planOf(minutes, way).minutes, isNew = next !== about, began = playing ? now() - playing.from : Infinity;
+      if (isTap ? !isNew && began < 0.6 : !isNew) return;                               // a tap may arrive a second time as the pointer it also is
+      about = next; hush(); if (minutes === null) return;
       if (context.state !== "running") context.resume().catch(() => { /* the next move tries again */ });
-      if (isTap) instrument.again(); instrument.move(minutes, across, context.currentTime); idleSince = 0; run();
+      waits = { minutes, across, isTap, from: performance.now() + (isTap ? 0 : REST * 1000) }; quietSince = 0; if (!timer) timer = setInterval(turn, 20);
     },
+    left() { if (waits && !waits.isTap) { waits = null; about = ""; } },    // the pointer has left the map before it rested (after a tap by finger it always does); what is being struck is finished
   };
 }

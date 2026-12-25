@@ -99,6 +99,12 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 
 /* The list of towns. */
 #hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
+#hearSpots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } #hearSpots:empty { display: none; } #hearTest.on { background: var(--accent); color: #fff; }
+#hearLine { margin-top: 8px; min-height: 26px; line-height: 26px; font-size: 13.5px; color: var(--ink2); } #hearLine .hearTime { color: var(--ink); font-weight: 600; }
+#hearLine.isFloating { position: fixed; left: 50%; transform: translateX(-50%); z-index: 7; margin: 0; width: max-content; max-width: calc(100vw - 24px); padding: 4px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
+.hearKind { white-space: nowrap; opacity: 0.55; transition: opacity 0.12s; } .hearKind.lit { opacity: 1; color: var(--ink); } .hearDots { display: inline-flex; gap: 3px; align-items: center; margin-right: 5px; vertical-align: middle; }
+.hearDot { box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--accent); border-radius: 50%; } .hearDot.deep { width: 16px; height: 16px; } .hearDot.high { width: 7px; height: 7px; } .hearDot.lit { background: var(--accent); }
+body.hidesHeard #tooltip { visibility: hidden; } body.hidesHeard #walkBox span { opacity: 0; } body.hidesHeard .legendMark { visibility: hidden; }
 #townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 #townListTable { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; }
 #townListTable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
