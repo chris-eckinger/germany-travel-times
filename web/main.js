@@ -184,7 +184,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
 let example = null;                                      // the place shown as an example; it is never kept, and the first own place takes its seat
 // The visitor's own places and choices, as they are kept.
 const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
-  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs });
+  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs, ...(design && (listInUse || listKept) ? { listInUse: { own: (listInUse || listKept).own, name: (listInUse || listKept).name } } : {}) });
 const placesOnly = () => JSON.stringify(state.places.map(keptPlace));
 let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
 function persist() {
@@ -261,6 +261,7 @@ function takeOwn(kept, withFilter) {
     if (tile < 0 && hasKeptPoint(place)) state.awayPlaces.push(place);              // outside the countries of this map
     if (tile >= 0) state.places.push(placeOfKept(place, tile));
   }
+  listKept = kept.listInUse && typeof kept.listInUse.name === "string" ? { own: Boolean(kept.listInUse.own), name: kept.listInUse.name } : null;
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   takeChoice("kindOfDay", KINDS_OF_DAY, kept.kindOfDay); takeChoice("ticketMode", TICKET_MODES, kept.ticketMode); takeChoice("changeTime", CHANGE_TIMES, kept.changeTime);
   if (kept.across === "longest") acrossPlaces = kept.across;
@@ -296,7 +297,7 @@ const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierT
 // The map of one of the visitor's places alone, until "All" is pressed again. Only for looking: nothing of it is kept, and results prepared for other views stay those of all places.
 let alone = null;
 const MOST_FOR_ALONE = 6;
-const mayBeAlone = () => state.places.length > 1 && state.places.length <= MOST_FOR_ALONE;
+const mayBeAlone = () => state.places.length > 1 && (Boolean(design) || state.places.length <= MOST_FOR_ALONE);      // in the new design a tap on a name in the list, else a row in the legend
 const placeAlone = () => (alone && mayBeAlone() && state.places.includes(alone) ? alone : null);
 // "Who travels longer?": a line where two of the places travel equally long; on either side stands who travels longer. The times are taken every few
 // pixels and smoothed, so that single tiles do not fray the line. Weights play no part: it is about each one's own trip.
@@ -361,6 +362,7 @@ function renderFront() {
   }, 180);
 }
 function renderAlone() {
+  if (design) return;
   let row = element("aloneSwitch"); if (!row) { if (!mayBeAlone()) return; row = document.createElement("div"); row.id = "aloneSwitch"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Times of which place"); element("legendTitle").after(row); }
   row.hidden = !mayBeAlone(); if (row.hidden) return;
   const choices = [[null, "All", "All places"], ...state.places.map((place, index) => [place, shortNameOf(place.name) || String(index + 1), place.name])], now = placeAlone();
@@ -796,10 +798,10 @@ const placesThrough = () => { const all = new Set(wantedJobs().map(keyOf)).size,
 const placesSoFar = () => { const wanted = wantedJobs().length, searches = new Set(wantedJobs().map(keyOf)).size, fewest = countedJobs.length ? regionMap.fewestInView() : 0; return fewest && fewest < searches ? "at least " + fewest + " of your " + wanted + " places so far" : ""; };
 // The open list by its name, as long as it is unchanged: "ESN East (8 places)". What stands in brackets at the end of a name, and more than 26 letters, is left out here.
 function openListText() {
-  const current = state.places.length > 1 && !example && prestoredLists.length ? currentList() : null; if (!current) return "";
-  const name = String((current.own ? state.ownLists : prestoredLists)[current.index].name), short = name.replace(/\s*\([^)]*\)$/, "") || name;
-  return (short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short) + " (" + state.places.length + " places)";
+  const current = state.places.length > 1 && !example && prestoredLists.length ? currentList() : null; if (!current) return design && listInUse && state.places.length > 1 && !example ? shortListName(listInUse.name) + ", changed" : "";
+  return shortListName((current.own ? state.ownLists : prestoredLists)[current.index].name) + " (" + state.places.length + " places)";
 }
+function shortListName(own) { const name = String(own), short = name.replace(/\s*\([^)]*\)$/, "") || name; return short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short; }
 let legendTitleText = "";                               // as written: a translating browser changes what stands on the page
 function renderLegend() {
   if (!choicesHeld) renderFilter(); renderAlone(); renderFront();      // while hours turn the sliders wait: asking for their ends takes the values of every tile seen, also far from the view
@@ -810,7 +812,7 @@ function renderLegend() {
   const count = state.places.length, way = state.direction === "to" ? "to" : "from", onlyName = count === 1 ? String(state.places[0].name) : "";
   // With several places the first word says that it is an average. The name of an open list stands there when it all fits on one line; the line over the panel has it too.
   const isSeveral = count > 1 && !placeAlone(), ending = ", " + kindLabel(state.kindOfDay) + ", " + inTime(daypartText) + tripsMeant();
-  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && nameThatFits(title, listText, start, ending);
+  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && (nameThatFits(title, listText, start, ending) || design && listText.replace(/ \(\d+ places\)$/, ""));      // the new design rather takes a second line
   const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
   // Before the first place the heading says what the map is about.
@@ -1085,9 +1087,10 @@ function currentList() {
   index = prestoredLists.findIndex((list) => listSignatureOf(list.places) === signature);
   return index >= 0 ? { own: false, index } : null;
 }
-// The list the current places come from, also after places were added or removed: { own, name, tiles }, or null. Not kept between visits.
-let listInUse = null;
+// The list the current places come from, also after places were added or removed: { own, name, tiles }, or null. Kept between visits only by the new design (listKept: until the lists are there).
+let listInUse = null, listKept = null;
 function followListInUse(current) {
+  if (design && listKept && !current && !listInUse) { const list = (listKept.own ? state.ownLists : prestoredLists).find(({ name }) => name === listKept.name); if (list) { listInUse = { ...listKept, tiles: new Set(list.places.map((place) => place.identifierText)) }; listKept = null; } } else listKept = null;
   if (current) { const list = (current.own ? state.ownLists : prestoredLists)[current.index]; listInUse = { own: current.own, name: list.name, tiles: new Set(list.places.map((place) => place.identifierText)) }; }
   else if (listInUse && (!state.places.some((place) => listInUse.tiles.has(place.identifierText)) || (listInUse.own && !state.ownLists.some((list) => list.name === listInUse.name)))) listInUse = null;
 }
@@ -1110,6 +1113,7 @@ function renderLists() {
   element("listRename").hidden = element("listDelete").hidden = !(current && current.own);
   // A loaded list is most often a group of people looking for a place to meet: they travel from their places to the tile.
   element("meetingHint").hidden = !(current && state.places.length > 1 && state.direction === "to");
+  if (design && regionMap && legendTitleText) { renderLegend(); design.draw(); }      // both name the list
 }
 async function renderStoredNote() {
   const usage = await regionMap.usageOfKept().catch(() => null);
@@ -1425,9 +1429,10 @@ const linkInAddress = () => { const linked = new URLSearchParams(location.hash.s
 // Opens the list an address names, with the view it names. An unknown name leaves everything as it is and says so.
 function openLinkedList(linked) {
   const list = listOfLinkName(String(linked.get("list")).toLowerCase());
-  if (!list) { showFinderNote("This link names a list this page does not have (“" + String(linked.get("list")).slice(0, 40) + "”). Choose one under “Load a list…”.", true); return false; }
+  if (!list) { showFinderNote("This link names a list this page does not have (“" + String(linked.get("list")).slice(0, 40) + "”). Choose one under " + (design ? "“Where from?”, “Lists”." : "“Load a list…”."), true); return false; }
   const isLoaded = listSignatureOf(list.places) === listSignatureOf(state.places);
-  if (!isLoaded && hasOwnPlaces() && !currentList() && !confirm("This link opens “" + list.name + "” (" + list.places.length + " places). Replace your " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + "? They are not saved as a list.")) {
+  const isLost = !isLoaded && hasOwnPlaces() && !currentList(), before = isLost && design ? [placesInWords(), state.places, state.awayPlaces, listInUse] : null;
+  if (isLost && !design && !confirm("This link opens “" + list.name + "” (" + list.places.length + " places). Replace your " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + "? They are not saved as a list.")) {
     showFinderNote("The link was not opened; your places are as they were."); return false;
   }
   const chosen = (options, value) => (options.some((option) => option.key === value) ? value : options[0].key);
@@ -1442,6 +1447,10 @@ function openLinkedList(linked) {
   const over = Math.round(Number(linked.get("over"))); state.filterFrom = over > 0 && over < (state.filterMinutes || 1440) ? over : 0;
   const [fewest, most] = (/^(\d*)-(\d*)$/.exec(linked.get("residents") || "") || ["", "", ""]).slice(1).map(Number), isStep = (one) => residentsAround.steps.includes(one), isRange = !fewest || !most || fewest < most; state.residentsFrom = isRange && isStep(fewest) ? fewest : 0; state.residentsTo = isRange && isStep(most) ? most : 0;
   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight, ...nearOf(place) })); state.selection = null; }
+  if (before) {                                       // in the new design a way back instead of the question
+    const [words, places, awayPlaces, used] = before, isOther = !element("finderNote").hidden && finderNoteText.startsWith("You have changed the parts"); undoable = listsAndPlaces();
+    showFinderNote("Opened “" + shortListName(list.name) + "” instead of " + words + "." + (isOther ? " " + finderNoteText : ""), true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); Object.assign(state, { places, awayPlaces }); listInUse = used; placesChanged(); } }); finderNoteTimer = setTimeout(() => { undoable = null; element("finderNote").hidden = true; }, 15000);
+  }
   return true;
 }
 // "Copy as text": this spot as a message for a messenger: its name, a line for every place with its time as the card shows it, the average, and what
@@ -1508,6 +1517,34 @@ function removeAllPlaces() {
   showFinderNote("Removed " + (length === 1 ? places[0].name : length + " places") + ".", true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); Object.assign(state, { places, awayPlaces, filterMinutes, filterFrom }); placesChanged(); } });
   finderNoteTimer = setTimeout(() => { undoable = null; element("finderNote").hidden = true; }, 15000);
 }
+// For the new design (listpanel.js): what it shows of the lists and what it does with them. Instead of a question before there is a way back after, for 15 seconds.
+function withUndo(text, act) {
+  const { places, awayPlaces, filterMinutes, filterFrom } = state, before = { places, awayPlaces, filterMinutes, filterFrom, ownLists: [...state.ownLists] }, used = listInUse, shownAlone = alone;
+  undoable = null; act(); undoable = listsAndPlaces();
+  showFinderNote(text, true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); Object.assign(state, before); listInUse = used; alone = shownAlone; placesChanged(); } });
+  finderNoteTimer = setTimeout(() => { undoable = null; element("finderNote").hidden = true; }, 15000);
+}
+const placesInWords = () => (listInUse ? "your changed “" + shortListName(listInUse.name) + "”" : "your " + (state.places.length === 1 ? "place" : state.places.length + " places"));
+const placesToSave = () => state.places.map((place) => ({ identifierText: place.identifierText, name: place.name, weight: place.weight, ...nearOf(place) }));
+const sourceOfPlaces = () => (listInUse ? (listInUse.own ? state.ownLists : prestoredLists).find(({ name }) => name === listInUse.name) : null) || null;
+const designLists = {
+  now: () => { const current = example ? null : currentList(), shown = current ? { own: current.own, name: (current.own ? state.ownLists : prestoredLists)[current.index].name } : !example && listInUse && state.places.length ? { own: listInUse.own, name: listInUse.name } : null, rowOf = ({ name, places }) => ({ name, count: places.length }); return { own: state.ownLists.map(rowOf), made: prestoredLists.map(rowOf), current, inUse: shown, isChanged: Boolean(shown) && !current }; },
+  short: shortListName, alone: placeAlone, say: (text) => showFinderNote(text),
+  showAlone(place) { if (placeAlone() === place) return; alone = place; refreshValues(); renderLegend(); renderSelection(); design.draw(); },
+  open(own, index) { const list = (own ? state.ownLists : prestoredLists)[index], isLost = hasOwnPlaces() && !currentList(); if (!list) return; if (isLost) withUndo("Opened “" + shortListName(list.name) + "” instead of " + placesInWords() + ".", () => loadList(list)); else loadList(list); },
+  goBack() { const list = sourceOfPlaces(); if (list) withUndo("Back to “" + shortListName(list.name) + "”.", () => loadList(list)); },
+  saveChanges() { const list = sourceOfPlaces(), at = state.ownLists.indexOf(list); if (at < 0) return; withUndo("Saved the changes in “" + shortListName(list.name) + "”.", () => { state.ownLists[at] = { name: list.name, places: placesToSave() }; persist(); renderLists(); }); design.draw(); },
+  // Both say true when another list has that name, and change nothing then.
+  save(name, replaces) { const at = state.ownLists.findIndex((list) => list.name === name); if (at >= 0 && !replaces) return true; const list = { name, places: placesToSave() }; if (at >= 0) state.ownLists[at] = list; else state.ownLists.push(list); persist(); renderLists(); design.draw(); return false; },
+  rename(index, name) { const list = state.ownLists[index]; if (!list || state.ownLists.some((other) => other !== list && other.name === name)) return true; if (listInUse && listInUse.own && listInUse.name === list.name) listInUse = { ...listInUse, name }; list.name = name; persist(); renderLists(); design.draw(); return false; },
+  remove(index) { withUndo("Deleted “" + shortListName(state.ownLists[index].name) + "”.", () => { state.ownLists = state.ownLists.filter((list, at) => at !== index); persist(); renderLists(); }); design.draw(); },
+  // "ESN North without Kiel", else a name that is still free.
+  proposedName() {
+    const source = sourceOfPlaces(), free = (name) => { let next = name.slice(0, 56), number = 2; while (state.ownLists.some((list) => list.name === next)) next = name.slice(0, 56) + " " + number++; return next; }, names = state.places.map(({ name }) => String(name)); if (!source) return free(names.length <= 3 && names.join(", ").length <= 40 ? names.join(", ") : "My places");
+    const before = source.places.map(({ name }) => String(name)), gone = before.filter((name) => !names.includes(name)), added = names.filter((name) => !before.includes(name)), short = shortListName(source.name).replace(/…$/, "");
+    return free(gone.length === 1 && !added.length ? short + " without " + gone[0] : added.length === 1 && !gone.length ? short + " with " + added[0] : short + (gone.length || added.length ? " changed" : ""));
+  },
+};
 function setUpLists() {
   const select = element("listSelect");
   select.onchange = () => {
@@ -3208,7 +3245,7 @@ const NO_BACKGROUND = "The background map is not answering. Everything else work
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
   return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
-    range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
+    lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
 async function start() {
