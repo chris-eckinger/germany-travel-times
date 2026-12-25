@@ -32,7 +32,7 @@ const DEFAULT_DAYPARTS = [
 // The parts of the day as they were until 23 December 2026, with the night counted. Whoever never changed them gets those of today.
 const EARLIER_DAYPARTS = DEFAULT_DAYPARTS.map((daypart) => (daypart.name === "Night" ? Object.assign({}, daypart, { weight: 1 }) : daypart));
 const sameDayparts = (one, other) => one.length === other.length && one.every((daypart, index) => daypart.name === other[index].name && daypart.weight === other[index].weight && [...daypart.hours].sort().join() === [...other[index].hours].sort().join());
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", changeTime: "usual", filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, nearFrom: 0, nearTo: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, when: null, timeIs: "leaving", selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", changeTime: "usual", filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, nearFrom: 0, nearTo: 0, cityFrom: 100000, cityTo: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, when: null, timeIs: "leaving", selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
 // regionMap: what works out the tiles in view (regionmap.js). tiles: its tiles by number, null until they can be named.
 let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
 let countedJobs = [], shares = null, drawn = null;
@@ -132,7 +132,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
 let example = null;                                      // the place shown as an example; it is never kept, and the first own place takes its seat
 // The visitor's own places and choices, as they are kept.
 const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
-  direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, townFrom: state.townFrom, townTo: state.townTo, nearFrom: state.nearFrom, nearTo: state.nearTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs, ...(listInUse || listKept ? { listInUse: { own: (listInUse || listKept).own, name: (listInUse || listKept).name } } : {}) });
+  direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, townFrom: state.townFrom, townTo: state.townTo, nearFrom: state.nearFrom, nearTo: state.nearTo, cityFrom: state.cityFrom, cityTo: state.cityTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs, ...(listInUse || listKept ? { listInUse: { own: (listInUse || listKept).own, name: (listInUse || listKept).name } } : {}) });
 let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
 function persist() {
   try { sessionStorage.setItem(settings.storageKey, "here"); } catch (error) { /* no storage: the slider starts at "all" */ }
@@ -201,8 +201,17 @@ function restore() {
   if (!kept) { settleWhen(); return; }
   state.ownLists = listsOfKept(kept); takeOwn(kept, isSameTab());
 }
-// The minutes to the nearest city, whole steps of five; 0 and 0: the city itself; from alone: farther than that; to = 125: any time. Anything else counts as not set.
-function takeNear(from, to) { const isStep = (one, last) => one > 0 && one <= last && one % 5 === 0, least = isStep(from, 120) ? from : 0, most = isStep(to, 125) ? to : 0, isRange = !most || least < most; state.nearFrom = isRange ? least : 0; state.nearTo = isRange && !(least && most === 125) ? most : 0; }
+// The minutes to the nearest city, whole steps of five; 0: no limit on that side. Anything else counts as not set.
+function takeNear(from, to) { const isStep = (one) => one > 0 && one <= 120 && one % 5 === 0, least = isStep(from) ? from : 0, most = isStep(to) ? to : 0, isRange = !most || least < most; state.nearFrom = isRange ? least : 0; state.nearTo = isRange ? most : 0; }
+// What a link or this browser has kept of the two filters, the size of the town and the time to a city. cities: which cities count for the time; null: kept before 25 December 2026, when one size stood for both.
+// With minutes it then said which cities are meant, without them where a tile has to lie. Such a size may stop between the five the minutes are worked out for; it goes to the nearest, as it did then.
+function takeTowns([smallest, largest], minutes, cities) {
+  const isStep = (one) => TOWN_STEPS.includes(one), least = isStep(smallest) ? smallest : 0, most = isStep(largest) ? largest : 0, isRange = !least || !most || least < most, hadMinutes = !cities && minutes.some((one) => one > 0) && isRange && (least || most) && (!most || most > BANDS[0]);
+  Object.assign(state, { townFrom: isRange && !hadMinutes ? least : 0, townTo: isRange && !hadMinutes ? most : 0, cityFrom: CITY_FROM, cityTo: 0 });
+  if (hadMinutes) { const nearest = (list, step) => list.reduce((best, one, at) => (Math.abs(one - step) < Math.abs(list[best] - step) ? at : best), 0), first = nearest(bandStarts, least ? TOWN_STEPS.indexOf(least) + 1 : 0), last = Math.max(first, nearest(bandEnds, most ? TOWN_STEPS.indexOf(most) : TOWN_STEPS.length)); state.cityFrom = BANDS[first]; state.cityTo = BANDS[last + 1] || 0; }
+  else if (cities && BANDS.includes(cities[0]) && (!cities[1] || BANDS.includes(cities[1]) && cities[1] > cities[0])) { state.cityFrom = cities[0]; state.cityTo = cities[1] || 0; }
+  takeNear(...(cities || hadMinutes ? minutes : [0, 0]));
+}
 // Takes places and choices as ownNow() gives them. withFilter: the slider "Show tiles" too.
 function takeOwn(kept, withFilter) {
   for (const place of Array.isArray(kept.places) ? kept.places : []) {
@@ -218,8 +227,7 @@ function takeOwn(kept, withFilter) {
   if (withFilter && kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
   if (withFilter && kept.filterFrom > 0 && kept.filterFrom < 1440) state.filterFrom = Math.round(kept.filterFrom);
   if (withFilter) for (const key of ["residentsFrom", "residentsTo"]) if (residentsAround.steps.includes(kept[key])) state[key] = kept[key];
-  if (withFilter) for (const key of ["townFrom", "townTo"]) if (townSizes.steps.includes(kept[key])) state[key] = kept[key];
-  if (withFilter) takeNear(kept.nearFrom, kept.nearTo);
+  if (withFilter) takeTowns([kept.townFrom, kept.townTo], [kept.nearFrom, kept.nearTo], kept.cityFrom ? [kept.cityFrom, kept.cityTo] : null);
   if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
@@ -989,7 +997,7 @@ async function renderStoredNote() {
 // ---------------------------------------------------------------------------------------------------------------------
 // Direct links to the ready-made lists. The list and the view travel in the part of the address after "#", which the
 // browser never sends to a server: #list=esn-east&direction=to&day=saturday&ticket=deutschlandticket&daypart=morning.
-// "trip=longest" and "within=" and "over=" (minutes, the two handles of the slider "Show tiles") and "residents=" (from-to, the filter "Residents nearby") as well. Only "list" is needed; a part left out means the page's standard (from the places, weekday, all connections, whole day).
+// "trip=longest" and "within=" and "over=" (minutes, the two handles of the slider "Show tiles") and "residents=" (from-to, the filter "Residents nearby"), "size=" (from-to, the size of the town), "cityminutes=" and "citysize=" (from-to, the time to a city and which cities count) as well. Only "list" is needed; a part left out means the page's standard (from the places, weekday, all connections, whole day).
 
 const linkNameFromListName = (name) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 // The name a list has in links: the short one from settings.js if there is one, else its own name in small letters with hyphens.
@@ -1019,7 +1027,7 @@ function linkFragment() {
   if (daypart) parts.push("daypart=" + daypart); if (whenAside && part && part.hours.length) parts.push((state.timeIs === "arriving" ? "arriving=" : "leaving=") + hoursInAddress(part.hours));
   // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
   if ((!regionMap || isSeveralOn(wantedJobs().length)) && acrossPlaces === "longest") parts.push("trip=" + acrossPlaces);
-  const within = state.filterMinutes; if (within) parts.push("within=" + within); if (state.filterFrom) parts.push("over=" + state.filterFrom); if (state.residentsFrom || state.residentsTo) parts.push("residents=" + (state.residentsFrom || "") + "-" + (state.residentsTo || "")); if (townsInForce() || nearInForce()) parts.push("size=" + (state.townFrom || "") + "-" + (state.townTo || "")); if (nearInForce()) parts.push("cityminutes=" + (state.nearFrom || "") + "-" + (state.nearTo || ""));
+  const within = state.filterMinutes; if (within) parts.push("within=" + within); if (state.filterFrom) parts.push("over=" + state.filterFrom); if (state.residentsFrom || state.residentsTo) parts.push("residents=" + (state.residentsFrom || "") + "-" + (state.residentsTo || "")); if (townsInForce()) parts.push("size=" + (state.townFrom || "") + "-" + (state.townTo || "")); if (nearInForce()) parts.push("cityminutes=" + (state.nearFrom || "") + "-" + (state.nearTo || ""), "citysize=" + state.cityFrom + "-" + (state.cityTo || ""));
   return "#" + parts.join("&");
 }
 const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + (names.some((name) => name.includes(" and ")) ? ", and " : " and ") + names[names.length - 1] : names.join(""); };
@@ -1210,8 +1218,7 @@ function openLinkedList(linked) {
   const within = Math.round(Number(linked.get("within"))); state.filterMinutes = within > 0 && within <= 1440 ? within : 0;
   const over = Math.round(Number(linked.get("over"))); state.filterFrom = over > 0 && over < (state.filterMinutes || 1440) ? over : 0;
   const [fewest, most] = (/^(\d*)-(\d*)$/.exec(linked.get("residents") || "") || ["", "", ""]).slice(1).map(Number), isStep = (one) => residentsAround.steps.includes(one), isRange = !fewest || !most || fewest < most; state.residentsFrom = isRange && isStep(fewest) ? fewest : 0; state.residentsTo = isRange && isStep(most) ? most : 0;
-  const [smallest, largest] = (/^(\d*)-(\d*)$/.exec(linked.get("size") || "") || ["", "", ""]).slice(1).map((one) => (townSizes.steps.includes(Number(one)) ? Number(one) : 0)), isSizes = !smallest || !largest || smallest < largest; state.townFrom = isSizes ? smallest : 0; state.townTo = isSizes ? largest : 0;
-  takeNear(...(/^(\d*)-(\d*)$/.exec(linked.get("cityminutes") || "") || ["", "", ""]).slice(1).map(Number));
+  const pairOf = (key) => (/^(\d*)-(\d*)$/.exec(linked.get(key) || "") || ["", "", ""]).slice(1).map(Number); takeTowns(pairOf("size"), pairOf("cityminutes"), linked.has("citysize") ? pairOf("citysize") : null);
   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight, ...nearOf(place) })); state.selection = null; }
   if (before) {                                       // a way back instead of a question
     const [words, places, awayPlaces, used] = before, isOther = !element("finderNote").hidden && finderNoteText.startsWith("You have changed the parts"); undoable = listsAndPlaces();
@@ -1811,7 +1818,7 @@ function renderSelection() {
     }
     lines[0] += kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes);
   } else lines.push(...residents, ...gap);
-  const cityLine = lines.length && (townLineOf(selection.tile) || nearLineOf(selection.tile)); if (cityLine) lines.push("<span class=\"quietText\">" + cityLine + "</span>");
+  const cityLine = lines.length && cityLinesOf(selection.tile); if (cityLine) lines.push("<span class=\"quietText\">" + cityLine + "</span>");
   element("selectionCard").classList.toggle("showsLess", isShort && !showsMore); if (plannedPlaces().length) hasMore = true;
   const more = element("moreButton"); more.hidden = !hasMore; writeText(more, showsMore ? "Less" : "More"); more.setAttribute("aria-expanded", String(showsMore));
   const markButton = element("markButton"), isMarked = markAt(selection.tile) >= 0;
@@ -1842,7 +1849,7 @@ function renderStoryCard(selection, placeNumber, inList) {
   const lines = startLine ? [startLine] : valueLines(tile, true, false, true), whereabouts = whereLineOf(tile), short = canTell ? story.short() : "", walk = canTell && placeNumber < 0 && walkPartOf(tile) && !isOpen ? longWalkLineOf(tile) : "";
   const changes = canTell ? changesLineOf(tile).replace(/:<\/span>$/, "</span>") : ""; if (changes) lines.push(changes);      // no places with their own differences follow it here
   if (short) lines.push(short); if (walk) lines.push("<span class=\"quietText\">" + escapeText(walk) + "</span>"); if (gapLineOf(tile)) lines.push(gapLineOf(tile));
-  const cityLine = canTell && (townLineOf(tile) || nearLineOf(tile)); if (cityLine) lines.push("<span class=\"quietText\">" + cityLine + "</span>");
+  const cityLine = canTell && cityLinesOf(tile); if (cityLine) lines.push("<span class=\"quietText\">" + cityLine + "</span>");
   if (whereabouts) lines.unshift("<span id=\"selectionWhere\" class=\"quietText\">" + whereabouts.replace(/^(in or near |\d+ km \S+ of )?(.*)$/, (all, before = "", town) => before + nameText(town)) + "</span>");
   else if (selection.detail && !state.places.length) lines.unshift("<span class=\"quietText\">" + escapeText(selection.detail[0].toUpperCase() + selection.detail.slice(1)) + "</span>");
   if (selection.announcedTile !== tile) element("selectionValues").replaceChildren();
@@ -2545,57 +2552,52 @@ function renderResidents() {
     regionMap.retryResidents(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter();
   };
 }
-// The filter "Near a city of". Its first slider is the size: only tiles in towns of such a size, from open country to the largest cities; suburbs grown together with a city count as part of it (townareas.js).
-const TOWN_STEPS = townSizes.steps, townStep = (step) => TOWN_STEPS[step].toLocaleString("en");
+// The filter "Size of the town": only tiles in towns of such a size, from open country to the largest cities; suburbs grown together with a city count as part of it (townareas.js).
+const CITY_FROM = 100000, TOWN_STEPS = townSizes.steps,      // which cities count for the time until somebody chooses others
+   townStep = (step) => TOWN_STEPS[step].toLocaleString("en");
 function sizesSet() {
   const last = TOWN_STEPS.length, to = state.townTo ? TOWN_STEPS.findIndex((step) => step >= state.townTo) : last, upper = to < 0 ? last : to;
   return { from: Math.min(upper, TOWN_STEPS.filter((step) => step <= state.townFrom).length), to: upper };
 }
 function townsInForce() {
-  if (isComparing() || !regionMap || nearIsSet()) return null;
+  if (isComparing() || !regionMap) return null;
   const { from, to } = sizesSet(); return from || to < TOWN_STEPS.length ? { from, to } : null;
 }
 const townsMark = (towns) => (towns ? "|towns " + towns.from + "-" + towns.to : "");
 const isTown = ({ from }) => TOWN_STEPS[from - 1] < 100000, cityOf = (sizes) => (isTown(sizes) ? "town" : "city") + " of " + townsBesideName(sizes);
-const townsWords = (towns) => (!towns.to ? "in open country" : !towns.from ? "in open country or towns under " + townShort(towns.to) : "near a " + cityOf(towns));
+const townsWords = (towns) => (!towns.to ? "in open country" : !towns.from ? "in open country or towns under " + townShort(towns.to) : "in a " + cityOf(towns));
 // Beside the name of the slider: always one line, also in the narrow panel, so that the track stays where it is. That nothing fits here says the map (emptyHint).
 const townShort = (step) => townStep(step).replace(",000,000", " million");
 const townsBesideName = ({ from, to }) => (!to ? "open country only" : !from ? "under " + townShort(to) : townShort(from - 1) + (to < TOWN_STEPS.length ? "–" + townShort(to) : " or more"));
-// Its second slider: how far it is by public transport to the nearest city of the sizes chosen above it. At rest, on the left, it stands for the city itself. Once it is moved, the size says which cities
-// are meant and no longer where a tile has to lie; the minutes are worked out for five sizes (townSizes.bands), so the handles of the size then stop only at their borders.
-// The parts of the track: 0 the city itself, then five minutes each, NEAR_END everything beyond 120.
-const NEAR_LAST = 24, NEAR_END = 25, bandStarts = townSizes.bands.map((people) => TOWN_STEPS.indexOf(people) + 1), bandEnds = [...bandStarts.slice(1).map((start) => start - 1), TOWN_STEPS.length];
-const nearestOf = (list, step) => list.reduce((best, one, at) => (Math.abs(one - step) < Math.abs(list[best] - step) ? at : best), 0);
-const nearHandles = () => ({ from: state.nearFrom / 5, to: state.nearTo ? state.nearTo / 5 : state.nearFrom ? NEAR_END : 0 });
-// It needs a size, and one of the towns the minutes are worked out for.
-const nearCanBeSet = () => { const { from, to } = sizesSet(); return Boolean(regionMap && regionMap.hasNearCity && (from || to < TOWN_STEPS.length) && to >= bandStarts[0]); };
-const nearIsSet = () => !isComparing() && nearCanBeSet() && nearHandles().to > 0;
-function nearSizes() { const { from, to } = sizesSet(), first = nearestOf(bandStarts, from), last = Math.max(first, nearestOf(bandEnds, to)); return { first, last, from: bandStarts[first], to: bandEnds[last] }; }
+// The filter "Time to a city", a question of its own beside the size of the town: how far it is by public transport to the nearest city, and which cities count. Neither changes the other.
+// The parts of its track: five minutes each, NEAR_END everything beyond 120. The minutes are worked out for five sizes (townSizes.bands), so the handles of the second track stop at their borders.
+const NEAR_LAST = 24, NEAR_END = 25, BANDS = townSizes.bands, bandStarts = BANDS.map((people) => TOWN_STEPS.indexOf(people) + 1), bandEnds = [...bandStarts.slice(1).map((start) => start - 1), TOWN_STEPS.length];
+const nearHandles = () => ({ from: state.nearFrom / 5, to: state.nearTo ? state.nearTo / 5 : NEAR_END }), cityHandles = () => ({ from: BANDS.indexOf(state.cityFrom), to: state.cityTo ? BANDS.indexOf(state.cityTo) : BANDS.length });
+const citySizes = () => { const { from, to } = cityHandles(); return { from: bandStarts[from], to: bandEnds[to - 1] }; };
 function nearInForce() {
-  if (!nearIsSet()) return null; const { from, to } = nearHandles(), sizes = nearSizes(); if (!from && to === NEAR_END) return null;      // any time: nothing is left out
-  return { from, to: to - 1, bands: bandStarts.map((_, band) => band).slice(sizes.first, sizes.last + 1), sizes };
+  if (isComparing() || !regionMap || !regionMap.hasNearCity || !state.nearFrom && !state.nearTo) return null; const { from, to } = nearHandles(), cities = cityHandles();
+  return { from, to: to - 1, bands: BANDS.map((_, band) => band).slice(cities.from, cities.to), sizes: citySizes() };
 }
 const nearMark = (near) => (near ? "|near " + near.bands.join() + " " + near.from + "-" + near.to : "");
 const nearMinutes = ({ from, to }) => (!from ? "up to " + 5 * (to + 1) + " min" : to === NEAR_LAST ? "more than " + 5 * from + " min" : 5 * from + "–" + 5 * (to + 1) + " min");
 const nearWords = (near) => nearMinutes(near) + " from a " + cityOf(near.sizes);
 // On the card while the slider is set, also for a grey tile.
+const cityLinesOf = (tile) => [...new Set([townLineOf(tile), nearLineOf(tile)].filter(Boolean))].join("<br>");
 function nearLineOf(tile) {
   const near = nearInForce(), step = near && regionMap.nearAt(tile); if (!near || step === undefined) return ""; const town = regionMap.sizeOf(tile); if (town >= near.sizes.from && town <= near.sizes.to) return townLineOf(tile, true);
   return "Nearest " + cityOf(near.sizes) + ": " + (step === NEAR_LAST ? "over 120 min by public transport, or no connection" : (step ? 5 * step + "–" : "up to ") + 5 * (step + 1) + " min by public transport");
 }
-const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 function renderNearCity() {
-  const box = element("nearBox"); box.hidden = !regionMap.hasNearCity;
-  const track = element("nearTrack"), [lower, upper] = track.querySelectorAll("input"), now = nearInForce(), isSet = nearIsSet(), { from, to } = isSet ? nearHandles() : { from: 0, to: 0 }, isOff = isComparing() || !wantedJobs().length || !nearCanBeSet();
-  prepareTrack(track); lower.disabled = upper.disabled = isOff; track.classList.toggle("isOff", isOff);
-  setTrack(track, from, to, NEAR_END, from ? "more than " + 5 * from + " minutes" : "from the city itself", !to ? "the city itself" : to === NEAR_END ? "any time" : "up to " + 5 * to + " minutes");
-  element("nearValue").textContent = !isSet ? "In the city itself" : !now ? "Any time by public transport" : regionMap.state.nearFailed ? "could not be loaded" : capital(nearMinutes(now)) + " by public transport";
-  const { from: least, to: most } = sizesSet(), hasSize = least || most < TOWN_STEPS.length;
-  writeText(element("nearNote"), isSet ? "By day. Looks farther where bus times are missing." : !hasSize ? "Choose a size first, then how far from it." : !least ? "Under 500 people counts as open country." : "The city itself and suburbs that have grown together with it.");
-  lower.oninput = upper.oninput = (event) => {
-    const low = Number(lower.value), high = Number(upper.value), isLower = event.target === lower, first = isLower ? Math.max(0, Math.min(low, high - 1)) : low, end = isLower ? high : low ? Math.max(high, low + 1) : high;
-    takeNear(5 * first, 5 * end); regionMap.retryNear(); regionMap.retryTowns(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter();
+  const box = element("nearBox"); box.hidden = element("filterGuide").hidden = !regionMap.hasNearCity; if (box.hidden) return;
+  const now = nearInForce(), isOff = isComparing() || !wantedJobs().length, changed = () => { regionMap.retryNear(); regionMap.retryTowns(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter(); };
+  const slider = (key, last, { from, to }, words, take) => {
+    const track = element(key + "Track"), [lower, upper] = track.querySelectorAll("input"); prepareTrack(track); lower.disabled = upper.disabled = isOff; track.classList.toggle("isOff", isOff); setTrack(track, from, to, last, ...words);
+    lower.oninput = upper.oninput = (event) => { const low = Number(lower.value), high = Number(upper.value), isLower = event.target === lower; take(isLower ? Math.max(0, Math.min(low, high - 1)) : low, isLower ? high : Math.max(high, low + 1)); changed(); };
   };
+  const time = nearHandles(), cities = cityHandles();
+  slider("near", NEAR_END, time, [time.from ? "more than " + 5 * time.from + " minutes" : "from the city itself", time.to === NEAR_END ? "any time" : "up to " + 5 * time.to + " minutes"], (from, to) => takeNear(5 * from, to === NEAR_END ? 0 : 5 * to));
+  slider("city", BANDS.length, cities, ["from " + BANDS[cities.from].toLocaleString("en") + " people", state.cityTo ? "under " + state.cityTo.toLocaleString("en") + " people" : "the largest cities"], (from, to) => { state.cityFrom = BANDS[from]; state.cityTo = BANDS[to] || 0; });
+  element("nearValue").textContent = !now ? "any time" : regionMap.state.nearFailed ? "could not be loaded" : nearMinutes(now); element("cityValue").textContent = townsBesideName(citySizes());
 }
 // On the card while the filter is on, also for a grey tile: as which town the spot counts, and why. The names come with the first such tap.
 let townNames = null;
@@ -2610,13 +2612,12 @@ function townLineOf(tile, isWanted = Boolean(townsInForce())) {
 }
 function renderTownSizes() {
   const section = element("townSection"); section.hidden = !regionMap; if (section.hidden) return; renderNearCity();
-  const near = nearIsSet() && nearSizes(), track = element("townTrack"), [lower, upper] = track.querySelectorAll("input"), last = TOWN_STEPS.length, now = near || townsInForce(), { from, to } = now || { from: 0, to: last }, isOff = isComparing() || !wantedJobs().length;
+  const track = element("townTrack"), [lower, upper] = track.querySelectorAll("input"), last = TOWN_STEPS.length, now = townsInForce(), { from, to } = now || { from: 0, to: last }, isOff = isComparing() || !wantedJobs().length;
   prepareTrack(track); lower.disabled = upper.disabled = isOff; track.classList.toggle("isOff", isOff);
   setTrack(track, from, to, last, from ? "from " + townStep(from - 1) + " people" : "open country", to < last ? "under " + townStep(to) + " people" : "the largest cities");
-  element("townValue").textContent = !now ? "any size" : !near && regionMap.state.townsFailed ? "could not be loaded" : townsBesideName(now);
+  element("townValue").textContent = !now ? "any size" : regionMap.state.townsFailed ? "could not be loaded" : townsBesideName(now);
   lower.oninput = upper.oninput = (event) => {
     const [low, high] = [Number(lower.value), Number(upper.value)]; let fromNow = event.target === lower ? Math.min(low, high) : low, toNow = event.target === lower ? high : Math.max(low, high);
-    if (nearIsSet()) { const isLower = event.target === lower, first = nearestOf(bandStarts, fromNow), end = nearestOf(bandEnds, toNow), start = isLower ? Math.min(first, end) : first; if (fromNow || isLower) fromNow = isLower && fromNow < 2 ? 0 : bandStarts[start]; toNow = bandEnds[Math.max(start, end)]; }
     state.townFrom = fromNow ? TOWN_STEPS[fromNow - 1] : 0; state.townTo = toNow < last ? TOWN_STEPS[toNow] : 0;
     regionMap.retryTowns(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter();
   };
@@ -2636,7 +2637,7 @@ function renderEmptyHint(range) {
   const { smallest, largest } = regionMap.range(), isNowhere = (range.to && smallest >= range.to) || largest < range.from, both = range.from && range.to ? (range.to < 60 ? range.from + " to " + timeText(range.to) : timeText(range.from) + " to " + timeText(range.to)) : "";
   writeText(element("emptyHintText"), "Nothing " + (isNowhere ? "" : "here ") + (both ? "within " + both : range.to ? "within " + timeText(range.to) : "takes " + timeText(range.from) + " or more") + ".");
 }
-function showAllTimes() { state.filterMinutes = state.filterFrom = 0; for (const key of ["residentsFrom", "residentsTo", "townFrom", "townTo", "nearFrom", "nearTo"]) state[key] = 0; for (const place of state.places) delete place.range; setLineBefore([], ""); persist(); setRestColourSoon(); showFilter(); }
+function showAllTimes() { state.filterMinutes = state.filterFrom = 0; for (const key of ["residentsFrom", "residentsTo", "townFrom", "townTo", "nearFrom", "nearTo"]) state[key] = 0; Object.assign(state, { cityFrom: CITY_FROM, cityTo: 0 }); for (const place of state.places) delete place.range; setLineBefore([], ""); persist(); setRestColourSoon(); showFilter(); }
 // The colours of the steps that pass at each position of a slider, and the grey over what does not pass.
 const restOfTrack = () => isNight ? "rgb(56 59 64 / 0.9)" : "rgb(" + partsOfColour(SHOWN_COLOURS[ALL_COLOURS.length]).join(" ") + " / 0.82)";
 function trackOfChoices(choices) {
@@ -2677,7 +2678,7 @@ function renderPlaceRanges() {
 // All filters in words, or "": "within 2 h, Köln within 1 h 30".
 const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
 const rangeSaid = () => rangeInForce() || (!filterSteps() && !isComparing() && (state.filterFrom || state.filterMinutes) ? { from: state.filterFrom, to: state.filterMinutes } : null);      // while the first times are being worked out: as chosen
-const filterWords = () => [[rangeSaid() && rangeText(rangeSaid()), placeRangeWords()].filter(Boolean).join(", "), residentsInForce() && residentsWords(residentsInForce()) + " nearby", townsInForce() && townsWords(townsInForce()), nearInForce() && nearWords(nearInForce())].filter(Boolean).join(" and ");
+const filterWords = (range = rangeInForce()) => [[range && rangeText(range), placeRangeWords()].filter(Boolean).join(", "), residentsInForce() && residentsWords(residentsInForce()) + " nearby", townsInForce() && townsWords(townsInForce()), nearInForce() && nearWords(nearInForce())].filter(Boolean).join(" and ");
 function renderFilter() {
   if (mapTowns) mapTowns.notify();
   renderPictureButton();
@@ -2981,7 +2982,7 @@ const designTowns = {
 };
 function designParts() {
   return { state, element, narrowScreen, roomChanged, askSaved: renderStoredNote, takeAway: openTakeawayBox, print: printPage, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, message: messageNow, away: () => state.awayPlaces, removeAway: (place) => withUndo("Removed " + place.name + ".", () => { state.awayPlaces = state.awayPlaces.filter((one) => one !== place); placesChanged(); }), countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
-    lists: designLists, towns: designTowns, range: rangeSaid, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
+    lists: designLists, towns: designTowns, range: rangeSaid, rangeText, timeText, filterWords: () => filterWords(rangeSaid()), restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
 async function start() {

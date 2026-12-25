@@ -1,4 +1,4 @@
-// The browser check of the first slider of the filter "Near a city of", the size (web/townareas.js, web/townareas.json).
+// The browser check of the filter "Size of the town" (web/townareas.js, web/townareas.json).
 //     node checks/site/town_size_check.js <served folder> <page in it, "" for its root> [folder for pictures]
 // Which town a point belongs to is worked out here once more, against every circle of the file, without the page's own module.
 const playwright = require("playwright"), { serve, address } = require("./serve.js");
@@ -38,11 +38,11 @@ const KNOWN = [["Frankfurt", 8.6821, 50.1109, 10], ["Frankfurt-Höchst, a distri
       await tab.evaluate(() => { document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); }); await settled(number + 1);
     }
     await see(9, [8.7, 50.2]);
-    check(size + ": the filter is there", await tab.evaluate(() => { const section = document.getElementById("townSection"); return !section.hidden && section.querySelector("h2").textContent === "Near a city of" && document.getElementById("townValue").textContent === "any size"; }));
+    check(size + ": the filter is there", await tab.evaluate(() => { const section = document.getElementById("townSection"); return !section.hidden && section.querySelector("h2").textContent === "Size of the town" && document.getElementById("townValue").textContent === "any size"; }));
     check(size + ": nothing of it loaded before its use", !asked.some((one) => /townareas/.test(one)));
     await move("town", "From", 7); await tab.waitForTimeout(3000); await settled(2); const large = await painted(7, 11);
     check(size + ": from 50,000 people, the colours follow the rule", large.grey > 0 && large.grey < large.seen && large.wrong <= large.seen / 200, JSON.stringify(large));
-    const said = await words(); check(size + ": the words", /^50,000 or more$/.test(said.value) && /near a town of 50,000 or more/.test(said.page), said.value);
+    const said = await words(); check(size + ": the words", /^50,000 or more$/.test(said.value) && /in a town of 50,000 or more/.test(said.page), said.value);
     const loaded = asked.filter((one) => /townareas/.test(one)).map((one) => one.split("/").pop()); check(size + ": loaded once", loaded.filter((one) => one.startsWith("townareas.json")).length === 1, loaded.join());
     if (pictures) await tab.screenshot({ path: pictures + "/town-size-" + size + ".png" });
     const known = await tab.evaluate(async (KNOWN) => { const { sizesAt } = await (await import("./townareas.js")).loadTownAreas(); return KNOWN.map(([name, lng, lat, wanted]) => [name, wanted, sizesAt([lat * 1e7], [lng * 1e7])[0]]).filter(([, wanted, own]) => wanted !== own); }, KNOWN); check(size + ": the towns of " + KNOWN.length + " known points", !known.length, known.join("; "));
@@ -60,7 +60,7 @@ const KNOWN = [["Frankfurt", 8.6821, 50.1109, 10], ["Frankfurt-Höchst, a distri
       for (let high = 11; high >= 0; high--) { put(upper, high); for (let low = 0; low <= high; low += 1) { put(lower, low); heights.add(Math.round(row.getBoundingClientRect().height)); } put(lower, 0); } put(upper, old[1]); put(lower, old[0]); return [...heights]; });
     check(size + ": the words never move the slider", places.length === 1 && places[0] > 0, places.join() + " px"); await tab.waitForTimeout(1200);
     // Only open country; and the card says as which town a spot counts, also where it is grey.
-    await move("town", "To", 0); await tab.waitForTimeout(1200); const open = await painted(0, 0); check(size + ": only open country", open.grey > 0 && open.grey < open.seen && open.wrong <= open.seen / 200, JSON.stringify(open)); await move("town", "To", 4);
+    await move("town", "To", 0); await tab.waitForTimeout(1200); const open = await painted(0, 0); check(size + ": only open country", open.grey > 0 && open.grey < open.seen && open.wrong <= open.seen / 200, JSON.stringify(open)); await move("town", "To", 4); if (size === "phone") { await tab.evaluate(() => [...document.querySelectorAll(".nd-tool:not([hidden]) .nd-done")].forEach((one) => one.click())); await tab.waitForTimeout(500); }      // beside an open setting the card is short
     for (const [name, at, wanted] of [["Bad Vilbel", [8.7385, 50.1787], /Bad Vilbel has grown together with Frankfurt.*: counts as a city of 500,000–1 million people/], ["Hanau", [8.9169, 50.1342], /In Hanau, 50,000–100,000 people/], ["the woods of the Taunus", [8.51, 50.25], /Open country/]]) {
       await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, at); await tab.waitForTimeout(2500);
       const card = await tab.evaluate(() => document.getElementById("selectionCard").textContent); check(size + ": the card at " + name, wanted.test(card), (card.match(/.*(grown together|Open country|In Hanau|In ).*/) || [card.slice(0, 300).replace(/\n/g, " / ")])[0]);
