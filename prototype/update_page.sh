@@ -44,8 +44,9 @@ if [ ! -d "$checkout/docs/page/$regions" ]; then   # new timetables: no ride may
     *) grep "^    " "$work/rides.txt" || true; echo "Stopped: ${found:-the check of the rides failed}"; exit 1;; esac
 fi
 [ -z "${WITH_HEAD:-}" ] || { unpack "$commit" web head; }
+guard=; if git -C "$checkout" cat-file -e "$commit:web/startguard.js" 2>/dev/null; then git -C "$checkout" show "$commit:web/startguard.js" > "$work/startguard.js"; guard=1; fi
 [ -z "${KEEP_ALSO:-}" ] || git -C "$checkout" show "$KEEP_ALSO:docs/page/files.json" > "$work/keep-also.json"
-python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${KEEP_ALSO:+--keep-also="$work/keep-also.json"} ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"} ${WITH_HEAD:+--head="$work/head/web"}
+python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${guard:+--guard="$work/startguard.js"} ${KEEP_ALSO:+--keep-also="$work/keep-also.json"} ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"} ${WITH_HEAD:+--head="$work/head/web"}
 if [ -n "${WITH_PRIVACY:-}" ]; then      # the mark of its style sheet stays
   mark=$(grep -oE 'notice\.css\?v=[0-9a-f]+' "$checkout/docs/privacy.html"); git -C "$checkout" show "$commit:web/privacy.html" | sed "s/\"notice\.css\"/\"$mark\"/" > "$work/privacy.html"; [ "$(grep -c "$mark" "$work/privacy.html")" = 1 ]
   cp --remove-destination "$work/privacy.html" "$work/new/privacy.html"; diff "$checkout/docs/privacy.html" "$work/new/privacy.html" || true

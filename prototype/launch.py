@@ -142,6 +142,11 @@ for path in packed.rglob("*"):
     if not path.is_file() or str(name) == "index.html" or (len(name.parts) == 1 and path.suffix == ".js"): continue
     place = target / PAGE / name; place.parent.mkdir(parents=True, exist_ok=True); place.unlink(missing_ok=True); os.link(path, place); files.append(str(name))
 scripts = {path.name: path.read_text().replace("travel-times-trial-", "travel-times-") for path in sorted(packed.glob("*.js"))}
+# --guard=<web/startguard.js>: the net for browsers that end the page, with a careful second start. It must be the first script and stand in the page itself; the packed copy has the storage names of a trial page.
+guard = next((pathlib.Path(one.split("=", 1)[1]).read_text() for one in sys.argv if one.startswith("--guard=")), "")
+if "startguard.js" in scripts and not guard: sys.exit("The page starts with web/startguard.js: --guard is missing")
+if guard and ("</script" in guard or "travel-times-trial-" in guard or "germany-travel-times-v1" not in guard): sys.exit("web/startguard.js has changed")
+scripts.pop("startguard.js", None)
 style, front = (packed / "style.css").read_text(), (packed / "index.html").read_text()
 if "germany-travel-times-v1" in "".join(scripts.values()): sys.exit("The new page uses the storage of the present one")
 # Every German timetable after this one holds lines from other files, first the MVV's own, whose licence (CC BY) asks for the credit: no update without it.
@@ -152,7 +157,7 @@ if isNewGermany:                                   # Germany's credits come from
     ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/mapview.js").read_text())
     if not ours or MVV not in ours[0]: sys.exit("web/mapview.js does not credit the MVV")
     scripts["mapview.js"] = replaced(scripts["mapview.js"], line, lambda found: ours[0], 1)
-stamp = hashlib.sha256("".join([*scripts.values(), style, front, pathlib.Path(__file__).read_text()]).encode()).hexdigest()[:10]
+stamp = hashlib.sha256("".join([*scripts.values(), guard, style, front, pathlib.Path(__file__).read_text()]).encode()).hexdigest()[:10]
 own = f"-{stamp}" if update else ""                # main.js keeps its name: an open page looks for it in index.html to see whether the site has changed
 for name, text in scripts.items():
     text = re.sub(r'((?:from\s+|import\(\s*|import\s+)"\./[A-Za-z0-9_-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
@@ -195,9 +200,10 @@ GO_ON = """  // A view with "D-Ticket only" opens on the previous version of the
   function goOn() { if (/(^|[#&])ticket=deutschlandticket(&|$)/.test(location.hash)) location.replace("classic/" + location.search + location.hash); }
   goOn(); addEventListener("hashchange", goOn);
 """
-START = """<script>
+waitsForWebKit = "isWebKit = " in present and "--with-webkit" not in sys.argv
+START = (f"<script>\n{guard.rstrip()}\n</script>\n" if guard and not waitsForWebKit else "") + """<script>
 (function () {
-""" + (WEBKIT if "isWebKit" in present and "--with-webkit" not in sys.argv else NET) + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
+""" + (WEBKIT if waitsForWebKit else "" if guard else NET) + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
   try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
 })();
 </script>
