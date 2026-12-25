@@ -1,5 +1,5 @@
-// Trial "newdesign": the trip picker of the new page, as in the agreed model. Tabs Leave at and Arrive by, "Now", the kind of day, one row of hours to turn, one slider for the time
-// range, parts of the day as signs, single hours. It takes and gives the same as tripPicker of when.js and changes nothing by itself.
+// The trip picker. Tabs Leave at and Arrive by, "Now", the kind of day, one row of hours to turn, one slider for the time
+// range, parts of the day as signs, single hours. It changes nothing by itself.
 import { START_HOURS, WHEN_DAYPARTS, aroundOf, hoursAround, hoursInLine, sameHours, stretchesOf, whenInWords } from "./when.js";
 const HOURS = 24, WHOLE = 12, clock = (hour) => (hour % HOURS) + ":00", lastMinute = ({ from, length }) => (from + length - 1) % HOURS + ":59";
 const DAY_WORDS = { weekday: "Monday to Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };

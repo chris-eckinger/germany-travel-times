@@ -1,4 +1,4 @@
-// Trial "newdesign", the line "Where from?": the places with the name of their list on top, all lists behind it, and saving one, everything inside the panel (drawing: part 2 of the design page).
+// The line "Where from?": the places with the name of their list on top, all lists behind it, and saving one, everything inside the panel (drawing: part 2 of the design page).
 // page.lists: what main.js lends (designLists). A tap on a place's name shows it alone; its weight opens name, weight and "Show on the map".
 const make = (tag, className = "", text = "") => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
 const button = (text, act, className = "") => { const one = make("button", className, text); one.type = "button"; one.onclick = act; return one; };

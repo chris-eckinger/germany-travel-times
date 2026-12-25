@@ -1,9 +1,9 @@
-/* Trial "newdesign" (newdesign.js): loaded only while it is on; the looks are those of the agreed model. Phones: panel from below, legend on it. Laptops: a bar on the left. */
+/* The frame around the map (newdesign.js). Phones: panel from below, legend on it. Laptops: a bar on the left. */
 .newDesign { --side-width: 318px; --nd-covered: 0px; --nd-line: #e7e5de; --nd-edge: #dcdad3; --nd-soft: #52514e; --nd-tab: #e6e5e1; --nd-lit: #dfeafa; --nd-card: #fff; }
 .newDesign.night { --nd-line: #383b40; --nd-edge: #4a4e54; --nd-soft: #b9b7b0; --nd-tab: #33373c; --nd-lit: #26384f; --nd-card: #26292d; --nd-blue: var(--accent); --link: var(--accent); }
 .newDesign.night :is(.whenDays, .whenPresets, .whenSpreads) button.on, .newDesign.night .whenRoll .middle, .newDesign.night .hourButtons button.on { background: #2f6db8; border-color: #2f6db8; } .newDesign.night .whenSheet .whenPresets button:is(.on, .isNamed) { background: var(--surface); }
 .newDesign.night #finderNote { border: 1px solid var(--nd-edge); }
-.newDesign :is(#panelHeader, #panelBody, #meetingHint, #placesHint, #levelHint, #legendGrey, .placeBadge, #weightsHint, #listsRow, #aloneSwitch, .maplibregl-ctrl-attrib) { display: none; }
+.newDesign :is(#panelHeader, #panelBody, #placesHint, #legendGrey, .placeBadge, .maplibregl-ctrl-attrib) { display: none; }
 .newDesign button { letter-spacing: -0.01em; }
 
 /* Search */
@@ -38,7 +38,7 @@
 .nd-moreRows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; } .nd-moreRows[hidden] { display: none; } .nd-moreRow { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 5px 12px; border: 1px solid var(--nd-line); border-radius: 10px; background: var(--nd-card); color: var(--ink); text-align: left; } .nd-moreRow[hidden] { display: none; }
 .nd-moreRow span { flex: 1; min-width: 0; } .nd-moreRow b { display: block; font-size: 14.5px; line-height: 1.25; font-weight: 650; } .nd-moreRow small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--nd-soft); } .nd-moreRow i { flex: none; font-style: normal; font-size: 20px; line-height: 1; color: var(--accent); }
 .newDesign .nd-tool[data-tool="more"] .nd-end { justify-content: space-between; } .nd-tool[data-tool="more"] .nd-end .nd-done { margin-left: auto; } .newDesign .nd-end .nd-back[hidden] { display: none; } .nd-head h2:focus { outline: none; }
-.newDesign .nd-parts :is(#aboutSection, #trialSection) > h2 { display: none; } .nd-saved p { margin: 0 4px 10px; font-size: 14px; line-height: 1.4; } .nd-saved button { min-height: 40px; border: 1px solid var(--nd-edge); border-radius: 22px; background: var(--nd-card); color: var(--ink); padding: 4px 14px; font-size: 13px; } .nd-saved button[hidden] { display: none; }
+.newDesign .nd-parts #aboutSection > h2 { display: none; } .nd-saved p { margin: 0 4px 10px; font-size: 14px; line-height: 1.4; } .nd-saved button { min-height: 40px; border: 1px solid var(--nd-edge); border-radius: 22px; background: var(--nd-card); color: var(--ink); padding: 4px 14px; font-size: 13px; } .nd-saved button[hidden] { display: none; }
 .nd-many { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .nd-many > * { min-width: 0; } .nd-parts:not(:has(> :not([hidden]))) { display: none; }
 .newDesign .nd-tool section { padding: 0; border: 0; margin: 0; }
 .nd-link { border: 0; background: none; padding: 0; color: #1d5fb2; text-decoration: underline; font: inherit; } .night .nd-link { color: var(--accent); }
@@ -47,7 +47,6 @@
 .newDesign .nd-tool .segments[hidden] { display: none; }
 .newDesign .nd-tool .segments button { flex: 1; border: 0; background: none; border-radius: 8px; min-height: 38px; padding: 2px; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .newDesign .nd-tool .segments button.on { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px #0003; }
-.newDesign .nd-tool #trialSwitches .segments { flex-wrap: wrap; }
 
 /* Places */
 .newDesign #placesList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-height: 226px; overflow-y: auto; overscroll-behavior: contain; margin: 0; } .newDesign #placesList:empty { display: none; }
@@ -67,7 +66,7 @@
 
 /* Which areas? */
 .newDesign .nd-many .filterRow { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; margin: 0 4px; font-size: 14px; } .newDesign .nd-many .filterRow[hidden] { display: none; }
-.newDesign .nd-many .filterRow > span:first-child { font-weight: 700; } .newDesign .nd-many .filterRow > .quietText { text-align: right; order: 1; } .newDesign .nd-many .filterRow > :is(.rangeTrack, #daySlider) { order: 2; grid-column: 1 / -1; min-width: 0; }
+.newDesign .nd-many .filterRow > span:first-child { font-weight: 700; } .newDesign .nd-many .filterRow > .quietText { text-align: right; order: 1; } .newDesign .nd-many .filterRow > .rangeTrack { order: 2; grid-column: 1 / -1; min-width: 0; }
 .newDesign #residentsRow, .newDesign #townRow, .newDesign #nearRow { display: contents; } .newDesign #residentsRow > span:first-child, .newDesign #townRow > span:first-child, .newDesign #nearRow > span:first-child { display: none; } .newDesign #residentsSection:not([hidden]), .newDesign #townSection:not([hidden]), .newDesign #nearBox:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; margin: 0 4px; } .newDesign #residentsSection > .note, .newDesign #townSection > .note, .newDesign #nearBox > .note, .newDesign #residentsTrack, .newDesign #townTrack, .newDesign #nearTrack { grid-column: 1 / -1; min-width: 0; } .newDesign #residentsSection h2, .newDesign #townSection h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: 0; } .newDesign #residentsValue, .newDesign #townValue, .newDesign #nearValue { text-align: right; font-size: 14px; } .newDesign #nearValue { grid-column: 1 / -1; text-align: left; color: var(--ink); }
 .newDesign #residentsSection .note, .newDesign #townSection .note { margin: 0; font-size: 12.5px; }
 /* The distance belongs to the size above it; its note keeps its room, so that nothing below it moves. */
@@ -126,7 +125,7 @@
 }
 @media (max-width: 700px) {
   .newDesign #map { bottom: 0; }
-  .newDesign #finder { right: 0; padding: 12px 10px 0; } .newDesign #finder > :is(#searchResults, #selectionCard, #trialStrip) { margin-right: 46px; }
+  .newDesign #finder { right: 0; padding: 12px 10px 0; } .newDesign #finder > :is(#searchResults, #selectionCard) { margin-right: 46px; }
   .newDesign :is(.nd-field, .nd-more) { border-color: transparent; box-shadow: 0 1px 4px #0003; }
   .newDesign .maplibregl-ctrl-top-right { top: 58px; }
   .newDesign #panel { overflow: visible; max-height: none; padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -3px 14px #0003; }
@@ -139,7 +138,7 @@
   .newDesign #legend { left: 8px; right: 8px; bottom: 100%; width: auto; max-width: none; margin-bottom: 8px; } .newDesign #legendTitle { margin-bottom: 4px; font-size: 12.8px; }
   .nd-credits { right: 0; bottom: calc(100% + 6px); max-width: calc(100vw - 16px); }
   .newDesign #finderNote { top: 66px; left: 50%; max-width: calc(100vw - 116px); }
-  .newDesign #startNote { top: 66px; } .newDesign #trialStrip { bottom: calc(var(--nd-covered) + 8px); }
+  .newDesign #startNote { top: 66px; }
   .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 76px); }
 
   /* While the hours turn only their row stays, and the map is free. */

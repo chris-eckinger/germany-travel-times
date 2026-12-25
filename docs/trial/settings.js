@@ -233,35 +233,6 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 // Ideas that visitors of the trial page can switch on (trials.js; how to add one: trials/HOW-TO-ADD-A-TRIAL.md). Empty: nothing of it is loaded or seen.
 export const ON_TRIAL = [];
-// Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
-//   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
-// key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
-// changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence.
-export const TRIALS = [
-  { key: "newdesign", label: "New design", options: [{ key: "off", label: "Off" }, { key: "on", label: "One sentence in four lines" }], default: "off", restarts: true, look: "The page as one sentence: Where from? When? How? Which areas? Each line opens its setting." },
-  { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are quicker to reach than the land around them carry their minutes. Zoom in for more." },
-  { key: "level", label: "Panel before the first place", options: [{ key: "all", label: "Everything, as now" }, { key: "first", label: "Only what already works" }], default: "all", look: "Open the panel without any place: it only holds what already works." },
-  { key: "tidy", label: "Less at once", options: [{ key: "off", label: "As now" }, { key: "on", label: "Only what the step needs" }], default: "off", look: "Start without places, add one, tap a spot, add a second: only what the step needs is there." },
-  { key: "legendmark", label: "The tapped tile on the colour scale", options: [{ key: "off", label: "As now" }, { key: "on", label: "Its field is framed" }], default: "off", look: "Tap a few spots: the legend frames the colour of each." },
-  { key: "resultmaps", label: "Search results with a small map", options: [{ key: "off", label: "As now" }, { key: "on", label: "Outline and dot" }], default: "off", look: "Search for “Neustadt”: small maps tell places of one name apart." },
-  { key: "day", label: "Slide through the day", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider for the hour of leaving" }], default: "off", look: "Move the slider “Leaving” from morning to night: the map shows the trips that leave in that hour." },
-  { key: "when", label: "Trip picker", options: [{ key: "off", label: "As now" }, { key: "on", label: "One line that opens a picker" }], default: "off", look: "Turn the hours, or press “Evening”: the map shows the trips that set off then. The shaded hours count." },
-  { key: "whenplace", label: "Trip picker on a laptop", options: [{ key: "beside", label: "Beside the panel" }, { key: "inside", label: "In the panel" }], default: "beside", look: "The picker opens in the side panel, under its line, and the map stays free. Turn the hours with the mouse." },
-  { key: "times", label: "Clock times on the card", options: [{ key: "off", label: "Off" }, { key: "on", label: "When to leave, when you are there" }], default: "off", look: "Choose one hour in the trip picker and tap a spot: under each place stand the times of the trip. Tap them for more." },
-  { key: "hear", label: "Hear the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "Quarter hours" }, { key: "halves", label: "Half hours" }, { key: "motion", label: "Fast motion" }], default: "off", look: "Press “Hear the map”, rest on a spot and count the travel time by ear." },
-  { key: "ahead", label: "The other direction at once", options: [{ key: "off", label: "Worked out when asked" }, { key: "on", label: "Worked out in advance" }], default: "off", look: "Leave the finished map alone for a few seconds, then press “→ to the places”: that map is there at once." },
-  // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
-  { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
-  { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
-  { key: "more", label: "“More” on the card", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap a spot, then “More”: good hours, how often a trip leaves, the last trip, the way back and the whole week." },
-  { key: "goodfor", label: "Hours there on a day out", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap a spot, then “More”: with one place the card says how many hours a day out leaves there." },
-  { key: "together", label: "Hours together", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap a town, then “More”: how long all of you can be there together on one day. Tap the line for the reason." },
-  { key: "slow", label: "What makes it slow", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap a spot, then “More”: how much is waiting and walking. “Where does the time go?” follows the trips of the whole day." },
-  { key: "share", label: "Who shares the ride?", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap where you want to meet, then “More” and “Who shares the ride?”: who sits in the same train, and from where." },
-  { key: "end", label: "Heading back at", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Tap where you meet, then “More” and this question: a few minutes can save half an hour on the way home." },
-  { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "With seven places or more, tap a town and press “More”: all four kinds of day for the whole list." },
-];
 export const CHANGE_TIMES = [{ key: "usual", label: "" }, { key: "longer", label: "15 more minutes for each change" }];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

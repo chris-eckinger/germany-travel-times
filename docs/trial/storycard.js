@@ -1,6 +1,6 @@
-// The card of a chosen spot in the new design. In short: the time, one bar for each place, fairness. Behind "More" the four parts of one round trip, always open and the same for any
+// The card of a chosen spot. In short: the time, one bar for each place, fairness. Behind "More" the four parts of one round trip, always open and the same for any
 // number of places: the way here, the time here, the way back, other days. The single trips come from one search from the spot (spottrips.js), the other days from listweek.js.
-// Loaded with the new design only. page: what main.js hands over (storyParts); it is asked anew at every drawing.
+// page: what main.js hands over (storyParts); it is asked anew at every drawing.
 import { colourOf, minutesOfTile, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { shortStretch, tripsThatCount } from "./cardtimes.js";
 import { goodHours, hoursAreClear } from "./day_hours.js";

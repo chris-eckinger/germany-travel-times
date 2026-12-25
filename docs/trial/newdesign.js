@@ -1,4 +1,4 @@
-// Trial "newdesign": the page as one sentence in four lines, each of which opens its setting: Where from? When? How? Which areas? Loaded only while the trial is on (main.js: start).
+// The page as one sentence in four lines, each of which opens its setting: Where from? When? How? Which areas?
 // It takes the elements of the page as they are, with all they do, and puts them under the line they belong to; what it draws itself is the frame, the words of the lines, the small state
 // of the phone, the "i" with the sources and the list of gaps. page: what main.js hands over (designParts). The looks are in newdesign.css.
 import { tripPicker, hoursInLine, PRESETS } from "./newpicker.js";
@@ -24,11 +24,8 @@ const make = (tag, className = "", text = "") => { const one = document.createEl
 const button = (text, act, className = "") => { const one = make("button", className, text); one.type = "button"; one.onclick = act; return one; };
 const write = (one, text) => { if (one.textContent !== text) one.textContent = text; };
 
-export async function createDesign(page) {
+export function createDesign(page) {
   const { state, element, narrowScreen } = page, root = document.documentElement, panel = element("panel"), legend = element("legend");
-  const style = Object.assign(make("link"), { rel: "stylesheet", href: new URL("newdesign.css", import.meta.url).href });
-  await new Promise((resolve) => { style.onload = style.onerror = resolve; document.head.append(style); });
-  root.classList.add("newDesign");
 
   let open = "", isSmall = false, sourcesStand = true, whenView = null, picker = null, hadPlaces = false, busyTimer = 0, part = "", closer = null;
   const lowScreen = matchMedia("(max-height: 500px) and (min-width: 701px)"), smallField = matchMedia("(max-width: 359.9px), (max-height: 500px)");      // low: a phone held sideways, with the bar on the left
@@ -46,21 +43,21 @@ export async function createDesign(page) {
   const howFoot = foot(), showFoot = foot();
   const removeAll = element("placesClear"), who = tool("who"), [whoTitle, whoHint] = who.firstChild.children; removeAll.textContent = "Remove all";
   const lists = createListPanel(page, { head: whoTitle, hint: whoHint, above: ["directionSwitch", "heldBackNote", "awayNote"].map(element), placesList: element("placesList"), removeAll, copyLink: element("listLink"), close: () => show(""), addPlace: () => { if (isPhone()) show(""); element("searchInput").focus(); }, measure: () => measure() }); who.append(lists.box);
-  // The box to tick of the present page, as a button.
+  // The box to tick, as a button.
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
-  const when = tool("when", element("kindOfDaySwitch"), element("holidayNote"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
+  const when = tool("when", element("holidayNote"), element("whenBox")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
-  areas.append(travel, element("dayRow"), element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
+  areas.append(travel, element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
 
   // Behind "⋯": what is rarely needed, as rows with a line of explanation. Each opens in the same place, with the way back at the foot. A row is there only while its part has something to show.
-  // The countries, the calculations with their seconds and the list of towns are not moved here: they stay out of sight in the present panel.
+  // The countries, the calculations with their seconds and the list of towns are not moved here: they stay out of sight in the panel of index.html.
   const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), saved = make("div", "nd-saved"), savedText = make("p"), savedDelete = element("storedDelete"), gaps = make("div", "nd-gaps"), posterNote = make("p", "nd-partNote"), pictureHome = make("div"), about = make("div");
   saved.append(savedText, savedDelete); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); posterNote.setAttribute("role", "status"); about.append(legal, element("aboutSection"));
   const parts = {
     picture: ["Save as picture", "The map with your places and the colours", pictureHome], print: ["Print", "One page: map, places, settings", null, () => { show(""); page.print(); }],
     poster: ["Poster or 3D print", "Files for a print shop or a 3D printer", null, () => page.takeAway({ note: posterNote, onOpen: () => show(""), onClose: () => more.focus({ preventScroll: true }) })],
     hear: ["Hear the map", "The travel time as notes of a harp", element("hearRow")], gaps: ["How good are the times?", "What is missing, country by country", gaps], about: ["Sources and about", "Timetables, maps, legal notice, privacy", about],
-    stored: ["Saved results", "So your places open faster next time", saved], trials: ["Trials", "What is being tried out", element("trialSection")] }, partRows = {}, partBoxes = {};
+    stored: ["Saved results", "So your places open faster next time", saved], trials: ["Trials", "What is being tried out", make("div")] }, partRows = {}, partBoxes = {};
   const rest = make("div", "nd-moreRows"), partArea = make("div", "nd-parts"), moreFoot = foot(), backToMore = button("‹ More", () => openPart(""), "nd-back"), moreTool = tool("more", rest, partArea, moreFoot.row), [moreTitle, moreHint] = moreTool.firstChild.children; moreTitle.tabIndex = -1; moreFoot.said.replaceWith(backToMore);
   for (const [key, [name, line, content, act]] of Object.entries(parts)) {
     const row = partRows[key] = button("", act || (() => openPart(key)), "nd-moreRow"), words = make("span"), arrow = make("i", "", "›"); arrow.setAttribute("aria-hidden", "true"); words.append(make("b", "", name), make("small", "", line)); row.append(words, arrow); rest.append(row);
@@ -74,7 +71,7 @@ export async function createDesign(page) {
     if (open === "more" && before !== part) { if (!isPhone()) moreTool.scrollIntoView({ block: "nearest" }); (part ? moreTitle : partRows[before]).focus({ preventScroll: true }); }
   }
   // What is hidden inside has nothing to show: no picture without a place, no trials on the page for everyone.
-  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !places().length; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = !hasTrials && element("trialSection").hidden; if (part && partRows[part].hidden) openPart(""); }
+  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !places().length; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = !hasTrials; if (part && partRows[part].hidden) openPart(""); }
   function drawSaved(count, isKept) {
     savedText.textContent = !isKept ? "This browser keeps no results between visits: its storage is switched off or not available." : !count ? "No results are kept in this browser yet. They come by themselves, so your places open faster next time." : count === 1 ? "1 result is kept in this browser, so your place opens at once next time. Nobody else can see it." : count + " results are kept in this browser, so your places open at once next time. Nobody else can see them.";
     savedDelete.hidden = !count; savedDelete.textContent = count === 1 ? "Delete it" : "Delete all " + count;
@@ -108,7 +105,7 @@ export async function createDesign(page) {
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (before === "who") lists.close(); if (key === "more" || before === "more") openPart(""); if (key) noteIsRead();
+    const before = open; open = key; if (before === "who") lists.close(); if (key === "more" || before === "more") openPart(""); 
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
     more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open));
@@ -133,11 +130,9 @@ export async function createDesign(page) {
   // A card of a spot, from the map or the search, needs the room.
   new MutationObserver(() => { if (!open && !element("selectionCard").hidden) makeSmall(true); }).observe(element("selectionCard"), { attributes: true, attributeFilter: ["hidden"] });
   let watchedMap = null; const watchMap = () => { const map = page.map(); if (!map || map === watchedMap) return; watchedMap = map; map.on("dragstart", () => mapTouched(false)); map.on("moveend", drawLand); };
-  // On a phone the note of the trial goes once the visitor does something: it covers a third of the map.
-  const noteIsRead = () => { if (isPhone()) page.noteIsRead(); }; element("searchInput").addEventListener("input", noteIsRead);
-  // On a very small phone the lines give way, so that places have room between search and legend.
+    // On a very small phone the lines give way, so that places have room between search and legend.
   function makeRoom() { if (isPhone() && !open && freeUntil() - element("finder").getBoundingClientRect().bottom < 200) makeSmall(true); }
-  function mapTouched() { noteIsRead(); standSources(false); if (!open) makeSmall(true); }
+  function mapTouched() { standSources(false); if (!open) makeSmall(true); }
 
   // ---- Words
   const dayNow = () => KINDS_OF_DAY.find(({ key }) => key === state.kindOfDay).label, preset = () => (whenView && !whenView.isOwn && !whenView.isArriving ? PRESETS.find(({ hours }) => sameHours(hours, whenView.hours)) : null);
@@ -172,7 +167,6 @@ export async function createDesign(page) {
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
     change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
     write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
-    const opening = document.getElementById("openUpRow"); if (opening && !areas.contains(opening)) areas.append(opening);      // a trial of its own
     const text = page.hasTimes() && page.isPlain() ? greyWords() : ""; grey.hidden = !text; if (text) { write(greyText, "Grey: " + text + "."); greyField.style.background = page.restColour(); }
     // A calculation that takes no time says nothing: the legend would only jump.
     const isBusy = has && document.body.dataset.busy === "yes", message = page.message(); drawTold(message); running.hidden = !(isBusy && open && isPhone()); if (!isBusy) { clearTimeout(busyTimer); busyTimer = 0; busy.hidden = true; } else if (busy.hidden && !busyTimer) busyTimer = setTimeout(() => { busy.hidden = false; busyTimer = 0; }, BUSY_SHOWS_AFTER);
