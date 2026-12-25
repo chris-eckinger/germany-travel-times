@@ -39,8 +39,8 @@ export async function startWithoutSets(countryIndex, keys, view) {
   location.reload(); return true;
 }
 
-// Adds the summits (summits.json) to the index, in the page and in every worker alike: a class "s" of the regions that have any.
-export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: found.file, summits: list }); index.summitsOfSets = found.sets; }
+// Adds the tiles of the towns (towntiles.json, prototype/town_tiles.mjs) to the index, in the page and in every worker alike: a class "s" of the regions that have any.
+export function joinTowns(index, found) { for (const [region, count] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: found.file, towns: count }); index.townsOfSets = found.sets; }
 
 // Adds the sets to the index, in the page and in every worker alike. Only once: a worker that begins late, or again, gets the page's index with the sets
 // already in it and then the sets as well. Added twice, tiles would name stations without times, and the engine would read beyond its lists.
@@ -65,8 +65,8 @@ export async function withSetWalks(index, region, name, block, needs, containerO
   const starts = []; let before = 0; for (const need of needs) { starts.push(before); before += index.regions[need].stations; }
   const localOf = (station) => { for (let at = needs.length - 1; at >= 0; at--) { const { firstStation, stations } = index.regions[needs[at]]; if (station >= firstStation && station < firstStation + stations) return starts[at] + station - firstStation; } throw new Error("The files of a set do not belong together"); };
   for (const { firstStation, coarse, file, classes } of setWalks) {
-    const ofSummits = name === "s" && index.summitsOfSets[coarse]; if (name === "s" ? !ofSummits || !ofSummits.cells.includes(index.regions[region].cell) : !classes.includes(name)) continue;
-    const bytes = await unpackStream(await containerOf(ofSummits ? ofSummits.file : name === "a" ? coarse : file), name === "a" || ofSummits ? index.regions[region].cell : name);
+    const ofTowns = name === "s" && index.townsOfSets[coarse]; if (name === "s" ? !ofTowns || !ofTowns.cells.includes(index.regions[region].cell) : !classes.includes(name)) continue;
+    const bytes = await unpackStream(await containerOf(ofTowns ? ofTowns.file : name === "a" ? coarse : file), name === "a" || ofTowns ? index.regions[region].cell : name);
     let at = 0; const read = (count, planes) => { const values = new Int32Array(count); for (let plane = 0; plane < planes; plane++, at += count) for (let one = 0; one < count; one++) values[one] |= bytes[at + one] << 8 * plane; return values; };
     const [tileCount, entryCount] = read(2, 4), steps = read(tileCount, 3), counts = read(tileCount, 1), stations = read(entryCount, 3), seconds = read(entryCount, 3);
     for (let one = 0, tile = 0, entry = 0; one < tileCount; one++) {

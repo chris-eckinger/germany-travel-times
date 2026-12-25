@@ -15,8 +15,8 @@ const LOCATION = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" st
 const BLACK_I = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.500" fill="#0b0b0b"/><path d="M10 9v5M10 5.800v.1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg>';
 const sign = (key) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + SIGNS[key] + "</svg>";
 const LINES = ["who", "when", "how", "show"];
-const HEADINGS = { who: "Where from?", when: "When?", how: "How?", show: "Which areas?", more: "More" };
-const HINTS = { who: "Add a place here, or tap the map.", show: "The rest of the map turns grey.", more: "What you rarely need." };
+const HEADINGS = { who: "Where from?", when: "When?", how: "How?", show: "Which areas?", more: "More", towns: "Towns" };
+const HINTS = { who: "Add a place here, or tap the map.", show: "The rest of the map turns grey.", more: "What you rarely need.", towns: "Every town in colour on the whole map, the quickest first." };
 const SOURCES_STAND = 5000, BUSY_SHOWS_AFTER = 400, PULL = 24, LONGEST_NAMES = 34, LONGEST_ANSWER = 14, NARROW = 360;
 // Countries where whole kinds of transport are missing, so that a sentence stands in the legend while the middle of the map lies there (coverage.js has the sentences).
 const WIDE_GAPS = ["slovakia", "romania", "iceland", "spain"];
@@ -78,15 +78,29 @@ export function createDesign(page) {
     savedDelete.hidden = !count; savedDelete.textContent = count === 1 ? "Delete it" : "Delete all " + count;
   }
 
+  // The list of towns (townpanel.js): the way in is the last line of the legend; a town opens its card, with the way back in its head.
+  const townBox = make("div", "nd-towns"), townsLine = button("", () => (open === "towns" ? show("") : openTowns()), "nd-townsLine"), townBack = button("‹ Towns", backToTowns, "nd-townBack"); let townPanel = null, isAway = false, comesFromTowns = false;
+  const townFoot = foot(); townFoot.said.remove(); townFoot.row.classList.add("nt-end"); tool("towns", townBox, townFoot.row); townsLine.append(make("span", "", "Towns as a list"), make("i", "", "›")); townsLine.hidden = townBack.hidden = true; townsLine.setAttribute("aria-expanded", "false"); townsLine.setAttribute("aria-controls", "nd-towns"); townBack.setAttribute("aria-label", "Back to the list of towns"); element("selectionName").before(townBack);
+  async function openTowns() {
+    leaveTowns(); page.towns.leaveCard(); show("towns"); if (!townPanel) { townBox.textContent = "Loading the towns…"; try { townPanel = await page.towns.panel(townBox, townFoot.row, goToTown); townBox.firstChild.remove(); } catch (error) { console.error(error); townBox.textContent = "The towns did not load. Close this and open it again."; return; } }
+    if (open === "towns") townPanel.open();
+  }
+  const fillsBar = (key) => key === "more" || key === "towns", leavesTowns = () => { if (townPanel && !townPanel.isAway()) townPanel.close(); };      // in the wide bar these two stand in place of the settings
+  function goToTown(town) { isAway = comesFromTowns = true; show("", true); makeSmall(true); page.towns.goTo(town).finally(() => { comesFromTowns = false; if (element("selectionCard").hidden) leaveTowns(); }); }
+  function leaveTowns() { if (!isAway) return; isAway = false; townBack.hidden = true; if (townPanel) { townPanel.forget(); if (open !== "towns") townPanel.close(); } }
+  function backToTowns() { isAway = false; townBack.hidden = true; page.towns.leaveCard(); show("towns"); townPanel.open(); townPanel.comeBack(); }
+  // The card shows another spot, or none: there is no way back any more.
+  function cardDrawn(isFromTowns) { if (isFromTowns && isAway) townBack.hidden = false; else if (!comesFromTowns) leaveTowns(); }
+
   const grab = button("", () => makeSmall(!isSmall), "nd-grab"); grab.append(make("i"));
   const first = button("", () => element("searchInput").focus(), "nd-zero"); first.innerHTML = sign("who") + "<span><b>Where from?</b>Search, or tap the map, to add your first place</span>";
   const firstRow = make("div", "nd-chips nd-first"); firstRow.append(button("Open a list", () => { show("who"); lists.go("lists"); measure(); }));
   const cols = make("div", "nd-cols"); for (const key of LINES) { const one = button("", () => show(key)), answer = make("b"); one.innerHTML = sign(key); one.append(make("small", "", HEADINGS[key]), answer); cols.append(one); small[key] = answer; }
-  box.append(moreTool, grab, first, firstRow); for (const key of LINES) box.append(lineOf(key), tools[key]); box.append(cols);
+  box.append(moreTool, tools.towns, grab, first, firstRow); for (const key of LINES) box.append(lineOf(key), tools[key]); box.append(cols);
 
   // ---- The legend: one message under the colours, what is grey, and the "i"
   const busy = make("div", "nd-busy"), told = make("div", "nd-told"), toldText = make("span"), toldStrong = make("b"), toldMore = make("span"), toldButton = button("", () => { const now = page.message(); if (now && now.run) { toldButton.disabled = true; now.run(); setTimeout(() => { toldButton.disabled = false; }, 1500); } }, "nd-ring"), running = make("div", "nd-running"), grey = make("div", "nd-grey"), greyField = make("i"), greyText = make("span"), land = make("div", "nd-land"), credits = make("div", "nd-credits"), creditText = make("div"), info = button("", () => standSources(!sourcesStand), "nd-i");
-  legend.append(grey, busy, land, credits); credits.append(creditText, info); busy.hidden = grey.hidden = land.hidden = true; told.setAttribute("role", "status"); toldText.append(toldStrong, " ", toldMore); told.append(toldText, toldButton); told.hidden = true; busy.before(told); busy.append(element("statusLine"), element("progressBar")); running.append(make("i")); running.setAttribute("role", "progressbar"); running.setAttribute("aria-label", "Calculating"); running.hidden = true; panel.prepend(running); grey.append(greyField, greyText);
+  legend.append(grey, busy, land, townsLine, credits); credits.append(creditText, info); busy.hidden = grey.hidden = land.hidden = true; told.setAttribute("role", "status"); toldText.append(toldStrong, " ", toldMore); told.append(toldText, toldButton); told.hidden = true; busy.before(told); busy.append(element("statusLine"), element("progressBar")); running.append(make("i")); running.setAttribute("role", "progressbar"); running.setAttribute("aria-label", "Calculating"); running.hidden = true; panel.prepend(running); grey.append(greyField, greyText);
   info.innerHTML = BLACK_I; info.setAttribute("aria-label", "Sources"); creditText.append(make("div", "", "Door to door, with walking and waiting."), element("legendCredits")); element("creditsButton").textContent = "all sources";
   function standSources(isWanted) { sourcesStand = isWanted; credits.classList.toggle("isFolded", !sourcesStand); info.setAttribute("aria-expanded", String(sourcesStand)); }
   standSources(true); setTimeout(() => standSources(false), SOURCES_STAND);
@@ -99,7 +113,7 @@ export function createDesign(page) {
   function settleBar() {
     const wide = isWide(); root.classList.toggle("nd-wide", wide); if (wide === wasWide) return; wasWide = wide;
     if (wide) { whoHint.after(turnAround); how.querySelector(".nd-head").append(changeRow); } else { direct.before(turnAround); howFoot.row.before(changeRow); }
-    if (open !== "more") { open = ""; root.classList.remove("nd-open"); lists.close(); } for (const key of LINES) { tools[key].hidden = !wide || open === "more"; lines[key].one.classList.remove("on"); lines[key].one.setAttribute("aria-expanded", "false"); write(lines[key].arrow, "▼"); }
+    if (!fillsBar(open)) { open = ""; root.classList.remove("nd-open"); lists.close(); } for (const key of LINES) { tools[key].hidden = !wide || fillsBar(open); lines[key].one.classList.remove("on"); lines[key].one.setAttribute("aria-expanded", "false"); write(lines[key].arrow, "▼"); }
     if (picker) { if (wide) picker.open(true); else picker.close(true); }
   }
   function settle() {
@@ -116,15 +130,15 @@ export function createDesign(page) {
 
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
-    if (isWide() && key !== "more") {
-      const wasMore = open === "more"; open = ""; if (wasMore) openPart(""); tools.more.hidden = true; for (const name of LINES) tools[name].hidden = false; more.setAttribute("aria-expanded", "false"); root.classList.remove("nd-open");
+    if (isWide() && !fillsBar(key)) {
+      const wasMore = open === "more"; if (open === "towns") leavesTowns(); open = ""; tools.towns.hidden = true; root.classList.remove("nd-listsTowns"); townsLine.setAttribute("aria-expanded", "false"); if (wasMore) openPart(""); tools.more.hidden = true; for (const name of LINES) tools[name].hidden = false; more.setAttribute("aria-expanded", "false"); root.classList.remove("nd-open");
       if (key) tools[key].scrollIntoView({ block: "nearest" }); else { lists.close(); if (wasMore && !keepsFocus) more.focus({ preventScroll: true }); } draw(); measure(); return;
     }
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (before === "who") lists.close(); if (key === "more" || before === "more") openPart(""); 
+    const before = open; open = key; if (before === "who") lists.close(); if (before === "towns") leavesTowns(); if (key === "more" || before === "more") openPart(""); 
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
-    more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open));
+    more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open)); root.classList.toggle("nd-listsTowns", open === "towns"); townsLine.setAttribute("aria-expanded", String(open === "towns"));
     if (picker && !isWide()) { if (open === "when") picker.open(true); else picker.close(true); }
     if (!open && !keepsFocus) { const back = isPhone() && isSmall && before !== "more" ? cols.children[LINES.indexOf(before)] : (lines[before] || { one: more }).one; if (back && back.checkVisibility()) back.focus({ preventScroll: true }); }
     if (open) { const here = tools[open]; if (isPhone()) here.scrollTop = 0; else here.scrollIntoView({ block: "nearest" }); }
@@ -179,7 +193,7 @@ export function createDesign(page) {
     watchMap(); const has = places().length > 0; if (!has) isSmall = false; write(showHint, has || !isWide() ? HINTS.show : "Travel time, people nearby, near a city: once you have a place.");
     const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes()); root.classList.toggle("nd-nothing", page.countsNothing());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
-    lists.draw();
+    lists.draw(); townsLine.hidden = !page.towns.canShow(); if (!has && open === "towns") show("", true);
     grab.setAttribute("aria-label", isSmall ? "Show the four lines" : "Make the four lines small");
     change.classList.toggle("on", longer.checked); change.setAttribute("aria-pressed", String(longer.checked));
     write(howFoot.said, [isTicket() && "In Germany only what the Deutschlandticket covers. Abroad all public transport counts, also where the ticket is not valid.", longer.checked && "With longer changes, far trips can come out a little too long."].filter(Boolean).join(" "));
@@ -224,7 +238,7 @@ export function createDesign(page) {
     },
     // trials.js: its line stands at the end of the panel, its list is a part behind "⋯".
     takeTrials(line, list, draw) { drawTrials = draw; hasTrials = true; box.after(line); partBoxes.trials.replaceChildren(list); drawMore(); }, openTrials() { show("more"); openPart("trials"); }, closeAll: () => show("", true),
-    draw, drawSaved, titleEnding, placesDrawn, mapTouched, makeRoom, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
+    draw, whenWords, cardDrawn, backToTowns() { if (!isAway || !townPanel) return false; backToTowns(); return true; }, drawSaved, titleEnding, placesDrawn, mapTouched, makeRoom, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
     // The part of the map that panel and legend cover on a phone; before they are drawn, what they usually do. padding: room around places, given as one number, so that they come to stand in the free part.
     covered: usuallyCovered, padding: (all) => (typeof all !== "number" || !isPhone() ? all : { top: all + 50, bottom: usuallyCovered() + 30, left: Math.min(all, 40), right: Math.min(all, 56) }),
     showSources() { show("more"); openPart("about"); element("aboutFold").open = true; element("creditsText").scrollIntoView({ block: "start" }); element("creditsText").focus({ preventScroll: true }); },
