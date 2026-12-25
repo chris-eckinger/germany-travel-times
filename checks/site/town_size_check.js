@@ -63,7 +63,7 @@ const KNOWN = [["Frankfurt", 8.6821, 50.1109, 10], ["Frankfurt-Höchst, a distri
     await move("town", "To", 0); await tab.waitForTimeout(1200); const open = await painted(0, 0); check(size + ": only open country", open.grey > 0 && open.grey < open.seen && open.wrong <= open.seen / 200, JSON.stringify(open)); await move("town", "To", 4);
     for (const [name, at, wanted] of [["Bad Vilbel", [8.7385, 50.1787], /Bad Vilbel has grown together with Frankfurt.*: counts as a city of 500,000–1 million people/], ["Hanau", [8.9169, 50.1342], /In Hanau, 50,000–100,000 people/], ["the woods of the Taunus", [8.51, 50.25], /Open country/]]) {
       await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, at); await tab.waitForTimeout(2500);
-      const card = await tab.evaluate(() => document.getElementById("selectionCard").innerText); check(size + ": the card at " + name, wanted.test(card), (card.match(/.*(grown together|Open country|In Hanau|In ).*/) || [card.slice(0, 300).replace(/\n/g, " / ")])[0]);
+      const card = await tab.evaluate(() => document.getElementById("selectionCard").textContent); check(size + ": the card at " + name, wanted.test(card), (card.match(/.*(grown together|Open country|In Hanau|In ).*/) || [card.slice(0, 300).replace(/\n/g, " / ")])[0]);
       if (pictures && name === "Bad Vilbel") await tab.screenshot({ path: pictures + "/city-card-" + size + ".png" }); await tab.evaluate(() => document.getElementById("selectionClose").click());
     }
     // Together with the residents nearby, in the picture and in the list of towns.
