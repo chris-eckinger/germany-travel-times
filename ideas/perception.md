@@ -45,7 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 38 | **A bar that counts what is coloured** (section 35) | method, from research on waiting | with the row above it stands still for about 1 s at most instead of 9 to 11 s | built as a trial |
 | 39 | **An uneven beat:** does the map stutter while the page calculates? (section 36) | inspiration, a check | no; the map also fills while it is dragged, 95% after 3.5 instead of 2.4 s | nothing to build |
 | 40 | **How much faster is noticeably faster?** (section 37) | method, from hearing tempo | under about a fifth hardly anybody notices; most trials here are far above | rule of thumb for choosing |
-| 41 | **Hear the map, as an instrument** (section 38) | built, a harp | silent until pressed, no faults on laptop and phone size; the owner has heard the harp, not yet the low note | the owner chose the harp, for everyone; patches/hear-the-map.patch for 4ddf1dd8 |
+| 41 | **Hear the map** (section 38) | built, trial `hear`, three versions | the travel time is counted: plucks for 6 hours, hours, quarters; a program tells every time from the sound alone; no person has tried it | the owner chooses a version |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -1009,7 +1009,7 @@ First colours come as early as before, except with six places on laptop size (0.
 
 The owner said yes to the idea of the medical-imaging session (its section 5k), on condition that it is pleasing and not disrupting. This is a new sound for it, made in the browser: no sound files in the page, no library.
 
-**To listen:** `perception/hear/harp.mp3`, `vibraphone.mp3`, `strings.mp3`, 22 s each, the same path every time: rest in Frankfurt, slowly through the town, out to the north-east and far away, a rest there (silence), then a fast sweep back and across, and home to Frankfurt.
+**The recordings** (no longer here), 22 s each, the same path every time: rest in Frankfurt, slowly through the town, out to the north-east and far away, a rest there (silence), then a fast sweep back and across, and home to Frankfurt.
 
 **How it sounds**
 
@@ -1025,9 +1025,9 @@ The owner said yes to the idea of the medical-imaging session (its section 5k), 
 
 ### The harp, for everyone (24 December)
 
-The owner heard the three and chose the harp, for everyone, "but make it beautiful/pleasing and not too disrupting". The other two are out. `perception/hear/harp.mp3` has the present sound; at second 21 comes the new low note. What is said above about the three sounds and the trial is the record of before.
+The owner heard the three and chose the harp, for everyone, "but make it beautiful/pleasing and not too disrupting". The other two are out. What is said above about the three sounds and the trial is the record of before.
 
-`patches/hear-the-map.patch`, made for 4ddf1dd8, not a trial. "Hear the map" stands under "Show", with its own volume. It is off at every visit. The code (`web/hear.js`) loads only when the button is pressed.
+(Now in the page; replaced by the next part.) Made for 4ddf1dd8, not a trial. "Hear the map" stands under "Show", with its own volume. It is off at every visit. The code (`web/hear.js`) loads only when the button is pressed.
 
 - **Over 24 hours** is now one very low, soft note (A 1), once for each time one comes there. Sea and land without times stay silent. The hint beside the button says so. The hint does not say that tiles still being calculated are silent too.
 - **With the arrow keys**, agreed with the browser session: each step plays the note of the tile whose time is read out, and the hint names the keys.
@@ -1035,6 +1035,40 @@ The owner heard the three and chose the harp, for everyone, "but make it beautif
 **Checked** with other-direction.patch, Chromium, laptop and phone size. On 847d6d21: the new `hear_check.js` (28) and `words_walk_check.js`. On 3f4ca01b, shortly before: `start_walk_check.js` and `for_everyone_check.js`. On c44c3b41: `translated_check.js` (Chrome, laptop). The recording does not clip.
 
 **Not checked:** I cannot hear it; the owner has heard the harp, but not the new low note. On a phone's small loudspeaker only the overtones of that note will come through. No real phone, no screen reader, no Safari or Firefox. The other checks of the page were not run.
+
+### Counting instead of pitch (25 December)
+
+The owner heard the harp and found it not functional enough: the duration cannot be told by ear, and that is the point of it. The harp stays, but how high a string is now says only which unit it stands for.
+
+**What is known**
+
+- Values read from pitch are rough: with one pitch per digit and five practice numbers, 80 % of the answers were within 2 of the right digit ([Walker and others 2003](https://doi.org/10.1145/1028630.1028634), full text).
+- Counting works for small numbers. Eight musicians counted up to 5 quick tones mostly right, at 6 to 12 a second, and got clearly worse from 6 on ([Repp 2007](https://doi.org/10.3758/bf03193910), first half read). Listeners with less practice were almost faultless only at 4 a second (Garner 1951, as reported there).
+- Repeater watches strike hours, then quarters or tens of minutes.
+
+**What it does.** At most five plucks of a kind, four a second, a clear pause between the kinds, three strings more than an octave apart. It strikes only where the pointer or finger rests, or at a tap or an arrow key, and breaks off when one moves on. The running notes while sliding are gone; they would spoil the counting.
+
+| Trial `hear=` | How | 2 h 30: last pluck after | Longest |
+|---|---|---|---|
+| `on`, Quarter hours | deep = 6 hours, middle = 1 hour, high = 15 min | 0.95 s | 2.9 s |
+| `halves`, Half hours | the same, high = 30 min | 0.7 s | 2.4 s |
+| `motion`, Fast motion | deep = 6 hours, then a start, a beat every hour (half a second), a high pluck on arrival | 1.25 s | 3.8 s |
+
+- After the press the strings are played once with their meaning, because a single pluck says nothing to somebody who does not know the others.
+- A line shows what is struck, a dot for every pluck, lit as it sounds: "about 2 h 30 = 2 hours + 2 quarters". It stands under the button, or over the map while the button is out of sight. "Test yourself" hides it, and the box at the pointer.
+- Times are rounded, and the line says "about". Too short to count: one very short, very high tick. Over 24 hours: a quick run down to a very low string. No times: silence.
+- The example of the trial has three buttons: Kolín (about 1 h), Brno (about 3 h), Košice (about 10 h 30), from Praha.
+
+**Checked** (Chromium)
+
+- `hear_count_check.js`: every time from 0 to 24 hours, recorded and told from the sound alone by a program: 98, 50 and 98 of as many, right in each version, also as through a small phone (nothing below 400 Hz) with noise. The first deep string was lost on such a phone; it has stronger overtones now. The program knows how high the strings are, so this shows that the sound is unambiguous, not that people hear it.
+- Neighbouring plucks are 0.25 s apart (Fast motion: down to 0.125 s before the arrival); each stands at least 14 dB (Fast motion: 11 dB) above what rings before it.
+- A helper session that got only the list of plucks and the page's sentences named all 21 times rightly. It called Fast motion unclear, so its sentence was rewritten and the start is now always struck. The new sentences were not tried again.
+- `hear_check.js` (48), `trial_guide_check.js only=hear` and `words_walk_check.js`, laptop and phone size, on e3306125. By eye in the new design.
+
+**Only a person can judge** whether one counts along without effort, whether it is beautiful, whether it tires after ten places, and whether a quarter can be heard as a quarter in Fast motion: there the smallest steps are an eighth of a second. No real phone, no Safari or Firefox.
+
+**To listen:** `perception/hear/quarter-hours.mp3`, `half-hours.mp3`, `fast-motion.mp3`: the strings, then 45 min, 2 h 30, 10 h 30, 23 h 45 and over 24 hours.
 
 ## Reading map
 
