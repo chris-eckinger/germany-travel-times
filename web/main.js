@@ -2677,7 +2677,7 @@ function renderPlaceRanges() {
 // All filters in words, or "": "within 2 h, Köln within 1 h 30".
 const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
 const rangeSaid = () => rangeInForce() || (!filterSteps() && !isComparing() && (state.filterFrom || state.filterMinutes) ? { from: state.filterFrom, to: state.filterMinutes } : null);      // while the first times are being worked out: as chosen
-const filterWords = () => [[rangeSaid() && rangeText(rangeSaid()), placeRangeWords()].filter(Boolean).join(", "), residentsInForce() && residentsWords(residentsInForce()) + " nearby", townsInForce() && townsWords(townsInForce()), nearInForce() && nearWords(nearInForce())].filter(Boolean).join(" and ");
+const filterWords = (range = rangeInForce()) => [[range && rangeText(range), placeRangeWords()].filter(Boolean).join(", "), residentsInForce() && residentsWords(residentsInForce()) + " nearby", townsInForce() && townsWords(townsInForce()), nearInForce() && nearWords(nearInForce())].filter(Boolean).join(" and ");
 function renderFilter() {
   renderTownListRow();
   renderPictureButton();
@@ -2995,7 +2995,7 @@ const NO_BACKGROUND = "The background map is not answering. Everything else work
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
   return { state, element, narrowScreen, roomChanged, askSaved: renderStoredNote, takeAway: openTakeawayBox, print: printPage, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, message: messageNow, away: () => state.awayPlaces, removeAway: (place) => withUndo("Removed " + place.name + ".", () => { state.awayPlaces = state.awayPlaces.filter((one) => one !== place); placesChanged(); }), countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
-    lists: designLists, range: rangeSaid, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
+    lists: designLists, range: rangeSaid, rangeText, timeText, filterWords: () => filterWords(rangeSaid()), restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
 async function start() {
