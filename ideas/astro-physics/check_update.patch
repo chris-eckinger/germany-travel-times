@@ -1,0 +1,114 @@
+diff --git a/prep/check_update.py b/prep/check_update.py
+index 39b87dcb..7db4ed79 100644
+--- a/prep/check_update.py
++++ b/prep/check_update.py
+@@ -4,12 +4,15 @@
+ 
+ OLD and NEW: a branch or commit, "." for the files in this folder, or any other folder with COUNTRY.stations.bin and COUNTRY.KIND.bin.
+ OLD is read as the page loads it (docs/manifest.json, docs/countries.json), NEW from country-data/COUNTRY/built.
+-Ends with 1 if something should be looked at, with 0 if not. Needs numpy.
++Ends with 1 if something should be looked at, with 0 if not; what is named under 4 alone does not change that. Needs numpy.
+ 
+ 1. By area: squares of 25 km, by part of the day, buses and trains apart. The same stop within 300 m in the same minute counts once.
+ 2. By cause: a stop call is gone if nothing of its sort runs within about 300 m around that time any more. What do the trips that lost most of
+    theirs have in common that the others do not? One trait with most of the losses points to one cause, probably in our own programs.
+-3. By date: does a weekday take trips from a Saturday or Sunday, or the other way round?"""
++3. By date: does a weekday take trips from a Saturday or Sunday, or the other way round?
++4. Too much and too fast: far more stop calls than before, or rides between the same two neighbouring stops that take another time than before,
++   in a whole country or in one area. More calls in an area count only if they serve hardly anything new, as doubles do, and town buses that were missing. The files do not name the
++   company; one with wrong times shows where it runs, once about half the pairs of stops there are its own."""
+ import datetime, json, os, subprocess, sys, tempfile
+ from multiprocessing import Pool
+ import numpy as np
+@@ -18,6 +21,8 @@ from container import read_container
+ KINDS = ("weekday", "friday", "saturday", "sunday")
+ SQUARE_CALLS, SQUARE_LOSS, STATION_CALLS, STATION_LOSS = 250, .25, 20, .5     # an area or a train station is named from this size and loss on
+ CAUSE_TRIPS, CAUSE_TIMES, CAUSE_SHARE = 20, 10, .4                            # a trait is named: so many lost trips, so much more often, this share of the losses
++CALLS_MORE, RIDES_CHANGE = .15, .03                                           # from here on a country is named: more calls, other ride times
++AREA_CALLS, AREA_MORE, AREA_SERVED, AREA_PAIRS, AREA_SHARE = 1000, .25, .97, 100, .3     # and an area: so many calls before, so many more now though this share was served before; so many pairs of stops, this share all quicker or all slower
+ PARTS = ("before 9", "9 to 16", "after 16")
+ 
+ 
+@@ -116,6 +121,41 @@ def by_cause(a, kept):
+     return int(lost.sum()), int(gone.sum()), best and f"trips with this trait: {best[2]} ({best[3]} of {best[4]} lost, {"over 1000" if best[0] > 1000 else round(best[0])} times as often as others, {100 * best[1]:.0f}% of all lost stop calls)"
+ 
+ 
++def rides(D):
++    """The typical ride between two neighbouring stops, trains and buses apart: key (squares of about 300 m), seconds, how many, one stop call of it"""
++    own, stop = D["own"], D["station"]; at = np.flatnonzero(own[1:] == own[:-1]); cell = np.floor(D["la"] * 370).astype(np.int64) * 20000 + np.floor((D["lo"] + 40) * 230).astype(np.int64)
++    pairs = np.stack([cell[stop[at]], cell[stop[at + 1]], D["train"][at]], 1); order = np.lexsort(pairs.T); pairs = pairs[order]; new = np.r_[True, (pairs[1:] != pairs[:-1]).any(1)] if len(at) else np.zeros(0, bool)
++    group = np.cumsum(new) - 1; n = np.bincount(group); return pairs[new], np.bincount(group, (D["time"][at + 1] - D["time"][at])[order]) / np.maximum(n, 1), n, at[order][new]
++
++
++def too_much_or_fast(a, b):
++    """Words for a country or an area whose stop calls became far more or whose rides take another time than before"""
++    words, (i, j), served = [], (once(a), once(b)), still_served(b, a)
++    def square(D, k):
++        la, lo = D["la"][D["station"][k]], D["lo"][D["station"][k]]; row = np.floor(la * 111.2 / 25).astype(np.int64)
++        return row * 1000 + np.floor((lo + 40) * 111.2 * np.cos(np.radians((row + .5) * 25 / 111.2)) / 25).astype(np.int64)
++    before, now = square(a, i), square(b, j)
++    (p, x, n, call), (q, y, m, _) = rides(a), rides(b)
++    all_, back = np.unique(np.concatenate([p, q]), axis=0, return_inverse=True); back = back.ravel(); place = np.full(len(all_), -1); place[back[len(p):]] = np.arange(len(q)); r = place[back[:len(p)]]
++    both = (r >= 0) & (x >= 60); p, x, n, call, y, m = p[both], x[both], n[both], call[both], y[r[both]], m[r[both]]
++    for z, name in ((1, "trains"), (0, "buses")):
++        u, v = int((a["train"][i] == z).sum()), int((b["train"][j] == z).sum()); w = p[:, 2] == z; k = np.minimum(n, m) * w
++        if v > (1 + CALLS_MORE) * u and v - u > 2000: words.append(("the whole country", f"{name}: {100 * (v / max(1, u) - 1):+.0f}% stop calls. Something in twice, or lines added?"))
++        s, x1 = np.unique(before[a["train"][i] == z], return_counts=True); at = now[b["train"][j] == z]; good = served[j][b["train"][j] == z]
++        for one, u in zip(s, x1):
++            mine = at == one; v = int(mine.sum())
++            if u < AREA_CALLS or v < (1 + AREA_MORE) * u or good[mine].mean() < AREA_SERVED: continue
++            stop = np.bincount(a["station"][i][(before == one) & (a["train"][i] == z)]).argmax(); words.append((f"around {a['name'](int(stop))}", f"{name}: {u} -> {v} stop calls, but hardly any new connection. Something in twice, or lines added?"))
++        change = (k * y).sum() / max(1, (k * x).sum()) - 1
++        if w.sum() >= AREA_PAIRS and abs(change) >= RIDES_CHANGE: words.append(("the whole country", f"{name}: rides between the same stops take {100 * change:+.0f}% time")); continue
++        area = square(a, call)
++        for s in np.unique(area[w]):
++            here = w & (area == s); quick, slow = (y[here] < .9 * x[here]).mean(), (y[here] > 1.1 * x[here]).mean()
++            if here.sum() < AREA_PAIRS or abs(quick - slow) < AREA_SHARE: continue
++            stop = np.bincount(a["station"][call[here]]).argmax(); words.append((f"around {a['name'](int(stop))}", f"{name}: {100 * max(quick, slow):.0f}% of {here.sum()} pairs of neighbouring stops are over a tenth {'quicker' if quick > slow else 'slower'} than before"))
++    return words
++
++
+ def odd_dates(kind, dates):
+     """Dates of a file that are no such day: Monday to Friday, Saturday and Sunday are three sorts."""
+     sort = lambda day: max(4, day.weekday()); days = [datetime.date(n // 10000, n // 100 % 100, n % 100) for n in dates]
+@@ -127,7 +167,7 @@ def compare(task):
+     with tempfile.TemporaryDirectory() as folder:
+         a = load(folder, old, paths, country, kind); b = load(folder, new, {"stations": f"country-data/{country}/built/stations.bin", kind: f"country-data/{country}/built/service-day-{kind}.bin"}, country, kind)
+     if a is None or b is None: return country, kind, None
+-    return country, kind, (len(once(a)), len(once(b)), odd_dates(kind, b["dates"]), a["dates"], b["dates"], *(lambda kept: (by_area(a, b, kept), by_cause(a, kept)))(still_served(a, b)))
++    return country, kind, (len(once(a)), len(once(b)), odd_dates(kind, b["dates"]), a["dates"], b["dates"], *(lambda kept: (by_area(a, b, kept), by_cause(a, kept)))(still_served(a, b)), too_much_or_fast(a, b))
+ 
+ 
+ def main(old, new, *only):
+@@ -137,11 +177,12 @@ def main(old, new, *only):
+     if unknown: sys.exit("not among the published countries: " + ", ".join(sorted(unknown)))
+     tasks = [(c, k, old, new, files[c]) for c in files if not only or c in only for k in KINDS]
+     with Pool(min(3, os.cpu_count() or 1)) as pool: results = pool.map(compare, sorted(tasks, key=lambda t: t[0] != "germany"), chunksize=1)
+-    missing, places, causes, change, odd, days = {}, {}, {}, {}, {}, {}
++    missing, places, causes, change, odd, days, more = {}, {}, {}, {}, {}, {}, {}
+     for country, kind, r in results:
+         if r is None: missing.setdefault(country, []).append(kind); continue
+-        before, now, dates, was, will, area, (trips, calls, cause) = r; days[country, kind] = was, will; change.setdefault(country, []).append((100 * (now / max(1, before) - 1), kind, trips))
++        before, now, dates, was, will, area, (trips, calls, cause), much = r; days[country, kind] = was, will; change.setdefault(country, []).append((100 * (now / max(1, before) - 1), kind, trips))
+         for lost, x, y, empty, place, what in area: places.setdefault((country, place), []).append((lost, x, y, empty, kind, what))
++        for place, what in much: more.setdefault((country, place, what.split(":")[0]), []).append((kind, what))
+         for day in dates: odd.setdefault((country, day), []).append(kind)
+         if cause: causes.setdefault(country, []).append((calls, kind, cause))
+     print(f"{len(change)} countries compared, four kinds of day each. Stop calls now against before, the kind of day that changed most:")
+@@ -152,12 +193,15 @@ def main(old, new, *only):
+     for (country, day), l in sorted(odd.items()): print(f"ANOTHER SORT OF DAY, {country}: {' and '.join(l)} with trips from {day}. Fine only if those lines run the same on both")
+     for country, l in sorted(causes.items()):
+         calls, kind, words = max(l); print(f"LIKELY ONE CAUSE, {country} ({', '.join(k for _, k, _ in sorted(l, key=lambda x: KINDS.index(x[1])))}). Lost most, {kind}: {words}")
++    named = sorted(more.items(), key=lambda x: (x[0][1] != "the whole country", "twice" not in x[1][0][1], -len(x[1])))
++    if named: print(f"TOO MUCH OR ANOTHER SPEED: {len(named)}" + (", 8 of them" if len(named) > 8 else "") + ". Right if the old timetable was wrong there or a line was rebuilt:")
++    for (country, place, _), l in named[:8]: print(f"  {country}, {place}, {l[0][0]}, {l[0][1]}" + (f"; also {', '.join(k for k, _ in l[1:])}" if len(l) > 1 else ""))
+     ranked = sorted(places.items(), key=lambda x: -max(v[0] * v[3] for v in x[1]))             # what is really gone first
+     short = lambda dates: "+".join(f"{n // 100 % 100:02d}-{n % 100:02d}" for n in dates)
+     if ranked: print(f"PLACES with a clear loss: {len(ranked)}" + (", 14 of them" if len(ranked) > 14 else "") + ". Gone: nothing runs there around that time any more; few gone means fewer trips, or doubles taken out:")
+     for (country, place), l in ranked[:14]:
+         lost, x, y, empty, kind, what = max(l); print(f"  {country}, {place}: {x} -> {y} stop calls ({100 * empty:.0f}% gone), {kind}, {what}" + (f"; also {', '.join(k for *_, k, _ in l if k != kind)}" if len(l) > 1 else "") + (f"; days {short(days[country, kind][0])} -> {short(days[country, kind][1])}" if days[country, kind][0] != days[country, kind][1] else ""))
+-    print("Result: " + ("look at the lines above before publishing. They are hints: a line can really have ended, or the old day was special (Christmas market, football). Look at two or three other days of the source." if missing or odd or causes or ranked else "nothing to look at."))
++    print("Result: " + ("look at the lines above before publishing. They are hints: a line can really have ended, or the old day was special (Christmas market, football). Look at two or three other days of the source." if missing or odd or causes or ranked or named else "nothing to look at."))
+     return 1 if missing or odd or causes or ranked else 0
+ 
+ 

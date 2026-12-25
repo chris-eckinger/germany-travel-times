@@ -1,0 +1,19 @@
+// Trial "summits" in every view: are the numbers those of the exact tiles? node views_check.js FOLDER SUBPATH
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [folder,sub]=process.argv.slice(2);
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.wasm':'application/wasm'};
+const at=[[52.525,13.369],[50.107,8.663],[48.14,11.558]];
+(async()=>{const server=http.createServer((q,r)=>{const f=path.join(folder,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(e?'':d);});}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+ const b=await chromium.launch();
+ for(const hash of ['#trials=1','#trials=1&summits=on'])for(const many of [3,30]){const c=await b.newContext({viewport:{width:1366,height:800}}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log('LOG',m.text().slice(0,200)));
+  const P=Array.from({length:many},(_,i)=>({identifierText:'',name:'P'+i,weight:1+i%3,point:many===3?at[i].map(x=>Math.round(x*1e7)):[Math.round((48.2+(i%6)*.8)*1e7),Math.round((8+Math.floor(i/6)*1.1)*1e7)]}));
+  await c.addInitScript(P=>{if(location.protocol!=='about:')for(const k of ['travel-times-trial-v1','travel-times-v1','germany-travel-times-v1'])if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({places:P,prepareViews:false}));},P);
+  await p.goto(`http://127.0.0.1:${server.address().port}/${sub}${hash}`);await p.waitForFunction(()=>globalThis.germanyTravelTimes,null,{timeout:60000});await p.evaluate(()=>germanyTravelTimes.map.jumpTo({center:[2.6,48.8],zoom:8.3}));
+  const wait=async()=>{const t=Date.now();await p.waitForTimeout(400);await p.waitForFunction(()=>germanyTravelTimes.isComplete()&&germanyTravelTimes.countedPlaces()>0,null,{timeout:120000,polling:100});const s=Date.now()-t;await p.waitForTimeout(1500);return s;};
+  const tell=async(name,ms)=>console.log(hash.includes('on')?'on ':'off',many,'places |',name,ms+'ms',JSON.stringify(await p.evaluate(()=>{const G=germanyTravelTimes,R=G.regionMap,rows=R.summitsInView?R.summitsInView(G.map.getZoom()):[],texts=G.map.getLayer('summit-minutes')?G.map.queryRenderedFeatures({layers:['summit-minutes']}).length:0;let same=0,other=0;for(const s of rows){const v=G.valueOfTile(G.tileAtPoint(s.latitude,s.longitude));if(Math.abs(v-s.value)<1e-3)same++;else other++;}return {places:G.countedPlaces(),mark:G.pictureMark(),same,other,drawn:texts};})));
+  await tell('start',await wait());
+  const press=async(sel,n)=>{await p.evaluate(([s,n])=>{const x=document.querySelector(s);if(!x||!x.querySelectorAll('button')[n])throw new Error('no '+s);x.querySelectorAll('button')[n].click();},[sel,n]);return wait();};
+  await tell('to',await press('#directionSwitch',1));await tell('Sunday',await press('#kindOfDaySwitch',3));
+  const s=await p.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(b=>/Longest/.test(b.textContent));if(!x||x.disabled||!x.offsetParent)return false;x.click();return true;});if(s)await tell('longest',await wait());
+  const f=await p.evaluate(()=>{const x=document.querySelector('input[type=range]');if(!x)return 'none';x.value=Math.round((+x.min+ +x.max)/2);x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}));return germanyTravelTimes.state.filterMinutes;});await tell('filter '+f,await wait());
+  if(hash.includes('on')&&many===3)await p.screenshot({path:'shots/filter.png'});await c.close();}
+ await b.close();server.close();})().catch(e=>{console.log('FAILED',e.message.slice(0,300));process.exit(1)});

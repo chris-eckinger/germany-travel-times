@@ -1,0 +1,597 @@
+From 9e0a977f73caa81bf2267a959a2bc71dca8078e7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 22:02:40 +0000
+Subject: [PATCH 4/4] Trial "citynear": minutes to the nearest city of the size
+ chosen, a second slider under the size
+
+While it is set, the size says which cities are meant, and its handles stop at
+the borders of the five sizes worked out. A sentence says what is shown. Off by
+default, nothing is loaded before its first use. Not to be merged before the
+owner has said yes to the picture.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ checks/README.md               |  1 +
+ checks/site/near_city_check.js | 65 ++++++++++++++++++++++++++
+ prototype/near_city_files.mjs  | 45 ++++++++++++++++++
+ prototype/pack_all.sh          |  1 +
+ web/README.md                  |  3 +-
+ web/index.html                 |  5 ++
+ web/main.js                    | 83 +++++++++++++++++++++++++---------
+ web/newdesign.css              |  4 +-
+ web/regionmap.js               | 44 +++++++++++++++---
+ web/settings.js                |  1 +
+ web/style.css                  |  7 ++-
+ web/trialguide.js              |  1 +
+ 12 files changed, 228 insertions(+), 32 deletions(-)
+ create mode 100644 checks/site/near_city_check.js
+ create mode 100644 prototype/near_city_files.mjs
+
+diff --git a/checks/README.md b/checks/README.md
+index a09038b8..e2ab3d18 100644
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -62,6 +62,7 @@ sh engine/build.sh
+ | `node checks/site/rest_grey_check.js <site folder> [chromium\|firefox\|webkit] [folder for pictures]` | Map, track and legend show the grey that belongs to the edge of the range, and it does not flash during a drag. |
+ | `node checks/site/residents_filter_check.js <site folder> [chromium\|firefox\|webkit]` | "Residents nearby": the tiles that pass against a count of its own, both filters together, links, the same tab, the keyboard, a file that cannot be loaded. |
+ | `node checks/site/town_size_check.js <served folder> <page> [folder for pictures] [new]` | Trial `townsize`, "Size of town or city": the colours against the towns worked out once more, words, card, list, together with the other filters; `new`: in the new design |
++| `node --max-old-space-size=6000 checks/site/near_city_check.js <served folder> <page> <folder with cities-*.bin> [folder for pictures]` | Trial `citynear`, "Time to such a city": the colours against the uncut lists, the stops of the size, what is loaded, words, failure |
+ | `node checks/site/kept_picture_check.js [chromium\|firefox\|webkit] [module]` | The colours of the last visit: shown before any value is there, the same pixels afterwards, never for another view, gone after "Delete them". |
+ | `node checks/site/arrivals_check.js <site folder> trial/ [laptop or phone] [saturday]`, `node checks/site/arrivals_modes_check.js <site folder> trial/` | "Arrive by": hours of leaving and of arrival never stand under each other's name; average, longest trip, one place alone and fairness against a plain sum. With `ask=<file>` the first writes the questions for the recount: `arrivals_timetable.mjs`, then `arrivals_recount.c`, then `arrivals_compare.py`. |
+ | `node checks/site/failed_files_check.js <site folder>` | Files that do not arrive on the page by regions: told in plain words, and "Try again" finishes the work. |
+diff --git a/checks/site/near_city_check.js b/checks/site/near_city_check.js
+new file mode 100644
+index 00000000..3d62807d
+--- /dev/null
++++ b/checks/site/near_city_check.js
+@@ -0,0 +1,65 @@
++// The browser check of the trial "citynear", the minutes to the nearest city (web/regionmap.js, prototype/near_city_files.mjs).
++//     node --max-old-space-size=6000 checks/site/near_city_check.js <served folder> <page in it> <folder with cities-*.bin> [folder for pictures]
++// What a tile has to be is read from the uncut lists, by the id of the tile: the page's own files and modules are not used for it.
++const playwright = require("playwright"), fs = require("fs"), path = require("path"), zlib = require("zlib"), { serve, address } = require("./serve.js"), h3 = require("../../docs/vendor/h3-js.umd.js");
++const [folder, page, source, pictures] = process.argv.slice(2); if (!source) { console.log("Usage: see the first lines of this file"); process.exit(2); }
++const outcomes = [], check = (name, isRight, more = "") => { outcomes.push(Boolean(isRight)); console.log((isRight ? "ok      " : "FAILED  ") + name + (more === "" ? "" : "  (" + more + ")")); };
++const BANDS = [5000, 20000, 50000, 100000, 500000], lists = BANDS.map((band) => zlib.inflateSync(fs.readFileSync(path.join(source, `cities-${band}.bin`)))), base = path.join(folder, page), regionFolder = path.join(base, fs.readdirSync(base).find((one) => one.startsWith("regions-") && fs.statSync(path.join(base, one)).isDirectory()));
++const numbers = new Map(); {
++  const index = JSON.parse(fs.readFileSync(path.join(regionFolder, "index.json"))); let count = 0, file = "", bytes = null;
++  index.regions.forEach((region, number) => {
++    if (!region.tiles) return; if (file !== region.shape) bytes = fs.readFileSync(path.join(regionFolder, file = region.shape)); let shape = null;
++    for (let entry = 0; entry < bytes.readUInt32LE(12); entry++) { const at = 64 + 40 * entry; if (bytes.toString("latin1", at, at + 24).replace(/\0.*/s, "") === String(number)) { const from = bytes.readUInt32LE(at + 32); shape = zlib.inflateSync(bytes.subarray(from, from + bytes.readUInt32LE(at + 36))); } }
++    const length = shape.length / 4, high = parseInt(region.cell.slice(0, 7), 16); let position = 0;
++    for (let tile = 0; tile < length; tile++) { position += shape[length + tile] | shape[2 * length + tile] << 8 | shape[3 * length + tile] << 16; const resolution = 8 + (shape[tile] & 1); numbers.set((((high & 0x000FFFF0) | 0x08000000 | (resolution << 20) | (position >>> 14)) >>> 0) * 4294967296 + ((((position & 0x3FFF) << 18) | 0x3FFFF | (resolution < 9 ? 7 << 18 : 0)) >>> 0), count++); }
++  });
++}
++const stepAt = (lat, lng, bands) => { for (const resolution of [9, 8]) { const id = h3.latLngToCell(lat, lng, resolution), at = numbers.get(parseInt(id.slice(0, -8), 16) * 4294967296 + parseInt(id.slice(-8), 16)); if (at !== undefined) return Math.min(...bands.map((band) => lists[band][at])); } return null; };
++(async () => {
++  const server = await serve(folder), browser = await playwright.chromium.launch();
++  for (const [size, screen] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ["laptop", { viewport: { width: 1280, height: 800 } }]]) {
++    const context = await browser.newContext(screen), tab = await context.newPage(), errors = [], asked = []; tab.setDefaultTimeout(20000); tab.on("pageerror", (error) => errors.push(error.message)); tab.on("request", (request) => { if (/nearcity-/.test(request.url())) asked.push(request.url().split("/").pop()); });
++    await context.addInitScript(([key, places]) => { if (localStorage.getItem(key)) return; localStorage.setItem(key, JSON.stringify({ places, direction: "from", kindOfDay: "weekday" })); }, ["travel-times-trial-v1", [["Frankfurt", 50.1072, 8.6637], ["Göttingen", 51.5367, 9.9259]].map(([name, lat, lng]) => ({ identifierText: "", name, weight: 1, point: [Math.round(lat * 1e7), Math.round(lng * 1e7)] }))]);
++    const settled = async () => { await tab.waitForTimeout(500); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === 2 && germanyTravelTimes.isComplete(), null, { timeout: 100000 }); await tab.waitForTimeout(1800); };
++    const see = async (zoom, center) => { await tab.evaluate(([zoom, center]) => germanyTravelTimes.map.jumpTo({ center, zoom }), [zoom, center]); await settled(); };
++    const move = (id, step) => tab.evaluate(([id, step]) => { const own = document.getElementById(id); own.value = String(step); const start = performance.now(); own.dispatchEvent(new Event("input", { bubbles: true })); return performance.now() - start; }, [id, step]);
++    const said = () => tab.evaluate(() => ({ size: document.getElementById("townValue").textContent, near: document.getElementById("nearValue").textContent, handles: ["townFrom", "townTo"].map((id) => Number(document.getElementById(id).value)).join(), page: document.body.textContent }));
++    const painted = async (bands, from, to) => {
++      const spots = await tab.evaluate(() => {
++        const { map, tiles, restColour, drawn, valueOfTile } = germanyTravelTimes, canvas = document.createElement("canvas"), ink = canvas.getContext("2d"); ink.fillStyle = restColour(); ink.fillRect(0, 0, 1, 1); const rest = ink.getImageData(0, 0, 1, 1).data.slice(0, 3).join();
++        const { box } = drawn(), painting = map.getSource("hexagons").getCanvas(), { width, height } = painting, pixels = painting.getContext("2d").getImageData(0, 0, width, height).data, mercator = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)), top = mercator(box.north), bottom = mercator(box.south);
++        const colourAt = (lat, lng) => { const x = Math.round((lng - box.west) / (box.east - box.west) * width), y = Math.round((top - mercator(lat)) / (top - bottom) * height); let first = null; for (let down = -1; down < 2; down++) for (let across = -1; across < 2; across++) { const at = 4 * ((y + down) * width + x + across); if (pixels[at + 3] < 255) return null; const own = pixels[at] + "," + pixels[at + 1] + "," + pixels[at + 2]; if (first === null) first = own; else if (own !== first) return null; } return first; };
++        const frame = map.getContainer(), found = [];
++        for (let x = 12; x < frame.clientWidth; x += 11) for (let y = 12; y < frame.clientHeight; y += 11) { const { lat, lng } = map.unproject([x, y]), tile = tiles.at(lat, lng); if (!(tile >= 0) || valueOfTile(tile) === null) continue; const colour = colourAt(lat, lng); if (!colour) continue; const [a, b] = tiles.point(tile); found.push([a / 1e7, b / 1e7, colour === rest]); }
++        return found;
++      });
++      let seen = 0, grey = 0, wrong = 0; for (const [lat, lng, isGrey] of spots) { const step = stepAt(lat, lng, bands); if (step === null) continue; seen++; if (isGrey) grey++; if (isGrey === (step >= from && step <= to)) wrong++; } return { seen, grey, wrong };
++    };
++    const right = ({ seen, grey, wrong }) => seen > 300 && grey > 0 && grey < seen && wrong <= seen / 200;
++    await tab.goto(address + page + "#trials=1&newdesign=on&citynear=on"); await settled(); await see(9, [8.7, 50.2]);
++    let now = await said(); check(size + ": at rest, nothing loaded", now.near === "any" && !asked.length, now.near);
++    await move("townFrom", 8); await settled(); now = await said(); check(size + ": only the size: the minutes are not used", now.near === "off" && !asked.length);
++    await move("nearTo", 5); await settled(); let found = await painted([3, 4], 0, 5); now = await said(); check(size + ": within 30 min of 100,000 or more", right(found) && now.near === "within 30 min" && /areas within 30 min of cities of 100,000 or more/.test(now.page), JSON.stringify(found));
++    check(size + ": only the two sizes asked for were loaded, each file once", asked.length && asked.every((one) => /^nearcity-(100000|500000)-/.test(one)) && new Set(asked).size === asked.length, asked.length + " files"); if (pictures) await tab.screenshot({ path: path.join(pictures, "near-" + size + ".png") });
++    await move("nearFrom", 3); await settled(); found = await painted([3, 4], 3, 5); now = await said(); check(size + ": 15 to 30 min", right(found) && now.near === "15–30 min", JSON.stringify(found));
++    await move("nearTo", 24); await move("nearFrom", 9); await settled(); found = await painted([3, 4], 9, 24); now = await said(); check(size + ": over 45 min", right(found) && now.near === "over 45 min" && /over 45 min from cities of 100,000/.test(now.page), JSON.stringify(found));
++    // The handles of the size stop only at the borders of the five sizes.
++    await move("nearFrom", 0); await move("nearTo", 1); const stops = []; for (const step of [11, 9, 8, 7, 5, 3, 2]) { await move("townFrom", step); stops.push((await said()).size); } await move("townFrom", 4); for (const step of [10, 8, 6, 5]) { await move("townTo", step); stops.push((await said()).size); }
++    check(size + ": the size stops at the five borders", new Set(stops).size <= 9 && stops.every((one) => !/200,000|1 million|10,000|2,000(?!0)|1,000(?!0)/.test(one.replace(/[125]00,000|[25]0,000/g, (all) => (all === "200,000" ? all : "")))), stops.join(" | "));
++    await move("townFrom", 4); await move("townTo", 6); await settled(); now = await said(); found = await painted([0, 1], 0, 1); check(size + ": within 10 min of 5,000 to 50,000", right(found) && now.size === "5,000–50,000", now.size + JSON.stringify(found));
++    await move("townTo", 11); await move("townFrom", 0); await settled(); now = await said(); found = await painted([0, 1, 2, 3, 4], 0, 1); check(size + ": within 10 min of any", right(found) && now.handles === "0,11", now.size + " " + now.handles + JSON.stringify(found));
++    await move("townFrom", 8); await see(5.4, [9, 50.5]); await move("nearTo", 11); await settled(); found = await painted([3, 4], 0, 11); check(size + ": seen from far away", found.grey > 0 && found.wrong <= found.seen / 20, JSON.stringify(found)); await see(9, [8.7, 50.2]);
++    await tab.evaluate(() => { const { map } = germanyTravelTimes, lngLat = { lng: 8.92, lat: 50.13 }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }); await tab.waitForTimeout(2500); const card = await tab.evaluate(() => document.getElementById("selectionCard").innerText), tileStep = stepAt(50.13, 8.92, [3, 4]);
++    check(size + ": the card says the minutes", card.includes("Nearest city of 100,000 people or more: " + 5 * tileStep + "–" + 5 * (tileStep + 1) + " min by public transport"), (card.match(/Nearest.*/) || [card.slice(0, 200)])[0]); await tab.evaluate(() => document.getElementById("selectionClose").click());
++    const link = await tab.evaluate(() => [germanyTravelTimes.state.nearFrom, germanyTravelTimes.state.nearTo].join()); await tab.reload(); await settled(); check(size + ": kept over a reload", link === "0,60" && (await said()).near === "within 60 min", link);
++    const times = []; for (let step = 4; step < 13; step++) times.push(await move("nearTo", step)); check(size + ": a step of the handle", Math.max(...times) < 150, times.map(Math.round).join(" ") + " ms");
++    await move("nearTo", 24); await settled(); now = await said(); check(size + ": released, the size counts for itself again", now.near === "off" && /towns or cities of 100,000/.test(now.page));
++    await see(9, [2.5, 48.9]); await context.route(/nearcity-/, (route) => route.abort()); await move("nearTo", 5);      // a region whose files are not in the browser yet await tab.waitForFunction(() => document.getElementById("nearValue").textContent === "could not be loaded", null, { timeout: 20000 }).catch(() => {}); now = await said(); check(size + ": without the files the page says so", now.near === "could not be loaded", now.near);
++    await context.unroute(/nearcity-/); await move("nearTo", 6); await settled(); found = await painted([3, 4], 0, 6); check(size + ": the next move tries again", right(found), JSON.stringify(found));
++    const heights = await tab.evaluate(async () => { const put = (id, value) => { const own = document.getElementById(id); own.value = String(value); own.dispatchEvent(new Event("input", { bubbles: true })); }, box = document.getElementById("townSection"), found = new Set(); if (!box.checkVisibility()) document.querySelector(innerWidth < 700 ? ".nd-cols button:nth-child(4)" : ".nd-line[aria-controls=nd-show]").click(); await new Promise((then) => setTimeout(then, 600));
++      for (const [low, high] of [[0, 11], [8, 11], [4, 6], [6, 9], [10, 11]]) { put("nearFrom", 0); put("nearTo", 24); put("townFrom", 0); put("townTo", high); put("townFrom", low); for (const [from, to] of [[0, 24], [0, 2], [0, 23], [9, 24], [3, 5], [20, 23]]) { put("nearFrom", 0); put("nearTo", to); put("nearFrom", from); const line = document.querySelector(".nd-line[aria-controls=nd-show]"); found.add([box, line].map((one) => Math.round(one.getBoundingClientRect().height)).join("+")); } } return [...found]; });
++    check(size + ": the words never move what stands below", new Set(heights.map((one) => one.split("+")[0])).size === 1 && new Set(heights.map((one) => one.split("+")[1])).size <= 2, heights.join(" ") + " px");
++    check(size + ": no errors", !errors.length, errors.slice(0, 3).join(" | ")); await context.close();
++  }
++  await browser.close(); server.kill(); console.log(outcomes.filter(Boolean).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
++})().catch((error) => { console.log("STOPPED " + error.message); process.exit(1); });
+diff --git a/prototype/near_city_files.mjs b/prototype/near_city_files.mjs
+new file mode 100644
+index 00000000..ace626a6
+--- /dev/null
++++ b/prototype/near_city_files.mjs
+@@ -0,0 +1,45 @@
++// Cuts the minutes to the nearest city (trials/nearest-city/cities-<band>.bin: one byte per tile, all regions one after the other) into files the page can load by region.
++//     node --max-old-space-size=6000 prototype/near_city_files.mjs <region folder> <folder with cities-*.bin>          after split_shapes.mjs, or in a packed page (its folder regions-...)
++// A byte: 0 for up to 5 minutes, 1 for up to 10 ... 23 for up to 120, 24 for more or no connection. The minutes fit only the tiles they were made for: another number of tiles is refused. Written are
++//   nearcity.json                   { bands: [least people], far: [a file per band], files: [per band: [names]], ofRegion: [number in files, or -1] }; index.json gets "nearCity": true
++//   nearcity-<band>-far.<hash>.bin      for a map seen from far away: the class a of every region, a stream "<region>a"
++//   nearcity-<band>-<cell>.<hash>.bin   per H3 cell of resolution 1: the streams "<region>a", "<region>b", "<region>c"
++import { createHash } from "node:crypto"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
++import { townSizes } from "../web/settings.js";
++const [folder, source] = process.argv.slice(2), bands = townSizes.bands, index = JSON.parse(fs.readFileSync(path.join(folder, "index.json"))), { regions } = index, inFolder = path.dirname(index.shapes);
++let held = { file: "" };
++function streamOf(file, name) {
++  if (held.file !== file) held = { file, bytes: fs.readFileSync(path.join(folder, file)) };
++  const { bytes } = held; if (bytes.toString("latin1", 0, 8) !== "GTTDATA1") throw new Error(file + " is not in the expected format");
++  for (let entry = 0; entry < bytes.readUInt32LE(12); entry++) { const at = 64 + 40 * entry; if (bytes.toString("latin1", at, at + 24).replace(/\0.*/s, "") === name) { const from = bytes.readUInt32LE(at + 32); return zlib.inflateSync(bytes.subarray(from, from + bytes.readUInt32LE(at + 36))); } }
++  throw new Error(file + " lacks the stream " + name);
++}
++// region -> { a, b, c }: the numbers of its tiles among all, in the order of the tile files.
++let count = 0; const ofClass = regions.map((region, number) => {
++  const classes = { a: [], b: [], c: [] }; if (!region.tiles) return classes;
++  const bytes = streamOf(region.shape, String(number)), length = bytes.length / 4; let position = 0, last7 = -1, last8 = -1;
++  for (let tile = 0; tile < length; tile++) { position += bytes[length + tile] | bytes[2 * length + tile] << 8 | bytes[3 * length + tile] << 16; classes[position >>> 6 !== last7 ? "a" : position >>> 3 !== last8 ? "b" : "c"].push(count + tile); last7 = position >>> 6; last8 = position >>> 3; }
++  count += length; return classes;
++});
++// The container layout of web/data.js, as in build_regions.mjs.
++function container(streams) {
++  const names = Object.keys(streams), parts = [], directory = []; let offset = 64 + 40 * names.length;
++  for (const name of names) {
++    const stored = zlib.deflateSync(streams[name], { level: 9 }), entry = Buffer.alloc(40), padding = (8 - offset % 8) % 8; offset += padding;
++    entry.write(name, 0, "latin1"); entry.writeUInt8(1, 24); entry.writeUInt32LE(streams[name].length, 28); entry.writeUInt32LE(offset, 32); entry.writeUInt32LE(stored.length, 36); directory.push(entry); parts.push(Buffer.alloc(padding), stored); offset += stored.length;
++  }
++  const header = Buffer.alloc(64); header.write("GTTDATA1", 0, "latin1"); header.writeUInt32LE(64 + 40 * names.length, 8); header.writeUInt32LE(names.length, 12); header.writeUInt32LE(1, 16); header.write("nearest city", 20, "latin1");
++  return Buffer.concat([header, ...directory, ...parts]);
++}
++let written = 0;
++const write = (name, streams) => { const file = container(streams), full = path.join(inFolder, `nearcity-${name}.${createHash("sha256").update(file).digest("hex").slice(0, 10)}.bin`).replace(/\\/g, "/"); fs.writeFileSync(path.join(folder, full), file); written += file.length; return full; };
++const cellOf = regions.map((region) => (region.tiles ? /a-([0-9a-f]{6})\./.exec(region.a)[1] : "")), cells = [...new Set(cellOf.filter(Boolean))], farFiles = [], files = [];
++for (const band of bands) {
++  const minutes = zlib.inflateSync(fs.readFileSync(path.join(source, `cities-${band}.bin`))); if (minutes.length !== count) throw new Error(`cities-${band}.bin holds ${minutes.length} tiles, the page ${count}: the minutes have to be made again`);
++  if (minutes.some((one) => one > 24)) throw new Error("A step beyond 24");
++  const far = {}, near = new Map(cells.map((cell) => [cell, {}])), before = written;
++  regions.forEach((region, number) => { for (const name of ["a", "b", "c"]) if (ofClass[number][name].length) near.get(cellOf[number])[number + name] = Uint8Array.from(ofClass[number][name], (tile) => minutes[tile]); if (region.tiles) far[number + "a"] = near.get(cellOf[number])[number + "a"]; });
++  farFiles.push(write(band + "-far", far)); const farBytes = written - before; files.push(cells.map((cell) => write(band + "-" + cell, near.get(cell))));
++  console.log(`cities from ${band} people: ${cells.length + 1} files, ${((written - before) / 1e6).toFixed(1)} MB, of these ${(farBytes / 1e6).toFixed(2)} MB for the far view`);
++}
++fs.writeFileSync(path.join(folder, "nearcity.json"), JSON.stringify({ bands, far: farFiles, files, ofRegion: cellOf.map((cell) => cells.indexOf(cell)) })); index.nearCity = true; fs.writeFileSync(path.join(folder, "index.json"), JSON.stringify(index));
+diff --git a/prototype/pack_all.sh b/prototype/pack_all.sh
+index bcab49b9..963924e1 100755
+--- a/prototype/pack_all.sh
++++ b/prototype/pack_all.sh
+@@ -15,6 +15,7 @@ for key in $(python3 -Ic 'import json, sys; print(*(one["key"] for one in json.l
+ done
+ node "$here/prototype/split_shapes.mjs" "$regions"                                                           # which tiles there are, one file per large area
+ node --max-old-space-size=9000 "$here/prototype/residents_around.mjs" "$regions" "$site/vendor/h3-js.umd.js"      # for the filter "Residents nearby"
++[ ! -d "$here/trials/nearest-city" ] || node --max-old-space-size=9000 "$here/prototype/near_city_files.mjs" "$regions" "$here/trials/nearest-city"      # trial "time to a city of that size": its minutes fit only the tiles they were made for
+ node "$here/prototype/names_by_region.mjs" "$site" "$regions" "$here/web"                                    # the names of the stops, one file per region
+ node "$here/prototype/fit_summits.mjs" "$regions"                                                            # trial "minutes on the map": needs the files of the sets
+ python3 "$here/prototype/pack_trial.py" "$site" "$regions" "$packed" --other-days                            # also writes trains*.json for the station search
+diff --git a/web/README.md b/web/README.md
+index 38db0909..23d2e84b 100644
+--- a/web/README.md
++++ b/web/README.md
+@@ -122,5 +122,6 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
+ - **Countries without a link** stand alone: they can be on, their tiles have no connection with a place elsewhere, and the page says which countries that concerns. Places that nothing connects get a note under "Places" (`countriesApart`, `areApart` in `countries.js`).
+ - **Large tiles first:** a country in which the visitor has no place (on the map or in a list of their own) starts with its large tiles, about 800 m apart. It gets the small ones for the rest of the visit when one of its tiles is 12 pixels wide in view, or when a place is added there (`refineCountries` in `main.js`, `refine.js`; the two limits are in `settings.js`). The page goes on running: each small tile shows the value of the large one it comes from, one calculation per place fetches what the small tiles have themselves, and then all of them change at once. A result's name says for each country which tiles it has.
+ - **When the device closes the page** while it loads or calculates with a country, the next start is with Germany alone and says why; the coarse tiles are only the second step.
+-- **Trial `townsize`, "Size of town or city" (`townareas.js`, `townareas.json`):** a two-handled filter under "Which areas?", below "People within 1 km", from open country over 500, 1,000 … to 1 million people: how large the town is that a tile lies in. A town is a circle around its middle, grown until as many people live in it as the town has; a tile belongs to the town in whose circle it lies deepest, up to 1.3 radii, else it is open country. A town that has grown together with a larger city counts as large as the city: inhabited land leads from one to the other (gaps up to about 1 km, such as a river, do not split it), and it is not too far out (0.7 of the radius the city would have at 1,000 people per km², and 1.5 km). While the filter is on, the card says as which town a spot counts. No data per tile; 227 KB, loaded with the first use, nothing while the trial is off, and `alltowns.json` for the names with the first tap. Made by `prototype/all_towns.py`, check: `checks/site/town_size_check.js`.
++- **Trial `townsize`, "Size of town or city" (`townareas.js`, `townareas.json`):** a two-handled filter under "Which areas?", below "People within 1 km", from open country over 500, 1,000 … to 1 million people: how large the town is that a tile lies in. A town is a circle around its middle, grown until as many people live in it as the town has; a tile belongs to the town in whose circle it lies deepest, up to 1.3 radii, else it is open country. A town that has grown together with a larger city counts as large as the city: inhabited land leads from one to the other (gaps up to about 1 km, such as a river, do not split it), and it is not too far out (0.7 of the radius the city would have at 1,000 people per km², and 1.5 km). While the filter is on, the card says as which town a spot counts, and of which step of the slider: the numbers of the source (GeoNames) are several years old for some cities. No data per tile; 227 KB, loaded with the first use, nothing while the trial is off, and `alltowns.json` for the names with the first tap. Made by `prototype/all_towns.py`, check: `checks/site/town_size_check.js`.
++- **Trial `citynear`, "Time to such a city" (`nearcity.json`, `nearcity-*.bin`):** a second slider under the size: the minutes by public transport to the nearest city of the sizes chosen, in steps of 5 up to 120. While it is set, the size says which cities are meant, no longer where a tile has to lie, and its handles stop at the borders of the five sizes worked out (5,000, 20,000, 50,000, 100,000, 500,000). A byte per tile and size, loaded only for the sizes chosen and the regions in view. `prototype/near_city_files.mjs` cuts the lists of `trials/nearest-city/`; they fit only the tiles they were made for, it refuses another number of tiles. Check: `checks/site/near_city_check.js`.
+ - `node checks/site/country_check.js <country>` checks all this at both sizes; `checks/site/small_tiles_check.js` the change from large to small tiles.
+diff --git a/web/index.html b/web/index.html
+index 346f74df..54ae44ea 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -201,6 +201,11 @@ try {
+         <h2 id="townName">Size of town or city</h2>
+         <div id="townRow" role="group" aria-labelledby="townName"><span>Show tiles in</span> <span id="townValue" class="quietText"></span> <div id="townTrack" class="rangeTrack"><input type="range" id="townFrom" aria-label="Smallest town"><input type="range" id="townTo" aria-label="Largest town"></div></div>
+         <div class="note">Suburbs that have grown together with a city count as part of it. Places under 500 people count as open country.</div>
++        <div id="nearBox" hidden>
++          <h2 id="nearName">Time to such a city</h2>
++          <div id="nearRow" role="group" aria-labelledby="nearName"><span>Show tiles</span> <span id="nearValue" class="quietText"></span> <div id="nearTrack" class="rangeTrack"><input type="range" id="nearFrom" aria-label="Fewest minutes to the nearest city"><input type="range" id="nearTo" aria-label="Most minutes to the nearest city"></div></div>
++          <div id="nearNote" class="note"></div>
++        </div>
+       </section>
+       <section id="calculationsSection">
+         <h2>Calculations</h2>
+diff --git a/web/main.js b/web/main.js
+index 2b438e79..ea1c95bb 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -38,7 +38,7 @@ const DEFAULT_DAYPARTS = [
+ // The parts of the day as they were until 23 December 2026, with the night counted. Whoever never changed them gets those of today.
+ const EARLIER_DAYPARTS = DEFAULT_DAYPARTS.map((daypart) => (daypart.name === "Night" ? Object.assign({}, daypart, { weight: 1 }) : daypart));
+ const sameDayparts = (one, other) => one.length === other.length && one.every((daypart, index) => daypart.name === other[index].name && daypart.weight === other[index].weight && [...daypart.hours].sort().join() === [...other[index].hours].sort().join());
+-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", changeTime: "usual", filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, when: null, timeIs: "leaving", selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
++const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", changeTime: "usual", filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, nearFrom: 0, nearTo: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, when: null, timeIs: "leaving", selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
+ // regionMap: what works out the tiles in view (regionmap.js). tiles: its tiles by number, null until they can be named.
+ let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
+ let countedJobs = [], shares = null, drawn = null;
+@@ -191,7 +191,7 @@ const isSameTab = () => { try { return Boolean(sessionStorage.getItem(settings.s
+ let example = null;                                      // the place shown as an example; it is never kept, and the first own place takes its seat
+ // The visitor's own places and choices, as they are kept.
+ const ownNow = () => ({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
+-  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, townFrom: state.townFrom, townTo: state.townTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs });
++  direction: state.direction, kindOfDay: setAside.kindOfDay || (beforeNow || state).kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, changeTime: setAside.changeTime || state.changeTime, filterMinutes: state.filterMinutes, filterFrom: state.filterFrom, residentsFrom: state.residentsFrom, residentsTo: state.residentsTo, townFrom: state.townFrom, townTo: state.townTo, nearFrom: state.nearFrom, nearTo: state.nearTo, prepareViews: state.prepareViews, across: acrossPlaces, dayparts: visitorsDayparts(), nightApart: true, activeDaypart: (whenAside || beforeNow || state).activeDaypart, when: state.when, timeIs: state.timeIs });
+ const placesOnly = () => JSON.stringify(state.places.map(keptPlace));
+ let guided = null;                                       // while a trial shows itself with example places: { own: what the visitor had, and what is kept meanwhile, view }
+ function persist() {
+@@ -261,6 +261,8 @@ function restore() {
+   if (!kept) { settleWhen(); return; }
+   state.ownLists = listsOfKept(kept); takeOwn(kept, isSameTab());
+ }
++// The minutes to the nearest city, whole steps of five; anything else counts as not set.
++function takeNear(from, to) { const isStep = (one) => one > 0 && one <= 120 && one % 5 === 0, least = isStep(from) ? from : 0, most = isStep(to) ? to : 0, isRange = !most || least < most; state.nearFrom = isRange ? least : 0; state.nearTo = isRange ? most : 0; }
+ // Takes places and choices as ownNow() gives them. withFilter: the slider "Show tiles" too.
+ function takeOwn(kept, withFilter) {
+   for (const place of Array.isArray(kept.places) ? kept.places : []) {
+@@ -276,6 +278,7 @@ function takeOwn(kept, withFilter) {
+   if (withFilter && kept.filterFrom > 0 && kept.filterFrom < 1440) state.filterFrom = Math.round(kept.filterFrom);
+   if (withFilter) for (const key of ["residentsFrom", "residentsTo"]) if (residentsAround.steps.includes(kept[key])) state[key] = kept[key];
+   if (withFilter) for (const key of ["townFrom", "townTo"]) if (townSizes.steps.includes(kept[key])) state[key] = kept[key];
++  if (withFilter) takeNear(kept.nearFrom, kept.nearTo);
+   if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
+   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
+     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
+@@ -478,8 +481,8 @@ function showValues(quietly) {
+   // A place without its name yet stays loaded: a phone lets go of what is out of view, and the name would never come.
+   regionMap.watch(watchedTiles());
+   if (isComparing()) setLineBefore([], "");                // this view knows no filter, so the line would have no meaning
+-  const comparedWith = hereValue(), range = rangeInForce(), ranges = placeRangesInForce(), residents = residentsInForce(), towns = townsInForce(), areas = residentsMark(residents) + townsMark(towns); if (!restTimer) { setRestColour(); showsRest = Boolean(range || ranges.length || areas); }
+-  shown.places = ranges.length ? { parts: partsThatCount(), list: ranges, mark: ranges.map((one) => one.key + " " + rangeMark(one)).join(), others: rangeMark(range) + areas } : null; Object.assign(shown, { residents, towns, restNumber: ALL_COLOURS.length, waitingNumber: waitingNumber() });
++  const comparedWith = hereValue(), range = rangeInForce(), ranges = placeRangesInForce(), residents = residentsInForce(), towns = townsInForce(), near = nearInForce(), areas = residentsMark(residents) + townsMark(towns) + nearMark(near); if (!restTimer) { setRestColour(); showsRest = Boolean(range || ranges.length || areas); }
++  shown.places = ranges.length ? { parts: partsThatCount(), list: ranges, mark: ranges.map((one) => one.key + " " + rangeMark(one)).join(), others: rangeMark(range) + areas } : null; Object.assign(shown, { residents, towns, near, restNumber: ALL_COLOURS.length, waitingNumber: waitingNumber() });
+   const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
+   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
+   shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + rangeMark(range) + (shown.places ? "|" + shown.places.mark : "") + areas + (areas ? "/" + waitingNumber() : "");
+@@ -702,10 +705,10 @@ const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) =>
+ const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";
+ // Last the grey of tiles not calculated yet while a filter is on that leaves out others in the pale grey: the two cannot be told apart otherwise.
+ const SHOWN_COLOURS = [...NEW_COLOURS, ...NEW_COLOURS.map(fadedColour), settings.notYetWithFilterColour];
+-const waitingNumber = () => (state.places.length && (rangeInForce() || placeRangesInForce().length || residentsInForce() || townsInForce()) && SHOWN_COLOURS[ALL_COLOURS.length] === settings.restGreys.colours[0] ? SHOWN_COLOURS.length - 1 : NOT_YET_NUMBER);
++const waitingNumber = () => (state.places.length && (rangeInForce() || placeRangesInForce().length || residentsInForce() || townsInForce() || nearInForce()) && SHOWN_COLOURS[ALL_COLOURS.length] === settings.restGreys.colours[0] ? SHOWN_COLOURS.length - 1 : NOT_YET_NUMBER);
+ // The grey of the tiles left out goes by the colours at the edge of the range: one while one handle is at rest, else two.
+ function restColourWanted() {
+-  const range = rangeInForce(), ranges = placeRangesInForce(), isAnywhere = ranges.length || residentsInForce() || townsInForce(), numberOf = (isPast) => { const step = FIELD_ENDS.findIndex(isPast); return step < 0 ? FIELD_ENDS.length : step; }; if (!range && !isAnywhere) return settings.restGreys.colours[0];
++  const range = rangeInForce(), ranges = placeRangesInForce(), isAnywhere = ranges.length || residentsInForce() || townsInForce() || nearInForce(), numberOf = (isPast) => { const step = FIELD_ENDS.findIndex(isPast); return step < 0 ? FIELD_ENDS.length : step; }; if (!range && !isAnywhere) return settings.restGreys.colours[0];
+   // The time of a single place and the residents nearby leave out tiles anywhere, not only at the edge: then every colour of the range can lie beside the grey.
+   if (isAnywhere) { const first = range && range.from ? numberOf((end) => end > range.from) : 0, last = range && range.to ? numberOf((end) => end >= range.to) : FIELD_ENDS.length; return restGreyFor(Array.from({ length: last - first + 1 }, (none, at) => first + at)); }
+   return restGreyFor([...(range.from ? [numberOf((end) => end > range.from)] : []), ...(range.to ? [numberOf((end) => end >= range.to)] : [])]);
+@@ -787,7 +790,7 @@ function renderLegend() {
+   }
+   const parts = [nightCounts() ? "Average travel time by timetable, door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time by timetable, door to door, with walking and waiting."];
+   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
+-  const range = rangeInForce(), isAnywhere = placeRangesInForce().length || residentsInForce() || townsInForce();
++  const range = rangeInForce(), isAnywhere = placeRangesInForce().length || residentsInForce() || townsInForce() || nearInForce();
+   if (filterWords()) parts.unshift("<b>" + escapeText(filterWords().replace(/^./, (letter) => letter.toUpperCase())) + ".</b> <span class=\"swatch\" style=\"background:" + SHOWN_COLOURS[ALL_COLOURS.length] + "\"></span> everything " + (!isAnywhere && !range.from ? "beyond." : isAnywhere || range.to ? "else." : "quicker."));
+   writeHtml(note, markNames(parts.join(" ")) + (regionMap.hasOld() ? OLD_COLOURS_TEXT : ""));
+ }
+@@ -1089,7 +1092,7 @@ function linkFragment() {
+   if (daypart) parts.push("daypart=" + daypart); if (whenAside && part && part.hours.length) parts.push((state.timeIs === "arriving" ? "arriving=" : "leaving=") + hoursInAddress(part.hours));
+   // Only a measure that is shown here: with more places than the page takes apart, it shows the average whatever was chosen before.
+   if ((!regionMap || isSeveralOn(wantedJobs().length)) && acrossPlaces === "longest") parts.push("trip=" + acrossPlaces);
+-  const within = state.filterMinutes; if (within) parts.push("within=" + within); if (state.filterFrom) parts.push("over=" + state.filterFrom); if (state.residentsFrom || state.residentsTo) parts.push("residents=" + (state.residentsFrom || "") + "-" + (state.residentsTo || "")); if (townsInForce()) parts.push("townsize=on", "size=" + (state.townFrom || "") + "-" + (state.townTo || ""));
++  const within = state.filterMinutes; if (within) parts.push("within=" + within); if (state.filterFrom) parts.push("over=" + state.filterFrom); if (state.residentsFrom || state.residentsTo) parts.push("residents=" + (state.residentsFrom || "") + "-" + (state.residentsTo || "")); if (townsInForce() || nearInForce()) parts.push("townsize=on", "size=" + (state.townFrom || "") + "-" + (state.townTo || "")); if (nearInForce()) parts.push("citynear=on", "cityminutes=" + (state.nearFrom || "") + "-" + (state.nearTo || ""));
+   return "#" + parts.join("&");
+ }
+ const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + (names.some((name) => name.includes(" and ")) ? ", and " : " and ") + names[names.length - 1] : names.join(""); };
+@@ -1263,7 +1266,7 @@ function pointAt(selector) {
+ function endGuide() {
+   guideRun = null; pointAt(""); if (strip) strip.isBusy = false; if (!guided) return;
+   const { own, view } = guided; guided = null;
+-  endNow(); endWhen(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); } takeOwn(own, true);
++  endNow(); endWhen(); alone = null; Object.assign(state, { places: [], awayPlaces: [], filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, nearFrom: 0, nearTo: 0, activeDaypart: -1, selection: null }); acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); } takeOwn(own, true);
+   if (isWide() === false && !element("panel").classList.contains("collapsed")) element("panelHeader").click();
+   renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); mapView.map.jumpTo(view);
+ }
+@@ -1284,7 +1287,7 @@ async function showGuide(key, asked = null) {
+     await tiles.bring(examples.map(({ latitude, longitude }) => [latitude, longitude])); if (isOver()) return;
+     if (!guided) { const { map } = mapView; endNow(); guided = { own: ownNow(), view: { center: map.getCenter(), zoom: map.getZoom() } }; }
+     endNow(); endWhen(); state.when = null; pointAt(""); alone = null; state.selection = null; showsMore = false; acrossPlaces = "average"; if (here) { here = null; mapView.setHere(null); }      // the example before may have left a comparison
+-    Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
++    Object.assign(state, { awayPlaces: [], places: [], direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, townFrom: 0, townTo: 0, nearFrom: 0, nearTo: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1 });
+     if (!element("panel").classList.contains("collapsed") && !isWide()) element("panelHeader").click();
+     if (guide.isAdded) { showAllCountries(); placesChanged(); const [one] = examples; if (await selectPoint(one.latitude, one.longitude, one.name, true) && !isOver()) { await pause(900); addSelectionAsPlace(); } }
+     else state.places = examples.map(({ name, latitude, longitude }, number) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1 }; });
+@@ -1361,6 +1364,7 @@ function openLinkedList(linked) {
+   const over = Math.round(Number(linked.get("over"))); state.filterFrom = over > 0 && over < (state.filterMinutes || 1440) ? over : 0;
+   const [fewest, most] = (/^(\d*)-(\d*)$/.exec(linked.get("residents") || "") || ["", "", ""]).slice(1).map(Number), isStep = (one) => residentsAround.steps.includes(one), isRange = !fewest || !most || fewest < most; state.residentsFrom = isRange && isStep(fewest) ? fewest : 0; state.residentsTo = isRange && isStep(most) ? most : 0;
+   const [smallest, largest] = (/^(\d*)-(\d*)$/.exec(linked.get("size") || "") || ["", "", ""]).slice(1).map((one) => (townSizes.steps.includes(Number(one)) ? Number(one) : 0)), isSizes = !smallest || !largest || smallest < largest; state.townFrom = isSizes ? smallest : 0; state.townTo = isSizes ? largest : 0;
++  takeNear(...(/^(\d*)-(\d*)$/.exec(linked.get("cityminutes") || "") || ["", "", ""]).slice(1).map(Number));
+   if (!isLoaded) { state.awayPlaces = []; state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tiles.ofIdText(place.identifierText), name: place.name, weight: place.weight, ...nearOf(place) })); state.selection = null; }
+   return true;
+ }
+@@ -1987,7 +1991,7 @@ function renderSelection() {
+     if (placeTimesReady() && !isComparing() && !isTheOnlyPlace(selection.tile) && !regionMap.isApartAt(selection.tile) && !lines.some((line) => line.includes("eachTime"))) lines.push("<span class=\"eachTime isComing\" aria-hidden=\"true\">" + wantedJobs().map((job) => "<span class=\"eachName\" translate=\"no\">" + escapeText(nameOfJob(job)) + "</span> <span class=\"eachBar\"></span> <span class=\"eachMinutes\">&nbsp;</span>").join(" ") + "</span>");
+     lines[0] += kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes); lines.push(...onCard); if (showsMore) lines.push(...further);
+   } else lines.push(...residents, ...gap);
+-  if (lines.length && townLineOf(selection.tile)) lines.push("<span class=\"quietText\">" + townLineOf(selection.tile) + "</span>");
++  const cityLine = lines.length && (townLineOf(selection.tile) || nearLineOf(selection.tile)); if (cityLine) lines.push("<span class=\"quietText\">" + cityLine + "</span>");
+   element("selectionCard").classList.toggle("showsLess", isShort && !showsMore); if (hasValues() && (isShort || cardTrialsOn().length > MOST_ON_CARD)) hasMore = true;
+   const more = element("moreButton"); more.hidden = !hasMore; writeText(more, showsMore ? "Less" : "More"); more.setAttribute("aria-expanded", String(showsMore));
+   const markButton = element("markButton"), isMarked = markAt(selection.tile) >= 0;
+@@ -2537,16 +2541,52 @@ function renderResidents() {
+ }
+ // Trial "townsize", the filter "Size of town or city": only tiles in towns of such a size, from open country to the largest cities; suburbs grown together with a city count as part of it (townareas.js).
+ const TOWN_STEPS = townSizes.steps, townStep = (step) => TOWN_STEPS[step].toLocaleString("en");
++function sizesSet() {
++  const last = TOWN_STEPS.length, to = state.townTo ? TOWN_STEPS.findIndex((step) => step >= state.townTo) : last, upper = to < 0 ? last : to;
++  return { from: Math.min(upper, TOWN_STEPS.filter((step) => step <= state.townFrom).length), to: upper };
++}
+ function townsInForce() {
+-  if (trialChoice("townsize") !== "on" || isComparing() || !regionMap) return null;
+-  const last = TOWN_STEPS.length, to = state.townTo ? TOWN_STEPS.findIndex((step) => step >= state.townTo) : last, upper = to < 0 ? last : to, from = Math.min(upper, TOWN_STEPS.filter((step) => step <= state.townFrom).length);
+-  return from || upper < last ? { from, to: upper } : null;
++  if (!isSizeOn() || isComparing() || !regionMap || nearInForce()) return null;
++  const { from, to } = sizesSet(); return from || to < TOWN_STEPS.length ? { from, to } : null;
+ }
+ const townsMark = (towns) => (towns ? "|towns " + towns.from + "-" + towns.to : "");
+ const townsWords = ({ from, to }) => (!to ? "open country" : !from ? "open country or towns under " + townStep(to) + " people" : "towns or cities of " + townStep(from - 1) + (to < TOWN_STEPS.length ? " to " + townStep(to) + " people" : " people or more"));
+ // Beside the name of the slider: always one line, also in the narrow panel, so that the track stays where it is. That nothing fits here says the map (emptyHint).
+ const townShort = (step) => townStep(step).replace(",000,000", " million");
+ const townsBesideName = ({ from, to }) => (!to ? "open country only" : !from ? "under " + townShort(to) : townShort(from - 1) + (to < TOWN_STEPS.length ? "–" + townShort(to) : " or more"));
++// Trial "citynear", the second slider of the same filter: how far it is by public transport to the nearest city of the sizes chosen above it. While it is set, the size says which cities are meant and
++// no longer where a tile has to lie; the minutes are worked out for five sizes (townSizes.bands), so the handles of the size then stop only at their borders.
++const NEAR_LAST = 24, bandStarts = townSizes.bands.map((people) => TOWN_STEPS.indexOf(people) + 1), bandEnds = [...bandStarts.slice(1).map((start) => start - 1), TOWN_STEPS.length], isSizeOn = () => trialChoice("townsize") === "on" || trialChoice("citynear") === "on";
++const nearestOf = (list, step) => list.reduce((best, one, at) => (Math.abs(one - step) < Math.abs(list[best] - step) ? at : best), 0);
++function nearInForce() {
++  if (trialChoice("citynear") !== "on" || isComparing() || !regionMap || !regionMap.hasNearCity || !state.nearFrom && !state.nearTo) return null;
++  const { from, to } = sizesSet(), first = nearestOf(bandStarts, from), last = Math.max(first, nearestOf(bandEnds, to));
++  return { from: state.nearFrom / 5, to: state.nearTo ? state.nearTo / 5 - 1 : NEAR_LAST, bands: bandStarts.map((_, band) => band).slice(first, last + 1), sizes: { from: bandStarts[first], to: bandEnds[last] } };
++}
++const nearMark = (near) => (near ? "|near " + near.bands.join() + " " + near.from + "-" + near.to : "");
++const nearMinutes = ({ from, to }) => (!from ? "within " + 5 * (to + 1) + " min" : to === NEAR_LAST ? "over " + 5 * from + " min" : 5 * from + "–" + 5 * (to + 1) + " min");
++const nearKind = ({ sizes }) => (TOWN_STEPS[sizes.from - 1] < 100000 ? "town" : "city") + townsWords(sizes).replace("towns or cities", "");
++// Short, for the line above the sliders: were it to grow, the handle would slide away under the finger.
++const nearWords = (near) => "areas " + nearMinutes(near) + (near.from ? " from " : " of ") + (TOWN_STEPS[near.sizes.from - 1] < 100000 ? "towns" : "cities") + " of " + townsBesideName(near.sizes);
++// On the card while the slider is set, also for a grey tile.
++function nearLineOf(tile) {
++  const near = nearInForce(), step = near && regionMap.nearAt(tile); if (!near || step === undefined) return "";
++  return "Nearest " + nearKind(near) + ": " + (step === NEAR_LAST ? "over 120 min by public transport, or no connection" : (step ? 5 * step + "–" : "up to ") + 5 * (step + 1) + " min by public transport");
++}
++function renderNearCity() {
++  const box = element("nearBox"); box.hidden = trialChoice("citynear") !== "on" || !regionMap.hasNearCity; if (box.hidden) return;
++  const track = element("nearTrack"), [lower, upper] = track.querySelectorAll("input"), now = nearInForce(), { from, to } = now || { from: 0, to: NEAR_LAST }, isOff = isComparing() || !wantedJobs().length;
++  prepareTrack(track); lower.disabled = upper.disabled = isOff; track.classList.toggle("isOff", isOff);
++  setTrack(track, from, to, NEAR_LAST, from ? "over " + 5 * from + " minutes" : "no fewest", to < NEAR_LAST ? "within " + 5 * (to + 1) + " minutes" : "no most");
++  element("nearValue").textContent = now ? (regionMap.state.nearFailed ? "could not be loaded" : nearMinutes(now)) : townsInForce() ? "off" : "any";
++  // What the two sliders show together: while the minutes are set, the size only says which cities are meant.
++  const kind = now ? nearKind(now) : ""; writeText(element("nearNote"), (now ? "Shown: " + (now.from ? "what is " + nearMinutes(now) + " from the nearest " + kind : "every " + kind + " and all " + nearMinutes(now) + " of one") : townsInForce() ? "Off: only the towns and cities themselves. Set it for all near them, or far from them" : "For all that is near a town or city, or far from any") + ". Public transport by day; looks farther where bus times are missing.");
++  lower.oninput = upper.oninput = (event) => {
++    const [low, high] = [Number(lower.value), Number(upper.value)], fromNow = event.target === lower ? Math.min(low, high) : low, toNow = event.target === lower ? high : Math.max(low, high);
++    state.nearFrom = 5 * fromNow; state.nearTo = toNow < NEAR_LAST ? 5 * (toNow + 1) : 0;
++    regionMap.retryNear(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter();
++  };
++}
+ // On the card while the filter is on, also for a grey tile: as which town the spot counts, and why. The names come with the first such tap.
+ let townNames = null;
+ function townLineOf(tile) {
+@@ -2559,13 +2599,14 @@ function townLineOf(tile) {
+   return town === city ? "In " + name(town) + ", " + size : name(town) + " has grown together with " + name(city) + ": counts as a city of " + size;
+ }
+ function renderTownSizes() {
+-  const section = element("townSection"); section.hidden = !regionMap || trialChoice("townsize") !== "on"; if (section.hidden) return;
+-  const track = element("townTrack"), [lower, upper] = track.querySelectorAll("input"), last = TOWN_STEPS.length, now = townsInForce(), { from, to } = now || { from: 0, to: last }, isOff = isComparing() || !wantedJobs().length;
++  const section = element("townSection"); section.hidden = !regionMap || !isSizeOn(); if (section.hidden) return; renderNearCity();
++  const near = nearInForce(), track = element("townTrack"), [lower, upper] = track.querySelectorAll("input"), last = TOWN_STEPS.length, now = near ? near.sizes : townsInForce(), { from, to } = near && !state.townFrom ? { from: 0, to: near.sizes.to } : now || { from: 0, to: last }, isOff = isComparing() || !wantedJobs().length;
+   prepareTrack(track); lower.disabled = upper.disabled = isOff; track.classList.toggle("isOff", isOff);
+   setTrack(track, from, to, last, from ? "from " + townStep(from - 1) + " people" : "open country", to < last ? "under " + townStep(to) + " people" : "the largest cities");
+-  element("townValue").textContent = !now ? "any size" : regionMap.state.townsFailed ? "could not be loaded" : townsBesideName(now);
++  element("townValue").textContent = !now ? "any size" : !near && regionMap.state.townsFailed ? "could not be loaded" : townsBesideName(now);
+   lower.oninput = upper.oninput = (event) => {
+-    const [low, high] = [Number(lower.value), Number(upper.value)], fromNow = event.target === lower ? Math.min(low, high) : low, toNow = event.target === lower ? high : Math.max(low, high);
++    const [low, high] = [Number(lower.value), Number(upper.value)]; let fromNow = event.target === lower ? Math.min(low, high) : low, toNow = event.target === lower ? high : Math.max(low, high);
++    if (nearInForce()) { const isLower = event.target === lower, first = nearestOf(bandStarts, fromNow), end = nearestOf(bandEnds, toNow), start = isLower ? Math.min(first, end) : first; if (fromNow || isLower) fromNow = isLower && fromNow < 2 ? 0 : bandStarts[start]; toNow = bandEnds[Math.max(start, end)]; }
+     state.townFrom = fromNow ? TOWN_STEPS[fromNow - 1] : 0; state.townTo = toNow < last ? TOWN_STEPS[toNow] : 0;
+     regionMap.retryTowns(); setLineBefore([], ""); persist(); setRestColourSoon(); showValues(); renderFilter();
+   };
+@@ -2585,7 +2626,7 @@ function renderEmptyHint(range) {
+   const { smallest, largest } = regionMap.range(), isNowhere = (range.to && smallest >= range.to) || largest < range.from, both = range.from && range.to ? (range.to < 60 ? range.from + " to " + timeText(range.to) : timeText(range.from) + " to " + timeText(range.to)) : "";
+   writeText(element("emptyHintText"), "Nothing " + (isNowhere ? "" : "here ") + (both ? "within " + both : range.to ? "within " + timeText(range.to) : "takes " + timeText(range.from) + " or more") + ".");
+ }
+-function showAllTimes() { state.filterMinutes = state.filterFrom = 0; for (const key of ["residentsFrom", "residentsTo", "townFrom", "townTo"]) state[key] = 0; for (const place of state.places) delete place.range; setLineBefore([], ""); persist(); setRestColourSoon(); showFilter(); }
++function showAllTimes() { state.filterMinutes = state.filterFrom = 0; for (const key of ["residentsFrom", "residentsTo", "townFrom", "townTo", "nearFrom", "nearTo"]) state[key] = 0; for (const place of state.places) delete place.range; setLineBefore([], ""); persist(); setRestColourSoon(); showFilter(); }
+ // The colours of the steps that pass at each position of a slider, and the grey over what does not pass.
+ const restOfTrack = () => "rgb(" + partsOfColour(SHOWN_COLOURS[ALL_COLOURS.length]).join(" ") + " / 0.82)";
+ function trackOfChoices(choices) {
+@@ -2625,7 +2666,7 @@ function renderPlaceRanges() {
+ }
+ // All filters in words, or "": "within 2 h, Köln within 1 h 30".
+ const placeRangeWords = () => { const ranges = placeRangesInForce(); return ranges.length > 2 ? ranges.length + " places limited" : ranges.map((one) => sharedName(one.place) + " " + rangeText(one)).join(", "); };
+-const filterWords = () => [[rangeInForce() && rangeText(rangeInForce()), placeRangeWords()].filter(Boolean).join(", "), residentsInForce() && residentsWords(residentsInForce()) + " nearby", townsInForce() && townsWords(townsInForce())].filter(Boolean).join(" and ");
++const filterWords = () => [[rangeInForce() && rangeText(rangeInForce()), placeRangeWords()].filter(Boolean).join(", "), residentsInForce() && residentsWords(residentsInForce()) + " nearby", townsInForce() && townsWords(townsInForce()), nearInForce() && nearWords(nearInForce())].filter(Boolean).join(" and ");
+ function renderFilter() {
+   renderTownListRow(); renderOpenUpRow();
+   renderPictureButton();
+@@ -2699,7 +2740,7 @@ async function savePicture() {
+     if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
+     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
+     const range = rangeInForce(); if (range) lines.push("Only tiles " + (range.from ? "from " : "") + rangeText(range).replace(/ or more$/, "") + ".");
+-    const residents = residentsInForce(); if (residents) lines.push("Only tiles with " + residentsWords(residents) + " within " + residentsAround.radius + " km."); if (townsInForce()) lines.push("Only tiles in " + townsWords(townsInForce()) + ".");
++    const residents = residentsInForce(); if (residents) lines.push("Only tiles with " + residentsWords(residents) + " within " + residentsAround.radius + " km."); if (townsInForce()) lines.push("Only tiles in " + townsWords(townsInForce()) + "."); if (nearInForce()) lines.push("Only " + nearWords(nearInForce()) + " by public transport.");
+     for (const one of placeRangesInForce()) lines.push("Only tiles " + (one.from ? "" : "within ") + (one.from ? rangeText(one) : timeText(one.to)) + " " + (state.direction === "to" ? "to " : "from ") + sharedName(one.place) + ".");
+     if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
+     const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+diff --git a/web/newdesign.css b/web/newdesign.css
+index 1ea3b792..e7404a66 100644
+--- a/web/newdesign.css
++++ b/web/newdesign.css
+@@ -55,7 +55,7 @@
+ /* Which areas? */
+ .newDesign .nd-many .filterRow { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; margin: 0 4px; font-size: 14px; } .newDesign .nd-many .filterRow[hidden] { display: none; }
+ .newDesign .nd-many .filterRow > span:first-child { font-weight: 700; } .newDesign .nd-many .filterRow > .quietText { text-align: right; order: 1; } .newDesign .nd-many .filterRow > :is(.rangeTrack, #daySlider) { order: 2; grid-column: 1 / -1; min-width: 0; }
+-.newDesign #residentsRow, .newDesign #townRow { display: contents; } .newDesign #residentsRow > span:first-child, .newDesign #townRow > span:first-child { display: none; } .newDesign #residentsSection:not([hidden]), .newDesign #townSection:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; margin: 0 4px; } .newDesign #residentsSection > .note, .newDesign #townSection > .note, .newDesign #residentsTrack, .newDesign #townTrack { grid-column: 1 / -1; min-width: 0; } .newDesign #residentsSection h2, .newDesign #townSection h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: 0; } .newDesign #residentsValue, .newDesign #townValue { text-align: right; font-size: 14px; }
++.newDesign #residentsRow, .newDesign #townRow, .newDesign #nearRow { display: contents; } .newDesign #residentsRow > span:first-child, .newDesign #townRow > span:first-child, .newDesign #nearRow > span:first-child { display: none; } .newDesign #residentsSection:not([hidden]), .newDesign #townSection:not([hidden]), .newDesign #nearBox:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; margin: 0 4px; } .newDesign #residentsSection > .note, .newDesign #townSection > .note, .newDesign #nearBox > .note, .newDesign #residentsTrack, .newDesign #townTrack, .newDesign #nearTrack { grid-column: 1 / -1; min-width: 0; } .newDesign #residentsSection h2, .newDesign #townSection h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: 0; } .newDesign #residentsValue, .newDesign #townValue, .newDesign #nearValue { text-align: right; font-size: 14px; }
+ .newDesign #residentsSection .note, .newDesign #townSection .note { margin: 0; font-size: 12.5px; }
+ .newDesign .nd-tool .rangeTrack { --knob: 26px; margin: 11px 0 10px; } .newDesign .nd-tool .rangeTrack::before { inset: -16px -6px; }
+ .nd-each { display: grid; gap: 4px; } .nd-each:not(:has(> :not([hidden]))) { display: none; } .newDesign .nd-each .placeRange { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 0 4px; padding: 0; font-size: 14px; } .newDesign .nd-each .placeRange[hidden] { display: none; } .nd-each b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nd-each .rangeTrack { order: 2; grid-column: 1 / -1; }
+@@ -133,3 +133,5 @@
+   .newDesign #panel, .nd-tool .nd-head, .nd-tool #holidayNote, .newDesign .whenSheet > * { transition: opacity 0.2s 0.25s, background 0.2s 0.25s, box-shadow 0.2s 0.25s; } .newDesign #panel:has(.isTurning) { background: none; box-shadow: none; transition-delay: 0s; } .nd-tool:has(.isTurning) :is(.nd-head, #holidayNote), .newDesign .whenSheet.isTurning > :not(.whenTurn) { opacity: 0; transition-delay: 0s; } .newDesign .whenSheet .whenTurn { transition: background 0s 0.45s, box-shadow 0s 0.45s; } .newDesign .whenSheet.isTurning .whenTurn { transition: none; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 9px var(--surface), 0 1px 14px 9px #0006; } .nd-tool:has(.isTurning) { overflow: visible; }
+ }
+ @media (prefers-reduced-motion: reduce) { .newDesign * { transition: none !important; } }
++.newDesign #nearBox:not([hidden]) { grid-column: 1 / -1; margin: 6px 0 0; }
++.newDesign #nearBox > .note { min-height: 4lh; } @media (max-width: 700px) { .newDesign #nearBox > .note { min-height: 3lh; } }
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 2540e16f..82ad28a3 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -6,7 +6,7 @@
+ // A chunk is one class of one region: its tiles, the minutes of the places there, their sums (combine.js) and the values shown.
+ //
+ // A tile number is made of the region, the place of the tile in it and its size: no list of all tiles is needed to name one.
+-import { settings, residentsAround } from "./settings.js";
++import { settings, residentsAround, townSizes } from "./settings.js";
+ import { createAccumulator } from "./combine.js";
+ import { createListMap } from "./listmap.js";
+ import { createPlaceTimes } from "./several.js";
+@@ -753,7 +753,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     for (const region of regionsIn(bounds)) for (const name of classesOfLevel(level)) {
+       const held = chunks.get(region), chunk = held && held[name], values = chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
+       if (isWaitingForSteps(chunk)) return null;
+-      const { drawn: middles, small } = chunk.geometry, own = middles[level], out = shown.places || shown.residents || shown.towns ? sieve(chunk, sievePlaces(chunk, new Uint8Array(values.length), 1), 1, 0) : null;
++      const { drawn: middles, small } = chunk.geometry, own = middles[level], out = shown.places || shown.residents || shown.towns || shown.near ? sieve(chunk, sievePlaces(chunk, new Uint8Array(values.length), 1), 1, 0) : null;
+       for (let tile = 0; tile < values.length; tile++) {
+         const longitude = own.longitudeE7[tile] / 1e7; if (longitude < bounds.west || longitude > bounds.east) continue;
+         const height = own.heights ? own.heights[tile] : mercatorHeight(own.latitudeE7[tile] / 1e7); if (height < bottom || height > top) continue;
+@@ -1102,9 +1102,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     return null;
+   }
+-  const isWaitingForSteps = (chunk) => Boolean(shown.residents && !state.residentsFailed && chunk.name !== "s" && !stepsOf(chunk) || shown.towns && !state.townsFailed && !sizesOf(chunk));
++  const isWaitingForSteps = (chunk) => Boolean(shown.residents && !state.residentsFailed && chunk.name !== "s" && !stepsOf(chunk) || shown.towns && !state.townsFailed && !sizesOf(chunk) || shown.near && !state.nearFailed && chunk.name !== "s" && !nearOf(chunk));
+   // Whether a tile passes; one that is not known yet does not.
+-  function passesResidents(tile) { return passesAround(tile) && passesTown(tile); }
++  function passesResidents(tile) { return passesAround(tile) && passesTown(tile) && passesNear(tile); }
+   function passesAround(tile) { if (!shown.residents || state.residentsFailed) return true; const place = placeOf(tile), around = place && stepsOf(place.chunk); return Boolean(around) && around[place.at] >= shown.residents.from && around[place.at] <= shown.residents.to; }
+   function passesTown(tile) { if (!shown.towns || state.townsFailed) return true; if (!townAreas) { askForTowns(); return false; } const [latitude, longitude] = tiles.point(tile), [size] = townAreas.sizesAt([latitude], [longitude]); return size >= shown.towns.from && size <= shown.towns.to; }
+   // ---- size of the town ------------------------------------------------------------------------------------------------
+@@ -1125,12 +1125,41 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // The town of a tile and the city it counts as (townareas.js); null: open country; undefined while that is not known.
+   function townOf(tile) { if (!townAreas) return undefined; const [latitude, longitude] = tiles.point(tile); return townAreas.townAt(latitude, longitude); }
+   function retryTowns() { if (state.townsFailed) { state.townsFailed = false; for (const one of everyChunk()) one.coloursFor = ""; } }
++  // ---- minutes to the nearest city ---------------------------------------------------------------------------------------
++  // Trial "citynear". The filter shown.near = { bands, from, to } lets a tile pass from which the nearest city of these sizes (their numbers in townSizes.bands) is so many steps of five minutes away:
++  // 0 for up to 5 minutes ... 24 for more than 120 or no connection; of several sizes the quickest counts. The steps come from files of their own (prototype/near_city_files.mjs), only
++  // those of the sizes chosen and of the regions in view; until then as with the residents nearby.
++  let nearLoading = null; const nearFiles = new Map();
++  const loadNear = () => nearLoading || (nearLoading = downloadJson(folder + "nearcity.json").then((found) => { if (found.bands.join() !== townSizes.bands.join()) throw new Error("The minutes to a city were worked out for other sizes"); return found; }));
++  async function loadNearOf(chunk, band) {
++    const { far, files, ofRegion } = await loadNear(), file = level === 7 && chunk.name === "a" ? far[band] : files[band][ofRegion[chunk.region]];
++    if (!nearFiles.has(file)) nearFiles.set(file, fetchDataFile(folder + file).then(readContainerDirectory));
++    const found = await unpackStream(await nearFiles.get(file), chunk.region + chunk.name); if (found.length !== chunk.geometry.count) throw new Error("The minutes to a city do not belong to these tiles");
++    chunk.nearByBand[band] = found; chunk.coloursFor = ""; sorted = null;
++  }
++  // The steps of a chunk's tiles for the sizes chosen, or null while they are on their way.
++  function nearOf(chunk) {
++    if (state.nearFailed || !shown.near || !chunk.geometry || chunk.name === "s") return null;
++    const { bands } = shown.near, mark = bands.join(); if (chunk.nearFor === mark) return chunk.near; if (!chunk.nearByBand) { chunk.nearByBand = []; chunk.nearAsked = new Set(); }
++    for (const band of bands) if (!chunk.nearByBand[band] && !chunk.nearAsked.has(band)) {
++      chunk.nearAsked.add(band); const tell = () => { if (!stepsTimer) stepsTimer = setTimeout(() => { stepsTimer = 0; onChange("tiles"); }, 60); };
++      loadNearOf(chunk, band).then(tell, (error) => { chunk.nearAsked.delete(band); if (!state.nearFailed) { state.nearFailed = true; console.warn(String(error)); nearLoading = null; nearFiles.clear(); for (const one of everyChunk()) one.coloursFor = ""; sorted = null; } tell(); });
++    }
++    if (!bands.every((band) => chunk.nearByBand[band])) return null;
++    let least = chunk.nearByBand[bands[0]]; if (bands.length > 1) { least = least.slice(); for (const band of bands.slice(1)) { const other = chunk.nearByBand[band]; for (let tile = 0; tile < least.length; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; } }
++    chunk.nearFor = mark; return chunk.near = least;
++  }
++  // The step of one tile; undefined while it is not known.
++  function nearAt(tile) { const place = placeOf(tile), near = place && nearOf(place.chunk); return near ? near[place.at] : undefined; }
++  function passesNear(tile) { if (!shown.near || state.nearFailed) return true; const step = nearAt(tile); return step !== undefined && step >= shown.near.from && step <= shown.near.to; }
++  function retryNear() { if (state.nearFailed) { state.nearFailed = false; for (const one of everyChunk()) one.coloursFor = ""; } }
+   // Gives the tiles that do not pass the number "rest", all of them the number "waiting" while their steps are on the way.
+   function sieve(chunk, numbers, rest, waiting) {
+     if (isWaitingForSteps(chunk)) return numbers.fill(waiting);
+     const leaveOut = (steps, { from, to }) => { for (let tile = 0; tile < numbers.length; tile++) if (steps[tile] < from || steps[tile] > to) numbers[tile] = rest; };
+     if (shown.residents && !state.residentsFailed && chunk.name !== "s") leaveOut(stepsOf(chunk), shown.residents);
+     if (shown.towns && !state.townsFailed) leaveOut(sizesOf(chunk), shown.towns);
++    if (shown.near && !state.nearFailed && chunk.name !== "s") leaveOut(nearOf(chunk), shown.near);
+     return numbers;
+   }
+   // Another try, when the visitor moves the filter again after a failure.
+@@ -1173,7 +1202,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     for (const region of wantedRegions) {
+       const list = index.regions[region].summits, held = chunks.get(region), chunk = held && held.s, values = list && chunk && isUpToDate(chunk) ? valuesOf(chunk) : null; if (!values) continue;
+       const { latitudeE7, longitudeE7 } = chunk.geometry.drawn[9], out = shown.places ? sievePlaces(chunk, new Uint8Array(values.length), 1) : null;
+-      for (let at = 0; at < list.length; at++) if ((list[at][1] <= zoom || shortest !== null && list[at][1] <= zoom + 2 && values[at] < shortest + 45) && values[at] === values[at] && !(out && out[at]) && (!shown.residents && !shown.towns || passesResidents(numberOf(region, list[at][0] >> 1, list[at][0] & 1)))) rows.push({ latitude: latitudeE7[at] / 1e7, longitude: longitudeE7[at] / 1e7, value: values[at], rank: shortest !== null ? values[at] : list[at][1], name: list[at][2] });
++      for (let at = 0; at < list.length; at++) if ((list[at][1] <= zoom || shortest !== null && list[at][1] <= zoom + 2 && values[at] < shortest + 45) && values[at] === values[at] && !(out && out[at]) && (!shown.residents && !shown.towns && !shown.near || passesResidents(numberOf(region, list[at][0] >> 1, list[at][0] & 1)))) rows.push({ latitude: latitudeE7[at] / 1e7, longitude: longitudeE7[at] / 1e7, value: values[at], rank: shortest !== null ? values[at] : list[at][1], name: list[at][2] });
+     }
+     return rows.sort((one, other) => one.rank - other.rank);
+   }
+@@ -1358,7 +1387,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     workers.push(worker); loadOfWorker.push(0);
+   }
+   return {
+-    hasResidents: Boolean(index.around),
++    hasResidents: Boolean(index.around), hasNearCity: Boolean(index.nearCity),
+     index, folder, tiles, state, chunks, isApartAt, colourNumberAt: (tile) => { const place = placeOf(tile), colours = place && coloursOf(place.chunk); return colours ? colours[place.at] : null; },
+     // what: the opened start map, or null. Resolves nothing and paints nothing: the page paints.
+     setStartMap(what) { startMap = what; },
+@@ -1366,7 +1395,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
+     nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareBetween, eachInView, passesPlaces, rangeOfPlace, passesResidents, retryResidents, retryTowns, townOf, paint, repaintAtStops, repaintPlaceAtStops, repaintHours, prepareHours, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareBetween, eachInView, passesPlaces, rangeOfPlace, passesResidents, retryResidents, retryTowns, townOf, retryNear, nearAt, paint, repaintAtStops, repaintPlaceAtStops, repaintHours, prepareHours, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
+     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },
+@@ -1404,6 +1433,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       found.push(...new Set(ownShapeFiles.map((file) => folder + file)));
+       if (index.example) found.push(folder + index.example);
+       if (index.around) { const around = await loadAround().catch(() => { aroundLoading = null; return null; }); if (!around) return null; found.push(...[around.far, ...around.files].map((file) => folder + file)); }
++      if (index.nearCity) { const near = await loadNear().catch(() => { nearLoading = null; return null; }); if (!near) return null; found.push(...[...near.far, ...near.files.flat()].map((file) => folder + file)); }
+       return [...found, ...Object.values(FIRST_FILES).map((file) => folder + file)];
+     },
+     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
+diff --git a/web/settings.js b/web/settings.js
+index 8b75c289..dc7b62ae 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -248,6 +248,7 @@ export const TRIALS = [
+   { key: "openup", label: "How quickly a place opens up", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button under “Show tiles”" }], default: "off", look: "With one place, press the button under “Show tiles”: how many people you reach after 1, 2 or 6 hours, and what is usual there." },
+   { key: "weeklist", label: "Week at a glance, for lists", options: [{ key: "off", label: "Off" }, { key: "on", label: "Four days on the card" }], default: "off", look: "With seven places or more, or by the longest trip, tap a town and press “More”: all four kinds of day for the whole list." },
+   { key: "townsize", label: "Size of town or city", options: [{ key: "off", label: "Off" }, { key: "on", label: "A slider under “People within 1 km”" }], default: "off", look: "Move the slider “Size of town or city”: only big cities, or only small towns and open country." },
++  { key: "citynear", label: "Time to a city of that size", options: [{ key: "off", label: "Off" }, { key: "on", label: "A second slider under the size" }], default: "off", look: "Set the size to 100,000 or more, then the minutes below it: within 15 min of a city, or far from any." },
+   // Regular for everyone already: no switch, only a link that plays an example (#trials=1&towns=on&show=1).
+   { key: "sliders", label: "One slider for each place", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Places, set a limit for one place: the map then keeps only tiles within it." },
+   { key: "towns", label: "List of towns", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", isShown: true, look: "Under Show, “List of towns” names the towns in view, the quickest first. Copy them for a spreadsheet." },
+diff --git a/web/style.css b/web/style.css
+index e5552457..0ebf6fe9 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -206,8 +206,8 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
+ .rangeTrack.isOff { opacity: 0.5; cursor: default; }
+ .rangeTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
+ .rangeTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
+-#residentsRow, #townRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
+-#residentsTrack, #townTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
++#residentsRow, #townRow, #nearRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
++#residentsTrack, #townTrack, #nearTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
+ #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
+ .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
+ #filterTrack { order: 3; flex: 1 0 100%; }
+@@ -549,3 +549,6 @@ html.night :is(#whenRoll .middle, .hourButtons button.on, #whenDone, :is(#whenDa
+ #openUpRow { margin-top: 8px; } #openUpBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } #openUpPicture { touch-action: pan-y; cursor: crosshair; } #openUpPicture svg { display: block; width: 100%; height: auto; }
+ #openUpPicture text { font-size: 9px; fill: var(--muted); } #openUpPicture .grid { stroke: var(--grid); } #openUpPicture .usual { fill: var(--muted); fill-opacity: 0.22; } #openUpPicture polyline.own { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+ #openUpPicture circle.own { fill: var(--accent); stroke: var(--surface); stroke-width: 2; } #openUpPicture .moment { stroke: var(--ink2); stroke-width: 1; } #openUpSlider { width: 100%; margin: 0; }
++/* The second slider belongs to the size above it. */
++#nearBox { padding-left: 12px; border-left: 3px solid var(--grid); }
++#nearTrack { --track: linear-gradient(to left, #f1efe9, #55534d); }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index 46112ffc..3ee63336 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -33,6 +33,7 @@ export const GUIDES = {
+   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
+   without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
+   townsize: { places: ["Göttingen"], set: { townFrom: 100000 }, point: "#townSection", needs: { least: 1 } },
++  citynear: { places: ["Göttingen"], set: { townFrom: 100000, nearTo: 30 }, point: "#townSection", needs: { least: 1 } },
+   openup: { places: ["Praha"], press: "#openUpButton", point: "#openUpBox", needs: { least: 1, most: 1 } },
+   sliders: { places: THREE, press: "#placeRangesButton", point: "#placesList", needs: { least: 2 } },
+   towns: { places: ["Praha"], press: "#townListButton", point: "#townListRow", needs: { least: 1 } },

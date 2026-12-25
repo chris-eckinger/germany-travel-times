@@ -1,0 +1,146 @@
+From dec4604b879342914ff2c04e0c1fedbddba57e8f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:11:21 +0000
+Subject: [PATCH 6/8] Trial: quicker for everybody, grey where the average
+ hides that one place loses
+
+---
+ web/compare.js    |  2 ++
+ web/main.js       | 17 ++++++++++++++---
+ web/settings.js   |  1 +
+ web/several.js    |  4 ++--
+ web/style.css     |  3 +++
+ web/trialguide.js |  1 +
+ 6 files changed, 23 insertions(+), 5 deletions(-)
+
+diff --git a/web/compare.js b/web/compare.js
+index 4cfd2c48..2f472559 100644
+--- a/web/compare.js
++++ b/web/compare.js
+@@ -10,6 +10,8 @@ export function compareSentence(here, places, isTo, isLongest, isQuickest) {
+   const subject = isLongest ? "the longest trip " + (isTo ? "to " : "from ") + names + " is shorter than " + (isTo ? "from " : "to ") + here : (places.length > 1 ? "on average " : "") + (isTo ? "a quicker way to " + names + " than from " + here : "quicker to reach from " + names + " than " + here);
+   return "<b>Blue:</b> " + subject + ". <b>Orange:</b> " + (isLongest ? "longer." : "slower.");
+ }
++// Trial "whom": quicker on average, but for one of the places longer than from "here" by more than so many minutes.
++export const ONE_LOSES_COLOUR = "#8d8d8d", ONE_LOSES_MINUTES = 10, isQuickerStep = (step) => step < COMPARE_COLOURS.length >> 1;
+ const COMPARE_BORDERS = [-120, -60, -30, -10, 10, 30, 60, 120];          // minutes; a step holds its lower border
+ // Near the place 10 minutes are a large part of the way, so there "about the same" ends at 5.
+ const NEAR_MINUTES = 30, NEAR_BORDERS = COMPARE_BORDERS.map((border) => (Math.abs(border) === 10 ? border / 2 : border));
+diff --git a/web/main.js b/web/main.js
+index 04aec00e..ffb006c4 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -2,7 +2,7 @@
+ import { spotPicture } from "./spotpicture.js";
+ import { borderOfPicture } from "./beforeline.js";
+ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
+-import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
++import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS, ONE_LOSES_COLOUR, ONE_LOSES_MINUTES, isQuickerStep } from "./compare.js";
+ import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js";
+ import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
+ import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
+@@ -331,6 +331,14 @@ function differenceLine(tile, value) {
+   if (!isComparing() || tile === here.tile || difference !== difference) return "";
+   return Math.abs(difference) < 0.5 ? "<b>As quick</b> as " + escapeText(here.name) : "<b>" + quickerOrSlower(difference) + "</b> than " + escapeText(here.name);
+ }
++// Trial "whom": the average can hide that somebody travels longer. Compared with "here", tiles that are quicker on average but much longer for one of the places are
++// grey. Only for the average of several places. The time of each place at "here", by the key of its calculation, or null.
++const comparesForEach = () => trialChoice("whom") === "on" && Boolean(here) && acrossPlaces === "average" && wantedJobs().length > 1 && placeTimesReady();
++function timesHere() {
++  if (!comparesForEach() || !regionMap || countedJobs.length < wantedJobs().length || valueAt(here.tile) === null) return null;
++  const parts = partsThatCount(), times = new Map(countedKeys().map((key) => [key, regionMap.timeAt(key, here.tile, parts)]));
++  return times.size > 1 && [...times.values()].every((time) => time === time) ? times : null;
++}
+ function renderCompareLegend() {
+   const box = element("compareLegend");
+   document.body.classList.toggle("comparing", isComparing());
+@@ -345,6 +353,7 @@ function renderCompareLegend() {
+   const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
+   element("compareBorders").innerHTML = compareBordersAt(hereValue()).map(border).join("");
+   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(nameOfJob(job))), state.direction === "to", longestShown(), quickestShown())
++    + (timesHere() ? " <span id=\"compareLoses\"><b>Grey:</b> quicker on average, but over " + ONE_LOSES_MINUTES + " min longer for " + (countedKeys().length > 2 ? "at least one place." : "one of the two.") + "</span>" : "")
+     : valueAt(here.tile) === null ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
+ }
+ // Trial "window": the colours start at the shortest time anywhere, a view one chooses (window.js). A comparison with a chosen tile goes first.
+@@ -403,7 +412,8 @@ function showValues(quietly) {
+   shares = hourShares(state.dayparts, state.activeDaypart);
+   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
+   const isQuickest = quickestShown(), isLongest = longestShown() || isQuickest, fair = fairnessShown(), parts = isLongest || fair ? partsThatCount() : null;
+-  const shown = { needsEachPlace: isLongest || Boolean(fair), mark: (shares ? shares.join() : "") + (isQuickest ? "|quickest" : isLongest ? "|longest" : fair ? "|" + fair : ""), shares, longest: isLongest ? { parts, isQuickest } : null, across: fair === "fair" ? { parts, valueOf: fairToAllOf } : null, beside: fair === "fairness" ? { parts, valueOf: fairnessOf } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: trialChoice("waiting") === "faded" };
++  const each = timesHere(), isEach = comparesForEach(), losesAny = each && ((times, weights, count, keys) => { for (let place = 0; place < count; place++) if (times[place] - each.get(keys[place]) > ONE_LOSES_MINUTES) return 1; return 0; });
++  const shown = { needsEachPlace: isLongest || Boolean(fair) || isEach, mark: (shares ? shares.join() : "") + (isQuickest ? "|quickest" : isLongest ? "|longest" : fair ? "|" + fair : "") + (isEach ? "|for each, from " + here.tile + (each ? " " + [...each].join() : "") : ""), shares, longest: isLongest ? { parts, isQuickest } : null, across: fair === "fair" ? { parts, valueOf: fairToAllOf } : null, beside: fair === "fairness" ? { parts, valueOf: fairnessOf } : each ? { parts: partsThatCount(), valueOf: losesAny } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: trialChoice("waiting") === "faded" };
+   const areaMark = JSON.stringify([shown.mark, state.direction, state.kindOfDay, state.ticketMode, [...targetOfPlaces()].map(([key, { weight }]) => key + weight)]); followArea(areaMark);
+   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
+   regionMap.setShown(shown);
+@@ -423,6 +433,7 @@ function showValues(quietly) {
+   shown.pictureMark = isLongest || fair || isWindow || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), within].join("|");
+   shown.coloursOf = (values, beside) => {
+     const numbers = fair === "fairness" ? (beside ? fairnessNumbersOf(beside, FAIRNESS_NUMBER, ALL_COLOURS.length - 1) : new Uint8Array(values.length).fill(NOT_YET_NUMBER)) : isWindow ? windowNumbersOf(values, best, NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length) : comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
++    if (each && beside && comparedWith === comparedWith) for (let tile = 0; tile < numbers.length; tile++) if (beside[tile] && isQuickerStep(numbers[tile] - NOT_YET_NUMBER - 1)) numbers[tile] = ONE_LOSES_NUMBER;
+     if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
+     return numbers;
+   };
+@@ -560,7 +571,7 @@ function filterInForce() {
+   return choices.find((choice) => choice >= state.filterMinutes);
+ }
+ // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
+-const NEW_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...WINDOW_COLOURS, ...FAIRNESS_COLOURS], FAIRNESS_NUMBER = NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length + WINDOW_COLOURS.length;
++const NEW_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...WINDOW_COLOURS, ...FAIRNESS_COLOURS, ONE_LOSES_COLOUR], ONE_LOSES_NUMBER = NEW_COLOURS.length - 1, FAIRNESS_NUMBER = NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length + WINDOW_COLOURS.length;
+ // The same colours faded, for what is still that of the direction or day before.
+ const partsOfColour = (colour) => colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number), greyParts = partsOfColour(settings.notCalculatedYetColour);
+ const fadedColour = (colour) => colour && "rgb(" + partsOfColour(colour).slice(0, 3).map((part, index) => Math.round(settings.oldColourShare * part + (1 - settings.oldColourShare) * greyParts[index])).join(",") + ")";
+diff --git a/web/settings.js b/web/settings.js
+index f9b1fd64..fd5e742e 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -258,6 +258,7 @@ export const TRIALS = [
+   { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Not shown" }, { key: "on", label: "24 bars on the card" }], default: "off", look: "Tap a town far away: 24 small bars show how long the trip takes for each hour of leaving." },
+   { key: "rhythm", label: "Rhythm of a connection", options: [{ key: "off", label: "Not named" }, { key: "on", label: "On the card" }], default: "off", look: "Tap a town: the card says at which minutes one leaves, for example almost every hour at :43." },
+   { key: "nearest", label: "Quickest place", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A third choice beside “Longest trip”" }], default: "off", look: "Choose “Quickest place”: only the quickest of your places counts, as for airports. Lines part their areas." },
++  { key: "whom", label: "Quicker for everybody?", options: [{ key: "off", label: "Only on average, as now" }, { key: "on", label: "Grey where one place loses" }], default: "off", look: "Tap a town, press “Where is it quicker than here?”: grey is quicker on average, but much longer for one place." },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+diff --git a/web/several.js b/web/several.js
+index f1601687..deed8175 100644
+--- a/web/several.js
++++ b/web/several.js
+@@ -68,13 +68,13 @@ export function createPlaceTimes(noConnection) {
+       for (let tile = 0; tile < values.length; tile++) { let least = Infinity; for (const lists of all) { const time = timeAt(lists, parts, tile); if (time < least) least = time; } values[tile] = least === Infinity ? NaN : least; }
+       return values;
+     },
+-    // Per tile what valueOf(times, weights, count) makes of the places' times; NaN = one of them has no connection. weights: one per key.
++    // Per tile what valueOf(times, weights, count, keys) makes of the places' times; NaN = one of them has no connection. weights: one per key.
+     across(keys, weights, parts, valueOf) {
+       const all = keys.map((key) => listsOf(key, parts)), count = all.length, times = new Float64Array(count), values = new Float32Array(all[0][0].length);
+       for (let tile = 0; tile < values.length; tile++) {
+         let place = 0;
+         while (place < count) { const time = timeAt(all[place], parts, tile); if (time !== time) break; times[place++] = time; }
+-        values[tile] = place < count ? NaN : valueOf(times, weights, count);
++        values[tile] = place < count ? NaN : valueOf(times, weights, count, keys);
+       }
+       return values;
+     },
+diff --git a/web/style.css b/web/style.css
+index 3a6d1fa8..e47f89a7 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -407,3 +407,6 @@ html.night #aloneSwitch button.active { background: var(--ink); color: #14161a;
+ .hoursAxis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+ .hoursAxis i { font-style: normal; }
+ .hoursAxis i::before { content: attr(data-hour); }
++/* ON TRIAL (whom) */
++#compareLoses { display: block; margin-top: 2px; }
++#compareLoses::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; background: #8d8d8d; forced-color-adjust: none; }
+diff --git a/web/trialguide.js b/web/trialguide.js
+index 62b4fdff..f6890579 100644
+--- a/web/trialguide.js
++++ b/web/trialguide.js
+@@ -61,6 +61,7 @@ export const GUIDES = {
+   hours: { places: ["Lyon"], tap: [[7.262, 43.7045]], point: ".hoursChart", needs: { least: 1 } },
+   rhythm: { places: ["Lyon"], tap: [[5.72, 45.19]], point: "#tripLines", needs: { least: 1, most: 1 } },
+   nearest: { places: THREE, set: { across: "quickest" }, point: "#acrossSwitch", needs: { least: 2, most: 12, mostOnPhone: 6 } },
++  whom: { places: ["Kassel", "Leipzig"], tap: [[10.3249, 51.2098]], point: "#compareButton", needs: { least: 2, most: 12, mostOnPhone: 6 } },
+ };
+ export const placesOfGuide = (guide) => guide.places.map((name) => ({ name, longitude: TOWNS[name][0], latitude: TOWNS[name][1] }));
+ 
