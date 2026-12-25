@@ -7,7 +7,7 @@ The towns of web/listtowns.json under the names they have there, and every place
 (https://download.geonames.org/export/dump/cities500.zip, CC BY 4.0) that is not among them yet. No smallest size of our own: the source holds places from 500 people and seats of municipalities of any size. Parts of a town are left out as in list_towns.py.
 <homes.bin>: the residents of all tiles as the page has them, three 64-bit numbers each (latitude, longitude, people); made by prototype/homes.mjs.
 <districts.txt>: the lines with the code PPLX (a part of a town) of the country files, https://download.geonames.org/export/dump/DE.zip and so on.
-Written per town: the inhabited tile nearest to its point (the middle of a town can be a park or a square where nobody lives; none within 1.5 km: left out), its people (GeoNames, three digits; 0: not known), the people within 1 km of its point (three digits), and for a name that occurs more than once its region."""
+Written per town: the inhabited tile nearest to its point (the middle of a town can be a park or a square where nobody lives; none within 1.5 km: left out), its people (GeoNames, three digits; 0: not known), the people within 1 km of its point (three digits; town_tiles.mjs, to be run afterwards, puts the count of the filter "People within 1 km" in its place), and for a name that occurs more than once its region."""
 import collections, json, math, pathlib, sys, unicodedata
 import numpy
 here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"

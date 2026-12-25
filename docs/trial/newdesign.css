@@ -141,12 +141,29 @@
   .newDesign #finderNote { top: 66px; left: 50%; max-width: calc(100vw - 116px); }
   .newDesign #finder > #searchResults:not([hidden]) ~ #finderNote { position: static; transform: none; width: auto; max-width: none; margin: 6px 46px 0 0; }        /* below the results, not over them */
   .newDesign #startNote { top: 66px; }
+  .newDesign #finder:has(> #searchResults:not([hidden])) { z-index: 6; } .newDesign #searchResults { max-height: min(46vh, calc(100dvh - 76px)); }        /* on small screens the results reach down to the colours: they lie over them */
   .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 76px); }
 
   /* While the hours turn only their row stays, and the map is free. */
   .newDesign #panel, .nd-tool .nd-head, .nd-tool #holidayNote, .newDesign .whenSheet > * { transition: opacity 0.2s 0.25s, background 0.2s 0.25s, box-shadow 0.2s 0.25s; } .newDesign #panel:has(.isTurning) { background: none; box-shadow: none; transition-delay: 0s; } .nd-tool:has(.isTurning) :is(.nd-head, #holidayNote), .newDesign .whenSheet.isTurning > :not(.whenTurn) { opacity: 0; transition-delay: 0s; } .newDesign .whenSheet .whenTurn { transition: background 0s 0.45s, box-shadow 0s 0.45s; } .newDesign .whenSheet.isTurning .whenTurn { transition: none; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 9px var(--surface), 0 1px 14px 9px #0006; } .nd-tool:has(.isTurning) { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) { .newDesign * { transition: none !important; } }
+/* The list of towns (townpanel.js): the last line of the legend leads to it; it fills the panel, and its lower end stands still. */
+.nd-townsLine { display: flex; align-items: center; justify-content: space-between; width: calc(100% + 20px); min-height: 36px; margin: 6px -10px -9px; padding: 2px 12px; border: 0; border-top: 1px solid var(--nd-line); border-radius: 0 0 10px 10px; background: none; color: var(--link, #1d5fb2); font-size: 13px; font-weight: 650; } .nd-townsLine[hidden] { display: none; } .nd-townsLine i { font-style: normal; font-size: 18px; line-height: 1; } .nd-townsLine:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.newDesign.nd-listsTowns .nd-line { display: none; } .newDesign.nd-wide .nt-end .nd-close { display: block; }
+.newDesign .nd-tool[data-tool="towns"]:not([hidden]) { display: flex; flex-direction: column; gap: 6px; overflow: hidden; height: calc(100dvh - 90px); } .nd-tool[data-tool="towns"] > * { flex: none; } .nd-tool[data-tool="towns"] > .nd-towns { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; font-size: 13px; }
+.nt-note { flex: none; padding: 5px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--nd-soft); } .nt-note:empty { display: none; }
+.nt-list { position: relative; flex: 1 1 0; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; border-top: 1px solid var(--nd-line); border-bottom: 1px solid var(--nd-line); scrollbar-width: thin; } .nt-list:focus { outline: none; } .nt-list:focus-visible { outline: 2px solid #256fc9; outline-offset: -2px; }
+.nt-list li { display: flex; align-items: stretch; } .nt-list li + li { border-top: 1px solid var(--nd-line); } .nt-list li.isMarked { background: color-mix(in srgb, #e8a800 11%, transparent); }
+.newDesign .nt-go { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 0 8px 4px; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; font-size: 12.5px; line-height: 1.35; } .nt-go:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.nt-top { display: flex; align-items: baseline; gap: 10px; } .nt-name { flex: 1; min-width: 0; overflow-wrap: anywhere; } .nt-name b { font-size: 15px; font-weight: 650; } .nt-name small { font-size: 12px; color: var(--nd-soft); } .nt-time { flex: none; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; } .nt-time.isSoon { opacity: 0.45; }
+.nt-own { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; } .nt-own[hidden] { display: none; } .nt-own.isSoon { visibility: hidden; } .nt-size { color: var(--nd-soft); font-size: 12px; }
+.newDesign .nt-star { flex: none; width: 46px; border: 0; border-radius: 0; background: none; color: var(--nd-soft); font-size: 21px; line-height: 1; padding: 0; } .newDesign .isMarked .nt-star { color: #b07d00; } .newDesign.night .isMarked .nt-star { color: #f2bf3d; }
+.nt-foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 8px 2px 0; } .nt-foot[hidden] { display: none; } .nt-choice { display: flex; align-items: center; gap: 12px; padding-left: 2px; } .nt-choice[hidden] { display: none; } .newDesign .nt-choice .segments { flex: 1; }
+.nt-end { justify-content: flex-end; } .newDesign .nt-copy { flex: 1; min-height: 44px; border: 1px solid #256fc9; border-radius: 10px; background: var(--nd-card); color: var(--link, #1d5aa6); font-weight: 650; font-size: 14px; } .newDesign .nt-copy:disabled { opacity: 0.5; } .newDesign .nt-copy[hidden] { display: none; }
+.newDesign .nd-townBack { flex: none; min-height: 32px; margin: -3px 0 0 -4px; padding: 2px 10px; border: 1px solid var(--nd-edge); border-radius: 16px; background: var(--nd-card); color: var(--link, #1d5fb2); font-size: 13px; font-weight: 650; } .newDesign .nd-townBack[hidden] { display: none; }
+@media (max-width: 700px) { .newDesign .nd-tool[data-tool="towns"]:not([hidden]) { height: calc(100dvh - 190px); max-height: none; } }
+@media print { .nd-townsLine { display: none; } }
 /* Messages: what lasts stands under the colours with its way out, what passes is the short black one */
 .nd-told { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--nd-edge); font-size: 13px; line-height: 1.4; color: var(--ink); } .nd-told[hidden], .nd-running[hidden], .nd-ring[hidden] { display: none; } .nd-told.isBad b { color: #a3261c; } .newDesign.night .nd-told.isBad b { color: #ff9d92; }
 .nd-ring { position: relative; min-height: 32px; margin-left: 6px; padding: 2px 12px; border: 1px solid #256fc9; border-radius: 18px; background: var(--nd-card); color: var(--link, #1d5aa6); font-size: 13px; font-weight: 600; } .nd-ring::after { content: ""; position: absolute; inset: -7px -4px; }
@@ -197,6 +214,7 @@
 /* Tablets and laptops: the bar is wide and all four settings are open in it, one under the other; the heading of each takes along what fits beside it (newdesign.js: settleBar). */
 .nd-head > svg, .nd-aboutTimes { display: none; }
 @media (min-width: 701px) and (min-height: 500.1px) { .newDesign { --side-width: clamp(318px, 35.2vw, 460px); } }
+.nd-wide [data-tool="how"] > .nd-head { flex-wrap: wrap; row-gap: 4px; } .nd-wide .nd-head > .nd-chips { max-width: 100%; }        /* a narrow bar: the choice about changes takes a line of its own */
 .nd-wide #finder { position: sticky; top: 0; z-index: 4; background: var(--surface); }
 .nd-wide :is(.nd-lines > .nd-line, .nd-close, .whenDone) { display: none; }
 .newDesign.nd-wide .nd-lines > .nd-tool { gap: 8px; margin: 0; padding: 9px 2px 11px; border: 0; border-top: 1px solid var(--nd-line); border-radius: 0; } .newDesign.nd-wide .nd-lines > .nd-tool[hidden] { display: none; } .newDesign.nd-wide .nd-lines > :is(.nd-tool[data-tool="who"], .nd-tool[data-tool="more"]) { border-top: 0; padding-top: 2px; }
@@ -223,10 +241,8 @@
 .newDesign.nd-wide .nd-many :is(.filterRow, #residentsSection:not([hidden]), #townSection:not([hidden]), #nearBox:not([hidden])), .newDesign.nd-wide .nd-each .placeRange:not([hidden]) { grid-template-columns: 132px minmax(0, 1fr); gap: 0 10px; align-items: center; margin: 0; } .nd-wide .nd-many { gap: 6px; }
 .newDesign.nd-wide .nd-many .rangeTrack, .newDesign.nd-wide .nd-each .rangeTrack { grid-column: 2 !important; grid-row: 1 / span 2 !important; margin: 9px 4px; } .newDesign.nd-wide :is(.nd-many, .nd-each) .quietText { grid-column: 1 !important; grid-row: 2 !important; justify-self: start; min-width: 0; min-height: 17px; text-align: left !important; white-space: normal; font-size: 12.5px; line-height: 1.3; }
 .newDesign.nd-wide .nd-each .placeRange b { grid-column: 1; grid-row: 1; } .nd-wide .nd-many :is(h2, .filterRow > span:first-child) { align-self: end; }
-.newDesign.nd-wide .nd-many #nearBox:not([hidden]) { margin-top: 6px; } .newDesign.nd-wide .nd-many #cityName { grid-row: 3; margin-top: 6px; } .newDesign.nd-wide .nd-many #cityValue { grid-row: 4 !important; } .newDesign.nd-wide .nd-many #cityTrack { grid-row: 3 / span 2 !important; } .newDesign.nd-wide .nd-many #nearBox > .note { grid-row: 5; margin-top: 4px; }
-.nd-wide #filterGuide:not([hidden]) { margin: 0; } .nd-wide .nd-end span { padding-left: 0; }
+.newDesign.nd-wide .nd-many #nearBox:not([hidden]) { margin-top: 6px; } .newDesign.nd-wide .nd-many :is(#residentsValue, #townValue, #nearValue, #cityValue) { font-size: 12.5px; } .newDesign.nd-wide #filterGuide:not([hidden]) { margin: 0; } .newDesign.nd-wide .nd-many #cityName { grid-row: 3; margin-top: 6px; } .newDesign.nd-wide .nd-many #cityValue { grid-row: 4 !important; } .newDesign.nd-wide .nd-many #cityTrack { grid-row: 3 / span 2 !important; } .newDesign.nd-wide .nd-many :is(#nearBox > .note) { grid-row: 5; margin-top: 4px; } .nd-wide .nd-end span { padding-left: 0; }
 .nd-wide.nd-empty .nd-many { display: none; }
-.nd-wide #residentsSection > .note { display: none; }
 @media print { html.newDesign body .nd-credits { display: none !important; } }
 /* On a small phone the button for adding the spot stays in sight below a long text */
 @media (max-width: 700px) and (max-height: 640px) { .nd-duo:has(#moreButton:not([aria-expanded="true"])) { position: sticky; bottom: -12px; z-index: 1; margin-inline: -12px; padding: 6px 12px 10px; background: var(--surface); } }
