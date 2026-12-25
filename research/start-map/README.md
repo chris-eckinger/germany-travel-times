@@ -66,3 +66,7 @@ With hourly shades, two samples of 256 give 6% of the tiles another shade, never
 - A few islands without a ferry in the data turn from far to "over", such as those in Poole Harbour: the walk over the water is gone.
 - The page's check (start_map_check) passes with the new file, laptop and phone, on the test page with the older region files.
 - Not counted, before and now: the additional trains of Paris and Lyon (sets of their own, with a licence of their own). The export leaves them out, so places around Paris and Lyon look somewhat farther than on the page once a place is chosen. How much was not measured.
+
+## Once more, with Spain's walks repaired (night to 25 December 2026)
+
+The file now belongs to `2830c51a`: Spain's walks made again, and about 11,000 tiles that had no stop now have one. Same destinations, 22 minutes. Only 0.02% of the large tiles get another shade, most of them in Spain; 16,948 large tiles have no walk to a stop (18,512 before). In countries whose walks did not change, the averages are the same to the last digit. start_map_check passes, laptop and phone, on the test page. The pictures were not made again: no difference could be seen.
