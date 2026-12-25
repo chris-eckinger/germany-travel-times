@@ -45,6 +45,18 @@ The other five fail because of the check, not the page, as far as I can see. The
 **Places hidden at the start on phones.** Stored places, no stored view: a place can lie under the colour key or the settings. 390x844: Mainz (with Kassel, Göttingen),
 Munich (with Hamburg). 320x568: at least one place hidden in all three groups tried. The button for all places brings them out. Laptop: none hidden.
 
+## A visitor from before the new design (5d72ba38)
+
+The old page was used by hand, then the live state answered at the same address (Chromium): two saved lists (weights 2, 0.5, 3; one renamed place), three places on the map (one renamed), Sunday, limits.
+
+| Old page | Then the new page | Lists, names, weights, order, points, day | Limits |
+|---|---|---|---|
+| 67edbf7f, key `travel-times-v1` | laptop | same; both lists open correctly | none set |
+| 67edbf7f, key `travel-times-v1` | 390 px wide | same; both lists open correctly | that of one place kept; that of all kept in the same tab |
+| 1002500a, key `germany-travel-times-v1` | laptop | same; both lists open correctly | that of all starts at "all" again |
+
+In a new tab the limit of all starts at "all"; the code does so on purpose, in the old page as well.
+
 ## Scripts
 
 They need Playwright and a folder with the page at its root (`docs` of a state).
@@ -55,3 +67,4 @@ They need Playwright and a folder with the page at its root (`docs` of a state).
 - `seq2live.py`, `wkvalues.py` – the steps and the values in WebKit or Firefox by WebDriver
 - `part.cjs <folder>` – reads the list of towns; `visit.cjs <folder> <folder for pictures>` – three places, stars, loading again
 - `hear.cjs <folder> <folder for pictures>` – Hear the map by hand; `cover.cjs <folder>` – places hidden at the start
+- `returning.cjs <old folder> <new folder> <key> [WxH]` – the returning visitor (with `swap.js`)
