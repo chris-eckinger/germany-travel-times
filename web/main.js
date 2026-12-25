@@ -2974,7 +2974,7 @@ const designTowns = {
   async panel(box, done, goTo) {
     if (townPanel) return townPanel;
     const [{ createTownPanel }, { copyBoth }, towns] = await Promise.all([import("./townpanel.js"), import("./townlist.js"), townsOfMap(), townsToShare(state.places)]);
-    return (townPanel = createTownPanel({ box, done, towns, copyBoth, view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); townPanel.draw(); } }));
+    return (townPanel = createTownPanel({ box, done, towns, copyBoth, isPhone: isPhoneDevice(), view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); townPanel.draw(); } }));
   },
   marksChanged() { if (townPanel) townPanel.draw(); },
   async goTo(town) { if (await selectPoint(town.latitude, town.longitude, town.name, true)) { state.selection.isFromTowns = true; renderSelection(); } },
