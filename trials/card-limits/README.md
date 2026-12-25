@@ -142,7 +142,27 @@ Seconds after the tap until the split is there / until the last trips with longe
 
 ### 12 places treated like a long list (`severalMostPlaces: 6`), a trial
 
-Page at most 1,394 to 1,901 MB instead of 2,277 to 2,982, everything within 10 to 15 s. Not looked at: how long the page takes to open that way, and what else on the page is missing for a long list.
+Page at most 1,394 to 1,901 MB instead of 2,277 to 2,982, everything within 10 to 15 s. What it would cost and bring in the new design (laptop, 12 places, two runs each):
+
+| | As today | Like a long list |
+|---|---|---|
+| First colours | 4.0 to 4.1 s | 9.6 to 10.5 s |
+| Opening, all done | 37.6 to 39.2 s | 17.0 to 18.4 s |
+| Another day | 26.2 to 28.4 s | 10.0 to 11.4 s |
+| Other direction | 33.0 to 33.2 s | 11.0 s |
+| Moving the map | 0.7 to 7.1 s | 0.7 to 6.7 s |
+| Another weight | 0.7 s | 2.3 to 2.4 s |
+| Page at most | 3,855 MB | 1,987 MB |
+| Values on 2,537 tiles | | none different |
+| Box beside the mouse | | the same |
+| Card | all 12 places with bars, at once | the nearest and the farthest three; at the first spot tapped still empty after 2.5 s |
+| Line "1 h 03 more than ..." | there | missing 3.5 s after the tap |
+| A slider for each place | there | gone |
+| "Longest trip" | there | gone |
+
+The times beside the bold names showed in neither at the zoom that was looked at; in the code (`regionmap.js`) long lists have none.
+
+So the limit stays at 12. Not tried: calculating 7 to 12 places in one pass like a long list and still keeping the hours of each place for the tiles in view.
 
 ### In the card: the other days beside the following of the trips
 
