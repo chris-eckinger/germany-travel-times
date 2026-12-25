@@ -2,6 +2,7 @@
 # Everything between a site with new timetables and the packed page, in the one order that works. Takes about two minutes and 9 GB of memory.
 #     prototype/pack_all.sh <site folder> <new folder for the region files> <new folder for the packed page>
 # <site folder>: docs/ of the state with the new timetables, with regions.json in it (and regions-set-<key>.json for every additional set).
+# START_MAP=<start-map.bin>: the averages behind the start map (trials/start-map on claude/research-regions); without it the page has none.
 # Afterwards the packed page goes to docs/trial of a commit, and prototype/update_page.sh takes it from there.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd); site=$(cd "$1" && pwd); regions=$2; packed=$3
@@ -16,6 +17,7 @@ done
 node "$here/prototype/split_shapes.mjs" "$regions"                                                           # which tiles there are, one file per large area
 node "$here/prototype/names_by_region.mjs" "$site" "$regions" "$here/web"                                    # the names of the stops, one file per region
 node "$here/prototype/fit_summits.mjs" "$regions"                                                            # trial "minutes on the map": needs the files of the sets
+[ -z "${START_MAP:-}" ] || python3 -I "$here/prototype/add_start_map.py" "$START_MAP" "$regions"                      # worked out for exactly these regions, else it refuses
 python3 "$here/prototype/pack_trial.py" "$site" "$regions" "$packed" --other-days                            # also writes trains*.json for the station search
 python3 "$here/prototype/repack.py" "$packed"                                                                 # the same content in fewer bytes: last, so that all marks stay
 node "$here/checks/station_order.mjs" "$packed" "$packed" "$here/web" | tail -1

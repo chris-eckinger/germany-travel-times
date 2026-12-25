@@ -128,7 +128,12 @@ async function inTurn(work) {
 
 // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
 // A file the site does not have (status 404 and the like) is not asked for twice.
-export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
+// isLoading: whether a file is on its way in this thread, the pauses between the tries included (standstill.js).
+let filesUnderWay = 0;
+export const isLoading = () => filesUnderWay > 0;
+const counted = async (work) => { filesUnderWay++; try { return await work(); } finally { filesUnderWay--; } };
+export const download = (file, options) => counted(() => downloadInTries(file, options));
+async function downloadInTries(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
   const address = new URL(file, import.meta.url).href, part = emptyPart(address);
   for (let attempt = 0; ; attempt++) {
     const before = part.length, result = await inTurn(() => downloadOnce(address, fetchOptions, part));
@@ -164,7 +169,8 @@ async function openDataCache() {
 // The file is handed over as soon as it is here; it is written into the storage meanwhile (beingKept: until that is done, a
 // second request for it in the same thread gets the same bytes and does not download it again).
 const beingKept = new Map();
-export async function fetchDataFile(file) {
+export const fetchDataFile = (file) => counted(() => fetchOrFind(file));
+async function fetchOrFind(file) {
   if (beingKept.has(file)) return beingKept.get(file);
   const address = new URL(file, import.meta.url).href;
   const cache = await openDataCache();

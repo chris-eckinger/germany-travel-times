@@ -54,6 +54,8 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
 | `search.js` | Photon address search with pause, spacing and reuse; fallback over the station names. |
 | `cities.json` | Outlines of about 660 cities with their own names, for the city in front of a stop that does not name it (`cityBefore` in `search.js`; `names_by_region.mjs` writes it into `cities-*.bin` for the names by region). Worked out from OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0; so are the `cities-*.bin`. |
 | `typing.js` | Finds station names in spite of typing errors, and prepares all names; both in steps of a few milliseconds. |
+| `sureworker.js` | Starts a worker so that it surely begins: one whose program never arrives is asked for again, and after the last try the page says so. |
+| `standstill.js`, `progress.js` | The last safety net: when a calculation is open and no worker gets on, new workers take over; the second says of a worker whether it gets on. |
 
 ## How it behaves
 

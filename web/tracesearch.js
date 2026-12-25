@@ -12,7 +12,7 @@ let mostMemory = 0, stepsDone = 0, stepsExpected = 0;
 // Each search of one part of the network is a step. How many it takes shows only on the way, so the share stops short of the whole.
 const tellStep = () => { if (!stepsExpected) return; stepsDone++; self.postMessage({ share: Math.min(0.95, stepsDone / stepsExpected) }); };
 const ask = async (message) => { const answer = await jobs[message.job](message); if (engineNow()) mostMemory = Math.max(mostMemory, engineNow().memory_bytes()); tellStep(); return answer; };
-useHelper(() => ({ ask, end() {}, memoryBytes: 0, isTrickling: false }));
+useHelper(() => ({ ask, end() {}, isAsked: () => false, memoryBytes: 0, isTrickling: false }));
 
 // Searches one part of the network and follows trips in it. starts: [{ trip, station | key, time, arrival }]. exit(trip, rides, how, key, time) is told where each one goes on.
 async function followIn(wanted, side, startSide, direction, access, given, starts, exit) {
