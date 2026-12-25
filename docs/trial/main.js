@@ -2213,10 +2213,13 @@ let roomTimer = 0; function roomChanged() { clearTimeout(roomTimer); roomTimer =
 function showAdded(isBrought) {
   setTimeout(() => { if (!state.places.length || !isBrought && !isOutOfSight(state.places)) return; if (isBrought) design.makeRoom(); if (isBrought) mapView.map.fitBounds(placesBounds(), { padding: roomAround(), maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration: calmDuration(800) }); else { viewBefore = null; toOverviewAndBack(); } }, 250);
 }
-// The map opened on the kept places before the colours and the settings had their height: a place that comes to lie under them is brought out, until the visitor does something.
-let bringsOut = 0; const STARTS = ["pointerdown", "wheel", "keydown"], startEnds = () => { bringsOut = 0; for (const name of STARTS) removeEventListener(name, startEnds, true); };
-function openedOnPlaces() { bringsOut = 4; for (const name of STARTS) addEventListener(name, startEnds, { capture: true, passive: true }); }
-function bringOut() { if (!bringsOut || !tiles || !state.places.length || state.selection || mapView.map.isMoving() || !isOutOfSight(state.places)) return; bringsOut--; design.makeRoom(); showPlaces(roomAround(), calmDuration(400)); }
+// The map opened on the kept places before the colours and the settings had their height: a place that comes to lie under them is brought out, until the visitor does something or the map is moved by anything else (a link, a search).
+let bringsOut = 0, stoodAt = ""; const standsAt = () => { const { lng, lat } = mapView.map.getCenter(); return [lng.toFixed(5), lat.toFixed(5), mapView.map.getZoom().toFixed(3)].join(); };
+ const STARTS = ["pointerdown", "wheel", "keydown"], startEnds = () => { bringsOut = 0; for (const name of STARTS) removeEventListener(name, startEnds, true); };
+function openedOnPlaces() { bringsOut = 4; stoodAt = standsAt(); for (const name of STARTS) addEventListener(name, startEnds, { capture: true, passive: true }); }
+function bringOut() { if (!bringsOut || mapView.map.isMoving()) return; if (standsAt() !== stoodAt || state.selection) { startEnds(); return; }
+  if (!tiles || !state.places.length || !isOutOfSight(state.places)) return; bringsOut--; design.makeRoom(); mapView.map.once("moveend", () => { stoodAt = standsAt(); }); showPlaces(roomAround(), calmDuration(400));
+}
 const calmDuration = (duration) => (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : duration);
 function toOverviewAndBack() {
   const { map } = mapView, duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
@@ -3078,7 +3081,7 @@ async function start() {
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (mapTowns && what !== "pointed") mapTowns.notify();
-      if (!regionMap) return;
+      if (!regionMap || what === "towns") return;
       if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "waits") { renderSelection(); return; }
