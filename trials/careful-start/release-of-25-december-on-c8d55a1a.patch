@@ -1,0 +1,528 @@
+diff --git a/TECHNICAL-NOTES.md b/TECHNICAL-NOTES.md
+index db31db75..f40ed2f3 100644
+--- a/TECHNICAL-NOTES.md
++++ b/TECHNICAL-NOTES.md
+@@ -665,6 +665,8 @@ Drawing the map with two points instead of three saved 0 to 100 MB in two runs,
+ 
+ So it is twelve: about two thirds of the saving, and no time lost.
+ - *The raw times in the short form (24 December 2026, web/shorttimes.js):* the helpers hand over the times at the stations as bytes, the same code the packing used before compressing, and the page keeps them so. Every station begins anew, so the page puts the stations of a tile region together without reading them, and packing only compresses. At the moment of the peak the page holds 10 to 20 MB of raw times instead of 100 to 150. **The peak itself fell far less** (WebKit, three points per pixel, three places, 5 runs against 4: opening 1,465 to 1,423 MB, then "to" 1,615 to 1,592 MB, within the scatter): other memory sets it now. First colours and complete view as before (Chromium, phone size, five rounds). Kept searches keep their format, and long lists still use plain numbers.
++- *After the browser has ended the page (Safari, iPhones):* `web/startguard.js` stands inline in the head of the published `index.html`, before everything else that runs, in place of the older script there. A page ended while it calculated starts again the careful way (`isCareful` in regionmap.js: one engine, one tile worker, less kept, no quiet loading) with the same places and one sentence. Only if that one is ended too does the visitor go on in `classic/`. A careful visit that calculated to the end leads back to the usual way; ended twice within a week, the page stays careful for 30 days after the last time. A page that loads itself anew (`location.reload()`, the loader of index.html) takes its mark away first and is no closure. Highest memory in WebKit with three places, 447 wide: opening 1,262 to 1,411 MB (3 runs) instead of 1,434 to 1,468 (3), then "to" 1,313 and 1,337 (2) instead of 1,524 to 1,579 (3); three places took 33 to 40 s to finish. The values are the same. Checks: `closed_page_check.js` (a mark as it would be left, Chromium) and `webkit_closed_page_check.py` (the page's process is really ended, storage as in Safari; in Ubuntu also `gir1.2-gtk-3.0`). Not tested: a real iPhone, and whether the careful way is enough there.
++- *Which devices get the small limits (web/device.js, one rule for all):* phones however they are held, iPads, and devices that report 4 GB or less. Before, the width of the window decided, so a phone opened sideways got the limits of a laptop, and iPads always did. In WebKit, 447 wide, three places, the laptop's limits take 1,618 to 1,729 MB opening and 1,817 to 1,826 after "to", the phone's 1,454 to 1,488 and 1,519 to 1,565 (3 runs each, measured on an earlier state). Check: `device_check.js`, simulated in Chromium; no real iPad or iPhone. Android tablets with more than 4 GB keep the large limits.
+ 
+ - *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now twelve per worker (see the last paragraph of this section), ordered by the parts of the timetable, and each part goes once everything in it is packed.
+ - *An engine never shrinks.* London and around (region 30) needs 154 MB on a weekday and 201 MB on a Friday, region 37 78 and 115 MB, nearly all others 20 to 70. A helper above 100 MB is replaced after its region. Ending the worker gives the memory back at once; letting go of the engine alone did not in WebKit.
+diff --git a/checks/README.md b/checks/README.md
+index 7a11aad4..df68a717 100644
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -56,6 +56,9 @@ sh engine/build.sh
+ | `node checks/site/slow_storage_check.js <site folder> [page] [chromium\|firefox\|webkit]` | The browser's storage is slow or never answers: the map is finished all the same, also when a place is taken out and put back meanwhile. |
+ | `node checks/site/late_walks_check.js <site folder> [laptop\|phone] [chromium\|firefox\|webkit]` | A place is taken out while its walks are still being worked out, then put back or replaced: the map is finished all the same. |
+ | `node checks/site/ahead_check.js <site folder> <page> [laptop\|phone] [rounds]` | The other direction worked out in advance: there at once after the press, with the same value in every tile in view; not begun with data saving, on a mobile network, a low battery, little memory, too many places or for the example; any action stops it; random changes meanwhile leave no wrong value and no map that never finishes. |
++| `node checks/site/closed_page_check.js <packed page, vendor/ in it> [laptop\|phone]` | After the browser has ended the page while it calculated: careful start with the same places and one sentence, the usual way again afterwards, the previous version only if the careful one is ended too | 2 min |
++| `python3 -I checks/site/webkit_closed_page_check.py <published page> <width>` | The same in a real WebKit whose page process is ended (Linux, WebKitGTK) | 3 min |
++| `node checks/site/device_check.js <packed page>` | Phones upright and sideways, iPads, tablets and laptops get the limits meant for them (simulated) | 1 min |
+ | `node checks/site/slow_line_memory_check.js <site folder> <page> [laptop\|phone] [places] [MB per second] [remove]` | Several places on a slow line: the highest memory of the browser, when the map is half coloured and complete; `remove`: places taken out halfway, and the map still finishes |
+ | `node checks/site/range_slider_check.js <site folder> [chromium\|firefox\|webkit] [folder for pictures]` | The slider with its two handles: by mouse, finger and keyboard, its words, a link, a reload; the handles never cross, and nothing is calculated anew. |
+ | `node checks/rest_greys.mjs [--make]` | The three greys of the tiles that "Show tiles" leaves out: how far each stands from every colour of the scale, on the map and with colour blindness. `--make` prints a new table after a change of the colours. |
+diff --git a/checks/site/closed_page_check.js b/checks/site/closed_page_check.js
+new file mode 100644
+index 00000000..0b843a66
+--- /dev/null
++++ b/checks/site/closed_page_check.js
+@@ -0,0 +1,53 @@
++// What the page does after the browser has ended it in the middle of a calculation (web/startguard.js): first the careful way with the same
++// places, then the previous version, and back to the usual way afterwards. The end of the page is simulated by the mark it would leave.
++//     node checks/site/closed_page_check.js <folder with the packed page, vendor/ in it> [laptop|phone]
++// The page's index.html gets the guard from web/ if it has none; classic/ is a stand-in, since only the way there is checked.
++const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
++const [folder, size = "phone"] = process.argv.slice(2), outcomes = [], DAY = 86400000;
++const check = (name, passed, detail) => { outcomes.push(Boolean(passed)); console.log((passed ? "ok      " : "FAILED  ") + name + (detail === undefined ? "" : ": " + JSON.stringify(detail))); };
++(async () => {
++  const key = /storageKey: "([^"]+)"/.exec(fs.readFileSync(path.join(folder, "settings.js"), "utf8"))[1], guard = fs.readFileSync(path.join(__dirname, "../../web/startguard.js"), "utf8").replace('KEY = "travel-times-v1"', `KEY = "${key}"`);
++  await serve(path.resolve(folder)); const browser = await chromium.launch(), context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } });
++  const places = [["Berlin", 525250000, 133690000], ["Hamburg", 535530000, 99930000]].map(([name, a, o]) => ({ identifierText: "", name, weight: 1, point: [a, o] }));
++  await context.route((url) => url.pathname === "/" || url.pathname.endsWith("/index.html"), (route) => { const html = fs.readFileSync(path.join(folder, "index.html"), "utf8"); route.fulfill({ contentType: "text/html", body: html.includes("startMode") ? html : html.replace("</title>", () => "</title><script>" + guard + "</script>") }); });
++  await context.route((url) => url.pathname.startsWith("/classic/"), (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>classic</title>" }));
++  // vendor: what makes a browser Safari for the guard. A mark in the name of the window stands for one left in the tab.
++  const page = await context.newPage(), errors = []; page.on("pageerror", (error) => errors.push(error.message));
++  await context.addInitScript(({ key }) => {
++    if (location.pathname.endsWith(".json")) return;
++    const wanted = JSON.parse(window.name || "{}"); window.name = "";
++    if (wanted.notSafari) return;
++    Object.defineProperty(navigator, "vendor", { get: () => "Apple Computer, Inc." }); delete Navigator.prototype.userAgentData;
++    if (wanted.mark) sessionStorage.setItem(key + "-calculating", wanted.mark); if (wanted.longRun) sessionStorage.setItem(key + "-long-run", "yes");
++    if (wanted.daysAgo) { const kept = JSON.parse(localStorage.getItem(key + "-careful")); kept.last -= wanted.daysAgo * wanted.day; kept.before -= wanted.daysAgo * wanted.day; localStorage.setItem(key + "-careful", JSON.stringify(kept)); }
++  }, { key });
++  let round = 0;
++  // Every visit calculates anew: the kept searches go first, from a page of the site without any script.
++  const visit = async (left = {}, hash = "") => {
++    await page.goto(address + "lists.json"); await page.evaluate(async (text) => {
++      for (const name of await caches.keys()) if (name.includes("kept")) await caches.delete(name);
++      window.name = text;
++    }, JSON.stringify({ ...left, day: DAY })); await page.goto(address + "?" + round++ + hash).catch(() => {}); await page.waitForLoadState();
++  };
++  const look = () => page.evaluate((key) => ({ mode: globalThis.startMode, mark: sessionStorage.getItem(key + "-calculating"), kept: JSON.parse(localStorage.getItem(key + "-careful") || "null"), places: (JSON.parse(localStorage.getItem(key) || "{}").places || []).map(({ name }) => name).join(), note: document.getElementById("startNote") ? document.getElementById("startNote").textContent : "", at: location.pathname + location.hash }), key);
++  const calculating = () => page.waitForFunction((key) => document.body.dataset.busy === "yes" && sessionStorage.getItem(key + "-calculating") && globalThis.germanyTravelTimes && globalThis.germanyTravelTimes.regionMap.state.searching, key, { timeout: 60000 });
++  const finished = async () => { await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.isComplete() && !germanyTravelTimes.regionMap.searchesLeft(), null, { timeout: 120000 }); await page.waitForTimeout(6000); };
++  await page.goto(address + "lists.json"); await page.evaluate(({ key, places }) => localStorage.setItem(key, JSON.stringify({ places })), { key, places });
++  let now;
++  await visit(); await calculating(); now = await look(); check("a first visit starts as always, and the mark lies there while it calculates", !now.mode.isCareful && now.mark === "1" && !now.note, now);
++  await finished(); now = await look(); check("the mark is gone once all is calculated", !now.mark && !now.kept, now);
++  // The page's own reload (a changed setting, the loader of index.html) in the middle of a calculation is no closure.
++  await visit(); await calculating(); await page.evaluate(() => { location.reload(); }); await page.waitForTimeout(3000); now = await look(); check("the page loading itself anew while it calculates is no closure", !now.mode.isCareful && !now.kept && !now.note, now);
++  await visit({ mark: "1", longRun: true }); await calculating(); now = await look();
++  check("after the browser ended the page it calculates the careful way, with the same places and one sentence", now.mode.isCareful && now.mode.isAfterClosure && now.mark === "careful" && now.places === "Berlin,Hamburg" && /closed the page/.test(now.note) && !now.at.includes("classic"), now);
++  await finished(); await page.waitForTimeout(6000); now = await look(); check("the careful visit finishes, is noted as good, and the sentence leaves", !now.mark && now.kept.isWell && !now.note, now);
++  await visit(); await finished(); now = await look(); check("the next visit is as always again", !now.mode.isCareful && !now.note, now);
++  await visit({ mark: "1" }); await finished(); await visit(); await calculating(); now = await look(); check("ended a second time within a week: careful also after a good visit, without a word", now.mode.isCareful && !now.mode.isAfterClosure && !now.note, now);
++  await visit({ daysAgo: 31 }); now = await look(); check("30 days later as always", !now.mode.isCareful, now);
++  await visit({ mark: "careful" }); await page.waitForURL(/classic/, { timeout: 10000 }).catch(() => {}); now = await look();
++  check("the careful way ended too: the previous version, with the places", now.at.startsWith("/classic/") && await page.evaluate((key) => (JSON.parse(localStorage.getItem("germany-travel-times-v1")) || { places: [] }).places.length === 2 && sessionStorage.getItem(key + "-stopped") === "1", key), now);
++  await visit({}, "#new=1"); await calculating(); now = await look(); check("back from there it starts the careful way, and the address is clean", now.mode.isCareful && !now.at.includes("new=1") && now.at === "/" + now.at.slice(1) && !now.at.includes("classic"), now);
++  await page.evaluate(() => localStorage.setItem("x", "")); await visit({ notSafari: true, mark: "1" }); now = await look(); check("other browsers know nothing of it", !now.mode.isCareful && !now.mark, now.mode);
++  check("no errors on the way", !errors.length, errors);
++  console.log(outcomes.every(Boolean) ? `PASSED: ${outcomes.length} checks` : `${outcomes.filter((one) => !one).length} of ${outcomes.length} FAILED`); process.exit(outcomes.every(Boolean) ? 0 : 1);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/checks/site/device_check.js b/checks/site/device_check.js
+new file mode 100644
+index 00000000..e14cc4cc
+--- /dev/null
++++ b/checks/site/device_check.js
+@@ -0,0 +1,19 @@
++// Which limits the page takes on which device, held upright and sideways (web/device.js). Simulated in Chromium: size, touch and what the browser tells.
++//     node checks/site/device_check.js <folder with the packed page, vendor/ in it>
++const path = require("node:path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
++const DEVICES = [["iPhone", 390, 844, { isTouch: true, isApple: true }, true], ["large iPhone", 440, 956, { isTouch: true, isApple: true }, true], ["iPad", 820, 1180, { isTouch: true, isApple: true }, true], ["Android phone, 8 GB", 412, 915, { isTouch: true, memory: 8 }, true],
++  ["Android tablet, 8 GB", 800, 1280, { isTouch: true, memory: 8 }, false], ["Mac", 900, 1440, { isApple: true }, false], ["laptop, 8 GB", 768, 1366, { memory: 8 }, false], ["laptop, 4 GB", 768, 1366, { memory: 4 }, true]];
++(async () => {
++  await serve(path.resolve(process.argv[2])); const browser = await chromium.launch(); let wrong = 0;
++  for (const [name, short, long, { isTouch = false, isApple = false, memory }, wanted] of DEVICES) for (const isSideways of [false, true]) {
++    const viewport = isSideways ? { width: long, height: short } : { width: short, height: long }, context = await browser.newContext({ viewport, screen: viewport, hasTouch: isTouch, isMobile: isTouch });
++    await context.addInitScript(({ isTouch, isApple, memory }) => {
++      const tell = (name, value) => Object.defineProperty(Navigator.prototype, name, { get: () => value, configurable: true });
++      tell("deviceMemory", memory); tell("maxTouchPoints", isTouch ? 5 : 0); if (isApple) tell("vendor", "Apple Computer, Inc.");
++    }, { isTouch, isApple, memory });
++    const page = await context.newPage(); await page.goto(address); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.regionMap, null, { timeout: 60000 });
++    const limits = await page.evaluate(() => germanyTravelTimes.regionMap.limits), isRight = limits.isPhone === wanted && limits.fullMegabytes === (wanted ? 8 : 200); wrong += !isRight;
++    console.log((isRight ? "ok      " : "FAILED  ") + name + (isSideways ? " sideways" : " upright") + ": " + (limits.isPhone ? "small" : "large") + " limits, " + limits.fullMegabytes + " MB of hours"); await context.close();
++  }
++  console.log(wrong ? wrong + " FAILED" : "PASSED"); process.exit(wrong ? 1 : 0);
++})().catch((error) => { console.log("FAILED  " + error.message); process.exit(1); });
+diff --git a/checks/site/webkit_browser.py b/checks/site/webkit_browser.py
+new file mode 100644
+index 00000000..8ce09e96
+--- /dev/null
++++ b/checks/site/webkit_browser.py
+@@ -0,0 +1,81 @@
++"""A real WebKit (the engine of Safari) driven over WebDriver, for webkit_net_check.py and webkit_long_lists_check.py.
++Needs, on Ubuntu 24.04: apt-get install webkit2gtk-driver libwebkit2gtk-4.1-0 xvfb"""
++import http.server, json, os, signal, subprocess, tempfile, threading, time, urllib.error, urllib.request
++
++MINIBROWSER = "/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser"
++
++
++class Quiet(http.server.SimpleHTTPRequestHandler):
++    def log_message(self, *parts): pass
++
++
++def children_of(root):
++    found, waiting, parents = [], [root], {}
++    for entry in filter(str.isdigit, os.listdir("/proc")):
++        try: parents.setdefault(int(open(f"/proc/{entry}/stat").read().rsplit(")", 1)[1].split()[1]), []).append(int(entry))
++        except OSError: pass
++    while waiting: one = waiting.pop(); found.append(one); waiting += parents.get(one, [])
++    return found
++
++
++class Browser:
++    def __init__(self, port, public=False, state="return {}"):
++        self.state = state
++        self.home = tempfile.mkdtemp(); read, write = os.pipe()
++        self.screen = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-screen", "0", "1500x1000x24"], pass_fds=[write], stderr=subprocess.DEVNULL); os.close(write)
++        display = os.fdopen(read).readline().strip(); self.port = port
++        self.driver = subprocess.Popen(["WebKitWebDriver", f"--port={port}"], env=dict(os.environ, DISPLAY=":" + display, GDK_BACKEND="x11", HOME=self.home, XDG_RUNTIME_DIR=self.home, LIBGL_ALWAYS_SOFTWARE="1", NO_AT_BRIDGE="1", no_proxy="127.0.0.1,localhost"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        time.sleep(1.5); answer = self.call("POST", "/session", {"capabilities": {"alwaysMatch": {"webkitgtk:browserOptions": {"binary": MINIBROWSER, "args": ["--automation", *(["--proxy=" + os.environ["HTTPS_PROXY"], "--ignore-host=127.0.0.1"] if public and os.environ.get("HTTPS_PROXY") else [])]}}}}); self.at = "/session/" + answer["sessionId"]
++
++    def call(self, method, path, body=None):
++        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", None if body is None else json.dumps(body).encode(), {"Content-Type": "application/json"}, method=method)
++        try: return json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=120))["value"]
++        except urllib.error.HTTPError as error: raise RuntimeError(error.read().decode()[:300]) from None
++
++    def run(self, script): return self.call("POST", self.at + "/execute/sync", {"script": script, "args": []})
++    def go(self, address): self.call("POST", self.at + "/url", {"url": address})
++    def reload(self): self.call("POST", self.at + "/refresh", {})
++    def now(self): return self.run(self.state)
++
++    def until(self, test, seconds=240):
++        began = time.time(); state = {}
++        while time.time() - began < seconds:
++            try:
++                state = self.now()
++                if test(state): return state
++            except RuntimeError as error: state = {"error": str(error)}
++            time.sleep(0.1)
++        return dict(state, late=True)
++
++    def close(self):
++        for process in children_of(self.driver.pid)[::-1]:
++            try: os.kill(process, signal.SIGTERM)
++            except OSError: pass
++        self.screen.terminate()
++
++
++class Window(Browser):
++    """The same, but with storage that lasts over a reload (webkit_window.py), also when it is closed and opened again with the same home."""
++    def __init__(self, width, height, state="return {}", home=None):
++        self.state, self.home = state, home or tempfile.mkdtemp(); read, write = os.pipe()
++        self.screen = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-screen", "0", "1500x1000x24"], pass_fds=[write], stderr=subprocess.DEVNULL); os.close(write)
++        display = os.fdopen(read).readline().strip()
++        self.driver = subprocess.Popen(["/usr/bin/python3.12", os.path.join(os.path.dirname(os.path.abspath(__file__)), "webkit_window.py"), self.home, str(width), str(height)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
++                                       env=dict(os.environ, DISPLAY=":" + display, GDK_BACKEND="x11", HOME=self.home, XDG_RUNTIME_DIR=self.home, LIBGL_ALWAYS_SOFTWARE="1", NO_AT_BRIDGE="1"))
++
++    def tell(self, **command):
++        self.driver.stdin.write(json.dumps(command) + "\n"); self.driver.stdin.flush(); answer = json.loads(self.driver.stdout.readline() or '{"error": "the window is gone"}')
++        if "value" not in answer: raise RuntimeError(json.dumps(answer))
++        return answer["value"]
++
++    def run(self, script): return self.tell(run=script)
++    def go(self, address): self.tell(go=address); time.sleep(1.5)
++    def reload(self): self.tell(reload=True); time.sleep(1.5)
++
++
++def serve(folder):
++    """Serves the folder as <address>/site/ and returns that address."""
++    import functools
++    room = tempfile.mkdtemp(); os.symlink(os.path.abspath(folder), room + "/site")
++    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=room)); threading.Thread(target=server.serve_forever, daemon=True).start()
++    return f"http://127.0.0.1:{server.server_address[1]}/site/"
+diff --git a/checks/site/webkit_closed_page_check.py b/checks/site/webkit_closed_page_check.py
+new file mode 100644
+index 00000000..d27e6388
+--- /dev/null
++++ b/checks/site/webkit_closed_page_check.py
+@@ -0,0 +1,46 @@
++"""Ends the page of a real WebKit in the middle of a calculation, as an iPhone does that has no memory left, and loads it again as Safari does:
++  python3 -I checks/site/webkit_closed_page_check.py <folder with the packed page, web/startguard.js in its index.html> [width] [rounds]
++First once (the careful way, then a visit as always), then twice in a row (the previous version). Needs what webkit_browser.py and webkit_window.py name."""
++import json, os, re, signal, sys, time
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++from webkit_browser import Window, children_of, serve
++
++folder, width, rounds = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 390, int(sys.argv[3]) if len(sys.argv) > 3 else 1
++html = open(folder + "/index.html").read(); KEY = re.search(r'\bKEY = "([^"]+)"', html)[1]
++STATE = """const g = globalThis.germanyTravelTimes, map = g && g.regionMap, key = "%s"; return { at: location.pathname, mode: globalThis.startMode || null, mark: sessionStorage.getItem(key + "-calculating"), kept: JSON.parse(localStorage.getItem(key + "-careful") || "null"),
++places: (JSON.parse(localStorage.getItem(key) || "{}").places || []).length, note: (document.getElementById("startNote") || {}).textContent || "", searching: Boolean(map && map.state.searching), width: innerWidth,
++done: Boolean(g && g.isReady() && g.isComplete() && g.countedPlaces() === 3 && !map.searchesLeft()) };""" % KEY
++places = json.dumps({"places": [{"identifierText": "", "name": name, "weight": 1, "point": point} for name, point in (("Berlin", [525250000, 133690000]), ("Hamburg", [535530000, 100060000]), ("Munich", [481370000, 115750000]))]})
++base, wrong = serve(folder), 0
++
++
++def check(name, passed, detail):
++    global wrong
++    wrong += not passed; print(("ok      " if passed else "FAILED  ") + name + ": " + json.dumps(detail), flush=True)
++
++
++def end_page(browser):
++    pages = [one for one in children_of(browser.driver.pid) if "WebKitWebProces" in open(f"/proc/{one}/comm").read()]
++    for one in pages: os.kill(one, signal.SIGKILL)
++    told = json.loads(browser.driver.stdout.readline()); assert "crashed" in told, told
++    browser.reload()
++
++
++for number in range(rounds):
++    for twice in (False, True):
++        browser = Window(width, 844, STATE)
++        try:
++            browser.go(base + "lists.json"); browser.run(f"localStorage.setItem('{KEY}', {json.dumps(places)})"); browser.go(base)
++            seen = browser.until(lambda s: s.get("mark") and s.get("searching"), 60); check("the first visit calculates", not seen.get("late") and not seen["mode"]["isCareful"], seen)
++            time.sleep(2); end_page(browser)
++            seen = browser.until(lambda s: s.get("mark") and s.get("searching"), 60)
++            check("after the page was ended: the careful way, all places, one sentence", not seen.get("late") and seen["mode"]["isCareful"] and seen["places"] == 3 and seen["note"] != "" and "classic" not in seen["at"], seen)
++            if twice:
++                time.sleep(2); end_page(browser); seen = browser.until(lambda s: "classic" in s.get("at", ""), 15); check("ended again: the previous version", not seen.get("late"), seen)
++            else:
++                began = time.time(); seen = browser.until(lambda s: s.get("done"), 150); check(f"it finishes, after {time.time() - began:.0f} s", not seen.get("late"), seen)
++                time.sleep(7); browser.reload(); seen = browser.until(lambda s: s.get("mode") and s.get("done"), 60); check("the next visit is as always", not seen.get("late") and not seen["mode"]["isCareful"], seen)
++        except Exception as error: check("the round goes through", False, str(error)[:300])
++        finally: browser.close()
++print("PASSED" if not wrong else f"{wrong} FAILED"); sys.exit(1 if wrong else 0)
+diff --git a/checks/site/webkit_window.py b/checks/site/webkit_window.py
+new file mode 100644
+index 00000000..03fd707c
+--- /dev/null
++++ b/checks/site/webkit_window.py
+@@ -0,0 +1,34 @@
++"""One WebKitGTK window whose storage lasts, as in Safari (a WebKit driven over WebDriver keeps nothing over a reload). Started by webkit_browser.py's Window with
++the system's Python:  /usr/bin/python3.12 checks/site/webkit_window.py <folder for the storage> <width> <height>
++Reads one JSON command per line: {"go": address}, {"reload": true}, {"run": body of a function, may await}; answers with one line. apt-get install python3-gi gir1.2-webkit2-4.1"""
++import json, os, sys, threading
++import gi
++gi.require_version("Gtk", "3.0"); gi.require_version("WebKit2", "4.1")
++from gi.repository import GLib, Gio, Gtk, WebKit2
++
++folder, width, height = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
++context = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager(base_data_directory=folder + "/data", base_cache_directory=folder + "/cache"))
++if os.environ.get("HTTPS_PROXY"): context.get_website_data_manager().set_network_proxy_settings(WebKit2.NetworkProxyMode.CUSTOM, WebKit2.NetworkProxySettings.new(os.environ["HTTPS_PROXY"], ["127.0.0.1", "localhost"]))
++view = WebKit2.WebView.new_with_context(context); window = Gtk.Window(); window.set_default_size(width, height); window.add(view); window.show_all()
++answer = lambda value: print(json.dumps(value), flush=True)
++view.connect("web-process-terminated", lambda _, reason: answer({"crashed": str(reason)}))
++
++
++def finished(_, result):
++    try: value = view.call_async_javascript_function_finish(result); answer({"value": json.loads(value.to_string())})
++    except Exception as error: answer({"error": str(error)[:300]})
++
++
++def obey(line):
++    command = json.loads(line)
++    if "go" in command: view.load_uri(command["go"]); answer({"value": None})
++    elif "reload" in command: view.reload(); answer({"value": None})
++    else: view.call_async_javascript_function("const work = async () => { " + command["run"] + " }; return JSON.stringify((await work()) ?? null);", -1, None, None, None, None, finished)
++
++
++def listen():
++    for line in sys.stdin: GLib.idle_add(obey, line)
++    GLib.idle_add(Gtk.main_quit)
++
++
++threading.Thread(target=listen, daemon=True).start(); Gtk.main()
+diff --git a/docs/trial/device.js b/docs/trial/device.js
+new file mode 100644
+index 00000000..a6471394
+--- /dev/null
++++ b/docs/trial/device.js
+@@ -0,0 +1,7 @@
++// Which devices get the small limits (regionmap.js, calculations.js). A phone: a touch screen whose shorter side is at most 700 px, however it
++// is held (the width of the window would make a phone opened sideways a laptop), or a device that reports 4 GB of memory or less.
++// iPads count too: they don't tell their memory, and they end a page that needs too much like iPhones do. They call themselves a Mac, but no Mac has a touch screen.
++export const isPhoneDevice = () => {
++  const isTouched = Boolean(globalThis.matchMedia && matchMedia("(pointer: coarse)").matches), { vendor = "", maxTouchPoints = 0, deviceMemory } = navigator;
++  return (isTouched && Math.min(screen.width, screen.height) <= 700) || (/^Apple/.test(vendor) && maxTouchPoints > 1) || Boolean(deviceMemory && deviceMemory <= 4);
++};
+diff --git a/docs/trial/main.js b/docs/trial/main.js
+index da91594f..7ec2ffb0 100644
+--- a/docs/trial/main.js
++++ b/docs/trial/main.js
+@@ -48,6 +48,7 @@ function takeChoice(name, options, value, standard) {
+   if (!isKnown && typeof value === "string" && /^[a-z]{1,40}$/.test(value)) setAside[name] = value; else delete setAside[name];
+ }
+ const LONG_RUN_MARK = settings.storageKey + "-long-run";
++const startMode = globalThis.startMode || { isCareful: false, isAfterClosure: false };                // startguard.js
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // What the visitor has set, kept in this browser only.
+@@ -3059,7 +3060,7 @@ function renderStartNote() {
+   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
+   // An additional set whose files are missing: the page goes on without it, but not without a word.
+   const missing = countryIndex ? countryIndex.sets.filter((set) => countryIndex.setsLeftOut.has(set.key)) : [];
+-  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : "");
++  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : startMode.isAfterClosure ? "The browser had closed the page, so it now calculates more slowly, with less memory." : "");
+   if (isSlow || missing.length) addTryAgain();
+ }
+ function addTryAgain() {
+@@ -3174,7 +3175,7 @@ async function start() {
+   // A first visit on a slow line: the street map first, as it is what one finds the way with. The grey countries stand meanwhile, and a tap or a place is answered.
+   const mayBegin = places.length || linkInAddress() || !isLineSlow() ? null : Promise.race([mapView.streetsIn(), new Promise((resolve) => setTimeout(resolve, settings.streetMapFirstMilliseconds))]);
+   const made = await createRegionMap({
+-    mapView, mayBegin, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
++    mapView, mayBegin, isPhone: isPhoneDevice(), isCareful: startMode.isCareful, ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
+     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
+     onChange(what) {
+       if (showsTownList && ["values", "done", "tiles"].includes(what)) townListSoon();
+@@ -3185,7 +3186,7 @@ async function start() {
+       if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
+       if (what === "values" || what === "done") { showValuesSoon(); openUpSoon(); }
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+-      if (what === "done") { renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
++      if (what === "done") { if (startMode.isAfterClosure && state.places.length) setTimeout(() => { startMode.isAfterClosure = false; renderStartNote(); }, 10000); renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+       renderStatus();
+     },
+   });
+diff --git a/docs/trial/regionmap.js b/docs/trial/regionmap.js
+index a06838fe..0ab37606 100644
+--- a/docs/trial/regionmap.js
++++ b/docs/trial/regionmap.js
+@@ -31,16 +31,17 @@ const positionOfId = (high, low) => ((high & 0xF) << 14) | (low >>> 18);
+ export function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 360, narrowest = settings.narrowestCellPoints || 1.9; return 0.0132 * pointsPerDegree / Math.sqrt(7) >= narrowest ? 9 : 0.0132 * pointsPerDegree >= narrowest ? 8 : 7; }
+ const classesOfLevel = (level) => CLASSES.slice(0, Math.min(3, level - 6));
+ 
+-// A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
+-export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
++export { isPhoneDevice } from "./device.js";
+ 
+ // The two files the map needs first, asked for together with index.json, which names all others. pack_trial.py puts their names in.
+ const FIRST_FILES = { shapes: "../tiles/shapes.863d3113ae.bin", stationsMap: "../tiles/stations-map.c004a91be1.bin" };
+ // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
+ // mayBegin: a promise; until then, or until there is a place, nothing of all the countries is loaded, as something else needs the line more.
+ // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
+-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions-b50a0327df3b984a-70fc6843/" }) {
+-  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45, aheadMegabytes: 20 }
++export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isCareful = false, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions-b50a0327df3b984a-70fc6843/" }) {
++  // isCareful: after the browser has ended the page (startguard.js). 0.1 to 0.2 GB less at the peak with three places, and more time.
++  const limits = isCareful ? { isPhone, workers: 1, helpers: 1, megabytes: 20, fullMegabytes: 4, searches: 3, idleMilliseconds: 500, unpacked: 6, packsAtOnce: true, packing: 2, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 20, quietMegabytes: 0, aheadMegabytes: 0 }
++    : isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45, aheadMegabytes: 20 }
+     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, packing: 12, keepsAfter: 0, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75, aheadMegabytes: 120 };
+   const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7 && !mayBegin, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
+   const placeRegion = (region) => {
+diff --git a/web/calculations.js b/web/calculations.js
+index bafc962f..5f1d8b07 100644
+--- a/web/calculations.js
++++ b/web/calculations.js
+@@ -9,6 +9,7 @@
+ // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
+ // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
+ // started when there is enough to do for it, and the extra engines are released soon after the work is done.
++import { isPhoneDevice } from "./device.js";
+ import { settings } from "./settings.js";
+ import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js";
+ import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js";
+@@ -30,8 +31,7 @@ export function engineLimitOf(isPhone, cores, reportedGigabytes, hops) {
+   return Math.max(1, Math.min(Math.max(onHalf, onFew), reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : Infinity));
+ }
+ 
+-// A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
+-export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
++export { isPhoneDevice };
+ 
+ // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
+ // store: the result store of storage.js, or null.
+diff --git a/web/device.js b/web/device.js
+new file mode 100644
+index 00000000..a6471394
+--- /dev/null
++++ b/web/device.js
+@@ -0,0 +1,7 @@
++// Which devices get the small limits (regionmap.js, calculations.js). A phone: a touch screen whose shorter side is at most 700 px, however it
++// is held (the width of the window would make a phone opened sideways a laptop), or a device that reports 4 GB of memory or less.
++// iPads count too: they don't tell their memory, and they end a page that needs too much like iPhones do. They call themselves a Mac, but no Mac has a touch screen.
++export const isPhoneDevice = () => {
++  const isTouched = Boolean(globalThis.matchMedia && matchMedia("(pointer: coarse)").matches), { vendor = "", maxTouchPoints = 0, deviceMemory } = navigator;
++  return (isTouched && Math.min(screen.width, screen.height) <= 700) || (/^Apple/.test(vendor) && maxTouchPoints > 1) || Boolean(deviceMemory && deviceMemory <= 4);
++};
+diff --git a/web/main.js b/web/main.js
+index 8e00e6ba..f96450b9 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -48,6 +48,7 @@ function takeChoice(name, options, value, standard) {
+   if (!isKnown && typeof value === "string" && /^[a-z]{1,40}$/.test(value)) setAside[name] = value; else delete setAside[name];
+ }
+ const LONG_RUN_MARK = settings.storageKey + "-long-run";
++const startMode = globalThis.startMode || { isCareful: false, isAfterClosure: false };                // startguard.js
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // What the visitor has set, kept in this browser only.
+@@ -3059,7 +3060,7 @@ function renderStartNote() {
+   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
+   // An additional set whose files are missing: the page goes on without it, but not without a word.
+   const missing = countryIndex ? countryIndex.sets.filter((set) => countryIndex.setsLeftOut.has(set.key)) : [];
+-  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : "");
++  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : startMode.isAfterClosure ? "The browser had closed the page, so it now calculates more slowly, with less memory." : "");
+   if (isSlow || missing.length) addTryAgain();
+ }
+ function addTryAgain() {
+@@ -3174,7 +3175,7 @@ async function start() {
+   // A first visit on a slow line: the street map first, as it is what one finds the way with. The grey countries stand meanwhile, and a tap or a place is answered.
+   const mayBegin = places.length || linkInAddress() || !isLineSlow() ? null : Promise.race([mapView.streetsIn(), new Promise((resolve) => setTimeout(resolve, settings.streetMapFirstMilliseconds))]);
+   const made = await createRegionMap({
+-    mapView, mayBegin, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
++    mapView, mayBegin, isPhone: isPhoneDevice(), isCareful: startMode.isCareful, ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
+     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
+     onChange(what) {
+       if (showsTownList && ["values", "done", "tiles"].includes(what)) townListSoon();
+@@ -3185,7 +3186,7 @@ async function start() {
+       if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
+       if (what === "values" || what === "done") { showValuesSoon(); openUpSoon(); }
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+-      if (what === "done") { renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
++      if (what === "done") { if (startMode.isAfterClosure && state.places.length) setTimeout(() => { startMode.isAfterClosure = false; renderStartNote(); }, 10000); renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+       renderStatus();
+     },
+   });
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 0f46e8b5..ab45491d 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -31,16 +31,17 @@ const positionOfId = (high, low) => ((high & 0xF) << 14) | (low >>> 18);
+ export function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 360, narrowest = settings.narrowestCellPoints || 1.9; return 0.0132 * pointsPerDegree / Math.sqrt(7) >= narrowest ? 9 : 0.0132 * pointsPerDegree >= narrowest ? 8 : 7; }
+ const classesOfLevel = (level) => CLASSES.slice(0, Math.min(3, level - 6));
+ 
+-// A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
+-export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
++export { isPhoneDevice } from "./device.js";
+ 
+ // The two files the map needs first, asked for together with index.json, which names all others. pack_trial.py puts their names in.
+ const FIRST_FILES = { shapes: "shapes.bin", stationsMap: "stations-map.bin" };
+ // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
+ // mayBegin: a promise; until then, or until there is a place, nothing of all the countries is loaded, as something else needs the line more.
+ // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
+-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions/" }) {
+-  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45, aheadMegabytes: 20 }
++export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isCareful = false, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions/" }) {
++  // isCareful: after the browser has ended the page (startguard.js). 0.1 to 0.2 GB less at the peak with three places, and more time.
++  const limits = isCareful ? { isPhone, workers: 1, helpers: 1, megabytes: 20, fullMegabytes: 4, searches: 3, idleMilliseconds: 500, unpacked: 6, packsAtOnce: true, packing: 2, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 20, quietMegabytes: 0, aheadMegabytes: 0 }
++    : isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45, aheadMegabytes: 20 }
+     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, packing: 12, keepsAfter: 0, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75, aheadMegabytes: 120 };
+   const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7 && !mayBegin, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
+   const placeRegion = (region) => {
+diff --git a/web/startguard.js b/web/startguard.js
+new file mode 100644
+index 00000000..93b00718
+--- /dev/null
++++ b/web/startguard.js
+@@ -0,0 +1,54 @@
++// The first script of the published page, inline in its head (a script that has to be loaded first would come too late). It is not a module.
++// Safari and iPhones end a page that needs too much memory and load it again. While the page calculates, a mark lies in the tab; if it is
++// still there at the next start, the browser ended the page:
++//   - The first time the page starts the careful way (one engine, one tile worker, less kept: regionmap.js) and says so in one sentence.
++//   - If the careful way is ended too, the visitor goes on in the previous version (classic/), which leads back here with "#new=1".
++// How the page starts next: carefully until a careful visit has calculated to the end, then as always. If the page was ended twice within
++// a week, it stays careful for 30 days after the last time. The places lie in localStorage and are there in every case.
++// Tells main.js: globalThis.startMode = { isCareful, isAfterClosure }.
++(function () {
++  var KEY = "travel-times-v1", OLD_KEY = "germany-travel-times-v1", MARK = KEY + "-calculating", STOPPED = KEY + "-stopped", LONG_RUN = "-long-run", CAREFUL = KEY + "-careful";
++  var DAY = 86400000, CLOSE_TOGETHER = 7 * DAY, STAYS_CAREFUL = 30 * DAY, STILL_BUSY = 5000;          // the most memory is needed just after the last value has come
++  var mode = window.startMode = { isCareful: false, isAfterClosure: false }, tab = null, now = Date.now(), closures = {};
++  try { if (/^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"))) tab = sessionStorage; } catch (error) { /* no storage */ }
++  // { last, before: when the page was ended; isWell: a careful visit has calculated to the end since }
++  function keepClosures() { try { localStorage.setItem(CAREFUL, JSON.stringify(closures)); } catch (error) { /* full: only this visit is careful */ } }
++  function hasPlaces() { try { return JSON.parse(localStorage.getItem(KEY)).places.length > 0; } catch (error) { return false; } }
++  if (tab) try {
++    try { closures = JSON.parse(localStorage.getItem(CAREFUL)) || {}; } catch (error) { /* none */ }
++    if (/(^#|&)new=1(?=&|$)/.test(location.hash)) {
++      tab.removeItem(MARK); var rest = location.hash.replace(/(^#|&)new=1(?=&|$)/, "").replace(/^[#&]+/, "");
++      history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
++    }
++    var mark = tab.getItem(MARK);
++    if (mark) { tab.removeItem(MARK); closures = { last: now, before: closures.last || 0, isWell: false }; keepClosures(); }
++    if (mark === "careful") {
++      tab.setItem(STOPPED, "1");
++      try {
++        var view = localStorage.getItem(KEY), old = localStorage.getItem(OLD_KEY);
++        if (view && view !== old) { if (old && !localStorage.getItem(OLD_KEY + "-before")) localStorage.setItem(OLD_KEY + "-before", old); localStorage.setItem(OLD_KEY, view); }
++        if (tab.getItem(KEY + LONG_RUN)) tab.setItem(OLD_KEY + LONG_RUN, "yes");
++      } catch (error) { /* full: the previous version opens with what it has */ }
++      location.replace("classic/" + location.search + location.hash); return;
++    }
++    if (mark) { mode.isAfterClosure = true; tab.removeItem(KEY + LONG_RUN); }                          // a long list is calculated again too, the careful way
++    mode.isCareful = mode.isAfterClosure || Boolean(closures.last && now - closures.last < STAYS_CAREFUL && (!closures.isWell || closures.last - closures.before < CLOSE_TOGETHER));
++    tab.removeItem(STOPPED);
++    var wasBusy = false, timer = 0;
++    var clear = function () { clearTimeout(timer); timer = 0; tab.removeItem(MARK); };
++    var look = function () {
++      try {
++        if (document.hidden) { clear(); return; }
++        if (document.body && document.body.dataset.busy === "yes") { clearTimeout(timer); timer = 0; wasBusy = true; tab.setItem(MARK, mode.isCareful ? "careful" : "1"); }
++        else if (wasBusy && !timer) timer = setTimeout(function () {
++          clear(); wasBusy = false;
++          if (mode.isCareful && closures.last && !closures.isWell && hasPlaces()) { closures.isWell = true; keepClosures(); }
++        }, STILL_BUSY);
++      } catch (error) { /* full */ }
++    };
++    document.addEventListener("readystatechange", function watch() { if (!document.body) return; document.removeEventListener("readystatechange", watch); new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ["data-busy"] }); look(); });
++    document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); addEventListener("pagehide", clear);
++  } catch (error) { /* no storage */ }
++  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
++  try { if (!localStorage.getItem(KEY) && localStorage.getItem(OLD_KEY)) localStorage.setItem(KEY, localStorage.getItem(OLD_KEY)); } catch (error) { /* no storage */ }
++})();
