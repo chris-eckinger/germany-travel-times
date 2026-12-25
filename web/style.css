@@ -217,8 +217,8 @@ body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #su
 .rangeTrack.isOff { opacity: 0.5; cursor: default; }
 .rangeTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
 .rangeTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
-#residentsRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
-#residentsTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
+#residentsRow, #townRow, #nearRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
+#residentsTrack, #townTrack, #nearTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 #filterTrack { order: 3; flex: 1 0 100%; }
@@ -284,8 +284,8 @@ body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #su
 #filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 /* ON TRIAL (level): what does nothing before the first place. */
-body.noPlaces :is(#showSection, #hoursSection, #residentsSection, #legend .filterRow) { display: none; }
-body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #residentsSection, #placesClear, #listSave) { display: none; }
+body.noPlaces :is(#showSection, #hoursSection, #residentsSection, #townSection, #legend .filterRow) { display: none; }
+body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #residentsSection, #townSection, #placesClear, #listSave) { display: none; }
 /* ON TRIAL (tidy): the text about the page behind one line; before the first place neither countries nor calculations, unless there is something to do there. */
 body:not(.tidy) #aboutFold > summary, body.tidy #aboutSection > h2, body.tidy.firstLevel #countriesSection,
 body.tidy.firstLevel #calculationsSection:not(:has(#failureNote:not([hidden]), #storedDelete:not([hidden]))) { display: none; }
@@ -576,3 +576,6 @@ html.night :is(#whenRoll .middle, .hourButtons button.on, #whenDone, :is(#whenDa
 #shareLine { color: var(--ink); min-height: 3.9em; } #companyLine { color: var(--ink); min-height: 3.9em; } #endLine { color: var(--ink); min-height: 2.6em; }
 #togetherBox { width: 100%; margin: 0 0 8px; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
 #togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; }
+/* The distance belongs to the size above it. */
+#nearBox { padding-left: 12px; border-left: 3px solid var(--grid); }
+#nearTrack { --track: linear-gradient(to left, #f1efe9, #55534d); }
