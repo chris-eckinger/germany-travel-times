@@ -241,6 +241,6 @@ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key:
 // tile when the page is packed; other numbers here need a new packing.
 export const residentsAround = { radius: 1, steps: [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000] };
 
-// The filter "Near a city of": the steps of the scale, by the people of the town a tile lies in, or of the city it has grown together with; below the first is open country.
+// The filters "Size of the town" and "Time to a city": the steps of the scale, by the people of the town a tile lies in, or of the city it has grown together with; below the first is open country.
 // prototype/all_towns.py counts with the same steps. bands: the lower ends of the city sizes for which the minutes to the nearest city are worked out (prototype/city_goals.mjs).
-export const townSizes = { steps: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000], bands: [5000, 20000, 50000, 100000, 500000] };
+export const townSizes = { steps: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000], bands: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000] };
