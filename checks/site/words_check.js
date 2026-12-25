@@ -29,15 +29,17 @@ const HAMBURG = place("Hamburg", 53.553, 10.006), FRANKFURT = place("Frankfurt",
   const place3 = { Berlin: place("Berlin", 52.525, 13.369), Leipzig: place("Leipzig", 51.345, 12.381), Munich: place("Munich", 48.140, 11.558), Cologne: place("Cologne", 50.943, 6.959), Dortmund: place("Dortmund", 51.518, 7.459), Prague: PRAGUE, Brno: place("Brno", 49.191, 16.613), Ostrava: place("Ostrava", 49.835, 18.282) };
   for (const places of [[HAMBURG, FRANKFURT, HEIDELBERG], [place3.Berlin, place3.Leipzig, place3.Munich], [place3.Cologne, place3.Dortmund, FRANKFURT], [HAMBURG, place3.Berlin, place3.Munich], [place3.Prague, place3.Brno, place3.Ostrava]]) {
     tab = await open({ places }); await complete(tab, 3); await tab.waitForTimeout(2500); const line = await text(tab, "longestAtGood");
+    // A phone lets go of the times of the single places after a while, so nothing can be compared there.
+    if (isPhone) { console.log("        longest trip, " + places.map((one) => one.name).join(", ") + ": compared on the laptop only"); await tab.context().close(); continue; }
     const found = {}; let best = Infinity; const seen = [];
     for (const { point } of [...places, { point: [0, 1].map((at) => places.reduce((sum, one) => sum + one.point[at] / 3, 0)) }]) {
       await tab.evaluate(([north, east]) => germanyTravelTimes.map.jumpTo({ center: [east / 1e7, north / 1e7], zoom: 8.5 }), point); await tab.waitForTimeout(400); await complete(tab, 3); await tab.waitForTimeout(500);
       seen.push(...await tab.evaluate(() => { const g = germanyTravelTimes, box = g.map.getBounds(), jobs = g.wantedNow(), out = []; for (let i = 0; i < 70; i++) for (let j = 0; j < 70; j++) { const tile = g.tileAtPoint(box.getSouth() + (box.getNorth() - box.getSouth()) * i / 69, box.getWest() + (box.getEast() - box.getWest()) * j / 69), value = tile < 0 ? null : g.valueOfTile(tile, "whole"); if (!(value > 0)) continue;
-        const times = jobs.map((job) => { const hours = g.regionMap.hoursAt(job.key, tile, "whole"); return hours ? [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].reduce((sum, hour) => sum + hours[hour] * (hour > 9 && hour < 16 ? 1 / 6 : 1 / 2), 0) : NaN; }); if (times.every((time) => time === time)) out.push([value, jobs[times.indexOf(Math.max(...times))].name]); } return out; }));
+        const times = jobs.map((job) => { const hours = g.regionMap.hoursAt(job.key, tile, "whole"); return hours ? [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].reduce((sum, hour) => sum + hours[hour] / 15, 0) : NaN; }); if (times.every((time) => time === time)) out.push([value, jobs[times.indexOf(Math.max(...times))].name]); } return out; }));
     }
     for (const [value] of seen) best = Math.min(best, value); for (const [value, name] of seen) if (value <= best + 15) found[name] = (found[name] || 0) + 1;
     const names = places.map((one) => one.name).join(", ");
-    check("longest trip, " + names, line === "" || Object.keys(found).length === 1 && line === Object.keys(found)[0] + " has the longest trip at all good places.", (line || "no line") + " | best " + Math.round(best) + " min, tiles: " + JSON.stringify(found)); await tab.context().close();
+    check("longest trip, " + names, seen.length > 0 && (line === "" || Object.keys(found).length === 1 && line === Object.keys(found)[0] + " has the longest trip at all good places."), (line || "no line") + " | best " + Math.round(best) + " min, tiles: " + JSON.stringify(found)); await tab.context().close();
   }
 
   // 15 more minutes for each change.
