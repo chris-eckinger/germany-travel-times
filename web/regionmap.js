@@ -173,7 +173,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // The same, or the tile that stands for it on the map while the exact one is not there.
   // want "whole": only one that holds all places that count.
   function shownPlaceOf(tile, want = true) {
-    const isWhole = (chunk) => want !== "whole" || hasOnlyValues(chunk) || hasSums(chunk), isFit = (chunk) => chunk.values && isWhole(chunk) && (want === "whole" || !wantsTimes || [...target.keys()].every((key) => chunk.minutes.has(key))), exact = placeOf(tile); if (exact && isFit(exact.chunk)) return exact;
+    const isWhole = (chunk) => want === "settled" ? isUpToDate(chunk) : want !== "whole" || hasOnlyValues(chunk) || hasSums(chunk), isFit = (chunk) => chunk.values && isWhole(chunk) && (want === "whole" || want === "settled" || !wantsTimes || [...target.keys()].every((key) => chunk.minutes.has(key))), exact = placeOf(tile); if (exact && isFit(exact.chunk)) return exact;
     const held = chunks.get(regionOf(tile)); if (!held) return null;
     for (const [name, rest] of [["b", 7], ["a", 63]]) {
       const chunk = held[name]; if (!chunk || !chunk.geometry || !isFit(chunk)) continue;
@@ -1241,6 +1241,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // Whether a tile passes; one that is not known yet does not.
   function passesResidents(tile) { return passesAround(tile) && passesTown(tile) && passesNear(tile); }
   function passesAround(tile) { if (!shown.residents || state.residentsFailed) return true; const place = placeOf(tile), around = place && stepsOf(place.chunk); return Boolean(around) && around[place.at] >= shown.residents.from && around[place.at] <= shown.residents.to; }
+  // Whether a tile passes every filter but that of the time, asked of the finished class that valueAt(tile, "settled") reads; null while that is not known.
+  function passesAll(tile) {
+    const place = shownPlaceOf(tile, "settled"); if (!place) return null; const { chunk, at } = place, isIn = (steps, { from, to }) => steps[at] >= from && steps[at] <= to;
+    if (shown.places && !shown.places.list.every((one) => { const timeAt = timesOfPlace(chunk, one.key, shown.places.parts); return !timeAt || passesOne(timeAt(at), one); })) return false;
+    if (isWaitingForSteps(chunk)) return null; const isFine = chunk.name !== "s";
+    return !(shown.residents && !state.residentsFailed && isFine && !isIn(stepsOf(chunk), shown.residents) || shown.towns && !state.townsFailed && !isIn(sizesOf(chunk), shown.towns) || shown.near && !state.nearFailed && isFine && !isIn(nearOf(chunk), shown.near));
+  }
   // How many steps the town of one tile reaches; undefined while the towns are not there.
   function sizeOf(tile) { if (!townAreas) return undefined; const [latitude, longitude] = tiles.point(tile); return townAreas.sizesAt([latitude], [longitude])[0]; }
   function passesTown(tile) { if (!shown.towns || state.townsFailed) return true; if (!townAreas) { askForTowns(); return false; } const size = sizeOf(tile); return size >= shown.towns.from && size <= shown.towns.to; }
@@ -1324,7 +1331,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (const chunk of everyChunk()) if (chunk.name !== "s" && chunk.wasInView && isUpToDate(chunk) && valuesOf(chunk)) { seen.smallest = Math.min(seen.smallest, chunk.smallest); seen.largest = Math.max(seen.largest, chunk.largest); seen.hasGaps = seen.hasGaps || chunk.hasGaps; }
     return seen;
   }
-  // The value of a tile: a number (NaN: no connection), or null while it is not there. orShown: that of the tile standing for it will do.
+  // The value of a tile: a number (NaN: no connection), or null while it is not there. orShown: that of the tile standing for it will do; "settled": but only one with all places in it (a finer class out of use keeps what it had).
   function valueAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile), values = place && valuesOf(place.chunk); return values ? values[place.at] : null; }
 
   // The same, but null until all places are in it: while they come in, the value is the mean of those that are there.
@@ -1566,7 +1573,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     // The walk from a place to its nearest stop, in seconds: Infinity without any, NaN while it is not known yet.
     nearestWalkOf: (key) => { const one = searches.get(key); return one && one.access ? one.access.seconds.reduce((least, walk) => Math.min(least, walk), Infinity) : NaN; },
     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareBetween, eachInView, passesPlaces, rangeOfPlace, passesResidents, retryResidents, retryTowns, townOf, sizeOf, retryNear, nearAt, paint, repaintAtStops, repaintPlaceAtStops, repaintHours, prepareHours, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
+    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, shortestIn, shareBetween, eachInView, passesPlaces, passesAll, rangeOfPlace, passesResidents, retryResidents, retryTowns, townOf, sizeOf, retryNear, nearAt, paint, repaintAtStops, repaintPlaceAtStops, repaintHours, prepareHours, timeForShare, range, valueAt, finalValueAt, valuesOf, isComplete,
     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
     // time: tiles whose exact value is wanted at every zoom, without the hours behind it.
     time(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === timedTiles.join()) return; timedTiles = next; state.isDone = false; look(); },

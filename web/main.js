@@ -3137,6 +3137,21 @@ function wordsToShare(text) {
   for (const [from, to] of pairs.filter(([from, to]) => from && from !== to).sort((one, other) => other[0].length - one[0].length)) text = text.replaceAll(from, () => to);
   return text;
 }
+// Title and first lines of a picture or a poster; without house numbers (sharedName).
+function titleToShare(shown) {
+  const names = shown.map(sharedName), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
+  const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
+  const title = secondShown() ? "How long " + (state.direction === "to" ? "to " : "from ") + who + " with a second meeting place beside " + sharedName(firstPlace) : suitsShown() ? "Whom does it suit best? " + (state.direction === "to" ? "To " : "From ") + who : (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
+  const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + inTime(state.dayparts[state.activeDaypart].name) + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
+  const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + tripsMeant() + "."];
+  if (secondShown()) lines.push("Each colour: the average if the second meeting place were there and everybody went to the quicker of the two."); else if (suitsShown()) lines.push("Each colour: the place with the shortest trip. Strong: another trip takes more than twice as long. Pale: all take about equally long."); else if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
+  if (longestShown() && !suitsShown()) lines.push("Each tile shows the time of whoever travels longest.");
+  const range = rangeInForce(); if (range) lines.push("Only tiles " + (range.from ? "from " : "") + rangeText(range).replace(/ or more$/, "") + ".");
+  const residents = residentsInForce(); if (residents) lines.push("Only tiles with " + residentsWords(residents) + " within " + residentsAround.radius + " km."); if (townsInForce()) lines.push("Only tiles " + townsWords(townsInForce()) + "."); if (nearInForce()) lines.push("Only tiles " + nearWords(nearInForce()) + " by public transport.");
+  for (const one of placeRangesInForce()) lines.push("Only tiles " + (one.from ? "" : "within ") + (one.from ? rangeText(one) : timeText(one.to)) + " " + (state.direction === "to" ? "to " : "from ") + sharedName(one.place) + ".");
+  if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
+  return { names, inTitle, title, lines };
+}
 async function savePicture() {
   const note = element("pictureNote"), button = element("pictureButton"); note.textContent = "";
   if (!hasValues() || !regionMap.state.isDone || countedJobs.length < wantedJobs().length) { note.textContent = "Still calculating. Try again when the map is finished."; return; }
@@ -3145,17 +3160,7 @@ async function savePicture() {
   try {
     const { makePicture, handOver } = await import(new URL("picture.js", import.meta.url).href), shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare([...shown, ...state.places, ...(firstPlace ? [firstPlace] : [])]);
     renderFront(); for (let turn = 0; turn < 40 && frontNext; turn++) await new Promise((resolve) => setTimeout(resolve, 100));      // its words with the town, which may have come just now
-    const names = shown.map(sharedName), inTitle = namesForTitle(names), last = inTitle[names.length - 1];
-    const who = names.length === 1 ? last : names.length <= 4 ? inTitle.slice(0, -1).join(", ") + " and " + last : names.length + " places";
-    const title = secondShown() ? "How long " + (state.direction === "to" ? "to " : "from ") + who + " with a second meeting place beside " + sharedName(firstPlace) : suitsShown() ? "Whom does it suit best? " + (state.direction === "to" ? "To " : "From ") + who : (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
-    const hours = state.activeDaypart < 0 ? (hoursAreOwn() ? "average over " + (hoursInWords() || "hours chosen for this picture") : nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + inTime(state.dayparts[state.activeDaypart].name) + (hoursAreOwn() ? ", " + (hoursInWords() || "with hours chosen for this picture") : "");
-    const lines = ["By public transport, door to door, with walking and waiting. " + day + ", " + hours + tripsMeant() + "."];
-    if (secondShown()) lines.push("Each colour: the average if the second meeting place were there and everybody went to the quicker of the two."); else if (suitsShown()) lines.push("Each colour: the place with the shortest trip. Strong: another trip takes more than twice as long. Pale: all take about equally long."); else if (names.length > 1 && !longestShown()) lines.push(new Set(shown.map((place) => place.weight)).size > 1 ? "Each colour: the average of these trips, some count more." : "Each colour: the average of these " + names.length + " trips.");
-    if (longestShown() && !suitsShown()) lines.push("Each tile shows the time of whoever travels longest.");
-    const range = rangeInForce(); if (range) lines.push("Only tiles " + (range.from ? "from " : "") + rangeText(range).replace(/ or more$/, "") + ".");
-    const residents = residentsInForce(); if (residents) lines.push("Only tiles with " + residentsWords(residents) + " within " + residentsAround.radius + " km."); if (townsInForce()) lines.push("Only tiles " + townsWords(townsInForce()) + "."); if (nearInForce()) lines.push("Only tiles " + nearWords(nearInForce()) + " by public transport.");
-    for (const one of placeRangesInForce()) lines.push("Only tiles " + (one.from ? "" : "within ") + (one.from ? rangeText(one) : timeText(one.to)) + " " + (state.direction === "to" ? "to " : "from ") + sharedName(one.place) + ".");
-    if (lineBeforeText && lineBeforeText !== BEFORE_TOO_SMALL) lines.push(lineBeforeText + ".");
+    const { names, inTitle, title, lines } = titleToShare(shown);
     const ranges = suitsShown() ? suitNames().map((name, number) => ({ label: inTitle.length === suitNames().length ? inTitle[number].split(",")[0] : wordsToShare(name), borders: [], colours: SUIT_COLOURS[number] })) : [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     // Far out the rings with their names, as on the map; close up the map shows only the traced tile, so the picture writes the names itself.
     dotsAreShared = true; const isRinged = mapView.map.getZoom() < settings.placeDotZoom && await mapView.setPlaceDots(ringsOf(shown, inTitle).filter(Boolean), true);
@@ -3164,6 +3169,29 @@ async function savePicture() {
       credits: ["Make a map like this for your own " + (names.length > 1 ? "places" : "place") + ": " + (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), "Estimates from published timetables; made on " + made, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles", sourcesText()] }));
     await handOver(blob, "travel-times.png");
   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; dotsAreShared = false; dotsShown = ""; renderPlaceDots(); }
+}
+// "Poster or 3D print", behind "⋯" (takeaway.js, loaded when pressed). Only finished times go along, with the filters and the names as in the picture. note: says why not; onOpen: the frame is there; onClose: it is gone.
+async function openTakeawayBox({ note, onOpen, onClose }) {
+  const problem = () => (example || !state.places.length || !hasValues() ? "Choose a place first." : isComparing() ? "Go back to the travel times first." : secondShown() ? "Take away the second meeting place first." : suitsShown() ? "Choose the average or the longest trip under “How?” first." : ""); note.textContent = problem(); if (note.textContent) return;
+  // The names of the background map; it knows its towns by importance. Without it, the page's own list.
+  const mapNames = () => { const { map } = mapView, layer = map.getStyle().layers.find((one) => one["source-layer"] === "place"), seen = new Map(); if (!layer) return [];
+    for (const { properties, geometry } of map.querySourceFeatures(layer.source, { sourceLayer: "place" })) { const name = properties["name:latin"] || properties.name_en || properties.name, order = ["city", "town", "village"].indexOf(properties.class); if (name && order >= 0 && geometry.type === "Point") seen.set(name + geometry.coordinates.map((one) => one.toFixed(1)), { name, longitude: geometry.coordinates[0], latitude: geometry.coordinates[1], order: 100 * order + (properties.rank || 99) }); }
+    return [...seen.values()].sort((one, other) => one.order - other.order); };
+  const borders = () => { const { map } = mapView, layer = map.getStyle().layers.find((one) => one["source-layer"] === "boundary"); if (!layer) return [];
+    return map.querySourceFeatures(layer.source, { sourceLayer: "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]] }).flatMap(({ geometry }) => (geometry.type === "LineString" ? [geometry.coordinates] : geometry.type === "MultiLineString" ? geometry.coordinates : [])); };
+  const townsOf = async () => { if (!towns) { loadTowns(); await townsLoading; } return towns ? towns.flatMap((list, isTown) => list.map((one) => ({ name: one.name, latitude: one.latitude, longitude: one.longitude, isCity: !isTown }))) : []; };
+  const shownTimeAt = (tile) => { const time = valueAt(tile, "settled"); if (time === null) return null; if (!passes(time, rangeInForce())) return undefined; const isIn = regionMap.passesAll(tile); return isIn === null ? null : isIn ? time : undefined; };
+  try {
+    const { openTakeaway } = await import(new URL("takeaway.js", import.meta.url).href);
+    onOpen(); openTakeaway({ map: mapView.map, problem, isComplete: () => regionMap.state.isDone && !refreshWaits && countedJobs.length >= wantedJobs().length, onClose,
+      timeAt: (latitude, longitude, tile) => { if (!(tile >= 0)) return tiles.isKnownAt(latitude, longitude) ? undefined : null; return shownTimeAt(tile); }, tileAt: (latitude, longitude) => tiles.at(latitude, longitude), bring: (points) => tiles.bring(points),
+      towns: townsOf, mapNames, borders,
+      words: async () => {
+        const shown = placeAlone() ? [placeAlone()] : [...state.places]; await townsToShare(shown); const { names, title, lines } = titleToShare(shown);
+        return { title, lines, places: shown.map((place, number) => { const [latitude, longitude] = tiles.point(place.tile); return { latitude: latitude / 1e7, longitude: longitude / 1e7, name: names[number] }; }), colours: ALL_COLOURS, ends: FIELD_ENDS, ranges: [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], noColour: rangeInForce() || placeRangesInForce().length || residentsInForce() || townsInForce() || nearInForce() ? "sea, or left out by the filters" : "sea, or a country without timetables here",
+          address: (location.host + location.pathname).replace(/\/(index\.html)?$/, ""), made: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), sources: sourcesText() };
+      } });
+  } catch (error) { console.error(error); note.textContent = "That could not be loaded. Try again with a connection."; }
 }
 // Trial "openup" (openup.js): how many residents are reached from the one place as time passes, beside what is usual for homes of its country. What is usual was counted for Mon–Thu from the home,
 // with every ticket and the page's own hours; any other view shows the line alone. It follows the map and is counted only while it is open.
@@ -3438,7 +3466,7 @@ function tryAgainButton() {
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
-  return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
+  return { state, element, narrowScreen, takeAway: openTakeawayBox, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
     lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), print: printPage, hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
