@@ -887,6 +887,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     yield* everywhere("a");
   }
   function* everywhere(name) { for (const region of regionsIn({ west: -180, east: 180, south: -90, north: 90 }, box)) if (index.regions[region][name]) yield [region, name]; }
+  // Only on a slow line: on a fast one a jump to another city is no quicker with them.
+  const wantsMedium = () => limits.glimpsesKept > 0 && isSlowLine();
   // The medium tiles come last of all: those of all countries, about 46 MB, on Wi-Fi or a cable, otherwise only those around the places.
   // Browsers on computers mostly do not say what the line is, which counts as a cable; a phone that does not say (every iPhone) counts as mobile.
   function mayLoadAll() { const { connection } = navigator, line = connection && connection.type; return !(connection && connection.saveData) && (["wifi", "ethernet"].includes(line) || !line && !isPhone); }
@@ -918,7 +920,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const glimpseMark = () => viewName + "\n" + shown.mark + "\n" + markOfTarget();
   const glimpseOf = (region) => { const one = glimpses.get(region); return (one && target.size && !shown.places && one.views.get(glimpseMark())) || null; };
   function keepGlimpse(chunk) {
-    if (chunk.name !== "b" || isLong() || shown.places || !isSettled() || !isUpToDate(chunk)) return;
+    if (chunk.name !== "b" || !wantsMedium() || isLong() || shown.places || !isSettled() || !isUpToDate(chunk)) return;
     const values = valuesOf(chunk), { geometry } = chunk, own = geometry.drawn[8]; if (!values) return;
     const colours = chunk.hasGaps ? coloursOf(chunk) : null, means = Uint16Array.from(values, inSteps);
     if (chunk.hasApart) for (let tile = 0; tile < means.length; tile++) if (means[tile] === GAP && colours[tile] === shown.apartNumber) means[tile] = APART;
@@ -949,7 +951,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       // With a pointer every tile in view tells the times of all places: those that came back with only their values get them again.
       if (!isPhone && target.size && !askFor(neededChunks(), now, most, false, true)) return;
       const lacking = missingForBest(); if (lacking.length) askFor(lacking, now - 1, most, true);
-      else if ((bytes >= limits.quietMegabytes * 1e6 || askFor(quietChunks(), now - 1, most, true)) && target.size && limits.glimpsesKept && !shown.places) loadMedium(now - 1);
+      else if ((bytes >= limits.quietMegabytes * 1e6 || askFor(quietChunks(), now - 1, most, true)) && target.size && wantsMedium() && !shown.places) loadMedium(now - 1);
       for (const [region, name] of neededChunks()) chunkOf(region, name).seenAt = now;                 // the surroundings, asked for a moment "earlier", are made small first
       forgetFarChunks(now - 0.5);
     }, lead ? 0 : 30);
