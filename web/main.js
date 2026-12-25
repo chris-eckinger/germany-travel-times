@@ -1783,7 +1783,7 @@ function renderSelection() {
   renderMarks();
   const card = element("selectionCard"), selection = state.selection; if (design) design.cardDrawn(Boolean(selection && selection.isFromTowns));
   if (selection && !selection.named && isCoordinates(selection.name)) nameSelection();      // tapped before the walks were there: only they tell which stop's name to ask for
-  if (card.hidden !== !selection) { card.hidden = !selection; if (!hasSeenTime) renderStatus(); }
+  if (card.hidden !== !selection) { card.hidden = !selection; if (selection) hideEarlier(); if (!hasSeenTime) renderStatus(); }
  
   if (example && selection) showFinderNote("");      // the visitor goes on by themselves
   if (!mapView) return;
@@ -2366,6 +2366,7 @@ function keepSearched(result) {
   const { label, detail = "", country = "", latitude, longitude, near, apart } = result, others = searchedBefore().filter((one) => one.label !== label || Math.hypot(one.latitude - latitude, one.longitude - longitude) > 0.02);
   try { localStorage.setItem(SEARCHED_KEY, JSON.stringify([{ label, detail, country, latitude, longitude, near, apart }, ...others].slice(0, settings.searchedKept))); } catch (error) { /* no storage: nothing is offered */ }
 }
+let hideEarlier = () => {};      // a card that opens on a phone takes the place of the earlier searches: below them its buttons would move under the finger
 function setUpSearch() {
   const input = element("searchInput"), box = element("searchResults");
   let typingTimer = null, pickFirst = false;
@@ -2412,6 +2413,7 @@ function setUpSearch() {
   }
   const closeEarlier = (event) => { if (offersEarlier && !box.contains(event.target) && event.target !== input) { if (element("selectionCard").contains(event.target)) setTimeout(hide, 350); else hide(); } };      // the card below moves up with it, so it waits for what is being tapped there
   document.addEventListener("pointerdown", closeEarlier); document.addEventListener("focusin", closeEarlier);
+  hideEarlier = () => { if (offersEarlier && narrowScreen.matches) hide(); };
   async function run() {
     const question = input.value.trim();
     if (question.length < 3) { hide(); if (document.activeElement === input) showEarlier(question); if (!searchIsReady && waitingForSearch) { waitingForSearch = null; document.body.classList.remove("searchWaits"); showFinderNote(""); } return; }
@@ -3000,7 +3002,7 @@ async function start() {
   element("emptyHintButton").onclick = showAllTimes;
   element("moreButton").onclick = () => { showsMore = !showsMore; renderSelection();
     // On a very small screen hardly a line of it would be seen below the buttons: it goes up under the name.
-    const card = element("selectionCard"), box = card.querySelector(".nd-story"), head = card.querySelector(".selectionHead"); if (!showsMore) card.scrollTop = 0; else if (box) { const hidden = box.getBoundingClientRect().top - card.getBoundingClientRect().bottom + 120; if (hidden > 0) card.scrollTop += box.getBoundingClientRect().top - head.getBoundingClientRect().bottom; }
+    const card = element("selectionCard"), box = card.querySelector(".nd-story"), head = card.querySelector(".selectionHead"); if (!showsMore) card.scrollTop = 0; else if (box) { const hidden = box.getBoundingClientRect().top - card.getBoundingClientRect().bottom + 120; if (hidden > 0) card.scrollTop += Math.min(hidden, box.getBoundingClientRect().top - head.getBoundingClientRect().bottom); }
   };
   const cardFits = new ResizeObserver(fitCard); for (const one of ["legend", "selectionCard", "selectionValues"]) cardFits.observe(element(one)); addEventListener("resize", fitCard);
   element("markButton").onclick = toggleMark;
