@@ -6,6 +6,7 @@
 //     want(tile, jobs)      what the card shows now; [] when nothing. jobs as in want of regionmap.js, each with its key; a job with parts is wanted for these
 //                           regions of the timetables instead of those of the tile
 //     stateOf(job, tile)    "here", "coming" or "failed"
+import { startSurely } from "./sureworker.js";
 export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile, partsFor, isAtHand, mayStart, startMessage, orderOf, lateParts, onChange }) {
   let tile = -1, jobs = [], worker = null, workerView = "", running = null, current = null, starting = false, restTimer = 0;
   const failed = new Set(), REST_MILLISECONDS = 20000, times = [];
@@ -34,7 +35,7 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
     if (!worker || workerView !== view) {
       end(); starting = true; current = one.job; onChange();
       try { const message = await startMessage(one.job); starting = false; if (!mayStart() || !jobs.some((job) => job.key === one.key)) { step(); return; }
-        own = worker = new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }); workerView = view; worker.postMessage(message);
+        own = worker = startSurely(new URL("regionsearch.js", import.meta.url)); workerView = view; worker.postMessage(message);
       } catch (error) { starting = false; giveUp(view); return; }
       own.onmessage = ({ data }) => { if (own === worker) receive(data); }; own.onerror = () => { if (own === worker) giveUp(view); };
     }
@@ -51,5 +52,5 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
     if (!data.isStopped && searches.get(one.key) === one) for (const [part, piece] of found) if (!one.raw[part]) one.raw[part] = piece;
     onChange(); step();
   }
-  return { want, step, now: () => current, share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
+  return { want, step, now: () => current, isRunning: () => Boolean(running || starting), share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
 }

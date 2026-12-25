@@ -17,3 +17,7 @@ Where from? When? How? Which areas? Each line opens its setting; the map answers
 Not built yet, and left out of the page: "near a city of", night colours of its own.
 
 "Arrive by" counts on all days, with up to 6 places on a laptop and 3 on a phone (`prototype/arrivals.c`; how it was checked stands in `trials/arrive-by/` of the branch it comes from). Otherwise the tab is grey and says why.
+
+## Published beside the live page
+
+`python3 prototype/share_with_page.py docs/trial <the page for everyone> <target>` makes a trial that reads the country files of the page for everyone (`../page/`) and brings only its code, its small lists and the residents nearby (`tiles/around-*`): 9.2 MB instead of 245. A full copy would take the site over the 1 GB of GitHub Pages. Run it again whenever the live page gets other country files.

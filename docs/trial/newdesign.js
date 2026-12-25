@@ -54,9 +54,11 @@ export async function createDesign(page) {
   // Behind "⋯": what is rarely needed, one part at a time. The parts look as they did.
   const parts = { countries: ["Countries", element("countriesSection")], stored: ["Stored results", element("calculationsSection")], trials: ["Trials", element("trialSection")], about: ["Sources and about", element("aboutSection")] }, partButtons = {}, partBoxes = {}, chips = make("div", "nd-chips");
   chips.append(button(HEADINGS.gaps, () => show("gaps")), button("Print", () => { show(""); print(); }));
-  const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; for (const name of Object.keys(parts)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
+  let drawTrials = () => {};                         // trials.js: its list says how many places there are now
+  const rest = make("div", "nd-many"), partArea = make("div", "nd-parts"), moreTool = tool("more", rest, foot().row), openPart = (key) => { part = key; if (key === "trials") drawTrials(); for (const name of Object.keys(partBoxes)) { partBoxes[name].hidden = name !== part; partButtons[name].classList.toggle("on", name === part); partButtons[name].setAttribute("aria-expanded", String(name === part)); } measure(); };
   rest.append(partArea);
-  for (const [key, [name, section]] of Object.entries(parts)) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); }
+  const addPart = (key, name, section) => { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(section); partArea.append(inside); chips.append(partButtons[key] = button(name, () => openPart(part === key ? "" : key))); };
+  for (const [key, [name, section]] of Object.entries(parts)) addPart(key, name, section);
   const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), tools2 = make("div", "nd-rows"); tools2.append(element("townListRow"), element("hearRow"));
   rest.append(chips, tools2, partArea, legal);
   const gaps = make("div", "nd-gaps"); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); tool("gaps", gaps, foot().row);
@@ -182,6 +184,8 @@ export async function createDesign(page) {
       tools.when.querySelector(".nd-head span").replaceWith(picker.words); const note = make("div", "", "Timetables of January 2027, without holidays, delays and closures. Central European Time."); picker.notes.append(note);
       return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
     },
+    // trials.js: its line stands at the end of the panel, its list is a part behind "⋯".
+    takeTrials(line, list, draw) { drawTrials = draw; box.after(line); if (partBoxes.trials) partBoxes.trials.replaceChildren(list); else addPart("trials", "Trials", list); }, openTrials() { show("more"); openPart("trials"); partBoxes.trials.scrollIntoView({ block: "nearest" }); }, closeAll: () => show("", true),
     draw, placesDrawn, mapTouched, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
     // The part of the map that panel and legend cover on a phone; before they are drawn, what they usually do. padding: room around places, given as one number, so that they come to stand in the free part.
     covered: usuallyCovered, padding: (all) => (typeof all !== "number" || !isPhone() ? all : { top: all + 50, bottom: usuallyCovered() + 30, left: Math.min(all, 40), right: Math.min(all, 56) }),

@@ -62,3 +62,24 @@ export function walkFrom(placeLatitudeE7, placeLongitudeE7, placeIsAbroad, gaps)
     return seconds;
   };
 }
+
+// The walks to the stops that both ends share say more than the straight line: with the stop 5 minutes from one end and 20 from the
+// other, the ends are at least 15 and at most 25 minutes apart, whatever river or railway lies in between. directWalk is kept within that.
+// Where the two contradict each other (walks of different files), the way by the stop counts: somebody can walk it.
+// secondsFrom: the place's walking seconds by station (walksByStation), -1 for those not on its list. offsets, stations, seconds: the walks of the tiles.
+export function keepWithinKnownWalks(directWalk, count, offsets, stations, seconds, secondsFrom) {
+  for (let tile = 0; tile < count; tile++) {
+    let least = 0, most = NEVER;
+    for (let entry = offsets[tile]; entry < offsets[tile + 1]; entry++) {
+      const own = secondsFrom[stations[entry]]; if (own < 0) continue;
+      const other = seconds[entry]; if (own + other < most) most = own + other;
+      const apart = own > other ? own - other : other - own; if (apart > least) least = apart;
+    }
+    if (most === NEVER) continue;                                    // no stop in common
+    const within = Math.min(Math.max(directWalk[tile], least), most); directWalk[tile] = within < DAY_SECONDS ? within : NEVER;
+  }
+}
+export function walksByStation(stationCount, { stations, seconds }) {
+  const secondsFrom = new Int32Array(stationCount).fill(-1); for (let entry = 0; entry < stations.length; entry++) secondsFrom[stations[entry]] = seconds[entry];
+  return secondsFrom;
+}

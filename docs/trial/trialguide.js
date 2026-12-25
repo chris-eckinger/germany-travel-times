@@ -32,7 +32,7 @@ export const GUIDES = {
   times: { places: ["Kassel", "Leipzig"], leaving: [15, 1], tap: [[9.92588, 51.53672]], point: CARD, needs: { least: 1, most: 12, mostOnPhone: 6 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
   daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
-  overnight: { places: ["Praha"], tap: [[13.7747, 49.0586]], point: ".overnightLine", needs: { least: 1 } },
+  overnight: { places: ["Praha"], tap: [[12.4, 50.24]], point: ".overnightLine", needs: { least: 1 } },
   usual: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".usualLine", needs: { least: 1 } },
   slow: { places: ["Praha"], tap: [[15.5906, 49.3961]], press: "#spentButton", point: "#selectionValues", needs: { least: 1 } },
   without: { places: ["Praha"], tap: [[14.1880, 49.9394]], press: "#withoutButton", point: "#selectionValues", needs: { least: 1 } },
