@@ -30,7 +30,7 @@ From the code, not seen on screen:
 
 | | Seen | Advice |
 |---|---|---|
-| 1 | Phone, a place with weight 0: the whole map is grey and **nothing says why**. The laptop says "Every place has weight 0." | Show the sentence on the phone too, in the legend |
+| 1 | Phone, every place has weight 0: the whole map is grey and **nothing says why** (with three places only the title: "Average from 0 of 3 places"). The laptop says "Every place has weight 0." | Show the sentence on the phone too, in the legend |
 | 2 | Phone, card open and data missing: the red box **covers the card's name and its ✕** | Put the red text where "Calculating…" stands, in the legend |
 | 3 | Without a connection two messages lie on each other: the red one hides half of "The background map is not answering. Everything else works; search for a place to find your way." The second is also wrong then | While the red one stands, leave the black one out |
 | 4 | After a crash the legend says "10 places · not calculated (see the note **under Places**)". There is no "Places" any more | "10 places · not calculated. **Calculate anyway**", as a button right there. The long text stays in "Where from?" |

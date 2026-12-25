@@ -1,24 +1,52 @@
 # Group 5: own hours and weights
 
-About two minutes. The update changes nothing here; the trip picker in the draft does.
-**New** = comes with the update `1b816bc2`. *Add* = visible. *Fold* = behind a line or button. *Leave out* = with what would be lost.
+25 December 2026. Tried in the built new design (`e3306125`, 390 × 844, 320 × 568 and 1280 × 800). About three minutes. The page without the new design (`6c2b4374`) has the same panel.
 
-`SPEC.md` (section 4) asks for own parts of the day with weights, and for weights of places. So 1 to 3 cannot be left out silently.
+`SPEC.md` (section 4) asks for own parts of the day with weights, and for weights of places. So nothing here may be left out silently.
 
-## For the owner to look at
+## Works already
 
-| | Today | In the draft | Advice |
-|---|---|---|---|
-| 1 | Each part of the day has a weight | A button "Your parts of the day, with weights" inside the picker's last icon; what follows is not drawn | **Add** what follows: one row per part with name, hours and weight |
-| 2 | Own parts: "+ new", name, hours, delete | Behind the same button, not drawn | **Fold** there: "New part" below the rows, delete inside a part |
-| 3 | Weight of a place: a number field, "How many people, or how many trips, for each place? Only the ratio counts." | "× 1" as a button; how it changes is not drawn | **Add:** tap, then − and + or type; the sentence stands above the rows |
-| 4 | — | When own parts count, neither the four lines nor the legend say what they are | **Add:** the line says "Your own hours", the legend title too |
+| | How it reads now |
+|---|---|
+| Way in | "When?" → last icon, "Single hours" → below the 24 hours the button "Your parts of the day, with weights" |
+| Way out | Any icon, for example Evening: the panel goes, the line says "Mon–Thu, evening" |
+| In the closed line | "Mon–Thu, your own hours" |
+| Legend title | All parts together: "From Kassel Hauptbahnhof, Mon–Thu, your own hours". One part: "…, Mon–Thu, Custom 5" |
+| Weight of a place | Number field, 1 at first. It is there with one place too, where it changes nothing |
 
-## Small things: as today, no decision needed
+Settled since 24 December: the line and the title say that own hours count.
 
-| Today | In the draft | Advice |
+## The exact texts of the panel
+
+| Part | Text |
+|---|---|
+| Beside "When?" | "Your own parts of the day count. You change them under “Hours that count”." |
+| Heading | "Hours that count" |
+| Buttons | "Overall" · "Morning" · "Day" · "Evening" · "Night" · "＋ new" |
+| Under "Overall" | "**Overall** combines the parts of the day by their weights; the night has weight 0 and does not count. Choose a part to see it alone or to change its weight and hours." |
+| One part chosen | Name field (hint "Name of the daypart"), number field (hint "Weight in Overall"), 24 hour buttons, "delete daypart" |
+| A new part | "Custom 5", 9:00 to 16:59, weight 1 |
+| Clocks | "All hours are Central European Time; in Cyprus, Estonia, Finland, Latvia, Lithuania and Romania clocks are an hour ahead, in Great Britain, Iceland, and Ireland and Northern Ireland clocks are an hour behind." |
+| No hour counts | "No hour counts: give a daypart hours and a weight." |
+| Weights of places, in "Where from?" | "How many people, or how many trips, for each place? Only the ratio counts. Not sure someone will come? Give them 0.5." |
+
+At first: Morning 6–9 weight 2 · Day 10–15 weight 1 · Evening 16–19 weight 2 · Night 20–5 weight 0.
+
+## Faults seen in the new design
+
+| | Seen | Advice |
 |---|---|---|
-| The weight is shown with one place too, where it changes nothing | Three places drawn | **Leave out** with one place. Lost: nothing |
-| Clocks in other countries | One line: "Central European Time" | **Fold:** a sentence in "When?", only when a place lies in another time zone |
+| 1 | The panel stands **below "Done"**. On the phone the weights are out of sight after the tap | Put it above, "Done" stays last |
+| 2 | **Two identical blocks of 24 hours** below each other, the upper one for single hours, with nothing marked | While own parts are open, show only theirs |
+| 3 | No hour counts: phone and laptop keep the **old colours**. The laptop at least has the sentence, the phone says nothing | Grey map, and the sentence on both |
+| 4 | "Leave at / Arrive by" has neither side marked while own parts count | Mark "Leave at", or hide the row |
 
-Settled by the new draft: picking single hours, also with gaps; the parts of the day as shortcuts; Now; Leave at / Arrive by.
+## Still missing
+
+| | Advice |
+|---|---|
+| All parts at a glance: now one tap per part to see its weight | **Add** one row per part: name, hours, weight. "Morning · 6–10 · × 2". Tap to open it |
+| "Hours that count", "daypart", "Overall" are three names for one thing | **One name:** heading "Your parts of the day", buttons "All together" and "＋ New part", "Delete this part" |
+| "Overall" sets how the map is coloured, "＋ new" and the weights change the setting: same kind of button | Rows for changing; above them one switch "All together / only one part" |
+| Clocks: three lines, always there | **Fold:** only when a place lies in another time zone |
+| Weight of a place: typing only | **Add** − and + beside it |
