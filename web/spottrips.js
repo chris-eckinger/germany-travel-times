@@ -89,6 +89,8 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
     // The stations beside the places, each once, and where each place finds its own among them.
     const numbers = new Map(), rows = places.map((one) => { const { stations, seconds } = accessFor(one); return { position: one.position, isHome: one.isHome, seconds, stations: stations.map((station) => { if (!numbers.has(station)) numbers.set(station, numbers.size); return numbers.get(station); }) }; });
     const byPart = new Map(), pieces = new Array(numbers.size); for (const [station, at] of numbers) { const part = partOf(station); if (!byPart.has(part)) byPart.set(part, []); byPart.get(part).push([numberInPart(station), at]); }
+    // The walks from the spot to the stations beside the places: they bound how far a place can be on foot (directwalk.js).
+    const { stations, seconds } = accessFor(spot), ownWalks = new Int32Array(numbers.size).fill(-1); stations.forEach((station, at) => { if (numbers.has(station)) ownWalks[numbers.get(station)] = seconds[at]; });
     const receive = async ({ data }) => {
       if (own !== turn) return; if (data.type === "failed") { fail(need, own); return; }
       if (data.identifier !== spot.identifier) return;
@@ -98,7 +100,7 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
       if (pieces.includes(undefined)) { fail(need, own); return; }
       const bytes = new Uint8Array(pieces.reduce((sum, piece) => sum + piece.bytes.length, 0)); let at = 0; for (const piece of pieces) { bytes.set(piece.bytes, at); at += piece.bytes.length; }
       const profile = { stations: pieces.length, numbers: pieces.reduce((sum, { count }) => sum + 2 * (count + (count & 1)), 0), bytes }, { counts, pairs } = readTimes(profile);
-      const answer = await evaluate(spot, rows, profile).catch(() => null); if (own !== turn) return; if (!answer) { fail(need, own); return; }
+      const answer = await evaluate(spot, rows, ownWalks, profile).catch(() => null); if (own !== turn) return; if (!answer) { fail(need, own); return; }
       const starts = []; let from = 0; for (const count of counts) { starts.push(from); from += 2 * (count + (count & 1)); }
       const profileOf = (station) => ({ count: counts[station], pairs, from: starts[station] }), stationAt = [...numbers.keys()], isFromSpot = direction === "from";
       if (known.size >= MOST_KEPT) known.delete(known.keys().next().value);
@@ -106,7 +108,6 @@ export function createSpotTrips({ searches, target, newSpot, dropSpot, askAccess
       times.push({ need, seconds: (performance.now() - began) / 1000 }); if (borrowed) borrowed.done(); borrowed = null; running = ""; onChange(); step();
     };
     if (borrowed) borrowed.listen(receive); else { worker.onerror = () => fail(need, own); worker.onmessage = receive; }
-    const { stations, seconds } = accessFor(spot);
     (borrowed || worker).postMessage({ type: "search", identifier: spot.identifier, direction, stations, seconds, firstRegions: [...byPart.keys()], onlyRegions: true, lateRegions: lateParts() });
   }
   // The trips of the day and the first after it, each asked for once, however many places take it.
