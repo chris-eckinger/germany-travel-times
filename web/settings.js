@@ -9,6 +9,8 @@ export const settings = {
   mapStyleAddress: "https://tiles.openfreemap.org/styles/liberty",
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
+  // The link in the card to a planner of single trips. from, to: "latitude,longitude". Another planner is another name and address here.
+  tripPlanner: { name: "Google Maps", company: "Google", address: (from, to) => "https://www.google.com/maps/dir/?" + new URLSearchParams({ api: 1, origin: from, destination: to, travelmode: "transit" }) },
   searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.

@@ -2199,7 +2199,7 @@ function renderSelection() {
     lines[0] += kept.map((one) => (one.startsWith("<span class=\"daypartTimes") ? "" : "<br>") + one).join(""); if (changes) lines.splice(1, 0, changes); lines.push(...onCard); if (showsMore) lines.push(...further);
   } else lines.push(...residents, ...gap);
   const cityLine = lines.length && (townLineOf(selection.tile) || nearLineOf(selection.tile)); if (cityLine) lines.push("<span class=\"quietText\">" + cityLine + "</span>");
-  element("selectionCard").classList.toggle("showsLess", isShort && !showsMore); if (hasValues() && (isShort || cardTrialsOn().length > MOST_ON_CARD)) hasMore = true;
+  element("selectionCard").classList.toggle("showsLess", isShort && !showsMore); if (hasValues() && (isShort || cardTrialsOn().length > MOST_ON_CARD) || design && plannedPlaces().length) hasMore = true;
   const more = element("moreButton"); more.hidden = !hasMore; writeText(more, showsMore ? "Less" : "More"); more.setAttribute("aria-expanded", String(showsMore));
   const markButton = element("markButton"), isMarked = markAt(selection.tile) >= 0;
   markButton.hidden = !isMarked && (placeNumber >= 0 || !state.places.length); writeText(markButton, isMarked ? "★ Marked · remove" : "☆ Mark this spot");
@@ -2217,7 +2217,7 @@ function renderSelection() {
   button.hidden = isTidy() && placeNumber >= 0; button.disabled = placeNumber >= 0; writeText(button, placeNumber >= 0 ? inList : (state.places.length && !example) || startLine ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here");
   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN, isComing = isShort && hasValues() && (valueAt(selection.tile) === null || isPartial(selection.tile));
   compare.disabled = isComing; compare.hidden = suitsShown() || secondShown() || (value !== value && !isComing) || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); writeText(compare, here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON);
-  renderText(); renderAround(); renderHours(); renderTripLines(); renderSecond(); fitCard();
+  renderText(); renderAround(); renderPlanner(); renderHours(); renderTripLines(); renderSecond(); fitCard();
   // The box beside the mouse stands on the same tile: it says the same as the card.
   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
   keepTappedInView();
@@ -2461,6 +2461,21 @@ function showChosenSpot() {
   const left = (isNarrow ? 0 : card.right - frame.left) + 40, right = frame.width - 60, top = (isNarrow ? card.bottom : strip.height ? strip.bottom : frame.top) - frame.top + 40, bottom = Math.max(top + 20, (isNarrow ? Math.min(design ? design.freeUntil() : legend.top, strip.height ? strip.top : Infinity) : frame.bottom) - frame.top - 30);
   const [latitude, longitude] = tiles.point(selection.tile), { x, y } = mapView.map.project([longitude / 1e7, latitude / 1e7]); if (x >= left && x <= right && y >= top && y <= bottom) return;
   mapView.map.panBy([x - Math.min(right, Math.max(left, x)), y - Math.min(bottom, Math.max(top, y))], { duration: 300 });
+}
+// The last row behind "More": this trip in a planner of single trips (settings.tripPlanner). A plain link: nothing is sent before it is pressed. With several places a list beside it says for which one.
+const plannedPlaces = () => { const tile = state.selection ? state.selection.tile : -1; return example || !(tile >= 0) ? [] : (placeAlone() ? [placeAlone()] : state.places).filter((place) => place.tile !== tile); };
+let plannedFor = null;
+function renderPlanner() {
+  let box = element("plannerBox"); const places = design && showsMore && !isComparing() ? plannedPlaces() : []; if (!box && !places.length) return;
+  if (!box) {
+    box = document.createElement("div"); box.id = "plannerBox"; element("selectionCard").append(box);
+    box.innerHTML = '<div><a target="_blank" rel="noopener noreferrer"></a><label><span></span> <select translate="no"></select></label></div><div class="note"></div>'; box.querySelector("select").onchange = ({ target }) => { plannedFor = plannedPlaces()[target.value]; renderPlanner(); };
+  }
+  box.hidden = !places.length; if (box.hidden) return; const link = box.querySelector("a"), list = box.querySelector("select"), isTo = state.direction === "to", at = Math.max(0, places.indexOf(plannedFor)), pointOf = (tile) => tiles.point(tile).map((degrees) => (degrees / 1e7).toFixed(5)).join(), names = places.map((place) => shortNameOf(place.name) || "Place");
+  const own = pointOf(places[at].tile), here = pointOf(state.selection.tile), address = settings.tripPlanner.address(isTo ? here : own, isTo ? own : here); if (link.href !== address) link.href = address;
+  writeText(link, "Open in " + settings.tripPlanner.name); list.parentNode.hidden = places.length < 2; writeText(box.querySelector("label span"), isTo ? "to" : "from");
+  if (list.dataset.names !== names.join("\n")) { list.dataset.names = names.join("\n"); list.replaceChildren(...names.map((name, number) => new Option(name, number))); } if (+list.value !== at) list.value = at;
+  writeText(box.querySelector(".note"), "Single trips, not this map’s average. " + settings.tripPlanner.company + " then sees both spots.");
 }
 // "The area around it": the times of all homes in a circle around the chosen tile.
 const AROUND_RADII = [0.5, 1, 2, 5]; let aroundFor = -1, aroundRadius = 1, aroundTimer = 0, aroundShown = "";
