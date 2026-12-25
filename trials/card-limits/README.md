@@ -53,7 +53,7 @@ Chromium on one machine; phone size means the page for phones, not a real phone.
 | 49 places, phone size | 1.9 s, 3.1 s | 1,736 MB | 2,008 MB |
 | 49 places, laptop | 1.7 s, 2.5 s | 2,163 MB | 2,298 MB |
 | 6 places, phone size | 2.0 s, 3.2 s | 1,492 MB | 1,338 MB |
-| 12 places, laptop | 4.6 s, 8.3 s | 2,819 MB | 1,693 MB |
+| 12 places, laptop | 3.0 to 6.8 | 1.9 to 4.0 | 7.0 to 14.0 | 9.7 to 19.0 | 2,982 MB | 1,829 MB |
 | 12 places, laptop, search with one helper instead of three | 3.0 s, 9.0 s | 2,579 MB | 1,695 MB |
 
 - 49 places: 5 spots, both directions. The others: 3 spots, both directions, one run. In the runs for exactness 12 places on a laptop reached up to 3,088 MB.
@@ -108,7 +108,7 @@ Real phones, Firefox and Safari; longer changes and D-Ticket with 49 places; spo
 
 ## Built: `web/spottrips.js`
 
-The calculation is in the page's code as `regionMap.spotTrips`; no card uses it yet. The head of the file says what can be asked for. Check: `node checks/site/spot_trips_check.js <served folder> trial/ [laptop|phone] [places=49] [direction=from|to] [kind=weekday] [spots=4]`.
+The calculation is in the page's code as `regionMap.spotTrips`; the card of the new design uses it (`web/storycard.js`). The head of the file says what can be asked for. Check: `node checks/site/spot_trips_check.js <served folder> trial/ [laptop|phone] [places=49] [direction=from|to] [kind=weekday] [spots=4]`.
 
 Seconds after the tap, with the map finished; three spots each (two with one place), one run. "Trips": the clock times in the direction of the map and the way back. "Split": waiting, riding, changing, on foot, and who sits in the same vehicle. "Safer": both directions with 15 more minutes for each change.
 
@@ -122,6 +122,39 @@ Seconds after the tap, with the map finished; three spots each (two with one pla
 
 - 2,376 trips of short lists were compared with the places' own searches: none different. In every run the split adds up to the time, and each hour's mean from the trips is the engine's.
 - One rule over midnight, both ways: what leaves after 24:00 is one trip at 24:00, with its arrival but without its time of leaving.
-- One helper instead of three with 7 to 12 places on a laptop saves only 60 to 140 MB; the later parts take up to 5 s longer.
+- With 12 places the first version took up to 30 s: small calculations waited up to 6 s behind the map's own tiles. They now go first, the map's search worker is used where it is free, and all searches have the usual number of helpers (one instead of three saved only 60 to 140 MB). The row of 12 places is from after that change (12 runs), the others from before.
+- The 3 GB with 12 places are the map's: moving it takes 2,887 MB without any question.
 - Shared rides go by the number of the vehicle in the timetable, so none is named that isn't one. A vehicle whose two halves stand in the timetables of two countries can be missed.
 - A rule that prefers the same train among equally quick ones named exactly the same pairs of people (49 places, three spots, both directions). It is left out.
+
+### Against the searches of today's card
+
+Seconds after the tap until the split is there / until the last trips with longer changes are there. Three spots, two runs each. Today's card asks for these behind several buttons; here they were asked for one after the other in the same order.
+
+| | Today | New |
+|---|---|---|
+| 1 place, laptop | 4.4 to 5.9 / 7.4 to 10.7 | 4.4 to 6.5 / 6.5 to 9.6 |
+| 1 place, phone size | 4.6 to 6.3 / 9.0 to 11.8 | 5.7 to 7.8 / 9.0 to 11.7 |
+| 2 places, laptop | 7.8 to 11.3 / 11.1 to 16.3 | 4.5 to 7.0 / 6.6 to 10.1 |
+| 2 places, phone size | 8.5 to 11.3 / 12.5 to 17.3 | 5.5 to 8.8 / 8.8 to 13.5 |
+| 3 places, laptop | 11.7 to 15.7 / 14.8 to 21.4 | 5.1 to 9.0 / 7.6 to 12.2 |
+| 3 places, phone size | 14.0 to 17.8 / 18.5 to 24.1 | 6.3 to 9.0 / 9.7 to 14.0 |
+
+### 12 places treated like a long list (`severalMostPlaces: 6`), a trial
+
+Page at most 1,394 to 1,901 MB instead of 2,277 to 2,982, everything within 10 to 15 s. Not looked at: how long the page takes to open that way, and what else on the page is missing for a long list.
+
+### In the card: the other days beside the following of the trips
+
+The card also searches three other days. They waited until the trips were followed, which keeps only one core busy; now they go beside it. Seconds from "More" to the last visible answer, three spots, one run:
+
+| | Before | After | Page at most before, after |
+|---|---|---|---|
+| 1 place, laptop | 8.5 to 11.4 | 6.1 to 8.8 | 2,664 MB, 2,648 MB |
+| 3 places, laptop | 8.9 to 13.2 | 7.0 to 10.4 | 3,129 MB, 2,939 MB |
+| 49 places, laptop | 14.2 to 16.8 | 10.9 to 14.2 | 2,943 MB, 2,068 MB |
+| 1 place, phone size | 10.2 to 12.1 | 8.4 to 10.3 | 1,259 MB, 1,279 MB |
+| 3 places, phone size | 11.1 to 14.1 | 8.7 to 10.4 | 1,421 MB, 1,430 MB |
+| 49 places, phone size | 15.4 to 24.3 | 11.6 to 18.4 | 1,423 MB, 1,502 MB |
+
+The split itself can come later that way: usually by up to 1.4 s, at two spots on the laptop by 1.8 and 2.7 s.
