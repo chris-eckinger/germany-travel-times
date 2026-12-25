@@ -77,7 +77,8 @@ int main(int c, char **a) {
           fprintf(stderr, "direct walks %.1f s, stopped by water %lld, made longer by known walks %lld\n", now() - t2, (long long)wet, (long long)longer); free(land); if (getenv("WALKS")) { FILE *z = fopen(getenv("WALKS"), "wb"); fwrite(dw, 4, M, z); fclose(z); } }
         uint16_t *m = malloc(48 * (size_t)M), *v = malloc(6 * (size_t)M); double sec[4] = {0}; o = fopen(name, "ab");
         for (int j = 0; j < 4; j++) { if (getenv("FULLONLY") && !(j & 1)) continue; if (getenv("TOONLY") && j > 1) continue; int tb = j & 1 ? full : table; need(choose_days(tb, tb, tb), "days"); double t0 = now(); need(scan(j >> 1, near, gs, acc, 1), "scan"); sec[j] = now() - t0; { double t1 = now(); evaluate_tiles(M, off, st, se, dw, 0, m); fprintf(stderr, "stops with a goal %u, search %.1f s, tiles %.1f s\n", near, sec[j], now() - t1); }
-            for (int i = 0; i < M; i++) { uint16_t *w = m + 24 * (size_t)i; double q = 0, sum = 0; for (int h = 6; h < 20; h++) { double u = h < 10 || h > 15 ? .5 : 1 / 6.; q += u * (w[h] < 1440 ? w[h] : 1440); sum += u; } v[3 * (size_t)i] = q / sum * 10 + .5; v[3 * (size_t)i + 1] = 10 * w[8]; v[3 * (size_t)i + 2] = 10 * w[21]; }
+            for (int i = 0; i < M; i++) { uint16_t *w = m + 24 * (size_t)i; double q = 0, sum = 0; for (int h = 6; h < 21; h++) { double u = 1;      /* every hour from 6:00 to 20:59 counts the same */
+                q += u * (w[h] < 1440 ? w[h] : 1440); sum += u; } v[3 * (size_t)i] = q / sum * 10 + .5; v[3 * (size_t)i + 1] = 10 * w[8]; v[3 * (size_t)i + 2] = 10 * w[21]; }
             { uint16_t *w = (uint16_t *)v; for (int32_t i = 1; i < M; i++) w[i] = w[3 * (size_t)i]; fwrite(w, 2, M, o); } }
         fclose(o); fprintf(stderr, "place %d regions %d scout rides %zu search to %.3f %.3f from %.3f %.3f\n", p, regions, h2, sec[0], sec[1], sec[2], sec[3]); _exit(0); }
     return 0;
