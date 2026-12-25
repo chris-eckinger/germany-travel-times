@@ -4,7 +4,7 @@ Question: can everything on the card work for any number of places, for one chos
 
 ## Answer
 
-Yes, with no group of limits left for the times, and two entries that need a decision or a test. One search from the chosen spot, the other way round, gives the trips of all places at once. `web/listweek.js` does this already for the other days of a long list, but keeps only the minutes per hour. A second step follows all these trips through the timetable at once and tells trains, changes and walks.
+Yes, with no group of limits left. One search from the chosen spot, the other way round, gives the trips of all places at once. `web/listweek.js` does this already for the other days of a long list, but keeps only the minutes per hour. A second step follows all these trips through the timetable at once and tells trains, changes and walks.
 
 ## The entries
 
@@ -20,12 +20,12 @@ Limits are written laptop / phone. "Trips": the search from the spot. "Following
 | Last trip | 6 / 6 | our choice; one search per place for the note on tight changes | trips, and one more search with longer changes |
 | What makes it slow: wait, walk, on the way | 12 / 6 | a long list keeps no trips | wait: trips. Walk at the spot: following |
 | Where does the time go? (button) | 12 / 6 | one following per place | following, once for all |
-| What if a line didn't run? (button) | 12 / 6 | one search per place without its line | **open**, see below |
+| What if a line didn't run? (button) | 12 / 6 | one search per place without its line | one search per line, or a single one for the line used most; see "Without a line" |
 | A day out | 1 place; several have "Time together" | our choice | not needed |
 | Time together | 12 / 6 | two searches per place | trips, both directions |
 | Way back | 6 / 6 | our choice; one search per place | trips, other direction |
 | When should it end? | 6 / 6 | the same | the same trips as the way back |
-| Who shares the ride? | 2 to 6 | our choice; needs every place's times at up to 400 stations | who sits in the same train: following. Who could join by leaving earlier: **decision**, see below |
+| Who shares the ride? | 2 to 6 | our choice; needs every place's times at up to 400 stations | who sits in the same train: following. Who could join by leaving earlier is left out from 7 places on (decided) |
 | How many travel together? (redesign) | from 5 up, no upper limit | | works; took 24 to 31 s for 49 places in an earlier test |
 | All there by 22:00 (redesign) | 12 / 6 | a long list keeps no trips | trips |
 | An evening, a day out or stay the night; before sunset; arriving the same day (redesign) | 12 / 6 | the same | trips |
@@ -64,12 +64,44 @@ Chromium on one machine; phone size means the page for phones, not a real phone.
 
 - **After midnight** the two ways cut the list differently: one keeps a single trip after the end of the day, the other a whole tail. The page has to cut both by one rule.
 - **The walk at the spot** is not in the search from the spot, only in the following.
-- **Who could join by leaving earlier** is no quickest trip of anybody, so the following cannot see it. It needs one run over the whole list. Suggestion: above 6 places name only who sits in the same train anyway.
-- **What if a line didn't run?** Each place has a most used line of its own. Near the spot these are few, so one search from the spot for each such line should do. Not built, not tested.
+- **Who could join by leaving earlier** is no quickest trip of anybody, so the following cannot see it. It needs one run over the whole list. Decided: from 7 places on the card names only who sits in the same train anyway.
 - **Before the map is finished** nothing for the spot is searched today. With a long list that wait is much longer than the search itself.
 - **Few places on a laptop** are the memory problem, not many: the places' own times are still held while the second search loads its timetables. One helper instead of three saved about 240 MB in one comparison.
 - **Mobile data:** what the search loads beyond the map was not measured. Other days need other timetables. The page asks first today and should go on doing so.
 
+## Without a line
+
+One worker (`tracegroup.js`, a trial) searches from the spot, follows all trips, finds the line each place uses most at the spot, and searches again from the spot without it. Phone size, 49 places, seconds from pressing the button. The first 5 s or so are the search and the following, which other entries need too.
+
+| Spot | Direction | Lines | Each place without its own most used line | All places without the one line used most |
+|---|---|---|---|---|
+| Fulda | from | 15 | 31.4 s | 8.6 s |
+| Winterberg | from | 7 | 16.9 and 18.4 s | 8.3 and 8.6 s |
+| Uckermark | from | 5 | 13.2 and 13.1 s | 8.1 and 7.3 s |
+| Husum | from | 3 | 10.3 s | 7.6 s |
+| Fulda | to | 13 | 21.5 s | 7.9 s |
+| Husum | to | 2 | 8.2 s | 7.3 s |
+
+- One more line costs 1.2 to 1.8 s, one line for all places 2.2 to 3.1 s. The page reached 1,538 MB at most, below the 1,978 to 2,215 MB of opening the list.
+- Naming only the three places hit hardest saves no search: to know them, all have to be worked out. What makes it cheaper is asking about **one line for all**.
+- The two questions have different answers. Winterberg: 21 minutes more on average when each place loses its own line, 5 when all lose the same one. In Fulda the most used line carries only 15 to 23% of the trips.
+
+Compared with each place's own search, five times (Fulda, Winterberg twice, Husum, Uckermark "from", Fulda "to"; the lists hold 47 to 49 different places):
+
+- The time before and the line used most are the same for every place.
+- The time without the line is the same for every place in Fulda "to", Husum and Uckermark, for 46 of 47 in Fulda "from" and for 38 of 47 in Winterberg. The other nine there are 2 to 17 minutes longer in the new way.
+- **The new way is right there, and the page of today is too low.** Today the line is taken out only in the last step, the search around the spot. A trip can still use it earlier on its way. With the line taken out in every step, the own searches of Winterberg give the same as the new way for 47 of 47, and those of Fulda "to" for 36 of the 36 that could be checked.
+
+## The same trains?
+
+Not always. Each trip sets out and arrives at the same time, but often several chains of trains are equally quick, and the two searches choose differently between them. The whole chain was the same for 6 to 62% of the trips.
+The first and the last vehicle were always the same (checked in Winterberg "from", 1,393 trips, and Fulda "to", 1,637). So only the middle of a trip differs, and both versions are true ways to travel.
+For 4 to 6% of the trips "from the places" there was no partner with exactly the same two times. In Winterberg all 59 of them had one with the same departure or the same arrival.
+
+For "Who shares the ride?" this means: the last train to the spot is sure. A shared train in the middle can be missed when two people are given different, equally quick chains.
+
 ## Not tested
 
-Real phones, Firefox and Safari; longer changes and D-Ticket with 49 places; spots outside Germany other than Strasbourg; whether the followed trains are the same as those of each place's own search (only that every trip is found).
+D-Ticket, longer changes and laptop size for "Without a line";
+
+Real phones, Firefox and Safari; longer changes and D-Ticket with 49 places; spots outside Germany other than Strasbourg.
