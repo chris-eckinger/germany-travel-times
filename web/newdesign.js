@@ -81,7 +81,7 @@ export async function createDesign(page) {
   }
   // How much of the map the panel covers, for what stands at the lower edge.
   const freeUntil = () => Math.min(panel.getBoundingClientRect().top, legend.checkVisibility() ? legend.getBoundingClientRect().top : Infinity);
-  let covered = -1; function measure() { const now = isPhone() ? Math.max(0, Math.round(innerHeight - freeUntil())) : 0; if (now !== covered) { covered = now; root.style.setProperty("--nd-covered", now + "px"); } }
+  let covered = -1, legendHeight = -1; function measure() { const height = isPhone() || !legend.checkVisibility() ? 0 : Math.round(legend.offsetHeight); if (height !== legendHeight) { legendHeight = height; root.style.setProperty("--nd-legend", height + "px"); } const now = isPhone() ? Math.max(0, Math.round(innerHeight - freeUntil())) : 0; if (now !== covered) { covered = now; root.style.setProperty("--nd-covered", now + "px"); } }
   const usuallyCovered = () => (page.hasTimes() || covered > 200 ? Math.max(130, Math.min(covered, innerHeight * 0.6)) : places().length ? 390 : 245);
   const watcher = new ResizeObserver(measure); watcher.observe(panel); watcher.observe(legend); addEventListener("resize", measure);
 
@@ -132,7 +132,7 @@ export async function createDesign(page) {
   const brief = { who: () => (page.lists.alone() ? page.shortNameOf(String(page.lists.alone().name)) : one() ? page.shortNameOf(String(places()[0].name)) || places()[0].name : places().length + " places"), when: briefWhen, how: () => (isTicket() ? "D-Ticket only" : page.counted() < 2 ? "all trips" : page.isLongest() ? "longest trip" : "average trip"),
     show: () => { const range = page.range(), all = page.filterWords(); return !all ? "everything" : range && all === page.rangeText(range) ? all : "filtered"; } };
   // The legend's title while the four lines are small: only what the buttons below do not say.
-  const smallTitle = () => (one() ? whoWords() : page.isLongest() ? "Longest trip" : "Average") + ", " + whenWords() + (isTicket() ? ", D-Ticket only" : "") + (longer.checked ? ", longer changes" : "");
+  const smallTitle = () => (one() ? whoWords() : (page.isLongest() ? "Longest trip" : "Average") + (state.direction === "to" ? " to " : " from ") + places().length + " places") + ", " + (state.kindOfDay === KINDS_OF_DAY[0].key ? "" : dayNow().slice(0, 3) + ", ") + whenWords() + (isTicket() ? ", D-Ticket only" : "") + (longer.checked ? ", longer changes" : "");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
     return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
@@ -140,7 +140,7 @@ export async function createDesign(page) {
 
   function draw() {
     watchMap(); const has = places().length > 0; if (!has) isSmall = false;
-    const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes());
+    const isSmallNow = isSmall && isPhone(); root.classList.toggle("nd-empty", !has); root.classList.toggle("nd-small", isSmallNow); root.classList.toggle("nd-times", page.hasTimes()); root.classList.toggle("nd-nothing", page.countsNothing());
     if (has) for (const key of LINES) { write(lines[key].text, words[key]()); if (isPhone()) write(small[key], brief[key]()); }
     lists.draw();
     const plain = isSmallNow && page.isPlain() && !page.asksMore(); root.classList.toggle("nd-plain", plain); if (plain) write(shortTitle, smallTitle());

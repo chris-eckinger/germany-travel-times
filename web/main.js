@@ -535,11 +535,12 @@ function showValues(quietly) {
   shown.places = ranges.length ? { parts: partsThatCount(), list: ranges, mark: ranges.map((one) => one.key + " " + rangeMark(one)).join(), others: rangeMark(range) + residentsMark(residents) } : null; Object.assign(shown, { residents, restNumber: ALL_COLOURS.length, waitingNumber: waitingNumber() });
   const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
-  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + (isSuits ? "suits" : "") + "|" + rangeMark(range) + (shown.places ? "|" + shown.places.mark : "") + residentsMark(residents) + (residents ? "/" + waitingNumber() : "");
+  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + (isSuits ? "suits" : "") + "|" + rangeMark(range) + (shown.places ? "|" + shown.places.mark : "") + residentsMark(residents) + (residents ? "/" + waitingNumber() : "") + (design && !shares ? "|no hours" : "");
   // What the last visit's picture depends on besides places, view and data (keptpicture.js); "": it is not shown, nor this one kept. The groups
   // of countries above follow from the places and the data, and are known too late at the start to be part of it.
   shown.pictureMark = isSuits || isSecond || isLongest || ranges.length || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), rangeMark(range)].join("|") + residentsMark(residents);
   shown.coloursOf = (values, beside) => {
+    if (design && !shares) return colourNumbersOf(values).fill(waitingNumber());      // the old colours would stand for hours that no longer count
     const numbers = comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
     if (isSuits) for (let tile = 0; tile < numbers.length; tile++) if (values[tile] === values[tile]) numbers[tile] = beside && beside[tile] === beside[tile] ? SUIT_NUMBER + beside[tile] : NOT_YET_NUMBER;
     if (range) for (let tile = 0; tile < numbers.length; tile++) if (!passes(values[tile], range)) numbers[tile] = ALL_COLOURS.length;
@@ -842,7 +843,7 @@ function renderLegend() {
   if (isApart || showsStartMap()) { writeHtml(note, ""); return; }
   if (!hasValues()) {
     const swatchOf = (colour) => "<span class=\"swatch\" style=\"background:" + colour + "\"></span>";
-    writeHtml(note, !state.places.length ? "Choose a place to colour the map. " + swatchOf(settings.notCalculatedYetColour) + " the tiles, without travel times yet." : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight."
+    writeHtml(note, !state.places.length ? "Choose a place to colour the map. " + swatchOf(settings.notCalculatedYetColour) + " the tiles, without travel times yet." : !wanted ? (heldBack ? "Not calculated: see the note under " + (design ? "“Where from?”." : "Places.") : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight."
       : "Calculating… " + swatchOf(SHOWN_COLOURS[waitingNumber()]) + " not calculated yet." + (regionMap && regionMap.hasOld() ? OLD_COLOURS_TEXT : ""));
     return;
   }
@@ -895,7 +896,7 @@ function renderStatus() {
     if (!isDone) isPainted = false;
     const isReady = isDone && isPainted;
     if (failure) text = "Stopped";
-    else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
+    else if (heldBack) text = state.places.length + " places · not calculated (see the note under " + (design ? "“Where from?”" : "Places") + ")";
     else if (!state.places.length) text = "Search or tap the map to choose a place";
     else if (open && isReady) { text = saysTapForTime() ? "Ready here · tap a spot for its time" : "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
     else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { heard = "Loading timetables"; text = heard + " · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
@@ -3144,6 +3145,7 @@ function renderAbout() {
 function showStartNote(text, isFailure) {
   const note = element("startNote");
   note.textContent = text; note.hidden = !text; note.classList.toggle("failure", Boolean(isFailure));
+  if (design && text && isFailure && finderNoteText === NO_BACKGROUND) showFinderNote("");      // one message says enough
 }
 const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).includes(DOWNLOAD_FAILED);
 // What a visitor reads; the technical text is in the browser's console.
@@ -3244,7 +3246,7 @@ function tryAgainButton() {
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
-  return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
+  return { state, element, narrowScreen, noteIsRead: () => { if (strip && !guided && !strip.isBusy && strip.keys.length === 1) { strip = null; renderStrip(); } }, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), asksMore: () => suitsShown() || secondShown(), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
     lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => SHOWN_COLOURS[ALL_COLOURS.length], hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
@@ -3277,7 +3279,7 @@ async function start() {
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderFilterValue(); renderStatus(); renderSources(); keepView(); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
-    onBackground: (isAvailable) => { if (!isAvailable) showFinderNote(NO_BACKGROUND, true); else if (finderNoteText === NO_BACKGROUND) showFinderNote(""); },
+    onBackground: (isAvailable) => { if (!isAvailable) { if (!design || element("finderNote").hidden && !(element("startNote").classList.contains("failure") && !element("startNote").hidden)) showFinderNote(NO_BACKGROUND, true); } else if (finderNoteText === NO_BACKGROUND) showFinderNote(""); },
   });
   setUpWalk();
   element("mapWordsButton").onclick = () => { wordsAreWanted = true; wordsAbout = ""; renderWordsSoon(); element("mapWordsText").focus(); };

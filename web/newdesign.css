@@ -140,3 +140,12 @@
   .newDesign #panel, .nd-tool .nd-head, .nd-tool #holidayNote, .newDesign .whenSheet > * { transition: opacity 0.2s 0.25s, background 0.2s 0.25s, box-shadow 0.2s 0.25s; } .newDesign #panel:has(.isTurning) { background: none; box-shadow: none; transition-delay: 0s; } .nd-tool:has(.isTurning) :is(.nd-head, #holidayNote), .newDesign .whenSheet.isTurning > :not(.whenTurn) { opacity: 0; transition-delay: 0s; } .newDesign .whenSheet .whenTurn { transition: background 0s 0.45s, box-shadow 0s 0.45s; } .newDesign .whenSheet.isTurning .whenTurn { transition: none; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 9px var(--surface), 0 1px 14px 9px #0006; } .nd-tool:has(.isTurning) { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) { .newDesign * { transition: none !important; } }
+/* Messages: why the map is grey, and none on top of another */
+.newDesign.nd-nothing #legendNote { display: block; font-size: 12.5px; }
+@media (max-width: 700px) {
+  .newDesign:has(#startNote:not([hidden])):not(:has(#selectionCard:not([hidden]))) #finderNote { top: 130px; }
+  .newDesign:has(#selectionCard:not([hidden])) #startNote { top: auto; bottom: calc(var(--nd-covered) + 8px); } .newDesign:has(#startNote:not([hidden])) #selectionCard { max-height: calc(100dvh - var(--nd-covered) - 144px); }
+  .nd-tool .whenFoot { position: sticky; bottom: -4px; z-index: 1; background: var(--surface); padding: 2px 0 4px; }
+}
+/* A phone held sideways: the card ends above the legend */
+@media (max-height: 500px) and (min-width: 701px) { .newDesign #selectionCard { max-height: calc(100dvh - var(--nd-legend, 120px) - 32px); } }
