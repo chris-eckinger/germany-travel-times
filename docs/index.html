@@ -83,7 +83,7 @@
 <template id="program">
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=1fbcc4c6e0"></script>
+<script type="module" src="page/main.js?v=9f1b76fb48"></script>
 </template>
 <script>
 // Brings the program. The browser alone tries every file once: if one fails, the page would stay at "Loading the map…" for good, and a file that never
@@ -161,8 +161,8 @@ html.designComing #startNote.failure { color: inherit; border-color: transparent
 html.designComing #startNote.failure button { min-height: 44px; margin-left: 8px; padding: 0 14px; border: 1px solid #256fc9; border-radius: 22px; background: none; color: #1d5aa6; font: inherit; font-weight: 650; }
 </style>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=1fbcc4c6e0">
-<link rel="stylesheet" href="page/newdesign.css?v=1fbcc4c6e0">
+<link rel="stylesheet" href="page/style.css?v=9f1b76fb48">
+<link rel="stylesheet" href="page/newdesign.css?v=9f1b76fb48">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -235,15 +235,27 @@ html.designComing #startNote.failure button { min-height: 44px; margin-left: 8px
       <section id="residentsSection" hidden>
         <h2 id="residentsName">Residents nearby</h2>
         <div id="residentsRow" role="group" aria-labelledby="residentsName"><span>Show tiles with</span> <span id="residentsValue" class="quietText"></span> <div id="residentsTrack" class="rangeTrack"><input type="range" id="residentsFrom" aria-label="Fewest residents nearby"><input type="range" id="residentsTo" aria-label="Most residents nearby"></div></div>
-        <div class="note">How many people live within 1 km of a tile, as the crow flies: few for quiet surroundings, many for lively ones.</div>
       </section>
       <section id="townSection" hidden>
-        <h2 id="townName">Near a city of</h2>
+        <h2 id="townName">Size of the town</h2>
         <div id="townRow" role="group" aria-labelledby="townName"><span>Show tiles in</span> <span id="townValue" class="quietText"></span> <div id="townTrack" class="rangeTrack"><input type="range" id="townFrom" aria-label="Smallest town"><input type="range" id="townTo" aria-label="Largest town"></div></div>
         <div id="nearBox" hidden>
-          <div id="nearRow" role="group" aria-label="How far from such a city"><span>Show tiles</span> <span id="nearValue" class="quietText"></span> <div id="nearTrack" class="rangeTrack"><input type="range" id="nearFrom" aria-label="Fewest minutes to the nearest city"><input type="range" id="nearTo" aria-label="Most minutes to the nearest city"></div></div>
-          <div id="nearNote" class="note"></div>
+          <h2 id="nearName">Time to a city</h2>
+          <div id="nearRow" role="group" aria-labelledby="nearName"><span>Show tiles</span> <span id="nearValue" class="quietText"></span> <div id="nearTrack" class="rangeTrack"><input type="range" id="nearFrom" aria-label="Fewest minutes to the nearest city"><input type="range" id="nearTo" aria-label="Most minutes to the nearest city"></div></div>
+          <h2 id="cityName">People in that city</h2>
+          <div id="cityRow" role="group" aria-labelledby="cityName"><span>Cities of</span> <span id="cityValue" class="quietText"></span> <div id="cityTrack" class="rangeTrack"><input type="range" id="cityFrom" aria-label="Smallest city that counts"><input type="range" id="cityTo" aria-label="Largest city that counts"></div></div>
+          <div id="nearNote" class="note">Looks farther around Paris and Lyon and where bus times are missing.</div>
         </div>
+      </section>
+      <section id="filterGuide" class="note" aria-label="What the filters mean" hidden>
+        <p>Only areas that fit every filter keep their colour; the rest turns grey.</p>
+        <p><b>People within 1 km:</b> how lively it is right there.<br><b>Size of the town:</b> the town a spot lies in, suburbs included.<br><b>Time to a city:</b> by public transport, by day.</p>
+        <p>For example:</p>
+        <ul>
+          <li><b>Quiet, but not cut off:</b> under 500 residents within 1 km, up to 30 min from a city of 100,000 or more.</li>
+          <li><b>A small town far from the big ones:</b> a town of 500–20,000, more than 60 min from such a city.</li>
+          <li><b>Not too far:</b> travel time within 3 h.</li>
+        </ul>
       </section>
       <section id="calculationsSection">
         <h2>Calculations</h2>
