@@ -489,7 +489,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const forListWeek = {
     searches, newSpot: (job) => newSearch({ ...job, key: "spot|" + job.tile + "|" + job.direction }), dropSpot: (one) => { if (searches.get(one.key) === one) dropSearch(one); }, askAccess: (one) => askAccess(one), viewOf, accessFor: (one) => accessFor(one), partOf: (station) => partOfStation[station], numberInPart: (station) => numberInPart[station], lateParts: () => [...lateParts],
     mayStart: () => mayStartBeside() && !spotTrips.isBusy(),
-    startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
+    startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => { onChange("waits"); if (!listWeek.now()) setTimeout(() => spotTrips.step()); },
     evaluate: (one, rows, own, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, own, profile, request: one.identifier }, [profile.bytes.buffer]); }).then(({ minutes }) => minutes),
   };
   // The single trips of the tapped spot for any number of places (spottrips.js), loaded when a card asks for them.
@@ -804,7 +804,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
 
   const lists = createListMap({
     isComing: (region, name) => keptLists.isComing(region, name),
-    workers, searches, searchWorkerFor, stationsReady, placeOf, neededChunks: () => neededChunks(), rowsOf: (region) => rowsOf(region), onChange: (what) => { onChange(what); if (what === "search") setTimeout(() => listWeek.step()); }, fail, checkDone: () => checkDone(), target: () => target, second: () => secondNow(), watchedTiles: () => watchedTiles, restMilliseconds: isPhone ? 500 : 8000,
+    workers, searches, searchWorkerFor, stationsReady, placeOf, neededChunks: () => neededChunks(), rowsOf: (region) => rowsOf(region), onChange: (what) => { onChange(what); if (what === "search") setTimeout(() => { listWeek.step(); spotTrips.step(); }); }, fail, checkDone: () => checkDone(), target: () => target, second: () => secondNow(), watchedTiles: () => watchedTiles, restMilliseconds: isPhone ? 500 : 8000,
     chunkAt: (region, name) => { const held = chunks.get(region); return held && held[name] || null; }, isNeeded: (region, name) => { for (const [one, other] of neededChunks()) if (one === region && other === name) return true; return false; },
     workerNumberFor: (region) => { workerFor(region); return chunks.get(region).worker; }, accessFor,
   });
