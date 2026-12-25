@@ -50,15 +50,15 @@ export async function createDesign(page) {
   const longer = element("longerChanges"), changeRow = make("div", "nd-chips"), change = button("Count each change as 15 min extra", () => longer.click()); changeRow.append(change);
   const when = tool("when", element("kindOfDaySwitch"), element("holidayNote"), element("whenBox"), element("hoursSection")), how = tool("how", element("acrossSwitch"), element("ticketSwitch"), element("ticketNote"), changeRow, howFoot.row);
   const travel = document.querySelector(".filterRow"), each = make("div", "nd-each"), areas = make("div", "nd-many"); element("filterName").textContent = "Travel time"; element("residentsName").textContent = "People within 1 km";
-  areas.append(travel, element("dayRow"), element("residentsSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
+  areas.append(travel, element("dayRow"), element("residentsSection"), element("townSection"), element("placeRangesButton"), each); const showing = tool("show", areas, showFoot.row);
 
   // Behind "⋯": what is rarely needed, as rows with a line of explanation. Each opens in the same place, with the way back at the foot. A row is there only while its part has something to show.
   // The countries, the calculations with their seconds and the list of towns are not moved here: they stay out of sight in the present panel.
-  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), saved = make("div", "nd-saved"), savedText = make("p"), savedDelete = element("storedDelete"), gaps = make("div", "nd-gaps"), poster = make("div"), pictureHome = make("div"), about = make("div");
-  saved.append(savedText, savedDelete); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); poster.id = "nd-poster"; about.append(legal, element("aboutSection"));
+  const legal = [...element("aboutSection").querySelectorAll(".note")].pop(), saved = make("div", "nd-saved"), savedText = make("p"), savedDelete = element("storedDelete"), gaps = make("div", "nd-gaps"), posterNote = make("p", "nd-partNote"), pictureHome = make("div"), about = make("div");
+  saved.append(savedText, savedDelete); gaps.tabIndex = 0; gaps.setAttribute("aria-label", "How good are the times, country by country"); posterNote.setAttribute("role", "status"); about.append(legal, element("aboutSection"));
   const parts = {
-    picture: ["Save as picture", "The map with your places and the colours", pictureHome], print: ["Print", "One page: map, places, settings", null, () => { show(""); print(); }],
-    poster: ["Poster or 3D print", "Files for a print shop or a 3D printer", poster],      // filled by a module of its own; until then the row stays away
+    picture: ["Save as picture", "The map with your places and the colours", pictureHome], print: ["Print", "One page: map, places, settings", null, () => { show(""); page.print(); }],
+    poster: ["Poster or 3D print", "Files for a print shop or a 3D printer", null, () => page.takeAway({ note: posterNote, onOpen: () => show(""), onClose: () => more.focus({ preventScroll: true }) })],
     hear: ["Hear the map", "The travel time as notes of a harp", element("hearRow")], gaps: ["How good are the times?", "What is missing, country by country", gaps], about: ["Sources and about", "Timetables, maps, legal notice, privacy", about],
     stored: ["Saved results", "So your places open faster next time", saved], trials: ["Trials", "What is being tried out", element("trialSection")] }, partRows = {}, partBoxes = {};
   const rest = make("div", "nd-moreRows"), partArea = make("div", "nd-parts"), moreFoot = foot(), backToMore = button("‹ More", () => openPart(""), "nd-back"), moreTool = tool("more", rest, partArea, moreFoot.row), [moreTitle, moreHint] = moreTool.firstChild.children; moreTitle.tabIndex = -1; moreFoot.said.replaceWith(backToMore);
@@ -66,6 +66,7 @@ export async function createDesign(page) {
     const row = partRows[key] = button("", act || (() => openPart(key)), "nd-moreRow"), words = make("span"), arrow = make("i", "", "›"); arrow.setAttribute("aria-hidden", "true"); words.append(make("b", "", name), make("small", "", line)); row.append(words, arrow); rest.append(row);
     if (content) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(content); partArea.append(inside); }
   }
+  rest.append(posterNote);
   let drawTrials = () => {}, hasTrials = false;      // trials.js: its list says how many places there are now
   function openPart(key) {
     const before = part; part = key; for (const name of Object.keys(partBoxes)) partBoxes[name].hidden = name !== part; rest.hidden = Boolean(part); backToMore.hidden = !part; write(moreTitle, part ? parts[part][0] : HEADINGS.more); write(moreHint, part ? part === "stored" || part === "gaps" ? "" : parts[part][1] : HINTS.more);
@@ -73,7 +74,7 @@ export async function createDesign(page) {
     if (open === "more" && before !== part) { if (!isPhone()) moreTool.scrollIntoView({ block: "nearest" }); (part ? moreTitle : partRows[before]).focus({ preventScroll: true }); }
   }
   // What is hidden inside has nothing to show: no picture without a place, no trials on the page for everyone.
-  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !poster.childElementCount; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = !hasTrials && element("trialSection").hidden; if (part && partRows[part].hidden) openPart(""); }
+  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !places().length; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = !hasTrials && element("trialSection").hidden; if (part && partRows[part].hidden) openPart(""); }
   function drawSaved(count, isKept) {
     savedText.textContent = !isKept ? "This browser keeps no results between visits: its storage is switched off or not available." : !count ? "No results are kept in this browser yet. They come by themselves, so your places open faster next time." : count === 1 ? "1 result is kept in this browser, so your place opens at once next time. Nobody else can see it." : count + " results are kept in this browser, so your places open at once next time. Nobody else can see them.";
     savedDelete.hidden = !count; savedDelete.textContent = count === 1 ? "Delete it" : "Delete all " + count;
@@ -160,7 +161,7 @@ export async function createDesign(page) {
   const isUsualDay = () => state.kindOfDay === KINDS_OF_DAY[0].key, shortDay = () => dayNow().slice(0, 3), titleEnding = (own) => (isUsualDay() ? "" : ", " + shortDay()) + [own || whenWords()].filter(Boolean).map((text) => ", " + text).join("");
   function greyWords() {
     const all = page.filterWords(); if (!all) return ""; const range = page.range(), time = page.timeText;
-    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all;
+    return range && all === page.rangeText(range) ? !range.from ? "more than " + time(range.to) : range.to ? "not " + time(range.from) + " to " + time(range.to) : "less than " + time(range.from) : "everything except " + all.replace(/(^| and )(?=near |in open |(up to|more than|\d+–)[ \d]+ min from )/, "$1areas ");
   }
 
   function draw() {

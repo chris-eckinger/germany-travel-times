@@ -258,9 +258,9 @@ const jobs = {
     searchPlaces(part, direction === FROM_PLACE ? 1 : 0, direction, places, () => values.push(valuesAt(part, direction, list)));
     return { values };
   },
-  async profilesOfPlaces({ part: wanted, direction, places }) {
+  async profilesOfPlaces({ part: wanted, direction, places, isShort }) {
     const part = await load(wanted, engine.places_at_once()), profiles = [];
-    searchPlaces(part, direction === FROM_PLACE ? 1 : 0, direction, places, () => profiles.push(allProfiles(part.stationCount, part.stations, part.lengths, part.pairs, PAIRS_AT_A_TIME)));
+    searchPlaces(part, direction === FROM_PLACE ? 1 : 0, direction, places, () => profiles.push(allProfiles(part.stationCount, part.stations, part.lengths, part.pairs, PAIRS_AT_A_TIME, isShort)));
     return { profiles };
   },
   // The tiles that reach stations of several regions: no timetable, only the profiles the regions handed over, one list after another.
@@ -286,7 +286,7 @@ async function work(data) {
     if (answer.minutes) handed.push(answer.minutes.buffer);
     if (data.job === "region" && answer.profiles) handed.push(answer.profiles.lengths.buffer, answer.profiles.pairs.buffer);
     if (answer.counts) handed.push(answer.counts.buffer, answer.bytes.buffer, answer.starts.buffer);
-    if (data.job === "profilesOfPlaces") for (const { counts, pairs } of answer.profiles) handed.push(counts.buffer, pairs.buffer);
+    if (data.job === "profilesOfPlaces") for (const { counts, pairs, bytes, starts } of answer.profiles) handed.push(counts.buffer, ...(bytes ? [bytes.buffer, starts.buffer] : [pairs.buffer]));
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
 }

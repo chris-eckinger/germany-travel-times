@@ -10,8 +10,6 @@ node checks/site/site_check.js order    # only: a list starts with its central p
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
 
-`node checks/site/quicker_check.js [site folder] [folder for pictures]` checks the trial "Quicker for everybody" at both sizes, 1 to 2 minutes.
-
 `node checks/site/several_places_check.js <site folder> <page> phone|laptop` checks what several places have for everyone, about 1 minute.
 
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.
@@ -82,8 +80,10 @@ Proven on 23 December 2026 with faults put in on purpose: another walking speed,
 
 **Added on 24 Dec 2026.** `ranges_and_towns_check.js` (the slider of every place, and the list of towns), at phone and laptop size: `node checks/site/ranges_and_towns_check.js <served folder> <page in it>`. `known_towns_check.js`: the file of towns comes only with its first use and once, and the card and the picture name towns in Romania, Norway and Great Britain.
 
-**Added on 24 Dec 2026, trial "What makes it slow".** `slow_check.js`: the line on the card and the button "Where does the time go?" in eleven scenes (Czechia, Romania, Norway, London to Paris and Canterbury, three places in Germany, Denmark and Sweden, "D-Ticket only", "Longest trip", inside the city networks of Paris and Lyon), whether the parts add up to the card, and whether it gives way to a calculation: `node checks/site/slow_check.js <served folder> <page in it> [folder for pictures] [only=<scene>]`.
+**Added on 24 Dec 2026, what makes it slow (behind "More").** `slow_check.js`: the line on the card and the button "Where does the time go?" in eleven scenes (Czechia, Romania, Norway, London to Paris and Canterbury, three places in Germany, Denmark and Sweden, "D-Ticket only", "Longest trip", inside the city networks of Paris and Lyon), whether the parts add up to the card, and whether it gives way to a calculation: `node checks/site/slow_check.js <served folder> <page in it> [folder for pictures] [only=<scene>]`.
 
-**Added on 24 Dec 2026, trials "Quicker than usual" and "Until when the same day".** `usual_check.js`: the line against a calculation of its own in Romania, Czechia, Norway, Great Britain and Germany, and silence across a border and on a Saturday. `overnight_check.js`: the line, and that of "There before dark", against the page's hourly times in Great Britain, Norway, Romania, Czechia and from Germany to Denmark and Sweden. `usual_times.js` is no check: it measures what is usual in each country, and `prototype/fit_usual.mjs` makes `web/usualtimes.js` from it. Both are due again when timetables or countries change much. `goodfor_check.js`: the words of "What a trip is good for" against real ways there and back, from two calculations, for 14 places in 7 areas; the second seven were not used to choose the margin of the evening. `without_check.js`: what the card says without the line used most at a spot, eight scenes in seven countries; the search without a change has to give the card's time. `open_up_check.js`: the residents reached from one tile in seven against every tile, the usual range, and the views that have none. `open_up_times.js` is no check: it measures that range for every country. `card_lines_long_list_check.js`: a long list with all of these trials on.
+`trials_ignored_check.js`: the page for everyone ignores an address with `#trials`; it only leaves the address.
 
-**Added on 24 Dec 2026, three trials.** `together_check.js` (hours together on a day out), `suits_check.js` (whom does it suit best) and `second_check.js` (a second meeting place, also with 49 places), each against a plain recount: `node checks/site/second_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures. `trial_names_check.js`: no house number and no "My location" in their saved pictures and on paper.
+**Behind "More", since 24 Dec 2026.** `day_out_check.js`: the line about a day out with one place against real ways there and back, from two calculations, for 14 places in 7 areas. `card_lines_long_list_check.js`: a long list with "More" open says only what it can know.
+
+`together_check.js`: hours together on a day out against a plain recount, `node checks/site/together_check.js <served folder> <page in it> [laptop|phone]`, 2 to 5 minutes a size. `SHOTS=<folder>` saves pictures.

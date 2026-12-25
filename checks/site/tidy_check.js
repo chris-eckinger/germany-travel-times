@@ -18,7 +18,7 @@ const ANSWERS = { darmstadt: city(8.6512, 49.8728, "Darmstadt", "Hessen"), leipz
     await search("darmstadt"); is = await now(); check(said + "a city that was searched", isTidy ? /City · Hessen/.test(is.card) && !/residents|Delmenhorst/.test(is.card) : /residents/.test(is.card) && !/City/.test(is.card), is.card);
     await tab.click("#addPlaceButton"); await done(); is = await now(); check(said + "card of the first place", Boolean(is.card) === !isTidy, is.card); check(said + "one row in the list, weight only without the trial", is.rows === 1 && is.weights === (isTidy ? 0 : 1) && is.asks === !isTidy);
     if (kind === "laptop") check(said + "after the first place everything is there", is.direction && is.hours && is.countries && is.calculations);
-    await tap(7.59, 50.35); is = await now(); check(said + "a tapped tile", /Morning/.test(is.card) && /quicker than here/.test(is.card) && /← Darmstadt|residents|Delmenhorst/.test(is.card) === !isTidy, is.card);
+    await tap(7.59, 50.35); is = await now(); check(said + "a tapped tile", /Morning/.test(is.card) && /← Darmstadt|residents|Delmenhorst/.test(is.card) === !isTidy, is.card);
     await tap(8.62, 53.072); is = await now(); check(said + "where town buses are missing the card says so", /buses/.test(is.card) && /Delmenhorst/.test(is.card), is.card);
     await search("leipzig"); await tab.click("#addPlaceButton"); await done(); is = await now(); check(said + "two places: weights are asked for", is.rows === 2 && is.weights === 2 && is.asks);
     await tap(7.59, 50.35); is = await now(); check(said + "each person's time", /Leipzig/.test(is.card) && /Darmstadt/.test(is.card), is.card);

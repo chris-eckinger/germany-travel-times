@@ -5,7 +5,6 @@
 // With wantsVehicles a ride also has vehicles: [[region, number], ...], the same for all who sit in it, and its stations by the page's numbers (-1: none).
 // Out: { share } on the way, how much is done, then { trips: [[ride, ...] or null], memoryBytes, seconds }. A ride: { from, to, begin, end, walk, kind }, in the order and time of the search; walk: seconds on foot before it.
 import { accessByRegion, afterTable, known, partOf, sharedPart, start, useHelper } from "./regionsearch.js";
-import { quickestTrips } from "./quickesttrips.js";
 import { check, engineNow, forget, jobs, load, putSeeds, search } from "./regionhelper.js";
 
 const ENGINE = "trace-a9622a999f.wasm", FROM_PLACE = 1, TO_PLACE = 0, ROW = 8, MOST_RIDES = 60, WALKS = 1, GOES_ON = 2, SHARED = -1;
@@ -33,45 +32,7 @@ async function followIn(wanted, side, startSide, direction, access, given, start
   tellStep(); mostMemory = Math.max(mostMemory, engine.memory_bytes()); forget();                      // what following took lies behind the answer of the search
 }
 
-// The times at the tile and what they become without the line that most of its trips begin (or end) with (trial "without"; without.js).
-// The region of that stop is searched again without the line. What comes in from other parts of the network stays, since the timetable outside the region does.
-async function withoutLine(partAt, { entries, walks, shares, onFoot, isFrom }) {
-  const { regionOfStation, numberInRegion } = known(), regionsAt = [...new Set(entries.map((station) => regionOfStation[station]))], noRides = { pairs: new Int32Array(0), from: 0, count: 0 };
-  // What the timetable gives at the tile's stops in one region, as the engine keeps it.
-  const readPairs = (region, into) => entries.forEach((station, entry) => {
-    if (regionOfStation[station] !== region) return; const engine = engineNow(), own = numberInRegion[station], count = engine.profile_length(own);
-    into[entry] = { pairs: count ? new Int32Array(engine.memory.buffer, engine.profile_data(own), 2 * count).slice() : noRides.pairs, from: 0, count };
-  });
-  const shareOf = (from, last) => shares[Math.floor(from / 3600)] * (last - from + 1) / 3600, dayOf = (pairs) => quickestTrips(walks, (entry) => pairs[entry] || noRides, isFrom, onFoot);
-  const mean = ({ sums }) => sums.reduce((sum, seconds, hour) => sum + shares[hour] * seconds / 3600, 0), byStop = ({ trips }) => { let sum = 0; for (let at = 0; at < trips.length; at += 5) sum += shareOf(trips[at], trips[at + 1]); return sum; };
-  // Which line each trip begins with at the tile's end: the stop, the next one and the kind of vehicle. The most used first.
-  const linesOf = async ({ trips }, out) => {
-    const lines = new Map(), seen = new Map();
-    for (const region of regionsAt) {
-      const own = []; for (let at = 0; at < trips.length; at += 5) if (shares[Math.floor(trips[at] / 3600)] && regionOfStation[entries[trips[at + 2]]] === region) own.push(at); if (!own.length) continue;
-      await partAt(region, out && out.region === region ? out : null, true); const engine = engineNow(), room = engine.allocate(4 * ROW * MOST_RIDES);
-      for (const at of own) {
-        const [from, last, entry, leave, arrive] = trips.slice(at, at + 5), name = [entry, leave, arrive].join();
-        if (!seen.has(name)) {
-          const count = engine.follow(numberInRegion[entries[entry]], isFrom ? walks[entry] - arrive : leave + walks[entry], isFrom ? -leave : arrive, room); let line = null;
-          if (count) { const [stop, moment, , , way, kind] = new Int32Array(engine.memory.buffer, room, ROW), next = engine.next_stop(stop, moment, kind); line = { region, entry, stop, next, kind, walk: walks[entry] + way, isAtStop: way === 0 }; }
-          seen.set(name, line);
-        }
-        const line = seen.get(name), key = line ? [region, line.stop, line.next, line.kind].join() : "unknown"; if (!lines.has(key)) lines.set(key, { ...line, share: 0 }); lines.get(key).share += shareOf(from, last);
-      }
-      forget();
-    }
-    return [...lines.values()].sort((one, other) => other.share - one.share);
-  };
-  const pairs = []; for (const region of regionsAt) { await partAt(region); readPairs(region, pairs); forget(); }
-  const before = dayOf(pairs), lines = await linesOf(before, null), line = lines.find((one) => one.next >= 0); if (!line) return { before: mean(before), byStop: byStop(before) };
-  const left = pairs.slice(); await partAt(line.region, line); readPairs(line.region, left); forget();
-  const after = dayOf(left), numberOf = (region, own) => regionOfStation.findIndex((unit, station) => unit === region && numberInRegion[station] === own);         // -1: a crossing, no stop
-  const named = (one) => ({ kind: one.kind, share: one.share, walk: one.walk, stop: numberOf(one.region, one.stop), next: numberOf(one.region, one.next) }), [instead] = await linesOf(after, line);
-  return { before: mean(before), byStop: byStop(before), line: named(line), after: mean(after), byStopAfter: byStop(after), instead: instead && instead.next !== undefined ? named(instead) : null };
-}
-
-async function trace({ start: beginning, direction: wanted, stations, seconds, trips, without, wantsVehicles }) {
+async function trace({ start: beginning, direction: wanted, stations, seconds, trips, wantsVehicles }) {
   const begun = performance.now(), direction = wanted === "from" ? FROM_PLACE : TO_PLACE;
   await start({ ...beginning, regions: { ...beginning.regions, engine: ENGINE } });
   const { regionsOfPairs, regionOfStation, numberInRegion, joins } = known(), access = accessByRegion({ stations, seconds }), side = direction === FROM_PLACE ? 1 : 0, given = new Map();
@@ -80,14 +41,6 @@ async function trace({ start: beginning, direction: wanted, stations, seconds, t
   const table = await afterTable(direction, access, [...given.values()]);
   // What the shared table gets in the end: with additional sets more than comes out of the place's surroundings.
   for (const unit of joins.keys()) if (table.has(unit)) given.set(unit, (await ask({ job: "passing", part: partOf(unit), direction, access: access.get(unit) || null, given: table.get(unit) })).values);
-  if (without) {
-    const partAt = async (region, out = null, isFollowed = false) => {
-      const values = table.get(region) || null, near = access.get(region) || null, part = await load(partOf(region)), engine = engineNow();
-      if (out) check(engine.take_out(direction, out.stop, out.next, out.kind));
-      const own = values ? [values] : [], seeds = isFollowed ? putSeeds(part, side, own, 0) : 0; search(part, side, direction, near, own); if (isFollowed) check(engine.begin_trace(seeds, ...part.seeds)); tellStep(); mostMemory = Math.max(mostMemory, engine.memory_bytes());
-    };
-    return { trips: [], without: await withoutLine(partAt, { ...without, isFrom: direction === FROM_PLACE }), memoryBytes: mostMemory, seconds: (performance.now() - begun) / 1000 };
-  }
   const found = trips.map(() => []), waiting = new Map(), wait = (part, one) => { if (!waiting.has(part)) waiting.set(part, []); waiting.get(part).push(one); };
   trips.forEach(({ station, time, arrival }, trip) => wait("first " + regionOfStation[station], { trip, station: numberInRegion[station], time, arrival }));
   const goOn = (isShared, region = SHARED) => (trip, rides, how, key, time) => {

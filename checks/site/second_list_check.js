@@ -37,7 +37,6 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
     const go = async (spot) => { await tab.evaluate((center) => germanyTravelTimes.map.jumpTo({ center, zoom: 11 }), spot); await settled(tab, 2); await choose(tab, spot); };
     await go(FULDA); await sameColour(tab, "same colour as its tile"); await press(tab, "Longest trip", 2); await sameColour(tab, "same colour, longest trip"); await press(tab, "On average", 2);
     await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); slider.value = 1; slider.dispatchEvent(new Event("input")); }); await sameColour(tab, "same colour beyond the filter"); await tab.evaluate(() => { const slider = document.getElementById("filterSlider"); slider.value = slider.max; slider.dispatchEvent(new Event("input")); });
-    await tab.evaluate(() => document.getElementById("compareButton").click()); await go([9.9, 50.6]); await sameColour(tab, "same colour while comparing"); await tab.evaluate(() => [...document.querySelectorAll("button")].find((one) => one.textContent === "Back to travel times").click()); await tab.waitForTimeout(500);
     await go([25.7, 66.5]); await sameColour(tab, "same colour with more than 24 h");
   });
   await theme("another time", "now=on&before=on", [LEIPZIG], async (tab) => {
@@ -56,8 +55,8 @@ const LEIPZIG = [12.3828, 51.3452], ERFURT = [11.0328, 50.9723], FULDA = [9.684,
     // Contrast of every text on the card and in the legend against the panel behind it; 4.5 is the usual minimum.
     const weakest = () => tab.evaluate(() => { const parts = (colour) => colour.match(/[\d.]+/g).map(Number), light = ([r, g, b]) => [r, g, b].map((one) => { one /= 255; return one <= 0.03928 ? one / 12.92 : ((one + 0.055) / 1.055) ** 2.4; }).reduce((sum, one, at) => sum + one * [0.2126, 0.7152, 0.0722][at], 0); let worst = [99, ""];
       for (const one of document.querySelectorAll("#selectionCard *, #legend *")) { if (![...one.childNodes].some((node) => node.nodeType === 3 && node.data.trim()) || !one.getClientRects().length) continue; let behind = one; while (behind && (parts(getComputedStyle(behind).backgroundColor)[3] ?? 1) < 0.9) behind = behind.parentElement; if (!behind) continue; const [a, b] = [light(parts(getComputedStyle(one).color)), light(parts(getComputedStyle(behind).backgroundColor))].sort((x, y) => y - x), contrast = (a + 0.05) / (b + 0.05); if (contrast < worst[0]) worst = [contrast, one.textContent.trim().slice(0, 40)]; } return worst; });
-    const card = await weakest(); await tab.evaluate(() => document.getElementById("compareButton").click()); await tab.waitForTimeout(1500); const compared = await weakest();
-    check("in the evening: card, legend and comparison are readable", card[0] >= 4.5 && compared[0] >= 4.5, card[0].toFixed(1) + " " + card[1] + ", comparing " + compared[0].toFixed(1) + " " + compared[1]);
+    const card = await weakest();
+    check("in the evening: card and legend are readable", card[0] >= 4.5, card[0].toFixed(1) + " " + card[1]);
   });
   await browser.close(); server.kill();
   console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);

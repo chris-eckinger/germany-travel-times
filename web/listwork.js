@@ -85,7 +85,7 @@ export function createListWork(base) {
   }
 
   async function evaluate(pass, own, group, place, pieces) {
-    const { work, count } = group, { identifier, change, first } = own.places[place], known = base.places.get(identifier), walks = await base.walksOf(identifier).ready;
+    const { work, count } = group, { identifier, change } = own.places[place], known = base.places.get(identifier), walks = await base.walksOf(identifier).ready;
     if (!passes.has(pass)) return;
     base.clearRoom();
     const pairCount = pieces.reduce((sum, piece) => sum + piece.pairs.length, 0), { room } = base, engine = base.engine();
@@ -99,12 +99,6 @@ export function createListWork(base) {
     engine.evaluate_tiles(count, offsetsAt, stationsAt, secondsAt, directWalkAt, 0, minutesAt);
     const minutes = new Uint16Array(engine.memory.buffer, minutesAt, HOURS * count);
     if (work.only) { const hours = minutes.slice(); postMessage({ type: "listHours", pass, place, hours }, [hours.buffer]); work.left--; return; }
-    // Trial "second": one number a tile, the shorter of the mean to this tile and the one to the first meeting place (first).
-    if (own.shares) {
-      const sums = work.sums || (work.sums = new Float32Array(work.count)), noConnection = base.noConnection();
-      for (let tile = 0, at = 0; tile < count; tile++) { let mean = 0; for (let hour = 0; hour < HOURS; hour++, at++) mean += own.shares[hour] * minutes[at]; const least = Math.min(mean, first); sums[group.tiles[tile]] += least >= noConnection ? NaN : change * least; }
-      if (!--work.left) finishSecond(pass, work); return;
-    }
     const sums = work.sums || (work.sums = new Float32Array(HOURS * work.count)), gaps = work.gaps[place], noConnection = base.noConnection();
     for (let tile = 0, at = 0; tile < count; tile++) {
       const first = HOURS * group.tiles[tile]; let lacking = 0;
@@ -130,10 +124,6 @@ export function createListWork(base) {
     release(sums, ...gaps.flatMap((gap) => [gap.tiles, gap.hours])); postMessage({ type: "listSums", pass, region, parts }, handed);
   }
 
-  function finishSecond(pass, { region, classes, firsts, count, sums }) {
-    const parts = classes.map((name, number) => ({ name, sums: sums.slice(firsts[number], number + 1 < firsts.length ? firsts[number + 1] : count) }));
-    release(sums); postMessage({ type: "listSums", pass, region, parts }, parts.map((part) => part.sums.buffer));
-  }
 
   async function end(pass) {
     const own = passes.get(pass); if (!own) return;
@@ -142,7 +132,7 @@ export function createListWork(base) {
   }
 
   return async function handle(message) {
-    if (message.type === "listPass") passes.set(message.pass, { places: message.places, shares: message.shares || null, groupsOfPart: new Map() });
+    if (message.type === "listPass") passes.set(message.pass, { places: message.places, groupsOfPart: new Map() });
     else if (message.type === "listRegion") await addRegion(message);
     else if (message.type === "listProfiles") await takeProfiles(message);
     else if (message.type === "listEnd") await end(message.pass);

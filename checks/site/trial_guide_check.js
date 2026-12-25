@@ -6,9 +6,8 @@ let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count+
 const place = (name, latitude, longitude) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] });
 const OWN = [place("Riga", 56.9466, 24.1206), place("Jelgava", 56.6420, 23.7250)], KEY = "travel-times-trial-v1";
 // What the example must show, beyond being outlined: words in the card or the legend, or something that stands on the page.
-const WORDS = { when: ["#whenSheet", /from 16:00 to 18:59/], whenplace: ["#whenSheet", /from 16:00 to 18:59/], goodfor: ["#selectionValues", /for a day out|Good for|evening/], daylight: ["#selectionValues", /before sunset|does not rise/], overnight: ["#selectionValues", /if you leave by/], usual: ["#selectionValues", /than usual/], slow: ["#selectionValues", /Riding .*Waiting to depart/], without: ["#selectionValues", /Without the|Searching without/], openup: ["#openUpRow", /Within 2 h of Praha|Still counting/], 
-  day: ["#dayRow", /Leaving/], leaveby: ["#tripLines", /All there by Friday 22:00: leave by \d/], company: ["#companyLine", /Looking who|half an hour/],
-  together: ["#togetherLine", /together on a day out|plan a night/], suits: ["#suitsScale", /Hamburg.*Köln.*Leipzig/], second: ["#secondSentence", /Two meeting places: Köln/] };
+const WORDS = { when: ["#whenSheet", /from 16:00 to 18:59/], whenplace: ["#whenSheet", /from 16:00 to 18:59/], goodfor: ["#moreLines", /out: (only )?about \d+ h there|Better stay the night/], slow: ["#spentBox", /Riding .*Waiting to depart/], day: ["#dayRow", /Leaving/], together: ["#togetherLine", /together on a day out|plan a night/],
+  share: ["#shareBox", /share|Nobody/], end: ["#endBox", /Head back at|good time to head back/], weeklist: ["#weekBox", /Mon–Thu.*Sun/] };
 // The same for what is no words: run in the page once the example stands.
 const SEEN = {};
 (async () => {
@@ -43,6 +42,8 @@ const SEEN = {};
     await tab.click("#trialStripShow"); await tab.waitForFunction(() => { const back = document.getElementById("trialStripBack"), show = document.getElementById("trialStripShow"); return back && !show; }, null, { timeout: 90000 }).catch(() => {}); await tab.waitForTimeout(400);
     // "Where does the time go?" (slow) takes some seconds.
     if (entry.key === "slow") await tab.waitForSelector(".spentParts", { timeout: 30000 }).catch(() => {});
+    // So do the ways of the others (share, end).
+    if (["share", "end"].includes(entry.key)) await tab.waitForFunction((id) => { const one = document.getElementById(id); return one && one.textContent && !/^Looking/.test(one.textContent); }, entry.key + "Line", { timeout: 60000 }).catch(() => {});
     const seen = await tab.evaluate((selector) => { const one = selector && document.querySelector(selector), box = one && one.getBoundingClientRect(), top = box && document.elementFromPoint(box.left + box.width / 2, Math.min(innerHeight - 2, box.top + Math.min(box.height / 2, 14))); const strip = document.getElementById("trialStrip").getBoundingClientRect();
       return { isMarked: !selector || Boolean(one && one.classList.contains("pointedAt")), isThere: !selector || Boolean(one && one.checkVisibility() && box.top >= 0 && box.top < innerHeight - 10 && (one.contains(top) || top === one)), places: germanyTravelTimes.state.places.map((place) => place.name).join(), strip: Math.round(strip.height), words: one ? one.innerText.replace(/\s+/g, " ").slice(0, 170) : "", isBusy: Boolean(document.getElementById("trialStripShow")) }; }, guide.point || "");
     if (pictures) await tab.screenshot({ path: path.join(pictures, size + "-" + entry.key + ".png") });
@@ -52,8 +53,8 @@ const SEEN = {};
   }
   const after = await tab.evaluate(() => germanyTravelTimes.state.places.map((one) => one.name).join() + " " + germanyTravelTimes.state.kindOfDay + " " + germanyTravelTimes.state.direction); check("afterwards the own places and choices are back", after === before, after + " / " + before);
   // A link with &show=1 plays the example without a press; closed, the own places are back.
-  await tab.goto("about:blank"); await tab.goto(address + start.split("#")[0] + "#trials=1&usual=on&show=1");
-  const played = await tab.waitForFunction(() => /than usual/.test((document.querySelector(".usualLine") || {}).textContent || "") && document.querySelector(".pointedAt"), null, { timeout: 150000 }).then(() => true, () => false); check("a link with show=1 plays the example by itself", played);
+  await tab.goto("about:blank"); await tab.goto(address + start.split("#")[0] + "#trials=1&goodfor=on&show=1");
+  const played = await tab.waitForFunction(() => / there$/.test((document.querySelector(".dayOutLine") || {}).textContent || "") && document.querySelector(".pointedAt"), null, { timeout: 150000 }).then(() => true, () => false); check("a link with show=1 plays the example by itself", played);
   await tab.click("#trialStripClose"); await tab.waitForTimeout(500); const back = await tab.evaluate(() => germanyTravelTimes.state.places.map((one) => one.name).join()); check("closed, the own places are back", before.startsWith(back), back);
   // The example of a ready-made list waits for the lists, which come after the page.
   await context.route(/\/lists\.json/, async (route) => { await new Promise((resolve) => setTimeout(resolve, 3000)); return route.continue(); });
