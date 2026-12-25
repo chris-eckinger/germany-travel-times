@@ -1,11 +1,12 @@
 // The tiles at the centre of every town (web/alltowns.json) in one small file, for the list of towns: with it the page knows the exact times of all towns without loading
 // the tiles of all of Europe. Run after build_regions.mjs, build_set_regions.mjs, residents_around.mjs and near_city_files.mjs, and again whenever alltowns.json changes.
 //     node prototype/town_tiles.mjs <region folder> <h3-js as .cjs> web/alltowns.json [folder for the results]
+// Also puts "nearby" of the list right: the people within 1 km of the middle of the town's tile, the count the filter "People within 1 km" goes by, so that the list never shows another number.
 // Writes towntiles.json, towns.<content>.bin and towns-set-<key>.<content>.bin. Streams of towns.bin: "<region>": the walks, in the layout of a, b and c, copied from those;
 // "k<region>": which tiles, rising: steps of position * 2 + small (3 planes), then their kinds; "towns": region and row of each town (2 planes each, 65535: no tile);
 // "filters": for each region in rising order the step of residents nearby of every row, then the steps to a city of each size.
 import crypto from "node:crypto"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
-import { createRequire } from "node:module";
+import { createRequire } from "node:module"; import { readPeople } from "./people_around.mjs";
 const [folder, library, listFile, target = folder] = process.argv.slice(2), h3 = createRequire(import.meta.url)(library), list = JSON.parse(fs.readFileSync(listFile)), read = (name) => JSON.parse(fs.readFileSync(path.join(folder, name))), index = read("index.json");
 const open = (file) => { const b = fs.readFileSync(path.join(folder, file)), found = new Map(); for (let e = 0; e < b.readUInt32LE(12); e++) { const at = 64 + 40 * e; found.set(b.toString("latin1", at, at + 24).replace(/\0+$/, ""), [b.readUInt32LE(at + 32), b.readUInt32LE(at + 36)]); } return (name) => found.has(name) ? zlib.inflateSync(b.subarray(found.get(name)[0], found.get(name)[0] + found.get(name)[1])) : null; };
 const planes = (values, bytes) => { const out = Buffer.alloc(values.length * bytes); for (let plane = 0; plane < bytes; plane++) for (let at = 0; at < values.length; at++) out[plane * values.length + at] = (values[at] >>> (8 * plane)) & 255; return out; };
@@ -62,7 +63,7 @@ function tileOf(latitude, longitude) {
   return null;
 }
 let north = 0, east = 0; const tileOfTown = list.names.map((name, town) => { north += list.steps[2 * town]; east += list.steps[2 * town + 1]; const found = tileOf(north / 1000, east / 1000); if (found) (points[found.region] ||= new Set()).add(found.key); return found; }); keysHeld.clear();
-const streams = {}, counts = {}, filters = [], coarse = new Map(), rowOf = new Map(); let total = 0;
+const streams = {}, counts = {}, filters = [], people = readPeople(folder, h3, around.radius), nearbyOf = new Map(), coarse = new Map(), rowOf = new Map(); let total = 0;
 for (const region of index.regions.keys()) {
   const info = index.regions[region], all = info.tiles && points[info.cell]; if (!all) continue;
   const bytes = shapeOf(region), count = bytes.length / 4, classes = { a: 0, b: 0, c: 0 }, place = new Map(); let position = 0, last7 = -1, last8 = -1;
@@ -74,6 +75,10 @@ for (const region of index.regions.keys()) {
   streams["k" + region] = Buffer.concat([planes(wanted.map((key, at) => key - (at ? wanted[at - 1] : 0)), 3), Buffer.from(wanted.map((key) => place.get(key).kind))]);
   for (let filter = 0; filter <= near.bands.length; filter++) filters.push(Buffer.from(wanted.map((key) => steps[place.get(key).name][filter][place.get(key).at])));
   counts[region] = wanted.length; total += wanted.length; wanted.forEach((key, row) => rowOf.set(info.cell + "/" + key, [region, row]));
+  for (const key of wanted) {
+    const { name, at } = place.get(key), own = people.peopleAround(people.ofClass[region][name][at]) + 1e-6, step = around.steps.filter((least) => own >= least).length; if (step !== steps[name][0][at]) throw new Error("The filter for people nearby was counted for other tiles");
+    const digits = 10 ** Math.max(0, Math.floor(Math.log10(own)) - 2); nearbyOf.set(info.cell + "/" + key, Math.floor(own / digits) * digits);      // three digits, never up: a number must not reach a step the filter does not
+  }
   // The walks to the stops of additional sets: [row, stops and seconds], in the layout of those files.
   for (const set of sets) { const walks = set.walks[info.cell]; if (!walks) continue; const own = [];
     for (const name of walks.classes) { if (!rows[name].size) continue; const raw = name === "a" ? open(set.coarse)(info.cell) : open(walks.file)(name); let at = 0; const read = (n, width) => { const values = new Uint32Array(n); for (let plane = 0; plane < width; plane++, at += n) for (let one = 0; one < n; one++) values[one] |= raw[at + one] << 8 * plane; return values; };
@@ -86,6 +91,7 @@ const NONE = 65535, found = tileOfTown.map((one) => (one ? rowOf.get(one.region 
 streams.towns = Buffer.concat([planes(found.map(([region]) => region), 2), planes(found.map(([, row]) => row), 2)]); streams.filters = Buffer.concat(filters);
 const ofTowns = write("towns.bin", streams), ofSets = {};
 for (const set of sets) ofSets[set.coarse] = { file: write(`towns-set-${set.key}.bin`, set.streams), cells: Object.keys(set.streams) };
+tileOfTown.forEach((one, town) => { if (one) list.nearby[town] = nearbyOf.get(one.region + "/" + one.key); }); fs.writeFileSync(listFile, JSON.stringify(list));
 // sum: that of the list the numbers of the towns count in, so that a newer list never gets the times of an older one.
 const text = JSON.stringify({ file: ofTowns, towns: found.length, sum: crypto.createHash("sha256").update(JSON.stringify([list.names, list.steps])).digest("hex").slice(0, 10), steps: around.steps, bands: near.bands, regions: counts, sets: ofSets });
 fs.writeFileSync(path.join(target, "towntiles.json"), text); console.log(found.length, "towns on", total, "tiles,", found.filter(([region]) => region === NONE).length, "without one,", moved, "beside their centre;", text.length, "bytes of index");
