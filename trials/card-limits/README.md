@@ -105,3 +105,23 @@ For "Who shares the ride?" this means: the last train to the spot is sure. A sha
 D-Ticket, longer changes and laptop size for "Without a line"; the one place in Fulda "from" that differs by a minute.
 
 Real phones, Firefox and Safari; longer changes and D-Ticket with 49 places; spots outside Germany other than Strasbourg.
+
+## Built: `web/spottrips.js`
+
+The calculation is in the page's code as `regionMap.spotTrips`; no card uses it yet. The head of the file says what can be asked for. Check: `node checks/site/spot_trips_check.js <served folder> trial/ [laptop|phone] [places=49] [direction=from|to] [kind=weekday] [spots=4]`.
+
+Seconds after the tap, with the map finished; three spots each (two with one place), one run. "Trips": the clock times in the direction of the map and the way back. "Split": waiting, riding, changing, on foot, and who sits in the same vehicle. "Safer": both directions with 15 more minutes for each change.
+
+| | Trips | Way back | Split | Safer | Page at most | While opening |
+|---|---|---|---|---|---|---|
+| 49 places, laptop | 2.4 to 2.5 | 3.8 to 4.3 | 7.9 to 9.2 | 11.3 to 13.5 | 1,941 MB | 2,135 MB |
+| 49 places, phone size | 2.5 to 3.7 | 4.5 to 5.7 | 8.8 to 11.0 | 13.0 to 16.3 | 1,735 MB | 2,077 MB |
+| 12 places, laptop | 2.6 to 12.9 | 3.3 to 11.2 | 9.0 to 21.3 | 14.3 to 29.9 | 3,065 MB | 1,785 MB |
+| 6 places, phone size | 1.5 to 3.9 | 2.6 to 4.4 | 6.3 to 8.4 | 9.8 to 12.2 | 1,465 MB | 1,334 MB |
+| 1 place, laptop | 0.2 to 0.3 | 1.7 | 6.1 to 6.8 | 8.9 to 9.4 | 1,684 MB | 1,012 MB |
+
+- 2,176 trips of short lists were compared with the places' own searches: none different. In every run the split adds up to the time, and each hour's mean from the trips is the engine's.
+- One rule over midnight, both ways: what leaves after 24:00 is one trip at 24:00, with its arrival but without its time of leaving.
+- One helper instead of three with 7 to 12 places on a laptop saves only 60 to 140 MB; the later parts take up to 5 s longer.
+- Shared rides go by the number of the vehicle in the timetable, so none is named that isn't one. A vehicle whose two halves stand in the timetables of two countries can be missed.
+- A rule that prefers the same train among equally quick ones named exactly the same pairs of people (49 places, three spots, both directions). It is left out.
