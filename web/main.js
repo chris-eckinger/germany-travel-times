@@ -3016,9 +3016,7 @@ const designTowns = {
   canShow: townsCanShow,
   async panel(box, done, goTo) {
     if (townPanel) return townPanel;
-    const [{ createTownPanel }, { standInTowns, copyBoth }] = await Promise.all([import("./townpanel.js"), import("./townstandin.js"), townsToShare(state.places)]), partsNow = () => partsThatCount();
-    const towns = standInTowns({ tiles, viewKey: () => JSON.stringify([viewOfTowns(true), state.places.map(({ tile, weight }) => [tile, weight])]), isComplete: () => regionMap.state.isDone && !refreshWaits, valueOf: (tile) => regionMap.wholeValueAt(tile), passes: (tile, value) => passes(value, rangeInForce()) && regionMap.passesAll(tile) !== false,
-      timesOf: (tile) => { if (!placeTimesReady()) return null; const parts = partsNow(); return wantedJobs().map((job) => regionMap.timeAt(keyOf(job), tile, parts)); }, places: () => viewOfTowns(true).names.map((name, at) => ({ name, weight: placesOfTowns()[at].weight })) });
+    const [{ createTownPanel }, { copyBoth }, towns] = await Promise.all([import("./townpanel.js"), import("./townlist.js"), townsOfMap(), townsToShare(state.places)]);
     return (townPanel = createTownPanel({ box, done, towns, copyBoth, view: viewOfTowns, goTo, markedTiles: () => new Set(keptMarks().map((mark) => tiles.at(mark.latitude, mark.longitude))), mark(town) { toggleMarkAt(town.tile, town.name); townPanel.draw(); } }));
   },
   marksChanged() { if (townPanel) townPanel.draw(); },
