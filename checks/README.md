@@ -10,7 +10,7 @@ sh engine/build.sh
 
 ## The checks
 
-Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `last_trip_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
+Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
 
 | Command | What it confirms | Time here |
 |---|---|---|
