@@ -84,7 +84,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .segments button:last-child { border-right: 0; }
 .segments button.on { background: var(--accent); color: #fff; }
 
-/* The list of towns. */
 #hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
   #hearTest.on { background: var(--accent); color: #fff; }
 #hearLine { margin-top: 8px; min-height: 26px; line-height: 26px; font-size: 13.5px; color: var(--ink2); } #hearLine .hearTime { color: var(--ink); font-weight: 600; }
@@ -92,12 +91,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .hearKind { white-space: nowrap; opacity: 0.55; transition: opacity 0.12s; } .hearKind.lit { opacity: 1; color: var(--ink); } .hearDots { display: inline-flex; gap: 3px; align-items: center; margin-right: 5px; vertical-align: middle; }
 .hearDot { box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--accent); border-radius: 50%; } .hearDot.deep { width: 16px; height: 16px; } .hearDot.high { width: 7px; height: 7px; } .hearDot.lit { background: var(--accent); }
 body.hidesHeard #tooltip { visibility: hidden; } body.hidesHeard #walkBox span { opacity: 0; }
-#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-#townListTable { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; }
-#townListTable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-#townListTable :is(td, th) { padding: 4px 4px; text-align: right; vertical-align: top; font-weight: 400; } #townListTable :is(td, th):first-child { text-align: left; padding-left: 6px; overflow-wrap: anywhere; }
-#townListTable th:nth-child(1) { width: 29%; } #townListTable th:nth-child(2) { width: 30%; } #townListTable th:nth-child(3) { width: 17%; }
-#townListTable thead th { position: sticky; top: 0; background: var(--page); color: var(--muted); font-size: 11.5px; line-height: 1.25; vertical-align: bottom; box-shadow: 0 1px 0 var(--border); } #townListTable tbody tr + tr > * { border-top: 1px solid var(--grid); } #townListTable small { color: var(--muted); font-size: 11px; }
 
 .calculationRow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; padding: 3px 0; }
 .calculationRow .seconds { font-variant-numeric: tabular-nums; font-weight: 600; }

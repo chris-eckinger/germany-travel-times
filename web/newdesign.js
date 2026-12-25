@@ -85,7 +85,7 @@ export function createDesign(page) {
     if (open === "towns") townPanel.open();
   }
   function goToTown(town) { isAway = comesFromTowns = true; show("", true); makeSmall(true); page.towns.goTo(town).finally(() => { comesFromTowns = false; if (element("selectionCard").hidden) leaveTowns(); }); }
-  function leaveTowns() { if (!isAway) return; isAway = false; townBack.hidden = true; if (townPanel) townPanel.forget(); }
+  function leaveTowns() { if (!isAway) return; isAway = false; townBack.hidden = true; if (townPanel) { townPanel.forget(); if (open !== "towns") townPanel.close(); } }
   function backToTowns() { isAway = false; townBack.hidden = true; page.towns.leaveCard(); show("towns"); townPanel.open(); townPanel.comeBack(); }
   // The card shows another spot, or none: there is no way back any more.
   function cardDrawn(isFromTowns) { if (isFromTowns && isAway) townBack.hidden = false; else if (!comesFromTowns) leaveTowns(); }
@@ -118,7 +118,7 @@ export function createDesign(page) {
   // ---- Opening and closing
   function show(key, keepsFocus = false) {
     if (key === open) { if (key === "when" && picker && !picker.isOpen()) picker.open(true); return; }
-    const before = open; open = key; if (before === "who") lists.close(); if (before === "towns" && townPanel) townPanel.close(); if (key === "more" || before === "more") openPart(""); 
+    const before = open; open = key; if (before === "who") lists.close(); if (before === "towns" && townPanel && !townPanel.isAway()) townPanel.close(); if (key === "more" || before === "more") openPart(""); 
     for (const [name, one] of Object.entries(tools)) one.hidden = name !== open;
     for (const [name, { one, arrow }] of Object.entries(lines)) { one.classList.toggle("on", name === open); one.setAttribute("aria-expanded", String(name === open)); write(arrow, name === open ? "▲" : "▼"); }
     more.setAttribute("aria-expanded", String(open === "more")); root.classList.toggle("nd-open", Boolean(open)); root.classList.toggle("nd-listsTowns", open === "towns");
