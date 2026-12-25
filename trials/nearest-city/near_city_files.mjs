@@ -48,7 +48,7 @@ const all = bands.map((band) => {
   cut(String(band), minutes, farFiles, files); return minutes;
 });
 // Ready lists from these sizes up; a smaller lower end takes the single lists below the first of them and that one.
-const READY = [20000, 50000, 100000, 200000, 500000], numberOf = new Map();
+const READY = [500, 20000, 50000, 100000, 200000, 500000], numberOf = new Map();
 for (const from of READY) { const first = bands.indexOf(from); if (first < 0) throw new Error("No band starts at " + from); const least = all[first].slice(); for (const other of all.slice(first + 1)) for (let tile = 0; tile < count; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; numberOf.set(first, files.length); cut(from + "up", least, farFiles, files); }
 const open = bands.map((_, band) => { const lists = []; for (let at = band; at < bands.length; at++) { if (numberOf.has(at)) return [...lists, numberOf.get(at)]; lists.push(at); } return lists; });
 console.log(`all: ${(written / 1e6).toFixed(1)} MB; open: ${JSON.stringify(open)}`);
