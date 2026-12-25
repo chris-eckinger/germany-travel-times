@@ -4,7 +4,7 @@ import { renderWeek } from "./week.js";
 import { arrivingNotHere, WHEN_DAYPARTS, START_HOURS, sameHours, cleanHours, hoursInAddress, hoursFromAddress, nameOfHours, hoursOf, tripPicker } from "./when.js";
 import { withoutNumber } from "./sharednames.js";
 import { borderOfPicture } from "./beforeline.js";
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES, CHANGE_TIMES, residentsAround } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES, CHANGE_TIMES, ON_TRIAL, residentsAround } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { NO_FAIRNESS, averageOf, fairnessOf } from "./fairness.js";
 import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
@@ -1314,7 +1314,7 @@ const showNight = () => document.documentElement.classList.toggle("night", trial
 deviceIsDark.addEventListener("change", showNight);
 // The page may have written its own address over a pasted one before it hears of it (followAddress, while it still starts). What was pasted counts; this listener is the first.
 addEventListener("hashchange", (event) => { const wanted = event.newURL ? new URL(event.newURL).hash : location.hash; if (wanted !== location.hash) history.replaceState(null, "", location.pathname + location.search + wanted); });
-const trialFragmentPart = () => (trial.on ? "trials=1" + trialsChosen().map((entry) => "&" + entry.key + "=" + trial.choices[entry.key]).join("") : "");
+const trialFragmentPart = () => (trials ? trials.addressPart() : trial.on ? "trials=1" + trialsChosen().map((entry) => "&" + entry.key + "=" + trial.choices[entry.key]).join("") : "");
 // After a choice, a link or a reset. before: the choices until now. byLink: the address may also name a list or countries;
 // it is left alone here, and rewritten by the one who opens those (setUpLists).
 function trialsChanged(before, byLink = false) {
@@ -1418,6 +1418,33 @@ function renderTrials() {
     look.append(" ", show); switches.append(label, row, look);
   }
   element("trialReset").onclick = () => { endGuide(); strip = null; renderStrip(); chooseTrials(Object.fromEntries(TRIALS.map((entry) => [entry.key, entry.default]))); };
+}
+// Ideas on trial (trials.js), only on the trial page and only if one is registered. onTrial(key) is what the code of an idea asks: "off", or the key of the option that is on.
+let trials = null;
+const onTrial = (key) => (trials ? trials.choice(key) : "off");
+function trialParts() {
+  const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+  const finished = async (isOver) => { for (let turn = 0; turn < 600 && !isOver(); turn++) { await pause(200); if (searchIsReady && !refreshWaits && (!state.places.length || countedJobs.length === state.places.length && regionMap.state.isDone)) return; } };
+  const usual = () => { endNow(); endWhen(); state.when = null; alone = null; forgetQuestions(); showsMore = false; acrossPlaces = "average"; Object.assign(state, { places: [], awayPlaces: [], selection: null, filterMinutes: 0, filterFrom: 0, residentsFrom: 0, residentsTo: 0, activeDaypart: -1 }); };
+  const drawAll = () => { settleWhen(); renderDayparts(); renderSwitches(); placesChanged(); renderSelection(); };
+  return {
+    storageKey: settings.storageKey + "-on-trial", isPhone: () => narrowScreen.matches, countPlaces: () => state.places.filter((place) => place !== example).length,
+    // Before the page has calculated anything there is nothing to draw anew: what comes then asks onTrial by itself.
+    changed() { followAddress(); if (!searchIsReady) return; renderMarkers(); refreshValues(); renderSwitches(); renderLegend(); renderSelection(); },
+    // example: { places: [[name, latitude, longitude]], set (what is chosen, as in state), view: { center, zoom }, tap: [latitude, longitude], point: what is shown at the end }
+    async showExample({ places = [], set = {}, view, tap, point }, isOver) {
+      while (!searchIsReady && !isOver()) await pause(100);
+      await tiles.bring(places.map(([, latitude, longitude]) => [latitude, longitude])); if (isOver()) return;
+      if (!guided) guided = { own: ownNow(), view: { center: mapView.map.getCenter(), zoom: mapView.map.getZoom() } };
+      usual(); Object.assign(state, { direction: "from", kindOfDay: KINDS_OF_DAY[0].key, ticketMode: TICKET_MODES[0].key, changeTime: CHANGE_TIMES[0].key, dayparts: structuredClone(DEFAULT_DAYPARTS) }, set);
+      state.places = places.map(([name, latitude, longitude]) => { const tile = tiles.at(latitude, longitude); return { identifierText: tiles.idText(tile), tile, name, weight: 1 }; });
+      drawAll(); if (view) mapView.map.jumpTo(view); else if (places.length) showPlaces(40, 0); else showAllCountries();
+      await finished(isOver); if (isOver()) return;
+      if (tap && (await selectPoint(...tap, null, false)) && !isOver() && state.selection) { state.selection.isTapped = true; state.selection.tappedAt = performance.now(); keepTappedInView(); await finished(isOver); }
+      const target = !isOver() && point && document.querySelector(point); if (target && design) design.reveal(target);
+    },
+    endExample() { if (!guided) return; const { own, view } = guided; guided = null; usual(); takeOwn(own, true); drawAll(); mapView.map.jumpTo(view); },
+  };
 }
 // "Show tiles" stands under the colours it belongs to. On phones the switches also come first, so that they can be reached while the map stays in view.
 const narrowScreen = matchMedia("(max-width: 700px)");
@@ -1619,7 +1646,7 @@ function renderMarkers() {
   document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
   renderOverview(); renderPlaceDots();
 }
-function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); if (design && guided) renderStrip(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) endExample(); persist(); renderPlaces(); if (trials) trials.draw(); else if (design && guided) renderStrip(); renderLists(); renderMarkers(); refreshAfterThisFrame(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Selecting a tile
@@ -2686,7 +2713,7 @@ function whenSearchIsReady(run) {
 function searchCanStart() {
   if (searchIsReady) return;
   searchIsReady = true; designStands();
-  if (new URLSearchParams(location.hash.slice(1)).has("trials") && !stripWasClosed()) tellTrials();
+  if (trials) trials.start(); else if (new URLSearchParams(location.hash.slice(1)).has("trials") && !stripWasClosed()) tellTrials();
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
 }
@@ -3337,7 +3364,8 @@ function designParts() {
 }
 async function start() {
   globalThis.travelTimesRuns = true;                 // the loader in index.html looks for it: this file is there to its end
-  readTrials(); if (trialChoice("newdesign") === "on") design = await (await import("./newdesign.js")).createDesign(designParts()); else designStands(); prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
+  readTrials(); if (trialChoice("newdesign") === "on") design = await (await import("./newdesign.js")).createDesign(designParts()); else designStands(); if (design && ON_TRIAL.length && document.getElementById("trialNote")) try { trials = (await import("./trials.js")).createTrials(trialParts(), design); } catch (error) { console.error(error); }      // without it the page is as it is for everyone
+  prepareWhen(); startedAgain = takeStartWithout(); const cameBack = keptView();
   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
@@ -3379,8 +3407,8 @@ async function start() {
       if (mapView.map.getZoom() >= settings.tileLines.fromZoom) mapView.setSelection(tile < 0 ? null : tiles.outline(tile));   // farther out a tile is a dot, and every outline paints the map anew
     },
     onEnd: () => { hearLeft(); fingerTile = -1; clearTimeout(readTimer); if (regionMap) regionMap.watch(watchedTiles()); element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); mapView.setSelection(state.selection ? tiles.outline(state.selection.tile) : null); } });
-  renderTrials(); showHearing(); placePanelParts(); narrowScreen.addEventListener("change", () => { placePanelParts(); renderSelection(); });
-  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+  if (!trials) renderTrials(); showHearing(); placePanelParts(); narrowScreen.addEventListener("change", () => { placePanelParts(); renderSelection(); });
+  addEventListener("hashchange", () => { if (trials) { trials.linkChanged(); return; } const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
   onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
 
   // The map opens where the places are, or on all countries, so that the first tiles loaded are those in view.
