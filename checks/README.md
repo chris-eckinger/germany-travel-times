@@ -10,6 +10,8 @@ sh engine/build.sh
 
 ## The checks
 
+Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `last_trip_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
+
 | Command | What it confirms | Time here |
 |---|---|---|
 | `node checks/starter_regression.mjs` | The new engine, used in the starter's simplified setup, gives the results recorded in `starter/fixtures/expected.json`: the five check trips and both whole-day results. | 10 s |
@@ -93,7 +95,7 @@ sh engine/build.sh
 | `site/files_check.js` | Every file the page can ask for is there. `<folder as it will be published>` |
 | `site/long_card_check.js` | What "More" opens: best hours, rhythm, last trip, way back, week, each by the clock of the place where it happens (London, Helsinki, Köln); and the times at the rings against the card. `<site folder> <page> [phone\|laptop] [folder for pictures]` |
 | `site/apart_check.js` | Colour and words agree: every tile of Iceland in view is grey and "not connected", the empty north of joined countries is "over 24 h". `<site folder> <page> [phone\|laptop]` |
-| `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `<folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
+| `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `[PAGE=trial/ for a page in a folder] <folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
 | `site/words_walk_check.js`, `site/start_walk_check.js` | The map in words and the arrow keys, with places and before the first one. `<folder with the page at its root> <laptop\|phone>` |
 | `site/looks.js` | Pictures only: phones held sideways, more contrast, forced colours. `<folder with the page at its root> <folder for pictures> <cases>` |
 | `site/names_shared_check.js` | House numbers in the ways of writing of the countries on the map; none, and no "My location", in the saved picture, the printed sheet and the copied text. `<site folder> <page> [folder for pictures]` |
@@ -118,6 +120,7 @@ sh engine/build.sh
 | `site/changes_check.js` | Trial `changes=on`: the differences to the spot tapped before. `<site folder> <page> [folder for pictures]` |
 | `site/main_station_check.mjs` | The five largest cities of every country, cities just across the border and towns of the same name: the right station comes first without the address search. Second names of towns (Bucharest) lead to the same station. `<page folder> [all]` |
 | `site/phone_search_check.js` | The search at 320, 375 and 390 px: every result can be tapped, and a card that opens over the earlier searches takes their place. `<served folder> <page>` |
+| `node checks/site/sets_once_check.mjs <folder with web/>` | An additional set (Paris, Lyon) is added to a worker's index only once, also when the worker begins late |
 | `site/several_places_check.js` | What several places have for everyone: the line "Fairness 77%" against the three times, whereabouts, what changes from spot to spot, the box beside the mouse, the line of the reach before; links of trials that are over. `<site folder> <page> <phone or laptop> [folder for pictures]` |
 | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
 | `node checks/site/region_map_sets_check.js <folder with new/ and reference/> [laptop\|phone] [places] [views] [without]` | The region map with an additional set against today's search: every tile in view, 24 hours; also other kinds of day, long lists, and a file of the set that cannot be loaded (settings at the head of the file) |

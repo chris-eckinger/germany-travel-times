@@ -1695,7 +1695,7 @@ function renderLongestAtGood() {
     const key = regionMap.longestNearBest({ west: Math.min(...easts) - AROUND, east: Math.max(...easts) + AROUND, south: Math.min(...norths) - AROUND, north: Math.max(...norths) + AROUND }, settings.goodPlaceMinutes, settings.goodPlaceLead, partsThatCount());
     const job = key && jobs.find((one) => keyOf(one) === key); if (job) longestAtGood.name = shortNameOf(nameOfJob(job));
   }
-  note.hidden = !longestAtGood.name; note.textContent = longestAtGood.name ? longestAtGood.name + " has the longest trip at all good places." : "";
+  note.hidden = !longestAtGood.name; writeHtml(note, longestAtGood.name ? "<span translate=\"no\">" + escapeText(longestAtGood.name) + "</span> has the longest trip at all good places." : "");
 }
 // Clearly away from the tile's own time: by a part of it and by some minutes, or no connection at all where there is one otherwise.
 const standsOut = (time, usual) => time !== time || (Math.abs(time - usual) > settings.unusualPart * usual && Math.abs(time - usual) >= settings.unusualMinutes);
