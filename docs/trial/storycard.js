@@ -140,7 +140,7 @@ export function createStory(page) {
     const ending = sure.filter(({ found }) => found.only || found.last); if (!ending.length) return { isOpen: true, each: far, text: sure.some(({ found }) => found.isLate) ? "after midnight too" : "all night" };
     const first = ending.reduce((one, other) => ((other.found.only || other.found.last)[0] < (one.found.only || one.found.last)[0] ? other : one)), trip = first.found.only || first.found.last;
     const careful = isMany ? null : now.map.spotTrips.tripsOf(first.one.key, isBack ? "carefulBack" : "carefulThere"), tight = careful ? tightnessOf(trip, careful.trips, "from", now.isLikeTomorrow, first.stop) : null, isSaferOnly = Boolean(tight && isSaferAlone(tight.safer, trip));
-    return { ...first, trip: isSaferOnly ? tight.safer : trip, tight: isSaferOnly ? null : tight, each: far };
+    return { ...first, ...(isSaferOnly ? { found: { ...first.found, slower: null } } : {}), trip: isSaferOnly ? tight.safer : trip, tight: isSaferOnly ? null : tight, each: far };      // named instead of a tight one a few minutes later: "later only slow ones" would not be true
   }
   function lastText(now, last, isBack) {
     if (last === undefined) return null; if (!last) return "none, on foot at any hour or no trip"; if (last.isUnsure) return tripText(last.latest, [last.start, last.stop]) + (now.count > 1 ? (now.isFrom === isBack ? " to " : " from ") + last.one.name : "") + ", the last before midnight"; if (last.isOpen) return last.text;

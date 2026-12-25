@@ -50,6 +50,21 @@ function nightFaultOf(sentence, flat, starts) {
   for (let from = 79200; from <= 93600; from += 1800) if (!all.some((one) => one >= from && one < from + 7200)) return "no trip in the two hours from " + clock(from, 0);
   return "";
 }
+// The card says it in a row ("17:58 → 21:28. Later only slow ones, the next 19:03 → 0:29"); the rules above read whole sentences. "" where it names no last trip with certainty.
+function sentenceOf(words) {
+  if (words === "all night") return "Trips all night."; if (words === "after midnight too") return "Trips go on after midnight."; if (/^none, |, the last before midnight$/.test(words) || !words) return "";
+  const isOnly = /^Only this one: /.test(words), text = words.replace(/^Only this one: /, "").replace(/ → /g, ", arrives ").replace(/ next day/g, ""); return /^\d/.test(text) ? (isOnly ? "Only trip " : "Last trip ") + text + "." : words;
+}
+// "23:10 → 0:40, the last before midnight": that trip exists, and none leaves after it on that day.
+function beforeMidnightFaultOf(words, flat, starts, ends) {
+  const [, leaves, arrives] = /^(\d+:\d\d) → (\d+:\d\d).*, the last before midnight$/.exec(words) || []; if (!leaves) return ""; const day = []; for (let at = 0; at < flat.length; at += 2) if (flat[at] >= 0 && flat[at] < 86400) day.push([flat[at], flat[at + 1]]);
+  const last = day.at(-1); return last && clock(last[0], starts) === leaves && clock(last[1], ends) === arrives ? "" : "another one is the last before midnight";
+}
+// "next day" stands with a trip that leaves before midnight and arrives after 5:00, each by the clock there, and with no other.
+function nextDayFaultOf(words, flat, starts, ends) {
+  for (const [, leaves, arrives, says] of words.matchAll(/(\d+:\d\d) → (\d+:\d\d)( next day)?/g)) { const fits = []; for (let at = 0; at < flat.length; at += 2) if (clock(flat[at], starts) === leaves && clock(flat[at + 1], ends) === arrives) fits.push(flat[at] + 3600 * starts < 86400 && flat[at + 1] + 3600 * ends >= 104400); if (fits.length && !fits.includes(Boolean(says))) return says ? "not on the next day" : "the next day is not said"; }
+  return "";
+}
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch();
   for (const [name, latitude, longitude, other, otherLatitude, otherLongitude, here, there, wantedThere, wantedBack] of PAIRS.filter((one) => !only || only.split(",").includes(one[0]))) {
@@ -57,16 +72,16 @@ function nightFaultOf(sentence, flat, starts) {
     try {
       await tab.goto(address + "privacy.html"); await tab.evaluate(([key, place]) => localStorage.setItem(key, JSON.stringify({ places: [place], lists: [] })), [start === "trial/" ? "travel-times-trial-v1" : "travel-times-v1", { identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }]); await tab.goto(address + start);
       const settled = async () => { await tab.waitForTimeout(500); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === 1 && germanyTravelTimes.isComplete(), null, { timeout: 240000 }); await tab.waitForTimeout(400); }; await settled();
-      if (kind !== "weekday") { await tab.evaluate((kind) => document.querySelector(`#kindOfDaySwitch [data-value="${kind}"]`).click(), kind); await settled(); }
+      if (kind !== "weekday") { await tab.evaluate((kind) => document.querySelector(`.whenDays button[data-value="${kind}"]`).click(), kind); await settled(); }
       await tab.evaluate(([lat, lng]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.jumpTo({ center: lngLat, zoom: 11 }); map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [otherLatitude, otherLongitude]); await settled();
-      await tab.click("#moreButton"); await tab.waitForFunction(() => document.querySelector("#tripLines div"), null, { timeout: 60000 }); await tab.click("#backButton"); await tab.waitForFunction(() => /^Back: .*\d/.test(document.getElementById("backLine").textContent), null, { timeout: 120000 }); await tab.waitForTimeout(500);
-      const found = await tab.evaluate(async () => { const { regionMap, state, wantedNow } = germanyTravelTimes, key = wantedNow()[0].key, tile = state.selection.tile, lines = (id) => [...document.querySelectorAll(`#${id} div`)].map((one) => one.textContent.trim()).find((one) => /^(Last trip|Only trip|Trips (all|go))/.test(one)) || "";
-        const back = [state.places[0].identifierText, "to", state.kindOfDay, state.ticketMode].join("|"); const longer = async (own) => { const wanted = own + "|longer"; for (let turn = 0; turn < 240 && !(regionMap.asideKeys().includes(wanted) && regionMap.tripsAt(wanted, tile)); turn++) await new Promise((resolve) => setTimeout(resolve, 250)); const one = regionMap.tripsAt(wanted, tile); return one ? [...one.trips] : null; };
-        const needs = (id) => /^(Last|Only)/.test(lines(id)), careful = [needs("tripLines") ? await longer(key) : [], needs("backLine") ? await longer(back) : []]; await new Promise((resolve) => setTimeout(resolve, 600)); regionMap.tripsAt(back, tile); for (let turn = 0; turn < 40 && !regionMap.tripsAt(back, tile); turn++) await new Promise((resolve) => setTimeout(resolve, 250));
-        return [[lines("tripLines"), [...regionMap.tripsAt(key, tile).trips], careful[0]], [lines("backLine"), [...regionMap.tripsAt(back, tile).trips], careful[1]]]; });
-      for (const [at, [sentence, trips, careful]] of found.entries()) {
-        const fault = !careful ? "the search with longer changes did not come" : /^Last/.test(sentence) ? faultOf(sentence, trips, at ? there : here, at ? here : there, careful, !at) : /^Only/.test(sentence) ? onlyFaultOf(sentence, trips, at ? there : here, at ? here : there) : sentence ? nightFaultOf(sentence, trips, at ? there : here) : "", wanted = kind === "weekday" && (at ? wantedBack : wantedThere); if (!sentence) silent++;
-        check((at ? other + " > " + name : name + " > " + other), !fault && (!wanted || wanted.test(sentence)), (sentence || "no sentence") + (fault ? " | " + fault : ""));
+      await tab.click("#moreButton"); await tab.waitForFunction(() => { const { spotTrips } = germanyTravelTimes.regionMap, { key } = germanyTravelTimes.wantedNow()[0]; return ["there", "back", "carefulThere", "carefulBack"].every((need) => spotTrips.tripsOf(key, need) || spotTrips.stateOf(need) === "failed"); }, null, { timeout: 120000 }); await tab.waitForTimeout(900);
+      const found = await tab.evaluate(() => { const { regionMap: { spotTrips }, wantedNow } = germanyTravelTimes, { key } = wantedNow()[0], parts = [...document.querySelectorAll("#selectionCard .nd-partHead")], flat = (need) => { const one = spotTrips.tripsOf(key, need); return one ? [...one.trips] : null; };
+        const said = (heading) => { const head = parts.find((one) => one.querySelector("h3").textContent === heading); let list = head; while (list && !list.matches("dl")) list = list.nextElementSibling; const name = list && [...list.querySelectorAll("dt")].find((one) => /^(Last trip|Trips)$/.test(one.textContent)); return name ? name.nextElementSibling.textContent.replace(/\s+/g, " ").trim() : head ? "" : "no part " + heading; };
+        return [[said("The way here"), flat("there"), flat("carefulThere")], [said("The way back"), flat("back"), flat("carefulBack")]]; });
+      for (const [at, [words, trips, careful]] of found.entries()) {
+        const sentence = sentenceOf(words), before = beforeMidnightFaultOf(words, trips || [], at ? there : here, at ? here : there) || nextDayFaultOf(words, trips || [], at ? there : here, at ? here : there);
+        const fault = !trips || !careful ? "the trips did not come" : /^Last/.test(sentence) ? faultOf(sentence, trips, at ? there : here, at ? here : there, careful, true) || before : /^Only/.test(sentence) ? onlyFaultOf(sentence, trips, at ? there : here, at ? here : there) || before : /^Trips/.test(sentence) ? nightFaultOf(sentence, trips, at ? there : here) || before : sentence ? "not understood" : before, wanted = kind === "weekday" && (at ? wantedBack : wantedThere); if (!sentence) silent++;
+        check((at ? other + " > " + name : name + " > " + other), !fault && (!wanted || wanted.test(sentence)), (words || "no line") + (fault ? " | " + fault : ""));
       }
     } catch (error) { check(name + " and " + other, false, error.message.slice(0, 160)); }
     await context.close();

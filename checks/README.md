@@ -10,7 +10,7 @@ sh engine/build.sh
 
 ## The checks
 
-Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `last_trip_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
+Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
 
 | Command | What it confirms | Time here |
 |---|---|---|
@@ -66,7 +66,8 @@ Behind the page since the new design of 25 December 2026, so a failure there say
 | `node checks/site/newdesign_check.js <site folder> <page> 375\|390\|1280 first\|settings\|places\|list\|all [folder for pictures]` | Trial "newdesign": the page used like a visitor does, from the first place to a list of 49; what the lines say against what the page counts, undo, the small state, pulling with a finger. |
 | `node checks/site/rest_grey_check.js <site folder> [chromium\|firefox\|webkit] [folder for pictures]` | Map, track and legend show the grey that belongs to the edge of the range, and it does not flash during a drag. |
 | `node checks/site/residents_filter_check.js <site folder> [chromium\|firefox\|webkit]` | "Residents nearby": the tiles that pass against a count of its own, both filters together, links, the same tab, the keyboard, a file that cannot be loaded. |
-| `node checks/site/town_size_check.js <served folder> <page> [folder for pictures]` | The filter "Size of the town": the colours against the towns worked out once more, words, card, list, together with the other filters |
+| `node checks/site/town_size_check.js <served folder> <page> [folder for pictures]` | The filter "Near a city of", its size: the colours against the towns worked out once more, words, card, list, together with the other filters |
+| `node checks/site/towns_as_list_check.js <served folder> <page> [folder for pictures]` | "Towns as a list" in the new design: the way in, order, rows, stars both ways, to a town and back to its row, what is copied. `CASE="phone 3 from"` runs one case |
 | `node checks/site/planner_check.js <served folder> <page> [folder for pictures]` | "Open in Google Maps" in the card: address, direction, for whom, new tab, nothing sent before it is pressed |
 | `node checks/site/takeaway_check.js <served folder> <page> [folder for the files]` | "Poster or 3D print": files whole, sources named, colours those of the map |
 | `node checks/site/night_check.js <served folder> <page> [folder for pictures]` | Night colours: switched while the page is open, the tiles keep their colours, every word of every panel can be read, saved picture and paper stay light |
