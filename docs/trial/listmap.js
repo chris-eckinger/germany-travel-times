@@ -27,6 +27,7 @@ export function createListMap(page) {
     const { sums } = chunk, target = page.target(), changes = [];
     for (const job of jobs) if (sums.weightOf(job.key) !== job.weight) changes.push({ key: job.key, job, weight: job.weight, change: job.weight - sums.weightOf(job.key) });
     for (const key of sums.keys()) if (!target.has(key)) changes.push({ key, job: sums.jobOf(key), weight: 0, change: -sums.weightOf(key) });
+    if (page.isFront() && (chunk.asked.size || changes.length > jobs.length / 2)) return null;                   // sums of one place, or about to change: all anew
     const isPossible = changes.every(({ key }) => page.searches.get(key) && page.searches.get(key).access);
     return isPossible && changes.length < jobs.length ? changes : null;
   }
@@ -39,16 +40,16 @@ export function createListMap(page) {
       if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
       stop();
     }
-    let changes = null, signature = ""; const chunks = [];
+    const inFront = page.isFront(); let changes = null, signature = ""; const chunks = [];
     for (const [region, name] of page.neededChunks()) {
-      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
-      let own = changesOf(chunk, jobs); if (!own) { chunk.sums = null; own = changesOf(chunk, jobs); }
+      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk) || inFront && (page.isGood(chunk) || page.hasAllAtHand(chunk))) continue;
+      let own = changesOf(chunk, jobs), replaces = inFront && !chunk.sums; if (!own) { if (inFront) replaces = true; else chunk.sums = null; own = changesOf(replaces ? { sums: null } : chunk, jobs); }
       const ownSignature = own.map(({ key, change }) => key + "*" + change).join("\n");
       if (!changes) { changes = own; signature = ownSignature; } else if (signature !== ownSignature) continue;
-      chunks.push({ region, name, chunk, isDone: false });
+      chunks.push({ region, name, chunk, isDone: false, replaces, version: chunk.sums ? chunk.sums.version : 0 });
     }
     if (chunks.length) { begin({ mark, changes, chunks }); return; }
-    const tile = page.watchedTiles().find((one) => one >= 0 && !hoursKnown(one, mark)), place = tile === undefined ? null : page.placeOf(tile);
+    const tile = page.watchedTiles().find((one) => one >= 0 && !hoursKnown(one, mark) && !(inFront && page.placeOf(one) && page.hasAllAtHand(page.placeOf(one).chunk))), place = tile === undefined ? null : page.placeOf(tile);
     if (place) begin({ mark, tile, only: { at: place.at }, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); else rest();
   }
 
@@ -74,14 +75,14 @@ export function createListMap(page) {
   function prepare(pass) {
     const unknown = pass.changes.filter(({ key }) => !prepared.has(key)); if (!unknown.length) return;
     const list = nextList++; preparing.add(list); unknown.forEach(({ key }, position) => prepared.set(key, { list, position }));
-    worker.postMessage({ type: "search", identifier: "list " + list, list, direction: unknown[0].job.direction, places: unknown.map(({ key }) => page.accessFor(page.searches.get(key))), selected: [], firstRegions: [], onlyRegions: true });
+    worker.postMessage({ type: "search", identifier: "list " + list, list, direction: unknown[0].job.direction, places: unknown.map(({ key }) => page.accessFor(page.searches.get(key))), selected: [], firstRegions: [], onlyRegions: true, placesPerJob: page.placesPerJob() });
   }
   function searchParts(pass) {
     const parts = [...new Set(pass.regions.flatMap((region) => pass.partsOfRegion.get(region)))], lists = new Map();
     pass.changes.forEach(({ key }, index) => { const { list, position } = prepared.get(key); if (!lists.has(list)) lists.set(list, []); lists.get(list).push([position, index]); });
     if (parts.length) for (const [list, places] of lists) {
       const identifier = "pass " + pass.number + " " + list; pass.searches.set(identifier, new Map(places));
-      worker.postMessage({ type: "search", identifier, list, direction: pass.changes[0].job.direction, selected: places.map(([position]) => position), firstRegions: parts, onlyRegions: true });
+      worker.postMessage({ type: "search", identifier, list, direction: pass.changes[0].job.direction, selected: places.map(([position]) => position), firstRegions: parts, onlyRegions: true, placesPerJob: page.placesPerJob() });
     }
   }
   function stop() {
@@ -90,15 +91,17 @@ export function createListMap(page) {
     for (let number = 0; number < running.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: running.number });
     running = null;
   }
+  // Another direction, day or list: the pass under way is of no use, and the workers may have forgotten its places already. It would wait for them for ever, and every search after it too.
+  function stopOutdated() { if (running && running.mark !== wantedMark()) stop(); }
   // No long list is wanted any more: what the search still prepares for one would keep the next place waiting. What is prepared already stays.
   function giveUp() {
     stop();
     for (const list of preparing) { if (worker) worker.postMessage({ type: "stop", identifier: "list " + list }); for (const [key, own] of prepared) if (own.list === list) prepared.delete(key); }
     preparing.clear();
   }
-  function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
+  function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); if (!running) page.onEnd(); }
   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
-  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker && !page.isBusy()) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
 
   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
   function fromSearch(data) {
@@ -125,6 +128,8 @@ export function createListMap(page) {
     parts.forEach(({ name }, position) => {
       const entry = pass.chunks.find((one) => one.region === region && one.name === name), { chunk } = entry; entry.isDone = true;
       if (page.chunkAt(region, name) !== chunk) return;                    // out of view and forgotten meanwhile
+      if (page.isFront() && !entry.replaces && chunk.sums && chunk.sums.version !== entry.version) return;          // changed meanwhile: looked at again after the pass
+      if (entry.replaces && chunk.sums) { chunk.sums.release(); chunk.sums = null; }
       if (!chunk.sums) chunk.sums = createAccumulator(partials[0][position].sums.length / HOURS);
       chunk.sums.addList(partials.map((own) => own[position].sums), pass.changes.map(({ key, job, weight }, index) => { const { tiles, hours } = partials[index % pass.used][position].gaps[Math.floor(index / pass.used)]; return { key, job, weight, gapTiles: tiles, gapHours: hours }; }));
       chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.placesMark = pass.mark; chunk.valuesFor = "";
@@ -134,9 +139,11 @@ export function createListMap(page) {
   }
   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
   return {
-    look, stop, giveUp, fromSearch, fromWorker,
+    look, stop, stopOutdated, giveUp, fromSearch, fromWorker,
     // The search worker has ended: with it goes what it had prepared.
     forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
+    // The list in the search worker that holds all these places, and their numbers there; null if there is none.
+    preparedFor(keys) { const own = keys.map((key) => prepared.get(key)); return own.length && own.every((one) => one && one.list === own[0].list) && !preparing.has(own[0].list) ? { list: own[0].list, positions: own.map(({ position }) => position) } : null; },
     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
     // For the status line: { places, fraction } while tiles in view are being worked out.
     // For measuring and for finding faults.

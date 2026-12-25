@@ -290,6 +290,7 @@ function renderFront() {
   frontTimer = setTimeout(() => {
     frontNext = "";
     if (!showsFront() || mapView.map.isMoving() || !regionMap.state.isDone) { renderFront(); return; }
+    if (regionMap.timesComing()) return;                                                                                  // the single times follow the view: called again with them ("times")
     const { lines, names, isLacking } = frontNow(); if (isLacking && !frontKeeps) { holdFrontTimes(true); renderFront(); return; }
     mapView.setFront(lines, names); frontPlaces = places; frontView = view;
     frontText = lines.length ? countedJobs.length === 2 ? "Line: about equally long for both" : "Line: the longest trip changes here" : "Everywhere in view the same place has the longest trip";
@@ -401,7 +402,7 @@ function showValues(quietly) {
   shares = hourShares(state.dayparts, state.activeDaypart);
   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
   const isLongest = longestShown();
-  const shown = { needsEachPlace: isLongest, mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts: partsThatCount() } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
+  const shown = { needsEachPlace: isLongest, limitedKeys: state.places.filter((place) => place.range && countedJobOf(place)).map((place) => keyOf(countedJobOf(place))), mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts: partsThatCount() } : null, coloursMark: "", coloursOf: colourNumbersOf, keepsOld: true };
   shown.summits = showsSummits();
   // Before the map gets it: with the sliders of places in force it asks for the times of every place that a tile put away had lost.
   shown.places = placeRangesInForce().length ? { parts: partsThatCount(), list: [] } : null;
@@ -776,7 +777,7 @@ function renderStatus() {
     else if (!state.places.length) text = "Search or tap the map to choose a place";
     else if (open && isReady) { text = saysTapForTime() ? "Ready here · tap a spot for its time" : "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
     else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { heard = "Loading timetables"; text = heard + " · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
-    else if (open) {
+    else if (open && !regionMap.listProgress()) {
       // Two places on one tile share a calculation, so there can be fewer calculations than places.
       batchTotal = Math.max(batchTotal, open);
       const number = batchTotal - open + 1, secondsLeft = searchSeconds.length ? open * searchSeconds.reduce((sum, seconds) => sum + seconds, 0) / searchSeconds.length : 0;
@@ -1258,6 +1259,9 @@ async function showGuide(key) {
     for (let turn = 0; turn < 40 && !isOver() && state.selection && isCoordinates(element("selectionName").textContent); turn++) await pause(200);
     // What is worked out for the tapped spot alone (another day, the way back) stands there before the example counts as ready.
     for (let turn = 0; turn < 200 && !isOver() && guide.tap && guide.point && /calculating|Working out|follows? (when|in a)/.test(document.querySelector(guide.point)?.textContent || ""); turn++) await pause(200);
+    // Some lines need each place's own times, and those follow the view.
+    for (let turn = 0; turn < 300 && !isOver() && guide.tap && guide.point && !document.querySelector(guide.point)?.checkVisibility() && regionMap.timesComing(); turn++) await pause(200);
+    for (let turn = 0; turn < 10 && !isOver() && guide.tap && guide.point && !document.querySelector(guide.point)?.checkVisibility(); turn++) await pause(200);
     if (!isOver()) pointAt(guide.point);
   } catch (error) { console.error(error); if (!isOver()) showFinderNote("The example could not be loaded. Try again."); } finally { if (!isOver() && strip) { strip.isBusy = false; renderStrip(); } }
 }
@@ -1566,7 +1570,7 @@ function valueLines(tile, detailed, orShown = !detailed) {
   if (value !== value && tiles.hasNoStop(tile) && Number.isNaN(regionMap.finalValueAt(tile))) lines.push(main + "No stop within reach on foot.</b>");
   else lines.push((orShown && value === value && (orShown === "whole" || regionMap.isStandIn(tile)) ? "about " : "") + main + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nowPart() ? ", " + nowPart().name : hoursAreOwn() ? ", your own hours" : nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
-  if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
+  if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed) && counted.every((job) => regionMap.knowsTime(keyOf(job), tile, orShown))) {
     const fairness = fairnessAt(tile, counted, orShown), parts = partsThatCount(), each = counted.map((job) => ({ job, minutes: regionMap.timeAt(keyOf(job), tile, parts, orShown) }));
     // Compared, the places keep the order of the list, so that two cards can be read side by side.
     if (!isComparing()) each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
@@ -2280,6 +2284,7 @@ function showTooltip(latitude, longitude, x, y, aboveFinger) {
   if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
   const index = tiles.at(latitude, longitude); hearTile(index, x);
   mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
+  if (!aboveFinger) regionMap.point(index);
   if (index < 0) { tooltip.hidden = true; return; }
   markLegend(index, true); sawTimeOf(index);
   const lines = ["<span class=\"quietText\" translate=\"no\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index, false, aboveFinger ? "whole" : true)];
@@ -2917,7 +2922,7 @@ async function start() {
   mapView = createMapView("map", {
     onSelect: (latitude, longitude, byRestingFinger, byFinger) => { if (tiles && !(byFinger && comesCloser(latitude, longitude))) selectTapped(...(byRestingFinger ? landUnderFinger(latitude, longitude) : [latitude, longitude])); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
-    onPointLeft: () => { element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
+    onPointLeft: () => { if (regionMap) regionMap.point(-1); element("tooltip").hidden = true; markLegend(state.selection ? state.selection.tile : -1); mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderFilterValue(); renderStatus(); renderSources(); keepView(); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
@@ -2976,6 +2981,8 @@ async function start() {
       if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "waits") { renderSelection(); return; }
+      if (what === "times") { longestAtGood.movedAt = -1; renderFront(); renderPlaceRanges(); renderLongestAtGood(); return; }
+      if (what === "pointed") { if (tooltipAt && !tooltipAt[4] && !element("tooltip").hidden) showTooltip(...tooltipAt); return; }        // the times of the single places have come for the tile under the mouse
       if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
       if (what === "values" || what === "done") { showValuesSoon(); }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }

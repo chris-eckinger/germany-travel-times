@@ -159,6 +159,11 @@ export const settings = {
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
   storageWorkerIdleMillisecondsBeforeRelease: 4000,
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
+  // From so many places on, what is in view is calculated for all of them in one pass; each place by itself follows quietly. On phones a helper takes so many places at once: more of them would need more memory. Three places go at once, or the third would need a round of its own.
+  // With two places the gain was 12 to 17 % on phones, and the first colours of a visit came two seconds later: they keep the way of one place after the other.
+  // Laptops: from so many places on, one search looks for all of them at once after the first one's colours. With two it gains hardly anything.
+  placesInOneSearch: 3,
+  placesInOnePass: 5, placesInOnePassOnPhones: 3, placesPerJobOnPhones: 2,
   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
