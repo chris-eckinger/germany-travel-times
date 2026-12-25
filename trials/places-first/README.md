@@ -55,3 +55,21 @@ On the two other branches, phone size, 6 places, slow line, one run each:
 - With the trial "ahead" on, 3 places and a slow line, on the interface and the redesign branch: no search and no work for the other direction before the map is complete, and it does come afterwards.
 - `ahead_check.js` on the redesign branch with the repair, laptop, 6 rounds of random changes: 19 of 19 passed, also with every line taken for slow.
 - Not tested: a real phone, Firefox, Safari, Friday to Sunday.
+
+## Afterwards: `needed-parts.patch`
+
+Found by the builder of the medium tiles. While work goes out in portions, parts of the map still waiting for theirs were taken for old ones, although the view needs them. One line in `look` ends that. The patch applies to `claude/equal-countries-ui` (76f732aa), `claude/redesign-trial` (9d7d278e) and `claude/research-walks-tiles` (9f5465e1); `claude/always-on-tiles` has the line since acdc7fec.
+
+Slow line, "from the places", usual limits, one run each, before → after. "Attempts": how often the page tried to make a needed, unfinished part small.
+
+| Size, places | Attempts | Highest memory, MB | Complete, s |
+|---|---|---|---|
+| Phone, 3 | 124 → 0 | 907 → 914 | 63.2 → 63.7 |
+| Phone, 6 | 80,217 → 0 | 1909 → 1501 | 101.3 → 93.5 |
+| Laptop, 6 | 0 → 0 | 1382 → 1392 | 84.4 → 85.9 |
+| Laptop, 12 | 104,202 → 0 | 2259 → 2011 | 119.6 → 119.2 |
+
+- No needed part was let go of altogether in these runs, with or without the line. With much smaller limits (20 MB) the builder of the medium tiles saw 16.
+- "Arrive by" on the redesign branch, 3 places at phone size and 6 at laptop size: no attempts either way.
+- Values of three places with the line: identical (851 parts).
+- Measured on the interface branch at 7c1e6d0f. Not run with the new walks of 76f732aa.
