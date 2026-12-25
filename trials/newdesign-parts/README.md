@@ -6,7 +6,7 @@
 
     git fetch origin claude/ideas-astro-physics claude/research-regions
     git merge b1f418e5                                      # only the five commits below, none of the ideas and trials of this branch
-    git checkout c231507c -- trials/nearest-city      # the minutes to the nearest city, 9 MB; pack_all.sh needs them
+    git checkout 45cab763 -- trials/nearest-city      # the minutes to the nearest city, 9 MB; pack_all.sh needs them
     bash prototype/pack_all.sh …                      # packs the page; without trials/nearest-city it leaves the minutes out
 
 | Commit | Part |
