@@ -84,7 +84,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .segments button:last-child { border-right: 0; }
 .segments button.on { background: var(--accent); color: #fff; }
 
-/* The list of towns. */
 #hearRow { margin-top: 8px; } #hearRow label { font-size: 13px; white-space: nowrap; } #hearVolume { width: 110px; vertical-align: middle; accent-color: var(--ink); } #hearHint { margin-top: 4px; } #hearHint:empty { display: none; }
   #hearTest.on { background: var(--accent); color: #fff; }
 #hearLine { margin-top: 8px; min-height: 26px; line-height: 26px; font-size: 13.5px; color: var(--ink2); } #hearLine .hearTime { color: var(--ink); font-weight: 600; }
@@ -92,12 +91,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .hearKind { white-space: nowrap; opacity: 0.55; transition: opacity 0.12s; } .hearKind.lit { opacity: 1; color: var(--ink); } .hearDots { display: inline-flex; gap: 3px; align-items: center; margin-right: 5px; vertical-align: middle; }
 .hearDot { box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--accent); border-radius: 50%; } .hearDot.deep { width: 16px; height: 16px; } .hearDot.high { width: 7px; height: 7px; } .hearDot.lit { background: var(--accent); }
 body.hidesHeard #tooltip { visibility: hidden; } body.hidesHeard #walkBox span { opacity: 0; }
-#townListRow { margin-top: 8px; } #townListBox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-#townListTable { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; }
-#townListTable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-#townListTable :is(td, th) { padding: 4px 4px; text-align: right; vertical-align: top; font-weight: 400; } #townListTable :is(td, th):first-child { text-align: left; padding-left: 6px; overflow-wrap: anywhere; }
-#townListTable th:nth-child(1) { width: 29%; } #townListTable th:nth-child(2) { width: 30%; } #townListTable th:nth-child(3) { width: 17%; }
-#townListTable thead th { position: sticky; top: 0; background: var(--page); color: var(--muted); font-size: 11.5px; line-height: 1.25; vertical-align: bottom; box-shadow: 0 1px 0 var(--border); } #townListTable tbody tr + tr > * { border-top: 1px solid var(--grid); } #townListTable small { color: var(--muted); font-size: 11px; }
 
 .calculationRow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; padding: 3px 0; }
 .calculationRow .seconds { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -200,8 +193,8 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .rangeTrack.isOff { opacity: 0.5; cursor: default; }
 .rangeTrack input:not([data-set])::-webkit-slider-thumb { visibility: hidden; }
 .rangeTrack input:not([data-set])::-moz-range-thumb { visibility: hidden; }
-#residentsRow, #townRow, #nearRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
-#residentsTrack, #townTrack, #nearTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
+#residentsRow, #townRow, #nearRow, #cityRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 8px 0 6px; font-size: 13px; }
+#residentsTrack, #townTrack, #nearTrack, #cityTrack { flex: 1 0 100%; --track: linear-gradient(to right, #f1efe9, #55534d); }
 #filterValue { min-width: 92px; text-align: right; white-space: nowrap; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 #filterTrack { order: 3; flex: 1 0 100%; }
@@ -266,7 +259,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 #filterTrack { background: var(--outside), linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 /* What does nothing before the first place. */
-body.noPlaces :is(#showSection, #residentsSection, #townSection, #legend .filterRow) { display: none; }
+body.noPlaces :is(#showSection, #residentsSection, #townSection, #filterGuide, #legend .filterRow) { display: none; }
 
 #aboutFold > summary { display: none; }
 #aboutFold > summary { cursor: pointer; font-size: 13px; font-weight: 600; padding: 10px 0; }
@@ -437,7 +430,7 @@ body.takesAway :is(#legend, #selectionCard, #tooltip) { display: none !important
   #printSheet, #printSheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; filter: none !important; }
   #printSheet h1 { font-size: 15pt; margin: 0 0 1mm; }
   #printSheet p { margin: 0 0 2mm; }
-  #printSheet canvas { display: block; max-width: 100%; max-height: 70vh; margin: 2mm 0; }
+  #printSheet canvas { display: block; max-width: 100%; max-height: 60vh; margin: 2mm 0; }
   #printSheet #legend { position: static; width: 120mm; max-width: 100%; padding: 0; margin: 0 0 2mm; border: 0; box-shadow: none; background: none; color: #0b0b0b; break-inside: avoid; }
   #printSheet #legendNote { display: block; }
   #printSheet .sheetSmall { font-size: 8pt; color: #444; }
@@ -525,5 +518,4 @@ html.night :is(#whenRoll .middle, .hourButtons button.on, #whenDone, :is(#whenDa
 #togetherBox { margin: 0; } #togetherBox[hidden], #togetherBox [hidden] { display: none; }
 #togetherFold > summary { cursor: pointer; min-height: 24px; } #togetherFold.isEmpty > summary { list-style: none; cursor: default; color: var(--ink2); } #togetherWhy { margin-top: 2px; } #togetherSlot + br { display: none; }
 /* The distance belongs to the size above it. */
-#nearBox { padding-left: 12px; border-left: 3px solid var(--grid); }
 #nearTrack { --track: linear-gradient(to left, #f1efe9, #55534d); }

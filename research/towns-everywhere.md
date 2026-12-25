@@ -17,7 +17,7 @@
 
 With the small file another day takes 4 s (1 place), 15 s (3 places) and 53 to 60 s (49 places), the view included. "More to load" is the new file and its list (190 KB packed). The tests loaded 2.5 MB, and up to 10 MB with 49 places, because lists of tiles came along.
 
-The small file is made by `fit_summits.mjs` from the list of `town_points.mjs`, in the layout the page already reads (class "s"): 58,198 tiles for 59,286 towns. The values are the same as those of the normal tiles: 0 of 1,063 (one place) and 0 of 1,074 (three places) differ, compared where both were there. With 49 places this was not compared.
+The small file is made by `prototype/town_tiles.mjs` (at the time of these measurements by two older scripts), in the layout the page already reads (class "s"): 58,198 tiles for 59,286 towns. The values are the same as those of the normal tiles: 0 of 1,063 (one place) and 0 of 1,074 (three places) differ, compared where both were there. With 49 places this was not compared.
 
 Not tried: carrying the tiles' positions in the file, so that the lists of all 12.7 million tiles need not be unpacked. That probably takes most of the extra memory.
 
