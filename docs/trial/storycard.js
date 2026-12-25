@@ -1,6 +1,6 @@
-// The card of a chosen spot in the new design. In short: the time, one bar for each place, fairness. Behind "More" the four parts of one round trip, always open and the same for any
+// The card of a chosen spot. In short: the time, one bar for each place, fairness. Behind "More" the four parts of one round trip, always open and the same for any
 // number of places: the way here, the time here, the way back, other days. The single trips come from one search from the spot (spottrips.js), the other days from listweek.js.
-// Loaded with the new design only. page: what main.js hands over (storyParts); it is asked anew at every drawing.
+// page: what main.js hands over (storyParts); it is asked anew at every drawing.
 import { colourOf, minutesOfTile, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { shortStretch, tripsThatCount } from "./cardtimes.js";
 import { goodHours, hoursAreClear } from "./day_hours.js";
@@ -290,7 +290,7 @@ export function createStory(page) {
   }
 
   // ---- What is asked for, and when it is drawn anew
-  // Clock times first, then the way back, then what the trips are made of, then the other days, the trips with longer changes last. Without "More" only a long list with a chosen hour needs anything.
+  // Clock times first, then the way back, then what the trips are made of and beside it the other days, the trips with longer changes last. Without "More" only a long list with a chosen hour needs anything.
   const careful = (now) => (now.count > MOST_ROWS ? [] : [...(now.isFrom || !now.isArriving ? ["carefulThere"] : []), ...(now.count === 1 ? ["carefulBack"] : [])]);
   let wantedAt = -1, hasRest = false;
   function want(isOpen) {
@@ -299,7 +299,7 @@ export function createStory(page) {
     const needs = !now || !now.count ? [] : isOpen ? ["there", "back", "followed"] : isMany && now.isHourly ? ["there"] : [];
     if (tile !== wantedAt) { wantedAt = tile; hasRest = false; }
     map.spotTrips.want(needs.length ? { tile, needs: hasRest && isOpen ? [...needs, ...careful(now)] : needs } : null);
-    const wantsDays = isOpen && needs.length > 0 && !isHeld && needs.every(settled), places = now && now.people.map(({ key, weight }) => ({ key, weight }));
+    const wantsDays = isOpen && needs.length > 0 && !isHeld && needs.every((need) => need === "followed" || settled(need)), places = now && now.people.map(({ key, weight }) => ({ key, weight }));
     if (wantsDays) map.listWeek.want({ tile, jobs: days.map(({ key }) => ({ ...now.jobs[0], kindOfDay: key })), places }); else if (!isOpen || !needs.length) map.listWeek.want(null);
     if (wantsDays && !hasRest && days.every(({ key }) => map.listWeek.stateOf(key) !== "coming")) { hasRest = true; map.spotTrips.want({ tile, needs: [...needs, ...careful(now)] }); }
     load.hidden = !(isOpen && isHeld);

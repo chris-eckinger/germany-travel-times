@@ -1,8 +1,8 @@
-// The trip picker of the new page (web/newpicker.js):   node checks/site/newpicker_check.js <site folder> [chromium|firefox|webkit] [phone|laptop] [swings, usually 30]
+// The trip picker of the new page (web/newpicker.js):   node checks/site/newpicker_check.js <site folder> [chromium|firefox|webkit] [phone|laptop] [swings, usually 30] [page, such as trial/]
 // Above all the row of hours: wherever a swing ends, the hour in its middle, the sentence and the hours the map counts have to be the same, also on a busy page and when a swing is caught halfway.
-const playwright = require("playwright"), { address, serve } = require("./serve.js"), [, , site, engine = "chromium", only = "", swings = "30"] = process.argv;
+const playwright = require("playwright"), { address, serve } = require("./serve.js"), [, , site, engine = "chromium", only = "", swings = "30", start = ""] = process.argv;
 let failed = 0, count = 0; const check = (what, isGood, detail) => { count++; if (!isGood) { failed++; console.log("FAILED  " + what + ": " + JSON.stringify(detail)); } else console.log("ok      " + what); };
-const KEY = "travel-times-trial-v1", BERLIN = { identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] }, ON = "#trials=1&newdesign=on";
+const KEY = "travel-times-trial-v1", BERLIN = { identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] };
 let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * below); };
 (async () => {
   const server = await serve(site), browser = await playwright[engine].launch(), errors = [];
@@ -20,8 +20,8 @@ let seed = 7; const random = (below) => { seed = (seed * 1103515245 + 12345) % 2
   const open = async (size, kept) => {
     const context = await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true, ...(engine === "firefox" ? {} : { isMobile: true }) } : { viewport: { width: 1366, height: 900 } }), tab = await context.newPage(); tab.on("pageerror", (error) => errors.push(error.message));
     await context.route((url) => !address.includes(url.hostname), (route) => route.abort());
-    await tab.goto(address); await ready(tab); await tab.evaluate(([key, kept]) => localStorage.setItem(key, JSON.stringify(kept)), [KEY, kept]); await tab.goto("about:blank"); await tab.goto(address + ON); await ready(tab); await settled(tab);
-    await tab.evaluate(() => { const close = document.getElementById("trialStripClose"); if (close) close.click(); }); await tab.locator('[aria-controls="nd-when"]').first().click(); await tab.waitForTimeout(500); return tab;
+    await tab.goto(address + start); await ready(tab); await tab.evaluate(([key, kept]) => localStorage.setItem(key, JSON.stringify(kept)), [KEY, kept]); await tab.goto("about:blank"); await tab.goto(address + start); await ready(tab); await settled(tab);
+    await tab.locator('[aria-controls="nd-when"]').first().click(); await tab.waitForTimeout(500); return tab;
   };
   const press = async (tab, group, name) => { await tab.locator("." + group + " button", { hasText: name }).click(); await settled(tab); return look(tab); }, icon = async (tab, name) => { await tab.locator('.whenPresets button[aria-label="' + name + '"]').click(); await settled(tab); return look(tab); };
   const swing = (tab, by) => tab.evaluate((by) => { const roll = document.querySelector(".whenRoll"); roll.scrollBy({ left: by * roll.clientWidth / 9, behavior: "smooth" }); }, by), finish = async (tab) => { await rests(tab); await settled(tab); return look(tab); };

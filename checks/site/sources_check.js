@@ -7,7 +7,7 @@ const check = (name, passed, detail) => { count++; if (!passed) failed++; consol
 const VIEWS = [
   ["Kassel", [9.48, 51.31], 9, ["DELFI"], ["ODbL", "Rejseplan"]], ["Copenhagen and Malmö", [12.75, 55.65], 9, ["Rejseplan", "Trafiklab"], ["DELFI", "ODbL"]], ["Riga", [24.1, 56.95], 9, ["ATD"], ["DELFI"]],
   ["Marseille", [5.4, 43.35], 9, ["data.gouv.fr", "ODbL"], ["Mobility", "DELFI"]], ["Paris", [2.35, 48.86], 9, ["ODbL", "IDFM", "Mobility Data Licence"], ["TCL"]], ["Lyon", [4.85, 45.75], 9, ["ODbL", "TCL", "Mobility Data Licence"], ["IDFM"]],
-  ["London", [-0.1, 51.5], 9, ["Network Rail"], ["DELFI"]], ["Oslo", [10.75, 59.9], 9, ["Entur"], ["DELFI"]], ["Reykjavík", [-21.9, 64.1], 9, ["ASHB"], ["DELFI"]], ["Aachen", [6.08, 50.77], 9, ["DELFI", "others"], ["ODbL"]], ["Europe", [9, 52], 4, ["ODbL", "IDFM", "TCL", "Mobility Data Licence"], []],
+  ["London", [-0.1, 51.5], 9, ["Network Rail"], ["DELFI"]], ["Oslo", [10.75, 59.9], 9, ["Entur"], ["DELFI"]], ["Reykjavík", [-21.9, 64.1], 9, ["ASHB"], ["DELFI"]], ["Aachen", [6.08, 50.77], 9, ["DELFI", "OVapi", "SNCB"], ["ODbL"]], ["Europe", [9, 52], 4, ["ODbL", "IDFM", "TCL", "Mobility Data Licence"], []],
 ];
 (async () => {
   const server = await serve(folder), browser = await playwright.chromium.launch();
@@ -21,7 +21,7 @@ const VIEWS = [
       const seen = await tab.evaluate(async ([center, zoom]) => { const { map } = germanyTravelTimes; const moved = new Promise((done) => map.once("moveend", done)); map.jumpTo({ center, zoom }); await moved; await new Promise((done) => setTimeout(done, 150));
         const line = document.getElementById("legendSources"), credits = document.getElementById("legendCredits"), box = credits.getBoundingClientRect(); return { rows: Math.round(box.height / parseFloat(getComputedStyle(credits).lineHeight)), text: line.textContent, height: Math.round(box.height), isCut: line.scrollWidth > line.clientWidth, isInline: line.classList.contains("isLong"), links: line.querySelectorAll("a").length, legend: Math.round(document.getElementById("legend").getBoundingClientRect().height) }; }, [center, zoom]);
       heights.add(seen.legend);
-      check(`${width}, ${name}`, wanted.every((one) => seen.text.includes(one)) && !unwanted.some((one) => seen.text.includes(one)) && !(seen.isCut && !seen.isInline) && (seen.rows <= 2 || (width !== 390 && seen.text.includes("Mobility"))), `${seen.text} [${seen.rows} lines, ${seen.height} px, ${seen.links} links]`);
+      check(`${width}, ${name}`, wanted.every((one) => seen.text.includes(one)) && !unwanted.some((one) => seen.text.includes(one)) && !(seen.isCut && !seen.isInline) && (seen.rows <= (width === 320 ? 3 : 2) || (width !== 390 && seen.text.includes("Mobility"))), `${seen.text} [${seen.rows} lines, ${seen.height} px, ${seen.links} links]`);
       if (pictures && (name === "Paris" || name === "Europe" || name === "Aachen")) await tab.locator("#legend").screenshot({ path: path.join(pictures, `${width}-${name}.png`) });
     }
     check(width + ": the height of the legend", heights.size === 1 || width !== 390, [...heights].join(", "));

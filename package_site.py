@@ -164,7 +164,7 @@ def copy_page(site_folder):
         text = open(path, encoding="utf-8").read()
         text = re.sub(r'(from\s+"\./[A-Za-z-]+\.js)"', r'\1?v=' + stamp + '"', text)
         text = re.sub(r'(new URL\("(?:worker|storageworker)\.js)"', r'\1?v=' + stamp + '"', text)
-        text = re.sub(r'((?:src|href)="(?:main\.js|style\.css|notice\.css))"', r'\1?v=' + stamp + '"', text)
+        text = re.sub(r'((?:src|href)="(?:main\.js|style\.css|newdesign\.css|notice\.css))"', r'\1?v=' + stamp + '"', text)
         open(path, "w", encoding="utf-8").write(text)
 
 

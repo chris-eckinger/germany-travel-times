@@ -306,6 +306,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       clearTimeout(idleTimer); state.waitingSearches = 0; lookAtList(); return;
     }
     if (!isFront()) lists.giveUp(); else lists.stopOutdated();
+    if (isQuietPart() && aside.hasWork()) { lookInFront(); if (isQuietPart()) { isHeldForAside = true; pauseTogether(); aside.step(); } return; }
     if (together) {
       if (together.ones.every((one) => target.has(one.key))) return;
       // Only some of them count now (one place alone, or one taken out): it goes on with those. What the others have brought stays.
@@ -381,6 +382,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (!isLacking) return;
     pauseTogether(); lists.look();
   }
+  // The view is finished and only the single places still follow, quietly: what the visitor asks about the tapped spot goes first (aside.js), and they go on after it.
+  let isHeldForAside = false;
+  const isQuietPart = () => state.isDone && isFront() && !lists.describe() && (!state.searching || Boolean(together));
   // What it has handed over stays; the preparation of the places stays with the search. So it goes on later where it was.
   function pauseTogether() {
     if (!together) return;
@@ -600,8 +604,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const aside = createAside({
     searches, newSearch, findKept: (one, letGo) => findKept(one, letGo), viewOf, partsFor: (chunk) => partsFor(chunk), isAtHand: (one, chunk) => isAtHand(one, chunk), orderOf: (station) => order[station], lateParts: () => [...lateParts],
     chunkOfTile: (tile) => { const place = tile >= 0 ? placeOf(tile) : null; return place && partOfStation && knowsStops(place.chunk) ? place.chunk : null; },
-    mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting() || isPreparing()) && !isLong() && !spotTrips.isBusy(),
+    mayStart: () => state.isDone && !state.failure && !isLong() && (isQuietPart() || !state.waitingSearches && (!state.searching || isResting() || isPreparing())) && !spotTrips.isBusy(),
     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
+    onRest: () => { if (!isHeldForAside) return; isHeldForAside = false; if (isPhone) aside.end(); setTimeout(searchNext, 0); },      // on a phone never two engines for long
   });
   // The other days of one spot for a long list. Its search stands beside the others under a name of its own and is not kept.
   const evaluations = new Map();
@@ -610,12 +615,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const mayStartBeside = () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting() || isPreparing()) && (!lists.describe() || !isPhone && lists.describe().tile !== undefined);      // on a computer beside the hours of the tapped spot, on a phone after them
   const forListWeek = {
     searches, newSpot: (job) => newSearch({ ...job, key: "spot|" + job.tile + "|" + job.direction }), dropSpot: (one) => { if (searches.get(one.key) === one) dropSearch(one); }, askAccess: (one) => askAccess(one), viewOf, accessFor: (one) => accessFor(one), partOf: (station) => partOfStation[station], numberInPart: (station) => numberInPart[station], lateParts: () => [...lateParts],
-    mayStart: () => mayStartBeside() && !spotTrips.isBusy(),
+    mayStart: () => mayStartBeside() && spotTrips.leavesRoom(),
     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => { onChange("waits"); if (!listWeek.now()) setTimeout(() => spotTrips.step()); },
     evaluate: (one, rows, own, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, own, profile, request: one.identifier }, [profile.bytes.buffer]); }).then(({ minutes }) => minutes),
   };
   // The single trips of the tapped spot for any number of places (spottrips.js), loaded when a card asks for them.
-  let spotTrips = { want(next) { spotWanted = next; if (next && !spotLoading) spotLoading = import("./spottrips.js").then(({ createSpotTrips }) => { spotTrips = createSpotTrips(forSpotTrips); spotTrips.want(spotWanted); onChange("waits"); }).catch(() => { spotLoading = null; }); }, step() {}, allow() {}, times: [], tripsOf: () => null, hoursOf: () => null, spentOf: () => null, ridesOf: () => null, sharedRides: () => [], isBusy: () => false, isWanted: () => false, stateOf: () => "coming" }, spotWanted = null, spotLoading = null;
+  let spotTrips = { want(next) { spotWanted = next; if (next && !spotLoading) spotLoading = import("./spottrips.js").then(({ createSpotTrips }) => { spotTrips = createSpotTrips(forSpotTrips); spotTrips.want(spotWanted); onChange("waits"); }).catch(() => { spotLoading = null; }); }, step() {}, allow() {}, times: [], tripsOf: () => null, hoursOf: () => null, spentOf: () => null, ridesOf: () => null, sharedRides: () => [], isBusy: () => false, leavesRoom: () => !spotWanted, isWanted: () => false, stateOf: () => "coming" }, spotWanted = null, spotLoading = null;
   let lent = null; const restSearch = () => { clearTimeout(idleTimer); if (search && !state.searching) idleTimer = setTimeout(endSearch, limits.idleMilliseconds); };
   const forSpotTrips = {
     ...forListWeek, target: () => target, newSpot: (job) => newSearch({ ...job, key: "trips|" + job.tile + "|" + job.direction }), isMetered, tripsAtHand: (key, tile) => askOfTile("trips", key, tile),
@@ -625,7 +630,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (!search || state.searching || searchFor !== viewOf(job) || lists.describe()) return null; clearTimeout(idleTimer);
       const own = lent = { identifier, onLost, postMessage: (message) => search.postMessage(message), listen(take) { own.take = take; }, stop() { if (lent === own) { lent = null; if (search) search.postMessage({ type: "stop", identifier }); restSearch(); } }, done() { if (lent === own) { lent = null; restSearch(); } } }; return own;
     },
-    mayStart: () => mayStartBeside() && !aside.isRunning() && !listWeek.now(), isLong, onChange: () => { onChange("waits"); if (!spotTrips.isBusy()) setTimeout(() => { aside.step(); listWeek.step(); }); },
+    mayStart: () => mayStartBeside() && !aside.isRunning() && !listWeek.now(), mayGoOn: mayStartBeside, isLong, onChange: () => { onChange("waits"); if (spotTrips.leavesRoom()) setTimeout(() => { aside.step(); listWeek.step(); }); },
     evaluate: (one, rows, own, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, own, profile, request: one.identifier }); }),
   };
   const accessFor = ({ access }) => ({ stations: access.stations.map((station) => order[station]), seconds: access.seconds });
@@ -1393,7 +1398,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function sizeOf(tile) { if (!townAreas) return undefined; const [latitude, longitude] = tiles.point(tile); return townAreas.sizesAt([latitude], [longitude])[0]; }
   function passesTown(tile) { if (!shown.towns || state.townsFailed) return true; if (!townAreas) { askForTowns(); return false; } const size = sizeOf(tile); return size >= shown.towns.from && size <= shown.towns.to; }
   // ---- size of the town ------------------------------------------------------------------------------------------------
-  // The filter "Near a city of", its size. The filter shown.towns = { from, to } lets a tile pass whose town reaches so many steps (townSizes in settings.js), from <= steps <= to; open country has 0. Which town that is, and as
+  // The filter "Size of the town". The filter shown.towns = { from, to } lets a tile pass whose town reaches so many steps (townSizes in settings.js), from <= steps <= to; open country has 0. Which town that is, and as
   // which city it counts, follows from the circles of the towns (townareas.js), loaded with the first use; until then as with the residents nearby.
   let townAreas = null, townsLoading = null;
   function askForTowns() {
@@ -1414,25 +1419,31 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // Its minutes by public transport. The filter shown.near = { bands, sizes, from, to } lets a tile pass from which the nearest city of these sizes (their numbers in townSizes.bands) is so many steps of five minutes away:
   // 0 for up to 5 minutes ... 24 for more than 120 or no connection; of several sizes the quickest counts. The steps come from files of their own (prototype/near_city_files.mjs), only
   // those of the sizes chosen and of the regions in view; until then as with the residents nearby.
-  let nearLoading = null; const nearFiles = new Map();
-  const loadNear = () => nearLoading || (nearLoading = downloadJson(folder + "nearcity.json").then((found) => { if (found.bands.join() !== townSizes.bands.join()) throw new Error("The minutes to a city were worked out for other sizes"); return found; }));
+  // For "this size or any larger one" nearcity.json names in "open" which lists to load, some of them made ready for it, so that it takes few files.
+  let nearLoading = null, nearIndex = null; const nearFiles = new Map();
+  const loadNear = () => nearLoading || (nearLoading = downloadJson(folder + "nearcity.json").then((found) => { if (found.bands.join() !== townSizes.bands.join()) throw new Error("The minutes to a city were worked out for other sizes"); return nearIndex = found; }));
   async function loadNearOf(chunk, band) {
     const { far, files, ofRegion } = await loadNear(), file = level === 7 && chunk.name === "a" ? far[band] : files[band][ofRegion[chunk.region]];
     if (!nearFiles.has(file)) nearFiles.set(file, fetchDataFile(folder + file).then(readContainerDirectory));
     const found = await unpackStream(await nearFiles.get(file), chunk.region + chunk.name); if (found.length !== chunk.geometry.count) throw new Error("The minutes to a city do not belong to these tiles");
     chunk.nearByBand[band] = found; chunk.coloursFor = ""; sorted = null;
   }
+  const tellNear = () => { if (!stepsTimer) stepsTimer = setTimeout(() => { stepsTimer = 0; onChange("tiles"); }, 60); };
+  function nearFails(error) { if (!state.nearFailed) { state.nearFailed = true; console.warn(String(error)); nearLoading = null; nearFiles.clear(); for (const one of everyChunk()) one.coloursFor = ""; sorted = null; } tellNear(); }
+  let isAskingNear = false;
   // The steps of a chunk's tiles for the sizes chosen, or null while they are on their way.
   function nearOf(chunk) {
     if (state.nearFailed || !shown.near || !chunk.geometry || chunk.name === "s") return null;
     const { bands, sizes } = shown.near, mark = bands.join() + (state.townsFailed ? "" : "/" + sizes.from + "-" + sizes.to); if (chunk.nearFor === mark) return chunk.near; if (!chunk.nearByBand) { chunk.nearByBand = []; chunk.nearAsked = new Set(); }
-    for (const band of bands) if (!chunk.nearByBand[band] && !chunk.nearAsked.has(band)) {
-      chunk.nearAsked.add(band); const tell = () => { if (!stepsTimer) stepsTimer = setTimeout(() => { stepsTimer = 0; onChange("tiles"); }, 60); };
-      loadNearOf(chunk, band).then(tell, (error) => { chunk.nearAsked.delete(band); if (!state.nearFailed) { state.nearFailed = true; console.warn(String(error)); nearLoading = null; nearFiles.clear(); for (const one of everyChunk()) one.coloursFor = ""; sorted = null; } tell(); });
+    if (!nearIndex) { if (!isAskingNear) { isAskingNear = true; loadNear().then(tellNear, nearFails).finally(() => { isAskingNear = false; }); } return null; }
+    const lists = bands[bands.length - 1] === townSizes.bands.length - 1 && nearIndex.open ? nearIndex.open[bands[0]] : bands;
+    for (const band of lists) if (!chunk.nearByBand[band] && !chunk.nearAsked.has(band)) {
+      chunk.nearAsked.add(band);
+      loadNearOf(chunk, band).then(tellNear, (error) => { chunk.nearAsked.delete(band); nearFails(error); });
     }
-    if (!bands.every((band) => chunk.nearByBand[band])) return null;
+    if (!lists.every((band) => chunk.nearByBand[band])) return null;
     const inTown = state.townsFailed ? null : sizesOf(chunk); if (!inTown && !state.townsFailed) return null;
-    const least = chunk.nearByBand[bands[0]].slice(); if (bands.length > 1) { for (const band of bands.slice(1)) { const other = chunk.nearByBand[band]; for (let tile = 0; tile < least.length; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; } }
+    const least = chunk.nearByBand[lists[0]].slice(); if (lists.length > 1) { for (const band of lists.slice(1)) { const other = chunk.nearByBand[band]; for (let tile = 0; tile < least.length; tile++) if (other[tile] < least[tile]) least[tile] = other[tile]; } }
     // The minutes lead to the inner part of a city. All that counts as the city itself is no way from it, so that a longer time never shows less.
     if (inTown) for (let tile = 0; tile < least.length; tile++) if (inTown[tile] >= sizes.from && inTown[tile] <= sizes.to) least[tile] = 0;
     chunk.nearFor = mark; return chunk.near = least;
@@ -1737,7 +1748,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     knowsTime(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return Boolean(place) && (place.chunk.minutes.has(key) || Boolean(place.chunk.one && place.chunk.one.of.has(key)) || Boolean(lists.hoursAt(key, tile))); },
     keepOneTime(parts) { oneTimeFor = parts; },
     waitsAt, endWalksAt, tracingOf, isLong, bringExample, setTime, timeIs: () => timeIs, longestNearBest,
-    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, wantAside: (tile, jobs) => { if (jobs.length) stopPreparing(); aside.want(tile, jobs); }, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, get spotTrips() { return { ...spotTrips, want: (next) => { if (next) stopPreparing(); spotTrips.want(next); } }; }, get listWeek() { return { ...listWeek, want: (next) => { isListWeekWanted = Boolean(next); if (next) stopPreparing(); listWeek.want(next); } }; },
+    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, wantAside: (tile, jobs) => { if (jobs.length) stopPreparing(); aside.want(tile, jobs); if (isQuietPart() && aside.hasWork()) searchNext(); }, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, get spotTrips() { return { ...spotTrips, want: (next) => { if (next) stopPreparing(); spotTrips.want(next); } }; }, get listWeek() { return { ...listWeek, want: (next) => { isListWeekWanted = Boolean(next); if (next) stopPreparing(); listWeek.want(next); } }; },
     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },

@@ -1,5 +1,5 @@
-// Trial "newdesign": the trip picker of the new page, as in the agreed model. Tabs Leave at and Arrive by, "Now", the kind of day, one row of hours to turn, one slider for the time
-// range, parts of the day as signs, single hours. It takes and gives the same as tripPicker of when.js and changes nothing by itself.
+// The trip picker. Tabs Leave at and Arrive by, "Now", the kind of day, one row of hours to turn, one slider for the time
+// range, parts of the day as signs, single hours. It changes nothing by itself.
 import { START_HOURS, WHEN_DAYPARTS, aroundOf, hoursAround, hoursInLine, sameHours, stretchesOf, whenInWords } from "./when.js";
 const HOURS = 24, WHOLE = 12, clock = (hour) => (hour % HOURS) + ":00", lastMinute = ({ from, length }) => (from + length - 1) % HOURS + ":59";
 const DAY_WORDS = { weekday: "Monday to Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
@@ -93,13 +93,13 @@ export function tripPicker(box, acts) {
   range.oninput = (event) => { event.stopPropagation(); const around = aroundNow(), all = stretchesOf(view.hours); if (around) kept = around.middle; else if (all.length) kept = (all[0].from + Math.floor((all[0].length - 1) / 2)) % HOURS; isPushed = true; sheet.classList.add("isTurning"); soon.hidden = true; acts.move(hoursAround(kept, SPREADS[Number(range.value)])); };
   range.onchange = () => { isPushed = false; sheet.classList.remove("isTurning"); acts.rest(); }; for (const end of ["pointerup", "pointercancel", "blur"]) range.addEventListener(end, () => { if (isPushed) setTimeout(() => { if (isPushed) range.onchange(); }, 50); });
   const presetOnes = PRESETS.map(({ name, hours }, at) => { const one = withIcon(button(name), at); one.onclick = () => { more.hidden = true; choose([...hours]); }; presets.append(one); return { one, hours }; }), moreButton = withIcon(button("Single hours"), 5); presets.append(moreButton); moreButton.classList.add("whenMoreButton"); 
-  moreButton.onclick = () => { more.hidden = !more.hidden; draw(view); if (!more.hidden) sheet.scrollTop = 9999; };
+  moreButton.onclick = () => { more.hidden = !more.hidden; draw(view); if (!more.hidden) { sheet.scrollTop = 9999; if (acts.stays()) more.scrollIntoView({ block: "nearest" }); } };
   for (let hour = 0; hour < HOURS; hour++) { const one = button(String(hour).padStart(2, "0")); one.title = clock(hour) + " to " + lastMinute({ from: hour, length: 1 }); one.setAttribute("aria-label", one.title); one.onclick = () => choose(view.hours.includes(hour) ? view.hours.filter((other) => other !== hour) : [...view.hours, hour]); grid.append(one); }
   more.append(make("div", "note", "Single hours, also with gaps:"), grid);
   turn.append(dial.box, spreads); foot.append(notes, done); sheet.append(top, soon, days, turn, presets, more, foot); box.append(sheet);
 
   sheet.dataset.place = "inside";
-  function toggle(isWanted, keepsFocus) { if (isOpen === isWanted) return; isOpen = isWanted; sheet.hidden = !isOpen; soon.hidden = true; if (!isOpen) more.hidden = true; acts.toggled(); if (view) goThere(); if (!keepsFocus && isOpen) (tabs.querySelector(".on") || tabs.firstChild).focus({ preventScroll: true }); }
+  function toggle(isWanted, keepsFocus) { if (!isWanted && acts.stays()) { if (!more.hidden) { more.hidden = true; draw(view); moreButton.focus({ preventScroll: true }); } return; } if (isOpen === isWanted) return; isOpen = isWanted; sheet.hidden = !isOpen; soon.hidden = true; if (!isOpen) more.hidden = true; acts.toggled(); if (view) goThere(); if (!keepsFocus && isOpen) (tabs.querySelector(".on") || tabs.firstChild).focus({ preventScroll: true }); }
   done.onclick = () => toggle(false); sheet.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); toggle(false); } }); new ResizeObserver(() => { if (view && isOpen) goThere(); }).observe(dial.box);
   function draw(next) {
     view = next; const { hours, kindOfDay, isNow, isOwn, isArriving } = view, around = aroundNow(), all = stretchesOf(hours), isTurned = isTurning(); if (around) kept = around.middle; if (isTurned && hours.length) lastHours = [...hours];

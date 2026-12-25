@@ -1,4 +1,4 @@
-// Trial "newdesign", the line "Where from?": the places with the name of their list on top, all lists behind it, and saving one, everything inside the panel (drawing: part 2 of the design page).
+// The line "Where from?": the places with the name of their list on top, all lists behind it, and saving one, everything inside the panel (drawing: part 2 of the design page).
 // page.lists: what main.js lends (designLists). A tap on a place's name shows it alone; its weight opens name, weight and "Show on the map".
 const make = (tag, className = "", text = "") => { const one = document.createElement(tag); if (className) one.className = className; if (text) one.textContent = text; return one; };
 const button = (text, act, className = "") => { const one = make("button", className, text); one.type = "button"; one.onclick = act; return one; };
@@ -12,11 +12,11 @@ const weightWords = (name, weight) => name + " counts " + (weight === 1 ? "like 
 export function createListPanel(page, { head, hint, above, placesList, removeAll, copyLink, close, addPlace, measure }) {
   const { state, lists } = page, box = make("div", "nd-who"), main = make("div", "nd-view"), all = make("div", "nd-view"), naming = make("div", "nd-view"), hinted = hint.textContent, places = () => (page.isExample() ? [] : state.places);
   let view = "", menuAt = -1, renameAt = -1, openPlace = null, scrolled = 0, taken = "";
-  const foot = (...inside) => { const row = make("div", "nd-end"); row.append(...inside); return row; }, back = () => button("‹ Back", () => { if (places().length) go(""); else close(); }, "nd-back"), done = () => button("Done", close, "nd-done");
+  const foot = (...inside) => { const row = make("div", "nd-end"); row.append(...inside); return row; }, back = () => button("‹ Back", () => { if (places().length) go(""); else close(); }, "nd-back"), done = () => button("Done", close, "nd-done nd-close");
 
   // ---- The places of the list
   const listName = named(make("b")), listCount = make("small"), listWords = make("span"), listButton = button("", () => go("lists"), "nd-list"); listWords.append(listName, listCount); listButton.append(listWords, make("em", "", "Lists ›"));
-  const bar = make("div", "nd-only"), chips = make("div", "nd-chips"), said = make("span"); bar.setAttribute("role", "status"); chips.append(button("+ Add a place", addPlace), removeAll, copyLink);
+  const bar = make("div", "nd-only"), chips = make("div", "nd-chips"), said = make("span"); bar.setAttribute("role", "status"); chips.append(button("+ Add a place", addPlace, "nd-addPlace"), removeAll, copyLink);
   main.append(...above, listButton, bar, placesList, chips, foot(said, done()));
   placesList.addEventListener("scroll", () => { if (placesList.childElementCount) scrolled = placesList.scrollTop; }, { passive: true });
   function drawBar() {
@@ -34,12 +34,12 @@ export function createListPanel(page, { head, hint, above, placesList, removeAll
       const place = own[at], name = row.querySelector('input[type="text"]'), weight = row.querySelector('input[type="number"]'), onMap = row.querySelector('[title="Show on the map"]'), remove = row.querySelector('[title="Remove"]'); if (!place || !name || !remove) return;
       const tap = named(button(place.name, () => { if (own.length > 1) lists.showAlone(lists.alone() === place ? null : place); else onMap.click(); }, "nd-name")), more = make("div", "nd-placeMore"), edit = button("", () => { openPlace = openPlace === place ? null : place; showMore(); }, "nd-weight"); row.place = place; tap.title = isSeveral ? "Show this place alone" : "Show on the map";
       const stepper = make("span", "nd-steps"), meaning = make("p"), step = (by) => { const now = place.weight; weight.value = String(by > 0 ? now < 0.5 ? 0.5 : now < 1 ? 1 : Math.floor(now) + 1 : now > 1 ? Math.ceil(now) - 1 : now > 0.5 ? 0.5 : 0); weight.dispatchEvent(new Event("input", { bubbles: true })); };
-      const words = () => { write(tap, place.name); write(meaning, weightWords(place.name, place.weight)); write(edit, isSeveral && weight ? "× " + place.weight : "Edit"); edit.setAttribute("aria-label", (isSeveral ? "Name and weight of " : "Name of ") + place.name); };
-      const showMore = () => { for (const other of placesList.querySelectorAll(".placeRow:not(.nd-away)")) { const isIt = other.place === openPlace; other.nextElementSibling.hidden = !isIt; other.querySelector(".nd-weight").setAttribute("aria-expanded", String(isIt)); const steps = other.querySelector(".nd-steps"); if (steps) { steps.hidden = !isIt; other.querySelector(".nd-weight").hidden = isIt; } } if (openPlace === place) more.scrollIntoView({ block: "nearest" }); };
+      const words = () => { write(tap, place.name); write(meaning, weightWords(place.name, place.weight)); write(edit, place === openPlace ? "▲" : isSeveral && weight ? "× " + place.weight : "Edit"); edit.setAttribute("aria-label", (place === openPlace ? "Close: " : "") + (isSeveral ? "Name and weight of " : "Name of ") + place.name); };
+      const showMore = () => { for (const other of placesList.querySelectorAll(".placeRow:not(.nd-away)")) { const isIt = other.place === openPlace; other.nextElementSibling.hidden = !isIt; other.querySelector(".nd-weight").setAttribute("aria-expanded", String(isIt)); const steps = other.querySelector(".nd-steps"); if (steps) steps.hidden = !isIt; other.wordsAnew(); } if (openPlace === place) more.scrollIntoView({ block: "nearest" }); };
       const nameField = make("label", "", "Name"); nameField.append(name); more.append(nameField); name.addEventListener("input", words);
       if (weight && isSeveral) { const less = button("−", () => step(-1)), plus = button("+", () => step(1)); less.setAttribute("aria-label", "Less weight for " + place.name); plus.setAttribute("aria-label", "More weight for " + place.name); stepper.append(less, weight, plus); stepper.hidden = place !== openPlace; weight.addEventListener("input", words); more.prepend(meaning); }
       onMap.textContent = "Show on the map"; onMap.removeAttribute("aria-label"); more.append(onMap);
-      more.hidden = place !== openPlace; edit.setAttribute("aria-expanded", String(place === openPlace)); words(); edit.hidden = isSeveral && Boolean(weight) && place === openPlace; row.replaceChildren(tap, edit, ...(weight && isSeveral ? [stepper] : []), remove); row.after(more);
+      more.hidden = place !== openPlace; edit.setAttribute("aria-expanded", String(place === openPlace)); row.wordsAnew = words; words(); row.replaceChildren(tap, ...(weight && isSeveral ? [stepper] : []), edit, remove); row.after(more);
     });
     if (own.length) for (const place of page.away()) { const row = make("div", "placeRow nd-away"), words = make("span", "nd-name"), remove = button("✕", () => page.removeAway(place)); words.append(named(make("b", "", place.name)), make("small", "", "Not counted: outside the countries on this map")); remove.setAttribute("aria-label", "Remove " + place.name); row.append(words, remove); placesList.append(row); }
     placesList.scrollTop = scrolled; drawRows();
@@ -79,15 +79,15 @@ export function createListPanel(page, { head, hint, above, placesList, removeAll
   }
 
   function go(next) {
-    view = next; menuAt = renameAt = -1; main.hidden = view !== ""; all.hidden = view !== "lists"; naming.hidden = view !== "save"; write(head, view === "lists" ? "Lists" : view === "save" ? "Save as a list" : "Where from?"); write(hint, view === "lists" ? "Tap one to open it." : view === "save" ? "" : hinted);
-    if (view === "lists") { drawLists(); const on = rows.querySelector(".on"); rows.scrollTop = 0; if (on) on.scrollIntoView({ block: "nearest" }); rows.focus({ preventScroll: true }); } else if (view === "save") { const input = drawNaming(); input.focus({ preventScroll: true }); input.select(); } else { placesList.scrollTop = scrolled; listButton.focus({ preventScroll: true }); }
+    view = box.dataset.view = next; menuAt = renameAt = -1; main.hidden = view !== ""; all.hidden = view !== "lists"; naming.hidden = view !== "save"; write(head, view === "lists" ? "Lists" : view === "save" ? "Save as a list" : "Where from?"); write(hint, view === "lists" ? "Tap one to open it." : view === "save" ? "" : hinted);
+    if (view === "lists") { drawLists(); const on = rows.querySelector(".on"); rows.scrollTop = 0; if (on) on.scrollIntoView({ block: "nearest" }); (on ? on.querySelector(".nd-openList") : rows).focus({ preventScroll: true }); } else if (view === "save") { const input = drawNaming(); input.focus({ preventScroll: true }); input.select(); } else { placesList.scrollTop = scrolled; listButton.focus({ preventScroll: true }); }
     draw(); measure();
   }
   box.addEventListener("keydown", (event) => { if (event.key !== "Escape" || !view) return; event.preventDefault(); event.stopPropagation(); if (renameAt >= 0) { renameAt = -1; drawLists(); rows.focus({ preventScroll: true }); } else go(view === "save" ? "lists" : ""); });
-  box.append(main, all, naming); all.hidden = naming.hidden = true;
+  box.dataset.view = ""; box.append(main, all, naming); all.hidden = naming.hidden = true;
   function draw() {
     const { inUse, isChanged } = lists.now(), count = places().length; write(listName, inUse ? inUse.name : "Your places"); write(listCount, placesText(count) + (isChanged ? " · changed" : "")); drawBar(); drawRows();
     write(said, count > 1 ? "Tap a name to see that place alone." : "Your places stay in this browser only."); if (view === "lists" && renameAt < 0) { const mark = JSON.stringify(lists.now()) + menuAt + count; if (rows.dataset.mark !== mark) { rows.dataset.mark = mark; const isInside = rows.contains(document.activeElement); drawLists(); if (isInside && !rows.contains(document.activeElement)) rows.focus({ preventScroll: true }); } }
   }
-  return { box, draw, placesDrawn, go, close: () => { if (view) { main.hidden = false; all.hidden = naming.hidden = true; view = ""; menuAt = renameAt = -1; write(head, "Where from?"); write(hint, hinted); } openPlace = null; for (const more of placesList.querySelectorAll(".nd-placeMore")) more.hidden = true; } };
+  return { box, draw, placesDrawn, go, close: () => { if (view) { main.hidden = false; all.hidden = naming.hidden = true; view = box.dataset.view = ""; menuAt = renameAt = -1; write(head, "Where from?"); write(hint, hinted); } openPlace = null; for (const more of placesList.querySelectorAll(".nd-placeMore")) more.hidden = true; } };
 }
