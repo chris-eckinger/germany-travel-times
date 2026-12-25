@@ -1367,9 +1367,9 @@ function openLinkedList(linked) {
 // "Copy as text": this spot as a message for a messenger: its name, a line for every place with its time as the card shows it, the average, and what
 // the times are. The group knows whose place is whose; who copies it decides who gets it. House numbers are left out, "My location" becomes the town.
 // The text is seen, and can be changed, before it is copied; nothing leaves the page by itself.
+const viewToShare = () => kindLabel(state.kindOfDay) + ", " + (nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? hoursInWords() || "own hours" : nightIsApart() ? "by day" : "day and night") + tripsMeant();
 function textOfCard(tile) {
   const jobs = jobsAt(tile), value = valueAt(tile); if (!shares || isTheOnlyPlace(tile) || !jobs.length || jobs.length < wantedJobs().length || value === null || regionMap.isApartAt(tile)) return "";
-  const hours = nowPart() ? nowPart().name : state.activeDaypart >= 0 ? state.dayparts[state.activeDaypart].name + (hoursAreOwn() ? ", " + (hoursInWords() || "own hours") : "") : hoursAreOwn() ? hoursInWords() || "own hours" : nightIsApart() ? "by day" : "day and night";
   const own = placesAt(tile), lines = [own.length ? joinNames(own.map(sharedName)) : sharedName({ name: element("selectionName").textContent, tile, near: state.selection && state.selection.tile === tile ? state.selection.near : undefined })];
   const places = jobs.map((job) => placeOfJob(job) || job), names = namesForTitle(places.map(sharedName));
   if (jobs.length === 1) lines.push(names[0] + ": " + minutesText(value));
@@ -1380,7 +1380,7 @@ function textOfCard(tile) {
     lines.push(...each.map((one) => one.name + ": " + minutesText(one.minutes)));
     if (each.every((one) => one.minutes === one.minutes)) lines.push((isEqual ? "Average: " : "Average, some count more: ") + minutesText(averageOf(each.map((one) => one.minutes), each.map((one) => one.weight))));
   } else lines.push((new Set(jobs.map((job) => job.weight)).size === 1 ? "Average" : "Average, some count more") + " of " + jobs.length + " places: " + minutesText(value));
-  return [...lines, "Average times " + (state.direction === "to" ? "from there" : "to get there") + " by public transport, door to door, " + kindLabel(state.kindOfDay) + ", " + hours + tripsMeant()].join("\n");
+  return [...lines, "Average times " + (state.direction === "to" ? "from there" : "to get there") + " by public transport, door to door, " + viewToShare()].join("\n");
 }
 let textFor = "";                                     // what the text in the open box was made for; what the visitor has changed in it stays until then
 function renderText() {
@@ -2887,7 +2887,7 @@ async function openTownList() {
       writeText(element("townListNote"), "Loading the towns…"); const module = await import("./townlist.js"), towns = await module.everyTown();
       if (!townList) { townList = { module, towns, rows: [], table: module.townTable(element("townListTable"), (value, isAbout) => (value !== value ? "no connection" : isAbout ? aboutText(value) : timeText(Math.round(value)))) }; mapView.map.on("moveend", () => { if (showsTownList) townListSoon(); }); }
     }
-    renderTownList();
+    renderTownList(); townsToShare(state.places);
   } catch (error) { console.error(error); writeText(element("townListNote"), "The towns did not load. Close the list and open it again."); }
 }
 async function renderTownList() {
@@ -2907,8 +2907,14 @@ async function renderTownList() {
   writeText(element("townListNote"), (isWaiting ? "Still calculating: the list is not complete yet. " : "") + (rows.length ? rows.length.toLocaleString("en") + (rows.length === 1 ? " town" : " towns") + " from 500 people" + (filterWords() ? " in the coloured tiles" : "") + " on the part of the map you see. Time " + (state.direction === "to" ? "from" : "to") + " the town centre." + (rows.some((row) => row.isAbout) ? " “About”: zoom in for the exact time." : "") : isWaiting ? "" : "No town in a coloured tile on the part of the map you see."));
   element("townListTable").hidden = element("townListCopy").hidden = !rows.length;
 }
+// The first line of the copy: what the times are. A few places by name, a long list by its number.
+function wordsOfTownList() {
+  const shown = placeAlone() ? [placeAlone()] : state.places, names = namesForTitle(shown.map(sharedName)), who = names.length > settings.placesNamedPerTile ? names.length + " places" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0];
+  return townList.heading + (state.direction === "to" ? " to " : " from ") + who + " by public transport, door to door, " + viewToShare();
+}
 async function copyTownList() {
-  const button = element("townListCopy"), text = townList.module.textOf(townList.rows, townList.heading), say = (words) => { button.textContent = words; clearTimeout(copyTownList.timer); copyTownList.timer = setTimeout(() => { button.textContent = "Copy for a spreadsheet"; }, 2500); };
+  await townsToShare(state.places);
+  const button = element("townListCopy"), text = wordsOfTownList() + "\n" + townList.module.textOf(townList.rows, townList.heading), say = (words) => { button.textContent = words; clearTimeout(copyTownList.timer); copyTownList.timer = setTimeout(() => { button.textContent = "Copy for a spreadsheet"; }, 2500); };
   try { await navigator.clipboard.writeText(text); say("Copied"); return; } catch (error) { /* no clipboard: through a marked field */ }
   const field = document.createElement("textarea"); field.value = text; field.style.cssText = "position:fixed;opacity:0"; document.body.append(field); field.select(); const isCopied = document.execCommand("copy"); field.remove(); button.focus(); say(isCopied ? "Copied" : "Copying did not work");
 }

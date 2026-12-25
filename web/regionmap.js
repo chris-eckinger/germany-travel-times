@@ -942,7 +942,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   const around = (one, other) => ({ west: Math.min(one.west, other.west), east: Math.max(one.east, other.east), south: Math.min(one.south, other.south), north: Math.max(one.north, other.north) });
   const contains = (outer, inner) => inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north;
+  // A map that is held but not moved, or whose mouse button was let go outside the window, says no end: after three seconds without a change it counts as at rest.
+  let stillTimer = 0;
   function moving() {
+    clearTimeout(stillTimer); stillTimer = setTimeout(() => { if (track.length) moved(); }, 3000);
     const now = performance.now(); track.push({ at: now, view: mapView.box(0), zoom: mapView.map.getZoom() });
     while (track.length > 2 && now - track[1].at > 100) track.shift();
     if (heading || isLong() || now - leadAt < 80) return;
