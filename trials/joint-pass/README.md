@@ -45,15 +45,22 @@ First colours: between 0.5 s earlier and 0.1 s later than today when opening, be
   - The trial line "All there by 22:00": 4 s later on a phone with 3 places, 6 to 9 s earlier on a laptop with 5 (1 run each).
   - The trial "How many travel together?", asked right after opening (1 run each): 27 s instead of 6 s on a phone with 5 places, 19 s instead of 10 s on a laptop with 5, 46 s instead of 23 s with 12. Same answers.
   - A range slider: usable about 3 s after the view is finished on a laptop with 5 places, about 10 s on a phone with 4.
+  - "Longest trip", pressed before the quiet part is done, laptop with 5 places (1 run): about 13 s instead of 2 s on a finished map.
   - "One place alone", pressed before the quiet part is done: about 8 s instead of 2 s on a finished map.
 
 ## Checks
 
-**Not released yet:** the last checks on 423c4659 are still running.
+On 423c4659:
 
-- On 423c4659 so far: the checks of the trials "suits", "second" and "together" pass.
-- On 31c45478, before the last merge: the minutes in the tiles are the same as today's, 0 different of 12,689 (laptop, 5 places) and of 8,489 (phone size, 4 places), after the pass and after the quiet part.
-- `stopped_search_check.js` (1 of 12) and `compare_check.js` fail in the same way on the unchanged page.
+- **Same minutes in the tiles as today, 0 different:** laptop with 5 places after a change of direction and with "Longest trip" (12,689 tiles), laptop with 8 places after a change of day (12,689), phone size with 3 places after a change of direction (8,489).
+- **Passed:** the checks of the trials "suits", "second" and "together", the trial guide, several places, range slider, week of a list, kept region map, names in the picture and on paper, shared words, tight changes.
+- **`same_tile_names_check.js`:** on the laptop it read the card before the single times were there; the patch lets it wait for them, and it passes. On phones it fails now and then because of its timing, also on the unchanged page (1 of 1 run there, 2 of 4 with the patch).
+
+Only on earlier states of the page (31c45478): early moves, failed files, moving, failure of sets, laptop card, kept lists, "share", "company", "end". They passed. `stopped_search_check.js` (1 of 12) and `compare_check.js` failed there in the same way on the unchanged page.
+
+## Newer commits of the page
+
+The patch does **not** go on ecb0de86. The trial "ahead" there (the other direction worked out in advance) changes the same place in `web/regionmap.js`: the order of the searches. Both use the quiet time after the view, so it has to be decided who goes first; the single places of the direction shown should. This is not built.
 
 ## For whoever builds on it
 
