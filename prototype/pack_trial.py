@@ -57,13 +57,19 @@ def change(old, new):
 change(r'<meta (property="og:|name="twitter:|name="description")[^\n]*\n', ""); change("<title>[^<]*</title>", '<title>Travel Times: trial</title>\n<meta name="robots" content="noindex">')
 change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
+change("germany-travel-times-v1-trials", "travel-times-trial-v1-trials")
 (target / "index.html").write_text(page)
-for name in ("style.css", "overview.json", "lists.json", "listtowns.json", "cities.json"): shutil.copyfile(web / name, target / name)
+for name in ("style.css", "newdesign.css", "overview.json", "lists.json", "listtowns.json", "alltowns.json", "cities.json"): shutil.copyfile(web / name, target / name)
 # The program for the tiles is named by its content: a page of before and a page of now never get each other's.
 engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
 text = (target / "regionmap.js").read_text()
 if text.count('"tiles.wasm"') != 1: sys.exit("regionmap.js has changed: tiles.wasm")
 (target / "regionmap.js").write_text(text.replace('"tiles.wasm"', f'"{engine}"'))
+# The same for the program that follows single trips (engine/trace); it is loaded only when somebody asks where the time goes.
+tracer = f"trace-{hashlib.sha256((web / 'trace.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(web / "trace.wasm", target / tracer)
+text = (target / "tracesearch.js").read_text()
+if text.count('"trace.wasm"') != 1: sys.exit("tracesearch.js has changed: trace.wasm")
+(target / "tracesearch.js").write_text(text.replace('"trace.wasm"', f'"{tracer}"'))
 for name in ("manifest.json", "countries.json", "regions.json"): shutil.copyfile(site / name, target / name)
 # The licences kept on this site, which the credits lead to: a notice like the MIT licence has to come along. A missing one stops here.
 for name in sorted(set(re.findall(r'"licence_url": ?"(?!https?:)([^"]+)"', (site / "countries.json").read_text()))): shutil.copyfile(site / name, target / name)

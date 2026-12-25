@@ -159,14 +159,15 @@ export function createAccumulator(tileCount) {
       let counted = 0;
       for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { hours.push(hour); counted |= 1 << hour; }
       const factors = hours.map((hour) => shares[hour] * unit / weightSum), sumAt = onlyWeight ? (at) => Math.fround(onlyWeight * sums[at]) : (at) => sums[at];       // as toSums would have it
+      const held = sums, only = onlyWeight, count = hours.length;
       if (onlyWeight) for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
         let sum = 0;
-        for (let index = 0; index < hours.length; index++) sum += factors[index] * Math.fround(onlyWeight * sums[base + hours[index]]);
+        for (let index = 0; index < count; index++) sum += factors[index] * Math.fround(only * held[base + hours[index]]);
         values[tile] = sum;
       }
       else for (let tile = 0, base = 0; places.size && tile < tileCount; tile++, base += HOURS) {
         let sum = 0;
-        for (let index = 0; index < hours.length; index++) sum += factors[index] * sums[base + hours[index]];
+        for (let index = 0; index < count; index++) sum += factors[index] * held[base + hours[index]];
         values[tile] = sum;
       }
       if (ahead) {
@@ -193,6 +194,8 @@ export const COLOUR_RANGES = settings.colourRanges.map((range, index) => {
   for (let field = 0; field < fields; field++) colours.push(blend(palest, strongest, field / (fields - 1)));
   return { name: range.name, label: range.label, from: index ? settings.colourRanges[index - 1].upTo : 0, upTo: range.upTo, borders: range.borders, colours };
 });
+// The words of the scale, on the page and in a saved picture. The numbers have the unit of the words above them: 40 and 50 stand under "30–60 min", not under "½–1 h"; "1½" as on a clock, not "1.5".
+export const rangeLabel = (range) => (range.upTo === 60 ? "30–60 min" : range.label), borderText = (border) => String(border < 60 ? border : border % 60 === 30 ? Math.floor(border / 60) + "½" : border / 60);
 export function rangeOf(value) {
   for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
   return COLOUR_RANGES[COLOUR_RANGES.length - 1];

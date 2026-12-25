@@ -39,3 +39,4 @@ EXPORT(waits_of_tile) void waits_of_tile(int32_t entries, const int32_t *station
         seconds_out[hour] = (int32_t)(sum / 3600);
     }
 }
+#include "arrivals.c"

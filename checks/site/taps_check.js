@@ -2,7 +2,7 @@
 const { chromium, devices } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), [, , site, start, rounds = "3"] = process.argv;
 let failed = 0, count = 0; const check = (what, isGood, detail = "") => { count++; if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail ? "  (" + detail + ")" : "")); };
 // [name, latitude, longitude, what the card says about missing buses]
-const SPOTS = [["Delmenhorst station", 53.053, 8.630, ""], ["Delmenhorst 1.5 km", 53.0530, 8.6525, "sure"], ["Delmenhorst 2.6 km", 53.0350, 8.6060, "sure"], ["Koblenz", 50.356, 7.594, ""], ["Meppen station", 52.696, 7.298, ""], ["Meppen 2.5 km", 52.7050, 7.3340, "perhaps"], ["Nîmes 3 km", 43.8440, 4.3300, "sure"], ["Zaragoza", 41.650, -0.885, null], ["Helsinki", 60.185, 24.95, null]];
+const SPOTS = [["Delmenhorst station", 53.053, 8.630, ""], ["Delmenhorst 1.5 km", 53.0530, 8.6525, "sure"], ["Delmenhorst 2.6 km", 53.0350, 8.6060, "sure"], ["Koblenz", 50.356, 7.594, ""], ["Meppen station", 52.696, 7.298, ""], ["Meppen 2.5 km", 52.7050, 7.3340, "perhaps"], ["Nîmes 3 km, its buses are in since the rebuild of France", 43.8440, 4.3300, ""], ["Saumur 2 km", 47.2550, -0.0900, "sure"], ["Zaragoza", 41.650, -0.885, null], ["Helsinki", 60.185, 24.95, null]];
 (async () => {
   const server = await serve(path.resolve(site)), browser = await chromium.launch();
   for (const phone of [true, false]) {

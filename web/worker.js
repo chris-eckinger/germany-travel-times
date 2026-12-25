@@ -230,7 +230,19 @@ function lookForGaps(placeTile) {
   return gaps;
 }
 
-function fillDirectWalk(placeTile, first, count, chosen) {
+// known: the place's walking seconds by station (a Map), see keepWithinKnownWalks in directwalk.js. The walks of the tiles lie packed in the engine.
+function keepWithinWalksOf(tile, seconds, known) {
+  const count = engine.walks_of(tile, room.placeStations, room.placeSeconds), { buffer } = engine.memory, stations = new Int32Array(buffer, room.placeStations, Math.max(count, 0)), walks = new Int32Array(buffer, room.placeSeconds, Math.max(count, 0));
+  let least = 0, most = NEVER;
+  for (let entry = 0; entry < count; entry++) { const own = known.get(stations[entry]); if (own === undefined) continue; const other = walks[entry]; most = Math.min(most, own + other); least = Math.max(least, Math.abs(own - other)); }
+  if (most === NEVER) return seconds;
+  const within = Math.min(Math.max(seconds, least), most); return within < DAY_SECONDS ? within : NEVER;
+}
+function walksOfPlace(tile) {
+  const count = engine.walks_of(tile, room.placeStations, room.placeSeconds), stations = new Int32Array(engine.memory.buffer, room.placeStations, Math.max(count, 0)), seconds = new Int32Array(engine.memory.buffer, room.placeSeconds, Math.max(count, 0));
+  return new Map(Array.from(stations, (station, entry) => [station, seconds[entry]]));
+}
+function fillDirectWalk(placeTile, first, count, chosen, known) {
   const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6;
   const placeLatitude = tiles.latitudeE7[placeTile] * toRadians, placeLongitude = tiles.longitudeE7[placeTile] * toRadians, placeCosine = Math.cos(placeLatitude);
   const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count);
@@ -250,16 +262,17 @@ function fillDirectWalk(placeTile, first, count, chosen) {
       const ray = Math.round((Math.atan2(north, east) / (2 * Math.PI) + 1) * rays) % rays;
       if (Math.hypot(north, east) > reached[ray] + 530) directWalk[index] = NEVER;                  // the middle of a tile may lie a little behind its edge
     }
+    if (known.size && seconds < DAY_SECONDS) directWalk[index] = keepWithinWalksOf(tile, directWalk[index], known);
   }
 }
 
 // Door to door by the exact rule, in steps. chosen: a list of tiles in any order, or null for all tiles. minutes gets 24 values per tile, in the list's order.
 function evaluate(placeTile, chosen, minutes, reportProgress) {
-  const total = chosen ? chosen.length : tiles.count, step = settings.tilesPerEvaluationStep;
+  const total = chosen ? chosen.length : tiles.count, step = settings.tilesPerEvaluationStep, known = walksOfPlace(placeTile);
   for (let first = 0; first < total; first += step) {
     const count = Math.min(step, total - first);
     if (chosen) new Int32Array(engine.memory.buffer, room.chosen, count).set(chosen.subarray(first, first + count));
-    fillDirectWalk(placeTile, first, count, chosen);
+    fillDirectWalk(placeTile, first, count, chosen, known);
     if (engine.evaluate_walks(count, chosen ? room.chosen : 0, first, room.directWalk, room.minutes) !== 0) throw new Error("The tiles do not fit the engine");
     minutes.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
     if (reportProgress) reportProgress(first + count);

@@ -19,9 +19,9 @@ const VIEWS = [
     const heights = new Set();
     for (const [name, center, zoom, wanted, unwanted] of VIEWS) {
       const seen = await tab.evaluate(async ([center, zoom]) => { const { map } = germanyTravelTimes; const moved = new Promise((done) => map.once("moveend", done)); map.jumpTo({ center, zoom }); await moved; await new Promise((done) => setTimeout(done, 150));
-        const line = document.getElementById("legendSources"), box = document.getElementById("legendCredits").getBoundingClientRect(); return { text: line.textContent, height: Math.round(box.height), isCut: line.scrollWidth > line.clientWidth, isInline: line.classList.contains("isLong"), links: line.querySelectorAll("a").length, legend: Math.round(document.getElementById("legend").getBoundingClientRect().height) }; }, [center, zoom]);
+        const line = document.getElementById("legendSources"), credits = document.getElementById("legendCredits"), box = credits.getBoundingClientRect(); return { rows: Math.round(box.height / parseFloat(getComputedStyle(credits).lineHeight)), text: line.textContent, height: Math.round(box.height), isCut: line.scrollWidth > line.clientWidth, isInline: line.classList.contains("isLong"), links: line.querySelectorAll("a").length, legend: Math.round(document.getElementById("legend").getBoundingClientRect().height) }; }, [center, zoom]);
       heights.add(seen.legend);
-      check(`${width}, ${name}`, wanted.every((one) => seen.text.includes(one)) && !unwanted.some((one) => seen.text.includes(one)) && !(seen.isCut && !seen.isInline) && (seen.height <= 27 || (width !== 390 && seen.text.includes("Mobility"))), `${seen.text} [${seen.height} px, ${seen.links} links]`);
+      check(`${width}, ${name}`, wanted.every((one) => seen.text.includes(one)) && !unwanted.some((one) => seen.text.includes(one)) && !(seen.isCut && !seen.isInline) && (seen.rows <= 2 || (width !== 390 && seen.text.includes("Mobility"))), `${seen.text} [${seen.rows} lines, ${seen.height} px, ${seen.links} links]`);
       if (pictures && (name === "Paris" || name === "Europe" || name === "Aachen")) await tab.locator("#legend").screenshot({ path: path.join(pictures, `${width}-${name}.png`) });
     }
     check(width + ": the height of the legend", heights.size === 1 || width !== 390, [...heights].join(", "));

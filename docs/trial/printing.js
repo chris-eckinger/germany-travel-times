@@ -4,20 +4,22 @@
 
 const PLACES_NAMED = 60, DOT = 8, SMALL_DOT = 6.5, MANY = 12;
 
-// page: { mapView, places(), isComplete(), title() }
+// page: { mapView, places() with the names for others, wordsToShare(text), isComplete(), sources() }
 export function setUpPrinting(page) {
   const sheet = document.createElement("div"); sheet.id = "printSheet"; sheet.setAttribute("aria-hidden", "true"); document.body.append(sheet);
   const add = (tag, text, name) => { const one = document.createElement(tag); if (text) one.textContent = text; if (name) one.className = name; sheet.append(one); return one; };
   const clear = () => sheet.replaceChildren();
 
   function drawMap(places) {
-    const map = page.mapView.map; map.redraw();
+    const map = page.mapView.map, hasRings = map.getLayer("place-dots");
+    if (hasRings) map.setLayoutProperty("place-dots", "visibility", "none"); map.redraw();      // they carry the visitor's own names; the sheet has numbers and a list
     const from = map.getCanvas(), box = from.getBoundingClientRect(), copy = add("canvas"), pen = copy.getContext("2d");
-    copy.width = from.width; copy.height = from.height; pen.drawImage(from, 0, 0); pen.scale(from.width / box.width, from.height / box.height);
+    copy.width = from.width; copy.height = from.height; pen.drawImage(from, 0, 0); if (hasRings) map.setLayoutProperty("place-dots", "visibility", "visible"); pen.scale(from.width / box.width, from.height / box.height);
     pen.strokeStyle = "#999"; pen.lineWidth = 2; pen.strokeRect(0, 0, box.width, box.height);                    // the frame: around the element it would stand a little off in Chromium
     pen.textAlign = "center"; const radius = places.length > MANY ? SMALL_DOT : DOT;
     places.forEach((place, index) => {
-      const spot = map.project([place.longitude, place.latitude]); if (spot.x < 0 || spot.y < 0 || spot.x > box.width || spot.y > box.height) return;
+      const spot = map.project([place.longitude, place.latitude]); spot.x += (2 * radius + 2) * places.slice(0, index).filter((one) => one.latitude === place.latitude && one.longitude === place.longitude).length;      // several places of one tile stand side by side
+      if (spot.x < 0 || spot.y < 0 || spot.x > box.width || spot.y > box.height) return;
       pen.beginPath(); pen.arc(spot.x, spot.y, radius, 0, 7); pen.fillStyle = "#0b0b0b"; pen.fill(); pen.strokeStyle = "#fff"; pen.lineWidth = 1.5; pen.stroke();
       pen.fillStyle = "#fff"; pen.font = "bold " + (radius + 2) + "px sans-serif"; pen.fillText(String(index + 1), spot.x, spot.y + radius * 0.45);
     });
@@ -42,6 +44,8 @@ export function setUpPrinting(page) {
     const legend = document.getElementById("legend").cloneNode(true); for (const one of legend.querySelectorAll("#legendTitle, #legendCredits, .filterRow")) one.remove(); sheet.append(legend);
     const spot = text("selectionName"), times = text("selectionValues"); if (spot || times) add("p", [spot, times].filter(Boolean).join(": "));
     add("p", "Printed on " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + " from " + location.host + location.pathname + ". © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles. " + page.sources(), "sheetSmall");
+    const words = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT); while (words.nextNode()) words.currentNode.data = page.wordsToShare(words.currentNode.data);
+    for (const one of sheet.querySelectorAll("[title], [aria-label], [data-mark]")) for (const words of ["title", "aria-label", "data-mark"]) one.removeAttribute(words);
     // Not at "afterprint": some browsers send it before they have read the sheet.
     addEventListener("pointerdown", clear, { once: true, capture: true });
   });

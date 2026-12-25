@@ -1,0 +1,31 @@
+--- engine/engine.c
++++ engine/engine.c
+@@ -21,7 +21,7 @@
+ #include <stddef.h>
+ #include <sys/mman.h>
+ #define EXPORT(name)
+-#define NATIVE_ARENA_BYTES ((size_t)8 << 30)   /* address space only; memory is used as it is touched */
++#define NATIVE_ARENA_BYTES ((size_t)6 << 30)   /* address space only; memory is used as it is touched */
+ #endif
+ 
+ #define NEVER 0x3fffffff
+@@ -740,6 +740,10 @@
+ // station joins the list with the walking seconds through that station; this makes the two directions mirror images of each other.
+ // Returns the number of stations in the place's list, -1 when memory ran out, -2 when the setup is incomplete.
+ // Afterwards and until the next scan: hourly(), earliest_arrival(), evaluate_tiles(), profile_length(), profile_data().
++// Values known from another part of the timetable: at this station, whoever is there by "leave" (time of the scan) reaches the end at "arrival".
++// They hold for the next scan only. The arrays are the caller's.
++static int32_t seed_count = 0; static const int32_t *seed_stations, *seed_leave, *seed_arrival;
++EXPORT(set_seeds) void set_seeds(int32_t count, const int32_t *stations, const int32_t *leave, const int32_t *arrival) { seed_count = count; seed_stations = stations; seed_leave = leave; seed_arrival = arrival; }
+ EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t extend_by_footpaths) {
+     if (!days_chosen || station_count == 0 || (direction != DIRECTION_TO_PLACE && direction != DIRECTION_FROM_PLACE)) return -2;
+     out_of_memory = 0; scan_direction = direction; hourly_minutes_ready = 0;
+@@ -761,6 +765,8 @@
+     int32_t access_total = 0;
+     for (int32_t station = 0; station < station_count; station++) if (walk_to_place[station] != NEVER) { walk_marks[station >> 5] |= (uint32_t)1 << (station & 31); access_total++; }
+ 
++    for (int32_t seed = 0; seed < seed_count; seed++) profile_insert(&station_states[seed_stations[seed]], seed_leave[seed], pack_arrival(seed_arrival[seed], 0));
++    seed_count = 0;
+     if (direction == DIRECTION_TO_PLACE) scan_hops_to_place(); else scan_hops_from_place();
+ 
+     int32_t total_pairs = 0;

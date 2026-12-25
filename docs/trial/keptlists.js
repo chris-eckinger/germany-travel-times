@@ -130,6 +130,8 @@ export function createKeptLists(page) {
     isComing: (region, name) => Boolean(list && list.coming.has(idOf(region, name))),
     names: () => (list && list.name ? [list.name] : []),
     clear() { clearTimeout(quietTimer); if (list) { list.pieces.clear(); list.isChanged = false; } },
+    // The workers have been replaced: nothing they were asked is answered any more.
+    forgetRequests() { for (const resolve of requests.values()) resolve({ packed: null, sums: null, gaps: [] }); requests.clear(); },
     fromWorker(message) { const resolve = requests.get(message.request); requests.delete(message.request); if (resolve) resolve(message); },
   };
 }

@@ -11,7 +11,7 @@ const HOURS = 24;
 // page: what regionmap.js lends:
 //   workers, target(): Map key -> job, searches: Map key -> { identifier, access }, neededChunks(), chunkAt(region, name), workerNumberFor(region)
 //   rowsOf(region): { partOfRow, numberOfRow }, searchWorkerFor(job): Promise of the search worker, stationsReady(), placeOf(tile) -> { chunk, at }
-//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone()
+//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone(), second(): { mark, shares, first: Map key -> minutes } while every tile shows the average with a second meeting place, else null
 //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
 export function createListMap(page) {
   let running = null, nextPass = 1, nextList = 1, restTimer = 0, worker = null;
@@ -36,7 +36,7 @@ export function createListMap(page) {
     const jobs = [...page.target().values()]; if (!jobs.length || jobs.some((job) => !page.searches.get(job.key).access)) return;
     const mark = wantedMark();
     if (running) {
-      if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
+      if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.second && running.second.mark !== (page.second() || {}).mark) { /* another question by now */ } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
       stop();
     }
     let changes = null, signature = ""; const chunks = [];
@@ -49,11 +49,17 @@ export function createListMap(page) {
     }
     if (chunks.length) { begin({ mark, changes, chunks }); return; }
     const tile = page.watchedTiles().find((one) => one >= 0 && !hoursKnown(one, mark)), place = tile === undefined ? null : page.placeOf(tile);
-    if (place) begin({ mark, tile, only: { at: place.at }, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); else rest();
+    if (place) begin({ mark, tile, only: { at: place.at }, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); else if (!lookAtSecond(jobs, mark)) rest();
   }
 
+  // Trial "second": when the sums and the chosen tiles are there, one more pass over the view, with one number a tile instead of 24.
+  function lookAtSecond(jobs, mark) {
+    const second = page.second(); if (!second) return false; const lacking = [];
+    for (const [region, name] of page.neededChunks()) { const chunk = page.chunkAt(region, name); if (chunk && !(chunk.second && chunk.second.mark === second.mark) && !lacking.some((one) => one.chunk === chunk)) lacking.push({ region, name, chunk, isDone: false }); }
+    if (lacking.length) begin({ mark, second, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: lacking }); return lacking.length > 0;
+  }
   function begin(pass) {
-    clearTimeout(restTimer); running = pass;
+    holdGroup(); clearTimeout(restTimer); running = pass;
     const { workers } = page, regions = new Map(), used = Math.min(pass.changes.length, pass.only ? 1 : workers.length);
     Object.assign(pass, { number: nextPass++, used, hours: new Map(), partsOfRegion: new Map(), searches: new Map() });
     for (const { region, name } of pass.chunks) { if (!regions.has(region)) regions.set(region, []); regions.get(region).push(name); }
@@ -65,7 +71,7 @@ export function createListMap(page) {
       if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
       prepare(pass);
       for (let number = 0; number < used; number++) {
-        workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
+        workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change, ...(pass.second ? { first: pass.second.first.get(key) } : {}) })), ...(pass.second ? { shares: pass.second.shares } : {}) });
         for (const [region, classes] of regions) workers[number].postMessage({ type: "listRegion", pass: pass.number, region, classes, ...page.rowsOf(region), isOwner: page.workerNumberFor(region) === number, tellsParts: number === 0, only: pass.only || null });
       }
     }).catch((error) => page.fail(error.message || error));
@@ -98,11 +104,40 @@ export function createListMap(page) {
   }
   function end(pass) { for (let number = 0; number < pass.used; number++) page.workers[number].postMessage({ type: "listEnd", pass: pass.number }); running = null; page.onChange("search"); look(); }
   // The helpers of the search hold about half a gigabyte: they go soon, the preparation of the list stays.
-  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+  function rest() { if (group) { beginGroup(); return; } clearTimeout(restTimer); restTimer = setTimeout(() => { if (!running && worker) worker.postMessage({ type: "rest" }); }, page.restMilliseconds); }
+
+  // Trial "company": the times of all places at some stations, for one spot. It comes after everything the map needs; if the map needs something, it is broken off and begins anew.
+  // asked: { jobs, parts, spot: { direction, stations, seconds }, begin(), takeSpot(part, piece), spotDone(), take(index, part, counts, pairs), progress(share), done() }
+  let group = null, nextGroup = 1;                                         // { asked, name, searches: Map identifier -> Map place in the list -> index, isBegun, steps }
+  const PREPARING = 0.25, SPOT = 0.1;                                      // about these parts of the time go to a list not prepared yet, and to the spot's own search
+  function askGroup(asked) { holdGroup(); group = asked ? { asked, name: "", searches: new Map(), isBegun: false } : null; if (group && !running) beginGroup(); else if (!running) rest(); }
+  function holdGroup() { if (!group || !group.isBegun) return; if (worker) for (const identifier of [group.name, ...group.searches.keys()]) worker.postMessage({ type: "stop", identifier }); Object.assign(group, { name: "", searches: new Map(), isBegun: false }); }
+  function beginGroup() {
+    if (group.isBegun) return;
+    const own = group, { jobs, parts, spot } = own.asked, name = own.name = "group " + nextGroup++; own.isBegun = true; clearTimeout(restTimer); own.asked.begin();
+    page.searchWorkerFor(jobs[0]).then((found) => {
+      if (group !== own || own.name !== name || !found) return;
+      if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
+      own.first = jobs.some(({ key }) => !prepared.has(key)) || preparing.size ? PREPARING : 0; own.count = 0; own.total = jobs.length * parts.length; own.left = 1;
+      prepare({ changes: jobs.map((job) => ({ key: job.key, job })) });
+      worker.postMessage({ type: "search", identifier: name, direction: spot.direction, stations: spot.stations, seconds: spot.seconds, firstRegions: parts, onlyRegions: true, lateRegions: [] });
+      const lists = new Map(); jobs.forEach(({ key }, index) => { const { list, position } = prepared.get(key); if (!lists.has(list)) lists.set(list, []); lists.get(list).push([position, index]); });
+      for (const [list, places] of lists) { const identifier = name + " " + list; own.left++; own.searches.set(identifier, new Map(places)); worker.postMessage({ type: "search", identifier, list, direction: jobs[0].direction, selected: places.map(([position]) => position), firstRegions: parts, onlyRegions: true }); }
+    }).catch((error) => page.fail(error.message || error));
+  }
+  function groupFromSearch(data) {
+    const own = group, places = own && own.searches.get(data.identifier), isSpot = Boolean(own) && data.identifier === own.name;
+    if (data.type === "profiles" && !data.bytes) worker.postMessage({ type: "taken", identifier: data.identifier });
+    if (!places && !isSpot) return;                                         // of one that was given up
+    if (data.type === "profiles") { if (isSpot) { if (data.isFinal) own.asked.takeSpot(data.region, data); } else { own.count++; own.asked.take(places.get(data.place), data.region, data.counts, data.pairs); } }
+    if (data.type === "searched") { if (isSpot) own.asked.spotDone(); if (!--own.left) { group = null; own.asked.done(); rest(); return; } }
+    own.asked.progress(Math.min(0.99, own.first + (isSpot && data.type !== "searched" ? 0 : SPOT) + (1 - own.first - SPOT) * own.count / own.total));
+  }
 
   // Times at the stations of one part for one place: they go on to the worker that adds up this place.
   function fromSearch(data) {
     if (data.type === "searched" && data.identifier.startsWith("list ")) preparing.delete(Number(data.identifier.slice(5)));
+    if (data.identifier.startsWith("group ")) { groupFromSearch(data); return; }
     if (data.type !== "profiles") return;
     const places = running && running.searches.get(data.identifier); if (!places) return;                          // of a pass that was given up
     const index = places.get(data.place), number = index % running.used;
@@ -125,6 +160,10 @@ export function createListMap(page) {
     parts.forEach(({ name }, position) => {
       const entry = pass.chunks.find((one) => one.region === region && one.name === name), { chunk } = entry; entry.isDone = true;
       if (page.chunkAt(region, name) !== chunk) return;                    // out of view and forgotten meanwhile
+      if (pass.second) {
+        const values = new Float32Array(partials[0][position].sums.length), all = pass.changes.reduce((sum, { weight }) => sum + weight, 0); for (const own of partials) own[position].sums.forEach((sum, tile) => { values[tile] += sum; });
+        for (let tile = 0; tile < values.length; tile++) values[tile] /= all; chunk.second = { mark: pass.second.mark, values }; chunk.valuesFor = ""; return;
+      }
       if (!chunk.sums) chunk.sums = createAccumulator(partials[0][position].sums.length / HOURS);
       chunk.sums.addList(partials.map((own) => own[position].sums), pass.changes.map(({ key, job, weight }, index) => { const { tiles, hours } = partials[index % pass.used][position].gaps[Math.floor(index / pass.used)]; return { key, job, weight, gapTiles: tiles, gapHours: hours }; }));
       chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.placesMark = pass.mark; chunk.valuesFor = "";
@@ -134,9 +173,9 @@ export function createListMap(page) {
   }
   const hoursKnown = (tile, mark) => hoursOfTiles.has(tile) && hoursOfTiles.get(tile).mark === mark;
   return {
-    look, stop, giveUp, fromSearch, fromWorker,
+    look, stop, giveUp, fromSearch, fromWorker, askGroup,
     // The search worker has ended: with it goes what it had prepared.
-    forget() { stop(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
+    forget() { stop(); holdGroup(); worker = null; prepared.clear(); preparing.clear(); clearTimeout(restTimer); },
     hoursAt(key, tile) { return hoursKnown(tile, wantedMark()) ? hoursOfTiles.get(tile).of.get(key) || null : null; },
     // For the status line: { places, fraction } while tiles in view are being worked out.
     // For measuring and for finding faults.
