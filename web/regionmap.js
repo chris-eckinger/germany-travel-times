@@ -306,6 +306,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       clearTimeout(idleTimer); state.waitingSearches = 0; lookAtList(); return;
     }
     if (!isFront()) lists.giveUp(); else lists.stopOutdated();
+    if (isQuietPart() && aside.hasWork()) { lookInFront(); if (isQuietPart()) { isHeldForAside = true; pauseTogether(); aside.step(); } return; }
     if (together) {
       if (together.ones.every((one) => target.has(one.key))) return;
       // Only some of them count now (one place alone, or one taken out): it goes on with those. What the others have brought stays.
@@ -381,6 +382,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (!isLacking) return;
     pauseTogether(); lists.look();
   }
+  // The view is finished and only the single places still follow, quietly: what the visitor asks about the tapped spot goes first (aside.js), and they go on after it.
+  let isHeldForAside = false;
+  const isQuietPart = () => state.isDone && isFront() && !lists.describe() && (!state.searching || Boolean(together));
   // What it has handed over stays; the preparation of the places stays with the search. So it goes on later where it was.
   function pauseTogether() {
     if (!together) return;
@@ -600,8 +604,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const aside = createAside({
     searches, newSearch, findKept: (one, letGo) => findKept(one, letGo), viewOf, partsFor: (chunk) => partsFor(chunk), isAtHand: (one, chunk) => isAtHand(one, chunk), orderOf: (station) => order[station], lateParts: () => [...lateParts],
     chunkOfTile: (tile) => { const place = tile >= 0 ? placeOf(tile) : null; return place && partOfStation && knowsStops(place.chunk) ? place.chunk : null; },
-    mayStart: () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting() || isPreparing()) && !isLong() && !spotTrips.isBusy(),
+    mayStart: () => state.isDone && !state.failure && !isLong() && (isQuietPart() || !state.waitingSearches && (!state.searching || isResting() || isPreparing())) && !spotTrips.isBusy(),
     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
+    onRest: () => { if (!isHeldForAside) return; isHeldForAside = false; if (isPhone) aside.end(); setTimeout(searchNext, 0); },      // on a phone never two engines for long
   });
   // The other days of one spot for a long list. Its search stands beside the others under a name of its own and is not kept.
   const evaluations = new Map();
@@ -1743,7 +1748,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     knowsTime(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return Boolean(place) && (place.chunk.minutes.has(key) || Boolean(place.chunk.one && place.chunk.one.of.has(key)) || Boolean(lists.hoursAt(key, tile))); },
     keepOneTime(parts) { oneTimeFor = parts; },
     waitsAt, endWalksAt, tracingOf, isLong, bringExample, setTime, timeIs: () => timeIs, longestNearBest,
-    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, wantAside: (tile, jobs) => { if (jobs.length) stopPreparing(); aside.want(tile, jobs); }, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, get spotTrips() { return { ...spotTrips, want: (next) => { if (next) stopPreparing(); spotTrips.want(next); } }; }, get listWeek() { return { ...listWeek, want: (next) => { isListWeekWanted = Boolean(next); if (next) stopPreparing(); listWeek.want(next); } }; },
+    hoursAsideAt: (key, tile) => askOfTile("hours", key, tile), tripsAt: (key, tile) => askOfTile("trips", key, tile), timesAtStations, partsOfStations, wantAside: (tile, jobs) => { if (jobs.length) stopPreparing(); aside.want(tile, jobs); if (isQuietPart() && aside.hasWork()) searchNext(); }, asideStateOf: aside.stateOf, asideNow: aside.now, asideTimes: aside.times, asideKeys: aside.keys, isMetered, get spotTrips() { return { ...spotTrips, want: (next) => { if (next) stopPreparing(); spotTrips.want(next); } }; }, get listWeek() { return { ...listWeek, want: (next) => { isListWeekWanted = Boolean(next); if (next) stopPreparing(); listWeek.want(next); } }; },
     valueForShares(tile, shares, orShown) { const place = orShown ? shownPlaceOf(tile, orShown) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
     fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
