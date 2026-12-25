@@ -2208,11 +2208,15 @@ function roomBeside() {
 }
 const isOutOfSight = (places) => { const { map } = mapView, { clientWidth, clientHeight } = map.getContainer(), covers = coversOfMap(); return places.some((place) => { const [latitude, longitude] = tiles.point(place.tile), { x, y } = map.project([longitude / 1e7, latitude / 1e7]); return x < 0 || y < 0 || x > clientWidth || y > clientHeight || covers.some(({ left, right, top, bottom }) => x > left && x < right && y > top && y < bottom); }); };
 // Card, legend and panel come and go without the map moving.
-let roomTimer = 0; function roomChanged() { clearTimeout(roomTimer); roomTimer = setTimeout(() => { if (mapView && tiles && regionMap && !mapView.map.isMoving()) renderOverview(); }, 150); }
+let roomTimer = 0; function roomChanged() { clearTimeout(roomTimer); roomTimer = setTimeout(() => { if (mapView && tiles && regionMap && !mapView.map.isMoving()) { bringOut(); renderOverview(); } }, 150); }
 // After a place was added, all of them come to stand where nothing lies on them: once the card is gone and the panel has its new height.
 function showAdded(isBrought) {
   setTimeout(() => { if (!state.places.length || !isBrought && !isOutOfSight(state.places)) return; if (isBrought) design.makeRoom(); if (isBrought) mapView.map.fitBounds(placesBounds(), { padding: roomAround(), maxZoom: opensCloser(state.places) ? zoomOfOnePlace() : settings.zoomAfterAdding, duration: calmDuration(800) }); else { viewBefore = null; toOverviewAndBack(); } }, 250);
 }
+// The map opened on the kept places before the colours and the settings had their height: a place that comes to lie under them is brought out, until the visitor does something.
+let bringsOut = 0; const STARTS = ["pointerdown", "wheel", "keydown"], startEnds = () => { bringsOut = 0; for (const name of STARTS) removeEventListener(name, startEnds, true); };
+function openedOnPlaces() { bringsOut = 4; for (const name of STARTS) addEventListener(name, startEnds, { capture: true, passive: true }); }
+function bringOut() { if (!bringsOut || !tiles || !state.places.length || state.selection || mapView.map.isMoving() || !isOutOfSight(state.places)) return; bringsOut--; design.makeRoom(); showPlaces(roomAround(), calmDuration(400)); }
 const calmDuration = (duration) => (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : duration);
 function toOverviewAndBack() {
   const { map } = mapView, duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
@@ -3045,7 +3049,7 @@ async function start() {
   const places = keptPlacePoints(true); if (!places.length && !linkInAddress()) designStands();
   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
   else if (cameBack) mapView.map.jumpTo({ center: cameBack.center, zoom: cameBack.zoom });
-  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: design.padding(80), maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }); else if (wantsExample()) showExampleView(); else showAllCountries();
+  else if (places.length) mapView.map.fitBounds(opensCloser(places) ? boundsOf(places) : boundsAround(places), { padding: design.padding(80), maxZoom: opensCloser(places) ? zoomOfOnePlace() : 9, duration: 0 }), openedOnPlaces(); else if (wantsExample()) showExampleView(); else showAllCountries();
   // Until the tiles are there, the countries show as rough grey shapes.
   let shapes = null;
   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
