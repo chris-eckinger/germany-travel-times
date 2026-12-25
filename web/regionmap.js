@@ -452,7 +452,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       look(); packEarly(); fillPointed(); fillSoon();
     } else if (data.type === "searched" && !data.isStopped) {
       const { ones, isForView } = together; together = null; for (const one of ones) { one.isSearched = !isForView; one.isBegun = !isForView; }
-      noteSearch(ones[0], data); state.searching = null; look(); searchNext(); packWhenQuiet(); onChange("search"); aside.step();
+      noteSearch(ones[0], data); state.searching = null; look(); searchNext(); packWhenQuiet(); onChange("search"); aside.step(); listWeek.step(); spotTrips.step();
     }
   }
   function noteSearch(one, data) { state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; }
