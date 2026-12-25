@@ -523,6 +523,7 @@ function fitCard() {
   const room = legend.top - 8 - own.top, lines = element("selectionValues").getBoundingClientRect().bottom - own.top + card.scrollTop, picture = hours && !hours.hidden ? hours.offsetHeight + 6 : 0;
   card.classList.toggle("isTight", picture > 0 && room < lines + picture + (narrowScreen.matches ? 190 : 155));      // the buttons between the lines and the picture
   card.style.setProperty("--cardRoom", Math.round(Math.max(room, lines + picture + 60)) + "px");
+  card.classList.toggle("isLow", card.clientHeight < lines + picture + 48);      // sideways not even that fits: then the row lies below the picture instead of over it
 }
 function renderPlaceDots() {
   if (dotsAreShared || !mapView || !tiles) return; if (!towns && [...state.places, state.selection].some((one) => one && needsTown(one))) loadTowns();      // paper cannot wait for the town
@@ -1269,7 +1270,7 @@ function tellTrials() { if (guided) endGuide(); strip = trial.linked.length ? { 
 function pointAt(selector) {
   for (const one of document.querySelectorAll(".pointedAt")) one.classList.remove("pointedAt");
   const target = selector && document.querySelector(selector); if (!target) return;
-  if (element("selectionCard").contains(target)) { const card = element("selectionCard"), own = card.getBoundingClientRect(), { top, bottom } = target.getBoundingClientRect(), covered = card.classList.contains("isTight") ? 60 : 12; if (bottom > own.bottom - covered) card.scrollTop += Math.min(bottom - own.bottom + covered, top - own.top - 12); }      // behind the edge of the card
+  if (element("selectionCard").contains(target)) { const card = element("selectionCard"), own = card.getBoundingClientRect(), { top, bottom } = target.getBoundingClientRect(), covered = card.classList.contains("isTight") ? 60 : 12; if (bottom > own.bottom - covered) card.scrollTop += Math.min(bottom - own.bottom + covered, top - own.top - element("selectionCard").querySelector(".selectionHead").offsetHeight - 16); }      // behind the edge of the card
   if (element("panelBody").contains(target)) { if (element("panel").classList.contains("collapsed")) element("panelHeader").click(); target.scrollIntoView({ block: target.offsetHeight > 0.8 * element("panelBody").clientHeight ? "start" : "center" }); }
   target.classList.add("pointedAt");
 }
