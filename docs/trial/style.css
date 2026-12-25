@@ -264,6 +264,10 @@ body.showsSuits #legendScale { display: none; } #suitsRow { margin: 4px 0; } #su
 .eachDifference { white-space: nowrap; }
 .eachTime:has(.eachDifference) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .eachMinutes { text-align: right; color: var(--ink); }
+/* Trial "times": the trip that counts, under its place. */
+.clockRow { display: block; color: var(--ink2); font-size: 12.5px; font-variant-numeric: tabular-nums; } .eachTime > .clockRow { grid-column: 1 / -1; margin-bottom: 4px; }
+.clockButton { border: 0; background: none; padding: 4px 0; margin: -4px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; } .clockButton:hover { color: var(--ink); }
+.clockFurther { display: block; padding: 2px 0 2px 12px; } .clockFurther > span { display: block; }
 #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
 .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
 #legendApart, #legendBefore { font-size: 12px; margin-top: 4px; }

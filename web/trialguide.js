@@ -28,6 +28,7 @@ export const GUIDES = {
   whenplace: { places: ["Kassel"], leaving: [16, 3], point: "#whenSheet", needs: { least: 1, on: "laptop" } },
   leaveby: { places: ["Frankfurt", "Amsterdam", "Malmö"], set: { kindOfDay: "friday" }, tap: [[10.00792, 53.55275]], point: "#tripLines", needs: { least: 1, most: 12, mostOnPhone: 6 } },
   day: { places: ["Tübingen"], slide: 20, point: "#dayRow", needs: { least: 1 } },
+  times: { places: ["Kassel", "Leipzig"], leaving: [15, 1], tap: [[9.92588, 51.53672]], point: CARD, needs: { least: 1, most: 12, mostOnPhone: 6 } },
   goodfor: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".goodforLine", needs: { least: 1 } },
   daylight: { places: ["Praha"], tap: [[15.5906, 49.3961]], point: ".daylightLine", needs: { least: 1 } },
   overnight: { places: ["Praha"], tap: [[13.7747, 49.0586]], point: ".overnightLine", needs: { least: 1 } },
