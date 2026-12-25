@@ -225,5 +225,6 @@
 .newDesign.nd-wide .nd-each .placeRange b { grid-column: 1; grid-row: 1; } .nd-wide .nd-many :is(h2, .filterRow > span:first-child) { align-self: end; }
 .newDesign.nd-wide .nd-many #nearBox:not([hidden]) { margin-top: 6px; } .newDesign.nd-wide .nd-many :is(#residentsValue, #townValue, #nearValue, #cityValue) { font-size: 12.5px; } .newDesign.nd-wide #filterGuide:not([hidden]) { margin: 0; } .newDesign.nd-wide .nd-many #cityName { grid-row: 3; } .newDesign.nd-wide .nd-many #cityValue { grid-row: 4 !important; } .newDesign.nd-wide .nd-many #cityTrack { grid-row: 3 / span 2 !important; } .newDesign.nd-wide .nd-many :is(#nearBox > .note) { grid-row: 5; } .nd-wide .nd-end span { padding-left: 0; }
 .nd-wide.nd-empty .nd-many { display: none; }
+@media print { html.newDesign body .nd-credits { display: none !important; } }
 /* On a small phone the button for adding the spot stays in sight below a long text */
 @media (max-width: 700px) and (max-height: 640px) { .nd-duo:has(#moreButton:not([aria-expanded="true"])) { position: sticky; bottom: -12px; z-index: 1; margin-inline: -12px; padding: 6px 12px 10px; background: var(--surface); } }
