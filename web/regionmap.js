@@ -604,7 +604,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const aside = createAside({
     searches, newSearch, findKept: (one, letGo) => findKept(one, letGo), viewOf, partsFor: (chunk) => partsFor(chunk), isAtHand: (one, chunk) => isAtHand(one, chunk), orderOf: (station) => order[station], lateParts: () => [...lateParts],
     chunkOfTile: (tile) => { const place = tile >= 0 ? placeOf(tile) : null; return place && partOfStation && knowsStops(place.chunk) ? place.chunk : null; },
-    mayStart: () => state.isDone && !state.failure && !isLong() && !spotTrips.isBusy() && (isQuietPart() || !state.waitingSearches && (!state.searching || isResting() || isPreparing())),
+    mayStart: () => state.isDone && !state.failure && !isLong() && (isQuietPart() || !state.waitingSearches && (!state.searching || isResting() || isPreparing())) && !spotTrips.isBusy(),
     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => onChange("waits"),
     onRest: () => { if (!isHeldForAside) return; isHeldForAside = false; if (isPhone) aside.end(); setTimeout(searchNext, 0); },      // on a phone never two engines for long
   });

@@ -66,7 +66,8 @@ export function createTownPanel(page) {
   // While a town's card is open the list is out of sight but goes on: the way back finds it as it was.
   const isSeen = () => isOpen && list.checkVisibility();
   function draw() {
-    if (!isSeen()) return; const { isLoaded, isDone, failure } = towns.state(); rows = towns.rows(); drawRows(drawn.length);
+    if (!isSeen()) return; const { isLoaded, isDone, failure } = towns.state(); rows = towns.rows(); if (!isDone) rows = rows.filter((row) => row.time < Infinity);      // they would stand on top while the quick ones are still being worked out
+    drawRows(drawn.length);
     write(note, failure || (!isLoaded ? "Loading the towns…" : !isDone ? "Still calculating: more towns are coming, and the order can change." : !rows.length ? "No town is in colour. The filters leave them all out." : ""));
     drawFoot();
   }
