@@ -291,7 +291,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const { yesterday = job.kindOfDay, timetable = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
     return { type: "start", regions, countries: regions.countries || null, canonical, tiles: null, ticketMode: job.ticketMode, extraChangeSeconds: job.changes === "longer" ? settings.longerChangeSeconds : 0, tableKinds: [yesterday, timetable, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed(), isAhead: !target.size };
   }
-  function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
+  function endSearch() { clearTimeout(idleTimer); const taken = lent; lent = null; if (taken) setTimeout(taken.onLost); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
   function searchNext() {
     if (isLong()) {
       breakOff();
@@ -333,6 +333,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   function fromSearch(data) {
     if (data.type === "busy") { answerBusy(data); return; } standstill.heard();
+    if (lent && data.identifier === lent.identifier) { lent.take({ data }); return; }
     if (data.type === "failed") { if (isPreparing()) giveUpAhead(); else fail(data.text); return; }
     if (data.type === "canonical") { canonical = data.canonical; return; }
     if (data.type === "arrived") { noteLoading(data.bytes); return; }
@@ -493,10 +494,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   };
   // The single trips of the tapped spot for any number of places (spottrips.js), loaded when a card asks for them.
   let spotTrips = { want(next) { spotWanted = next; if (next && !spotLoading) spotLoading = import("./spottrips.js").then(({ createSpotTrips }) => { spotTrips = createSpotTrips(forSpotTrips); spotTrips.want(spotWanted); onChange("waits"); }).catch(() => { spotLoading = null; }); }, step() {}, allow() {}, times: [], tripsOf: () => null, hoursOf: () => null, spentOf: () => null, ridesOf: () => null, sharedRides: () => [], isBusy: () => false, isWanted: () => false, stateOf: () => "coming" }, spotWanted = null, spotLoading = null;
+  let lent = null; const restSearch = () => { clearTimeout(idleTimer); if (search && !state.searching) idleTimer = setTimeout(endSearch, limits.idleMilliseconds); };
   const forSpotTrips = {
     ...forListWeek, target: () => target, newSpot: (job) => newSearch({ ...job, key: "trips|" + job.tile + "|" + job.direction }), isMetered, tripsAtHand: (key, tile) => askOfTile("trips", key, tile),
     // The places' own times are still held then: one helper instead of three.
-    isTight: () => !isPhone && !isLong() && target.size > settings.placesNamedPerTile,
+    // The map's search worker, while the map does not need it: { postMessage, listen, stop, done }, or null. onLost: it was ended.
+    borrow(job, identifier, onLost) {
+      if (!search || state.searching || searchFor !== viewOf(job) || lists.describe()) return null; clearTimeout(idleTimer);
+      const own = lent = { identifier, onLost, postMessage: (message) => search.postMessage(message), listen(take) { own.take = take; }, stop() { if (lent === own) { lent = null; if (search) search.postMessage({ type: "stop", identifier }); restSearch(); } }, done() { if (lent === own) { lent = null; restSearch(); } } }; return own;
+    },
     mayStart: () => mayStartBeside() && !aside.isRunning() && !listWeek.now(), isLong, onChange: () => { onChange("waits"); if (!spotTrips.isBusy()) setTimeout(() => { aside.step(); listWeek.step(); }); },
     evaluate: (one, rows, own, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, own, profile, request: one.identifier }); }),
   };
