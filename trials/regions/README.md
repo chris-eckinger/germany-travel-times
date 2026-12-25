@@ -7,7 +7,7 @@ times as the search over everything. It uses no sample journeys. The method, why
 
 - Needs g++ and a processor with AVX-512 (BW). It uses all cores.
 - Memory: rides and arrivals lie on disk, one region is worked on at a time. Measured on a weekday with 17 countries: at most 1.4 GB of its own (2.9 GB with
-  file pages, which the system can take back at any time) and about 6 GB on disk beside the output while it runs.
+  file pages, which the system can take back at any time) and about 6 GB (10 GB for all 22 countries) on disk beside the output while it runs.
 - Needs regions without walks between them, and stops otherwise.
 - `check.c` compares the stages with the full search (rules and profiles of `engine/engine.c`) at every station and hour, in both directions. It reads the file written by `export.cpp`.
 
