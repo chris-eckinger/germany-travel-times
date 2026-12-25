@@ -1,0 +1,16 @@
+diff --git a/web/regionsets.js b/web/regionsets.js
+index bccef5c8..a44bb778 100644
+--- a/web/regionsets.js
++++ b/web/regionsets.js
+@@ -42,8 +42,10 @@ export async function startWithoutSets(countryIndex, keys, view) {
+ // Adds the summits (summits.json) to the index, in the page and in every worker alike: a class "s" of the regions that have any.
+ export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: found.file, summits: list }); index.summitsOfSets = found.sets; }
+ 
+-// Adds the sets to the index, in the page and in every worker alike.
++// Adds the sets to the index, in the page and in every worker alike. Only once: a worker that begins late, or again, gets the page's index with the sets
++// already in it and then the sets as well. Added twice, tiles would name stations without times, and the engine would read beyond its lists.
+ export function joinSets(index, tileSets) {
++  if (index.hasSets) return; index.hasSets = true;
+   const numberOf = new Map(index.regions.map((region, number) => [region.cell, number]));
+   for (const set of tileSets) {
+     const first = index.regions.length; set.firstStation = index.stations;
