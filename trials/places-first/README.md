@@ -58,7 +58,9 @@ On the two other branches, phone size, 6 places, slow line, one run each:
 
 ## Afterwards: `needed-parts.patch`
 
-Found by the builder of the medium tiles. While work goes out in portions, parts of the map still waiting for theirs were taken for old ones, although the view needs them. One line in `look` ends that. The patch applies to `claude/equal-countries-ui` (76f732aa), `claude/redesign-trial` (9d7d278e) and `claude/research-walks-tiles` (9f5465e1); `claude/always-on-tiles` has the line since acdc7fec.
+Found by the builder of the medium tiles. While work goes out in portions, parts of the map still waiting for theirs were taken for old ones, although the view needs them. One line in `look` ends that. The patch applies to `claude/equal-countries-ui` (76f732aa). On `claude/redesign-trial` (9d7d278e) and `claude/research-walks-tiles` (9f5465e1) the lines around it differ: there, put this line by hand right before `forgetFarChunks(now); checkDone();` at the end of `look`. `claude/always-on-tiles` has it since acdc7fec.
+
+    if (goesBySteps()) for (const [region, name] of neededChunks()) chunkOf(region, name).seenAt = now;
 
 Slow line, "from the places", usual limits, one run each, before → after. "Attempts": how often the page tried to make a needed, unfinished part small.
 
