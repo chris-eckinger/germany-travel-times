@@ -71,7 +71,7 @@ With three ticks it is the message in the picture.
 >
 > Frankfurt: average 3 h 24, longest 6 h 50*, from Greifswald*
 > Köln: average 3 h 39, longest 8 h 05*, from Greifswald*
-> Fulda: average 3 h 40, longest 6 h 35*, from Greifswald*
+> Fulda: average 3 h 40 (the list gave it only as "about"), longest 6 h 35*, from Greifswald*
 >
 > Map: [address of the page]
 
