@@ -10,7 +10,6 @@ const HOURS = 24;
 
 // page: what regionmap.js lends:
 //   workers, target(): Map key -> job, searches: Map key -> { identifier, access }, neededChunks(), chunkAt(region, name), workerNumberFor(region)
-//   laterChunks(): what is wanted after the view, rowsLacking(): { rows: { region: numbers }, count, mark } the towns whose times for every place are wanted, takeRows()
 //   rowsOf(region): { partOfRow, numberOfRow }, searchWorkerFor(job): Promise of the search worker, stationsReady(), placeOf(tile) -> { chunk, at }
 //   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone()
 //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
@@ -33,39 +32,30 @@ export function createListMap(page) {
     return isPossible && changes.length < jobs.length ? changes : null;
   }
 
-  // What some chunks lack: { changes, chunks } for one pass, or null.
-  function lacking(wanted, jobs, inFront) {
-    let changes = null, signature = ""; const chunks = [];
-    for (const [region, name] of wanted) {
+  // Looks at what is in view and begins the next pass if something is missing. A pass under way goes on as long as it serves.
+  function look() {
+    const jobs = [...page.target().values()]; if (!jobs.length || jobs.some((job) => !page.searches.get(job.key).access)) return;
+    const mark = wantedMark();
+    if (running) {
+      if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
+      stop();
+    }
+    const inFront = page.isFront(); let changes = null, signature = ""; const chunks = [];
+    for (const [region, name] of page.neededChunks()) {
       const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk) || inFront && (page.isGood(chunk) || page.hasAllAtHand(chunk))) continue;
       let own = changesOf(chunk, jobs), replaces = inFront && !chunk.sums; if (!own) { if (inFront) replaces = true; else chunk.sums = null; own = changesOf(replaces ? { sums: null } : chunk, jobs); }
       const ownSignature = own.map(({ key, change }) => key + "*" + change).join("\n");
       if (!changes) { changes = own; signature = ownSignature; } else if (signature !== ownSignature) continue;
       chunks.push({ region, name, chunk, isDone: false, replaces, version: chunk.sums ? chunk.sums.version : 0 });
     }
-    return chunks.length ? { changes, chunks } : null;
-  }
-  // Looks at what is in view and begins the next pass if something is missing. A pass under way goes on as long as it serves. The view goes first, then the chosen
-  // tile; what is worked out beyond the view (laterChunks, rowsLacking: the towns) stands back for both at once, and what it has finished stays.
-  function look() {
-    const jobs = [...page.target().values()]; if (!jobs.length || jobs.some((job) => !page.searches.get(job.key).access)) return;
-    const mark = wantedMark(), inFront = page.isFront(), missingTile = () => page.watchedTiles().find((one) => one >= 0 && page.placeOf(one) && !hoursKnown(one, mark) && !(inFront && page.hasAllAtHand(page.placeOf(one).chunk)));
-    if (running && running.isLater && running.mark === mark && (lacking(page.neededChunks(), jobs, inFront) || missingTile() !== undefined)) stop();
-    if (running) {
-      if (running.rows) { if (running.mark === mark && page.isNeeded(-1, "s")) return; } else if (running.tile !== undefined) { if (running.mark === mark) return; } else if (running.mark === mark && running.chunks.some((one) => !one.isDone && one.chunk === page.chunkAt(one.region, one.name) && page.isNeeded(one.region, one.name))) return;
-      stop();
-    }
-    const inView = lacking(page.neededChunks(), jobs, inFront); if (inView) { begin({ mark, ...inView }); return; }
-    const all = () => jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), tile = missingTile(), place = tile === undefined ? null : page.placeOf(tile);
-    if (place) { begin({ mark, tile, only: { at: place.at }, changes: all(), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); return; }
-    const later = lacking(page.laterChunks(), jobs, inFront); if (later) { begin({ mark, isLater: true, ...later }); return; }
-    const own = page.rowsLacking();
-    if (own) begin({ mark, isLater: true, rows: own, open: own.count * jobs.length, only: { rows: own.rows }, changes: all(), chunks: Object.keys(own.rows).map((region) => ({ region: Number(region), name: "s", chunk: page.chunkAt(Number(region), "s"), isDone: false })) }); else rest();
+    if (chunks.length) { begin({ mark, changes, chunks }); return; }
+    const tile = page.watchedTiles().find((one) => one >= 0 && !hoursKnown(one, mark) && !(inFront && page.placeOf(one) && page.hasAllAtHand(page.placeOf(one).chunk))), place = tile === undefined ? null : page.placeOf(tile);
+    if (place) begin({ mark, tile, only: { at: place.at }, changes: jobs.map((job) => ({ key: job.key, job, weight: job.weight, change: job.weight })), chunks: [{ region: place.chunk.region, name: place.chunk.name, chunk: place.chunk, isDone: false }] }); else rest();
   }
 
   function begin(pass) {
     clearTimeout(restTimer); running = pass;
-    const { workers } = page, regions = new Map(), used = Math.min(pass.changes.length, pass.only && !pass.rows ? 1 : workers.length);
+    const { workers } = page, regions = new Map(), used = Math.min(pass.changes.length, pass.only ? 1 : workers.length);
     Object.assign(pass, { number: nextPass++, used, hours: new Map(), partsOfRegion: new Map(), searches: new Map() });
     for (const { region, name } of pass.chunks) { if (!regions.has(region)) regions.set(region, []); regions.get(region).push(name); }
     pass.regions = [...regions.keys()]; pass.partials = new Map();
@@ -126,10 +116,7 @@ export function createListMap(page) {
     if (message.type === "listTaken") { if (worker) worker.postMessage({ type: "taken", identifier: message.identifier }); return; }
     const pass = running; if (!pass || message.pass !== pass.number) return;
     if (message.type === "listParts") { pass.partsOfRegion.set(message.region, message.parts); if (pass.partsOfRegion.size === pass.regions.length) searchParts(pass); }
-    else if (message.type === "listHours" && pass.rows) {
-      page.takeRows({ mark: pass.rows.mark, region: message.region, rows: Array.from(message.tiles, (at) => pass.rows.rows[message.region][at]), key: pass.changes[message.place * pass.used + number].key, hours: message.hours });
-      pass.open -= message.tiles.length; if (!pass.open) { page.onChange("values"); end(pass); }
-    } else if (message.type === "listHours") {
+    else if (message.type === "listHours") {
       pass.hours.set(pass.changes[message.place * pass.used + number].key, message.hours);
       if (pass.hours.size === pass.changes.length) { if (hoursOfTiles.size > 50) hoursOfTiles.clear(); hoursOfTiles.set(pass.tile, { mark: pass.mark, of: pass.hours }); page.onChange("values"); end(pass); }
     } else if (message.type === "listSums") takeSums(pass, message, number);

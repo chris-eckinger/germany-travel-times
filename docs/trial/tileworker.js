@@ -21,7 +21,7 @@ import { facesOf, middles, planeOf } from "./middles.js";
 import { inflate, openKeptSearches } from "./keptsearches.js";
 import { LIST_MARK, packSums, unpackSums } from "./keptlists.js";
 import { openKeptPicture } from "./keptpicture.js";
-import { joinSets, joinTowns, withSetWalks } from "./regionsets.js";
+import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
 import { CHANGE_BITS, CHANGE_LIMIT, CHANGE_MASK, CHANGE_SECONDS, quickestTrips } from "./quickesttrips.js";
 import { placesOfTimes, readTimes } from "./shorttimes.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
@@ -41,16 +41,12 @@ const containerOf = (file) => { if (!containers.has(file)) { const loading = fet
 let unpacking = 0; const turns = [];
 const myTurn = () => (unpacking < 3 ? (unpacking++, Promise.resolve()) : new Promise((resolve) => turns.push(resolve)));
 const turnOver = () => { const next = turns.shift(); if (next) next(); else unpacking--; };
-// The tiles of a region's towns stand in the file of the towns itself: the list of all its tiles is not needed for them, which spares unpacking 12 million.
-const townShapes = new Map();
-async function townShapeOf(region) {
-  if (townShapes.has(region)) return townShapes.get(region);
-  await h3Ready; const bytes = await unpackStream(await containerOf(index.regions[region].s), "k" + region), count = index.regions[region].towns, positions = new Uint32Array(count), kinds = new Uint8Array(count);
-  if (bytes.length !== 4 * count) throw new Error("The file of the towns is damaged");
-  for (let tile = 0, key = 0; tile < count; tile++) { key += bytes[tile] | (bytes[count + tile] << 8) | (bytes[2 * count + tile] << 16); positions[tile] = key >>> 1; kinds[tile] = bytes[3 * count + tile]; }
-  const shape = { positions, kinds, numbers: { s: Uint32Array.from(positions, (nothing, tile) => tile) }, high: highIn(region) }; townShapes.set(region, shape); return shape;
+// The places of a region's summits in its list of tiles; both lists rise.
+function summitNumbers(region, positions, kinds) {
+  const list = index.regions[region].summits, numbers = new Uint32Array(list.length); let tile = 0;
+  list.forEach(([key], at) => { while (tile < positions.length && positions[tile] * 2 + (kinds[tile] & 1) < key) tile++; if (tile === positions.length || positions[tile] * 2 + (kinds[tile] & 1) !== key) throw new Error("The list of summits does not fit the tiles"); numbers[at] = tile; });
+  return numbers;
 }
-const highIn = (region) => parseInt(index.regions[region].cell.slice(0, 7), 16);
 const SHAPES_KEPT = 8, blocksOf = new Map();           // region -> { a, b, c }: blocks, or the promises of them
 async function shapeOf(region) {
   if (regions.has(region)) { const known = regions.get(region); regions.delete(region); regions.set(region, known); return known; }
@@ -68,7 +64,7 @@ async function shapeOf(region) {
       const lists = counts.map((length) => new Uint32Array(length)), filled = [0, 0, 0];
       for (let tile = 0; tile < count; tile++) { const own = classOf[tile]; lists[own][filled[own]++] = tile; }
       release(bytes, classOf);
-      return { positions, kinds, numbers: { a: lists[0], b: lists[1], c: lists[2] }, high: highIn(region), blocks: blocksOf.get(region) };
+      return { positions, kinds, numbers: { a: lists[0], b: lists[1], c: lists[2], get s() { return summitNumbers(region, positions, kinds); } }, high: parseInt(index.regions[region].cell.slice(0, 7), 16), blocks: blocksOf.get(region) };
     } finally { turnOver(); }
   })();
   regions.set(region, loading); while (regions.size > SHAPES_KEPT) regions.delete(regions.keys().next().value);
@@ -116,7 +112,7 @@ async function wholeBlockOf(region, name, isQuiet) {
 }
 async function loadBlock(region, name) {
   const known = blocksOf.get(region); if (known && known[name]) return known[name];
-  const shape = await (name === "s" ? townShapeOf(region) : shapeOf(region)); if (!blocksOf.has(region)) blocksOf.set(region, {}); const blocks = blocksOf.get(region);
+  const shape = await shapeOf(region), { blocks } = shape;
   if (blocks[name]) return blocks[name];
   const loading = (async () => {
     const container = await containerOf(index.regions[region][name]), bytes = await unpackStream(container, name === "a" || name === "s" ? String(region) : "block"), number = (at) => bytes[at] | (bytes[at + 3] << 8) | (bytes[at + 6] << 16) | (bytes[at + 9] << 24);
@@ -154,7 +150,7 @@ function nearestOf({ count, offsets, stations }, needs) {
 }
 // Where the tiles of a class lie and which size they have needs only the file with its shapes: the page can draw them long before their walks are here.
 async function sendOutline(region, name) {
-  const shape = await (name === "s" ? townShapeOf(region) : shapeOf(region)); if (sent.has(region + name)) return;
+  const shape = await shapeOf(region); if (sent.has(region + name)) return;
   const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
   for (let tile = 0; tile < count; tile++) { positions[tile] = shape.positions[numbers[tile]]; small[tile] = shape.kinds[numbers[tile]] & 1; }
   const outline = outlineOf(name, shape, { count, positions, small, ...middlesOf(shape, positions, (tile) => 8 + small[tile]) });
@@ -371,7 +367,7 @@ async function trips({ place: name, region, classes: [own], at, tile, profiles }
   const kept = []; let earliest = Infinity; for (const trip of found) if (trip[1] < earliest) { earliest = trip[1]; kept.push(trip); }
   postMessage({ type: "trips", place: name, tile, found: { trips: Int32Array.from(kept.reverse().flat()), directWalk: directWalk[0] } });
 }
-const listWork = createListWork({ blockOf: wholeBlockOf, letGo, forgetBlock: (region, name) => { const blocks = blocksOf.get(region); if (blocks) delete blocks[name]; letGo(region); }, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
+const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
 // The calculations go one after the other, in the order they came. Only the walks and the places of a tapped spot (accessOf, atPlaces: a tenth of a second) go before the tiles that wait:
 // with twelve places those can take 6 s. They need nothing the others leave behind.
 const line = [], first = []; let isAtWork = false;
@@ -402,7 +398,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "unpackPart") { const { place } = event.data; unpackPart(event.data).catch(() => postMessage({ type: "unpackedPart", place, region, counts: null })); return; }
   if (type === "unpackSums") { const { request } = event.data; unpackSums(event.data.packed).then(({ sums, gaps }) => postMessage({ type: "sumsUnpacked", request, sums, gaps }, [sums.buffer]), () => postMessage({ type: "sumsUnpacked", request, sums: null, gaps: [] })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); const isList = name.startsWith(LIST_MARK); kept.find(name, isList).then((found) => postMessage({ type: "kept", name, found }, found && isList ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
-  if (type === "towns") { joinTowns(index, event.data.found); return; }
+  if (type === "summits") { joinSummits(index, event.data.found); return; }
   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); if (type === "place") places.set(event.data.place, event.data); else (type === "atPlaces" || type === "accessOf" ? first : line).push(event.data); workOff(); };
