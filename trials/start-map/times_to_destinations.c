@@ -3,7 +3,7 @@
 // tiles.i4: number of tiles, the tiles. places.i4: number of places, their tiles. BONES: kilometres a bus must get away from its first stop (60).
 // Scout: every train, the long-distance buses, and what the region files of the place hold: the stretches of all other trips inside its own regions.
 // NEAR=km adds the regions that have a stop within so many km of the place. ALL=1: every ride (then both must be equal).
-// Out, per place: [to, from][scout, full][tile] x 3 values in tenths of a minute: "Overall" (6 to 9 and 16 to 19 o'clock double... see WEIGHTS), 8 o'clock, 21 o'clock.
+// Out, per place: [to, from][scout, full][tile] x 3 values in tenths of a minute: the average over departures from 6:00 to 20:59, every hour the same, 8 o'clock, 21 o'clock.
 #include "engine_wide.c"
 #include "common.h"
 #include <math.h>
@@ -46,7 +46,8 @@ int main(int c, char **a) {
         int32_t *acc = malloc(4 * near + 4); for (uint32_t k = 0; k < near; k++) acc[k] = tw[k0 + k];
         uint16_t *m = malloc(48 * (size_t)M), *v = malloc(6 * (size_t)M); double sec[4] = {0}; o = fopen(name, "ab");
         for (int j = 0; j < 4; j++) { if (getenv("FULLONLY") && !(j & 1)) continue; if (getenv("TOONLY") && j > 1) continue; int tb = j & 1 ? full : table; need(choose_days(tb, tb, tb), "days"); double t0 = now(); need(scan(j >> 1, near, ts + k0, acc, 1), "scan"); sec[j] = now() - t0; evaluate_tiles(M, off, st, se, dw, 0, m);
-            for (int i = 0; i < M; i++) { uint16_t *w = m + 24 * (size_t)i; double q = 0, sum = 0; for (int h = 6; h < 20; h++) { double u = h < 10 || h > 15 ? .5 : 1 / 6.; q += u * (w[h] < 1440 ? w[h] : 1440); sum += u; } v[3 * (size_t)i] = q / sum * 10 + .5; v[3 * (size_t)i + 1] = 10 * w[8]; v[3 * (size_t)i + 2] = 10 * w[21]; }
+            for (int i = 0; i < M; i++) { uint16_t *w = m + 24 * (size_t)i; double q = 0, sum = 0; for (int h = 6; h < 21; h++) { double u = 1;      /* every hour from 6:00 to 20:59 counts the same */
+                q += u * (w[h] < 1440 ? w[h] : 1440); sum += u; } v[3 * (size_t)i] = q / sum * 10 + .5; v[3 * (size_t)i + 1] = 10 * w[8]; v[3 * (size_t)i + 2] = 10 * w[21]; }
             { uint16_t *w = (uint16_t *)v; for (int32_t i = 1; i < M; i++) w[i] = w[3 * (size_t)i]; fwrite(w, 2, M, o); } }
         fclose(o); fprintf(stderr, "place %d regions %d scout rides %zu search to %.3f %.3f from %.3f %.3f\n", p, regions, h2, sec[0], sec[1], sec[2], sec[3]); _exit(0); }
     return 0;
