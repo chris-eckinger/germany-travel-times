@@ -31,7 +31,7 @@ const KNOWN = [["Frankfurt", 8.6821, 50.1109, 10], ["Frankfurt-Höchst, a distri
       return { seen, grey, wrong };
     }, [from, to, residents, AREAS]);
 
-    await tab.goto(address + page + "#trials=1&newdesign=on"); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 100000 });
+    await tab.goto(address + page); await tab.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 100000 });
     for (const [number, [lng, lat]] of PLACES.entries()) {
       await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]);
       await tab.waitForFunction(() => !document.getElementById("selectionCard").hidden && !document.getElementById("addPlaceButton").disabled, null, { timeout: 30000 });

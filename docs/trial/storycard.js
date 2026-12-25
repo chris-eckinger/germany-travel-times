@@ -290,7 +290,7 @@ export function createStory(page) {
   }
 
   // ---- What is asked for, and when it is drawn anew
-  // Clock times first, then the way back, then what the trips are made of, then the other days, the trips with longer changes last. Without "More" only a long list with a chosen hour needs anything.
+  // Clock times first, then the way back, then what the trips are made of and beside it the other days, the trips with longer changes last. Without "More" only a long list with a chosen hour needs anything.
   const careful = (now) => (now.count > MOST_ROWS ? [] : [...(now.isFrom || !now.isArriving ? ["carefulThere"] : []), ...(now.count === 1 ? ["carefulBack"] : [])]);
   let wantedAt = -1, hasRest = false;
   function want(isOpen) {
@@ -299,7 +299,7 @@ export function createStory(page) {
     const needs = !now || !now.count ? [] : isOpen ? ["there", "back", "followed"] : isMany && now.isHourly ? ["there"] : [];
     if (tile !== wantedAt) { wantedAt = tile; hasRest = false; }
     map.spotTrips.want(needs.length ? { tile, needs: hasRest && isOpen ? [...needs, ...careful(now)] : needs } : null);
-    const wantsDays = isOpen && needs.length > 0 && !isHeld && needs.every(settled), places = now && now.people.map(({ key, weight }) => ({ key, weight }));
+    const wantsDays = isOpen && needs.length > 0 && !isHeld && needs.every((need) => need === "followed" || settled(need)), places = now && now.people.map(({ key, weight }) => ({ key, weight }));
     if (wantsDays) map.listWeek.want({ tile, jobs: days.map(({ key }) => ({ ...now.jobs[0], kindOfDay: key })), places }); else if (!isOpen || !needs.length) map.listWeek.want(null);
     if (wantsDays && !hasRest && days.every(({ key }) => map.listWeek.stateOf(key) !== "coming")) { hasRest = true; map.spotTrips.want({ tile, needs: [...needs, ...careful(now)] }); }
     load.hidden = !(isOpen && isHeld);

@@ -610,12 +610,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const mayStartBeside = () => state.isDone && !state.failure && !state.waitingSearches && (!state.searching || isResting() || isPreparing()) && (!lists.describe() || !isPhone && lists.describe().tile !== undefined);      // on a computer beside the hours of the tapped spot, on a phone after them
   const forListWeek = {
     searches, newSpot: (job) => newSearch({ ...job, key: "spot|" + job.tile + "|" + job.direction }), dropSpot: (one) => { if (searches.get(one.key) === one) dropSearch(one); }, askAccess: (one) => askAccess(one), viewOf, accessFor: (one) => accessFor(one), partOf: (station) => partOfStation[station], numberInPart: (station) => numberInPart[station], lateParts: () => [...lateParts],
-    mayStart: () => mayStartBeside() && !spotTrips.isBusy(),
+    mayStart: () => mayStartBeside() && spotTrips.leavesRoom(),
     startMessage: async (job) => startMessageOf(job, await stationsReady()), onChange: () => { onChange("waits"); if (!listWeek.now()) setTimeout(() => spotTrips.step()); },
     evaluate: (one, rows, own, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, own, profile, request: one.identifier }, [profile.bytes.buffer]); }).then(({ minutes }) => minutes),
   };
   // The single trips of the tapped spot for any number of places (spottrips.js), loaded when a card asks for them.
-  let spotTrips = { want(next) { spotWanted = next; if (next && !spotLoading) spotLoading = import("./spottrips.js").then(({ createSpotTrips }) => { spotTrips = createSpotTrips(forSpotTrips); spotTrips.want(spotWanted); onChange("waits"); }).catch(() => { spotLoading = null; }); }, step() {}, allow() {}, times: [], tripsOf: () => null, hoursOf: () => null, spentOf: () => null, ridesOf: () => null, sharedRides: () => [], isBusy: () => false, isWanted: () => false, stateOf: () => "coming" }, spotWanted = null, spotLoading = null;
+  let spotTrips = { want(next) { spotWanted = next; if (next && !spotLoading) spotLoading = import("./spottrips.js").then(({ createSpotTrips }) => { spotTrips = createSpotTrips(forSpotTrips); spotTrips.want(spotWanted); onChange("waits"); }).catch(() => { spotLoading = null; }); }, step() {}, allow() {}, times: [], tripsOf: () => null, hoursOf: () => null, spentOf: () => null, ridesOf: () => null, sharedRides: () => [], isBusy: () => false, leavesRoom: () => !spotWanted, isWanted: () => false, stateOf: () => "coming" }, spotWanted = null, spotLoading = null;
   let lent = null; const restSearch = () => { clearTimeout(idleTimer); if (search && !state.searching) idleTimer = setTimeout(endSearch, limits.idleMilliseconds); };
   const forSpotTrips = {
     ...forListWeek, target: () => target, newSpot: (job) => newSearch({ ...job, key: "trips|" + job.tile + "|" + job.direction }), isMetered, tripsAtHand: (key, tile) => askOfTile("trips", key, tile),
@@ -625,7 +625,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (!search || state.searching || searchFor !== viewOf(job) || lists.describe()) return null; clearTimeout(idleTimer);
       const own = lent = { identifier, onLost, postMessage: (message) => search.postMessage(message), listen(take) { own.take = take; }, stop() { if (lent === own) { lent = null; if (search) search.postMessage({ type: "stop", identifier }); restSearch(); } }, done() { if (lent === own) { lent = null; restSearch(); } } }; return own;
     },
-    mayStart: () => mayStartBeside() && !aside.isRunning() && !listWeek.now(), isLong, onChange: () => { onChange("waits"); if (!spotTrips.isBusy()) setTimeout(() => { aside.step(); listWeek.step(); }); },
+    mayStart: () => mayStartBeside() && !aside.isRunning() && !listWeek.now(), mayGoOn: mayStartBeside, isLong, onChange: () => { onChange("waits"); if (spotTrips.leavesRoom()) setTimeout(() => { aside.step(); listWeek.step(); }); },
     evaluate: (one, rows, own, profile) => new Promise((resolve) => { evaluations.set(one.identifier, resolve); workers[0].postMessage({ type: "atPlaces", place: one.identifier, rows, own, profile, request: one.identifier }); }),
   };
   const accessFor = ({ access }) => ({ stations: access.stations.map((station) => order[station]), seconds: access.seconds });
