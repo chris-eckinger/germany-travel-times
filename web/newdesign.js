@@ -66,13 +66,14 @@ export async function createDesign(page) {
     const row = partRows[key] = button("", act || (() => openPart(key)), "nd-moreRow"), words = make("span"), arrow = make("i", "", "›"); arrow.setAttribute("aria-hidden", "true"); words.append(make("b", "", name), make("small", "", line)); row.append(words, arrow); rest.append(row);
     if (content) { const inside = partBoxes[key] = make("div"); inside.hidden = true; inside.append(content); partArea.append(inside); }
   }
+  let drawTrials = () => {}, hasTrials = false;      // trials.js: its list says how many places there are now
   function openPart(key) {
     const before = part; part = key; for (const name of Object.keys(partBoxes)) partBoxes[name].hidden = name !== part; rest.hidden = Boolean(part); backToMore.hidden = !part; write(moreTitle, part ? parts[part][0] : HEADINGS.more); write(moreHint, part ? part === "stored" || part === "gaps" ? "" : parts[part][1] : HINTS.more);
-    if (part === "gaps") writeGaps(); if (part === "stored") page.askSaved(); drawMore(); moreTool.scrollTop = 0; measure();
+    if (part === "gaps") writeGaps(); if (part === "trials") drawTrials(); if (part === "stored") page.askSaved(); drawMore(); moreTool.scrollTop = 0; measure();
     if (open === "more" && before !== part) { if (!isPhone()) moreTool.scrollIntoView({ block: "nearest" }); (part ? moreTitle : partRows[before]).focus({ preventScroll: true }); }
   }
   // What is hidden inside has nothing to show: no picture without a place, no trials on the page for everyone.
-  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !poster.childElementCount; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = element("trialSection").hidden; if (part && partRows[part].hidden) openPart(""); }
+  function drawMore() { const picture = element("pictureRow"); if (picture && picture.parentElement !== pictureHome) { pictureHome.append(picture); picture.style.marginTop = ""; } partRows.picture.hidden = !picture || picture.hidden; partRows.poster.hidden = !poster.childElementCount; partRows.hear.hidden = element("hearRow").hidden; partRows.trials.hidden = !hasTrials && element("trialSection").hidden; if (part && partRows[part].hidden) openPart(""); }
   function drawSaved(count, isKept) {
     savedText.textContent = !isKept ? "This browser keeps no results between visits: its storage is switched off or not available." : !count ? "No results are kept in this browser yet. They come by themselves, so your places open faster next time." : count === 1 ? "1 result is kept in this browser, so your place opens at once next time. Nobody else can see it." : count + " results are kept in this browser, so your places open at once next time. Nobody else can see them.";
     savedDelete.hidden = !count; savedDelete.textContent = count === 1 ? "Delete it" : "Delete all " + count;
@@ -204,6 +205,8 @@ export async function createDesign(page) {
       tools.when.querySelector(".nd-head span").replaceWith(picker.words); const note = make("div", "", "Timetables of January 2027, without holidays, delays and closures. Central European Time."); picker.notes.append(note);
       return Object.assign(picker, { draw(view) { whenView = view; drawPicker(view); if (places().length) { write(lines.when.text, words.when()); if (isPhone()) write(small.when, brief.when()); } } });
     },
+    // trials.js: its line stands at the end of the panel, its list is a part behind "⋯".
+    takeTrials(line, list, draw) { drawTrials = draw; hasTrials = true; box.after(line); partBoxes.trials.replaceChildren(list); drawMore(); }, openTrials() { show("more"); openPart("trials"); }, closeAll: () => show("", true),
     draw, drawSaved, titleEnding, placesDrawn, mapTouched, makeRoom, freeUntil, partWords: (name) => (name === "Daytime" ? "noon & afternoon" : ""),      // the legend says what the button says
     // The part of the map that panel and legend cover on a phone; before they are drawn, what they usually do. padding: room around places, given as one number, so that they come to stand in the free part.
     covered: usuallyCovered, padding: (all) => (typeof all !== "number" || !isPhone() ? all : { top: all + 50, bottom: usuallyCovered() + 30, left: Math.min(all, 40), right: Math.min(all, 56) }),
