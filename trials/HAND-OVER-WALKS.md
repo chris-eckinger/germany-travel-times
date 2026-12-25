@@ -5,11 +5,13 @@
 ## What visitors see
 - Walks follow real paths with slopes, platforms and main roads, and start at the houses of a tile. Walks between nearby points are off by more than 5 minutes about half as often as before (up to 1 km: Netherlands 14 -> 8 %, Belgium 16 -> 8, Norway 19 -> 9).
 - The nearest stop is 15 minutes or more nearer for about 859,000 residents. Some 40,500 of 370 million residents had a stop within 15 minutes and now have 15 minutes or more on top; most of them in France, Romania, Great Britain and Spain.
-- Far from any stop, walks are mostly longer because of slopes: Spain, Romania, Slovakia and Cyprus have more residents farther than nearer.
-- A spot without any stop within reach on foot says so. New ones: 13,010 small tiles in Sweden (166 residents), 2,047 in Spain, 238 large and small ones in Germany around Pellworm.
+- Far from any stop, walks are mostly longer because of slopes: Spain (near France traced: slopes explain all of it), Romania, Slovakia and Cyprus have more residents farther than nearer.
+- A spot without any stop within reach on foot (18.2 hours) says so. Large tiles / small tiles; each kind holds the whole population, so never add the two:
+  - lost their last walk: 15,291 / 512 tiles with 3,861 / 3,972 residents. Sweden 12,960 / 27 (417 / 166 residents), Spain 1,013 / 294 (2,784 / 2,250), Iceland 884 / 4 (107 / 99), Norway 186 / 0 (19 / 0), Germany 112 / 126 (0 / 857, Pellworm), Finland 77 / 0 (10 / 0), Romania 59 / 61 (524 / 600), all other countries none. All of them were searched for any other stop, main roads included, except Germany's (no way on foot from Pellworm).
+  - have a stop for the first time: 11,246 / 773 tiles with 13,521 / 9,806 residents, most of them in Iceland, Norway and Spain.
 - Sweden's mountains: `trials/sweden-mountains-before-after.jpg`, from Kiruna. More of the area is "over 24 h", because the earlier walks ran straight across land without paths. The stripes in it were there before, and northeast of Torneträsk there are more of them now.
 - The start map has new numbers: 3.6 % of the large tiles get another shade, nearly all the next one.
-- Taps on main stations are named after a neighbouring stop more often ("Near Platz der Republik" at Frankfurt Hbf). True, but less helpful; repair in `trials/NEXT-DATA-UPDATE.md`.
+- A tap on a main station names the station (30 of 31 tried; not Dublin Connolly), also when tapped before the walks have loaded. Three small repairs of the published page are in: "D-Ticket only" in saved pictures and copied text, two places in one tile keep their names, late names.
 - The page no longer says that buses are missing in 11 towns where they are in the timetables.
 
 ## Checked
