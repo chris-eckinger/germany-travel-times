@@ -300,7 +300,7 @@ async function atPlaces({ place: name, rows, profile, request }) {
   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, counts.length, countsAt, pairsAt, states);
   fillDirectWalk(place, walks, { count, latitudeE7: rows.map((row) => row.position[0]), longitudeE7: rows.map((row) => row.position[1]), kinds: rows.map((row) => (row.isHome ? 2 : 0)) }, null, new Int32Array(memory, directWalk, count));
   engine.evaluate_tiles(count, offsets, stations, seconds, directWalk, 0, out);
-  postMessage({ type: "atPlaces", request, minutes: new Uint16Array(memory, out, 24 * count).slice() });
+  postMessage({ type: "atPlaces", request, minutes: new Uint16Array(memory, out, 24 * count).slice(), onFoot: new Int32Array(memory, directWalk, count).slice() });
 }
 // The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
 async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
