@@ -99,7 +99,7 @@ export function createDesign(page) {
   // How much of the map the panel covers, for what stands at the lower edge.
   const freeUntil = () => Math.min(panel.getBoundingClientRect().top, legend.checkVisibility() ? legend.getBoundingClientRect().top : Infinity);
   let covered = -1, legendHeight = -1; function measure() { const height = isPhone() || lowScreen.matches || !legend.checkVisibility() ? 0 : Math.round(legend.offsetHeight); if (height !== legendHeight) { legendHeight = height; root.style.setProperty("--nd-legend", height + "px"); } const now = isPhone() ? Math.max(0, Math.round(innerHeight - freeUntil())) : 0; if (now !== covered) { covered = now; root.style.setProperty("--nd-covered", now + "px"); } page.roomChanged(); }
-  const usuallyCovered = () => (page.hasTimes() || covered > 200 ? Math.max(130, Math.min(covered, innerHeight * 0.6)) : places().length ? 390 : 245);
+  const usuallyCovered = () => (page.hasTimes() || covered > 200 ? Math.max(130, Math.min(covered, innerHeight * 0.6)) : places().length ? 390 : innerWidth < NARROW ? 300 : 245);
   const watcher = new ResizeObserver(measure); watcher.observe(panel); watcher.observe(legend); addEventListener("resize", measure);
 
   // ---- Opening and closing

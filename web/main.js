@@ -104,11 +104,11 @@ function whenSoon() {
 // Where the page has times by hour of arrival, this says "", else why not. Times of leaving are never shown under "Arrive by".
 const arriveWhyNot = () => arrivingNotHere({ places: new Set(wantedJobs().map(keyOf)).size, most: regionMap && regionMap.limits.isPhone ? settings.arrivingMostPlacesOnPhones : settings.arrivingMostPlaces });
 const isArriving = () => state.timeIs === "arriving", inTime = (hours) => (isArriving() ? "arriving " + hours.replace(/^(leaving|arriving) /, "") : hours);
-const clockNote = element("clockNote");                  // shown only while one of the places has another clock
+const clockNote = element("clockNote");                  // filled only while one of the places has another clock
 function renderWhen() {
   const { notes } = picker; element("whenBox").hidden = false;
-  const note = clockNote, matters = state.places.some((place) => clockShiftAt(place.tile));      // open where a place has another clock, else under "More"
-  if (matters) { if (note.parentElement !== notes) notes.append(note); } else note.remove();
+  const note = clockNote;
+  if (note.parentElement !== notes) notes.append(note); renderClockNote();      // empty, and so hidden, while no place has another clock
   picker.draw({ days: KINDS_OF_DAY, kindOfDay: state.kindOfDay, isNow: false, isOwn: !whenAside, isArriving: state.timeIs === "arriving", whyNoArriving: arriveWhyNot(),
     hours: whenWanted ? whenWanted.hours : state.activeDaypart < 0 ? START_HOURS : state.dayparts[state.activeDaypart].hours });
 }
@@ -313,7 +313,8 @@ function renderFront() {
 }
 const shortNameOf = (name) => name.replace(/^(S\+U|S|U) (?=\p{Lu})/u, "").replace(/,? *\b(Hauptbahnhof|Hbf|Bahnhof|Bf)\b.*$/u, "").trim();
 useNames(() => [...state.places, here, state.selection].filter(Boolean).flatMap(({ name }) => [name, name.replace(/^Near /, ""), shortNameOf(name)]));
-const wantedJobs = (view) => (heldBack ? [] : (!view && placeAlone() ? [placeAlone()] : state.places).filter((place) => place.weight > 0 || place === placeAlone()).map((place) => { const job = jobOfPlace(place, view); return !view && place === placeAlone() ? { ...job, weight: 1 } : job; }));
+const hasNoRatio = () => state.places.length === 1;      // a single place has no weight
+const wantedJobs = (view) => (heldBack ? [] : (!view && placeAlone() ? [placeAlone()] : state.places).filter((place) => place.weight > 0 || place === placeAlone() || hasNoRatio()).map((place) => { const job = jobOfPlace(place, view); return !view && place === placeAlone() || hasNoRatio() ? { ...job, weight: 1 } : job; }));
 
 // The name of one calculation: a tile in one view.
 const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + (job.changes === "longer" ? "|longer" : "");
@@ -686,8 +687,8 @@ function messageNow() {
 }
 // The open list by its name, as long as it is unchanged: "ESN East (8 places)". What stands in brackets at the end of a name, and more than 26 letters, is left out here.
 function openListText() {
-  const current = state.places.length > 1 && !example && prestoredLists.length ? currentList() : null; if (!current) return listInUse && state.places.length > 1 && !example ? shortListName(listInUse.name) + ", changed" : "";
-  return shortListName((current.own ? state.ownLists : prestoredLists)[current.index].name) + " (" + state.places.length + " places)";
+  const current = state.places.length > 1 && !example && (prestoredLists.length || state.ownLists.length) ? currentList() : null; if (!current) return listInUse && state.places.length > 1 && !example ? shortListName(listInUse.name) + ", changed" : "";
+  return shortListName((current.own ? state.ownLists : prestoredLists)[current.index].name) + " (" + (state.awayPlaces.length ? state.places.length + state.awayPlaces.length + " places, " + state.awayPlaces.length + " not counted)" : state.places.length + " places)");
 }
 function shortListName(own) { const name = String(own), short = name.replace(/\s*\([^)]*\)$/, "") || name; return short.length > 26 ? short.slice(0, 25).trimEnd() + "…" : short; }
 let legendTitleText = "";                               // as written: a translating browser changes what stands on the page
@@ -702,7 +703,7 @@ function renderLegend() {
   const isSeveral = count > 1 && !placeAlone(), whole = ", " + kindLabel(state.kindOfDay) + ", " + inTime(daypartText) + tripsMeant();
   // The title says the day only when it is not Mon–Thu, in the words of its lines. Words that are read out or printed always have the day.
   const ending = design.titleEnding(hoursAreOwn() ? daypartText : "") + tripsMeant();
-  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && (nameThatFits(title, listText, start, ending) || listText.replace(/ \(\d+ places\)$/, ""));      // rather a second line
+  const start = longestShown() ? "Longest trip " + way + " " : isSeveral ? "Average " + way + " " : way === "to" ? "To " : "From ", listText = isSeveral && !placesSoFar() ? openListText() : "", withName = listText && (nameThatFits(title, listText, start, ending) || listText.replace(/ \(\d+ places(, \d+ not counted)?\)$/, ""));      // rather a second line
   const placesText = isSeveral ? (placesSoFar() ? start + placesSoFar() : withName ? start + withName : start + (wantedJobs().length < count ? wantedJobs().length + " of " : "") + count + " places")
     : example ? "Example: " + way + " " + example.name : onlyName && onlyName.length <= 20 ? start + onlyName : start + (placeAlone() ? shortNameOf(alone.name) + " alone" : "your places");
   // Before the first place the heading says what the map is about.
@@ -765,7 +766,7 @@ function fitsOnOneLine(box, text) {
   return answer;
 }
 // The name of the open list with the number of its places, or without it, or nothing: what has room on one line.
-const nameThatFits = (box, name, start, end) => [name, name.replace(/ \(\d+ places\)$/, "")].find((text) => fitsOnOneLine(box, start + text + end));
+const nameThatFits = (box, name, start, end) => [name, name.replace(/ \(\d+ places(, \d+ not counted)?\)$/, "")].find((text) => fitsOnOneLine(box, start + text + end));
 function plainPictureText(line) {
   const start = "By public transport " + (state.direction === "to" ? "to " : "from "), end = ", " + kindLabel(state.kindOfDay), name = openListText(), number = state.places.length + (state.places.length === 1 ? " place" : " places");
   if (!name) return start + number + end;
@@ -958,6 +959,8 @@ function renderPlaces() {
 const listSignatureOf = (places) => JSON.stringify(places.map((place) => [place.identifierText, place.name, place.weight]));
 // The list whose places, names and weights are exactly the current ones: { own, index }, or null.
 function currentList() {
+  // A list with places outside the countries of this map is kept as it was saved: it is known by its names and weights.
+  if (state.awayPlaces.length) { const markOf = (places) => JSON.stringify(places.map(({ name, weight }) => name + "|" + weight).sort()), mark = markOf([...state.places, ...state.awayPlaces]), at = state.ownLists.findIndex((list) => list.isAway && markOf(list.places) === mark); if (at >= 0) return { own: true, index: at }; }
   const signature = listSignatureOf(state.places);
   let index = state.ownLists.findIndex((list) => listSignatureOf(list.places) === signature);
   if (index >= 0) return { own: true, index };
@@ -1030,7 +1033,7 @@ const byName = (one, other) => { const [first, second] = [one, other].map((key) 
 // another clock is on. hoursAhead: how far the clock of a country is ahead of that time on the days used.
 const hoursAhead = (key) => { const hourIn = (timeZone) => Number(new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", hourCycle: "h23" }).format(new Date("2027-01-07T12:00:00Z"))); try { return hourIn(countryIndex.countries[key].time_zone) - hourIn("Europe/Berlin"); } catch (error) { return 0; } };
 function renderClockNote() {
-  const keys = countries ? countries.keys.slice().sort(byName) : [], note = clockNote;
+  const near = new Set(state.places.map((place) => keyOfTile(place.tile))), keys = countries ? countries.keys.filter((key) => near.has(key)).sort(byName) : [], note = clockNote;      // only the countries where one of the places lies
   const groups = [1, -1].map((ahead) => { const names = keys.filter((key) => hoursAhead(key) === ahead); return names.length ? "in " + countryNames(names) + " clocks are an hour " + (ahead > 0 ? "ahead" : "behind") : ""; }).filter(Boolean);
   note.hidden = !groups.length;
   writeText(note, groups.length ? "All hours are Central European Time; " + groups.join(", ") + "." : "");
@@ -2956,7 +2959,7 @@ let triedAgain = false;
 function goOnAfterFailure() { refreshValues(); renderStartNote(); renderCalculations(); }
 // The connection is back, or the visitor has come back to the page: it goes on by itself, as with the button.
 function goOnWhenConnected() { if (navigator.onLine !== false && !siteHasChanged && regionMap && regionMap.state.failure) goOnAfterFailure(); }
-window.addEventListener("online", goOnWhenConnected);
+window.addEventListener("online", () => { if (countryIndex && countryIndex.setsLeftOut.size) globalThis.travelTimesAnew(); else goOnWhenConnected(); });      // timetables left out while the connection was gone come back too
 document.addEventListener("visibilitychange", () => { if (!document.hidden) goOnWhenConnected(); });
 // In a tunnel many phones still say "connected", and no sign comes at its end. So while something is missing the page asks now and then, unseen, whether the
 // site answers, and goes on when it does: at most five times by itself, with longer and longer pauses, in case it is not the connection.
@@ -2986,7 +2989,7 @@ function tryAgainButton() {
 const NO_BACKGROUND = "The background map is not answering. Everything else works; search for a place to find your way.";
 // What newdesign.js needs of this page, read at the moment it asks.
 function designParts() {
-  return { state, element, narrowScreen, roomChanged, askSaved: renderStoredNote, takeAway: openTakeawayBox, print: printPage, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, message: messageNow, away: () => state.awayPlaces, removeAway: (place) => { state.awayPlaces = state.awayPlaces.filter((one) => one !== place); placesChanged(); }, countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
+  return { state, element, narrowScreen, roomChanged, askSaved: renderStoredNote, takeAway: openTakeawayBox, print: printPage, map: () => mapView && mapView.map, shortNameOf, openList: openListText, isLongest: longestShown, isHeldBack: () => heldBack, isExample: () => Boolean(example), counted: () => wantedJobs().length, hasTimes: hasValues, message: messageNow, away: () => state.awayPlaces, removeAway: (place) => withUndo("Removed " + place.name + ".", () => { state.awayPlaces = state.awayPlaces.filter((one) => one !== place); placesChanged(); }), countsNothing: () => !example && state.places.length > 0 && !heldBack && (!wantedJobs().length || !hourShares(state.dayparts, state.activeDaypart)), isPlain: () => !isComparing() && !placeAlone() && !example && !showsStartMap(),
     lists: designLists, range: rangeInForce, rangeText, timeText, filterWords, restColour: () => asOnMap(SHOWN_COLOURS[ALL_COLOURS.length]), hoursAreOwn: () => !whenAside, picker: () => picker, removeAll: removeAllPlaces,
     countries: () => (countryIndex ? [["Germany", HOME_KEY], ...Object.entries(countryIndex.countries).map(([key, { name }]) => [name.replace(/^the /, "The "), key])] : []), gaps: KNOWN_GAPS, countryAt: (latitude, longitude) => { const tile = tiles ? tiles.at(latitude, longitude) : -1; return tile >= 0 ? keyOfTile(tile) : ""; } };
 }
@@ -3144,12 +3147,10 @@ function loadStationNames() {
   if (!namesLoading) namesLoading = (async () => { canonicalStations = await loadCanonicalStations(countries); stations = await loadStations(manifest, countries, canonicalStations); nameSelection(); renderSelection(); namePlaces(); })().catch(() => { namesLoading = null; /* names are a convenience */ });
   return namesLoading;
 }
-// All countries between the panels.
+// All countries in the middle of the part of the map that is free.
 function showAllCountries() {
   const isNarrow = innerWidth <= 700, side = element("side").getBoundingClientRect();
-  mapView.map.fitBounds(settings.boundsOfAllCountries, { padding: isNarrow ? { top: 60, bottom: 10, left: 6, right: 6 } : { top: 10, bottom: 10, left: Math.max(10, Math.round(side.right - element("map").getBoundingClientRect().left) + 10), right: 50 }, duration: 0 });
-  // On a phone the height is more than enough: the southern edge goes down to the legend, so that no other continent fills the rest.
-  if (isNarrow) mapView.map.panBy([0, mapView.map.project([settings.boundsOfAllCountries[0][0], settings.boundsOfAllCountries[0][1]]).y - (element("map").clientHeight - design.covered())], { duration: 0 });
+  mapView.map.fitBounds(settings.boundsOfAllCountries, { padding: isNarrow ? { top: 66, bottom: design.covered() + 6, left: 6, right: 6 } : { top: 10, bottom: 10, left: Math.max(10, Math.round(side.right - element("map").getBoundingClientRect().left) + 10), right: 50 }, duration: 0 });
 }
 const boundsOf = (points, east = 0, north = 0) => { const latitudes = points.map((point) => point[0]), longitudes = points.map((point) => point[1]); return [[Math.min(...longitudes) - east, Math.min(...latitudes) - north], [Math.max(...longitudes) + east, Math.max(...latitudes) + north]]; };
 const boundsAround = (points) => boundsOf(points, 0.6, 0.4);

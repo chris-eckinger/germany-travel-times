@@ -87,6 +87,8 @@
 /* The parts of the page stay out of sight until newdesign.js has put them in their places (main.js: designStands). */
 html.designComing :is(#side, #finder, #panel, #legend, .maplibregl-control-container) { visibility: hidden; }
 html.designComing #startNote, html.designComing.isPlaced #finder { visibility: visible; }
+html.designComing #startNote.failure { color: inherit; border-color: transparent; font-size: 14px; }
+html.designComing #startNote.failure button { min-height: 44px; margin-left: 8px; padding: 0 14px; border: 1px solid #256fc9; border-radius: 22px; background: none; color: #1d5aa6; font: inherit; font-weight: 650; }
 </style>
 <link rel="stylesheet" href="../vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
