@@ -64,6 +64,7 @@ sh engine/build.sh
 | `node checks/site/rest_grey_check.js <site folder> [chromium\|firefox\|webkit] [folder for pictures]` | Map, track and legend show the grey that belongs to the edge of the range, and it does not flash during a drag. |
 | `node checks/site/residents_filter_check.js <site folder> [chromium\|firefox\|webkit]` | "Residents nearby": the tiles that pass against a count of its own, both filters together, links, the same tab, the keyboard, a file that cannot be loaded. |
 | `node checks/site/town_size_check.js <served folder> <page> [folder for pictures]` | The filter "Near a city of", its size: the colours against the towns worked out once more, words, card, list, together with the other filters |
+| `node checks/site/towns_as_list_check.js <served folder> <page> [folder for pictures]` | "Towns as a list" in the new design: the way in, order, rows, stars both ways, to a town and back to its row, what is copied. `CASE="phone 3 from"` runs one case |
 | `node checks/site/planner_check.js <served folder> <page> [folder for pictures]` | "Open in Google Maps" in the card: address, direction, for whom, new tab, nothing sent before it is pressed |
 | `node checks/site/takeaway_check.js <served folder> <page> [folder for the files]` | "Poster or 3D print": files whole, sources named, colours those of the map |
 | `node checks/site/night_check.js <served folder> <page> [folder for pictures]` | Night colours: switched while the page is open, the tiles keep their colours, every word of every panel can be read, saved picture and paper stay light |
