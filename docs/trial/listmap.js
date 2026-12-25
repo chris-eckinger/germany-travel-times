@@ -6,6 +6,7 @@
 // view; each goes straight to one of the workers, which adds it to its sums (listwork.js) and lets go of it.
 // A place that comes, goes or changes its weight is a pass of its own over the tiles in view, for that place alone.
 import { createAccumulator } from "./combine.js";
+import { release } from "./data.js";
 const HOURS = 24;
 
 // page: what regionmap.js lends:
@@ -37,8 +38,8 @@ export function createListMap(page) {
   function lacking(wanted, jobs, inFront) {
     let changes = null, signature = ""; const chunks = [];
     for (const [region, name] of wanted) {
-      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk) || inFront && (page.isGood(chunk) || page.hasAllAtHand(chunk))) continue;
-      let own = changesOf(chunk, jobs), replaces = inFront && !chunk.sums; if (!own) { if (inFront) replaces = true; else chunk.sums = null; own = changesOf(replaces ? { sums: null } : chunk, jobs); }
+      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) && (!page.isByPassAlone() || page.isGood(chunk)) || chunks.some((one) => one.chunk === chunk) || inFront && (page.isGood(chunk) || page.hasAllAtHand(chunk))) continue;
+      let own = changesOf(chunk, jobs), replaces = inFront && !chunk.sums; if (!own || !own.length) { if (inFront) replaces = true; else chunk.sums = null; own = changesOf(replaces ? { sums: null } : chunk, jobs); }
       const ownSignature = own.map(({ key, change }) => key + "*" + change).join("\n");
       if (!changes) { changes = own; signature = ownSignature; } else if (signature !== ownSignature) continue;
       chunks.push({ region, name, chunk, isDone: false, replaces, version: chunk.sums ? chunk.sums.version : 0 });
@@ -76,7 +77,7 @@ export function createListMap(page) {
       if (found !== worker) { worker = found; prepared.clear(); preparing.clear(); }
       prepare(pass);
       for (let number = 0; number < used; number++) {
-        workers[number].postMessage({ type: "listPass", pass: pass.number, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
+        workers[number].postMessage({ type: "listPass", pass: pass.number, keepsEach: page.isFront() && !pass.only, places: pass.changes.filter((one, index) => index % used === number).map(({ key, change }) => ({ identifier: page.searches.get(key).identifier, change })) });
         for (const [region, classes] of regions) workers[number].postMessage({ type: "listRegion", pass: pass.number, region, classes, ...page.rowsOf(region), isOwner: page.workerNumberFor(region) === number, tellsParts: number === 0, only: pass.only || null });
       }
     }).catch((error) => page.fail(error.message || error));
@@ -145,7 +146,9 @@ export function createListMap(page) {
       if (entry.replaces && chunk.sums) { chunk.sums.release(); chunk.sums = null; }
       if (!chunk.sums) chunk.sums = createAccumulator(partials[0][position].sums.length / HOURS);
       chunk.sums.addList(partials.map((own) => own[position].sums), pass.changes.map(({ key, job, weight }, index) => { const { tiles, hours } = partials[index % pass.used][position].gaps[Math.floor(index / pass.used)]; return { key, job, weight, gapTiles: tiles, gapHours: hours }; }));
-      chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.placesMark = pass.mark; chunk.valuesFor = "";
+      const each = pass.changes.map((one, index) => { const own = partials[index % pass.used][position].minutes; return own ? own[Math.floor(index / pass.used)] : null; }), hasEach = each.every(Boolean);
+      if (!hasEach || entry.replaces) { release(...chunk.minutes.values()); chunk.minutes.clear(); } if (hasEach) pass.changes.forEach(({ key, weight }, index) => { release(chunk.minutes.get(key)); if (weight || page.target().has(key)) chunk.minutes.set(key, each[index]); else chunk.minutes.delete(key); });
+      chunk.ends = null; chunk.asked.clear(); chunk.times = null; chunk.placesMark = pass.mark; chunk.valuesFor = "";
     });
     page.onChange("values"); page.checkDone();
     if (pass.chunks.every((one) => one.isDone)) end(pass);
