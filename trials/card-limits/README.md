@@ -120,7 +120,7 @@ Seconds after the tap, with the map finished; three spots each (two with one pla
 | 6 places, phone size | 1.5 to 3.9 | 2.6 to 4.4 | 6.3 to 8.4 | 9.8 to 12.2 | 1,465 MB | 1,334 MB |
 | 1 place, laptop | 0.2 to 0.3 | 1.7 | 6.1 to 6.8 | 8.9 to 9.4 | 1,684 MB | 1,012 MB |
 
-- 2,176 trips of short lists were compared with the places' own searches: none different. In every run the split adds up to the time, and each hour's mean from the trips is the engine's.
+- 2,376 trips of short lists were compared with the places' own searches: none different. In every run the split adds up to the time, and each hour's mean from the trips is the engine's.
 - One rule over midnight, both ways: what leaves after 24:00 is one trip at 24:00, with its arrival but without its time of leaving.
 - One helper instead of three with 7 to 12 places on a laptop saves only 60 to 140 MB; the later parts take up to 5 s longer.
 - Shared rides go by the number of the vehicle in the timetable, so none is named that isn't one. A vehicle whose two halves stand in the timetables of two countries can be missed.
