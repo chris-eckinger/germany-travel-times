@@ -48,6 +48,7 @@ function takeChoice(name, options, value, standard) {
   if (!isKnown && typeof value === "string" && /^[a-z]{1,40}$/.test(value)) setAside[name] = value; else delete setAside[name];
 }
 const LONG_RUN_MARK = settings.storageKey + "-long-run";
+const startMode = globalThis.startMode || { isCareful: false, isAfterClosure: false };                // startguard.js
 
 // ---------------------------------------------------------------------------------------------------------------------
 // What the visitor has set, kept in this browser only.
@@ -2852,7 +2853,7 @@ function renderStartNote() {
   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
   // An additional set whose files are missing: the page goes on without it, but not without a word.
   const missing = countryIndex ? countryIndex.sets.filter((set) => countryIndex.setsLeftOut.has(set.key)) : [];
-  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : "");
+  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : startMode.isAfterClosure ? "The browser had closed the page, so it now calculates more slowly, with less memory." : "");
   if (isSlow || missing.length) addTryAgain();
 }
 function addTryAgain() {
@@ -2967,7 +2968,7 @@ async function start() {
   // A first visit on a slow line: the street map first, as it is what one finds the way with. The grey countries stand meanwhile, and a tap or a place is answered.
   const mayBegin = places.length || linkInAddress() || !isLineSlow() ? null : Promise.race([mapView.streetsIn(), new Promise((resolve) => setTimeout(resolve, settings.streetMapFirstMilliseconds))]);
   const made = await createRegionMap({
-    mapView, mayBegin, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
+    mapView, mayBegin, isPhone: isPhoneDevice(), isCareful: startMode.isCareful, ticketNow: () => state.ticketMode, changesNow: () => state.changeTime, kindNow: () => state.kindOfDay,
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (showsTownList && ["values", "done", "tiles"].includes(what)) townListSoon();
@@ -2978,7 +2979,7 @@ async function start() {
       if (what === "trips") { renderTripLines(); renderBesideMap(); return; }
       if (what === "values" || what === "done") { showValuesSoon(); }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
+      if (what === "done") { if (startMode.isAfterClosure && state.places.length) setTimeout(() => { startMode.isAfterClosure = false; renderStartNote(); }, 10000); renderWordsSoon(); triedAgain = false; goAhead(); if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
       renderStatus();
     },
   });

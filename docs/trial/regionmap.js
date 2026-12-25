@@ -31,16 +31,17 @@ const positionOfId = (high, low) => ((high & 0xF) << 14) | (low >>> 18);
 export function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 360, narrowest = settings.narrowestCellPoints || 1.9; return 0.0132 * pointsPerDegree / Math.sqrt(7) >= narrowest ? 9 : 0.0132 * pointsPerDegree >= narrowest ? 8 : 7; }
 const classesOfLevel = (level) => CLASSES.slice(0, Math.min(3, level - 6));
 
-// A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
-export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+export { isPhoneDevice } from "./device.js";
 
 // The two files the map needs first, asked for together with index.json, which names all others. pack_trial.py puts their names in.
 const FIRST_FILES = { shapes: "../tiles/shapes.863d3113ae.bin", stationsMap: "../tiles/stations-map.c004a91be1.bin" };
 // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
 // mayBegin: a promise; until then, or until there is a place, nothing of all the countries is loaded, as something else needs the line more.
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions-b50a0327df3b984a-70fc6843/" }) {
-  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45, aheadMegabytes: 20 }
+export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isCareful = false, mayBegin = null, ticketNow = () => "all", kindNow = () => "weekday", changesNow = () => "usual", folder = "regions-b50a0327df3b984a-70fc6843/" }) {
+  // isCareful: after the browser has ended the page (startguard.js). 0.1 to 0.2 GB less at the peak with three places, and more time.
+  const limits = isCareful ? { isPhone, workers: 1, helpers: 1, megabytes: 20, fullMegabytes: 4, searches: 3, idleMilliseconds: 500, unpacked: 6, packsAtOnce: true, packing: 2, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 20, quietMegabytes: 0, aheadMegabytes: 0 }
+    : isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 12, keepsAfter: 1500, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45, aheadMegabytes: 20 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, packing: 12, keepsAfter: 0, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75, aheadMegabytes: 120 };
   const orderLoading = fetchDataFile(folder + FIRST_FILES.stationsMap).then(numbersOfSteps), isWide = levelOfZoom(mapView.map.getZoom()) === 7 && !mayBegin, wholeShapes = isWide ? fetchDataFile(folder + FIRST_FILES.shapes).then(readContainerDirectory) : null, index = await downloadJson(folder + "index.json");
   const placeRegion = (region) => {
