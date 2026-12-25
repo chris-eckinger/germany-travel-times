@@ -1,0 +1,64 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 83b1a1b7..e98d60c0 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -241,14 +241,27 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     return !underWay.size || underWay.size === 1 && underWay.has(index.regions[region][name]);
+   }
+   function filesUnderWay() { const found = new Set(); for (const chunk of everyChunk()) if (chunk.isAsked && !hasWalks(chunk)) found.add(index.regions[chunk.region][chunk.name]); return found; }
+-  // Until a new place has its first colours, the regions of the places have a slow line and the workers to themselves.
+-  let isNarrowed = false;                       // the last look asked for the regions of the places alone: the others are asked for as soon as those have their times
++  // Until a new place has its first colours, the regions of the places have a slow line and the workers to themselves. Of several new places the first one ends it:
++  // else the map would stand empty until the last search, and then everything held back would go to the workers at once.
++  let isNarrowed = false;                       // the last look asked for the regions of the places alone: the others are asked for as soon as one of those has its times
++  let waitedFor = new Set(), waitedEnough = new Set();
+   function placesFirst() {
+     if (!target.size || isLong() || lead || isSpeedKnown && !isSlowLine()) return null;
+-    const own = new Set(); let isLacking = false;
+-    for (const [key, { tile }] of target) { const region = regionOf(tile), held = chunks.get(region), chunk = held && held.a; own.add(region); if (index.regions[region].a && wantedRegions.includes(region) && !(chunk && chunk.minutes && chunk.minutes.has(key)) && !(chunk && isUpToDate(chunk))) isLacking = true; }
+-    return isLacking ? own : null;
+-  }
++    const own = new Set(), lacking = new Set(); let hasFirst = false;
++    for (const [key, { tile }] of target) {
++      const region = regionOf(tile), held = chunks.get(region), chunk = held && held.a; own.add(region);
++      if (chunk && chunk.minutes && chunk.minutes.has(key)) hasFirst = hasFirst || waitedFor.has(key);
++      else if (index.regions[region].a && wantedRegions.includes(region) && !(chunk && isUpToDate(chunk))) lacking.add(key);
++    }
++    waitedEnough = new Set([...waitedEnough].filter((key) => target.has(key)));
++    if (hasFirst) { for (const key of lacking) waitedEnough.add(key); waitedFor = new Set(); }
++    if (![...lacking].some((key) => !waitedEnough.has(key))) return null;
++    waitedFor = lacking; return own;
++  }
++  // What was held back goes to the workers in portions, as every job carries copies of its times: with twelve places 1.5 GB at once.
++  let isInPortions = false, portionTimer = 0;
++  const goesBySteps = () => isInPortions;
++  const nextStep = () => { if (goesBySteps() && !state.isDone && !portionTimer) portionTimer = setTimeout(() => { portionTimer = 0; look(); }, 30); };
+   // One search worker at a time, for one kind of day and ticket. It goes when it has had nothing to do for a while.
+   // Whoever asks while it is being started gets the same one: ending it would also end the pass over a long list that has just asked.
+   let starting = null, canonical = null;                 // canonical: which stations of two timetables are one, as a search worker found it (joinSets)
+@@ -879,7 +892,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     // While the map moves only a few regions are under way at a time, so that the workers always do what is needed now, not what was on the screen a second ago.
+     if (state.searching && partOfStation && !isPreparing()) askForTheRest(false);
+     else if (partOfStation && [...target.keys()].some((key) => { const one = searches.get(key); return one && one.isPart && !one.isBegun && !isEnough(one); })) searchNext();
+-    const first = placesFirst(); isNarrowed = Boolean(first); askFor(first ? [...neededChunks()].filter(([region]) => first.has(region)) : neededChunks(), now, lead ? 5 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
++    const first = placesFirst(); isNarrowed = Boolean(first); if (isNarrowed) isInPortions = true; askFor(first ? [...neededChunks()].filter(([region]) => first.has(region)) : neededChunks(), now, lead ? 5 * workers.length : goesBySteps() ? 12 * workers.length : Infinity); if (isSlowLine() && wantedRegions.length) readyForPlaces();
+     forgetFarChunks(now); checkDone();
+   }
+   // The page's own list of a region's tiles is for naming a tile. A phone has no pointer: far out it waits for the tap, which asks for its list (tiles.bring).
+@@ -1001,7 +1014,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || hasSums(chunk)));
+   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name]) || lacksSecond(held[name])) return false; } return true; }
+   let restTimer = 0;
+-  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; if (!isMetered() && !isPreparing()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); aside.step(); listWeek.step(); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
++  function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; isInPortions = false; if (!isMetered() && !isPreparing()) askForTheRest(true); state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); keptLists.done(); onChange("done"); aside.step(); listWeek.step(); keepPictureSoon(); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
+   // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
+   // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
+   const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24, s: 48 }[chunk.name] * chunk.geometry.count : 0);
+@@ -1309,6 +1322,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
+       for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); if (chunk.outdated.delete(one.key)) { release(minutes); setTimeout(look, 0); continue; } chunk.minutes.set(one.key, minutes); chunk.ends = null; if (bringUpToDate(chunk) && isOnMap(message.region)) onChange(lead ? "tiles" : "values"); }
+       if (isNarrowed && !placesFirst()) look(); else checkDone();
++      nextStep();
+       if (lead || state.isDone) goOnQuietly();
+     }
+   }

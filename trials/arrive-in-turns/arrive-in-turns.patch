@@ -1,0 +1,50 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 66d340e1..f82fdda9 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -822,7 +822,15 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const needsShapes = () => !isPhone || classesOfLevel(level).length > 1;
+   const isUnderWay = (chunk) => chunk.asked.size > 0 || (chunk.isAsked && !hasWalks(chunk));
+   // Asks the workers for what these chunks lack, in this order, until so many are under way. Returns whether nothing was left out.
++  // After a change to "Arrive by" or back all the times are there already. Then the places take turns, a few at a time over the whole view, as each one's copies take memory in every worker.
++  // Meanwhile the map shows the average of those that are through, as it does while the searches come in one by one.
++  let turnNow = null;
++  function placesInTurn(wanted) {
++    if (!goesBySteps() || target.size <= settings.placesInTurn) return null;
++    return new Set([...target.keys()].filter((key) => { const one = searches.get(key); return wanted.some(([region, name]) => { const chunk = chunkOf(region, name); return chunk.asked.has(key) || needsMinutes(chunk, key) && isReadyFor(one, chunk) && (!hasOnlyValues(chunk) || isWatched(chunk)); }); }).slice(0, settings.placesInTurn));
++  }
+   function askFor(wanted, now, most, isQuiet, withHours) {      // withHours: also for chunks that have only their values
++    if (!isQuiet && !withHours) wanted = [...wanted]; const inTurn = isQuiet || withHours ? null : turnNow = placesInTurn(wanted);
+     let underWay = 0, files = null, group = null;                      // group: the work of one region that is sent together: key -> classes
+     if (most < Infinity) for (const chunk of everyChunk()) if (isUnderWay(chunk)) underWay++;
+     const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) sendWork(searches.get(key), group.region, classes, { type: "work", timeIs }); group = null; };
+@@ -834,7 +842,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       askOutline(chunk);
+       if (!hasWalks(chunk) && !chunk.isAsked && !([...target.keys()].some((key) => isReadyFor(searches.get(key), chunk))) && mayLoad(region, name, isQuiet, files || (files = filesUnderWay()))) { chunk.isAsked = true; files.add(index.regions[region][name]); workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
+       for (const key of target.keys()) {
+-        const one = searches.get(key); if (chunk.asked.has(key) || !needsMinutes(chunk, key) || !isReadyFor(one, chunk)) continue;
++        const one = searches.get(key); if (inTurn && !inTurn.has(key) || chunk.asked.has(key) || !needsMinutes(chunk, key) || !isReadyFor(one, chunk)) continue;
+         chunk.asked.add(key);
+         if (!group) group = { region, isCoarsest: name === "a", classesOf: new Map() };
+         if (group.classesOf.has(key)) group.classesOf.get(key).push(name); else group.classesOf.set(key, [name]);
+@@ -908,7 +916,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Returns whether anything changed.
+   function bringUpToDate(chunk) {
+     if (!chunk.geometry || !target.size) return false;
+-    const ready = [...target].filter(([key]) => isReadyFor(searches.get(key), chunk) || !needsMinutes(chunk, key));
++    const ready = [...target].filter(([key]) => !needsMinutes(chunk, key) || isReadyFor(searches.get(key), chunk) && (!turnNow || turnNow.has(key) || chunk.asked.has(key)));
+     if (!ready.length || ready.some(([key]) => needsMinutes(chunk, key))) return false;
+     let { sums } = chunk; const mark = ready.map(([key, job]) => key + "*" + job.weight).join("\n");
+     if (chunk.placesMark === mark && sums) return false;
+diff --git a/web/settings.js b/web/settings.js
+index 326c8045..18f01205 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -160,6 +160,7 @@ export const settings = {
+   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
+   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
+   arrivingMostPlaces: 6, arrivingMostPlacesOnPhones: 3,       // more needs too much memory: highest measured on a laptop, Monday to Thursday, 6 places 2.0 GB, 9 places 2.6, 12 places 3.1; phone size, 3 places 1.1
++  placesInTurn: 3,                                            // after a change to "Arrive by" or back: so many places at a time are worked out over the whole view
+   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
+   prestoredListsFile: "lists.json",
+   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
