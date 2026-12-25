@@ -1,0 +1,9 @@
+const pw=require("playwright"),fs=require("fs"),S=process.argv[2],{serve,address}=require(S+"/site/checks/site/serve.js");
+(async()=>{const server=await serve(S+"/site/docs"),b=await pw.chromium.launch();const P=JSON.parse(fs.readFileSync(S+"/nw/places.json"));
+for(const [n,[lat,lng,name]] of P.entries()){const c=await b.newContext({viewport:{width:1280,height:800}}),t=await c.newPage();t.setDefaultTimeout(80000);
+await c.addInitScript(([k,p])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({places:p,direction:"to",kindOfDay:"weekday"}))},["travel-times-trial-v1",[{identifierText:"",name,weight:1,point:[Math.round(lat*1e7),Math.round(lng*1e7)]}]]);
+try{await t.goto(address+"trial/");await t.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.countedPlaces()===1&&germanyTravelTimes.isComplete());
+await t.evaluate(([y,x])=>germanyTravelTimes.map.jumpTo({center:[x,y],zoom:10}),[lat,lng]);await t.waitForTimeout(3000);await t.waitForFunction(()=>germanyTravelTimes.isComplete());await t.waitForTimeout(1500);
+const r=await t.evaluate(()=>{const g=germanyTravelTimes,[w]=g.wantedNow(),m=g.map.getBounds(),seen=new Set(),out=[];for(let i=0;i<160;i++)for(let j=0;j<120;j++){const y=m.getSouth()+(m.getNorth()-m.getSouth())*(j+.5)/120,x=m.getWest()+(m.getEast()-m.getWest())*(i+.5)/160,k=g.tiles.at(y,x);if(!(k>=0)||seen.has(k))continue;seen.add(k);const h=g.regionMap.hoursAt(w.key,k);if(h)out.push([...g.tiles.point(k),...h])}return{key:w.key,direction:w.direction,out,state:JSON.stringify(g.state.places)}});
+console.log(name,r.key,r.direction,r.out.length,r.state.slice(0,120));fs.writeFileSync(S+"/nw/page"+n+".json",JSON.stringify(r.out))}catch(e){console.log(name,e.message.slice(0,300))}await c.close()}
+await b.close();server.close&&server.close();process.exit(0)})()

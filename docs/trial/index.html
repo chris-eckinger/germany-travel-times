@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="newDesign designComing">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -83,8 +83,16 @@
   Promise.all([running, styles, arrive(modules)]).then(([{ all }]) => all.then(() => Promise.all(modules.map(run))).then(() => { if (!globalThis.travelTimesRuns) throw new Error("the program is not whole"); isOver = true; try { sessionStorage.removeItem(MARK); } catch (error) { /* no storage */ } }).catch(mend), fail);
 })();
 </script>
+<style>
+/* The parts of the page stay out of sight until newdesign.js has put them in their places (main.js: designStands). */
+html.designComing :is(#side, #finder, #panel, #legend, .maplibregl-control-container) { visibility: hidden; }
+html.designComing #startNote, html.designComing.isPlaced #finder { visibility: visible; }
+html.designComing #startNote.failure { color: inherit; border-color: transparent; font-size: 14px; }
+html.designComing #startNote.failure button { min-height: 44px; margin-left: 8px; padding: 0 14px; border: 1px solid #256fc9; border-radius: 22px; background: none; color: #1d5aa6; font: inherit; font-weight: 650; }
+</style>
 <link rel="stylesheet" href="../vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="newdesign.css">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -99,7 +107,6 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>
       </button>
     </div>
-    <div id="trialStrip" role="region" aria-label="Trial" hidden></div>
     <div id="searchResults" role="group" aria-label="Search results" hidden></div>
     <div id="finderNote" class="note" hidden></div>
     <div id="selectionCard" hidden>
@@ -125,31 +132,24 @@
       <section id="placesSection">
         <h2>Places</h2>
         <div id="listsRow">
-          <select id="listSelect" title="Lists of places" aria-label="Load a list of places"><option value="">Load a list…</option></select>
           <button id="placesClear" type="button" class="quiet" title="Remove all places">Clear</button>
-          <button id="listSave" type="button" class="quiet" title="Save the current places as a list in this browser">Save as…</button>
           <button id="listLink" type="button" class="quiet" title="Copy a link that opens this ready-made list with the view shown now" hidden>Copy link</button>
-          <button id="listRename" type="button" class="quiet" hidden>Rename</button>
-          <button id="listDelete" type="button" class="quiet" hidden>Delete</button>
         </div>
-        <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
-        <div id="weightsHint" hidden>How many people, or how many trips, for each place? Only the ratio counts.</div>
         <button type="button" id="placeRangesButton" class="quiet" aria-expanded="false" aria-controls="placesList" hidden>One slider for each place</button>
         <div id="placesList"></div>
         <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
         <div id="placesHint" class="note"></div>
-        <div id="levelHint" class="note">Then you can choose direction, day and hours.</div>
       </section>
       <section id="showSection">
         <h2>Show</h2>
         <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
-        <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
+        <div id="whenBox" role="group" aria-label="When you set off"></div>
         <div id="holidayNote" class="note" hidden>On public holidays, times are often closer to Sunday’s.</div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
-        <div id="hearRow" hidden><button id="hearButton" type="button" class="quiet" aria-pressed="false">Hear the map</button> <label id="hearVolumeLabel" hidden>Volume <input type="range" id="hearVolume" min="0" max="100" value="60"></label><div id="hearHint" class="note" role="status"></div></div>
+        <div id="hearRow"><button id="hearButton" type="button" class="quiet" aria-pressed="false">Hear the map</button> <label id="hearVolumeLabel" hidden>Volume <input type="range" id="hearVolume" min="0" max="100" value="60"></label><button id="hearTest" type="button" class="quiet" aria-pressed="false" hidden>Test yourself</button><div id="hearLine" hidden></div><div id="hearHint" class="note" role="status"></div></div>
         <div id="townListRow" hidden>
           <button type="button" id="townListButton" class="quiet" aria-expanded="false" aria-controls="townListBox">List of towns</button>
           <div id="townListBox" hidden><div id="townListNote" class="note" role="status"></div><div id="townListTable" tabindex="0" role="region" aria-label="Towns, the quickest first" hidden></div><button type="button" id="townListCopy" class="primary" hidden>Copy for a spreadsheet</button></div>
@@ -162,19 +162,19 @@
         <div id="coverage" class="note" hidden></div>
         <div id="countriesNote" class="note"></div>
       </section>
-      <section id="hoursSection">
-        <h2>Hours that count</h2>
-        <div id="daypartBar" role="group" aria-label="Part of the day"></div>
-        <div id="daypartEditor" hidden>
-          <div class="daypartRow">
-            <input type="text" id="daypartName" title="Name of the daypart" aria-label="Name of the daypart">
-            <input type="number" id="daypartWeight" min="0" step="0.5" title="Weight in Overall" aria-label="Weight in Overall">
-          </div>
-          <div id="hourGrid" role="group" aria-label="Hours of this daypart"></div>
-          <button id="daypartDelete" type="button" class="quiet">delete daypart</button>
+      <div id="clockNote" class="note" hidden></div>
+      <section id="residentsSection" hidden>
+        <h2 id="residentsName">Residents nearby</h2>
+        <div id="residentsRow" role="group" aria-labelledby="residentsName"><span>Show tiles with</span> <span id="residentsValue" class="quietText"></span> <div id="residentsTrack" class="rangeTrack"><input type="range" id="residentsFrom" aria-label="Fewest residents nearby"><input type="range" id="residentsTo" aria-label="Most residents nearby"></div></div>
+        <div class="note">How many people live within 1 km of a tile, as the crow flies: few for quiet surroundings, many for lively ones.</div>
+      </section>
+      <section id="townSection" hidden>
+        <h2 id="townName">Near a city of</h2>
+        <div id="townRow" role="group" aria-labelledby="townName"><span>Show tiles in</span> <span id="townValue" class="quietText"></span> <div id="townTrack" class="rangeTrack"><input type="range" id="townFrom" aria-label="Smallest town"><input type="range" id="townTo" aria-label="Largest town"></div></div>
+        <div id="nearBox" hidden>
+          <div id="nearRow" role="group" aria-label="How far from such a city"><span>Show tiles</span> <span id="nearValue" class="quietText"></span> <div id="nearTrack" class="rangeTrack"><input type="range" id="nearFrom" aria-label="Fewest minutes to the nearest city"><input type="range" id="nearTo" aria-label="Most minutes to the nearest city"></div></div>
+          <div id="nearNote" class="note"></div>
         </div>
-        <div id="clockNote" class="note" hidden></div>
-        <div id="overallHint" class="note"></div>
       </section>
       <section id="calculationsSection">
         <h2>Calculations</h2>
@@ -183,11 +183,6 @@
         <div id="calculationList"></div>
         <div id="engineNote" class="note"></div>
         <div id="storedNote" class="note"><span id="storedText"></span> <button id="storedDelete" type="button" class="quiet" hidden>Delete them</button></div>
-      </section>
-      <section id="trialSection" hidden>
-        <h2>Trials</h2>
-        <div class="note">Every switch works at once, and all can be on together. The choice stays in this browser. <button id="trialReset" type="button" class="quiet">Reset trials</button></div>
-        <div id="trialSwitches"></div>
       </section>
       <section id="aboutSection">
         <h2>About</h2>
@@ -209,7 +204,6 @@
   
   <div id="legendScale"></div>
   <div class="filterRow isEmpty" role="group" aria-labelledby="filterName"><span id="filterName">Show tiles</span> <div id="filterTrack" class="rangeTrack"><input type="range" id="filterFrom" aria-label="Shortest travel time shown"><input type="range" id="filterSlider" aria-label="Longest travel time shown"></div> <span id="filterValue" class="quietText"></span></div>
-  <label class="filterRow" id="dayRow" hidden><span>Leaving</span> <input type="range" id="daySlider" min="0" max="24" step="1" value="0" data-set="yes" aria-label="Hour of leaving"> <span id="dayValue" class="quietText"></span></label>
   <div id="legendBefore" hidden></div>
   <div id="legendFront" hidden></div>
   <div id="compareLegend" hidden></div>

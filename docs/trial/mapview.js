@@ -57,7 +57,7 @@ export function createMapView(container, handlers) {
   function addOverview(below) {
     if (!overviewData || map.getSource("overview") || !map.getSource("hexagons")) return;
     map.addSource("overview", { type: "geojson", data: overviewData });
-    map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
+    map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": night ? night.NIGHT.waiting : settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
   }
   // The hexagons as the graphics processor draws them (hexagonlayer.js), or null while the canvas is in use. They stand where the
   // canvas picture stands: above the background, under the names.
@@ -93,6 +93,7 @@ export function createMapView(container, handlers) {
   // pale green beside the tiles reads as "very near". Each colour changes back over one step of zoom.
   const groundBefore = new Map();
   function paintGround() {
+    if (night) return;
     const far = settings.countriesInViewZoom, set = (layer, name, grey, usual) => {
       const key = layer.id + " " + name; if (!groundBefore.has(key)) groundBefore.set(key, map.getPaintProperty(layer.id, name)); const before = groundBefore.get(key);
       map.setPaintProperty(layer.id, name, ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before]); };
@@ -102,6 +103,9 @@ export function createMapView(container, handlers) {
       else if (layer.type === "fill" && ["park", "landcover"].includes(layer["source-layer"]) && !(layer.paint || {})["fill-pattern"]) { set(layer, "fill-color", settings.farGroundColour, "#f8f4f0"); if ((layer.paint || {})["fill-outline-color"]) set(layer, "fill-outline-color", settings.farGroundColour, "#f8f4f0"); }
     }
   }
+  // At night: what nightstyle.js holds, handed over by main.js. The map by day never loads it.
+  let night = null, dayStyle = null; const styleNow = () => (night ? night.nightStyle(dayStyle) : dayStyle);
+  const letters = () => (night ? { "text-color": night.lettersAtNight(night.NIGHT.letters, markerColour), "text-halo-color": night.lettersAtNight(night.NIGHT.halo, "#ffffff") } : { "text-color": markerColour, "text-halo-color": "#ffffff" });
   let aboveColours;                                          // the layer of the map style that follows the colours
   let frontData = null;
   function addFront() {
@@ -110,7 +114,7 @@ export function createMapView(container, handlers) {
     map.addSource("front", { type: "geojson", data: frontData, tolerance: 0 });
     map.addLayer({ id: "front-edge", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 6 } }, "selection-halo");
     map.addLayer({ id: "front", type: "line", source: "front", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 2.6 } }, "selection-halo");
-    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { "text-color": "#0b0b0b", "text-halo-color": "#ffffff", "text-halo-width": 2.4 } });
+    map.addLayer({ id: "front-names", type: "symbol", source: "front", filter: ["has", "text"], layout: { "text-field": ["get", "text"], ...(named ? { "text-font": named.layout["text-font"] } : {}), "text-size": 14, "text-allow-overlap": true }, paint: { ...letters(), "text-halo-width": 2.4 } });
   }
   // Trial "before": its layers come with the first line, below the chosen tile.
   function addLineBefore() {
@@ -149,12 +153,14 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "place-dots", type: "symbol", source: "place-dots",
       layout: { "icon-image": ["get", "dot"], "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
         "text-field": ["concat", ["get", "name"], ["get", "time"]], "text-font": ["Noto Sans Bold"], "text-max-width": 14, "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": ["interpolate", ["linear"], ["zoom"], 10.5, 0.8, 12, 1.7, 13, 2.9, 14, 5.2], "text-optional": true },
-      paint: { "icon-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+      paint: { "icon-opacity": fadingOut, ...letters(), "text-halo-width": 1.5 } });
     // Nothing to see: placed before the names, it keeps the room of every ring, so that no name covers the ring of another place. Smaller than the ring: else its own name would find no room above it.
     map.addLayer({ id: "place-dots-room", type: "symbol", source: "place-dots", layout: { "icon-image": ["get", "dot"], "icon-size": ["*", 0.6, ["get", "size"]], "icon-allow-overlap": true, "icon-padding": 0 }, paint: { "icon-opacity": 0 } });
     map.addSource("selection", { type: "geojson", data: selectionData });
     const underOurs = below || "place-outlines";      // without the background map there is no name to stay under: rings, names and outlines still lie on the colours
     addOverview(underOurs);
+    // The light ground under the tiles: their own picture in one tone, below the roads.
+    if (night) { const roads = (map.getStyle().layers || []).find((layer) => layer["source-layer"] === "transportation"); map.addLayer({ id: "tile-ground", type: "raster", source: "hexagons", paint: { "raster-brightness-min": 0.905, "raster-brightness-max": 0.905, "raster-saturation": 0, "raster-fade-duration": 0 } }, roads ? roads.id : underOurs); }
     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, underOurs);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
@@ -191,7 +197,7 @@ export function createMapView(container, handlers) {
 
   const lookAtStreets = () => { if (map.getSource("openmaptiles") && map.isSourceLoaded("openmaptiles")) { map.off("render", lookAtStreets); tellStreets(); } }; map.on("render", lookAtStreets);
   // The background map. The page works without it, so a failure only switches the note on; it is asked for again meanwhile.
-  bringStyle(settings.mapStyleAddress, tellBackground).then((style) => { map.setStyle(style, { diff: false }); }).catch(() => handlers.onBackground(false));
+  bringStyle(settings.mapStyleAddress, tellBackground).then((style) => { dayStyle = style; map.setStyle(styleNow(), { diff: false }); }).catch(() => handlers.onBackground(false));
 
   // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
   // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
@@ -286,11 +292,12 @@ export function createMapView(container, handlers) {
     // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
     // colourList null: nothing is shown; the numbers themselves are painted, one byte per pixel, and returned as { box, numbers } for recolour.
+    // colourNumbers null as well: every pixel gets the number of its tile plus one, 0 where there is none, for recolourTiles.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
       if (colourList) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
-      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : new Uint8Array(width * height).fill(255);
+      const context = hexagonCanvas.getContext("2d"), image = colourList && context.createImageData(width, height), pixels = colourList ? new Uint32Array(image.data.buffer) : colourNumbers ? new Uint8Array(width * height).fill(255) : new Uint32Array(width * height);
       const inks = colourList ? colourList.map(inkOf) : null;
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
       if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
@@ -328,7 +335,7 @@ export function createMapView(container, handlers) {
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
         for (let number = 0; number < tilesNow.length; number++) {
           const tile = tilesNow[number];
-          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers[tile];
+          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks ? inks[colourNumbers[tile]] : colourNumbers ? colourNumbers[tile] : tile + 1;
           if (inks && !ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];
@@ -353,6 +360,15 @@ export function createMapView(container, handlers) {
       for (let at = 0; at < pixels.length; at++) pixels[at] = table[numbers[at]];
       context.putImageData(image, 0, 0); this.showPicture(box);
     },
+    // The same tiles in the same place, each with another colour: numbers per tile, colourList per number.
+    recolourTiles(sorted, numbers, colourList) {
+      const { box, width, height, numbers: tiles } = sorted, context = hexagonCanvas.getContext("2d"), inks = Uint32Array.from(colourList, (colour) => (colour ? inkOf(colour) : 0)), inkOfTile = new Uint32Array(numbers.length + 1);
+      for (let tile = 0; tile < numbers.length; tile++) inkOfTile[tile + 1] = inks[numbers[tile]];
+      if (hexagonCanvas.width !== width || hexagonCanvas.height !== height) { hexagonCanvas.width = width; hexagonCanvas.height = height; }
+      const image = sorted.image || (sorted.image = context.createImageData(width, height)), pixels = new Uint32Array(image.data.buffer);
+      for (let at = 0; at < pixels.length; at++) pixels[at] = inkOfTile[tiles[at]];
+      context.putImageData(image, 0, 0); if (sorted.lines) context.drawImage(sorted.lines, 0, 0); this.showPicture(box);
+    },
     // The same with two of them: the pixels of `own` say which of the tiles pass (passing[number]), those of `base` what colour they have then. A tile of `base` with the
     // number `waiting` keeps its colour, one that does not pass gets that of the number `rest`.
     recolourBoth(base, own, colourList, passing, rest, waiting) {
@@ -364,6 +380,29 @@ export function createMapView(container, handlers) {
       context.putImageData(image, 0, 0); this.showPicture(box);
     },
     // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
+    // Wide tiles, sorted like in paintStamps for recolourTiles: every pixel gets the number of its tile plus one. layers: as in paintHexagons, with that number in the place of
+    // the colour. Each tile is filled row by row, a little widened as with the stamps. The lines between tiles do not depend on the hour: they are drawn once, on a canvas of their own.
+    sortHexagons(box, layers, lineStyle) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom), numbers = new Uint32Array(width * height), widened = 0.4;
+      const across = new Float64Array(16), down = new Float64Array(16);
+      for (const layer of layers) for (const [tile, [corners]] of layer) {
+        const count = corners.length / 2; let highest = Infinity, lowest = -Infinity;
+        for (let corner = 0; corner < count; corner++) { across[corner] = (corners[2 * corner] - box.west) * acrossFactor - 0.5; const at = down[corner] = (top - corners[2 * corner + 1]) * downFactor - 0.5; if (at < highest) highest = at; if (at > lowest) lowest = at; }
+        for (let row = Math.max(0, Math.ceil(highest - widened)), end = Math.min(height - 1, Math.floor(lowest + widened)); row <= end; row++) {
+          const line = Math.min(lowest, Math.max(highest, row)); let from = Infinity, to = -Infinity;
+          for (let corner = 0; corner < count; corner++) {
+            const next = corner + 1 === count ? 0 : corner + 1, one = down[corner], other = down[next]; if (one < line && other < line || one > line && other > line) continue;
+            if (one === other) { from = Math.min(from, across[corner], across[next]); to = Math.max(to, across[corner], across[next]); continue; }
+            const place = across[corner] + (across[next] - across[corner]) * (line - one) / (other - one); if (place < from) from = place; if (place > to) to = place;
+          }
+          const first = Math.max(0, Math.ceil(from - widened)), last = Math.min(width - 1, Math.floor(to + widened)); if (first <= last) numbers.fill(tile + 1, row * width + first, row * width + last + 1);
+        }
+      }
+      let lines = null;
+      if (lineStyle) { lines = document.createElement("canvas"); lines.width = width; lines.height = height; this.drawLines(lines.getContext("2d"), box, layers, lineStyle); }
+      return { box, width, height, numbers, lines };
+    },
     // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
     // of which one marked withoutLines gets no outlines.
     paintHexagons(box, groups, drawOutlines) {
@@ -371,7 +410,7 @@ export function createMapView(container, handlers) {
       const lineStyle = drawOutlines && drawOutlines.colour ? drawOutlines : null;
       if (lineStyle) drawOutlines = false;
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
-      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box);
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box);
       hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
       const context = hexagonCanvas.getContext("2d"), downFactor = height / (top - bottom);
       context.lineJoin = "round";
@@ -393,7 +432,13 @@ export function createMapView(container, handlers) {
       }
       // The lines of a line style go over the finished fills in a pass of their own, so that no neighbour's fill covers half a
       // line; the edge first (wider, under the line), then the line. Widths are in screen points.
-      if (lineStyle) for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
+      if (lineStyle) this.drawLines(context, box, layers, lineStyle);
+      this.showPicture(box);
+    },
+    drawLines(context, box, layers, lineStyle) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), { height, acrossFactor, perScreenPoint } = this.pictureOf(box), downFactor = height / (top - mercator(box.south)), batch = 300; context.lineJoin = "round";
+      for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
         if (!colour) continue;
         context.strokeStyle = colour; context.lineWidth = lineWidth * perScreenPoint;
         for (const layer of layers) for (const list of layer.withoutLines ? [] : layer.values()) for (let first = 0; first < list.length; first += batch) {
@@ -407,7 +452,6 @@ export function createMapView(container, handlers) {
           context.stroke();
         }
       }
-      this.showPicture(box);
     },
     // Draws a line around the marked tiles as one area, over the picture just painted. isSmall: per tile 1 for the smaller size, or null.
     paintFrame(box, marks, longitudesE7, heights, cornersOfTile, isSmall, resolution) {
@@ -459,6 +503,10 @@ export function createMapView(container, handlers) {
       if (layer) { hexagonCanvas.width = hexagonCanvas.height = 2; this.showPicture(this.box(0)); }      // an empty picture
     },
     pictureOpacity: () => pictureOpacity,
+    // colours: nightstyle.js, or null for the map by day.
+    setNight(colours) { if (colours === night) return; night = colours; if (dayStyle) map.setStyle(styleNow(), { diff: false }); },
+    // Once all of the map in view is drawn; after a few seconds in any case.
+    whenDrawn: () => new Promise((resolve) => { const end = setTimeout(resolve, 6000); map.once("idle", () => { clearTimeout(end); resolve(); }); map.triggerRepaint(); }),
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);

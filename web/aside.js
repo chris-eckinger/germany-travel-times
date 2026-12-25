@@ -53,5 +53,5 @@ export function createAside({ searches, newSearch, findKept, viewOf, chunkOfTile
     if (!data.isStopped && searches.get(one.key) === one) for (const [part, piece] of found) if (!one.raw[part]) one.raw[part] = piece;
     onChange(); step();
   }
-  return { want, step, end, hasWork: () => Boolean(jobs.length && chunkOfTile(tile) && open().length), now: () => current, share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
+  return { want, step, end, hasWork: () => Boolean(jobs.length && chunkOfTile(tile) && open().length), now: () => current, isRunning: () => Boolean(running || starting), share: () => (running ? running.found.size / running.parts.length : 0), times, keys: () => jobs.map((job) => job.key), isWanted: (key) => jobs.some((job) => job.key === key), stateOf: (job, of) => (of === tile && isHere(job) ? "here" : failed.has(viewOf(job)) ? "failed" : "coming") };
 }

@@ -1,0 +1,50 @@
+// The filter "Residents nearby": only tiles around which so many people live.
+//     node checks/site/residents_filter_check.js <site folder> [chromium|firefox|webkit]
+// The folder holds the packed page with vendor/ in it. The steps of the tiles are compared with a count of its own, from the residents of the single tiles.
+const playwright = require("playwright"), { serve, address } = require("./serve.js"), [folder, engine = "chromium"] = process.argv.slice(2);
+if (!folder) { console.log("The folder of the site is missing"); process.exit(2); }
+let failed = 0, count = 0; const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}: ${JSON.stringify(detail)}`); };
+(async () => {
+  const server = await serve(folder), browser = await playwright[engine].launch();
+  for (const [width, height] of [[390, 844], [1366, 800]]) {
+    const name = width + ": ", context = await browser.newContext({ viewport: { width, height }, ...(width < 700 && engine !== "firefox" ? { isMobile: true, hasTouch: true } : {}) }), errors = [], asked = []; let isBlocked = false;
+    await context.route((url) => !address.includes(url.hostname), (route) => route.abort()); await context.route(/around-[^/]*\.bin/, (route) => (isBlocked ? route.abort() : route.continue()));
+    const open = async (hash = "", places = 1) => { const page = await context.newPage(); page.on("pageerror", (error) => errors.push(error.message)); page.on("request", (request) => { if (/around-[^/]*\.bin/.test(request.url())) asked.push(request.url()); }); await page.goto(address + hash); if (places) await settled(page, places); else await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 60000 }); return page; };
+    const settled = async (page, places = 1) => { await page.waitForFunction((places) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === places && germanyTravelTimes.isComplete() && !germanyTravelTimes.regionMap.searchesLeft(), places, { timeout: 120000 }); await page.waitForTimeout(1500); };
+    let tab = await open("", 0); await tab.evaluate(() => { const key = Object.keys(localStorage).find((one) => /^travel-times.*-v1$/.test(one)) || "travel-times-trial-v1"; localStorage.setItem(key, JSON.stringify({ places: [{ identifierText: "", name: "Berlin", weight: 1, point: [525250000, 133690000] }] })); }); await tab.reload(); await settled(tab);
+    const set = async (values, page = tab) => { await page.evaluate((values) => { for (const [id, value] of Object.entries(values)) { const input = document.getElementById(id); input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); } }, values); await page.waitForTimeout(900); };
+    const look = (page = tab) => page.evaluate(() => { const { state, regionMap } = germanyTravelTimes, text = (id) => document.getElementById(id).textContent; return { chosen: [state.residentsFrom, state.residentsTo], words: text("residentsValue"), legend: text("legendNote"), status: text("statusLine"), time: text("filterValue"), searches: regionMap.state.searchSeconds.length, spoken: [...document.querySelectorAll("#residentsTrack input")].map((input) => input.getAttribute("aria-valuetext")) }; });
+    // The colours of the map's own canvas, as a number: two equal pictures give the same.
+    const start = await look(); check(name + "nothing of it is loaded before it is used, and it stands below the main controls", !asked.length && start.words === "all" && await tab.evaluate(() => !document.getElementById("legend").contains(document.getElementById("residentsTrack"))), asked.length);
+    await set({ residentsFrom: 5, residentsTo: 9 }); const both = await look(); check(name + "from … to … in words", both.words.startsWith("200 to 10,000 residents") && both.legend.startsWith("200 to 10,000 residents nearby.") && both.status.endsWith("200 to 10,000 residents nearby"), [both.words, both.status, both.spoken]);
+    check(name + "no new calculation", both.searches <= Math.max(1, start.searches), [start.searches, both.searches]);
+    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [13.2, 52.42], zoom: 11.5 })); await settled(tab);
+    const compared = await tab.evaluate(() => {
+      const { regionMap, map, tiles } = germanyTravelTimes, middle = map.getCenter(), steps = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000], km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * Math.cos(a[0] * Math.PI / 180)); let same = 0, other = 0, unknown = 0, passing = 0;
+      const seen = new Set(); for (let up = -0.03; up <= 0.03; up += 0.0012) for (let across = -0.04; across <= 0.04; across += 0.002) { const tile = tiles.at(middle.lat + up, middle.lng + across); if (tile >= 0) seen.add(tile); }
+      for (const tile of seen) {
+        const at = tiles.point(tile).map((one) => one / 1e7), cells = h3.gridDisk(h3.latLngToCell(at[0], at[1], 9), 6), around = new Map(); let people = 0;
+        for (const cell of cells) { const spot = h3.cellToLatLng(cell); if (km(at, spot) > 1) continue; const one = tiles.at(...spot); if (one < 0) continue; const own = tiles.residents(one); if (own === null || own === undefined) { people = NaN; break; } people += h3.getResolution(tiles.idText(one)) === 8 ? own / 7 : own; }
+        if (people !== people) { unknown++; continue; } const step = steps.filter((one) => people + 1e-6 >= one).length, isIn = step >= 5 && step <= 9; if (isIn) passing++; if (isIn === regionMap.passesResidents(tile)) same++; else other++;
+      } return { same, other, unknown, passing };
+    });
+    check(name + "the tiles that pass are those of a count of its own", compared.same > 200 && !compared.other && compared.passing > 20 && compared.same > compared.passing + 20 && !compared.unknown, compared);
+    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [13.37, 52.52], zoom: 8 })); await settled(tab);
+    const picture = () => tab.evaluate(() => { const source = germanyTravelTimes.mapView.hexagonCanvas, { data } = source.getContext("2d").getImageData(0, 0, source.width, source.height); let sum = 7; for (let at = 0; at < data.length; at += 4) sum = (Math.imul(sum, 31) + data[at] + 3 * data[at + 1] + 7 * data[at + 2]) | 0; return [source.width, sum].join(); });
+    const hasCanvas = await tab.evaluate(() => Boolean(germanyTravelTimes.mapView && germanyTravelTimes.mapView.hexagonCanvas && germanyTravelTimes.mapView.hexagonCanvas.getContext("2d")));
+    await set({ filterSlider: 55, filterFrom: 20 }); const joined = await look(); check(name + "both filters at once", / and 200 to 10,000 residents nearby/.test(joined.status) && /^\d+ min to /.test(joined.legend), joined.status);
+    if (hasCanvas) { const quick = await picture(); await set({ residentsTo: 8 }); const between = await picture(); await set({ residentsTo: 9 }); const anew = await picture(); check(name + "the quick step of the time slider gives the picture painted anew", quick === anew && between !== anew, [quick, anew, between]); } else console.log("not checked: the picture's pixels");
+    const filesBefore = asked.length; await tab.reload(); await settled(tab); const again = await look(); check(name + "a reload keeps it", again.chosen.join() === "200,10000" && again.words.startsWith("200 to 10,000"), [again.chosen, asked.length - filesBefore]);
+    if (!(await tab.evaluate(() => document.getElementById("residentsFrom").getClientRects().length))) await tab.click("#statusLine"); await tab.waitForTimeout(600);
+    await tab.focus("#residentsFrom"); await tab.keyboard.press("End"); await tab.waitForTimeout(300); const end = await look(); await tab.keyboard.press("Home"); await tab.waitForTimeout(300); const home = await look(); check(name + "by keyboard the handles do not cross", end.chosen.join() === "5000,10000" && home.chosen.join() === "0,10000" && home.words.startsWith("under 10,000"), [end.chosen, home.chosen]);
+    isBlocked = true; const broken = await open(); await set({ residentsFrom: 8 }, broken); await broken.waitForTimeout(1500);
+    let lost = await look(broken); const deadline = Date.now() + 40000; while (!lost.words.startsWith("could not") && Date.now() < deadline) { await broken.waitForTimeout(1000); lost = await look(broken); }
+    const isKept = lost.words === "could not be loaded"; check(name + "files that do not come: it says so and all tiles stay, or they are kept in the browser", isKept || /2,000 or more/.test(lost.words), lost.words);
+    isBlocked = false; await set({ residentsFrom: 9 }, broken); await broken.waitForTimeout(1500); check(name + "and another step tries again", (await look(broken)).words.startsWith("5,000 or more"), (await look(broken)).words); await broken.close();
+    // As a visitor without places of their own: with some, the page asks first whether the list may replace them.
+    const linked = async (text) => { const fresh = await browser.newContext(); await fresh.route((url) => !address.includes(url.hostname), (route) => route.abort()); const page = await fresh.newPage(); await page.goto(address + "#list=esn-south-east" + text); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.state.places.length > 1, null, { timeout: 60000 }); const { chosen } = await look(page); await fresh.close(); return chosen.join(); };
+    for (const [text, wanted] of [["&residents=1000-", "1000,0"], ["&residents=-500", "0,500"], ["&residents=200-5000&within=300", "200,5000"], ["&residents=5000-200", "0,0"], ["&residents=7-", "0,0"], ["&residents=abc", "0,0"], ["&residents=-", "0,0"]]) { const found = await linked(text); check(name + "a link " + text, found === wanted, found); }
+    check(name + "no script errors", !errors.length, errors); await context.close();
+  }
+  await browser.close(); server.kill(); console.log(failed ? `FAILED: ${failed} of ${count}` : `PASSED in ${engine}: ${count} checks`); process.exit(failed ? 1 : 0);
+})().catch((error) => { console.error(error); process.exit(1); });

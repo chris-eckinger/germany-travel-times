@@ -108,3 +108,27 @@ On this branch web/ is the new page as in 7a74967. Merge that commit, not the br
 | medical imaging | Map stayed at street level after a place was typed and added at once: their line cures it. Taken with one line more, because a place tapped afterwards then moved the map. |
 
 Learned: checks that read files by a fixed name or write under a fixed storage name break silently when the packing renames them. Four of them waited for something that could no longer come; none of it was a fault of the page.
+
+## 24 December: smaller data, going on after a fault, two handles, greys, residents
+
+| With | What came of it |
+|---|---|
+| astronomy | Packing with libdeflate: the same data in smaller files, unpacked by the browser as before. In since 714e386e. |
+| genetics | A list that broke off goes on where it stopped, piece by piece. Taken with a stricter check of what is kept. |
+| regions | Findings on mobile data: less is loaded ahead on a phone. |
+| medical imaging | One kind of slider for all rows, letters for places, two places on one tile, the check that the same setting always shows the same map. "Short forms" (Göttingen Bf leads to Hattingen while the address search is silent) comes with the next step. |
+| tiles | Short travel times, and the cause of a hang. Their careful start for phones comes with the next step, as does their proposal for walks that could not be loaded. |
+| tester | Their probe for a map that stays unfinished: 4 of 10 before, 0 of 20 on 714e386e, probe unchanged. |
+| browser session | WebKit runs of 714e386e at both sizes: nothing against it, values equal to Chromium. |
+| storage | Repair 48c2852f (old kept searches lose first the regions that their last view did not need) waits for the lead's decision. |
+| interface | Second handle of "Show tiles" and the adaptive grey taken over by them; their darker grey for tiles still calculating is kept beside the light grey only. Both sessions had joined the grey on their own: the page code came out the same. |
+| lead | The trip picker instead of a stretch on a track; the idea of sliding through the day lives on in its wheel. |
+| Paris and Lyon | Agreed for "Arrive by": the first and last hour in a link both count, "by 9:00" is the hour from 8:00 to 9:00, their file says when it does not work. |
+| browser session | The hours snapped back in WebKit in the middle of a swing, which no run in Chromium showed: 19 of its checks failed. With their repair 3 and 6 in two runs; the rest is open. |
+| two fresh readers | "± 1 h" with "from 16:00 to 18:59" was read rightly by both; "1 h earlier" for arriving by neither. It now says "1 h early" and "between 16:00 and 17:00". |
+| redesign | Both of us had begun the reworked picker. Theirs is the base; from here come its row of hours and the one rule for leaving and arriving. "Arrive by" was joined by them. |
+| lead | For arriving, a range means the same as for leaving, both ways. That ends "1 h early" and the wording two readers stumbled over. |
+| redesign | An hour tapped in the middle of a swing was lost now and then in their run of my check. At varying moments it was 46 of 120; now none. |
+| browser session | A page that stands still for over a second ends a swing at a wrong hour in WebKit, and the cure for it. Joining it showed that my width of a cell was off by a little, which adds up over ten days of hours. |
+
+Learned: a check that relies on the page's first view breaks when that view changes. The checks of the slider and of the grey now set their own view.

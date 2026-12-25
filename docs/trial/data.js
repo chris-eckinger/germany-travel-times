@@ -4,6 +4,8 @@ import { settings } from "./settings.js";
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
 // Thrown when a file did not arrive after every try. The page then offers to try again (main.js).
+// Where a file named in the lists lies. prototype/share_with_page.py puts another line here, for a trial that reads the country files of the page for everyone.
+const addressOf = (file) => new URL(file, import.meta.url).href;
 export class DownloadError extends Error {
   constructor(file, reason) { super(DOWNLOAD_FAILED + " (" + file.split("/").pop() + ": " + reason + ")"); this.name = "DownloadError"; }
 }
@@ -134,7 +136,7 @@ export const isLoading = () => filesUnderWay > 0;
 const counted = async (work) => { filesUnderWay++; try { return await work(); } finally { filesUnderWay--; } };
 export const download = (file, options) => counted(() => downloadInTries(file, options));
 async function downloadInTries(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
-  const address = new URL(file, import.meta.url).href, part = emptyPart(address);
+  const address = addressOf(file), part = emptyPart(address);
   for (let attempt = 0; ; attempt++) {
     const before = part.length, result = await inTurn(() => downloadOnce(address, fetchOptions, part));
     if (result.buffer) return result;
@@ -172,7 +174,7 @@ const beingKept = new Map();
 export const fetchDataFile = (file) => counted(() => fetchOrFind(file));
 async function fetchOrFind(file) {
   if (beingKept.has(file)) return beingKept.get(file);
-  const address = new URL(file, import.meta.url).href;
+  const address = addressOf(file);
   const cache = await openDataCache();
   if (cache) {
     try { const kept = await cache.match(address); if (kept) return await kept.arrayBuffer(); } catch (error) { /* fall through to the download */ }
@@ -193,14 +195,14 @@ export function releaseDataFile(file, buffer) { if (!beingKept.has(file)) releas
 export async function removeOutdatedDataFiles(manifest, countryFiles) {
   const cache = await openDataCache();
   if (!cache) return;
-  const reader = manifest.prestored && manifest.prestored.reader, current = new Set([...dataFilesOf(manifest), ...(reader ? [reader.file] : []), ...(countryFiles || [])].map((file) => new URL(file, import.meta.url).href));
+  const reader = manifest.prestored && manifest.prestored.reader, current = new Set([...dataFilesOf(manifest), ...(reader ? [reader.file] : []), ...(countryFiles || [])].map((file) => addressOf(file)));
   try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
 }
 
 // The same for the map by regions: keeps only the files named here (paths relative to the page). What lies in estimate/ is left alone.
 export async function keepOnlyDataFiles(files) {
   const cache = await openDataCache(); if (!cache) return 0;
-  const current = new Set(files.map((file) => new URL(file, import.meta.url).href)); let removed = 0;
+  const current = new Set(files.map((file) => addressOf(file))); let removed = 0;
   try { for (const request of await cache.keys()) if (!current.has(request.url) && !request.url.includes("/estimate/")) { await cache.delete(request); removed++; } } catch (error) { /* not important */ }
   return removed;
 }
