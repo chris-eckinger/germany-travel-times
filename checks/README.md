@@ -10,6 +10,8 @@ sh engine/build.sh
 
 ## The checks
 
+Behind the page since the new design of 25 December 2026, so a failure there says nothing yet: `hear_check` ("Hear the map" is not in the new design), `ranges_and_towns_check` (looks for the old button of the sliders and the old table of towns), `long_card_check`, `last_trip_check`, `way_back_check` and `card_room_check` (wait for the boxes and sentences of the old card). `story_card_check`, `together_check`, `phone_search_check` and `newdesign_check` cover the new card and the new settings.
+
 | Command | What it confirms | Time here |
 |---|---|---|
 | `node checks/starter_regression.mjs` | The new engine, used in the starter's simplified setup, gives the results recorded in `starter/fixtures/expected.json`: the five check trips and both whole-day results. | 10 s |
@@ -93,7 +95,7 @@ sh engine/build.sh
 | `site/files_check.js` | Every file the page can ask for is there. `<folder as it will be published>` |
 | `site/long_card_check.js` | What "More" opens: best hours, rhythm, last trip, way back, week, each by the clock of the place where it happens (London, Helsinki, Köln); and the times at the rings against the card. `<site folder> <page> [phone\|laptop] [folder for pictures]` |
 | `site/apart_check.js` | Colour and words agree: every tile of Iceland in view is grey and "not connected", the empty north of joined countries is "over 24 h". `<site folder> <page> [phone\|laptop]` |
-| `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `<folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
+| `site/translated_check.js` | A stand-in for a translating browser: the same visit with and without, every text the same, no name taken for a word. `[PAGE=trial/ for a page in a folder] <folder with the page at its root> <chrome\|safari> <laptop\|phone>` |
 | `site/words_walk_check.js`, `site/start_walk_check.js` | The map in words and the arrow keys, with places and before the first one. `<folder with the page at its root> <laptop\|phone>` |
 | `site/looks.js` | Pictures only: phones held sideways, more contrast, forced colours. `<folder with the page at its root> <folder for pictures> <cases>` |
 | `site/names_shared_check.js` | House numbers in the ways of writing of the countries on the map; none, and no "My location", in the saved picture, the printed sheet and the copied text. `<site folder> <page> [folder for pictures]` |
