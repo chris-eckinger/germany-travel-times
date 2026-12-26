@@ -6,6 +6,8 @@ Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all 
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
+**Before new data is published from this branch:** `web/legal-notice.html` and `web/mapview.js` here are older than the live ones (`claude/redesign-trial`), and `launch.py` takes Germany's credits from them. Take the newer files first, or the credits for North Rhine-Westphalia, Schleswig-Holstein, Baden-Württemberg, Rhineland-Palatinate and Saarland get lost.
+
 **THE NEW DESIGN IS THE PAGE since 25 December 2026, 17:32 UTC (4ed95384);** `trial/` only leads to it now. Every packed state of `claude/redesign-trial` becomes an update of the page after the short check (`UPDATE_CHECK=update_short_check.js`); the long check is no longer a condition (the owner). Updates of that evening, UTC: 17:52 wide bar with all settings open; 18:34 two filters for towns and cities with a guide text; 18:38 a time limit in a link stopped the map; 19:01 first picture with equal hours; 19:13 and 19:31 phone search, adding a place, card after a change of direction; 19:50 (f8dc5486) "Arrive by" crash; 20:13 (60458757) list of towns; 20:45 (27102ffa) the list stays open on laptops.
 
 **The "Arrive by" crash:** `web/sureworker.js` held messages for a late worker without copying them, so the set of Paris and Lyon was added twice to its index. `joinSets` in `web/regionsets.js` now adds it only once; `resultsNumber` is 4. It came with the new design. Checked in WebKit and with late workers in Chromium, not on a real iPhone or Mac.
